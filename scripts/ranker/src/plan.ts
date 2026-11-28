@@ -7,15 +7,27 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
-  BOARDS, buildCatalog, CAST_GAMES, emptyBoard, emptyCast, emptyLegacy, IMPORTED, parseBoard, parseCast, parseEnemyCatalog, parseEnemyImport, parseLegacy, parseProfiles, parseQuestCast, parseRemoved,
-  pools, questCandidates, rankedIdentities, retireTiers, seedQuestCast, tierPlan, type BoardId, type BoardState, type BoardStates, type EnemyImport,
+  BOARDS, CANON_PATH, buildCatalog, CAST_GAMES, emptyBoard, emptyCast, emptyLegacy, emptyQuest, IMPORTED, parseBoard, parseCast, parseEnemyCatalog, parseEnemyImport, parseLegacy, parseProfiles, parseQuestCast, parseRankerCanon, parseRemoved,
+  pools, questAtCanonCutover, questCandidates, rankedIdentities, retireTiers, seedQuestCast, tierPlan, validateCanonCatalog,
+  type BoardId, type BoardState, type BoardStates, type EnemyImport,
 } from '@uma-platform/tiers'
 import { content, gcloud, localRelease, mirror, releaseInputs, REMOTE } from './lib.js'
 
+const argument = (name: string) => {
+  const at = process.argv.indexOf(name)
+  if (at === -1) return null
+  const path = process.argv[at + 1]
+  if (!path || path.startsWith('--')) throw new Error(`${name} requires a canon snapshot path.`)
+  return resolve(path)
+}
+const checkCanon = argument('--check-canon')
+const lockCanon = argument('--lock-canon')
+if (checkCanon && lockCanon) throw new Error('Select one canon action.')
 const work = mkdtempSync(join(tmpdir(), 'ranker-plan-'))
 try {
   // The bucket's side, as it is now: boards, profiles, the catalog files, and the plan's generation to replace.
   const generation = gcloud(['objects', 'describe', `${REMOTE}/plan.json`, '--format=value(generation)'], { allowFail: true }).trim() || '0'
+  const questGeneration = gcloud(['objects', 'describe', `${REMOTE}/casts/quest.json`, '--format=value(generation)'], { allowFail: true }).trim() || '0'
   for (const dir of ['boards', 'catalog', 'imports', 'casts']) mkdirSync(join(work, dir))
   gcloud(['cp', `${REMOTE}/boards/*.json`, `${join(work, 'boards')}/`])
   gcloud(['cp', `${REMOTE}/profiles.json`, `${work}/`])
@@ -23,6 +35,7 @@ try {
   gcloud(['cp', `${REMOTE}/catalog/enemies.json`, `${join(work, 'catalog')}/`], { allowFail: true })
   gcloud(['cp', `${REMOTE}/catalog/removed.json`, `${join(work, 'catalog')}/`], { allowFail: true })
   gcloud(['cp', `${REMOTE}/casts/*.json`, `${join(work, 'casts')}/`], { allowFail: true })
+  gcloud(['cp', `${REMOTE}/${CANON_PATH}`, join(work, CANON_PATH)], { allowFail: true })
   gcloud(['cp', `${REMOTE}/imports/*.json`, `${join(work, 'imports')}/`], { allowFail: true })
   const read = (path: string): unknown => JSON.parse(readFileSync(join(work, path), 'utf8')) as unknown
   const optional = (path: string): unknown => (existsSync(join(work, path)) ? read(path) : null)
@@ -41,7 +54,33 @@ try {
   const now = new Date().toISOString()
   const existingQuest = optional('casts/quest.json')
   let quest = existingQuest === null ? null : parseQuestCast(existingQuest)
-  if (!quest && process.argv.includes('--seed-quest')) {
+  const previousCanon = optional(CANON_PATH)
+  let canon = previousCanon === null ? null : parseRankerCanon(previousCanon)
+  const requested = checkCanon ?? lockCanon
+  if (requested) {
+    const incoming = parseRankerCanon(JSON.parse(readFileSync(requested, 'utf8')) as unknown)
+    validateCanonCatalog(incoming, catalog, profiles)
+    if (canon && JSON.stringify(canon) !== JSON.stringify(incoming)) throw new Error('A different canon revision is already published.')
+    if (!canon) {
+      canon = incoming
+      const aligned = questAtCanonCutover(canon, catalog, boards, profiles, quest ?? emptyQuest())
+      const same = quest && JSON.stringify([quest.parties, quest.categories]) === JSON.stringify([aligned.parties, aligned.categories])
+      if (!same) quest = aligned
+      if (lockCanon) {
+        const backup = join(work, 'cutover.json')
+        writeFileSync(backup, JSON.stringify({ canon, previousQuest: existingQuest, previousPlanGeneration: generation }))
+        const archive = `${REMOTE}/archive/canon/r${canon.revision}-${canon.publishedAt.toLowerCase().replace(/[:.]/g, '-')}.json`
+        if (!gcloud(['ls', archive], { allowFail: true }).trim()) gcloud(['cp', '--if-generation-match=0', backup, archive])
+        if (!same) {
+          const path = join(work, 'casts/quest.json')
+          writeFileSync(path, `${JSON.stringify(quest, null, 2)}\n`)
+          gcloud(['cp', `--if-generation-match=${questGeneration}`, path, `${REMOTE}/casts/quest.json`])
+        }
+        gcloud(['cp', '--if-generation-match=0', requested, `${REMOTE}/${CANON_PATH}`])
+      }
+    }
+  }
+  if (!requested && !quest && process.argv.includes('--seed-quest')) {
     const candidates = questCandidates(catalog, boards, profiles, pools(catalog, boards, profiles))
     const ranked = rankedIdentities(catalog, boards, profiles)
     quest = { ...seedQuestCast(ranked, candidates, casts.cyberpunk ?? emptyCast('cyberpunk')), revision: 1, updatedAt: now }
@@ -50,12 +89,16 @@ try {
     gcloud(['cp', '--if-generation-match=0', path, `${REMOTE}/casts/quest.json`])
     console.log('Initialized Quest’s party cast from Cyberpunk suggestions.')
   }
-  const plan = tierPlan(catalog, boards, profiles, now, casts, quest)
+  const plan = tierPlan(catalog, boards, profiles, now, casts, quest, canon)
 
-  const out = resolve(mirror, 'plan.json')
+  const out = resolve(mirror, checkCanon ? 'canon-review-plan.json' : 'plan.json')
+  mkdirSync(mirror, { recursive: true })
   writeFileSync(out, `${JSON.stringify(plan, null, 2)}\n`)
-  writeFileSync(resolve(content, 'authoring/tiers/plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
-  gcloud(['cp', `--if-generation-match=${generation}`, out, `${REMOTE}/plan.json`])
+  if (!checkCanon) {
+    mkdirSync(resolve(content, 'authoring/tiers'), { recursive: true })
+    writeFileSync(resolve(content, 'authoring/tiers/plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
+    gcloud(['cp', `--if-generation-match=${generation}`, out, `${REMOTE}/plan.json`])
+  }
   const umas = plan.identities.filter((i) => !i.notUsed)
   console.log(`Rebuilt the plan from release ${release.release}, profiles revision ${plan.profilesRevision}: ${umas.length} Umas in batches, ${umas.filter((i) => i.sister).length} of them sisters.`)
 } finally {

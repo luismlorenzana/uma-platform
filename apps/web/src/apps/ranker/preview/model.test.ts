@@ -1,0 +1,163 @@
+
+import { describe, expect, it } from 'vitest'
+import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, type BoardStates, type EnemyUnit, type TierCatalog } from '@uma-platform/tiers'
+import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, seedRoster } from './model'
+
+const outfit = (id: number) => ({
+  id, title: 'Base', original: true, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' },
+  face: null, portrait: null, before: null,
+})
+const unit = (id: string, franchise: EnemyUnit['franchise']): EnemyUnit => ({
+  id, franchise, name: id, category: 'playable', studyAvailable: false, images: {}, details: [], before: null,
+})
+function fixture() {
+  const catalog: TierCatalog = {
+    release: 'synthetic',
+    umas: [
+      { id: '901', name: 'Fern Rider', face: null, portrait: null, before: null, outfits: [outfit(90101), outfit(90102)] },
+      { id: '902', name: 'Lake Rider', face: null, portrait: null, before: null, outfits: [outfit(90201)] },
+    ],
+    enemies: [unit('foe-h', 'genshin'), unit('foe-a', 'azurlane'), unit('foe-b', 'azurlane'), unit('foe-c', 'wuwa'), unit('unit-n', 'nikke')],
+  }
+  const profiles = { ...emptyProfiles(), sisters: [{ outfitId: 90102, characterId: 901, name: 'Fern Sister', age: 'Later', relation: 'Twin', profile: '' }] }
+  const states = Object.fromEntries(BOARDS.map(({ id }) => [id, emptyBoard(id)])) as BoardStates
+  states.umas.entries = [
+    { id: '90102', tier: 'T1', note: '' }, { id: '90101', tier: 'T1', note: '' }, { id: '90201', tier: 'T6', note: '' },
+  ]
+  states['regular-enemies'].entries = [{ id: 'unit-n', tier: 'S', note: '' }]
+  const casts = { cyberpunk: {
+    ...emptyCast('cyberpunk'),
+    umas: [{ uma: 's90102', faction: 'f1', boss: 'foe-h', subBosses: ['foe-a', 'foe-b', 'foe-c'] as [string, string, string] }],
+  } }
+  const plan = tierPlan(catalog, states, profiles, '2026-01-01T00:00:00Z', casts)
+  const data = { release: catalog.release, builtAt: plan.generatedAt, catalog, states, profiles, casts, imports: [] }
+  return { roster: seedRoster(data, plan), data, plan }
+}
+
+describe('local Ranker migration', () => {
+  it('carries forward ordered outfit batches, sister identities, cast picks and NIKKE ranks', () => {
+    const { roster } = fixture()
+    expect(roster.baseline.slots).toMatchObject({
+      uma: { 'T1:1': '90102', 'T1:2': '90101', 'T6:1': '90201' },
+      human: { 'T1:1': 'foe-h' }, 'elf-a': { 'T1:1': 'foe-a' }, 'elf-b': { 'T1:1': 'foe-b' },
+      'elf-c': { 'T1:1': 'foe-c' }, enemies: { 'T2:1': 'unit-n' },
+    })
+    expect(roster.entries.get('90102')?.identity).toBe('s90102')
+    expect(roster.batches[5]?.outfits).toEqual([90201])
+    expect(bandLabel('T6')).toBe('DLC 1')
+    expect(roster.seededPicks).toBe(4)
+    expect(available(roster, roster.baseline, 'elf-b', 'foe-a')).toBe(false)
+  })
+
+  it('keeps the existing lane keys and matches their picks to the Quest party roles', () => {
+    const { roster, plan } = fixture()
+    const members = plan.partyCasts.quest.tiers[0]?.parties.find(({ id }) => id === 's90102')?.members
+    expect((['elf-a', 'elf-b', 'elf-c'] as const).map(laneLabel)).toEqual(['Elves', 'Tieflings', 'Aasimar'])
+    expect(members).toMatchObject({
+      elf: { pick: { id: roster.baseline.slots['elf-a']['T1:1'] } },
+      tiefling: { pick: { id: roster.baseline.slots['elf-b']['T1:1'] } },
+      aasimar: { pick: { id: roster.baseline.slots['elf-c']['T1:1'] } },
+    })
+  })
+
+  it('refuses to merge inputs from different Ranker revisions', () => {
+    const { data, plan } = fixture()
+    expect(() => seedRoster({ ...data, profiles: { ...data.profiles, revision: 9 } }, plan)).toThrow(/same snapshot/)
+  })
+
+  it('retains the edit history key for an additive preview release', () => {
+    const { data, plan, roster } = fixture()
+    const updated = seedRoster({ ...data, release: 'preview-addition' }, plan, data.release)
+    expect(updated.seedKey).toBe(roster.seedKey)
+  })
+})
+
+describe('preview edits', () => {
+  it('deranks only the chosen Uma and leaves the rest of her slot, the next slot and art batch intact', () => {
+    const { roster } = fixture()
+    const state = applyEdit(roster, roster.baseline, { kind: 'place', lane: 'uma', id: '90102', at: 'shortlist' })
+    expect(state.slots.uma).toEqual({ 'T1:1': null, 'T1:2': '90101', 'T6:1': '90201' })
+    expect(state.slots.human).toBe(roster.baseline.slots.human)
+    expect(state.slots['elf-a']).toBe(roster.baseline.slots['elf-a'])
+    expect(state.slots['elf-b']).toBe(roster.baseline.slots['elf-b'])
+    expect(state.slots['elf-c']).toBe(roster.baseline.slots['elf-c'])
+    expect(roster.batches[0]?.outfits).toEqual([90102, 90101])
+    expect(relationshipCharacters(roster, state, 'human')).toEqual([])
+  })
+
+  it('requires an explicit swap for an occupied position and never shifts surrounding slots', () => {
+    const { roster } = fixture()
+    const start = roster.baseline
+    const move = { kind: 'place', lane: 'uma', id: '90102', at: 'T1:2' } as const
+    expect(applyEdit(roster, start, move)).toBe(start)
+    expect(applyEdit(roster, start, { ...move, replace: '90101' }).slots.uma).toEqual({ 'T1:1': '90101', 'T1:2': '90102', 'T6:1': '90201' })
+  })
+
+  it('moves one fixed slot or one whole tier without displacing neighboring cast lanes', () => {
+    const { roster } = fixture()
+    const start = roster.baseline
+    expect(rankMove(start, 'uma', '90102', 'T1:1', -1)).toBeUndefined()
+    const down = rankMove(start, 'uma', '90102', 'T1:1', 1)
+    expect(down).toMatchObject({ at: 'T1:2', replace: '90101' })
+    const moved = applyEdit(roster, start, down!)
+    expect(moved.slots.uma).toMatchObject({ 'T1:1': '90101', 'T1:2': '90102' })
+    expect(moved.slots.human).toBe(start.slots.human)
+    expect(rankMove(moved, 'uma', '90102', 'T1:2', 1, true)?.at).toBe('T2:1')
+    expect(rankMove(moved, 'uma', '90201', 'T6:1', -1)?.at).toBe('T5:10')
+  })
+
+  it('respects Uma anchors when using movement controls on a cast lane', () => {
+    const { roster } = fixture()
+    const start = roster.baseline
+    expect(rankMove(start, 'human', 'foe-h', 'T1:1', 1)?.at).toBe('T1:2')
+    expect(rankMove(start, 'human', 'foe-h', 'T1:1', 1, true)).toBeUndefined()
+  })
+
+  it('swaps the two occupants at the same slot and can send them back', () => {
+    const { roster } = fixture()
+    const before = roster.baseline
+    const swap = laneTransfers(before, 'elf-a', 'foe-a', 'T1:1').find(({ to }) => to === 'elf-b')!
+    expect(swap.replace).toBe('foe-b')
+    expect(applyEdit(roster, before, { ...swap, replace: null })).toBe(before)
+
+    const changed = applyEdit(roster, before, swap)
+    expect(changed.slots['elf-a']['T1:1']).toBe('foe-b')
+    expect(changed.slots['elf-b']['T1:1']).toBe('foe-a')
+    expect(changed.slots['elf-c']).toBe(before.slots['elf-c'])
+    expect(changed.slots.uma).toBe(before.slots.uma)
+    expect(changed.slots.human).toBe(before.slots.human)
+    expect(changed.links).toBe(before.links)
+    expect(applyEdit(roster, changed, swap)).toBe(changed)
+    const back = laneTransfers(changed, 'elf-b', 'foe-a', 'T1:1').find(({ to }) => to === 'elf-a')!
+    expect(applyEdit(roster, changed, back)).toEqual(before)
+  })
+
+  it('moves into an open slot, leaving a vacancy and clearing the destination exclusion', () => {
+    const { roster } = fixture()
+    const empty = applyEdit(roster, roster.baseline, { kind: 'place', lane: 'elf-c', id: 'foe-c', at: 'shortlist' })
+    const before = { ...empty, excluded: { ...empty.excluded, 'elf-c': ['foe-a'] } }
+    const move = laneTransfers(before, 'elf-a', 'foe-a', 'T1:1').find(({ to }) => to === 'elf-c')!
+    expect(move.replace).toBeNull()
+
+    const changed = applyEdit(roster, before, move)
+    expect(changed.slots['elf-a']['T1:1']).toBeNull()
+    expect(changed.slots['elf-c']['T1:1']).toBe('foe-a')
+    expect(changed.excluded['elf-c']).toEqual([])
+    expect(available(roster, changed, 'elf-a', 'foe-a')).toBe(false)
+    expect(laneTransfers(before, 'human', 'foe-h', 'T1:1')).toEqual([])
+    const withoutUma = applyEdit(roster, before, { kind: 'place', lane: 'uma', id: '90102', at: 'shortlist' })
+    expect(applyEdit(roster, withoutUma, move)).toBe(withoutUma)
+  })
+
+  it('creates one directed relationship across bands and keeps it if the source leaves the ranked roster', () => {
+    const { roster } = fixture()
+    const link = { lane: 'uma', from: 's90102', to: '902' } as const
+    const start = applyEdit(roster, roster.baseline, { kind: 'link', ...link })
+    expect(start.links).toEqual([link])
+    expect(relationshipCharacters(roster, start, 'uma').map(({ identity }) => identity)).not.toContain('902')
+    expect(applyEdit(roster, start, { kind: 'link', ...link })).toBe(start)
+    const next = applyEdit(roster, start, { kind: 'place', lane: 'uma', id: '90102', at: 'out' })
+    expect(next.links).toEqual([link])
+    expect(relationshipCharacters(roster, next, 'uma').map((entry) => entry.identity)).not.toContain('s90102')
+  })
+})

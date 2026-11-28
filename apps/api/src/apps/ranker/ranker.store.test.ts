@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { emptyBoard, emptyCast, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
+import { CANON_PATH, UMA_TIERS, emptyBoard, emptyCast, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
 import { afterAll, describe, expect, it } from 'vitest'
 import { ABSENT, DirectoryBlobStore } from '../../store/blob-store'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
@@ -34,6 +34,29 @@ describe('the blob store', () => {
 })
 
 describe('the Ranker store', () => {
+  it('checks canon revisions and exports authored slots alongside the original art batches', async () => {
+    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
+    await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'T1', note: '' }] }, catalog)
+    const baseLanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
+    const state = {
+      slots: { ...baseLanes, uma: { 'T1:1': '70201', 'T1:2': null, 'T6:1': '70101' }, 'elf-a': { 'T1:1': 'al-a' } },
+      excluded: { uma: [], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] }, links: [],
+    }
+    const canon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, publishedAt: at.toISOString(), source: 'synthetic',
+      state, candidates: { ...state.excluded, uma: ['70101', '70102', '70201'], 'elf-a': ['al-a'] },
+      batches: UMA_TIERS.map(({ id }, i) => ({ tier: id, batch: i + 1, outfits: i ? [] : [70101] })) }
+    await blobs.write(CANON_PATH, new TextEncoder().encode(JSON.stringify(canon)), ABSENT)
+    await expect(store.saveCanon({ revision: 0, state }, catalog)).rejects.toBeInstanceOf(RankerConflict)
+    await expect(store.saveCanon({ revision: 1, state: { ...state, slots: { ...state.slots, uma: { 'T1:1': '99901' } } } }, catalog)).rejects.toBeInstanceOf(RankerInvalid)
+    await expect(store.saveCanon({ revision: 1, state }, catalog)).resolves.toMatchObject({ revision: 2, state })
+    const plan = await store.writePlan(catalog)
+    expect(plan.batches[0]?.outfits).toEqual([70101])
+    expect(plan.boards[0]?.order.map(({ id, tier }) => [id, tier])).toEqual([['70201', 'T1'], ['70101', 'T6']])
+    expect(plan.rankerCanon?.lanes.find(({ id }) => id === 'uma')).toMatchObject({
+      tiers: expect.arrayContaining([{ tier: 'T1', label: 'Tier 1', slots: [{ spot: 1, pick: expect.objectContaining({ id: '70201' }) }, { spot: 2, pick: null }] }]),
+      shortlist: [expect.objectContaining({ id: '70102' })],
+    })
+  })
   it('keeps Quest revisions and the exported plan independent of Cyberpunk and rejects unknown picks', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     const cyber = await store.saveCast('cyberpunk', { ...emptyCast('cyberpunk'),

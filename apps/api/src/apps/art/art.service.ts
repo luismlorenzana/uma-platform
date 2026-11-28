@@ -4,7 +4,7 @@
 import { createReleaseClient, ReleaseSourceError, type CharacterArtIdentity } from '@luismlorenzana/uma-data'
 import type { FileSource } from '@luismlorenzana/uma-server/content'
 import {
-  buildCatalog, emptyBoard, emptyLegacy, emptyProfiles, identityByOutfit, ordered, parseBoard, parseProfiles,
+  CANON_PATH, buildCatalog, emptyBoard, emptyLegacy, emptyProfiles, identityByOutfit, ordered, parseBoard, parseProfiles, parseRankerCanon, umaBoardWithCanon,
   type AnyTier, type TierCatalog,
 } from '@uma-platform/tiers'
 
@@ -65,8 +65,12 @@ export class ArtService {
   }
 
   async order(): Promise<ArtOrder> {
-    const [catalog, boardRaw, profilesRaw] = await Promise.all([this.umas(), json(this.ranker, 'boards/umas.json'), json(this.ranker, 'profiles.json')])
-    const board = boardRaw === null ? emptyBoard('umas') : parseBoard(boardRaw, 'umas')
+    const [catalog, boardRaw, profilesRaw, canonRaw] = await Promise.all([
+      this.umas(), json(this.ranker, 'boards/umas.json'), json(this.ranker, 'profiles.json'), json(this.ranker, CANON_PATH),
+    ])
+    const sourceBoard = boardRaw === null ? emptyBoard('umas') : parseBoard(boardRaw, 'umas')
+    const canon = canonRaw === null ? null : parseRankerCanon(canonRaw)
+    const board = canon ? umaBoardWithCanon(sourceBoard, canon) : sourceBoard
     const profiles = profilesRaw === null ? emptyProfiles() : parseProfiles(profilesRaw)
     const pool = new Set(catalog.umas.flatMap((u) => u.outfits.map((o) => String(o.id))))
     const place = new Map(ordered(board, pool).map((e, i) => [Number(e.id), { tier: e.tier, order: i + 1 }]))
@@ -79,6 +83,6 @@ export class ArtService {
         tier: place.get(o.id)?.tier ?? null, order: place.get(o.id)?.order ?? null,
       }
     }))
-    return { release: catalog.release, rankerRevision: board.revision, profilesRevision: profiles.revision, outfits }
+    return { release: catalog.release, rankerRevision: canon?.revision ?? board.revision, profilesRevision: profiles.revision, outfits }
   }
 }

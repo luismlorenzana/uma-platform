@@ -28,6 +28,7 @@ const ART = Symbol('art-service'), PUBLISHED = Symbol('art-published')
 @Controller('art')
 class ArtController {
   private readonly catalog = new CatalogCache<Universe[]>()
+  private readonly rankerCatalog = new CatalogCache<Universe[]>()
   constructor(
     @Inject(ART) private readonly art: ArtService,
     @Inject(PUBLISHED) private readonly published: BlobStore,
@@ -39,8 +40,9 @@ class ArtController {
   /** The published universe looks, universe by universe, each tied to her character by name (CA4). */
   @Get('universes')
   @Header('Cache-Control', 'private, no-cache')
-  universes(@Query('refresh') refresh?: string) {
-    return this.catalog.get(async () => universes(this.published, await this.art.artIdentityByName()), refresh === '1')
+  universes(@Query('refresh') refresh?: string, @Query('ranker') ranker?: string) {
+    const cache = ranker === '1' ? this.rankerCatalog : this.catalog
+    return cache.get(async () => universes(this.published, await this.art.artIdentityByName(), ranker === '1'), refresh === '1')
   }
 
   /** A universe's dialogue portraits for a game to compose (CA5): every crop and face at its pack path, and every state. */

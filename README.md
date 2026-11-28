@@ -60,6 +60,32 @@ The Uma Platform app runs locally on two dev servers (`.claude/launch.json`: `pl
 `platform-web` on 5204), reading master data from `content/release`. A push to `main` that touches `apps/` or a package
 it uses deploys it (`.github/workflows/deploy-app.yml`).
 
+### Ranker overhaul preview
+
+Build the Platform web and API workspaces, then start the review server from the preview checkout. Pass the checkout
+holding your current private Ranker mirror if it differs from the preview checkout.
+
+```bash
+pnpm turbo run build --filter=@uma-platform/web... --filter=@uma-platform/api...
+node scripts/ranker/local-preview.mjs <checkout-with-local-content>
+```
+
+Open `http://127.0.0.1:5205/ranker/preview`. The server reads the saved Ranker plan, local master release, and existing
+published art mirror. Under the preview checkout’s ignored `content/ranker-preview/`, the `art/` cache supplies approved
+looks and the `master/art/` cache fills missing source faces and portraits. Set
+`RANKER_PREVIEW_ART_DIR` to select a different local art mirror. Preview edits and undo history
+are saved in that browser for the imported snapshot. Both servers listen on loopback.
+
+An additive master release staged in `content/ranker-preview/master/release/` takes precedence
+for the preview. Use the same source checkout to retain preview edits when adding to its catalog.
+Quest casting saves its preview cast and plan under `content/ranker-preview/quest/`.
+The Human, Elves, Tieflings, and Aasimar ranking lanes follow the same roles as the Quest party.
+From a ranked character's card, move between Elves, Tieflings, and Aasimar at the same tier and spot.
+If the destination is occupied, the card names the character who will swap places.
+
+The preview renders up to 384 px WebP portraits from the local source images using the asset pipeline’s Sharp dependency.
+It caches portrait variants under `content/ranker-preview/portraits/` and in browser Cache Storage for reloads.
+
 ## Make a master data release
 
 ```bash

@@ -3,9 +3,10 @@
 // and the write, is a conflict the page resolves by reloading it. Every save rewrites the plan. An enemy board saved before
 // P192 is read on its new scale (A and B unranked) and written that way on its next save.
 import {
-  BOARDS, CAST_GAMES, emptyBoard, emptyCast, emptyProfiles, emptyQuest, identities, outfitIndex, parseBoard, parseCast, parseProfiles, parseQuestCast,
-  profileProblems, questAnchors, questUsed, rankedIdentities, retireTiers, tierPlan,
-  type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type TierCatalog, type UmaProfiles,
+  BOARDS, CANON_PATH, CAST_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyProfiles, emptyQuest, identities,
+  outfitIndex, parseBoard, parseCast, parseProfiles, parseQuestCast, parseRankerCanon,
+  profileProblems, questAnchors, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog,
+  type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
 } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
@@ -48,6 +49,7 @@ export class RankerStore {
 
   /** Saves a board the page edited from `value.revision`; the stored copy gets the next revision. */
   async saveBoard(id: BoardId, value: unknown, catalog: TierCatalog): Promise<BoardState> {
+    if (id === 'umas' && (await this.canon()).canon) throw new RankerInvalid('Edit Uma rankings from the Ranker home.')
     let requested: BoardState
     try { requested = parseBoard(value, id) } catch (error) { throw new RankerInvalid((error as Error).message) }
     const ids = knownIds(id, catalog), units = new Map(catalog.enemies.map((u) => [u.id, u]))
@@ -103,12 +105,36 @@ export class RankerStore {
     return blob ? { cast: parseQuestCast(parse(blob.bytes)), generation: blob.generation } : { cast: null, generation: ABSENT }
   }
 
+  async canon(): Promise<{ canon: RankerCanon | null; generation: string }> {
+    const blob = await this.questBlobs.read(CANON_PATH)
+    return blob ? { canon: parseRankerCanon(parse(blob.bytes)), generation: blob.generation } : { canon: null, generation: ABSENT }
+  }
+
+  /** The app edits the published lanes; the original candidate list, art batches and source provenance stay with them. */
+  async saveCanon(value: unknown, catalog: TierCatalog): Promise<RankerCanon> {
+    const current = await this.canon()
+    if (!current.canon) throw new RankerInvalid('The initial canon has not been published.')
+    if (typeof value !== 'object' || value === null || !('revision' in value) || !('state' in value)) {
+      throw new RankerInvalid('Expected a canon revision and its ranking state.')
+    }
+    if (value.revision !== current.canon.revision) throw new RankerConflict(current.canon)
+    let next: RankerCanon
+    try {
+      next = parseRankerCanon({ ...current.canon, state: value.state, revision: current.canon.revision + 1, publishedAt: this.now().toISOString() })
+      validateCanonCatalog(next, catalog, (await this.profiles()).profiles)
+    } catch (error) {
+      throw new RankerInvalid((error as Error).message)
+    }
+    if (await this.questBlobs.write(CANON_PATH, json(next), current.generation) === null) throw new RankerConflict((await this.canon()).canon)
+    return next
+  }
+
   async saveQuest(value: unknown, catalog: TierCatalog): Promise<QuestCast> {
     let requested: QuestCast
     try { requested = parseQuestCast(value) } catch (error) { throw new RankerInvalid((error as Error).message) }
     const current = await this.quest()
     if ((current.cast?.revision ?? 0) !== requested.revision) throw new RankerConflict(current.cast ?? emptyQuest())
-    const [{ profiles }, boards] = await Promise.all([this.profiles(), this.boards()])
+    const [{ profiles }, boards, { canon }] = await Promise.all([this.profiles(), this.boards(), this.canon()])
     const anchors = new Set(identities(catalog, profiles).map(({ id }) => id))
     const known = new Set([...catalog.umas, ...catalog.enemies].map(({ id }) => id))
     if (requested.parties.some(({ uma }) => !anchors.has(uma)) || Object.keys(requested.categories).some((id) => !known.has(id))) {
@@ -116,7 +142,7 @@ export class RankerStore {
     }
     const used = questUsed(requested)
     const previousPicks = questUsed(current.cast ?? emptyQuest())
-    const active = questAnchors(rankedIdentities(catalog, boards, profiles))
+    const active = questAnchors(rankedIdentities(catalog, boardsWithCanon(boards, canon), profiles))
     if (active.some(({ uma }) => used.has(uma.id) && !previousPicks.has(uma.id))) {
       throw new RankerInvalid('A party’s Uma cannot also fill a Quest slot.')
     }
@@ -131,8 +157,8 @@ export class RankerStore {
   async writePlan(catalog: TierCatalog): Promise<ReturnType<typeof tierPlan>> {
     for (;;) {
       const current = await this.questBlobs.read(PLAN)
-      const [boards, { profiles }, casts, { cast }] = await Promise.all([this.boards(), this.profiles(), this.casts(), this.quest()])
-      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast)
+      const [boards, { profiles }, casts, { cast }, { canon }] = await Promise.all([this.boards(), this.profiles(), this.casts(), this.quest(), this.canon()])
+      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon)
       if (await this.questBlobs.write(PLAN, json(plan), current?.generation ?? ABSENT) !== null) return plan
     }
   }

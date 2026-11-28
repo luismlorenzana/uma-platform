@@ -1,0 +1,228 @@
+
+import { useEffect, useMemo, useState } from 'react'
+import { tierPlan, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
+import { Navigate } from 'react-router'
+import { ApiError, request } from '../../../api/client'
+import type { RankerData } from '../data'
+import { ArtBatches, CandidatePools, TierRows, type BandSet, type Choice } from './Board'
+import { CharacterDialog } from './CharacterDialog'
+import { Relationships } from './Relationships'
+import { applyEdit, isTransferLane, LANES, seedRoster, type Edit, type Lane, type Placement, type Roster } from './model'
+import { portraitCatalog, type PortraitCatalog, type PublishedEnemyGame, type PublishedWorld } from './previews'
+import './preview.css'
+
+type View = Lane | 'relationships' | 'batches'
+const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
+
+const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
+
+function isEdit(value: unknown): value is Edit {
+  if (typeof value !== 'object' || value === null || !('lane' in value) || !LANES.some(({ id }) => id === value.lane) || !('kind' in value)) return false
+  if (value.kind === 'transfer') return isTransferLane(value.lane) && 'to' in value && isTransferLane(value.to) &&
+    'id' in value && typeof value.id === 'string' && 'at' in value && typeof value.at === 'string' && slotPattern.test(value.at) &&
+    'replace' in value && (value.replace === null || typeof value.replace === 'string')
+  if (value.kind === 'place') return 'id' in value && typeof value.id === 'string' && 'at' in value &&
+    typeof value.at === 'string' && (slotPattern.test(value.at) || value.at === 'shortlist' || value.at === 'out') &&
+    (!('replace' in value) || typeof value.replace === 'string')
+  return (value.kind === 'link' || value.kind === 'unlink') && 'from' in value && 'to' in value &&
+    typeof value.from === 'string' && typeof value.to === 'string'
+}
+
+function savedEdits(key: string): Edit[] {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '[]')
+    return Array.isArray(value) ? value.filter(isEdit) : []
+  } catch {
+    return []
+  }
+}
+
+function PreviewEditor({ roster, portraits, canon }: { roster: Roster; portraits: PortraitCatalog; canon?: RankerCanon }) {
+  const key = `uma-ranker-local-preview/1/${roster.seedKey}`
+  const [edits, setEdits] = useState(() => canon ? [] : savedEdits(key))
+  const [published, setPublished] = useState(canon)
+  const [saving, setSaving] = useState(false)
+  const [saveMessage, setSaveMessage] = useState('')
+  const [storageFailed, setStorageFailed] = useState(false)
+  const [capture, setCapture] = useState('')
+  const [view, setView] = useState<View>('uma')
+  const [bandSet, setBandSet] = useState<BandSet>('tiers')
+  const [query, setQuery] = useState('')
+  const [choice, setChoice] = useState<Choice | null>(null)
+  const [place, setPlace] = useState<Placement | undefined>()
+  const state = useMemo(() => edits.reduce((previous, edit) => applyEdit(roster, previous, edit), published?.state ?? roster.baseline), [edits, roster, published])
+  const lane = LANES.find(({ id }) => id === view)?.id
+  const entry = choice && roster.entries.get(choice.id)
+
+  useEffect(() => {
+    if (place) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
+  }, [place, lane])
+
+  const save = (next: Edit[]) => {
+    setEdits(next)
+    if (published) { setSaveMessage(''); return }
+    try {
+      localStorage.setItem(key, JSON.stringify(next))
+      setStorageFailed(false)
+    } catch {
+      setStorageFailed(true)
+    }
+  }
+  const edit = (change: Edit): boolean => {
+    if (saving || applyEdit(roster, state, change) === state) return false
+    save([...edits, change])
+    if (change.kind === 'place' && change.at === place) setPlace(undefined)
+    return true
+  }
+  const publish = async () => {
+    if (!published || !edits.length || saving) return
+    setSaving(true)
+    setSaveMessage('Publishing…')
+    try {
+      const next = await request<RankerCanon>('/api/ranker/canon', {
+        method: 'PUT', body: JSON.stringify({ revision: published.revision, state }),
+      })
+      setPublished(next)
+      setEdits([])
+      setSaveMessage('Published')
+    } catch (error) {
+      setSaveMessage(error instanceof ApiError && error.status === 409
+        ? 'A newer revision was published. Reload before publishing these changes.'
+        : error instanceof ApiError ? (error.body as { error?: string })?.error ?? error.message : String(error))
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined) }
+  const vacancy = (next: Lane, at: Placement) => {
+    if (lane === next && place === at) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
+    changeView(next)
+    setPlace(at)
+  }
+  const captureCanon = async () => {
+    setCapture('Saving canon snapshot…')
+    try {
+      const { file } = await request<{ file: string }>('/api/ranker/preview/capture', {
+        method: 'POST', body: JSON.stringify({ seedKey: roster.seedKey, edits, state, candidates: roster.candidates, batches: roster.batches }),
+      })
+      setCapture(`Snapshot saved · ${file}`)
+    } catch {
+      setCapture('Could not save the canon snapshot.')
+    }
+  }
+
+  return <div className="rp">
+    <header className="rp-top">
+      <div className="rp-inner rp-top-inner">
+        <span className="rp-mark" aria-hidden="true">U</span>
+        <span className="rp-brand">Uma Platform</span>
+        <a href="/" className="rp-brand">Platform home</a>
+        <span className="rp-status"><i /> {published ? `Canon r${published.revision}` : 'Local preview'}</span>
+      </div>
+    </header>
+    <main className="rp-inner">
+      <section className="rp-intro">
+        <h1>Uma Ranker</h1>
+        <dl className="rp-summary">
+          <div><dt>Ranked Uma outfits</dt><dd>{Object.values(state.slots.uma).filter(Boolean).length}</dd></div>
+          <div><dt>Party picks</dt><dd>{LANES.slice(1, 5).reduce((count, { id }) => count + Object.values(state.slots[id]).filter(Boolean).length, 0)}</dd></div>
+          <div><dt>Art batches</dt><dd>{roster.batches.length}</dd></div>
+        </dl>
+      </section>
+      {previewMode && !published && <div className="rp-preview-controls">
+        <span role="status">{capture}</span>
+        <button type="button" onClick={() => void captureCanon()}>Capture canon ({edits.length} edits)</button>
+      </div>}
+      <nav className="rp-nav" aria-label="Ranker">
+        {[...LANES, { id: 'relationships', label: 'Relationships' }, { id: 'batches', label: 'Art batches' }].map(({ id, label }) =>
+          <button type="button" key={id} aria-pressed={view === id} onClick={() => changeView(id as View)}>{label}</button>)}
+        <a className="rp-shortlist-link" href="/ranker/quest">Quest casting</a>
+        {published && <a className="rp-shortlist-link" href="/ranker/cyberpunk">Cyberpunk casting</a>}
+        {published && <a className="rp-shortlist-link" href="/ranker/legacy">Source boards</a>}
+      </nav>
+      <div className="rp-workspace">
+        <div className="rp-toolbar">
+          {lane && <>
+            <div className="rp-band-switch" role="group" aria-label="Rank rows">
+              <button type="button" aria-pressed={bandSet === 'tiers'} onClick={() => setBandSet('tiers')}>Tiers 1–5</button>
+              <button type="button" aria-pressed={bandSet === 'dlc'} onClick={() => setBandSet('dlc')}>DLC 1–5</button>
+            </div>
+            <label className="rp-search"><span aria-hidden="true">⌕</span><input type="search" value={query} placeholder="Find a character or franchise" aria-label="Find a character or franchise" onChange={(event) => setQuery(event.target.value)} /></label>
+            <a className="rp-shortlist-link" href="#rp-shortlist">Shortlist ↓</a>
+          </>}
+          <div className="rp-preview-controls">
+            <span role="status">{published ? saveMessage || (edits.length ? 'Unpublished changes' : '') :
+              storageFailed ? 'Edits will last until you close this page' : edits.length ? 'Edits saved in this browser' : 'Imported snapshot'}</span>
+            <button type="button" disabled={saving || edits.length === 0} onClick={() => save(edits.slice(0, -1))}>Undo</button>
+            {published && <button type="button" className="rp-primary" disabled={saving || edits.length === 0} onClick={() => void publish()}>Publish changes</button>}
+          </div>
+        </div>
+        {lane && <>
+          <TierRows roster={roster} state={state} lane={lane} bandSet={bandSet} query={query.trim()} portraits={portraits} select={setChoice} onVacancy={vacancy} />
+          <CandidatePools roster={roster} state={state} lane={lane} query={query.trim()} portraits={portraits}
+            target={place} select={setChoice} clearTarget={() => setPlace(undefined)} />
+        </>}
+        {view === 'relationships' && <Relationships roster={roster} state={state} portraits={portraits} edit={edit} />}
+        {view === 'batches' && <ArtBatches roster={roster} portraits={portraits} />}
+      </div>
+    </main>
+    {choice && entry && <CharacterDialog key={`${choice.lane}/${choice.id}`} choice={choice} entry={entry} roster={roster}
+      state={state} portraits={portraits} close={() => setChoice(null)} select={setChoice} edit={edit} />}
+  </div>
+}
+
+export default function RankerPreview({ live = false }: { live?: boolean }) {
+  const [roster, setRoster] = useState<Roster | null>(null)
+  const [canon, setCanon] = useState<RankerCanon>()
+  const [fallback, setFallback] = useState(false)
+  const [worlds, setWorlds] = useState<PublishedWorld[]>([])
+  const [enemyGames, setEnemyGames] = useState<PublishedEnemyGame[]>([])
+  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames), [worlds, enemyGames])
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    const controller = new AbortController()
+    const options = { signal: controller.signal }
+    if (previewMode && !live) void navigator.serviceWorker?.register('/ranker/preview-portrait-worker.js', { scope: '/ranker/preview' }).catch(() => undefined)
+    void Promise.all([
+      request<RankerData>('/api/ranker', options),
+      live ? Promise.resolve(null) : request<TierPlan>('/api/ranker/preview/baseline', options),
+    ]).then(([data, plan]) => {
+      if (controller.signal.aborted) return
+      if (live && !data.canon) { setFallback(true); return }
+      const seedRelease = import.meta.env.VITE_RANKER_PREVIEW_SEED_RELEASE || data.release
+      const active = live ? data.canon ?? undefined : undefined
+      const baseline = plan ?? tierPlan(data.catalog, data.states, data.profiles, data.builtAt, data.casts, data.quest)
+      setCanon(active)
+      setRoster(seedRoster(data, baseline, seedRelease, active))
+    })
+      .catch((failure: unknown) => {
+        if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : String(failure))
+      })
+    void Promise.allSettled([
+      request<PublishedWorld[]>(live ? '/api/art/universes?ranker=1' : '/api/art/universes', options),
+      live ? Promise.resolve(null) : request<PublishedWorld>('/api/ranker/preview/quest-looks', options),
+    ]).then(([albums, quest]) => {
+      if (controller.signal.aborted) return
+      const published = albums.status === 'fulfilled' ? albums.value : []
+      if (quest.status === 'fulfilled' && quest.value) {
+        const extra = quest.value
+        setWorlds([...published.filter((world) => world.id !== extra.id), extra])
+      }
+      else setWorlds(published)
+    })
+    void request<PublishedEnemyGame[]>('/api/enemy-art/games', options)
+      .then((games) => { if (!controller.signal.aborted) setEnemyGames(games) })
+      .catch(() => undefined)
+    return () => controller.abort()
+  }, [live])
+
+  if (fallback) return <Navigate to="/ranker/legacy" replace />
+  if (roster) return <PreviewEditor roster={roster} portraits={portraits} canon={canon} />
+  return <div className="rp rp-loading" role={error ? 'alert' : 'status'}>
+    <h1>Uma Ranker</h1>
+    <p>{error ?? 'Loading the local ranking snapshot…'}</p>
+    {error && <button type="button" onClick={() => window.location.reload()}>Try again</button>}
+  </div>
+}

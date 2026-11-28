@@ -1,6 +1,6 @@
 import {
   BOARDS, FRANCHISES, QUEST_KINGDOMS, QUEST_MEMBER_IDS, QUEST_PEOPLES, QUEST_POWERS,
-  boardOf, isQuestCategory, isQuestPower, outfitIndex, pools, questCandidates, questCategory, questCategoryName,
+  boardOf, boardsWithCanon, isQuestCategory, isQuestPower, outfitIndex, pools, questCandidates, questCategory, questCategoryName,
   questParty, questPlan, questUsed, rankedIdentities, seedQuestCast, swapQuestMembers, withQuestParty,
   type QuestCandidate, type QuestCast, type QuestCategory, type QuestMember, type QuestPick, type QuestPlan, type QuestPlanPick,
 } from '@uma-platform/tiers'
@@ -21,7 +21,8 @@ const preview = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '
 const franchise = (id: QuestCandidate['franchise']) => id === 'uma' ? 'Uma Musume' : FRANCHISES.find((item) => item.id === id)?.label ?? id
 const rankLabel = (candidate: QuestCandidate) => `${boardOf(candidate.board)?.title} · ${candidate.tier ?? 'Unranked'}`
 
-export function questInputs({ catalog, states, profiles, casts, quest }: RankerData) {
+export function questInputs({ catalog, states: raw, profiles, casts, quest, canon }: RankerData) {
+  const states = boardsWithCanon(raw, canon)
   const ranked = rankedIdentities(catalog, states, profiles)
   const candidates = questCandidates(catalog, states, profiles, pools(catalog, states, profiles))
   return { ranked, candidates, initial: quest ?? seedQuestCast(ranked, candidates, casts.cyberpunk) }
