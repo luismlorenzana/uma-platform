@@ -2,7 +2,7 @@
 // (P193); each edit shows at once and saves in the background, one save a board (or casting) at a time, always from the
 // last revision the server returned. A save the server refuses as stale (409) replaces it with the server's copy and says
 // so. Undo keeps each board's and each casting's history.
-import type { BoardId, BoardState, BoardStates, CastGame, EnemyCast, TierCatalog, UmaProfiles } from '@uma-platform/tiers'
+import type { BoardId, BoardState, BoardStates, CastGame, EnemyCast, QuestCast, TierCatalog, UmaProfiles } from '@uma-platform/tiers'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, request } from '../../api/client'
 
@@ -13,6 +13,7 @@ export interface RankerData {
   states: BoardStates
   profiles: UmaProfiles
   casts: Record<CastGame, EnemyCast>
+  quest?: QuestCast | null
   imports: { franchise: string; source: string; filter: string; importedAt: string; units: number }[]
 }
 export type SaveState = 'saved' | 'saving' | 'failed'
@@ -33,6 +34,7 @@ interface Ranker {
   editCast: (game: CastGame, next: EnemyCast) => void
   undoCast: (game: CastGame) => void
   canUndoCast: (game: CastGame) => boolean
+  setQuest: (cast: QuestCast) => void
   reload: () => Promise<void>
   dismiss: () => void
 }
@@ -200,10 +202,11 @@ export function RankerProvider({ children }: { children: ReactNode }) {
     await load()
   }, [load])
 
+  const setQuest = useCallback((quest: QuestCast) => setData((current) => current && { ...current, quest }), [])
   const value = useMemo<Ranker>(() => ({
     data, error, notice, saving, edit, undo, canUndo: (board) => (history[board]?.length ?? 0) > 0, editProfiles,
-    editCast, undoCast, canUndoCast: (game) => (castHistory[game]?.length ?? 0) > 0, reload, dismiss: () => setNotice(null),
-  }), [data, error, notice, saving, edit, undo, history, editProfiles, editCast, undoCast, castHistory, reload])
+    editCast, undoCast, canUndoCast: (game) => (castHistory[game]?.length ?? 0) > 0, setQuest, reload, dismiss: () => setNotice(null),
+  }), [data, error, notice, saving, edit, undo, history, editProfiles, editCast, undoCast, castHistory, setQuest, reload])
   return (
     <Context.Provider value={value}>
       {children}

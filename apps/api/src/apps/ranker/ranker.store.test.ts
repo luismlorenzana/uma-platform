@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { emptyBoard, emptyCast, emptyProfiles, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
+import { emptyBoard, emptyCast, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
 import { afterAll, describe, expect, it } from 'vitest'
 import { ABSENT, DirectoryBlobStore } from '../../store/blob-store'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
@@ -34,6 +34,27 @@ describe('the blob store', () => {
 })
 
 describe('the Ranker store', () => {
+  it('keeps Quest revisions and the exported plan independent of Cyberpunk and rejects unknown picks', async () => {
+    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
+    const cyber = await store.saveCast('cyberpunk', { ...emptyCast('cyberpunk'),
+      umas: [{ uma: '701', faction: 'f1', boss: 'al-a', subBosses: [null, null, null] }] }, catalog)
+    await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'T1', note: '' }] }, catalog)
+    const party = emptyQuestParty('701')
+    party.members.human = { id: 'al-a', board: 'azurlane-bosses', tier: null }
+    party.antagonists.uma = { id: 'gi-1', board: 'genshin-bosses', tier: null }
+    const draft = { ...emptyQuest(), categories: { 'al-a': 'human', 'gi-1': 'vampires' }, parties: [party] }
+    await expect(store.saveQuest({ ...draft, categories: { ...draft.categories, 'unknown-unit': 'elf' } }, catalog)).rejects.toBeInstanceOf(RankerInvalid)
+    const [first, second] = await Promise.allSettled([store.saveQuest(draft, catalog), store.saveQuest(draft, catalog)])
+    const outcomes = [first, second]
+    expect(outcomes.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
+    expect(outcomes).toContainEqual({ status: 'rejected', reason: expect.any(RankerConflict) })
+    expect((await store.quest()).cast).toMatchObject({ kind: 'party-cast', revision: 1 })
+    expect((await store.cast('cyberpunk')).cast).toEqual(cyber)
+    expect((await store.writePlan(catalog)).partyCasts.quest.tiers[0]?.parties[0]).toMatchObject({
+      id: '701', antagonist: { id: 'gi-1', outsideKingdom: true },
+      members: { human: { pick: { id: 'al-a', category: 'human' } } },
+    })
+  })
   it('starts every board empty, saves from a revision, and refuses a stale one', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     const empty = (await store.board('umas')).state

@@ -94,7 +94,7 @@
   <p class="eyebrow">uma-platform · the platform app · P127–P136 · live 2026-11-11</p>
   <h1>One signed-in home for the platform's tools<span>.</span></h1>
   <p class="lead">An Uma Platform website in the <code>uma-rpg</code> project, with Google sign-in and the games' shell. Each sub-app opens from its own tile: first the <b>Uma Ranker</b> (today's Studio boards, moved online), then <b>Uma Character Art</b> (uma-quest's Album, moved here). Live at <a href="https://uma-platform.web.app">uma-platform.web.app</a> since SH1 and SH2; Google sign-in is set up.</p>
-  <nav><a href="#apps">Sub-apps</a><a href="#map">How it fits</a><a href="#cloud">Cloud</a><a href="#cost">Cost</a><a href="#casting">Enemy casting</a><a href="#packets">Packets</a><a href="#calls">Calls</a><a href="#steps">Your steps</a><a href="../README.md">Markdown</a></nav>
+  <nav><a href="#apps">Sub-apps</a><a href="#map">How it fits</a><a href="#cloud">Cloud</a><a href="#cost">Cost</a><a href="#casting">Enemy casting</a><a href="#quest-casting">Quest casting</a><a href="#packets">Packets</a><a href="#calls">Calls</a><a href="#steps">Your steps</a><a href="../README.md">Markdown</a></nav>
   <div class="tiles">
     <div class="tile"><b>2</b><span>sub-apps first: Ranker, Character Art</span></div>
     <div class="tile"><b>10 + F</b><span>tiers on Playable Umas: ten art batches and F, not used</span></div>
@@ -136,6 +136,35 @@
       </tbody>
     </table></div>
     <p class="note">Calls AP103–AP109 in the README. The cards above are a sketch: no character art or names on this page.</p>
+  </section>
+
+  <section class="card" id="quest-casting">
+    <h2>Uma Quest casting</h2>
+    <p>The signed-in Ranker page has a category editor and the party cards, with the counts on the Ranker home tile.
+      <a href="https://uma-platform.web.app/ranker/quest">Open Quest casting</a></p>
+    <table>
+      <thead><tr><th>Call</th><th>Quest casting</th></tr></thead>
+      <tbody>
+        <tr><td>AP110</td><td>Use <b>Parties</b> to cast slots or <b>Quest categories</b> to review candidates with their board art.</td></tr>
+        <tr><td>AP111</td><td><b>Party peoples</b> are Human, Elf, Tiefling and Aasimar, 50 each. <b>Antagonist powers</b> target 25 each. Use <b>Not for Quest</b> to exclude a candidate.</td></tr>
+        <tr><td>AP112</td><td>50 parties follow Playable Umas T1–T5. Every wave sends one party to each kingdom in order. T6–T10 are parked.</td></tr>
+        <tr><td>AP113</td><td>Each Cyberpunk Boss suggests a Human. Her three Sub-bosses suggest Elf, Tiefling and Aasimar in order. Quest lets you swap the suggestions.</td></tr>
+        <tr><td>AP114</td><td>Fill four ally slots and five personal antagonist slots. Pickers have portraits. A kingdom mismatch or changed rank shows a warning. A character fills one Quest slot.</td></tr>
+        <tr><td>AP115</td><td>The private <code>ranker/casts/quest.json</code> stores revisions, categories and picks. A stale revision gets HTTP 409.</td></tr>
+        <tr><td>AP116</td><td><code>partyCasts.quest</code> carries <code>tiers</code>, <code>byPeople</code>, <code>byPower</code> and <code>counts</code>. The story team reads it through <code>pnpm ranker:pull</code>.</td></tr>
+      </tbody>
+    </table>
+    <table>
+      <thead><tr><th>Kingdom</th><th>Outer power</th><th>Inner power</th></tr></thead>
+      <tbody>
+        <tr><td>Aldenmark</td><td>Orc amazons</td><td>Succubi</td></tr>
+        <tr><td>Sunreach</td><td>Dragon girls</td><td>Vampires</td></tr>
+        <tr><td>Sylvane</td><td>Beastgirls</td><td>Thorn Court</td></tr>
+        <tr><td>The Northmarch</td><td>Dark elves</td><td>Frost brides</td></tr>
+        <tr><td>Corvenna</td><td>Lamia and sirens</td><td>Kitsune</td></tr>
+      </tbody>
+    </table>
+    <p><a href="../README.md#uma-quest-casting">Quest casting data contract</a></p>
   </section>
 
   <section class="card" id="map">

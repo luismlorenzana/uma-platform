@@ -22,8 +22,10 @@ export class RankerController {
   /** Everything the pages draw: the catalog, every board, the profiles, each game's enemy casting, the imports. */
   @Get()
   async all() {
-    const [loaded, states, profiles, casts] = await Promise.all([this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.casts()])
-    return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, states, profiles: profiles.profiles, casts, imports: loaded.imports }
+    const [loaded, states, profiles, casts, quest] = await Promise.all([
+      this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.casts(), this.store.quest(),
+    ])
+    return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, states, profiles: profiles.profiles, casts, quest: quest.cast, imports: loaded.imports }
   }
 
   /** A few numbers for the home tile (AP4). */
@@ -59,6 +61,12 @@ export class RankerController {
   /** A game's enemy casting (P193): Uma Cyberpunk's Bosses and Sub-bosses, Uma by Uma. */
   @Put('casts/:game')
   async saveCast(@Param('game') game: string, @Body() body: unknown) {
+    if (game === 'quest') return guarded(async () => {
+      const { catalog } = await this.catalogs.get()
+      const saved = await this.store.saveQuest(body, catalog)
+      await this.store.writePlan(catalog)
+      return saved
+    })
     if (!isCastGame(game)) throw new NotFoundException({ error: 'No such game' })
     return guarded(async () => {
       const { catalog } = await this.catalogs.get()
