@@ -173,6 +173,44 @@ Boss from every franchise's SS and three Sub-bosses from their S, where an enemy
 | AP108 | **The plan carries it** (`enemyCasts.cyberpunk`): `tiers` (T1–T10, each Uma with her faction and her four picks, each pick's name, franchise, tier and fit), `byFaction` (the same Umas by faction, with Boss and Sub-boss counts), `outside`, and `counts` (cast, open, misfits, and SS and S left to cast) |
 | AP109 | **The enemy boards it reads** (P192, P194): SS, S and F on every enemy board, F "won't use" and never flowing down; the Azur Lane board holds every Azur Lane unit |
 
+## Uma Quest casting
+
+[Quest casting](https://uma-platform.web.app/ranker/quest) sits under the signed-in Ranker. Its story uses **Party
+peoples** and **Antagonist powers**. Source boards and franchises describe where a candidate came from. Every
+candidate has one Quest category, independent of her source rank and Cyberpunk role.
+
+| Call | Behavior |
+|---|---|
+| AP110 | The Ranker home tile shows filled ally and antagonist slots. The Quest page has **Parties** and **Quest categories** views. |
+| AP111 | Party peoples are Human, Elf, Tiefling and Aasimar, with 50 candidates targeted for each. Antagonist powers target 25 each. **Not for Quest** is explicit. **Uncategorized** means no assignment yet. Filter by source board, franchise, tier and Quest category. Assign one card or a selection using the board's portraits and source art. |
+| AP112 | The first ten identities in each of T1–T5 anchor the parties. Each group of five is a wave. Within the wave the kingdoms are Aldenmark, Sunreach, Sylvane, The Northmarch and Corvenna. T6–T10 are shown as parked. Additional identities in an active tier are parked, and an underfilled tier keeps its own wave numbers. |
+| AP113 | A group's **Human** starts as its Cyberpunk Boss. Sub-bosses in source order start as Elf, Tiefling and Aasimar. Quest swaps carry the members' personal antagonists along and update their categories. Quest owns a separate cast. |
+| AP114 | The four ally and five antagonist slots use portrait pickers. An antagonist picker starts with the kingdom's powers and can show any power. A changed source tier or a different kingdom displays a warning. Each candidate can fill only one Quest slot. |
+| AP115 | The private file is `ranker/casts/quest.json` with `kind: "party-cast"` and `schemaVersion: 1`. It stores `categories` by candidate ID, `parties` by Uma ID and a revision. An ally or antagonist pick stores its ID, source board and source tier when picked. `PUT /api/ranker/casts/quest` rejects unknown IDs and returns HTTP 409 for a stale revision. `pnpm ranker:plan --seed-quest` initializes the file only when absent. |
+| AP116 | `pnpm ranker:pull` mirrors the private cast file and plan. Story authoring reads `partyCasts.quest` as documented below. The existing `enemyCasts.cyberpunk` contract stays on its own path. |
+
+| Kingdom | Outer power | Inner power |
+|---|---|---|
+| Aldenmark | Orc amazons · `orc-amazons` | Succubi · `succubi` |
+| Sunreach | Dragon girls · `dragon-girls` | Vampires · `vampires` |
+| Sylvane | Beastgirls · `beastgirls` | Thorn Court · `thorn-court` |
+| The Northmarch | Dark elves · `dark-elves` | Frost brides · `frost-brides` |
+| Corvenna | Lamia and sirens · `lamia-sirens` | Kitsune · `kitsune` |
+
+`partyCasts.quest` is additive to tier plan schema 2 and has its own schema version 1.
+
+| Field | Contract |
+|---|---|
+| `game`, `schemaVersion`, `revision`, `updatedAt` | `quest`, 1, and the private cast revision and timestamp. A Cyberpunk suggestion before the first save has revision 0. |
+| `tiers[]` | `tier`, `parties[]` in ranking order, and `parked[]` with `id`, `name`, `defaultOutfit` and `order`. |
+| `tiers[].parties[]` | Uma pick fields, `characterId`, `defaultOutfit`, `order`, `wave`, `kingdom`, the Uma's `antagonist`, and `members` keyed by `human`, `elf`, `tiefling`, `aasimar`. Each member is `{ pick, antagonist }`. Open picks are `null`. |
+| Pick fields | `id`, `name`, `franchise`, `board`, `boardTier`, `category`, `tierChanged`, and `outsideKingdom`. `boardTier` is current and can be `null`. The Uma anchor uses category `uma`. |
+| `byPeople[]`, `byPower[]` | Each entry holds `id`, `name`, `target`, `categorized`, `filled` and `picks[]`. Pick entries identify the owning `uma`, `member` slot, `role` and resolved `pick`. |
+| `counts` | `parties`, `allies`, and `antagonists`, each with `filled`, `open`, and `target`. Targets are 50, 200 and 250. |
+
+The Quest story casts every character as an adult. Character names and their art come from the private Ranker records.
+[Desktop page](previews/platform-app.html#quest-casting)
+
 ## Uma Character Art
 
 Current gallery (P218): Farm and Cyberpunk universe pictures appear beside master-data references. Support-card art, RPG/Quest universes (including high-fantasy), legacy battle keys, baselines, chibi animation views, source records and Adult labels are retired from this gallery. Private originals, published image files and game releases remain available to their existing consumers. The reference badge is `master-data`.

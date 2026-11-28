@@ -6,6 +6,7 @@ import { BoardPage } from './BoardPage'
 import { CastPage } from './CastPage'
 import { RankerProvider } from './data'
 import { RankerHome } from './RankerHome'
+import { QuestPage } from './QuestPage'
 
 export default function Ranker() {
   return (
@@ -13,6 +14,7 @@ export default function Ranker() {
       <Routes>
         <Route index element={<RankerHome />} />
         <Route path="cyberpunk" element={<CastPage game="cyberpunk" />} />
+        <Route path="quest" element={<QuestPage />} />
         <Route path=":board" element={<BoardPage />} />
       </Routes>
     </RankerProvider>

@@ -3,8 +3,9 @@
 // and the write, is a conflict the page resolves by reloading it. Every save rewrites the plan. An enemy board saved before
 // P192 is read on its new scale (A and B unranked) and written that way on its next save.
 import {
-  BOARDS, CAST_GAMES, emptyBoard, emptyCast, emptyProfiles, outfitIndex, parseBoard, parseCast, parseProfiles, profileProblems, retireTiers, tierPlan,
-  type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type TierCatalog, type UmaProfiles,
+  BOARDS, CAST_GAMES, emptyBoard, emptyCast, emptyProfiles, emptyQuest, identities, outfitIndex, parseBoard, parseCast, parseProfiles, parseQuestCast,
+  profileProblems, questAnchors, questUsed, rankedIdentities, retireTiers, tierPlan,
+  type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type TierCatalog, type UmaProfiles,
 } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
@@ -20,6 +21,7 @@ const parse = (bytes: Uint8Array): unknown => JSON.parse(decoder.decode(bytes)) 
 export const boardPath = (id: BoardId) => `boards/${id}.json`
 export const PROFILES = 'profiles.json'
 export const castPath = (game: CastGame) => `casts/${game}.json`
+export const QUEST_CAST = 'casts/quest.json'
 export const PLAN = 'plan.json'
 
 /** Ids a board's entries may name: outfits on Playable Umas, characters on Uma NPCs, units elsewhere (AP16). */
@@ -30,7 +32,7 @@ function knownIds(board: BoardId, catalog: TierCatalog): Set<string> {
 }
 
 export class RankerStore {
-  constructor(private readonly blobs: BlobStore, private readonly now: () => Date = () => new Date()) {}
+  constructor(private readonly blobs: BlobStore, private readonly now: () => Date = () => new Date(), private readonly questBlobs = blobs) {}
 
   async board(id: BoardId): Promise<{ state: BoardState; generation: string }> {
     const blob = await this.blobs.read(boardPath(id))
@@ -96,11 +98,42 @@ export class RankerStore {
     return saved
   }
 
-  /** The plan from what's stored now; written back so local tools can pull it. A lost race just means a newer plan. */
+  async quest(): Promise<{ cast: QuestCast | null; generation: string }> {
+    const blob = await this.questBlobs.read(QUEST_CAST)
+    return blob ? { cast: parseQuestCast(parse(blob.bytes)), generation: blob.generation } : { cast: null, generation: ABSENT }
+  }
+
+  async saveQuest(value: unknown, catalog: TierCatalog): Promise<QuestCast> {
+    let requested: QuestCast
+    try { requested = parseQuestCast(value) } catch (error) { throw new RankerInvalid((error as Error).message) }
+    const current = await this.quest()
+    if ((current.cast?.revision ?? 0) !== requested.revision) throw new RankerConflict(current.cast ?? emptyQuest())
+    const [{ profiles }, boards] = await Promise.all([this.profiles(), this.boards()])
+    const anchors = new Set(identities(catalog, profiles).map(({ id }) => id))
+    const known = new Set([...catalog.umas, ...catalog.enemies].map(({ id }) => id))
+    if (requested.parties.some(({ uma }) => !anchors.has(uma)) || Object.keys(requested.categories).some((id) => !known.has(id))) {
+      throw new RankerInvalid('The Quest cast or categories name an unknown character.')
+    }
+    const used = questUsed(requested)
+    const previousPicks = questUsed(current.cast ?? emptyQuest())
+    const active = questAnchors(rankedIdentities(catalog, boards, profiles))
+    if (active.some(({ uma }) => used.has(uma.id) && !previousPicks.has(uma.id))) {
+      throw new RankerInvalid('A party’s Uma cannot also fill a Quest slot.')
+    }
+    const saved = { ...requested, revision: requested.revision + 1, updatedAt: this.now().toISOString() }
+    if (await this.questBlobs.write(QUEST_CAST, json(saved), current.generation) === null) {
+      throw new RankerConflict((await this.quest()).cast ?? emptyQuest())
+    }
+    return saved
+  }
+
+  /** Re-read the inputs after a competing plan write so the mirror catches the most recent saves. */
   async writePlan(catalog: TierCatalog): Promise<ReturnType<typeof tierPlan>> {
-    const plan = tierPlan(catalog, await this.boards(), (await this.profiles()).profiles, this.now().toISOString(), await this.casts())
-    const current = await this.blobs.read(PLAN)
-    await this.blobs.write(PLAN, json(plan), current?.generation ?? ABSENT)
-    return plan
+    for (;;) {
+      const current = await this.questBlobs.read(PLAN)
+      const [boards, { profiles }, casts, { cast }] = await Promise.all([this.boards(), this.profiles(), this.casts(), this.quest()])
+      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast)
+      if (await this.questBlobs.write(PLAN, json(plan), current?.generation ?? ABSENT) !== null) return plan
+    }
   }
 }

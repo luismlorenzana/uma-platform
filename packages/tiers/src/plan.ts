@@ -7,6 +7,7 @@ import {
 } from './model.js'
 import { defaultOutfit, identities, identityByOutfit, outfitPick, ownOutfits, playstyleOf, type UmaIdentity, type UmaProfiles } from './profiles.js'
 import { CAST_GAMES, castPlan, emptyCast, type CastGame, type EnemyCast } from './cast.js'
+import { questCandidates, questPlan, seedQuestCast, type QuestCast } from './quest-cast.js'
 
 export type Pools = Record<BoardId, PoolMember[]>
 
@@ -74,7 +75,7 @@ export function rankedIdentities(catalog: TierCatalog, states: BoardStates, prof
 const group = (i: RankedIdentity): number => (inBatch(i) ? 0 : i.tier === null ? 1 : 2)
 
 /** The plan every later tool reads (schema 2, P131); since P193 with each game's enemy casting. */
-export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: UmaProfiles, generatedAt: string, casts: Partial<Record<CastGame, EnemyCast>> = {}) {
+export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: UmaProfiles, generatedAt: string, casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null) {
   const all = pools(catalog, states, profiles), stats = allStats(catalog, states, profiles, all)
   const umas = new Map(catalog.umas.map((u) => [u.id, u])), enemies = new Map(catalog.enemies.map((u) => [u.id, u]))
   const outfits = outfitIndex(catalog), byOutfit = identityByOutfit(catalog, profiles)
@@ -94,6 +95,8 @@ export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: Um
     return unit ? { name: unit.name, franchise: unit.franchise, category: unit.category } : { name: id }
   }
   const ranked = rankedIdentities(catalog, states, profiles), careers = ranked.filter(inBatch).length
+  const questPool = questCandidates(catalog, states, profiles, all)
+  const parties = quest ?? seedQuestCast(ranked, questPool, casts.cyberpunk ?? emptyCast('cyberpunk'))
   return {
     schemaVersion: 2, kind: 'tier-plan', generatedAt, release: catalog.release, profilesRevision: profiles.revision,
     umaTiers: UMA_TIERS.map((t) => t.id), playableTiers: PLAYABLE_TIERS.map((t) => t.id), tierOrder: TIERS.map((t) => t.id),
@@ -121,6 +124,7 @@ export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: Um
     playstyles: playstyleCounts(catalog, states, profiles),
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
     enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, states, ranked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
+    partyCasts: { quest: questPlan(ranked, questPool, parties) },
   }
 }
 export type TierPlan = ReturnType<typeof tierPlan>
