@@ -1,6 +1,6 @@
 // The Ranker's routes (RK1), under /api/ranker, behind the owner guard like every route.
 import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
-import { boardOf, BOARDS, inBatch, inCast, isCastGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
+import { boardOf, boardsWithCanon, BOARDS, inBatch, inCast, isCastGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
 import { CatalogService } from './catalog.service'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
 
@@ -22,16 +22,18 @@ export class RankerController {
   /** Everything the pages draw: the catalog, every board, the profiles, each game's enemy casting, the imports. */
   @Get()
   async all() {
-    const [loaded, states, profiles, casts, quest] = await Promise.all([
-      this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.casts(), this.store.quest(),
+    const [loaded, states, profiles, casts, quest, canon] = await Promise.all([
+      this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.casts(), this.store.quest(), this.store.canon(),
     ])
-    return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, states, profiles: profiles.profiles, casts, quest: quest.cast, imports: loaded.imports }
+    return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, states, profiles: profiles.profiles, casts,
+      quest: quest.cast, canon: canon.canon, imports: loaded.imports }
   }
 
   /** A few numbers for the home tile (AP4). */
   @Get('summary')
   async summary() {
-    const [loaded, states, { profiles }] = await Promise.all([this.catalogs.get(), this.store.boards(), this.store.profiles()])
+    const [loaded, raw, { profiles }, { canon }] = await Promise.all([this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.canon()])
+    const states = boardsWithCanon(raw, canon)
     const all = pools(loaded.catalog, states, profiles), tiers = new Map(states.umas.entries.map((e) => [e.id, e.tier]))
     const batched = all.umas.filter((m) => inCast('umas', tiers.get(m.id))).length
     const umas = rankedIdentities(loaded.catalog, states, profiles).filter(inBatch).length
@@ -45,6 +47,16 @@ export class RankerController {
   @Get('plan')
   async plan() {
     return this.store.writePlan((await this.catalogs.get()).catalog)
+  }
+
+  @Put('canon')
+  async saveCanon(@Body() body: unknown) {
+    return guarded(async () => {
+      const { catalog } = await this.catalogs.get()
+      const saved = await this.store.saveCanon(body, catalog)
+      await this.store.writePlan(catalog)
+      return saved
+    })
   }
 
   @Put('boards/:board')

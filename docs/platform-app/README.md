@@ -211,6 +211,23 @@ candidate has one Quest category, independent of her source rank and Cyberpunk r
 The Quest story casts every character as an adult. Character names and their art come from the private Ranker records.
 [Desktop page](previews/platform-app.html#quest-casting)
 
+## Published Ranker canon
+
+[Uma Ranker](https://uma-platform.web.app/ranker) opens the authored boards. The private `ranker/canon.json` stores the
+rankings by slot, candidate lists, Not using lists, directed links and original art batches. The initial browser
+snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new revision with a stale-write check.
+
+| Call | Behavior |
+|---|---|
+| AP117 | Uma, Human, Elves, Tieflings, Aasimar and Enemies each have Tiers 1–5, DLC 1–5, the shortlist and Not using. A tier and a spot identify the same party position across the five shared lanes. |
+| AP118 | Relationships show Tiers 1–5 in both portrait lists and in outgoing and incoming links. Authored links are retained when an endpoint changes tier. |
+| AP119 | `plan.json` keeps schema 2. `rankerCanon` schema 1 exports `revision`, `publishedAt`, `lanes`, `relationships` and `artBatches`. Lane IDs are `uma`, `human`, `elf`, `tiefling`, `aasimar`, `enemies`. |
+| AP120 | Each lane has all ten `tiers`, ordered `slots` with 1-based `spot` and a resolved `pick` or null, plus `shortlist` and `notUsing`. Pick IDs resolve to the source catalog. Relationships carry section and endpoint identities with an `active` flag. |
+| AP121 | The export and Character Art read the canon's Uma order. The original art batches and Cyberpunk casting remain separately addressable. The Quest cast is aligned at cutover to the same-slot Human, Elf, Tiefling and Aasimar roles. |
+| AP122 | Downstream tools pull the private canon and plan via `pnpm ranker:pull`. The source-board and casting tools remain accessible from the Ranker. |
+
+[Desktop page](previews/platform-app.html#ranker-canon)
+
 ## Uma Character Art
 
 Current gallery (P218): Farm and Cyberpunk universe pictures appear beside master-data references. Support-card art, RPG/Quest universes (including high-fantasy), legacy battle keys, baselines, chibi animation views, source records and Adult labels are retired from this gallery. Private originals, published image files and game releases remain available to their existing consumers. The reference badge is `master-data`.

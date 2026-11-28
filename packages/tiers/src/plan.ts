@@ -8,6 +8,7 @@ import {
 import { defaultOutfit, identities, identityByOutfit, outfitPick, ownOutfits, playstyleOf, type UmaIdentity, type UmaProfiles } from './profiles.js'
 import { CAST_GAMES, castPlan, emptyCast, type CastGame, type EnemyCast } from './cast.js'
 import { questCandidates, questPlan, seedQuestCast, type QuestCast } from './quest-cast.js'
+import { boardsWithCanon, canonPlan, type RankerCanon } from './ranker-canon.js'
 
 export type Pools = Record<BoardId, PoolMember[]>
 
@@ -75,7 +76,9 @@ export function rankedIdentities(catalog: TierCatalog, states: BoardStates, prof
 const group = (i: RankedIdentity): number => (inBatch(i) ? 0 : i.tier === null ? 1 : 2)
 
 /** The plan every later tool reads (schema 2, P131); since P193 with each game's enemy casting. */
-export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: UmaProfiles, generatedAt: string, casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null) {
+export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profiles: UmaProfiles, generatedAt: string,
+  casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null, canon?: RankerCanon | null) {
+  const states = boardsWithCanon(sourceBoards, canon)
   const all = pools(catalog, states, profiles), stats = allStats(catalog, states, profiles, all)
   const umas = new Map(catalog.umas.map((u) => [u.id, u])), enemies = new Map(catalog.enemies.map((u) => [u.id, u]))
   const outfits = outfitIndex(catalog), byOutfit = identityByOutfit(catalog, profiles)
@@ -95,6 +98,7 @@ export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: Um
     return unit ? { name: unit.name, franchise: unit.franchise, category: unit.category } : { name: id }
   }
   const ranked = rankedIdentities(catalog, states, profiles), careers = ranked.filter(inBatch).length
+  const cyberpunkRanked = canon ? rankedIdentities(catalog, sourceBoards, profiles) : ranked
   const questPool = questCandidates(catalog, states, profiles, all)
   const parties = quest ?? seedQuestCast(ranked, questPool, casts.cyberpunk ?? emptyCast('cyberpunk'))
   return {
@@ -119,12 +123,13 @@ export function tierPlan(catalog: TierCatalog, states: BoardStates, profiles: Um
       defaultOutfit: i.defaultOutfit, tier: i.tier, batch: isUmaTier(i.tier) ? batchOf(i.tier) : null, notUsed: i.tier === 'F', order: i.order, outfits: i.ranked,
     })),
     /** The ten art batches: each tier's outfits in order (P131). */
-    batches: UMA_TIERS.map((t) => ({ batch: batchOf(t.id), tier: t.id, outfits: states.umas.entries.filter((e) => e.tier === t.id && outfits.has(Number(e.id))).map((e) => Number(e.id)) })),
+    batches: canon?.batches ?? UMA_TIERS.map((t) => ({ batch: batchOf(t.id), tier: t.id, outfits: states.umas.entries.filter((e) => e.tier === t.id && outfits.has(Number(e.id))).map((e) => Number(e.id)) })),
     careers: careerMath(careers, BOSS_BOARDS.map((b) => stats[b])),
     playstyles: playstyleCounts(catalog, states, profiles),
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
-    enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, states, ranked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
+    enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, sourceBoards, cyberpunkRanked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
     partyCasts: { quest: questPlan(ranked, questPool, parties) },
+    ...(canon ? { rankerCanon: canonPlan(canon, catalog, profiles) } : {}),
   }
 }
 export type TierPlan = ReturnType<typeof tierPlan>

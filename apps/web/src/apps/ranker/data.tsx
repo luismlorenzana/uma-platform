@@ -2,7 +2,7 @@
 // (P193); each edit shows at once and saves in the background, one save a board (or casting) at a time, always from the
 // last revision the server returned. A save the server refuses as stale (409) replaces it with the server's copy and says
 // so. Undo keeps each board's and each casting's history.
-import type { BoardId, BoardState, BoardStates, CastGame, EnemyCast, QuestCast, TierCatalog, UmaProfiles } from '@uma-platform/tiers'
+import type { BoardId, BoardState, BoardStates, CastGame, EnemyCast, QuestCast, RankerCanon, TierCatalog, UmaProfiles } from '@uma-platform/tiers'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, request } from '../../api/client'
 
@@ -14,6 +14,7 @@ export interface RankerData {
   profiles: UmaProfiles
   casts: Record<CastGame, EnemyCast>
   quest?: QuestCast | null
+  canon?: RankerCanon | null
   imports: { franchise: string; source: string; filter: string; importedAt: string; units: number }[]
 }
 export type SaveState = 'saved' | 'saving' | 'failed'

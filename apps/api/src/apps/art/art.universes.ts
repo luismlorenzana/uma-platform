@@ -199,12 +199,12 @@ export async function profilePictures(store: Pick<BlobStore, 'read'>, universe: 
 }
 
 /** Every published universe, by name: the looks its index lists, in the index's order, and its portrait pieces (CA5). */
-export async function universes(store: Pick<BlobStore, 'read' | 'list'>, characterOf: CharacterResolver): Promise<Universe[]> {
+export async function universes(store: Pick<BlobStore, 'read' | 'list'>, characterOf: CharacterResolver, includeRankerQuest = false): Promise<Universe[]> {
   const files = await store.list('universes', { indexesOnly: true })
   const ids = [...new Set(files.flatMap((p) => /^universes\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:(?:portraits|profiles)\/)?index\.json$/.exec(p)?.[1] ?? []))].sort()
   const out: Universe[] = []
   for (const id of ids) {
-    if (['rpg', 'uma-rpg', 'quest', 'uma-quest', 'high-fantasy'].includes(id)) continue
+    if (['rpg', 'uma-rpg', 'quest', 'uma-quest', 'high-fantasy'].includes(id) && !(includeRankerQuest && id === 'high-fantasy')) continue
     const index = await readJson(store, `universes/${id}/index.json`)
     const valid = !!index && index.kind === 'universe-art' && index.universe === id && Array.isArray(index.looks)
     const looks = valid ? (index.looks as unknown[]).flatMap((raw) => lookOf(id, raw, characterOf) ?? []) : []
