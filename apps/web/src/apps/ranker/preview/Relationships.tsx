@@ -1,5 +1,6 @@
 
 import { useId, useState } from 'react'
+import { RELATIONSHIP_LIMIT } from '@uma-platform/tiers'
 import { matchesEntry } from './Board'
 import { relationshipCharacters, SHARED_LANES, sourceLabel, type Edit, type Entry, type Lane, type PreviewState, type Roster } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
@@ -45,15 +46,18 @@ export function Relationships({ roster, state, portraits, edit }: {
   const characters = relationshipCharacters(roster, state, lane)
   const subject = characters.find((entry) => entry.identity === from)
   const active = new Map(characters.map((entry) => [entry.identity, entry]))
-  const links = state.links.filter((link) => link.lane === lane && active.has(link.from) && active.has(link.to))
-  const outgoing = links.filter((link) => link.from === from)
-  const incoming = links.filter((link) => link.to === from)
+  const saved = state.links.filter((link) => link.lane === lane && link.from === from)
+  const picks = saved.flatMap((link) => {
+    const entry = active.get(link.to)
+    return entry ? [{ link, entry }] : []
+  })
+  const full = saved.length >= RELATIONSHIP_LIMIT
   const targets = subject ? characters.filter((entry) => entry.identity !== from && entry.source === subject.source &&
-    !outgoing.some((link) => link.to === entry.identity)) : []
+    !saved.some((link) => link.to === entry.identity)) : []
   const target = targets.find((entry) => entry.identity === to)
 
   return <section className="rp-board rp-relationships" aria-label="Relationships">
-    <header className="rp-board-head"><div><h2>Relationships</h2><p>Tiers 1–5 · Directed links within a franchise</p></div></header>
+    <header className="rp-board-head"><div><h2>Relationships</h2><p>Choose up to five characters from the same franchise and board.</p></div></header>
     <div className="rp-rel-body">
       <div className="rp-band-switch rp-rel-boards" role="group" aria-label="Relationship board">
         {SHARED_LANES.map(({ id, label }) => <button type="button" key={id} aria-pressed={lane === id} onClick={() => {
@@ -63,28 +67,31 @@ export function Relationships({ roster, state, portraits, edit }: {
         }}>{label}</button>)}
       </div>
       <div className="rp-rel-pickers">
-        <PortraitPicker key={lane} title="From" entries={characters} portraits={portraits} selection={from}
+        <PortraitPicker key={lane} title="Character" entries={characters} portraits={portraits} selection={from}
           empty="No ranked characters on this board." onSelect={(identity) => { setFrom(identity); setTo('') }} />
-        <PortraitPicker key={`${lane}/${from}`} title="To" entries={targets} portraits={portraits} selection={to}
-          empty={subject ? 'No eligible characters from this franchise.' : 'Choose a source character first.'} onSelect={setTo} />
+        <div className="rp-rel-editor">
+          {subject && <section className="rp-rel-picks" aria-label={`Relationships for ${subject.name}`}>
+            <header><h3>{subject.name}’s relationships</h3><span>{saved.length} / {RELATIONSHIP_LIMIT}</span></header>
+            {picks.length === 0 && <p>No picks in Tiers 1–5.</p>}
+            {picks.length > 0 && <ul>
+              {picks.map(({ link, entry }) => <li key={link.to}>
+                <CharacterAvatar entry={entry} portraits={portraits} />
+                <strong>{entry.name}</strong>
+                <button type="button" aria-label={`Remove ${entry.name}`} onClick={() => edit({ kind: 'unlink', ...link })}>Remove</button>
+              </li>)}
+            </ul>}
+            {saved.length > picks.length && <p>{saved.length - picks.length} saved outside Tiers 1–5.</p>}
+          </section>}
+          <PortraitPicker key={`${lane}/${from}`} title="Choose a relationship" entries={full ? [] : targets}
+            portraits={portraits} selection={to} empty={full ? 'Remove a pick to add another.' : subject
+              ? 'No other eligible characters from this franchise.' : 'Choose a character to start.'} onSelect={setTo} />
+          <div className="rp-rel-actions">
+            <button className="rp-primary" type="button" disabled={full || !subject || !target} onClick={() => {
+              if (subject && target && edit({ kind: 'link', lane, from: subject.identity, to: target.identity })) setTo('')
+            }}>Add relationship</button>
+          </div>
+        </div>
       </div>
-      <div className="rp-rel-actions">
-        {subject && <p><strong>{subject.name}</strong>{target ? <> <span aria-hidden="true">→</span> <strong>{target.name}</strong></> : ''}</p>}
-        <button className="rp-primary" type="button" disabled={!subject || !target} onClick={() => {
-          if (subject && target && edit({ kind: 'link', lane, from: subject.identity, to: target.identity })) setTo('')
-        }}>Add outgoing link</button>
-      </div>
-      {subject && <div className="rp-rel-lists">
-        <section><h3>Outgoing <small>{outgoing.length} · Target of 5</small></h3>
-          {outgoing.length === 0 && <p>No outgoing links.</p>}
-          {outgoing.map((link) => <div key={link.to}><span>{active.get(link.to)?.name}</span>
-            <button type="button" onClick={() => edit({ kind: 'unlink', ...link })}>Remove</button></div>)}
-        </section>
-        <section><h3>Incoming <small>{incoming.length}</small></h3>
-          {incoming.length === 0 && <p>No incoming links.</p>}
-          {incoming.map((link) => <div key={link.from}>{active.get(link.from)?.name}</div>)}
-        </section>
-      </div>}
     </div>
   </section>
 }

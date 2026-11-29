@@ -21,7 +21,8 @@
     "@uma-platform/tiers": "workspace:*",
     "firebase-admin": "^13.10.0",
     "reflect-metadata": "^0.2.2",
-    "rxjs": "^7.8.2"
+    "rxjs": "^7.8.2",
+    "sharp": "^0.34.5"
   },
   "devDependencies": {
     "@nestjs/cli": "^11.0.24",

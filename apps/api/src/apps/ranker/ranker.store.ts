@@ -5,7 +5,7 @@
 import {
   BOARDS, CANON_PATH, CAST_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyProfiles, emptyQuest, identities,
   outfitIndex, parseBoard, parseCast, parseProfiles, parseQuestCast, parseRankerCanon,
-  profileProblems, questAnchors, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog,
+  profileProblems, questAnchors, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipLimit,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
 } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
@@ -122,6 +122,7 @@ export class RankerStore {
     try {
       next = parseRankerCanon({ ...current.canon, state: value.state, revision: current.canon.revision + 1, publishedAt: this.now().toISOString() })
       validateCanonCatalog(next, catalog, (await this.profiles()).profiles)
+      validateCanonRelationshipLimit(current.canon.state.links, next.state.links)
     } catch (error) {
       throw new RankerInvalid((error as Error).message)
     }

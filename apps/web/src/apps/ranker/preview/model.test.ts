@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from 'vitest'
-import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, type BoardStates, type EnemyUnit, type TierCatalog } from '@uma-platform/tiers'
+import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, validateCanonRelationshipLimit, type BoardStates, type EnemyUnit, type TierCatalog } from '@uma-platform/tiers'
 import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, seedRoster } from './model'
 
 const outfit = (id: number) => ({
@@ -159,5 +159,14 @@ describe('preview edits', () => {
     const next = applyEdit(roster, start, { kind: 'place', lane: 'uma', id: '90102', at: 'out' })
     expect(next.links).toEqual([link])
     expect(relationshipCharacters(roster, next, 'uma').map((entry) => entry.identity)).not.toContain('s90102')
+  })
+
+  it('limits each character to five picks and lets other authors choose the same targets', () => {
+    const first = ['a', 'b', 'c', 'd', 'e'].map((to) => ({ lane: 'uma' as const, from: 'first', to }))
+    const alsoChoosesA = { lane: 'uma', from: 'second', to: 'a' } as const
+    const sixth = { lane: 'uma', from: 'first', to: 'f' } as const
+    expect(() => validateCanonRelationshipLimit([], [...first, alsoChoosesA])).not.toThrow()
+    expect(() => validateCanonRelationshipLimit(first, [...first, sixth])).toThrow(/up to five/)
+    expect(() => validateCanonRelationshipLimit([...first, sixth], [...first, sixth, alsoChoosesA])).not.toThrow()
   })
 })

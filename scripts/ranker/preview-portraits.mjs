@@ -4,10 +4,9 @@ import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { join } from 'node:path'
 
-// The local preview uses the same image processor already installed by the asset pipeline.
-const sharp = createRequire(new URL('../assets/package.json', import.meta.url))('sharp')
+// The local launcher already uses the built API. Share the crop with the hosted route.
+const { renderRankerPortrait } = createRequire(new URL('../../apps/api/package.json', import.meta.url))('./dist/apps/ranker/ranker.portraits.js')
 export const PORTRAIT_ROUTE = '/api/ranker/preview/portrait/v1'
-const MAX_PIXELS = 384
 const MAX_HOT_IMAGES = 400
 
 export function previewPortraits({ cacheDir, masterDirs, rankerDir, artDir, enemyArtDir }) {
@@ -41,20 +40,7 @@ export function previewPortraits({ cacheDir, masterDirs, rankerDir, artDir, enem
       if (raw) break
     }
     if (!raw) return undefined
-    const image = sharp(raw)
-    if (closeUp) {
-      const { width, height } = await image.metadata()
-      if (!width || !height) return undefined
-      const square = Math.min(width, height)
-      const side = Math.max(1, Math.floor(square / 2.7))
-      image.extract({
-        left: Math.floor((width - side) / 2),
-        top: Math.floor((square - side) * 0.08),
-        width: side, height: side,
-      })
-    }
-    return image.resize(MAX_PIXELS, MAX_PIXELS, { fit: 'cover', withoutEnlargement: true })
-      .webp({ quality: 94, alphaQuality: 100 }).toBuffer()
+    return renderRankerPortrait(raw, closeUp)
   }
 
   async function store(file, bytes) {
