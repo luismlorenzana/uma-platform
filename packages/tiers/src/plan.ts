@@ -9,6 +9,7 @@ import { defaultOutfit, identities, identityByOutfit, outfitPick, ownOutfits, pl
 import { CAST_GAMES, castPlan, emptyCast, type CastGame, type EnemyCast } from './cast.js'
 import { questCandidates, questPlan, seedQuestCast, type QuestCast } from './quest-cast.js'
 import { boardsWithCanon, canonPlan, type RankerCanon } from './ranker-canon.js'
+import { enemyRankPlan, type EnemyRankBoard, type EnemyRankGame } from './enemy-ranks.js'
 
 export type Pools = Record<BoardId, PoolMember[]>
 
@@ -77,7 +78,8 @@ const group = (i: RankedIdentity): number => (inBatch(i) ? 0 : i.tier === null ?
 
 /** The plan every later tool reads (schema 2, P131); since P193 with each game's enemy casting. */
 export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profiles: UmaProfiles, generatedAt: string,
-  casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null, canon?: RankerCanon | null) {
+  casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null, canon?: RankerCanon | null,
+  enemyRanks: Partial<Record<EnemyRankGame, EnemyRankBoard>> = {}) {
   const states = boardsWithCanon(sourceBoards, canon)
   const all = pools(catalog, states, profiles), stats = allStats(catalog, states, profiles, all)
   const umas = new Map(catalog.umas.map((u) => [u.id, u])), enemies = new Map(catalog.enemies.map((u) => [u.id, u]))
@@ -129,6 +131,7 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
     enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, sourceBoards, cyberpunkRanked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
     partyCasts: { quest: questPlan(ranked, questPool, parties) },
+    enemyRanks: enemyRankPlan(enemyRanks, questPool),
     ...(canon ? { rankerCanon: canonPlan(canon, catalog, profiles) } : {}),
   }
 }

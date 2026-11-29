@@ -26,6 +26,7 @@ for (const key of ['CONTENT_BUCKET', 'MASTER_BUCKET', 'QUEST_CONTENT_BUCKET']) d
 Object.assign(process.env, {
   AUTH_MODE: 'disabled',
   RANKER_DIR: rankerDir,
+  RANKER_PREVIEW_ROOT: process.env.RANKER_PREVIEW_ROOT ?? join(root, 'content/ranker-preview'),
   RANKER_PREVIEW_QUEST_DIR: process.env.RANKER_PREVIEW_QUEST_DIR ?? join(root, 'content/ranker-preview/quest'),
   MASTER_DIR: masterDir,
   ART_DIR: artDir,
@@ -47,6 +48,12 @@ const previewRoutes = (req, res, next) => {
   const path = new URL(req.url, 'http://127.0.0.1').pathname
   if (req.method === 'PUT' && ['/api/ranker/casts/quest', '/api/ranker/canon'].includes(path)) return next()
   const isRead = req.method === 'GET' || req.method === 'HEAD'
+  if (/^\/api\/ranker\/enemy-ranks\/(quest|cyberpunk)$/.test(path)) {
+    if (isRead || (req.method === 'PUT' && req.headers.origin === `http://${req.headers.host}` &&
+        req.headers['content-type']?.startsWith('application/json'))) return next()
+    res.writeHead(403).end()
+    return
+  }
   // The legacy plan export rewrites the source file. Serve the saved snapshot through Vite below.
   if (!isRead || !['/api/ranker', '/api/art/universes', '/api/enemy-art/games', '/api/health'].includes(path) &&
       !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
