@@ -1,16 +1,15 @@
 import { expect, it } from 'vitest'
 import type { Entry } from './model'
-import { portraitCatalog } from './previews'
+import { portraitCatalog, type QuestPortraitIndex } from './previews'
 
 const entry: Entry = { id: '10101', identity: '101', characterId: 101, name: 'Fern Rider', subtitle: 'Base', source: 'uma', face: null, art: null }
 const look = (world: string, outfit: string) => ({
   characterId: 101, outfit, path: `universes/${world}/images/test-${outfit}.0123456789abcdef.png`,
 })
 
-it('uses the pilot base by default and switches to each selected world', () => {
+it('uses the pilot base by default and switches to published Farm art', () => {
   const worlds = [
     { id: 'cyberpunk', looks: [look('cyberpunk', 'street'), look('cyberpunk', 'pilot')] },
-    { id: 'high-fantasy', looks: [look('high-fantasy', 'knight'), look('high-fantasy', 'villager')] },
     { id: 'farm-life', looks: [look('farm-life', 'kimono'), look('farm-life', 'farm-work')] },
   ]
   const path = (world: string, outfit: string) => [
@@ -18,8 +17,21 @@ it('uses the pilot base by default and switches to each selected world', () => {
   ]
   const profiles = portraitCatalog(worlds, [])
   expect(profiles(entry)).toEqual(path('cyberpunk', 'pilot'))
-  expect(profiles(entry, 'high-fantasy')).toEqual(path('high-fantasy', 'villager'))
   expect(profiles(entry, 'farm-life')).toEqual(path('farm-life', 'farm-work'))
-  expect(portraitCatalog(worlds, [], 'original')(entry)).toEqual([])
+  expect(portraitCatalog(worlds, [], null, 'original')(entry)).toEqual([])
   expect(profiles({ ...entry, sisterOutfit: 10102 })).toEqual([])
+})
+
+it('matches the current Quest base by identity for Umas and imported allies', () => {
+  const file = (digit: string) => `quest-portraits/images/neutral.${digit.repeat(64)}.webp`
+  const ally: Entry = { id: 'friend', identity: 'friend', name: entry.name, subtitle: 'Test ally', source: 'azurlane', face: null, art: null }
+  const quest: QuestPortraitIndex = { schemaVersion: 1, kind: 'quest-ranker-portraits', portraits: [
+    { identity: '101', path: file('a') }, { identity: 'friend', path: file('b') },
+  ] }
+  const legacy = [{ id: 'high-fantasy', looks: [look('high-fantasy', 'villager')] }]
+  const profiles = portraitCatalog(legacy, [], quest, 'high-fantasy')
+  expect(profiles(entry)).toEqual([{ url: `/api/ranker/content/${file('a')}` }])
+  expect(profiles(ally)).toEqual([{ url: `/api/ranker/content/${file('b')}` }])
+  expect(profiles({ ...entry, identity: 's10102' })).toEqual([])
+  expect(portraitCatalog(legacy, [], null, 'high-fantasy')(entry)).toEqual([])
 })

@@ -11,12 +11,16 @@ interface PublishedPicture {
   outfitId?: number
   path: string
   outfit?: string | null
-  previewName?: string
 }
 export interface PublishedWorld {
   id: string
   profiles?: { pieces: PublishedPicture[] } | null
   looks: (PublishedPicture & { kind?: string; category?: string; duo?: unknown })[]
+}
+export interface QuestPortraitIndex {
+  schemaVersion: 1
+  kind: 'quest-ranker-portraits'
+  portraits: { identity: string; path: string }[]
 }
 interface PublishedEnemyLook {
   unitId: string | null
@@ -41,7 +45,6 @@ export const PORTRAIT_MODES = [{ name: 'Original source', id: 'original' }, ...W
 export type PortraitMode = typeof PORTRAIT_MODES[number]['id']
 export const DEFAULT_PORTRAIT_MODE: PortraitMode = 'cyberpunk'
 
-const nameKey = (name: string): string => `name:${name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '')}`
 const umaKey = (characterId: number, outfitId?: number): string => `uma:${characterId}:${outfitId ?? ''}`
 const local = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 function portraitUrl(source: string, closeUp: boolean): string {
@@ -74,28 +77,21 @@ const protectedArt: ArtSource = {
   },
 }
 
-function preferredOutfit(world: string): string {
-  if (world === 'cyberpunk') return 'pilot'
-  if (world === 'farm-life') return 'farm-work'
-  return 'villager'
-}
-
-export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[], mode: PortraitMode = DEFAULT_PORTRAIT_MODE) {
+export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[], quest: QuestPortraitIndex | null = null, mode: PortraitMode = DEFAULT_PORTRAIT_MODE) {
   const albums = new Map<string, Map<string, { face?: Picture; square?: Picture }>>()
   for (const world of worlds) {
+    if (world.id !== 'cyberpunk' && world.id !== 'farm-life') continue
     const album = new Map<string, { face?: Picture; square?: Picture }>()
     albums.set(world.id, album)
-    const key = (picture: PublishedPicture) => picture.characterId !== null
-      ? umaKey(picture.characterId, picture.outfitId) : picture.previewName ? nameKey(picture.previewName) : null
     const add = (picture: PublishedPicture, kind: 'face' | 'square') => {
-      const identity = key(picture)
-      if (!identity) return
+      if (picture.characterId === null) return
+      const identity = umaKey(picture.characterId, picture.outfitId)
       const images = album.get(identity) ?? {}
       if (images[kind]) return
       images[kind] = { url: portraitUrl(`/api/art/content/${picture.path}`, kind === 'face') }
       album.set(identity, images)
     }
-    const outfit = preferredOutfit(world.id)
+    const outfit = world.id === 'cyberpunk' ? 'pilot' : 'farm-work'
     const eligible = (picture: PublishedPicture) => world.id !== 'cyberpunk' || picture.outfit === outfit
     const priority = (a: PublishedPicture, b: PublishedPicture) => Number(b.outfit === outfit) - Number(a.outfit === outfit)
     world.looks.filter((look) => look.kind !== 'splash' && !look.category && !look.duo && eligible(look))
@@ -110,15 +106,23 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
       enemies.set(look.unitId, { url: portraitUrl(`/api/enemy-art/content/${look.path}`, true) })
     }
   }
+  const questPortraits = new Map(quest?.kind === 'quest-ranker-portraits' && quest.schemaVersion === 1
+    ? quest.portraits.filter(({ path }) => /^quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp$/.test(path))
+      .map(({ identity, path }) => [identity, { url: `/api/ranker/content/${path}` }] as const)
+    : [])
 
   return (entry: Entry, world: PortraitMode = mode): Picture[] => {
+    if (world === 'high-fantasy') {
+      const portrait = questPortraits.get(entry.identity)
+      return portrait ? [portrait] : []
+    }
     if (entry.source !== 'uma') {
       const enemy = world === 'cyberpunk' ? enemies.get(entry.id) : undefined
       return enemy ? [enemy] : []
     }
     const album = albums.get(world)
     if (!album || entry.characterId === undefined) return []
-    const images = album.get(umaKey(entry.characterId, entry.sisterOutfit)) ?? album.get(nameKey(entry.name))
+    const images = album.get(umaKey(entry.characterId, entry.sisterOutfit))
     return [images?.face, images?.square].filter((image) => image !== undefined)
   }
 }

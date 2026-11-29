@@ -8,7 +8,7 @@ import { ArtBatches, CandidatePools, TierRows, type BandSet, type Choice } from 
 import { CharacterDialog } from './CharacterDialog'
 import { Relationships } from './Relationships'
 import { applyEdit, isTransferLane, LANES, seedRoster, type Edit, type Lane, type Placement, type Roster } from './model'
-import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type PortraitCatalog, type PortraitMode, type PublishedEnemyGame, type PublishedWorld } from './previews'
+import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type PortraitCatalog, type PortraitMode, type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
 type View = Lane | 'relationships' | 'batches'
@@ -187,6 +187,7 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
   const [canon, setCanon] = useState<RankerCanon>()
   const [fallback, setFallback] = useState(false)
   const [worlds, setWorlds] = useState<PublishedWorld[]>([])
+  const [questPortraits, setQuestPortraits] = useState<QuestPortraitIndex | null>(null)
   const [enemyGames, setEnemyGames] = useState<PublishedEnemyGame[]>([])
   const [portraitMode, setPortraitMode] = useState<PortraitMode>(() => {
     try {
@@ -194,7 +195,7 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
       return PORTRAIT_MODES.find(({ id }) => id === saved)?.id ?? DEFAULT_PORTRAIT_MODE
     } catch { return DEFAULT_PORTRAIT_MODE }
   })
-  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames, portraitMode), [worlds, enemyGames, portraitMode])
+  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames, questPortraits, portraitMode), [worlds, enemyGames, questPortraits, portraitMode])
   const [error, setError] = useState<string | null>(null)
   const choosePortraits = (mode: PortraitMode) => {
     setPortraitMode(mode)
@@ -220,18 +221,12 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
       .catch((failure: unknown) => {
         if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : String(failure))
       })
-    void Promise.allSettled([
-      request<PublishedWorld[]>('/api/art/universes?ranker=1', options),
-      live ? Promise.resolve(null) : request<PublishedWorld>('/api/ranker/preview/quest-looks', options),
-    ]).then(([albums, quest]) => {
-      if (controller.signal.aborted) return
-      const published = albums.status === 'fulfilled' ? albums.value : []
-      if (quest.status === 'fulfilled' && quest.value?.looks.length && !published.some((world) => world.id === quest.value?.id)) {
-        const extra = quest.value
-        setWorlds([...published, extra])
-      }
-      else setWorlds(published)
-    })
+    void request<PublishedWorld[]>('/api/art/universes', options)
+      .then((albums) => { if (!controller.signal.aborted) setWorlds(albums) })
+      .catch(() => undefined)
+    void request<QuestPortraitIndex>('/api/ranker/content/quest-portraits/index.json', options)
+      .then((index) => { if (!controller.signal.aborted) setQuestPortraits(index) })
+      .catch(() => undefined)
     void request<PublishedEnemyGame[]>('/api/enemy-art/games', options)
       .then((games) => { if (!controller.signal.aborted) setEnemyGames(games) })
       .catch(() => undefined)

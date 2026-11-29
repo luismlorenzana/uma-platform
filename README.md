@@ -79,6 +79,10 @@ are saved in that browser for the imported snapshot. Both servers listen on loop
 An additive master release staged in `content/ranker-preview/master/release/` takes precedence
 for the preview. Use the same source checkout to retain preview edits when adding to its catalog.
 Quest casting saves its preview cast and plan under `content/ranker-preview/quest/`.
+
+`pnpm ranker:quest-portraits <normal-high-fantasy-album-folder>` builds the Quest portrait pack into the private
+Ranker mirror. The command uses the built API crop and checks the active neutral approval, dimensions and SHA-256.
+With `--publish`, it uploads the immutable crops before updating the signed-in index. `pnpm ranker:pull` mirrors the pack.
 The Human, Elves, Tieflings, and Aasimar ranking lanes follow the same roles as the Quest party.
 From a ranked character's card, move between Elves, Tieflings, and Aasimar at the same tier and spot.
 If the destination is occupied, the card names the character who will swap places.
