@@ -220,11 +220,14 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | Call | Behavior |
 |---|---|
 | AP117 | Uma, Human, Elves, Tieflings, Aasimar and Enemies each have Tiers 1–5, DLC 1–5, the shortlist and Not using. A tier and a spot identify the same party position across the five shared lanes. |
-| AP118 | Relationships show Tiers 1–5 in both portrait lists and in outgoing and incoming links. Authored links are retained when an endpoint changes tier. |
+| AP118 | Relationships show Tiers 1–5 in both portrait pickers and in the selected character's list. Authored links are retained when an endpoint changes tier. |
 | AP119 | `plan.json` keeps schema 2. `rankerCanon` schema 1 exports `revision`, `publishedAt`, `lanes`, `relationships` and `artBatches`. Lane IDs are `uma`, `human`, `elf`, `tiefling`, `aasimar`, `enemies`. |
 | AP120 | Each lane has all ten `tiers`, ordered `slots` with 1-based `spot` and a resolved `pick` or null, plus `shortlist` and `notUsing`. Pick IDs resolve to the source catalog. Relationships carry section and endpoint identities with an `active` flag. |
 | AP121 | The export and Character Art read the canon's Uma order. The original art batches and Cyberpunk casting remain separately addressable. The Quest cast is aligned at cutover to the same-slot Human, Elf, Tiefling and Aasimar roles. |
 | AP122 | Downstream tools pull the private canon and plan via `pnpm ranker:pull`. The source-board and casting tools remain accessible from the Ranker. |
+| AP123 | Portraits switch between Original source, Uma Cyberpunk, Uma Quest and Uma Farm. The Ranker remembers the selection in the browser. Cyberpunk uses the approved Evangelion-style pilot-suit base. A missing world portrait falls back to the original source on the boards; the approved art strip still shows missing art. |
+| AP124 | The signed-in Ranker serves cached, face-focused square WebP thumbnails, up to 384 pixels from the original images. The large reference stays available on the character card. |
+| AP125 | Each Tier 1–5 character can choose up to five same-franchise characters on her board. Picks belong to the authoring character and can be reused by any other authoring character. Saved picks outside Tiers 1–5 still occupy a slot. The directed export keeps its existing shape. |
 
 [Desktop page](previews/platform-app.html#ranker-canon)
 

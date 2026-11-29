@@ -10,6 +10,7 @@ interface PublishedPicture {
   characterId: number | null
   outfitId?: number
   path: string
+  outfit?: string | null
   previewName?: string
 }
 export interface PublishedWorld {
@@ -29,7 +30,6 @@ export interface PublishedEnemyGame {
 }
 interface Picture {
   url: string
-  crop?: boolean
 }
 
 const WORLDS = [
@@ -37,11 +37,19 @@ const WORLDS = [
   { name: 'Uma Quest', id: 'high-fantasy' },
   { name: 'Uma Farm', id: 'farm-life' },
 ] as const
+export const PORTRAIT_MODES = [{ name: 'Original source', id: 'original' }, ...WORLDS] as const
+export type PortraitMode = typeof PORTRAIT_MODES[number]['id']
+export const DEFAULT_PORTRAIT_MODE: PortraitMode = 'cyberpunk'
 
-const nameKey = (name: string): string => `name:${name.trim().toLowerCase()}`
+const nameKey = (name: string): string => `name:${name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '')}`
 const umaKey = (characterId: number, outfitId?: number): string => `uma:${characterId}:${outfitId ?? ''}`
 const local = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
-const portraitUrl = (source: string, closeUp: boolean): string => local ? `/api/ranker/preview/portrait/v1/${closeUp ? 'face' : 'square'}${source}` : source
+function portraitUrl(source: string, closeUp: boolean): string {
+  const kind = closeUp ? 'face' : 'square'
+  if (local) return `/api/ranker/preview/portrait/v1/${kind}${source}`
+  const path = source.replace(/^\/api\/(master)\/files\//, '$1/').replace(/^\/api\/([^/]+)\/content\//, '$1/')
+  return `/api/ranker/content/portraits/v1/${kind}/${path.replace(/\.png$/, '.webp')}`
+}
 const packs = ['ranker', 'art', 'enemy-art'].map((name) => ({
   prefix: `/api/${name}/content/`,
   client: createContentClient({ base: `/api/${name}`, token: () => idToken(FIREBASE), cacheName: `platform-${name}` }),
@@ -66,52 +74,64 @@ const protectedArt: ArtSource = {
   },
 }
 
-export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[]) {
-  const albums = new Map<string, Map<string, Picture[]>>()
+function preferredOutfit(world: string): string {
+  if (world === 'cyberpunk') return 'pilot'
+  if (world === 'farm-life') return 'farm-work'
+  return 'villager'
+}
+
+export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[], mode: PortraitMode = DEFAULT_PORTRAIT_MODE) {
+  const albums = new Map<string, Map<string, { face?: Picture; square?: Picture }>>()
   for (const world of worlds) {
-    const album = new Map<string, Picture[]>()
+    const album = new Map<string, { face?: Picture; square?: Picture }>()
     albums.set(world.id, album)
-    const key = (picture: PublishedPicture) => picture.previewName ? nameKey(picture.previewName)
-      : picture.characterId === null ? null : umaKey(picture.characterId, picture.outfitId)
-    const add = (picture: PublishedPicture, crop: boolean) => {
+    const key = (picture: PublishedPicture) => picture.characterId !== null
+      ? umaKey(picture.characterId, picture.outfitId) : picture.previewName ? nameKey(picture.previewName) : null
+    const add = (picture: PublishedPicture, kind: 'face' | 'square') => {
       const identity = key(picture)
       if (!identity) return
-      const list = album.get(identity) ?? []
-      if (list.some((image) => Boolean(image.crop) === crop)) return
-      album.set(identity, [...list, { url: portraitUrl(`/api/art/content/${picture.path}`, crop), crop }])
+      const images = album.get(identity) ?? {}
+      if (images[kind]) return
+      images[kind] = { url: portraitUrl(`/api/art/content/${picture.path}`, kind === 'face') }
+      album.set(identity, images)
     }
-    world.profiles?.pieces.forEach((picture) => add(picture, false))
-    world.looks.filter((look) => look.kind !== 'splash' && !look.category && !look.duo).forEach((look) => add(look, true))
+    const outfit = preferredOutfit(world.id)
+    const eligible = (picture: PublishedPicture) => world.id !== 'cyberpunk' || picture.outfit === outfit
+    const priority = (a: PublishedPicture, b: PublishedPicture) => Number(b.outfit === outfit) - Number(a.outfit === outfit)
+    world.looks.filter((look) => look.kind !== 'splash' && !look.category && !look.duo && eligible(look))
+      .sort(priority).forEach((look) => add(look, 'face'))
+    world.profiles?.pieces.filter(eligible).sort(priority).forEach((picture) => add(picture, 'square'))
   }
 
   const enemies = new Map<string, Picture>()
   const looks = games.find((game) => game.id === 'cyberpunk')?.factions.flatMap((faction) => faction.looks) ?? []
-  // The front-facing quarters look shows the face consistently across the cast.
-  const preference = (look: PublishedEnemyLook) => look.look === 'quarters-front' ? 0 : look.kind === 'base' ? 1 : 2
-  for (const look of [...looks].sort((a, b) => preference(a) - preference(b))) {
+  for (const look of looks.filter((look) => look.kind === 'base' || /pilot|combat-station/.test(look.look))) {
     if (look.unitId && !enemies.has(look.unitId)) {
-      enemies.set(look.unitId, { url: portraitUrl(`/api/enemy-art/content/${look.path}`, true), crop: true })
+      enemies.set(look.unitId, { url: portraitUrl(`/api/enemy-art/content/${look.path}`, true) })
     }
   }
 
-  return (entry: Entry, world = 'cyberpunk'): Picture[] => {
+  return (entry: Entry, world: PortraitMode = mode): Picture[] => {
     if (entry.source !== 'uma') {
       const enemy = world === 'cyberpunk' ? enemies.get(entry.id) : undefined
       return enemy ? [enemy] : []
     }
     const album = albums.get(world)
     if (!album || entry.characterId === undefined) return []
-    return album.get(umaKey(entry.characterId, entry.sisterOutfit)) ?? album.get(nameKey(entry.name)) ?? []
+    const images = album.get(umaKey(entry.characterId, entry.sisterOutfit)) ?? album.get(nameKey(entry.name))
+    return [images?.face, images?.square].filter((image) => image !== undefined)
   }
 }
 
 export type PortraitCatalog = ReturnType<typeof portraitCatalog>
 
 function sourcePicture(entry: Entry, large: boolean): Picture[] {
-  const path = large ? entry.art : entry.face
-  if (!path) return []
-  const source = (entry.source === 'uma' ? '/api/master/files/' : '/api/ranker/content/') + path
-  return [{ url: large ? source : portraitUrl(source, false) }]
+  const prefix = entry.source === 'uma' ? '/api/master/files/' : '/api/ranker/content/'
+  if (large) return entry.art ? [{ url: prefix + entry.art }] : []
+  const paths = [...new Set([entry.face, entry.art])]
+  return paths.flatMap((path) => path ? [{
+    url: portraitUrl(prefix + path, !/(?:^|\/)(?:outfit|character)-faces\/|-face\.[a-f0-9]+\.webp$/.test(path)),
+  }] : [])
 }
 
 export function Avatar({ pictures, alt = '', className = '' }: { pictures: Picture[]; alt?: string; className?: string }) {
@@ -132,7 +152,7 @@ export function Avatar({ pictures, alt = '', className = '' }: { pictures: Pictu
   const url = local ? image?.url : protectedUrl
   return <span ref={box} className={`rp-avatar ${className}`}>
     {image && url
-      ? <img key={url} src={url} alt={alt} loading="lazy" decoding="async" className={!local && image.crop ? 'rp-authored-crop' : undefined}
+      ? <img key={url} src={url} alt={alt} loading="lazy" decoding="async"
           onError={() => setFailed((paths) => [...paths, image.url])} />
       : <span aria-hidden="true">?</span>}
   </span>

@@ -34,6 +34,7 @@ export interface RankerCanon {
 }
 
 export const CANON_PATH = 'canon.json'
+export const RELATIONSHIP_LIMIT = 5
 export const CANON_SLOT = /^T(?:[1-9]|10):[1-9][0-9]{0,3}$/
 export const isMainRank = (at: string): boolean => /^T[1-5]:/.test(at)
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -42,6 +43,22 @@ const isId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value)
 const isLane = (value: unknown): value is CanonLane => CANON_LANES.some(({ id }) => id === value)
 const invalid = (message: string): never => { throw new Error(message) }
+
+/** Preserve saved historical picks and apply the limit when a character's list grows. */
+export function validateCanonRelationshipLimit(previous: readonly CanonLink[], next: readonly CanonLink[]): void {
+  const counts = (links: readonly CanonLink[]) => {
+    const result = new Map<string, number>()
+    for (const { lane, from } of links) {
+      const key = `${lane}/${from}`
+      result.set(key, (result.get(key) ?? 0) + 1)
+    }
+    return result
+  }
+  const before = counts(previous)
+  for (const [key, count] of counts(next)) {
+    if (count > Math.max(RELATIONSHIP_LIMIT, before.get(key) ?? 0)) invalid('A character can choose up to five relationships.')
+  }
+}
 
 function ids(value: unknown): string[] {
   if (!Array.isArray(value) || value.length > 10000 || !value.every(isId) || new Set(value).size !== value.length) {

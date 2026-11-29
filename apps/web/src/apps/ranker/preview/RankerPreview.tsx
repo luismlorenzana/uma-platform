@@ -8,7 +8,7 @@ import { ArtBatches, CandidatePools, TierRows, type BandSet, type Choice } from 
 import { CharacterDialog } from './CharacterDialog'
 import { Relationships } from './Relationships'
 import { applyEdit, isTransferLane, LANES, seedRoster, type Edit, type Lane, type Placement, type Roster } from './model'
-import { portraitCatalog, type PortraitCatalog, type PublishedEnemyGame, type PublishedWorld } from './previews'
+import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type PortraitCatalog, type PortraitMode, type PublishedEnemyGame, type PublishedWorld } from './previews'
 import './preview.css'
 
 type View = Lane | 'relationships' | 'batches'
@@ -37,7 +37,13 @@ function savedEdits(key: string): Edit[] {
   }
 }
 
-function PreviewEditor({ roster, portraits, canon }: { roster: Roster; portraits: PortraitCatalog; canon?: RankerCanon }) {
+function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits }: {
+  roster: Roster
+  portraits: PortraitCatalog
+  canon?: RankerCanon
+  portraitMode: PortraitMode
+  choosePortraits: (mode: PortraitMode) => void
+}) {
   const key = `uma-ranker-local-preview/1/${roster.seedKey}`
   const [edits, setEdits] = useState(() => canon ? [] : savedEdits(key))
   const [published, setPublished] = useState(canon)
@@ -151,6 +157,10 @@ function PreviewEditor({ roster, portraits, canon }: { roster: Roster; portraits
             <label className="rp-search"><span aria-hidden="true">⌕</span><input type="search" value={query} placeholder="Find a character or franchise" aria-label="Find a character or franchise" onChange={(event) => setQuery(event.target.value)} /></label>
             <a className="rp-shortlist-link" href="#rp-shortlist">Shortlist ↓</a>
           </>}
+          <div className="rp-band-switch rp-portrait-switch" role="group" aria-label="Portrait source">
+            {PORTRAIT_MODES.map(({ id, name }) => <button type="button" key={id} aria-pressed={portraitMode === id}
+              onClick={() => choosePortraits(id)}>{name}</button>)}
+          </div>
           <div className="rp-preview-controls">
             <span role="status">{published ? saveMessage || (edits.length ? 'Unpublished changes' : '') :
               storageFailed ? 'Edits will last until you close this page' : edits.length ? 'Edits saved in this browser' : 'Imported snapshot'}</span>
@@ -178,8 +188,18 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
   const [fallback, setFallback] = useState(false)
   const [worlds, setWorlds] = useState<PublishedWorld[]>([])
   const [enemyGames, setEnemyGames] = useState<PublishedEnemyGame[]>([])
-  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames), [worlds, enemyGames])
+  const [portraitMode, setPortraitMode] = useState<PortraitMode>(() => {
+    try {
+      const saved = localStorage.getItem('uma-ranker-portrait-source')
+      return PORTRAIT_MODES.find(({ id }) => id === saved)?.id ?? DEFAULT_PORTRAIT_MODE
+    } catch { return DEFAULT_PORTRAIT_MODE }
+  })
+  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames, portraitMode), [worlds, enemyGames, portraitMode])
   const [error, setError] = useState<string | null>(null)
+  const choosePortraits = (mode: PortraitMode) => {
+    setPortraitMode(mode)
+    try { localStorage.setItem('uma-ranker-portrait-source', mode) } catch { /* The selection still works for this visit. */ }
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -201,14 +221,14 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
         if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : String(failure))
       })
     void Promise.allSettled([
-      request<PublishedWorld[]>(live ? '/api/art/universes?ranker=1' : '/api/art/universes', options),
+      request<PublishedWorld[]>('/api/art/universes?ranker=1', options),
       live ? Promise.resolve(null) : request<PublishedWorld>('/api/ranker/preview/quest-looks', options),
     ]).then(([albums, quest]) => {
       if (controller.signal.aborted) return
       const published = albums.status === 'fulfilled' ? albums.value : []
-      if (quest.status === 'fulfilled' && quest.value) {
+      if (quest.status === 'fulfilled' && quest.value?.looks.length && !published.some((world) => world.id === quest.value?.id)) {
         const extra = quest.value
-        setWorlds([...published.filter((world) => world.id !== extra.id), extra])
+        setWorlds([...published, extra])
       }
       else setWorlds(published)
     })
@@ -219,7 +239,8 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
   }, [live])
 
   if (fallback) return <Navigate to="/ranker/legacy" replace />
-  if (roster) return <PreviewEditor roster={roster} portraits={portraits} canon={canon} />
+  if (roster) return <PreviewEditor roster={roster} portraits={portraits} canon={canon}
+    portraitMode={portraitMode} choosePortraits={choosePortraits} />
   return <div className="rp rp-loading" role={error ? 'alert' : 'status'}>
     <h1>Uma Ranker</h1>
     <p>{error ?? 'Loading the local ranking snapshot…'}</p>

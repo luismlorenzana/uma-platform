@@ -179,7 +179,8 @@ async function readQuestLooks() {
     const { id, character, path, sha256, kind } = look ?? {}
     if (kind === 'splash' || typeof character !== 'string' || typeof id !== 'string' || typeof sha256 !== 'string' ||
         !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !/^[a-f0-9]{64}$/.test(sha256) || path !== `images/${id}.${sha256.slice(0, 16)}.png`) return []
-    return [{ characterId: null, previewName: character, path: `universes/${world}/${path}` }]
+      return [{ characterId: null, previewName: character, outfit: typeof look.outfit === 'string' ? look.outfit : null,
+        path: `universes/${world}/${path}` }]
   })
   return { id: world, looks }
 }
