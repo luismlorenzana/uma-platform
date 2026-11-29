@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CANON_PATH, UMA_TIERS, emptyBoard, emptyCast, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
+import { CANON_PATH, UMA_TIERS, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
 import { afterAll, describe, expect, it } from 'vitest'
 import { ABSENT, DirectoryBlobStore } from '../../store/blob-store'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
@@ -78,6 +78,36 @@ describe('the Ranker store', () => {
       members: { human: { pick: { id: 'al-a', category: 'human' } } },
     })
   })
+  it('publishes independent enemy ranks with the existing casts and protects authored revisions', async () => {
+    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
+    const cyber = await store.saveCast('cyberpunk', { ...emptyCast('cyberpunk'),
+      umas: [{ uma: '701', faction: 'f1', boss: 'al-a', subBosses: [null, null, null] }] }, catalog)
+    const quest = await store.saveQuest({ ...emptyQuest(), categories: { 'al-a': 'human', 'gi-1': 'vampires' } }, catalog)
+    const before = await store.writePlan(catalog)
+    const draft = emptyEnemyRankBoard('quest')
+    expect((await store.enemyRankData('quest', catalog)).board).toEqual(draft)
+    draft.slots['orc-amazons/01'] = { id: 'al-a' }
+    await expect(store.saveEnemyRanks('quest', draft, catalog)).rejects.toBeInstanceOf(RankerInvalid)
+    draft.slots['orc-amazons/01'] = { id: 'unknown-foe' }
+    await expect(store.saveEnemyRanks('quest', draft, catalog)).rejects.toBeInstanceOf(RankerInvalid)
+    draft.slots['orc-amazons/01'] = { id: 'gi-1' }
+    const attempts = await Promise.allSettled([store.saveEnemyRanks('quest', draft, catalog), store.saveEnemyRanks('quest', draft, catalog)])
+    expect(attempts.filter(({ status }) => status === 'fulfilled')).toHaveLength(1)
+    expect(attempts).toContainEqual({ status: 'rejected', reason: expect.any(RankerConflict) })
+    expect((await store.enemyRankData('quest', catalog)).board).toEqual({ ...draft, revision: 1 })
+    expect((await store.enemyRankData('cyberpunk', catalog)).board).toEqual(emptyEnemyRankBoard('cyberpunk'))
+
+    const after = await store.writePlan(catalog)
+    expect(after.enemyRanks.quest).toMatchObject({ target: 130, revision: 1 })
+    expect(after.enemyRanks.quest.kingdoms[0]?.powers[0]?.ranks[0]).toMatchObject({
+      filled: 1, open: 0, slots: [{ key: 'orc-amazons/01', pick: { id: 'gi-1', name: 'Foe gi-1', franchise: 'genshin' } }],
+    })
+    expect(after.partyCasts).toEqual(before.partyCasts)
+    expect(after.enemyCasts).toEqual(before.enemyCasts)
+    expect((await store.quest()).cast).toEqual(quest)
+    expect((await store.cast('cyberpunk')).cast).toEqual(cyber)
+  })
+
   it('starts every board empty, saves from a revision, and refuses a stale one', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     const empty = (await store.board('umas')).state

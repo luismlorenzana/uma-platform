@@ -230,6 +230,9 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP125 | Each Tier 1–5 character can choose up to five same-franchise characters on her board. Picks belong to the authoring character and can be reused by any other authoring character. Saved picks outside Tiers 1–5 still occupy a slot. The directed export keeps its existing shape. |
 | AP126 | Uma Quest portraits use the active, owner-approved neutral villager bases from the five current Quest authoring albums. The Ranker matches the stable cast identity, serves an approved face crop through its private pack, and uses the original source for a missing Quest portrait. |
 | AP127 | [Enemy-ranking intake](enemy-ranking.md) defines the two game-specific boards, the Quest powers and story-slot targets, and the relationship between ranking and personal casting. |
+| AP128–AP130 | The [local enemy ranking review](enemy-ranking.md#local-review) has independent editable Cyberpunk and Quest tabs, fixed Quest story spots, and revision-checked draft saves. |
+| AP131 | The local enemy ranking Art button shows the original image in a side panel. Quest has 13 ranking slots per power. |
+| AP132–AP133 | [Hosted enemy ranking](enemy-ranking.md#hosted-authoring) adds signed-in publishing for both boards and an additive `enemyRanks` section in the downstream plan. |
 
 [Desktop page](previews/platform-app.html#ranker-canon)
 

@@ -6,12 +6,13 @@ import { ApiError, request } from '../../../api/client'
 import type { RankerData } from '../data'
 import { ArtBatches, CandidatePools, TierRows, type BandSet, type Choice } from './Board'
 import { CharacterDialog } from './CharacterDialog'
+import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { Relationships } from './Relationships'
 import { applyEdit, isTransferLane, LANES, seedRoster, type Edit, type Lane, type Placement, type Roster } from './model'
 import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type PortraitCatalog, type PortraitMode, type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
-type View = Lane | 'relationships' | 'batches'
+type View = Lane | 'relationships' | 'batches' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 
 const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
@@ -51,7 +52,11 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const [saveMessage, setSaveMessage] = useState('')
   const [storageFailed, setStorageFailed] = useState(false)
   const [capture, setCapture] = useState('')
-  const [view, setView] = useState<View>('uma')
+  const [view, setView] = useState<View>(() => {
+    if (!previewMode && !canon) return 'uma'
+    const tab = new URLSearchParams(window.location.search).get('enemy-ranks')
+    return tab === 'cyberpunk' || tab === 'quest' ? `enemy-ranks-${tab}` : 'uma'
+  })
   const [bandSet, setBandSet] = useState<BandSet>('tiers')
   const [query, setQuery] = useState('')
   const [choice, setChoice] = useState<Choice | null>(null)
@@ -59,6 +64,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const state = useMemo(() => edits.reduce((previous, edit) => applyEdit(roster, previous, edit), published?.state ?? roster.baseline), [edits, roster, published])
   const lane = LANES.find(({ id }) => id === view)?.id
   const entry = choice && roster.entries.get(choice.id)
+  const showEnemyRanks = previewMode || Boolean(published)
+  const onEnemyRanks = showEnemyRanks && view.startsWith('enemy-ranks-')
 
   useEffect(() => {
     if (place) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
@@ -136,13 +143,16 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
           <div><dt>Art batches</dt><dd>{roster.batches.length}</dd></div>
         </dl>
       </section>
-      {previewMode && !published && <div className="rp-preview-controls">
+      {previewMode && !published && !onEnemyRanks && <div className="rp-preview-controls">
         <span role="status">{capture}</span>
         <button type="button" onClick={() => void captureCanon()}>Capture canon ({edits.length} edits)</button>
       </div>}
       <nav className="rp-nav" aria-label="Ranker">
         {[...LANES, { id: 'relationships', label: 'Relationships' }, { id: 'batches', label: 'Art batches' }].map(({ id, label }) =>
           <button type="button" key={id} aria-pressed={view === id} onClick={() => changeView(id as View)}>{label}</button>)}
+        {showEnemyRanks && ENEMY_RANK_TABS.map(({ id, label }) =>
+          <button type="button" key={id} aria-pressed={view === `enemy-ranks-${id}`}
+            onClick={() => changeView(`enemy-ranks-${id}`)}>{label}</button>)}
         <a className="rp-shortlist-link" href="/ranker/quest">Quest casting</a>
         {published && <a className="rp-shortlist-link" href="/ranker/cyberpunk">Cyberpunk casting</a>}
         {published && <a className="rp-shortlist-link" href="/ranker/legacy">Source boards</a>}
@@ -161,12 +171,12 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
             {PORTRAIT_MODES.map(({ id, name }) => <button type="button" key={id} aria-pressed={portraitMode === id}
               onClick={() => choosePortraits(id)}>{name}</button>)}
           </div>
-          <div className="rp-preview-controls">
+          {!onEnemyRanks && <div className="rp-preview-controls">
             <span role="status">{published ? saveMessage || (edits.length ? 'Unpublished changes' : '') :
               storageFailed ? 'Edits will last until you close this page' : edits.length ? 'Edits saved in this browser' : 'Imported snapshot'}</span>
             <button type="button" disabled={saving || edits.length === 0} onClick={() => save(edits.slice(0, -1))}>Undo</button>
             {published && <button type="button" className="rp-primary" disabled={saving || edits.length === 0} onClick={() => void publish()}>Publish changes</button>}
-          </div>
+          </div>}
         </div>
         {lane && <>
           <TierRows roster={roster} state={state} lane={lane} bandSet={bandSet} query={query.trim()} portraits={portraits} select={setChoice} onVacancy={vacancy} />
@@ -175,6 +185,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
         </>}
         {view === 'relationships' && <Relationships roster={roster} state={state} portraits={portraits} edit={edit} />}
         {view === 'batches' && <ArtBatches roster={roster} portraits={portraits} />}
+        {showEnemyRanks && ENEMY_RANK_TABS.map(({ id }) => <EnemyRankings key={id} game={id}
+          active={view === `enemy-ranks-${id}`} live={Boolean(published)} portraits={portraits} />)}
       </div>
     </main>
     {choice && entry && <CharacterDialog key={`${choice.lane}/${choice.id}`} choice={choice} entry={entry} roster={roster}

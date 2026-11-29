@@ -3,10 +3,11 @@
 // and the write, is a conflict the page resolves by reloading it. Every save rewrites the plan. An enemy board saved before
 // P192 is read on its new scale (A and B unranked) and written that way on its next save.
 import {
-  BOARDS, CANON_PATH, CAST_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyProfiles, emptyQuest, identities,
-  outfitIndex, parseBoard, parseCast, parseProfiles, parseQuestCast, parseRankerCanon,
-  profileProblems, questAnchors, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipLimit,
+  BOARDS, CANON_PATH, CAST_GAMES, ENEMY_RANK_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest,
+  enemyRankCandidates, enemyRankPath, identities, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
+  pools, profileProblems, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipLimit,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
+  type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
 } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
@@ -33,7 +34,8 @@ function knownIds(board: BoardId, catalog: TierCatalog): Set<string> {
 }
 
 export class RankerStore {
-  constructor(private readonly blobs: BlobStore, private readonly now: () => Date = () => new Date(), private readonly questBlobs = blobs) {}
+  constructor(private readonly blobs: BlobStore, private readonly now: () => Date = () => new Date(),
+    private readonly questBlobs = blobs, private readonly enemyRankBlobs = blobs) {}
 
   async board(id: BoardId): Promise<{ state: BoardState; generation: string }> {
     const blob = await this.blobs.read(boardPath(id))
@@ -154,12 +156,59 @@ export class RankerStore {
     return saved
   }
 
+  private async enemyRankBoard(game: EnemyRankGame) {
+    const blob = await this.enemyRankBlobs.read(enemyRankPath(game))
+    return blob ? { board: parseEnemyRankBoard(parse(blob.bytes), game), generation: blob.generation } :
+      { board: emptyEnemyRankBoard(game), generation: ABSENT }
+  }
+
+  async enemyRankBoards(): Promise<Record<EnemyRankGame, EnemyRankBoard>> {
+    return Object.fromEntries(await Promise.all(ENEMY_RANK_GAMES.map(async (game) => [game, (await this.enemyRankBoard(game)).board] as const))) as
+      Record<EnemyRankGame, EnemyRankBoard>
+  }
+
+  private async enemyRankPool(game: EnemyRankGame, catalog: TierCatalog) {
+    const localPreview = this.questBlobs !== this.blobs
+    const [raw, { profiles }, { canon }, { cast }, referenceCanon, referenceCast] = await Promise.all([
+      this.boards(), this.profiles(), this.canon(), this.quest(),
+      localPreview ? this.blobs.read(CANON_PATH) : null, localPreview ? this.blobs.read(QUEST_CAST) : null,
+    ])
+    const ranked = canon ?? (referenceCanon && parseRankerCanon(parse(referenceCanon.bytes)))
+    const boards = boardsWithCanon(raw, ranked)
+    const pool = pools(catalog, boards, profiles)
+    return enemyRankCandidates(game, catalog, boards, pool, questCandidates(catalog, boards, profiles, pool),
+      ranked, [cast, referenceCast && parseQuestCast(parse(referenceCast.bytes))])
+  }
+
+  async enemyRankData(game: EnemyRankGame, catalog: TierCatalog): Promise<EnemyRankData> {
+    const [{ board }, candidates] = await Promise.all([this.enemyRankBoard(game), this.enemyRankPool(game, catalog)])
+    return { board, candidates }
+  }
+
+  async saveEnemyRanks(game: EnemyRankGame, value: unknown, catalog: TierCatalog): Promise<EnemyRankBoard> {
+    let requested: EnemyRankBoard
+    try { requested = parseEnemyRankBoard(value, game) } catch (error) { throw new RankerInvalid((error as Error).message) }
+    const current = await this.enemyRankBoard(game)
+    if (requested.revision !== current.board.revision) throw new RankerConflict(current.board)
+    const eligible = new Set((await this.enemyRankPool(game, catalog)).filter(({ eligible }) => eligible).map(({ id }) => id))
+    if (Object.entries(requested.slots).some(([key, pick]) => pick && pick.id !== current.board.slots[key]?.id && !eligible.has(pick.id))) {
+      throw new RankerInvalid('An enemy rank names an unknown or unavailable character.')
+    }
+    const saved = { ...requested, revision: current.board.revision + 1 }
+    if (await this.enemyRankBlobs.write(enemyRankPath(game), json(saved), current.generation) === null) {
+      throw new RankerConflict((await this.enemyRankBoard(game)).board)
+    }
+    return saved
+  }
+
   /** Re-read the inputs after a competing plan write so the mirror catches the most recent saves. */
   async writePlan(catalog: TierCatalog): Promise<ReturnType<typeof tierPlan>> {
     for (;;) {
       const current = await this.questBlobs.read(PLAN)
-      const [boards, { profiles }, casts, { cast }, { canon }] = await Promise.all([this.boards(), this.profiles(), this.casts(), this.quest(), this.canon()])
-      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon)
+      const [boards, { profiles }, casts, { cast }, { canon }, enemyRanks] = await Promise.all([
+        this.boards(), this.profiles(), this.casts(), this.quest(), this.canon(), this.enemyRankBoards(),
+      ])
+      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon, enemyRanks)
       if (await this.questBlobs.write(PLAN, json(plan), current?.generation ?? ABSENT) !== null) return plan
     }
   }

@@ -1,0 +1,60 @@
+.rp-enemy-actions, .rp-enemy-placement { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rp-enemy-actions { margin: 0 16px 12px; }
+.rp-enemy-actions p, .rp-enemy-placement p { color: var(--rp-muted); font-size: .78rem; }
+.rp-enemy-actions p, .rp-enemy-placement p { margin-right: auto; }
+.rp-enemy-placement { padding: 7px; border: 1px solid var(--rp-edge); border-radius: 7px; background: var(--rp-sage); }
+.rp-enemy-secondary { min-height: 34px; padding: 5px 9px; border: 1px solid var(--rp-edge); border-radius: 6px; color: var(--rp-pine); }
+.rp-enemy-secondary:hover, .rp-enemy-slot:hover { border-color: var(--rp-pine); }
+.rp-enemy-powers { display: grid; gap: 8px; margin: 0 16px 12px; }
+.rp-enemy-powers .rp-band-switch { justify-self: start; max-width: 100%; overflow-x: auto; }
+.rp-enemy-power-options { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.rp-enemy-power-options button { display: grid; gap: 2px; min-width: 0; padding: 8px 10px; text-align: left; border: 1px solid var(--rp-edge); border-radius: 7px; color: var(--rp-pine); }
+.rp-enemy-power-options button[aria-pressed="true"] { border-color: var(--rp-pine); background: var(--rp-sage); }
+.rp-enemy-power-options span, .rp-enemy-power-options small, .rp-enemy-slot small { color: var(--rp-muted); font-size: .73rem; }
+.rp-enemy-rows { display: grid; gap: 6px; padding: 0 16px 16px; }
+.rp-enemy-row { display: grid; grid-template-columns: 112px minmax(0, 1fr); border: 1px solid var(--rp-edge); border-radius: 7px; }
+.rp-enemy-row header { padding: 8px; color: var(--rp-pine); background: var(--rp-sage); }
+.rp-enemy-row h3 { font-size: .94rem; }
+.rp-enemy-row header small { font-size: .7rem; color: var(--rp-muted); }
+.rp-enemy-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 128px), 1fr)); align-items: stretch; gap: 6px; padding: 6px; }
+.rp-enemy-slot-card { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.rp-enemy-slot { display: grid; justify-items: center; align-content: center; gap: 4px; min-width: 0; min-height: 58px; padding: 5px; border: 1px solid var(--rp-edge); border-radius: 6px; color: var(--rp-pine); background: var(--rp-sage); }
+.rp-enemy-slot-card .rp-enemy-slot { flex: 1; }
+.rp-enemy-slot[data-open="true"] { border-style: dashed; background: var(--rp-panel); }
+.rp-enemy-slot[aria-pressed="true"], .rp-enemy-candidates button[aria-pressed="true"] { border: 1px solid var(--rp-pine); background: var(--rp-sage); }
+.rp-enemy-slot strong { overflow-wrap: anywhere; font-size: .78rem; }
+.rp-enemy-slot .rp-avatar { width: 62px; height: 62px; }
+.rp-board.rp-enemy-board, .rp-board.rp-enemy-pool { overflow: visible; }
+.rp-enemy-pool { margin: 0 16px 16px; scroll-margin-top: 8px; }
+.rp-enemy-pool .rp-board-head { padding: 10px; }
+.rp-enemy-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin: 0 10px 8px; }
+.rp-enemy-filters label { display: grid; gap: 3px; color: var(--rp-pine); font-size: .76rem; }
+.rp-enemy-filters :is(input[type="search"], select) { min-height: 35px; min-width: 0; max-width: 100%; padding: 4px 6px; border: 1px solid var(--rp-edge); border-radius: 6px; background: var(--rp-panel); }
+.rp-enemy-filters .rp-enemy-checkbox { display: flex; align-items: center; min-height: 35px; }
+.rp-enemy-pool-layout { display: grid; gap: 10px; padding: 0 10px 10px; }
+.rp-enemy-pool-layout[data-inspecting="true"] { grid-template-columns: minmax(0, 1fr) minmax(240px, min(40%, 420px)); }
+.rp-enemy-pool-layout > div { min-width: 0; }
+.rp-enemy-pool-layout > div > button { margin-top: 8px; }
+.rp-enemy-candidates { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 5px; }
+.rp-enemy-candidate { display: flex; min-width: 0; border: 1px solid var(--rp-edge); border-radius: 6px; }
+.rp-enemy-candidate .rp-candidate { flex: 1; min-width: 0; border-color: transparent; }
+.rp-enemy-candidates .rp-avatar { width: 48px; height: 48px; }
+.rp-enemy-art-button { flex: none; min-height: 32px; padding: 4px 8px; color: var(--rp-pine); font-size: .75rem; }
+.rp-enemy-candidate .rp-enemy-art-button { border-left: 1px solid var(--rp-edge); }
+.rp-enemy-art-button:hover, .rp-enemy-art-button[aria-pressed="true"] { background: var(--rp-sage); }
+.rp-enemy-inspector { position: sticky; top: 10px; align-self: start; display: grid; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--rp-edge); border-radius: 8px; background: var(--rp-panel); }
+.rp-enemy-inspector header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.rp-enemy-inspector h3 { overflow-wrap: anywhere; }
+.rp-enemy-inspector p { color: var(--rp-muted); font-size: .76rem; }
+.rp-enemy-inspector .rp-avatar { width: 100%; height: min(60dvh, 600px); background: var(--rp-sage); }
+.rp-enemy-inspector .rp-avatar img { object-fit: contain; }
+
+@media (max-width: 650px) {
+  .rp-enemy-actions, .rp-enemy-powers, .rp-enemy-pool { margin-inline: 10px; }
+  .rp-enemy-rows { padding-inline: 10px; }
+  .rp-enemy-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 750px) {
+  .rp-enemy-pool-layout[data-inspecting="true"] { grid-template-columns: minmax(0, 1fr); }
+  .rp-enemy-inspector { position: static; grid-row: 1; }
+}

@@ -1,6 +1,6 @@
 // The Ranker's routes (RK1), under /api/ranker, behind the owner guard like every route.
 import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
-import { boardOf, boardsWithCanon, BOARDS, inBatch, inCast, isCastGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
+import { boardOf, boardsWithCanon, BOARDS, inBatch, inCast, isCastGame, isEnemyRankGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
 import { CatalogService } from './catalog.service'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
 
@@ -47,6 +47,23 @@ export class RankerController {
   @Get('plan')
   async plan() {
     return this.store.writePlan((await this.catalogs.get()).catalog)
+  }
+
+  @Get('enemy-ranks/:game')
+  async enemyRanks(@Param('game') game: string) {
+    if (!isEnemyRankGame(game)) throw new NotFoundException({ error: 'No such enemy ranking board' })
+    return this.store.enemyRankData(game, (await this.catalogs.get()).catalog)
+  }
+
+  @Put('enemy-ranks/:game')
+  async saveEnemyRanks(@Param('game') game: string, @Body() body: unknown) {
+    if (!isEnemyRankGame(game)) throw new NotFoundException({ error: 'No such enemy ranking board' })
+    return guarded(async () => {
+      const { catalog } = await this.catalogs.get()
+      const saved = await this.store.saveEnemyRanks(game, body, catalog)
+      await this.store.writePlan(catalog)
+      return saved
+    })
   }
 
   @Put('canon')
