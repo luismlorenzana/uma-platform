@@ -9,6 +9,7 @@
     "push": "node --import tsx src/push.ts",
     "pull": "node --import tsx src/pull.ts",
     "plan": "node --import tsx src/plan.ts",
+    "quest-portraits": "node --import tsx src/quest-portraits.ts",
     "lint": "tsc --noEmit",
     "test": "vitest run"
   },

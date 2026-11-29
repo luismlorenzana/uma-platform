@@ -34,6 +34,7 @@ const pack: FileSource = { read: (path) => path.startsWith('portraits/') ? portr
 @Module({
   imports: [PrivatePackModule.forRoot({ route: 'ranker/content', source: pack, allow: [
     /assets\/enemies\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, PORTRAIT_PACK_ALLOW,
+    'quest-portraits/index.json', /quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp/,
   ] })],
   controllers: [RankerController],
   providers: [

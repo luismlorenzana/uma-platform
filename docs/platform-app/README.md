@@ -228,6 +228,8 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP123 | Portraits switch between Original source, Uma Cyberpunk, Uma Quest and Uma Farm. The Ranker remembers the selection in the browser. Cyberpunk uses the approved Evangelion-style pilot-suit base. A missing world portrait falls back to the original source on the boards; the approved art strip still shows missing art. |
 | AP124 | The signed-in Ranker serves cached, face-focused square WebP thumbnails, up to 384 pixels from the original images. The large reference stays available on the character card. |
 | AP125 | Each Tier 1–5 character can choose up to five same-franchise characters on her board. Picks belong to the authoring character and can be reused by any other authoring character. Saved picks outside Tiers 1–5 still occupy a slot. The directed export keeps its existing shape. |
+| AP126 | Uma Quest portraits use the active, owner-approved neutral villager bases from the five current Quest authoring albums. The Ranker matches the stable cast identity, serves an approved face crop through its private pack, and uses the original source for a missing Quest portrait. |
+| AP127 | [Enemy-ranking intake](enemy-ranking.md) defines the two game-specific boards, the Quest powers and story-slot targets, and the relationship between ranking and personal casting. |
 
 [Desktop page](previews/platform-app.html#ranker-canon)
 

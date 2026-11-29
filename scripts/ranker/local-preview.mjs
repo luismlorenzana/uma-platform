@@ -49,7 +49,7 @@ const previewRoutes = (req, res, next) => {
   const isRead = req.method === 'GET' || req.method === 'HEAD'
   // The legacy plan export rewrites the source file. Serve the saved snapshot through Vite below.
   if (!isRead || !['/api/ranker', '/api/art/universes', '/api/enemy-art/games', '/api/health'].includes(path) &&
-      !['/api/ranker/content/assets/enemies/', '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
+      !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
         .some((prefix) => path.startsWith(prefix))) {
     res.statusCode = 404
     res.end()
@@ -141,22 +141,6 @@ try {
             res.end(JSON.stringify({ error: 'The local Ranker plan is unavailable.' }))
           }
         })
-        // Quest’s approved looks are excluded from the main Character Art catalog. Read its local index for this review only.
-        server.middlewares.use('/api/ranker/preview/quest-looks', async (req, res) => {
-          if (req.method !== 'GET' || (req.url !== '' && req.url !== '/')) {
-            res.statusCode = 404
-            res.end()
-            return
-          }
-          res.setHeader('Cache-Control', 'no-store')
-          res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          try {
-            res.end(JSON.stringify(await readQuestLooks()))
-          } catch {
-            res.statusCode = 503
-            res.end(JSON.stringify({ error: 'The local Quest art index is unavailable.' }))
-          }
-        })
       },
     }],
     server: { host: '127.0.0.1', port, strictPort: true, proxy: { '/api': await api.getUrl() } },
@@ -167,22 +151,6 @@ try {
   if (web) await web.close()
   await api.close()
   throw error
-}
-
-async function readQuestLooks() {
-  const world = 'high-fantasy'
-  const file = join(artDir, 'universes', world, 'index.json')
-  if (!existsSync(file)) return { id: world, looks: [] }
-  const index = JSON.parse((await readFile(file, 'utf8')).replace(/^\uFEFF/, ''))
-  if (index.kind !== 'universe-art' || index.universe !== world || !Array.isArray(index.looks)) return { id: world, looks: [] }
-  const looks = index.looks.flatMap((look) => {
-    const { id, character, path, sha256, kind } = look ?? {}
-    if (kind === 'splash' || typeof character !== 'string' || typeof id !== 'string' || typeof sha256 !== 'string' ||
-        !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || !/^[a-f0-9]{64}$/.test(sha256) || path !== `images/${id}.${sha256.slice(0, 16)}.png`) return []
-      return [{ characterId: null, previewName: character, outfit: typeof look.outfit === 'string' ? look.outfit : null,
-        path: `universes/${world}/${path}` }]
-  })
-  return { id: world, looks }
 }
 
 async function close() {
