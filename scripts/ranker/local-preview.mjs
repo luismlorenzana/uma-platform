@@ -13,6 +13,7 @@ const webRoot = join(root, 'apps/web')
 const rankerDir = join(source, 'content/authoring/ranker')
 const baselinePath = join(rankerDir, 'plan.json')
 const port = Number(process.env.RANKER_PREVIEW_PORT ?? '5205')
+const previewOrigins = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`])
 const stagedArt = join(root, 'content/ranker-preview/art')
 const stagedMaster = join(root, 'content/ranker-preview/master/art')
 const baseMasterDir = join(source, 'content/release')
@@ -49,7 +50,7 @@ const previewRoutes = (req, res, next) => {
   if (req.method === 'PUT' && ['/api/ranker/casts/quest', '/api/ranker/canon'].includes(path)) return next()
   const isRead = req.method === 'GET' || req.method === 'HEAD'
   if (/^\/api\/ranker\/enemy-ranks\/(quest|cyberpunk)$/.test(path)) {
-    if (isRead || (req.method === 'PUT' && req.headers.origin === `http://${req.headers.host}` &&
+    if (isRead || (req.method === 'PUT' && previewOrigins.has(req.headers.origin) &&
         req.headers['content-type']?.startsWith('application/json'))) return next()
     res.writeHead(403).end()
     return
