@@ -14,9 +14,9 @@ Its three former lieutenant groups are Elf, Devil, and Angel in Character Art.
 
 - Local galleries add the canonical world and role routes. Existing review links and native authoring workspaces
   are still resolvable. Canonical URLs may select a section by path; the legacy query parameters still open it.
-- Hosted preview uses `VITE_ART_LAYOUT=1` to switch the landing tiles. Existing routes and API contracts
-  stay available during conversion. The new signed-in reader validates per-category `index.json` entries
-  and serves only hash-named normal images under the allowed folders.
+- The hosted landing tiles open the canonical libraries. Existing art is also reachable through `/art`
+  and `/enemy-art/legacy`. The signed-in reader validates per-category `index.json` entries and serves
+  hash-named normal images under the allowed folders.
 - Keep each immutable image at one canonical path once every reader can resolve it. Preserve exact bytes,
   source approvals, cast identity, recipe inputs, and the previous release needed for rollback. Never migrate
   private variants, prompts, draft studies, or legacy retired Quest material as current gallery images.
@@ -39,6 +39,8 @@ The Platform and Ranker media endpoints, Farm portrait and splash packers, and C
 can resolve those records through the layout. The new album endpoints can read the same bytes at their old keys
 until the relocation completes. Each Expressions album's `recipe` preserves the original outfits, states,
 approved hashes and corresponding layers. The signed-in recipe route ends in `/expressions/recipe`.
+Farm's profile publisher verifies the same source hashes and updates the canonical catalog and the legacy
+profile record by generation. It keeps older source aliases available to clients with cached records.
 
 ```text
 node scripts/verify-art-move.mjs <migration-plan.json> <published-mirror-dir> <ignored-.cache-receipt.json>
@@ -57,7 +59,8 @@ assets outside the move.
 
 Run `node scripts/stage-art-layout.mjs <verified-.cache-dir> --check` to compare the inventory to the live
 inputs and candidate indexes. Use `--stage` to create and read back the indexes with a no-overwrite precondition.
-Use `--copy` to transfer and verify the exact source generations on this versioned bucket. Verify the current
-Platform, Ranker, Farm and Cyberpunk entry points against the staged paths before using `--retire`. That phase
-checks every destination again and archives only the verified live source generation. It leaves older generations
-available for rollback and does not touch independent game release bundles.
+Verify the current Platform, Ranker, Farm and Cyberpunk entry points before `--move-one` and validate both URLs
+after the first rename. Then `--move` renames the remaining objects by verified generation and checks every
+destination. If the bucket cannot rename objects atomically, `--copy` transfers the verified generations and
+`--retire` checks every destination again before archiving the verified live source generation. Neither path
+changes independent game release bundles.

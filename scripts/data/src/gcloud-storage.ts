@@ -155,6 +155,26 @@ export class GcloudStorageClient implements ReleaseStorageClient {
     return generation
   }
 
+  async readVersioned(objectPath: string): Promise<{ generation: string; bytes: Buffer } | null> {
+    const generation = await this.generation(objectPath).catch((error: { missing?: boolean }) => {
+      if (error.missing) return null
+      throw error
+    })
+    if (!generation) return null
+    const bytes = await this.read(`${objectPath}#${generation}`)
+    if (!bytes) throw new Error('The selected storage generation disappeared')
+    return { generation, bytes }
+  }
+
+  async checksums(prefix: string): Promise<Map<string, string>> {
+    const raw = (await this.run(['storage', 'objects', 'list', this.uri(prefix + '*'), '--format=value(name,md5_hash)'])).toString('utf8')
+    return new Map(raw.split(/\r?\n/).filter(Boolean).map(line => {
+      const [path, checksum] = line.split('\t')
+      if (!path?.startsWith(prefix) || !checksum) throw new Error('Missing checksum in the approved art folder')
+      return [path, checksum]
+    }))
+  }
+
   async replace(entry: UploadEntry, cacheControl: string, generation?: string): Promise<void> {
     const contentType = CONTENT_TYPES[extname(entry.objectPath)] ?? 'application/octet-stream'
     await this.run(['storage', 'cp', ...(generation === undefined ? [] : [`--if-generation-match=${generation}`]), `--cache-control=${cacheControl}`, `--content-type=${contentType}`, entry.localPath, this.uri(entry.objectPath)])

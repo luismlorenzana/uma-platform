@@ -89,6 +89,7 @@ export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
   const categories = [
     ...ART_CATEGORIES.filter(category => category.id !== 'duos' || (!enemies && role?.id === 'uma' && worldId !== 'uma-quest')),
     ...(!enemies && worldId === 'uma-farm' && role?.id === 'uma' ? farmOptions : []),
+    ...(worldId === 'uma-cyberpunk' ? [{ id: 'weapons', label: 'Weapons' }] : []),
   ]
   const category = categories.find(category => category.id === categoryId)
   if (parts.length > (enemies ? 2 : 3) || (worldId && !world) || (!enemies && second && !role) || (categoryId && !category)) {

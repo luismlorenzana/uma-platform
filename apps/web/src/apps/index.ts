@@ -34,7 +34,7 @@ export function checkRegistry(apps: readonly SubApp[]): readonly SubApp[] {
   return apps
 }
 
-const useArtLayout = import.meta.env.VITE_ART_LAYOUT === '1'
+const useArtLayout = import.meta.env.VITE_ART_LAYOUT !== '0'
 
 export const SUB_APPS: readonly SubApp[] = checkRegistry([
   {

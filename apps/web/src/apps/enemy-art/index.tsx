@@ -5,7 +5,7 @@ import LegacyEnemyArt from './EnemyArtScreen'
 
 export default function EnemyArt() {
   return <Routes>
-    <Route index element={import.meta.env.VITE_ART_LAYOUT === '1' ? <ArtLibrary enemies /> : <LegacyEnemyArt />} />
+    <Route index element={import.meta.env.VITE_ART_LAYOUT !== '0' ? <ArtLibrary enemies /> : <LegacyEnemyArt />} />
     <Route path="legacy" element={<LegacyEnemyArt />} />
     <Route path="*" element={<ArtLibrary enemies />} />
   </Routes>
