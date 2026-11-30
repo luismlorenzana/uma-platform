@@ -25,11 +25,17 @@ function SubAppError() {
   )
 }
 
+const LegacyArt = lazy(() => import('../apps/art'))
+const NewArt = lazy(() => import('../apps/character-art'))
+
 export const routes: RouteObject[] = [
   {
     element: <Root />,
     children: [
       { index: true, element: <Home /> },
+      ...(SUB_APPS.some(app => app.id === 'character-art')
+        ? [{ path: 'art/*', element: <Suspense fallback={<Loading />}><LegacyArt /></Suspense>, errorElement: <SubAppError /> }]
+        : [{ path: 'character-art/*', element: <Suspense fallback={<Loading />}><NewArt /></Suspense>, errorElement: <SubAppError /> }]),
       ...SUB_APPS.map((app) => {
         const Screen = lazy(app.load)
         return { path: `${app.id}/*`, element: <Suspense fallback={<Loading />}><Screen /></Suspense>, errorElement: <SubAppError /> }

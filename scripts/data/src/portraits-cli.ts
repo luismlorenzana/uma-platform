@@ -12,11 +12,13 @@ import { localArtIdentityLookup } from './art-identities'
 import { writeDialoguePortraitRelease } from './dialogue-portrait-release'
 import { packPortraits, planPortraits, readPortraitsIndex } from './portraits'
 import { readProfileOverrides } from './profiles'
+import { publishedFarmArt } from './published-art'
 import { DEFAULT_CONTENT_DIR, readLocalManifest } from './release-dir'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const option = (name: string) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1] }
-const universe = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--release-dir') ?? 'farm-life'
+const requestedUniverse = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--release-dir') ?? 'uma-farm'
+const universe = requestedUniverse === 'uma-farm' ? 'farm-life' : requestedUniverse
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(universe)) throw new Error(`A universe is a lowercase name joined by hyphens: ${universe}`)
 const releaseDir = resolve(option('--release-dir') ?? resolve(DEFAULT_CONTENT_DIR, 'release'))
 const mirror = resolve(process.env.ART_DIR ?? resolve(DEFAULT_CONTENT_DIR, '../../uma-art-authoring/content/published/art'), 'universes', universe, 'portraits')
@@ -24,7 +26,9 @@ const bucket = process.env.CONTENT_BUCKET ?? 'uma-platform-content'
 const overridesFile = resolve(DEFAULT_CONTENT_DIR, 'authoring/profiles', `${universe}.json`)
 
 async function main(): Promise<void> {
-  if (!args.includes('--no-fetch')) {
+  const farm = !args.includes('--no-fetch') && universe === 'farm-life' ? publishedFarmArt(bucket) : null
+  if (farm) await farm.index(true, mirror)
+  else if (!args.includes('--no-fetch')) {
     mkdirSync(mirror, { recursive: true })
     // Scoped to the owner's default configuration and the games' project; never `config set`.
     execFileSync('gcloud', ['storage', 'rsync', `gs://${bucket}/art/universes/${universe}/portraits`, mirror, '--recursive'], {
@@ -32,6 +36,7 @@ async function main(): Promise<void> {
     })
   }
   const index = readPortraitsIndex(JSON.parse(await readFile(resolve(mirror, 'index.json'), 'utf8')) as unknown, universe)
+  if (farm) await farm.mirror(true, mirror, [...index.bases, ...index.faces])
   const local = await readLocalManifest(releaseDir)
   if (!local) throw new Error('No local release; run pnpm data:import first')
   const { plans, skipped } = planPortraits(index, await localArtIdentityLookup(universe, releaseDir, local, index.characters.map(c => c.name)))

@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { BucketFileSource, DirectoryFileSource, DirectoryReleaseSource, fileSource, PrivatePackModule, type FileSource } from '@luismlorenzana/uma-server/content'
 import { Controller, Get, Header, Inject, Module, NotFoundException, Param, Query } from '@nestjs/common'
 import { CatalogCache } from '../../store/catalog-cache'
+import { publishedArtMedia } from '../../store/art-media'
 import { blobStore, type BlobStore } from '../../store/blob-store'
 import { ArtService } from './art.service'
 import { PORTRAIT_PACK_ALLOW, portraitRecipe, PROFILE_PACK_ALLOW, UNIVERSE_PACK_ALLOW, universes, type Universe } from './art.universes'
@@ -21,7 +22,7 @@ const published = (): BlobStore => blobStore({ bucket: process.env.CONTENT_BUCKE
 /** The gallery serves published universe files from its own store. */
 function pack(): FileSource {
   const own = published()
-  return { read: async (path) => (await own.read(path))?.bytes ?? null }
+  return publishedArtMedia('art', { read: async (path) => (await own.read(path))?.bytes ?? null })
 }
 const ART = Symbol('art-service'), PUBLISHED = Symbol('art-published')
 

@@ -12,7 +12,8 @@ export const REPORT_PREFIX = 'reports/storage/snapshots/'
 export const usage = () => ({ liveBytes: 0, liveObjects: 0, noncurrentBytes: 0, noncurrentObjects: 0, softDeletedBytes: 0, softDeletedObjects: 0 })
 export const totalBytes = value => value.liveBytes + value.noncurrentBytes + value.softDeletedBytes
 export function addUsage(target, value) { for (const key of Object.keys(target)) target[key] += value[key] }
-const worldOf = id => ({ 'farm-life': 'farm', cyberpunk: 'cyberpunk', 'high-fantasy': 'quest', farm: 'farm', quest: 'quest', rpg: 'rpg' })[id] ?? 'shared'
+const worldOf = id => ({ 'farm-life': 'farm', 'uma-farm': 'farm', cyberpunk: 'cyberpunk', 'uma-cyberpunk': 'cyberpunk',
+  'high-fantasy': 'quest', 'uma-quest': 'quest', farm: 'farm', quest: 'quest', rpg: 'rpg' })[id] ?? 'shared'
 
 /** Aggregate by known storage purpose, never by character names or individual object paths. */
 export function classify(bucket, name) {
@@ -21,6 +22,7 @@ export function classify(bucket, name) {
   if (bucket === 'uma-platform-authoring') return { world: name.startsWith('authoring/farm-story/') ? 'farm' : name.startsWith('authoring/traveler-keys/') ? 'quest' : 'shared', purpose: 'authoring-backup' }
   if (bucket !== 'uma-platform-content') return { world: worldOf(bucket.replace(/^uma-/, '').replace(/-content$/, '')), purpose: 'game-content' }
   if (p[0] === 'art' && p[1] === 'universes') return { world: worldOf(p[2]), purpose: 'character-art' }
+  if (p[0] === 'character-art') return { world: worldOf(p[1]), purpose: 'character-art' }
   if (p[0] === 'enemy-art') return { world: worldOf(p[1]), purpose: 'enemy-art' }
   if (p[0] === 'campaign') return { world: worldOf(p[1]), purpose: 'campaign' }
   if (p[0] === 'story') return { world: worldOf(p[1]), purpose: 'stories' }

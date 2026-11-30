@@ -34,6 +34,8 @@ export function checkRegistry(apps: readonly SubApp[]): readonly SubApp[] {
   return apps
 }
 
+const useArtLayout = import.meta.env.VITE_ART_LAYOUT === '1'
+
 export const SUB_APPS: readonly SubApp[] = checkRegistry([
   {
     id: 'ranker', title: 'Uma Ranker', blurb: 'Every tier board: Umas per outfit on ten batches, the boss boards and the enemies.',
@@ -41,14 +43,14 @@ export const SUB_APPS: readonly SubApp[] = checkRegistry([
     summary: () => request<SummaryLine[]>('/api/ranker/summary'),
   },
   {
-    id: 'art', title: 'Uma Character Art', blurb: 'Approved universe pictures and master-data references, in the Ranker’s order.',
-    load: () => import('./art'),
-    summary: () => request<SummaryLine[]>('/api/art/summary'),
+    id: useArtLayout ? 'character-art' : 'art', title: 'Uma Character Art',
+    blurb: 'Approved art by universe, character group, and collection.',
+    load: () => useArtLayout ? import('./character-art') : import('./art'),
+    summary: useArtLayout ? undefined : () => request<SummaryLine[]>('/api/art/summary'),
   },
   {
-    id: 'enemy-art', title: 'Uma Enemy Art', blurb: 'Uma Cyberpunk’s approved enemy looks, grouped by faction, boss and lieutenant.',
+    id: 'enemy-art', title: 'Uma Enemy Art', blurb: 'The ranked enemy collections for Uma Cyberpunk and Uma Quest.',
     load: () => import('./enemy-art'),
-    summary: () => request<SummaryLine[]>('/api/enemy-art/summary'),
   },
   {
     id: 'story', title: 'Uma Story', blurb: 'Both games’ stories on one cast: read each draft and leave a verdict.',

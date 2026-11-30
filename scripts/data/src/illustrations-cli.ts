@@ -15,10 +15,12 @@ import { writeIllustrationRelease } from './illustration-release'
 import { backfillIllustrationThumbnails } from './illustration-thumbnail-backfill'
 import { ILLUSTRATION_QUALITY, packIllustrations, planIllustrations, readIllustrationMoments, readSceneSet, readUniverseArtIndex } from './illustrations'
 import { DEFAULT_CONTENT_DIR, readLocalManifest } from './release-dir'
+import { publishedFarmArt } from './published-art'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const option = (name: string) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1] }
-const universe = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--release-dir') ?? 'farm-life'
+const requestedUniverse = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--release-dir') ?? 'uma-farm'
+const universe = requestedUniverse === 'uma-farm' ? 'farm-life' : requestedUniverse
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(universe)) throw new Error(`A universe is a lowercase name joined by hyphens: ${universe}`)
 const duosOnly = args.includes('--duos-only')
 const thumbnailsOnly = args.includes('--thumbnails-only')
@@ -42,13 +44,16 @@ async function main(): Promise<void> {
     return
   }
   const remote = `gs://${bucket}/art/universes/${universe}`
-  if (!args.includes('--no-fetch')) {
+  const farm = !args.includes('--no-fetch') && universe === 'farm-life' ? publishedFarmArt(bucket) : null
+  if (farm) await farm.index(false, mirror)
+  else if (!args.includes('--no-fetch')) {
     mkdirSync(resolve(mirror, 'images'), { recursive: true })
     writeFileSync(resolve(mirror, 'index.json'), gcloud(['storage', 'cat', `${remote}/index.json`]))
   }
   const index = readUniverseArtIndex(JSON.parse(await readFile(resolve(mirror, 'index.json'), 'utf8')) as unknown, universe)
   const duoArt = planFarmDuoArt(index)
-  if (!args.includes('--no-fetch')) {
+  if (farm) await farm.mirror(false, mirror, duosOnly ? duoArt.map(entry => entry.look) : index.looks.filter(look => look.kind === 'splash'))
+  else if (!args.includes('--no-fetch')) {
     // Only the splash scenes, and only those not already mirrored with their approved bytes.
     const sources = duosOnly ? duoArt.map(entry => entry.look) : index.looks.filter(look => look.kind === 'splash')
     const want = sources.filter((l) => !(existsSync(resolve(mirror, l.path)) && sha256(readFileSync(resolve(mirror, l.path))) === l.sha256))

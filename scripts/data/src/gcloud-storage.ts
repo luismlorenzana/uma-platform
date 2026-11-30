@@ -98,6 +98,10 @@ export class GcloudStorageClient implements ReleaseStorageClient {
     }
   }
 
+  async accessToken(): Promise<string> {
+    return (await this.run(['auth', 'print-access-token'])).toString('utf8').trim()
+  }
+
   async list(prefix: string): Promise<ReadonlyMap<string, number>> {
     let output: string
     try {

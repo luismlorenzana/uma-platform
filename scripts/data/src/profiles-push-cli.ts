@@ -17,7 +17,8 @@ import { DEFAULT_CONTENT_DIR } from './release-dir'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const option = (name: string) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1] }
-const universe = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--channel') ?? 'farm-life'
+const requestedUniverse = args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--channel') ?? 'uma-farm'
+const universe = requestedUniverse === 'uma-farm' ? 'farm-life' : requestedUniverse
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(universe)) throw new Error(`A universe is a lowercase name joined by hyphens: ${universe}`)
 const channel = option('--channel') ?? 'latest'
 const mirror = resolve(process.env.ART_DIR ?? resolve(DEFAULT_CONTENT_DIR, '../../uma-art-authoring/content/published/art'), 'universes', universe, 'portraits')

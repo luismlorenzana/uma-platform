@@ -5,12 +5,14 @@ import { resolve } from 'node:path'
 import { PrivatePackModule, type FileSource } from '@luismlorenzana/uma-server/content'
 import { Controller, Get, Header, Inject, Module, Query } from '@nestjs/common'
 import { CatalogCache } from '../../store/catalog-cache'
+import { publishedArtMedia } from '../../store/art-media'
 import { blobStore, type BlobStore } from '../../store/blob-store'
 import { ENEMY_PACK_ALLOW, enemyGames, type EnemyGame } from './enemy-art.games'
 
 /** What `pnpm art:push <universe> --enemies` publishes: `enemy-art/…` in the app's bucket, or its local copy in dev. */
 const published = (): BlobStore => blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'enemy-art/', dir: resolve(process.cwd(), process.env.ENEMY_ART_DIR ?? '../../../uma-art-authoring/content/published/enemy-art') })
-const pack = (store: BlobStore): FileSource => ({ read: async (path) => (await store.read(path))?.bytes ?? null })
+const pack = (store: BlobStore): FileSource =>
+  publishedArtMedia('enemy-art', { read: async (path) => (await store.read(path))?.bytes ?? null })
 const PUBLISHED = Symbol('enemy-art-published')
 
 @Controller('enemy-art')
