@@ -5,8 +5,8 @@ import { assertMoveInventory, SOURCE_INDEXES } from './art-move-inventory.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const [directory, action] = process.argv.slice(2)
-if (!directory || !['--check', '--stage', '--copy', '--retire'].includes(action) || !resolve(directory).split(/[\\/]/).includes('.cache')) {
-  throw new Error('Supply the verified .cache directory and --check, --stage, --copy, or --retire.')
+if (!directory || !['--check', '--stage', '--move-one', '--move', '--copy', '--retire'].includes(action) || !resolve(directory).split(/[\\/]/).includes('.cache')) {
+  throw new Error('Supply the verified .cache directory and --check, --stage, --move-one, --move, --copy, or --retire.')
 }
 const read = path => readFile(resolve(directory, path))
 const hash = data => createHash('sha256').update(data).digest('hex')
@@ -102,6 +102,20 @@ async function validateStage() {
   })
 }
 
+async function moveObject(move) {
+  const rename = `${objectURL(move.from)}/moveTo/o/${encodeURIComponent(move.to)}`
+  await cloud(query(rename, { ifSourceGenerationMatch: move.generation, ifGenerationMatch: '0' }), { method: 'POST' }).catch(async error => {
+    if (error.status !== 404 && error.status !== 412) throw error
+    const original = await cloud(query(objectURL(move.from), { fields: 'generation' })).catch(lookup => {
+      if (lookup.status === 404) return null
+      throw lookup
+    })
+    if (original) throw error
+    // A previous attempt may have completed the move before its readback.
+  })
+  await destination(move)
+}
+
 const entries = [...verified.values()]
 if (action === '--check') {
   console.log(`Checked ${candidates.size} candidate indexes and layouts against the verified art and current source indexes.`)
@@ -122,7 +136,16 @@ if (action === '--check') {
   console.log(`Staged and read back ${candidates.size} indexes and layouts. Recovered ${recovered.length} missing profiles from master data.`)
 } else {
   await validateStage()
-  if (action === '--copy') {
+  if (action === '--move' || action === '--move-one') {
+    const originals = entries.filter(move => !move.recoveryObject)
+    const selection = action === '--move-one' ? originals.slice(0, 1) : originals
+    let count = 0
+    await mapLimit(selection, 24, async move => {
+      await moveObject(move)
+      if (++count % 1000 === 0) console.log(`Moved and verified ${count}/${selection.length} objects.`)
+    })
+    console.log(`Atomically moved and verified ${selection.length} objects.`)
+  } else if (action === '--copy') {
     let count = 0
     await mapLimit(entries, 24, async move => {
       await copy(move)
