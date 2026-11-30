@@ -149,6 +149,18 @@ describe('preview edits', () => {
     expect(applyEdit(roster, withoutUma, move)).toBe(withoutUma)
   })
 
+  it('lists relationship characters in numeric tier and spot order from shuffled placements', () => {
+    const { roster } = fixture()
+    roster.entries.set('foe-z', { ...roster.entries.get('foe-h')!, id: 'foe-z', identity: 'foe-z', name: 'Foe z' })
+    const state = { ...roster.baseline, slots: {
+      ...roster.baseline.slots,
+      uma: { 'T2:1': '90201', 'T1:10': '90102', 'T1:2': '90101' },
+      human: { 'T1:10': 'foe-c', 'T2:1': 'foe-h', 'T1:2': 'foe-z' },
+    } }
+    expect(relationshipCharacters(roster, state, 'human').map(({ id }) => id)).toEqual(['foe-z', 'foe-c', 'foe-h'])
+    expect(relationshipCharacters(roster, state, 'uma').map(({ id }) => id)).toEqual(['90101', '90102', '90201'])
+  })
+
   it('creates one directed relationship across bands and keeps it if the source leaves the ranked roster', () => {
     const { roster } = fixture()
     const link = { lane: 'uma', from: 's90102', to: '902' } as const

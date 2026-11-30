@@ -45,15 +45,15 @@ export function Relationships({ roster, state, portraits, edit }: {
   const [to, setTo] = useState('')
   const characters = relationshipCharacters(roster, state, lane)
   const subject = characters.find((entry) => entry.identity === from)
-  const active = new Map(characters.map((entry) => [entry.identity, entry]))
   const saved = state.links.filter((link) => link.lane === lane && link.from === from)
-  const picks = saved.flatMap((link) => {
-    const entry = active.get(link.to)
-    return entry ? [{ link, entry }] : []
+  const byTarget = new Map(saved.map((link) => [link.to, link]))
+  const picks = characters.flatMap((entry) => {
+    const link = byTarget.get(entry.identity)
+    return link ? [{ link, entry }] : []
   })
   const full = saved.length >= RELATIONSHIP_LIMIT
   const targets = subject ? characters.filter((entry) => entry.identity !== from && entry.source === subject.source &&
-    !saved.some((link) => link.to === entry.identity)) : []
+    !byTarget.has(entry.identity)) : []
   const target = targets.find((entry) => entry.identity === to)
 
   return <section className="rp-board rp-relationships" aria-label="Relationships">

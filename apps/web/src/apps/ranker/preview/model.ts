@@ -212,16 +212,19 @@ export function available(roster: Roster, state: PreviewState, lane: Lane, id: s
   return !QUEST_LANES.some(({ id: other }) => other !== lane && positionOf(state, other, id))
 }
 
+const slotOrder = new Intl.Collator('en', { numeric: true })
+
 export function relationshipCharacters(roster: Roster, state: PreviewState, lane: Lane, mainTiersOnly = true): Entry[] {
   if (lane === 'enemies') return []
   const seen = new Set<string>()
-  return Object.entries(state.slots[lane]).flatMap(([slot, id]) => {
+  const slots = Object.entries(state.slots[lane]).sort(([a], [b]) => slotOrder.compare(a, b))
+  return slots.flatMap(([slot, id]) => {
     if (!id || !state.slots.uma[slot as Placement] || (mainTiersOnly && !isMainRank(slot))) return []
     const entry = roster.entries.get(id)
     if (!entry || seen.has(entry.identity)) return []
     seen.add(entry.identity)
     return [entry]
-  }).sort((a, b) => a.name.localeCompare(b.name))
+  })
 }
 
 export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): PreviewState {
