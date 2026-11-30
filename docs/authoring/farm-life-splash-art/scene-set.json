@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "canvas": "16:9 landscape",
   "scenes": [
     {
@@ -57,14 +57,6 @@
       "outfit": "wedding-night",
       "expression": "loving",
       "direction": "Supported on pillows, near-frontal upward gaze, vertically arranged body within the horizontal room, crop around upper thighs. Dim bedside light; retain bridal nightwear and accessories."
-    },
-    {
-      "id": "pajamas-window",
-      "moment": "night-in",
-      "title": "Pajamas by the Window — Loving",
-      "outfit": "pajamas-playful",
-      "expression": "loving",
-      "direction": "Waist-up facing the viewer by a farmhouse window, armchair, cushions and bookshelf. Warm lamplight with winter snow outside."
     },
     {
       "id": "pajamas-recline",

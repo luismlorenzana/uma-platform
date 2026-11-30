@@ -1,6 +1,6 @@
 # Farm Life splash art authoring
 
-Use this packet in a new ChatGPT session to author the **nine Farm Life event illustrations for a character with an approved wardrobe and dialogue expressions**. It records what worked in the first approved set. The new character's art supplies her identity, outfits and expressions; the pilot scenes supply staging and world continuity.
+Use this packet to author the **eight standard Farm Life event illustrations** for a character with an approved wardrobe and dialogue expressions. The solo pajama scene is a bed recline. Keep the earlier window and sofa studies as historical references. The new character's art supplies her identity, outfits and expressions, and the pilot scenes supply staging and world continuity.
 
 - [Workflow](workflow.md): find references, author, review, verify and hand off a set.
 - [Prompt kit](prompt-kit.md): reusable generation and revision prompts.
@@ -27,7 +27,7 @@ pnpm -C ../uma-art-authoring study check <character-key> --approved
 Open the `uma-platform` workspace and use a session with built-in image generation and access to the private authoring files.
 
 ```text
-Author the standard nine Farm Life splash illustrations for <Character Name>.
+Author the standard eight Farm Life splash illustrations for <Character Name>.
 Start with docs/authoring/farm-life-splash-art/README.md and follow its
 workflow, scene set and prompt kit.
 
@@ -36,7 +36,7 @@ discover them from the active study>. Character-specific notes: <optional>.
 
 Use her own approved outfit and expression references. Use Kitasan's final
 approved splashes to match staging and settings, never as identity or wardrobe
-references. Keep every canvas horizontal 16:9, with both pajama scenes last.
+references. Keep every canvas horizontal 16:9, with the pajama recline last.
 Run the complete set as drafts, starting with an in-scene likeness check on
 Greeting at the Farm. Prepare the beach slot with the locked beach-baseline.md
 method and prepare-beach command: fresh generation from her own approved bikini
