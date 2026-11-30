@@ -64,3 +64,8 @@ after the first rename. Then `--move` renames the remaining objects by verified 
 destination. If the bucket cannot rename objects atomically, `--copy` transfers the verified generations and
 `--retire` checks every destination again before archiving the verified live source generation. Neither path
 changes independent game release bundles.
+
+The normal approved Art Authoring and Cyberpunk scene splash commands can run
+`node scripts/refresh-art-layout.mjs` from the Platform checkout after publishing their metadata. It checks newly
+approved media, updates canonical albums by generation, and moves those new objects to their library folders.
+A retry resumes any pending renames, and `--dry-run` validates the current plan without writing to the bucket.

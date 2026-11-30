@@ -4,7 +4,7 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { assertMoveInventory } from './art-move-inventory.mjs'
 
-const [inventory, mirror, receipt] = process.argv.slice(2)
+const [inventory, mirror, receipt, incremental] = process.argv.slice(2)
 if (!inventory || !mirror || !receipt || !resolve(receipt).split(/[\\/]/).includes('.cache')) {
   throw new Error('Provide the inventory, the published mirror, and a receipt under .cache.')
 }
@@ -66,8 +66,29 @@ const prior = await readFile(receipt, 'utf8').then(JSON.parse).catch(error => {
   throw error
 })
 const priorRows = new Map((prior?.report ?? []).map(item => [item.from, item]))
+const staged = new Map()
+if (incremental === '--incremental') {
+  for (const world of ['uma-farm', 'uma-cyberpunk']) {
+    const response = await get(`character-art/${world}/source-layout.json`, '?alt=media')
+    const layout = await response.json()
+    assertMoveInventory(layout.moves)
+    if (layout.kind !== 'uma-art-source-layout' || layout.schemaVersion !== 1 || layout.world !== world ||
+        layout.moves.some(move => !move.to.startsWith(`character-art/${world}/`))) throw new Error('Invalid live source layout')
+    const pending = new Set(layout.pending ?? [])
+    for (const move of layout.moves) {
+      if (pending.has(move.from)) staged.set(move.from, move)
+      else priorRows.set(move.from, { ...move, generation: '0', proof: 'existing-canonical' })
+    }
+  }
+}
 const report = moves.flatMap(move => {
   const row = priorRows.get(move.from)
+  if (row?.proof === 'existing-canonical') {
+    if (row.to !== move.to || row.bytes !== move.bytes || row.sha256 !== move.sha256) {
+      throw new Error('An existing canonical art object changed identity or role')
+    }
+    return [{ ...move, generation: '0', proof: row.proof }]
+  }
   return row && row.to === move.to && row.bytes === move.bytes && row.sha256 === move.sha256 &&
     /^\d+$/.test(row.generation) && ['published-mirror', 'generation-checked-cloud-read'].includes(row.proof)
     ? [{ ...move, generation: row.generation, md5Hash: row.md5Hash, proof: row.proof }] : []
@@ -83,6 +104,18 @@ async function worker() {
     const move = unchecked[next++]
     try {
       const fallback = profileRecovery.get(move.from)
+      const candidate = staged.get(move.from)
+      const alreadyMoved = await (candidate ? get(move.from, fields).then(() => false).catch(async error => {
+        if (!error.message.endsWith('(HTTP 404)') || candidate.to !== move.to ||
+            candidate.sha256 !== move.sha256 || candidate.bytes !== move.bytes) throw error
+        const response = await get(move.to, '?alt=media')
+        const bytes = new Uint8Array(await response.arrayBuffer())
+        return bytes.byteLength === move.bytes && sha(bytes) === move.sha256
+      }) : false)
+      if (alreadyMoved) {
+        report.push({ ...move, generation: '0', proof: 'existing-canonical' })
+        continue
+      }
       let bucket = contentBucket
       let object = move.from
       const source = await (await get(object, fields).catch(error => {
@@ -114,11 +147,13 @@ async function worker() {
     } catch (error) {
       failures.push({ from: move.from, message: error.message })
     }
-    if (++checked % 1000 === 0) console.log(`Checked ${checked}/${moves.length}; ${failures.length} failed.`)
+    finally {
+      if (++checked % 1000 === 0) console.log(`Checked ${checked}/${moves.length}; ${failures.length} failed.`)
+    }
   }
 }
 await Promise.all(Array.from({ length: 24 }, worker))
 await mkdir(dirname(resolve(receipt)), { recursive: true })
 await writeFile(receipt, JSON.stringify({ schemaVersion: 1, checkedAt: new Date().toISOString(), inventorySha256: sha(inventoryBytes), report, failures }) + '\n')
-console.log(`Approved bytes verified: ${report.length}/${moves.length}. Read directly from Cloud Storage: ${report.filter(row => row.proof !== 'published-mirror').length}. Failures: ${failures.length}.`)
+console.log(`Approved files checked: ${report.length}/${moves.length}. Already canonical: ${report.filter(row => row.proof === 'existing-canonical').length}. Failures: ${failures.length}.`)
 if (failures.length) process.exitCode = 1

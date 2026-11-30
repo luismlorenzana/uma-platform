@@ -5,14 +5,17 @@ import { assertMoveInventory, SOURCE_INDEXES } from './art-move-inventory.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const [directory, action] = process.argv.slice(2)
-if (!directory || !['--check', '--stage', '--move-one', '--move', '--copy', '--retire'].includes(action) || !resolve(directory).split(/[\\/]/).includes('.cache')) {
-  throw new Error('Supply the verified .cache directory and --check, --stage, --move-one, --move, --copy, or --retire.')
+if (!directory || !['--check', '--stage', '--move-one', '--move', '--copy', '--retire', '--sync'].includes(action) || !resolve(directory).split(/[\\/]/).includes('.cache')) {
+  throw new Error('Supply the verified .cache directory and --check, --stage, --move-one, --move, --copy, --retire, or --sync.')
 }
 const read = path => readFile(resolve(directory, path))
 const hash = data => createHash('sha256').update(data).digest('hex')
 const rawPlan = await read('migration-plan.json')
 const plan = JSON.parse(rawPlan)
 assertMoveInventory(plan.moves)
+if (action === '--sync' && plan.held.some(item => item.reason !== 'retired Quest artwork')) {
+  throw new Error('A current art entry needs a resolved identity, category or approval before the library can update')
+}
 const proof = JSON.parse(await read('cloud-proof.json'))
 if (proof.schemaVersion !== 1 || proof.inventorySha256 !== hash(rawPlan) || proof.failures.length ||
     proof.report.length !== plan.moves.length) throw new Error('The inventory needs a complete cloud verification receipt')
@@ -29,6 +32,9 @@ for (const move of plan.moves) {
        !/^files\/art\/dialogue-portraits\/[a-z0-9-]+\.[a-f0-9]{16}\.webp$/.test(found.recoveryObject) ||
        found.recoveryObject.split('.')[1] !== move.sha256.slice(0, 16))) {
     throw new Error('A missing profile recovery is outside the master release profile scope')
+  }
+  if (found.proof === 'existing-canonical' && action !== '--check' && action !== '--sync') {
+    throw new Error('An incremental verification receipt requires --sync')
   }
 }
 
@@ -117,23 +123,93 @@ async function moveObject(move) {
 }
 
 const entries = [...verified.values()]
+async function writeCandidate(key, bytes, generation = '0') {
+  const upload = query(`https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o`, {
+    uploadType: 'media', name: key, ifGenerationMatch: generation,
+  })
+  const written = await cloud(upload, { method: 'POST', body: bytes }).catch(error => {
+    if (error.status !== 412 || generation !== '0') throw error
+  })
+  const stored = await cloud(media(key), { binary: true })
+  if (hash(stored) !== hash(bytes)) throw new Error('An existing canonical index has different data')
+  return written?.generation
+}
+
 if (action === '--check') {
   console.log(`Checked ${candidates.size} candidate indexes and layouts against the verified art and current source indexes.`)
 } else if (action === '--stage') {
   const recovered = entries.filter(move => move.recoveryObject)
   await mapLimit(recovered, 12, copy)
   const ordered = [...candidates].sort(([a], [b]) => Number(b.endsWith('/source-layout.json')) - Number(a.endsWith('/source-layout.json')))
-  for (const [key, bytes] of ordered) {
-    const upload = query(`https://storage.googleapis.com/upload/storage/v1/b/${bucket}/o`, {
-      uploadType: 'media', name: key, ifGenerationMatch: '0',
-    })
-    await cloud(upload, { method: 'POST', body: bytes }).catch(error => {
-      if (error.status !== 412) throw error
-    })
-    const stored = await cloud(media(key), { binary: true })
-    if (hash(stored) !== hash(bytes)) throw new Error('An existing canonical index has different data')
-  }
+  for (const [key, bytes] of ordered) await writeCandidate(key, bytes)
   console.log(`Staged and read back ${candidates.size} indexes and layouts. Recovered ${recovered.length} missing profiles from master data.`)
+} else if (action === '--sync') {
+  const readCurrent = async ([key, bytes]) => {
+    const meta = await cloud(query(objectURL(key), { fields: 'generation' })).catch(error => {
+      if (error.status === 404) return null
+      throw error
+    })
+    const previous = meta && await cloud(query(objectURL(key), { alt: 'media', ifGenerationMatch: meta.generation }), { binary: true })
+    return { key, bytes, generation: meta?.generation ?? '0', previous }
+  }
+  const active = await mapLimit([...candidates], 8, readCurrent)
+  const layouts = active.filter(item => item.key.endsWith('/source-layout.json'))
+  const fresh = entries.filter(move => move.proof !== 'existing-canonical')
+  const scope = new Set(entries.map(move => move.from))
+  const newPaths = new Set(fresh.map(move => move.from))
+  const oldPaths = new Map()
+  for (const item of layouts) {
+    if (!item.previous) throw new Error('Incremental publishing requires an active canonical layout for every world')
+    const previous = JSON.parse(Buffer.from(item.previous))
+    const next = JSON.parse(item.bytes)
+    assertMoveInventory(previous.moves)
+    if (previous.kind !== next.kind || previous.schemaVersion !== next.schemaVersion || previous.world !== next.world) {
+      throw new Error('The live art layout changed')
+    }
+    for (const move of previous.moves) oldPaths.set(move.from, move)
+    const merged = new Map(previous.moves.map(move => [move.from, move]))
+    for (const move of next.moves) {
+      const prior = merged.get(move.from)
+      if (prior && (prior.to !== move.to || prior.sha256 !== move.sha256 || prior.bytes !== move.bytes)) {
+        throw new Error('A proposed album changes an existing canonical object')
+      }
+      merged.set(move.from, move)
+    }
+    next.moves = [...merged.values()]
+    const pending = new Set(previous.pending ?? [])
+    next.pending = next.moves.map(move => move.from).filter(path => pending.has(path) || newPaths.has(path))
+    if (!next.pending.length) delete next.pending
+    assertMoveInventory(next.moves)
+    item.bytes = Buffer.from(JSON.stringify(next) + '\n')
+  }
+  for (const move of entries) {
+    if (move.proof !== 'existing-canonical') continue
+    const prior = oldPaths.get(move.from)
+    if (!prior || prior.to !== move.to || prior.sha256 !== move.sha256 || prior.bytes !== move.bytes) {
+      throw new Error('The incremental proof no longer matches the live source layout')
+    }
+  }
+  const emptyKeys = new Set([...oldPaths.values()].map(move => move.to.split('/').slice(0, -2).join('/') + '/index.json')
+    .filter(key => !candidates.has(key)))
+  const emptyAlbum = Buffer.from(JSON.stringify({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [] }) + '\n')
+  const emptied = await mapLimit([...emptyKeys].map(key => [key, emptyAlbum]), 8, readCurrent)
+  const catalogs = [...active.filter(item => !item.key.endsWith('/source-layout.json')), ...emptied]
+  for (const item of [...layouts, ...catalogs]) {
+    if (!item.previous || hash(item.previous) !== hash(item.bytes)) {
+      item.generation = await writeCandidate(item.key, item.bytes, item.generation) ?? item.generation
+    }
+  }
+  await mapLimit(fresh, 16, moveObject)
+  for (const item of layouts) {
+    const next = JSON.parse(item.bytes)
+    const pending = next.pending?.filter(path => !scope.has(path))
+    if (pending?.length !== next.pending?.length) {
+      if (pending?.length) next.pending = pending
+      else delete next.pending
+      await writeCandidate(item.key, Buffer.from(JSON.stringify(next) + '\n'), item.generation)
+    }
+  }
+  console.log(`Synchronized ${catalogs.length} shared albums. Moved ${fresh.length} new approved files.`)
 } else {
   await validateStage()
   if (action === '--move' || action === '--move-one') {

@@ -20,7 +20,8 @@ const md5 = (bytes: Uint8Array) => createHash('md5').update(bytes).digest('base6
 export async function publishFarmProfileCatalog(storage: GcloudStorageClient, index: ProfilesIndex, files: ReadonlyMap<string, Uint8Array>, stage: string): Promise<boolean> {
   const published = await storage.readVersioned(layoutPath)
   if (!published) return false
-  const layout = parseArtSourceLayout(JSON.parse(published.bytes.toString('utf8')), world)
+  const rawLayout = JSON.parse(published.bytes.toString('utf8')) as { pending?: string[] }
+  const layout = parseArtSourceLayout(rawLayout, world)
   const [current, previous, rawRanker] = await Promise.all([
     storage.readVersioned(catalogPath), storage.readVersioned(legacy + 'profiles/index.json'), storage.read('ranker/plan.json'),
   ])
@@ -53,7 +54,9 @@ export async function publishFarmProfileCatalog(storage: GcloudStorageClient, in
     return { move, leaf, checksum: md5(bytes), asset: { actorId: identity[0]!.id, name, title: profile.outfit,
       path: to.slice('character-art/'.length), sha256: profile.sha256, bytes: profile.bytes, width: profile.width, height: profile.height } }
   })
-  const nextLayout = { schemaVersion: 1, kind: 'uma-art-source-layout', world, moves: [...moves.values()] }
+  const nextLayout = { schemaVersion: 1, kind: 'uma-art-source-layout', world, moves: [...moves.values()],
+    ...(rawLayout.pending?.length ? { pending: rawLayout.pending } : {}),
+  }
   parseArtSourceLayout(nextLayout, world)
   await storage.uploadImmutable(profiles.map(profile => ({ objectPath: profile.move.to, localPath: resolve(stage, 'profiles', profile.leaf) })))
   const checksums = await storage.checksums(album + 'images/')
