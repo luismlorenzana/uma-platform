@@ -106,12 +106,18 @@ export function momentsOf(splash: readonly UniverseArtEntry[], moments: Illustra
 /** A name as the art pipeline's key: "Kitasan Black" is `kitasan-black`. */
 export const keyOf = (name: string) => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
+const retainedPajamaSlots = ['01', '02', '05', '09', '10']
+const nightArtKeys = (look: UniverseArtEntry) => [look.id, look.title].map(keyOf)
+const nightArtSlot = (keys: readonly string[], pattern: RegExp) => keys.map(key => pattern.exec(key)?.[1]).find(Boolean)
+const pajamaLabel = /(?:^|-)pjm(\d{2})(?:-|$)/
+const anniversaryLabel = /(?:^|-)an(0[1-5])(?:-|$)/
+
 /** Ignore retired solo images even when an older Character Art index still lists them. */
 function retiredFarmSplash(look: UniverseArtEntry): boolean {
-  const keys = [look.id, look.title].map(keyOf)
+  const keys = nightArtKeys(look)
   if (look.category === 'pajama-splash') {
-    const slot = keys.map(key => /(?:^|-)pjm(\d{2})(?:-|$)/.exec(key)?.[1]).find(Boolean)
-    return (slot !== undefined && !['01', '02', '05', '09', '10'].includes(slot)) ||
+    const slot = nightArtSlot(keys, pajamaLabel)
+    return (slot !== undefined && !retainedPajamaSlots.includes(slot)) ||
       keys.some(key => /(?:^|-)(?:window|couch|sofa)(?:-|$)/.test(key))
   }
   return !look.category && (keys.some(key => /(?:^|-)(?:pajamas?-(?:by-the-)?window|pajamas?-(?:couch|sofa)|standing-near-(?:the-)?window|sitting-(?:down-)?(?:on-|in-)?(?:the-)?sofa)(?:-|$)/.test(key)) ||
@@ -122,13 +128,17 @@ function retiredFarmSplash(look: UniverseArtEntry): boolean {
 function nightWardrobeScene(look: UniverseArtEntry, looks: readonly UniverseArtEntry[]): SceneSlot | undefined {
   const pajamas = look.category === 'pajama-splash'
   if (!pajamas && look.category !== 'wedding-anniversary-splash') return undefined
-  const label = pajamas ? /^(PJM(01|02|05|09|10))-BED$/.exec(look.title) : /^(AN0([1-5])) · /.exec(look.title)
-  if (!label) throw new Error(`${look.id}: invalid night wardrobe slot label`)
+  const keys = nightArtKeys(look)
+  const format = pajamas ? pajamaLabel : anniversaryLabel
+  const label = nightArtSlot(keys, format)
+  if (!label || (pajamas && !keys.some(key => /(?:^|-)(?:bed|recline)(?:-|$)/.test(key)))) {
+    throw new Error(`${look.id}: invalid night wardrobe slot label`)
+  }
   const category = pajamas ? 'pajama-outfits' : 'wedding-anniversary-outfits'
   const base = looks.find(entry => entry.category === category && entry.character === look.character && entry.outfit === look.outfit &&
-    entry.approvedOn && (entry.title === label[1] || entry.title.startsWith(`${label[1]} · `)))
-  if (!base) throw new Error(`${look.id}: no approved ${label[1]} look for this scene`)
-  const slot = Number(label[2])
+    entry.approvedOn && nightArtSlot(nightArtKeys(entry), format) === label)
+  if (!base) throw new Error(`${look.id}: no approved ${pajamas ? 'PJM' : 'AN'}${label} look for this scene`)
+  const slot = Number(label)
   const outfit = pajamas ? `pajamas-${slot}` : `wedding-anniversary-${slot}`
   const id = pajamas ? `night-pajamas-${slot}-bed` : `night-anniversary-${slot}-bed`
   return { id, moment: id, outfit }

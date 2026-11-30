@@ -150,12 +150,12 @@ describe('a universe’s published splash art', () => {
     const { index } = await universe()
     const [template] = index.looks
     index.looks.push(
-      { ...template!, id: 'new-pajamas', outfit: 'pajama-design', title: 'PJM01', category: 'pajama-outfits' },
+      { ...template!, id: 'new-pjm01-base', outfit: 'pajama-design', title: 'Soft cotton', category: 'pajama-outfits' },
       { ...template!, id: 'new-sitting', kind: 'splash', outfit: 'pajama-design', title: 'PJM01-COUCH', category: 'pajama-splash' },
       { ...template!, id: 'test-uma-splash-pajamas-window', kind: 'splash', outfit: 'pajamas-playful', title: 'Pajamas by the Window' },
       { ...template!, id: 'test-uma-splash-sitting-down-in-sofa', kind: 'splash', outfit: 'pajamas-1', title: 'Sitting down in sofa' },
       { ...template!, id: 'retired-bedside', kind: 'splash', outfit: 'old-pajama-design', title: 'PJM03-BED', category: 'pajama-splash' },
-      { ...template!, id: 'new-bedside', kind: 'splash', outfit: 'pajama-design', title: 'PJM01-BED', category: 'pajama-splash' },
+      { ...template!, id: 'new-pjm01-bed', kind: 'splash', outfit: 'pajama-design', title: 'Bed · Loving', category: 'pajama-splash' },
       { ...template!, id: 'new-formal', outfit: 'formal-design', title: 'AN05 · Silk robe', category: 'wedding-anniversary-outfits' },
       { ...template!, id: 'new-formal-bedside', kind: 'splash', outfit: 'formal-design', title: 'AN05 · Bedside', category: 'wedding-anniversary-splash' },
     )
