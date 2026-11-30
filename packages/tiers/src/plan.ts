@@ -1,3 +1,4 @@
+import { ART_TAXONOMY } from './art-taxonomy.js'
 // Who is on each board, and the plan every later tool reads: the Ranker's one output, rewritten on every save
 // (`ranker/plan.json`, pulled to `content/authoring/tiers/plan.json`). Character Art follows its identities and batches
 // (P131).
@@ -131,6 +132,7 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
     enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, sourceBoards, cyberpunkRanked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
     partyCasts: { quest: questPlan(ranked, questPool, parties) },
+    artTaxonomy: ART_TAXONOMY,
     enemyRanks: enemyRankPlan(enemyRanks, questPool),
     ...(canon ? { rankerCanon: canonPlan(canon, catalog, profiles) } : {}),
   }

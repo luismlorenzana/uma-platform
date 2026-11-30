@@ -1,0 +1,167 @@
+import { Controller, Get, Header, Module, NotFoundException, Param } from '@nestjs/common'
+import { PrivatePackModule } from '@luismlorenzana/uma-server/content'
+import { resolve } from 'node:path'
+import { ART_CATEGORIES, ART_ROLES, ART_UNIVERSES } from '@uma-platform/tiers'
+import { blobStore, type BlobStore } from '../../store/blob-store'
+import { publishedArtMedia } from '../../store/art-media'
+
+type Row = Record<string, unknown>
+const row = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {}
+const sha = /^[a-f0-9]{64}$/
+const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+const categoryIds = new Set<string>([...ART_CATEGORIES.map(category => category.id),
+  'pajama-outfits', 'wedding-anniversary-outfits', 'pajama-splash', 'wedding-anniversary-splash', 'weapons'])
+const universeIds = new Set<string>(ART_UNIVERSES.map(universe => universe.id))
+const enemyUniverse = (id: string) => id === 'uma-cyberpunk' || id === 'uma-quest'
+const roleIds = new Set<string>(ART_ROLES.map(role => role.id))
+const imageFile = /^[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/
+const rolesPattern = ART_ROLES.map(role => role.id).join('|')
+const universePattern = ART_UNIVERSES.map(universe => universe.id).join('|')
+const categoryPattern = [...categoryIds].join('|')
+const filePattern = '[a-z0-9][a-z0-9-]*\\.[a-f0-9]{16}\\.(?:png|webp)'
+
+const defineStore = (root: string, env: string) => blobStore({
+  bucket: process.env.CONTENT_BUCKET, prefix: root + '/',
+  dir: resolve(process.cwd(), process.env[env] ?? '../../../uma-art-authoring/content/published/' + root),
+})
+const characters = defineStore('character-art', 'CHARACTER_ART_DIR')
+const enemies = defineStore('enemy-art', 'ENEMY_ART_DIR')
+
+/** Only validated, published media can be served through the owner-authenticated pack routes. */
+const imageRoute = (store: BlobStore) => ({ read: async (path: string) => (await store.read(path))?.bytes ?? null })
+
+interface PublishedAsset {
+  actorId: string
+  name: string
+  title: string
+  file: string
+  sha256: string
+  bytes: number
+  width: number
+  height: number
+}
+
+export function parseAlbum(value: unknown, folder: string): PublishedAsset[] {
+  const index = row(value)
+  if (index.schemaVersion !== 1 || index.kind !== 'uma-art-catalog' || !Array.isArray(index.assets)) {
+    throw new Error('Invalid art album.')
+  }
+  return (index.assets as unknown[]).map(value => {
+    const item = row(value), { actorId, name, title, path, sha256, bytes, width, height } = item
+    const file = typeof path === 'string' && path.startsWith(folder + '/images/') ? path.slice(folder.length + 8) : ''
+    if (typeof actorId !== 'string' || !idPattern.test(actorId) || typeof name !== 'string' || !name ||
+        typeof title !== 'string' || !title || typeof sha256 !== 'string' || !sha.test(sha256) ||
+        !(imageFile.test(file) && file.split('.')[1] === sha256.slice(0, 16) ||
+          folder.startsWith('uma-cyberpunk/') && folder.endsWith('/splash-art') && file === sha256 + '.png') ||
+        typeof bytes !== 'number' || !Number.isSafeInteger(bytes) || bytes < 1 ||
+        typeof width !== 'number' || !Number.isSafeInteger(width) || width < 1 ||
+        typeof height !== 'number' || !Number.isSafeInteger(height) || height < 1) {
+      throw new Error('An art album entry failed validation.')
+    }
+    return { actorId, name, title, file: String(path), sha256, bytes, width, height }
+  })
+}
+
+async function readAlbum(store: BlobStore, root: string, parts: string[]) {
+  const folder = parts.join('/')
+  const file = await store.read(folder + '/index.json')
+  if (!file) return []
+  return parseAlbum(JSON.parse(new TextDecoder().decode(file.bytes)), folder).map(({ file: path, ...asset }) =>
+    ({ ...asset, url: '/api/' + root + '/media/' + path }))
+}
+
+/** Validate recipe ownership, dimensions and approval provenance against the same album's pieces. */
+export function parseExpressionRecipe(value: unknown, folder: string) {
+  const album = row(value)
+  const recipe = row(album.recipe)
+  if (album.recipe === undefined) return null
+  const assets = new Map(parseAlbum(album, folder).map(asset => [asset.file, asset]))
+  const pieces = (items: unknown, tag: 'outfit' | 'expression') => {
+    if (!Array.isArray(items)) throw new Error('Invalid expression recipe pieces.')
+    const result = new Map<string, { character: string; variant: string; asset: PublishedAsset }>()
+    for (const raw of items as unknown[]) {
+      const p = row(raw)
+      const item = typeof p.path === 'string' ? assets.get(p.path) : undefined
+      const variant = p[tag]
+      if (!item || item.sha256 !== p.sha256 || item.bytes !== p.bytes || item.width !== p.width || item.height !== p.height ||
+          typeof p.id !== 'string' || !p.id || result.has(p.id) || typeof p.character !== 'string' || !p.character ||
+          typeof variant !== 'string' || !idPattern.test(variant)) {
+        throw new Error('An expression recipe references an invalid piece.')
+      }
+      result.set(p.id, { character: p.character, variant, asset: item })
+    }
+    return result
+  }
+  const bases = pieces(recipe.bases, 'outfit')
+  const faces = pieces(recipe.faces, 'expression')
+  if (recipe.schemaVersion !== 1 || recipe.kind !== 'universe-portraits' || !Array.isArray(recipe.states)) {
+    throw new Error('Invalid expression recipe.')
+  }
+  const seen = new Set<string>()
+  for (const raw of recipe.states as unknown[]) {
+    const state = row(raw), at = row(state.at)
+    const { character, outfit, expression, approvedSha256, approvedHashKind } = state
+    const base = typeof state.base === 'string' ? bases.get(state.base) : undefined
+    const face = typeof state.face === 'string' ? faces.get(state.face) : undefined
+    const validLayers = expression === 'neutral' ? state.face === null && state.at === null
+      : face && base && face.character === character && face.asset.actorId === base.asset.actorId && face.variant === expression &&
+        typeof at.x === 'number' && Number.isSafeInteger(at.x) && at.x >= 0 && at.x + face.asset.width <= base.asset.width &&
+        typeof at.y === 'number' && Number.isSafeInteger(at.y) && at.y >= 0 && at.y + face.asset.height <= base.asset.height
+    const key = [character, outfit, expression].join('/')
+    if (!base || base.character !== character || base.variant !== outfit || !validLayers || seen.has(key) ||
+        (approvedSha256 !== null && (typeof approvedSha256 !== 'string' || !sha.test(approvedSha256))) ||
+        (approvedHashKind !== undefined && (approvedHashKind !== 'rgba' || approvedSha256 === null))) {
+      throw new Error('Invalid expression state.')
+    }
+    seen.add(key)
+  }
+  for (const base of bases.values()) {
+    if (!seen.has([base.character, base.variant, 'neutral'].join('/'))) throw new Error('An expression base is missing its neutral state.')
+  }
+  return recipe
+}
+
+@Controller('character-art')
+class CharacterArtController {
+  @Get(':world/:role/expressions/recipe')
+  @Header('Cache-Control', 'private, no-cache')
+  async expressionRecipe(@Param('world') world: string, @Param('role') role: string) {
+    if (!universeIds.has(world) || !roleIds.has(role)) throw new NotFoundException()
+    const folder = `${world}/${role}/expressions`
+    const file = await characters.read(folder + '/index.json')
+    const recipe = file && parseExpressionRecipe(JSON.parse(new TextDecoder().decode(file.bytes)), folder)
+    if (!recipe) throw new NotFoundException()
+    return recipe
+  }
+
+  @Get(':world/:role/:category')
+  @Header('Cache-Control', 'private, no-cache')
+  album(@Param('world') world: string, @Param('role') role: string, @Param('category') category: string) {
+    if (!universeIds.has(world) || !roleIds.has(role) || !categoryIds.has(category)) throw new NotFoundException()
+    return readAlbum(characters, 'character-art', [world, role, category])
+  }
+}
+
+@Controller('enemy-art')
+class RankedEnemyArtController {
+  @Get(':world/album/:category')
+  @Header('Cache-Control', 'private, no-cache')
+  album(@Param('world') world: string, @Param('category') category: string) {
+    if (!enemyUniverse(world) || !categoryIds.has(category)) throw new NotFoundException()
+    return readAlbum(enemies, 'enemy-art', [world, category])
+  }
+}
+
+@Module({
+  imports: [
+    PrivatePackModule.forRoot({ route: 'character-art/media', source: publishedArtMedia('character-art', imageRoute(characters)),
+      allow: [
+        new RegExp(`(?:${universePattern})/(?:${rolesPattern})/(?:${categoryPattern})/images/${filePattern}`),
+        new RegExp(`uma-cyberpunk/(?:${rolesPattern})/splash-art/images/[a-f0-9]{64}\\.png`),
+      ] }),
+    PrivatePackModule.forRoot({ route: 'enemy-art/media', source: imageRoute(enemies),
+      allow: [new RegExp(`(?:uma-cyberpunk|uma-quest)/(?:${categoryPattern})/images/${filePattern}`)] }),
+  ],
+  controllers: [CharacterArtController, RankedEnemyArtController],
+})
+export class CharacterArtModule {}

@@ -52,7 +52,7 @@ describe('local Ranker migration', () => {
   it('keeps the existing lane keys and matches their picks to the Quest party roles', () => {
     const { roster, plan } = fixture()
     const members = plan.partyCasts.quest.tiers[0]?.parties.find(({ id }) => id === 's90102')?.members
-    expect((['elf-a', 'elf-b', 'elf-c'] as const).map(laneLabel)).toEqual(['Elves', 'Tieflings', 'Aasimar'])
+    expect((['elf-a', 'elf-b', 'elf-c'] as const).map(laneLabel)).toEqual(['Elf', 'Devil', 'Angel'])
     expect(members).toMatchObject({
       elf: { pick: { id: roster.baseline.slots['elf-a']['T1:1'] } },
       tiefling: { pick: { id: roster.baseline.slots['elf-b']['T1:1'] } },

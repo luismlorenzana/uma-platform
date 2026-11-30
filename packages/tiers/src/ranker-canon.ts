@@ -6,9 +6,9 @@ import { QUEST_MEMBER_IDS, QUEST_PEOPLES, emptyQuestParty, parseQuestCast, quest
 export const CANON_LANES = [
   { id: 'uma', section: 'uma', label: 'Uma' },
   { id: 'human', section: 'human', label: 'Human' },
-  { id: 'elf-a', section: 'elf', label: 'Elves' },
-  { id: 'elf-b', section: 'tiefling', label: 'Tieflings' },
-  { id: 'elf-c', section: 'aasimar', label: 'Aasimar' },
+  { id: 'elf-a', section: 'elf', label: 'Elf' },
+  { id: 'elf-b', section: 'tiefling', label: 'Devil' },
+  { id: 'elf-c', section: 'aasimar', label: 'Angel' },
   { id: 'enemies', section: 'enemies', label: 'Enemies' },
 ] as const
 

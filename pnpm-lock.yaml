@@ -354,6 +354,9 @@ importers:
       '@luismlorenzana/uma-data':
         specifier: workspace:*
         version: link:../../packages/data
+      '@uma-platform/tiers':
+        specifier: workspace:*
+        version: link:../../packages/tiers
       sharp:
         specifier: ^0.34.5
         version: 0.34.5

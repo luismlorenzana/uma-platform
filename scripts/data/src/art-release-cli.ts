@@ -9,7 +9,8 @@ import { artRelease, readChannel, type ArtReleaseStep } from './art-release'
 import { DEFAULT_BUCKET, DEFAULT_PROJECT, GcloudStorageClient } from './gcloud-storage'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
-const universe = args.find((a) => !a.startsWith('--')) ?? 'farm-life'
+const requestedUniverse = args.find((a) => !a.startsWith('--')) ?? 'uma-farm'
+const universe = requestedUniverse === 'uma-farm' ? 'farm-life' : requestedUniverse
 const dryRun = args.includes('--dry-run')
 const here = dirname(fileURLToPath(import.meta.url))
 

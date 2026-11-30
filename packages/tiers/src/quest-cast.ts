@@ -5,7 +5,7 @@ import type { Pools, RankedIdentity } from './plan.js'
 
 export const QUEST_PEOPLES = [
   { id: 'human', name: 'Human' }, { id: 'elf', name: 'Elf' },
-  { id: 'tiefling', name: 'Tiefling' }, { id: 'aasimar', name: 'Aasimar' },
+  { id: 'tiefling', name: 'Devil' }, { id: 'aasimar', name: 'Angel' },
 ] as const
 export const QUEST_KINGDOMS = [
   { id: 'aldenmark', name: 'Aldenmark', powers: [{ id: 'orc-amazons', name: 'Orc amazons' }, { id: 'succubi', name: 'Succubi' }] },
