@@ -106,11 +106,23 @@ export function momentsOf(splash: readonly UniverseArtEntry[], moments: Illustra
 /** A name as the art pipeline's key: "Kitasan Black" is `kitasan-black`. */
 export const keyOf = (name: string) => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
+/** Ignore retired solo images even when an older Character Art index still lists them. */
+function retiredFarmSplash(look: UniverseArtEntry): boolean {
+  const keys = [look.id, look.title].map(keyOf)
+  if (look.category === 'pajama-splash') {
+    const slot = keys.map(key => /(?:^|-)pjm(\d{2})(?:-|$)/.exec(key)?.[1]).find(Boolean)
+    return (slot !== undefined && !['01', '02', '05', '09', '10'].includes(slot)) ||
+      keys.some(key => /(?:^|-)(?:window|couch|sofa)(?:-|$)/.test(key))
+  }
+  return !look.category && (keys.some(key => /(?:^|-)(?:pajamas?-(?:by-the-)?window|pajamas?-(?:couch|sofa)|standing-near-(?:the-)?window|sitting-(?:down-)?(?:on-|in-)?(?:the-)?sofa)(?:-|$)/.test(key)) ||
+    (/^pajamas(?:-|$)/.test(look.outfit) && keys.some(key => /(?:^|-)(?:window|couch|sofa)(?:-|$)/.test(key))))
+}
+
 /** Wardrobe albums use selection labels independent of the garment's source id. Bind each scene to its approved look. */
 function nightWardrobeScene(look: UniverseArtEntry, looks: readonly UniverseArtEntry[]): SceneSlot | undefined {
   const pajamas = look.category === 'pajama-splash'
   if (!pajamas && look.category !== 'wedding-anniversary-splash') return undefined
-  const label = pajamas ? /^(PJM(0[1-9]|10))-(COUCH|BED)$/.exec(look.title) : /^(AN0([1-5])) · /.exec(look.title)
+  const label = pajamas ? /^(PJM(01|02|05|09|10))-BED$/.exec(look.title) : /^(AN0([1-5])) · /.exec(look.title)
   if (!label) throw new Error(`${look.id}: invalid night wardrobe slot label`)
   const category = pajamas ? 'pajama-outfits' : 'wedding-anniversary-outfits'
   const base = looks.find(entry => entry.category === category && entry.character === look.character && entry.outfit === look.outfit &&
@@ -118,7 +130,7 @@ function nightWardrobeScene(look: UniverseArtEntry, looks: readonly UniverseArtE
   if (!base) throw new Error(`${look.id}: no approved ${label[1]} look for this scene`)
   const slot = Number(label[2])
   const outfit = pajamas ? `pajamas-${slot}` : `wedding-anniversary-${slot}`
-  const id = pajamas ? `night-pajamas-${slot}-${label[3]!.toLowerCase()}` : `night-anniversary-${slot}-bed`
+  const id = pajamas ? `night-pajamas-${slot}-bed` : `night-anniversary-${slot}-bed`
   return { id, moment: id, outfit }
 }
 
@@ -128,12 +140,13 @@ function nightWardrobeScene(look: UniverseArtEntry, looks: readonly UniverseArtE
  * moment stops it (`momentsOf`).
  */
 export function planIllustrations(index: UniverseArtIndex, moments: IllustrationMoments, characterIdOf: (name: string) => number | CharacterArtIdentity | null, slots: readonly SceneSlot[] = []): { plans: IllustrationPlan[]; skipped: string[]; defaulted: string[] } {
-  const splash = index.looks.filter((l) => l.kind === 'splash' && !l.category)
+  const active = index.looks.filter(look => look.kind === 'splash' && (index.universe !== 'farm-life' || !retiredFarmSplash(look)))
+  const splash = active.filter(l => !l.category)
   const { moment, defaulted, unmapped } = momentsOf(splash, moments, slots)
   if (unmapped.length > 0) throw new Error(`No moment for ${unmapped.join(', ')}: the scene set has no free slot for its outfit; name each in content/authoring/illustrations/${index.universe}.json`)
   const plans = new Map<string, IllustrationPlan>(), skipped: string[] = []
-  const wardrobe = index.universe === 'farm-life' ? index.looks.flatMap(look => {
-    const scene = look.kind === 'splash' ? nightWardrobeScene(look, index.looks) : undefined
+  const wardrobe = index.universe === 'farm-life' ? active.flatMap(look => {
+    const scene = nightWardrobeScene(look, index.looks)
     return scene ? [{ look, scene }] : []
   }) : []
   for (const { look, scene } of [...splash.map(look => ({ look, scene: undefined })), ...wardrobe]) {
