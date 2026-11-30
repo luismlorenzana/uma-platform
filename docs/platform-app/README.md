@@ -227,12 +227,15 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP122 | Downstream tools pull the private canon and plan via `pnpm ranker:pull`. The source-board and casting tools remain accessible from the Ranker. |
 | AP123 | Portraits switch between Original source, Uma Cyberpunk, Uma Quest and Uma Farm. The Ranker remembers the selection in the browser. Cyberpunk uses the approved Evangelion-style pilot-suit base. A missing world portrait falls back to the original source on the boards; the approved art strip still shows missing art. |
 | AP124 | The signed-in Ranker serves cached, face-focused square WebP thumbnails, up to 384 pixels from the original images. The large reference stays available on the character card. |
-| AP125 | Each Tier 1–5 character can choose up to five same-franchise characters on her board. Picks belong to the authoring character and can be reused by any other authoring character. Saved picks outside Tiers 1–5 still occupy a slot. The directed export keeps its existing shape. |
+| AP125 | The original editor allowed five same-franchise picks per Tier 1–5 character. AP134 defines the current rules. The directed export retains its original shape for existing readers. |
 | AP126 | Uma Quest portraits use the active, owner-approved neutral villager bases from the five current Quest authoring albums. The Ranker matches the stable cast identity, serves an approved face crop through its private pack, and uses the original source for a missing Quest portrait. |
 | AP127 | [Enemy-ranking intake](enemy-ranking.md) defines the two game-specific boards, the Quest powers and story-slot targets, and the relationship between ranking and personal casting. |
 | AP128–AP130 | The [local enemy ranking review](enemy-ranking.md#local-review) has independent editable Cyberpunk and Quest tabs, fixed Quest story spots, and revision-checked draft saves. |
 | AP131 | The local enemy ranking Art button shows the original image in a side panel. Quest has 13 ranking slots per power. |
 | AP132–AP133 | [Hosted enemy ranking](enemy-ranking.md#hosted-authoring) adds signed-in publishing for both boards and an additive `enemyRanks` section in the downstream plan. |
+| AP134 | Relationships uses the fixed spot in Tiers 1–5. Elf maps to Uma, Human and Devil. Devil maps to Uma, Human and Angel. Angel maps to Uma, Human and Elf. Vacant ranking spots show as open. Uma and Human each have three editable picks on their own board, including any franchise on the Human board. Each pair has one direction. |
+| AP135 | Use `rankerCanon.relationshipMap.links` (schema 1) for the current graph. Links include `fromSection`, `toSection`, `from`, `to` and a `kind` of `manual` or `same-slot`. Same-slot links include the `slot` key. Use the stable section IDs `elf`, `tiefling` and `aasimar` for Elf, Devil and Angel. Existing links remain in `rankerCanon.relationships`. Previous picks beyond the new rules remain available under **Previous picks**. |
+| AP136 | The Ranker removes the read-only Art Batches tab and count. The private canon snapshot, `plan.batches` and `rankerCanon.artBatches` continue to carry the existing batch data for art workflows and plan readers. |
 
 [Desktop page](previews/platform-app.html#ranker-canon)
 

@@ -5,7 +5,7 @@
 import {
   BOARDS, CANON_PATH, CAST_GAMES, ENEMY_RANK_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest,
   enemyRankCandidates, enemyRankPath, identities, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
-  pools, profileProblems, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipLimit,
+  pools, profileProblems, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipChanges,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
   type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
 } from '@uma-platform/tiers'
@@ -124,7 +124,7 @@ export class RankerStore {
     try {
       next = parseRankerCanon({ ...current.canon, state: value.state, revision: current.canon.revision + 1, publishedAt: this.now().toISOString() })
       validateCanonCatalog(next, catalog, (await this.profiles()).profiles)
-      validateCanonRelationshipLimit(current.canon.state.links, next.state.links)
+      validateCanonRelationshipChanges(current.canon.state.links, next.state.links)
     } catch (error) {
       throw new RankerInvalid((error as Error).message)
     }

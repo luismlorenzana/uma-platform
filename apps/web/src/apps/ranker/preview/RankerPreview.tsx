@@ -1,10 +1,10 @@
 
 import { useEffect, useMemo, useState } from 'react'
-import { tierPlan, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
+import { canAddCanonRelationship, currentManualRelationships, tierPlan, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
 import type { RankerData } from '../data'
-import { ArtBatches, CandidatePools, TierRows, type BandSet, type Choice } from './Board'
+import { CandidatePools, TierRows, type BandSet, type Choice } from './Board'
 import { CharacterDialog } from './CharacterDialog'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { Relationships } from './Relationships'
@@ -12,7 +12,7 @@ import { applyEdit, isTransferLane, LANES, seedRoster, type Edit, type Lane, typ
 import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type PortraitCatalog, type PortraitMode, type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
-type View = Lane | 'relationships' | 'batches' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
+type View = Lane | 'relationships' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 
 const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
@@ -82,7 +82,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     }
   }
   const edit = (change: Edit): boolean => {
-    if (saving || applyEdit(roster, state, change) === state) return false
+    if (saving || (change.kind === 'link' && !canAddCanonRelationship(currentManualRelationships(state.links), change)) ||
+        applyEdit(roster, state, change) === state) return false
     save([...edits, change])
     if (change.kind === 'place' && change.at === place) setPlace(undefined)
     return true
@@ -140,7 +141,6 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
         <dl className="rp-summary">
           <div><dt>Ranked Uma outfits</dt><dd>{Object.values(state.slots.uma).filter(Boolean).length}</dd></div>
           <div><dt>Party picks</dt><dd>{LANES.slice(1, 5).reduce((count, { id }) => count + Object.values(state.slots[id]).filter(Boolean).length, 0)}</dd></div>
-          <div><dt>Art batches</dt><dd>{roster.batches.length}</dd></div>
         </dl>
       </section>
       {previewMode && !published && !onEnemyRanks && <div className="rp-preview-controls">
@@ -148,7 +148,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
         <button type="button" onClick={() => void captureCanon()}>Capture canon ({edits.length} edits)</button>
       </div>}
       <nav className="rp-nav" aria-label="Ranker">
-        {[...LANES, { id: 'relationships', label: 'Relationships' }, { id: 'batches', label: 'Art batches' }].map(({ id, label }) =>
+        {[...LANES, { id: 'relationships', label: 'Relationships' }].map(({ id, label }) =>
           <button type="button" key={id} aria-pressed={view === id} onClick={() => changeView(id as View)}>{label}</button>)}
         {showEnemyRanks && ENEMY_RANK_TABS.map(({ id, label }) =>
           <button type="button" key={id} aria-pressed={view === `enemy-ranks-${id}`}
@@ -184,7 +184,6 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
             target={place} select={setChoice} clearTarget={() => setPlace(undefined)} />
         </>}
         {view === 'relationships' && <Relationships roster={roster} state={state} portraits={portraits} edit={edit} />}
-        {view === 'batches' && <ArtBatches roster={roster} portraits={portraits} />}
         {showEnemyRanks && ENEMY_RANK_TABS.map(({ id }) => <EnemyRankings key={id} game={id}
           active={view === `enemy-ranks-${id}`} live={Boolean(published)} portraits={portraits} />)}
       </div>
