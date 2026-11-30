@@ -250,7 +250,8 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
     const entries = relationshipCharacters(roster, state, lane, false)
     const from = entries.find((entry) => entry.identity === edit.from)
     const to = entries.find((entry) => entry.identity === edit.to)
-    if (!from || !to || from.identity === to.identity || from.source !== to.source || state.links.some(matching)) return state
+    if (!from || !to || from.identity === to.identity || (lane !== 'human' && from.source !== to.source) ||
+        state.links.some(matching)) return state
     return { ...state, links: [...state.links, { lane, from: edit.from, to: edit.to }] }
   }
   if (!available(roster, state, lane, edit.id)) return state

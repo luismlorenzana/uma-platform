@@ -34,9 +34,13 @@ export interface RankerCanon {
 }
 
 export const CANON_PATH = 'canon.json'
-export const RELATIONSHIP_LIMIT = 5
 export const CANON_SLOT = /^T(?:[1-9]|10):[1-9][0-9]{0,3}$/
 export const isMainRank = (at: string): boolean => /^T[1-5]:/.test(at)
+export const SAME_SLOT_RELATIONSHIPS = {
+  uma: [], human: [], 'elf-a': ['uma', 'human', 'elf-b'], 'elf-b': ['uma', 'human', 'elf-c'],
+  'elf-c': ['uma', 'human', 'elf-a'], enemies: [],
+} as const satisfies Record<CanonLane, readonly CanonLane[]>
+export const manualRelationshipLimit = (lane: CanonLane): number => lane === 'uma' || lane === 'human' ? 3 : 0
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value)
 const isId = (value: unknown): value is string =>
@@ -44,20 +48,35 @@ const isId = (value: unknown): value is string =>
 const isLane = (value: unknown): value is CanonLane => CANON_LANES.some(({ id }) => id === value)
 const invalid = (message: string): never => { throw new Error(message) }
 
-/** Preserve saved historical picks and apply the limit when a character's list grows. */
-export function validateCanonRelationshipLimit(previous: readonly CanonLink[], next: readonly CanonLink[]): void {
-  const counts = (links: readonly CanonLink[]) => {
-    const result = new Map<string, number>()
-    for (const { lane, from } of links) {
-      const key = `${lane}/${from}`
-      result.set(key, (result.get(key) ?? 0) + 1)
-    }
-    return result
+const linkKey = ({ lane, from, to }: CanonLink) => `${lane}/${from}/${to}`
+
+export function canAddCanonRelationship(links: readonly CanonLink[], link: CanonLink): boolean {
+  const { lane, from, to } = link
+  return from !== to && links.filter((item) => item.lane === lane && item.from === from).length < manualRelationshipLimit(lane) &&
+    !links.some((item) => item.lane === lane && ((item.from === from && item.to === to) || (item.from === to && item.to === from)))
+}
+
+/** Older excess picks and reverse links stay in storage. The first allowed direction in saved order is the current one. */
+export function currentManualRelationships(links: readonly CanonLink[]): CanonLink[] {
+  const current: CanonLink[] = []
+  for (const link of links) {
+    if (canAddCanonRelationship(current, link)) current.push(link)
   }
-  const before = counts(previous)
-  for (const [key, count] of counts(next)) {
-    if (count > Math.max(RELATIONSHIP_LIMIT, before.get(key) ?? 0)) invalid('A character can choose up to five relationships.')
+  return current
+}
+
+export function validateCanonRelationshipChanges(previous: readonly CanonLink[], next: readonly CanonLink[]): void {
+  const known = new Set(previous.map(linkKey))
+  const accepted = currentManualRelationships(next.filter((link) => known.has(linkKey(link))))
+  for (const link of next) {
+    if (known.has(linkKey(link))) continue
+    if (!canAddCanonRelationship(accepted, link)) invalid('Uma and Human each allow three manual relationships per character, with one direction per pair.')
+    accepted.push(link)
   }
+}
+
+export function sameSlotRelationships(state: CanonState, lane: CanonLane, slot: CanonSlot) {
+  return SAME_SLOT_RELATIONSHIPS[lane].map((target) => ({ lane: target, id: state.slots[target][slot] ?? null }))
 }
 
 function ids(value: unknown): string[] {
@@ -144,8 +163,10 @@ export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, p
   const identities = new Map([...entries.values()].map((entry) => [entry.identity, entry.franchise]))
   for (const link of canon.state.links) {
     const franchise = identities.get(link.from)
-    if (!franchise || franchise !== identities.get(link.to) || (franchise === 'uma') !== (link.lane === 'uma')) {
-      invalid('A canon link names an unknown identity or crosses franchises.')
+    const target = identities.get(link.to)
+    if (!franchise || !target || (franchise === 'uma') !== (link.lane === 'uma') || (target === 'uma') !== (link.lane === 'uma') ||
+        (link.lane !== 'human' && franchise !== target)) {
+      invalid('A canon link names an unknown identity or uses an incompatible lane.')
     }
   }
 }
@@ -225,6 +246,19 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
     section: CANON_LANES.find(({ id }) => id === lane)!.section,
     from, to, active: enabled.get(lane)!.has(from) && enabled.get(lane)!.has(to),
   }))
+  const sections = new Map(CANON_LANES.map(({ id, section }) => [id, section]))
+  const manual = currentManualRelationships(canon.state.links).flatMap(({ lane, from, to }) =>
+    enabled.get(lane)?.has(from) && enabled.get(lane)?.has(to)
+      ? [{ kind: 'manual' as const, fromSection: sections.get(lane)!, toSection: sections.get(lane)!, from, to }] : [])
+  const sameSlot = CANON_LANES.flatMap(({ id: lane, section }) =>
+    UMA_TIERS.slice(0, 5).flatMap(({ id: tier }) => sortedSlots(canon.state.slots[lane], tier).flatMap(([at, source]) => {
+      const slot = at as CanonSlot
+      if (!source || !canon.state.slots.uma[slot]) return []
+      return sameSlotRelationships(canon.state, lane, slot).flatMap(({ lane: targetLane, id }) => id ? [{
+        kind: 'same-slot' as const, fromSection: section, toSection: sections.get(targetLane)!, from: resolve(source).identity,
+        to: resolve(id).identity, slot,
+      }] : [])
+    })))
   return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, lanes,
-    relationships, artBatches: canon.batches }
+    relationships, relationshipMap: { schemaVersion: 1 as const, links: [...sameSlot, ...manual] }, artBatches: canon.batches }
 }

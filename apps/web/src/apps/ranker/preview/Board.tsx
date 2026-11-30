@@ -140,17 +140,3 @@ function PoolCards({ entries, lane, target, roster, portraits, select }: Pick<Bo
   })}</>
 }
 
-export function ArtBatches({ roster, portraits }: Pick<BoardProps, 'roster' | 'portraits'>) {
-  return <section className="rp-board rp-batches" aria-label="Art batches">
-    <header className="rp-board-head"><div><h2>Art batches</h2><p>Imported outfits in their original batch order</p></div></header>
-    {roster.batches.map((batch) => <details key={batch.batch} open={batch.batch === 1}>
-      <summary>Batch {batch.batch} <span>{bandLabel(batch.tier)} · {batch.outfits.length} outfits</span></summary>
-      <ol className="rp-candidates">
-        {batch.outfits.map((id) => {
-          const entry = roster.entries.get(String(id))
-          return entry && <li key={id} className="rp-candidate"><CharacterAvatar entry={entry} portraits={portraits} /><span><strong>{entry.name}</strong><small>{entry.subtitle}</small></span></li>
-        })}
-      </ol>
-    </details>)}
-  </section>
-}

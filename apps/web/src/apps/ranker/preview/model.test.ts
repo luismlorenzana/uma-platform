@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from 'vitest'
-import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, validateCanonRelationshipLimit, type BoardStates, type EnemyUnit, type TierCatalog } from '@uma-platform/tiers'
+import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan, currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
 import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, seedRoster } from './model'
 
 const outfit = (id: number) => ({
@@ -173,12 +173,50 @@ describe('preview edits', () => {
     expect(relationshipCharacters(roster, next, 'uma').map((entry) => entry.identity)).not.toContain('s90102')
   })
 
-  it('limits each character to five picks and lets other authors choose the same targets', () => {
-    const first = ['a', 'b', 'c', 'd', 'e'].map((to) => ({ lane: 'uma' as const, from: 'first', to }))
-    const alsoChoosesA = { lane: 'uma', from: 'second', to: 'a' } as const
-    const sixth = { lane: 'uma', from: 'first', to: 'f' } as const
-    expect(() => validateCanonRelationshipLimit([], [...first, alsoChoosesA])).not.toThrow()
-    expect(() => validateCanonRelationshipLimit(first, [...first, sixth])).toThrow(/up to five/)
-    expect(() => validateCanonRelationshipLimit([...first, sixth], [...first, sixth, alsoChoosesA])).not.toThrow()
+  it('caps new manual picks at three, allows a shared target and rejects reverse picks and edits on mapped lanes', () => {
+    const first = ['a', 'b', 'c'].map((to) => ({ lane: 'uma' as const, from: 'first', to }))
+    const other = { lane: 'uma', from: 'second', to: 'a' } as const
+    const fourth = { lane: 'uma', from: 'first', to: 'd' } as const
+    const reverse = { lane: 'uma', from: 'a', to: 'first' } as const
+    const legacy = { lane: 'elf-a', from: 'one', to: 'two' } as const
+    expect(() => validateCanonRelationshipChanges([], [...first, other])).not.toThrow()
+    for (const link of [fourth, reverse, legacy]) {
+      expect(() => validateCanonRelationshipChanges(first, [...first, link])).toThrow(/three manual relationships/)
+    }
+    const previous = [...first, fourth, reverse, legacy]
+    expect(() => validateCanonRelationshipChanges(previous, [...previous, other])).not.toThrow()
+    expect(currentManualRelationships(previous)).toEqual(first)
+  })
+
+  it('allows a Human relationship across franchises on the Human board', () => {
+    const { roster } = fixture()
+    const state = { ...roster.baseline, slots: {
+      ...roster.baseline.slots, human: { 'T1:1': 'foe-h', 'T1:2': 'foe-c' }, 'elf-c': {},
+    } }
+    const link = { lane: 'human', from: 'foe-h', to: 'foe-c' } as const
+    expect(applyEdit(roster, state, { kind: 'link', ...link }).links).toEqual([link])
+    expect(applyEdit(roster, state, { kind: 'link', ...link, to: 'foe-a' })).toBe(state)
+  })
+
+  it('exports the nine same-slot directions and follows the current occupants', () => {
+    const { roster, data } = fixture()
+    const links = [{ lane: 'uma', from: 's90102', to: '901' }, { lane: 'uma', from: '901', to: 's90102' }] as const
+    const canon: RankerCanon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, source: 'synthetic',
+      publishedAt: data.builtAt, batches: roster.batches, candidates: roster.candidates, state: { ...roster.baseline, links: [...links] } }
+    const plan = canonPlan(canon, data.catalog, data.profiles)
+    const mapped = plan.relationshipMap.links.filter((link) => link.kind === 'same-slot')
+    expect(mapped.map(({ fromSection, toSection }) => [fromSection, toSection])).toEqual([
+      ['elf', 'uma'], ['elf', 'human'], ['elf', 'tiefling'],
+      ['tiefling', 'uma'], ['tiefling', 'human'], ['tiefling', 'aasimar'],
+      ['aasimar', 'uma'], ['aasimar', 'human'], ['aasimar', 'elf'],
+    ])
+    expect(mapped[0]).toMatchObject({ from: 'foe-a', to: 's90102', slot: 'T1:1' })
+    expect(plan.relationshipMap.links.filter(({ kind }) => kind === 'manual')).toEqual([
+      { kind: 'manual', fromSection: 'uma', toSection: 'uma', from: 's90102', to: '901' },
+    ])
+    expect(plan.relationships).toHaveLength(2)
+    const cleared = applyEdit(roster, canon.state, { kind: 'place', lane: 'elf-b', at: 'shortlist', id: 'foe-b' })
+    expect(canonPlan({ ...canon, state: cleared }, data.catalog, data.profiles).relationshipMap.links
+      .some(({ from, to }) => from === 'foe-b' || to === 'foe-b')).toBe(false)
   })
 })
