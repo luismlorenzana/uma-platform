@@ -220,7 +220,7 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | Call | Behavior |
 |---|---|
 | AP117 | Uma, Human, Elves, Tieflings, Aasimar and Enemies each have Tiers 1–5, DLC 1–5, the shortlist and Not using. A tier and a spot identify the same party position across the five shared lanes. |
-| AP118 | Relationships show Tiers 1–5 in both portrait pickers and in the selected character's list. Authored links are retained when an endpoint changes tier. |
+| AP118 | Both relationship portrait pickers and the selected character's saved list follow the board's Tier 1–5 order, then numeric spot order within each tier. Authored links are retained when an endpoint changes tier. |
 | AP119 | `plan.json` keeps schema 2. `rankerCanon` schema 1 exports `revision`, `publishedAt`, `lanes`, `relationships` and `artBatches`. Lane IDs are `uma`, `human`, `elf`, `tiefling`, `aasimar`, `enemies`. |
 | AP120 | Each lane has all ten `tiers`, ordered `slots` with 1-based `spot` and a resolved `pick` or null, plus `shortlist` and `notUsing`. Pick IDs resolve to the source catalog. Relationships carry section and endpoint identities with an `active` flag. |
 | AP121 | The export and Character Art read the canon's Uma order. The original art batches and Cyberpunk casting remain separately addressable. The Quest cast is aligned at cutover to the same-slot Human, Elf, Tiefling and Aasimar roles. |
