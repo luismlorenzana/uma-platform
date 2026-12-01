@@ -43,7 +43,9 @@ it('prefers canonical published bases over older feeds and leaves the original s
   ] }
   const worlds = [{ id: 'cyberpunk', looks: [look('cyberpunk', 'pilot')] }]
   const profiles = portraitCatalog(worlds, [], null, 'cyberpunk', base)
-  expect(profiles(entry)[0]).toEqual({ url: `/api/ranker/content/portraits/v1/face/character-art/${path}.webp` })
+  expect(profiles(entry)[0]).toEqual({
+    url: '/api/ranker/content/portraits/v1/face/character-art/uma-cyberpunk/uma/base-art/images/test-pilot-png.0123456789abcdef.webp',
+  })
   expect(profiles(entry, 'original')).toEqual([])
   expect(profiles({ ...entry, identity: 's10102', sisterOutfit: 10102 })).toEqual([])
 })

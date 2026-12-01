@@ -118,7 +118,9 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
   const approvedBases = new Map(baseArt?.schemaVersion === 1 ? baseArt.portraits
     .filter(({ world, path }) => path.startsWith(`${world}/`) &&
       /^uma-(?:cyberpunk|farm|quest)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path))
-    .map(({ world, identity, path }) => [`${world}/${identity}`, { url: `/api/ranker/content/portraits/v1/face/character-art/${path}.webp` }] as const)
+    .map(({ world, identity, path }) => [`${world}/${identity}`, {
+      url: `/api/ranker/content/portraits/v1/face/character-art/${path.replace(/\.([a-f0-9]{16})\.(png|webp)$/, '-$2.$1.webp')}`,
+    }] as const)
     : [])
 
   return (entry: Entry, world: PortraitMode = mode): Picture[] => {
