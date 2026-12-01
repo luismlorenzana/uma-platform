@@ -105,12 +105,21 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   }
   const publish = useCallback(async (batch: Edit[], desired: PreviewState, auto: boolean) => {
     if (!published || !batch.length || inFlight.current) return
-    const sent = new Set(batch)
+    const linkKey = ({ lane, from, to }: PreviewState['links'][number]) => `${lane}/${from}/${to}`
+    const intended = new Map(batch.filter(isRelationshipEdit).map((change) => [linkKey(change), change.kind === 'link']))
+    const actual = new Set(desired.links.map(linkKey))
+    const sent = new Set(batch.filter((change) => !isRelationshipEdit(change) || intended.get(linkKey(change)) === actual.has(linkKey(change))))
+    if (!sent.size) {
+      setAutoPaused(true)
+      setSaveMessage('Those relationship picks need available ranking spots. The browser kept your draft.')
+      return
+    }
     const finish = () => {
       const remaining = latestEdits.current.filter((change) => !sent.has(change))
       save(remaining)
       setAutoPaused(false)
-      setSaveMessage(auto ? (remaining.length ? 'Relationships saved. Other edits are queued.' : 'Relationships saved') : 'Published')
+      setSaveMessage(auto ? (remaining.length ? 'Relationships saved. Other edits are queued.' : 'Relationships saved') :
+        remaining.length ? 'Published. The browser kept the remaining relationship draft.' : 'Published')
     }
     if (JSON.stringify(desired) === JSON.stringify(published.state)) { finish(); return }
     inFlight.current = true
