@@ -32,6 +32,7 @@ Object.assign(process.env, {
   MASTER_DIR: masterDir,
   ART_DIR: artDir,
   ENEMY_ART_DIR: enemyArtDir,
+  CHARACTER_ART_DIR: process.env.RANKER_PREVIEW_CHARACTER_ART_DIR ?? resolve(source, '../uma-art-authoring/content/published/character-art'),
 })
 
 const apiRequire = createRequire(join(apiRoot, 'package.json'))
@@ -57,7 +58,8 @@ const previewRoutes = (req, res, next) => {
   }
   // The legacy plan export rewrites the source file. Serve the saved snapshot through Vite below.
   if (!isRead || !['/api/ranker', '/api/art/universes', '/api/enemy-art/games', '/api/health'].includes(path) &&
-      !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
+      !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/ranker/content/portraits/',
+        '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
         .some((prefix) => path.startsWith(prefix))) {
     res.statusCode = 404
     res.end()

@@ -22,6 +22,10 @@ export interface QuestPortraitIndex {
   kind: 'quest-ranker-portraits'
   portraits: { identity: string; path: string }[]
 }
+export interface BaseArtPortraitIndex {
+  schemaVersion: 1
+  portraits: { identity: string; world: string; path: string }[]
+}
 interface PublishedEnemyLook {
   unitId: string | null
   look: string
@@ -37,9 +41,9 @@ interface Picture {
 }
 
 const WORLDS = [
-  { name: 'Uma Cyberpunk', id: 'cyberpunk' },
-  { name: 'Uma Quest', id: 'high-fantasy' },
-  { name: 'Uma Farm', id: 'farm-life' },
+  { name: 'Uma Cyberpunk', id: 'cyberpunk', published: 'uma-cyberpunk' },
+  { name: 'Uma Quest', id: 'high-fantasy', published: 'uma-quest' },
+  { name: 'Uma Farm', id: 'farm-life', published: 'uma-farm' },
 ] as const
 export const PORTRAIT_MODES = [{ name: 'Original source', id: 'original' }, ...WORLDS] as const
 export type PortraitMode = typeof PORTRAIT_MODES[number]['id']
@@ -77,7 +81,8 @@ const protectedArt: ArtSource = {
   },
 }
 
-export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[], quest: QuestPortraitIndex | null = null, mode: PortraitMode = DEFAULT_PORTRAIT_MODE) {
+export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[], quest: QuestPortraitIndex | null = null,
+  mode: PortraitMode = DEFAULT_PORTRAIT_MODE, baseArt: BaseArtPortraitIndex | null = null) {
   const albums = new Map<string, Map<string, { face?: Picture; square?: Picture }>>()
   for (const world of worlds) {
     if (world.id !== 'cyberpunk' && world.id !== 'farm-life') continue
@@ -110,20 +115,28 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
     ? quest.portraits.filter(({ path }) => /^quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp$/.test(path))
       .map(({ identity, path }) => [identity, { url: `/api/ranker/content/${path}` }] as const)
     : [])
+  const approvedBases = new Map(baseArt?.schemaVersion === 1 ? baseArt.portraits
+    .filter(({ world, path }) => path.startsWith(`${world}/`) &&
+      /^uma-(?:cyberpunk|farm|quest)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path))
+    .map(({ world, identity, path }) => [`${world}/${identity}`, { url: `/api/ranker/content/portraits/v1/face/character-art/${path}.webp` }] as const)
+    : [])
 
   return (entry: Entry, world: PortraitMode = mode): Picture[] => {
+    const published = WORLDS.find(({ id }) => id === world)?.published
+    const base = approvedBases.get(`${published}/${entry.identity}`)
+    const approved = base ? [base] : []
     if (world === 'high-fantasy') {
       const portrait = questPortraits.get(entry.identity)
-      return portrait ? [portrait] : []
+      return portrait ? [...approved, portrait] : approved
     }
     if (entry.source !== 'uma') {
       const enemy = world === 'cyberpunk' ? enemies.get(entry.id) : undefined
-      return enemy ? [enemy] : []
+      return enemy ? [...approved, enemy] : approved
     }
     const album = albums.get(world)
-    if (!album || entry.characterId === undefined) return []
+    if (!album || entry.characterId === undefined) return approved
     const images = album.get(umaKey(entry.characterId, entry.sisterOutfit))
-    return [images?.face, images?.square].filter((image) => image !== undefined)
+    return [...approved, images?.face, images?.square].filter((image) => image !== undefined)
   }
 }
 

@@ -9,6 +9,7 @@ import { CatalogService, releaseSource } from './catalog.service'
 import { RANKER_CATALOG, RANKER_STORE, RankerController } from './ranker.controller'
 import { PORTRAIT_PACK_ALLOW, RankerPortraits } from './ranker.portraits'
 import { RankerStore } from './ranker.store'
+import { BASE_ART_PORTRAITS, RankerPortraitCatalog } from './ranker.portrait-catalog'
 
 /** The bucket in production; `content/authoring/ranker` in dev (RANKER_DIR). */
 export const rankerBlobs = (): BlobStore =>
@@ -23,20 +24,26 @@ const enemyRankBlobs = process.env.RANKER_PREVIEW_ROOT && !process.env.CONTENT_B
 const assets: FileSource = { read: async (path) => (await blobs.read(path))?.bytes ?? null }
 const release = (): FileSource =>
   fileSource({ bucket: process.env.MASTER_BUCKET, dir: resolve(process.cwd(), process.env.MASTER_DIR ?? '../../content/release') }, (dir) => new DirectoryReleaseSource(dir))
-const portraitFiles = (prefix: 'art' | 'enemy-art', dir: string): FileSource =>
+const portraitFiles = (prefix: 'art' | 'enemy-art' | 'character-art', dir: string): FileSource =>
   publishedArtMedia(prefix, new DirectoryFileSource(resolve(process.cwd(), dir)))
 const master = release()
+const characterArt = portraitFiles('character-art', process.env.CHARACTER_ART_DIR ?? '../../../uma-art-authoring/content/published/character-art')
+const portraitCatalog = new RankerPortraitCatalog(characterArt)
 const portraits = new RankerPortraits({
   master: { read: (path) => master.read(`files/${path}`) },
   ranker: assets,
   art: portraitFiles('art', process.env.ART_DIR ?? '../../../uma-art-authoring/content/published/art'),
   'enemy-art': portraitFiles('enemy-art', process.env.ENEMY_ART_DIR ?? '../../../uma-art-authoring/content/published/enemy-art'),
+  'character-art': characterArt,
 })
-const pack: FileSource = { read: (path) => path.startsWith('portraits/') ? portraits.read(path) : assets.read(path) }
+const pack: FileSource = { read: (path) => {
+  if (path === BASE_ART_PORTRAITS) return portraitCatalog.read()
+  return path.startsWith('portraits/') ? portraits.read(path) : assets.read(path)
+} }
 
 @Module({
   imports: [PrivatePackModule.forRoot({ route: 'ranker/content', source: pack, allow: [
-    /assets\/enemies\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, PORTRAIT_PACK_ALLOW,
+    /assets\/enemies\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, BASE_ART_PORTRAITS, PORTRAIT_PACK_ALLOW,
     'quest-portraits/index.json', /quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp/,
   ] })],
   controllers: [RankerController],

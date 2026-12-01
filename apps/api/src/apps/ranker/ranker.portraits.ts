@@ -1,21 +1,23 @@
 import type { FileSource } from '@luismlorenzana/uma-server/content'
 import sharp from 'sharp'
 
-export const PORTRAIT_PACK_ALLOW = /portraits\/v1\/(?:face|square)\/(?:master|ranker|art|enemy-art)\/[a-z0-9.\/-]+\.webp/
+export const PORTRAIT_PACK_ALLOW = /portraits\/v1\/(?:face|square)\/(?:master|ranker|art|enemy-art|character-art)\/[a-z0-9.\/-]+\.webp/
 
 const sources = {
   master: /^art\/(?:outfit-faces|outfit-busts|outfit-portraits|character-faces)\/[a-z0-9-]+\.[a-f0-9]{16}$/,
   ranker: /^assets\/enemies\/[a-z0-9-]+-(?:face|art|splash)\.[a-f0-9]{8}$/,
   art: /^universes\/(?:cyberpunk|high-fantasy|farm-life)\/(?:images|profiles|portraits\/bases)\/[a-z0-9-]+\.[a-f0-9]{16}$/,
   'enemy-art': /^cyberpunk\/images\/[a-z0-9-]+\.[a-f0-9]{16}$/,
+  'character-art': /^uma-(?:cyberpunk|quest|farm)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/,
 } as const
 type Source = keyof typeof sources
 
 function portraitSource(path: string) {
-  const match = /^portraits\/v1\/(face|square)\/(master|ranker|art|enemy-art)\/(.+)\.webp$/.exec(path)
+  const match = /^portraits\/v1\/(face|square)\/(master|ranker|art|enemy-art|character-art)\/(.+)\.webp$/.exec(path)
   if (!match?.[3]) return null
   const kind = match[1], source = match[2] as Source, stem = match[3]
   if (!sources[source].test(stem)) return null
+  if (source === 'character-art') return { source, path: stem, closeUp: kind === 'face' && stem.endsWith('.png') }
   const png = source === 'enemy-art' || (source === 'art' && !stem.includes('/profiles/'))
   return { source, path: `${stem}${png ? '.png' : '.webp'}`, closeUp: kind === 'face' }
 }

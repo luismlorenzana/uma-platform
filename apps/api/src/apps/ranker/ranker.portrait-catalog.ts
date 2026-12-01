@@ -1,0 +1,52 @@
+import type { FileSource } from '@luismlorenzana/uma-server/content'
+import { ART_ROLES, ART_UNIVERSES } from '@uma-platform/tiers'
+import { CatalogCache } from '../../store/catalog-cache'
+
+export const BASE_ART_PORTRAITS = 'portraits/base-art.json'
+const assetName = /^[a-z0-9][a-z0-9-]*\.([a-f0-9]{16})\.(png|webp)$/
+const identity = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
+
+function preference(world: string, role: string, title: string): number {
+  if (world === 'uma-quest') return /\bvillager\b/i.test(title) ? 1 : 0
+  if (world === 'uma-farm') return /\bfarm[- ]work\b/i.test(title) ? 2 : 1
+  if (/\b(?:evangelion|pilot suit)\b/i.test(title)) return 2
+  return role === 'uma' && /\bship operating\b/i.test(title) ? 1 : 0
+}
+
+function record(value: unknown): Record<string, unknown> {
+  return value !== null && typeof value === 'object' ? value as Record<string, unknown> : {}
+}
+
+/** Each world follows its current approved Base Art index. Full albums remain in Character Art. */
+export class RankerPortraitCatalog {
+  private readonly cache = new CatalogCache<Uint8Array>()
+  constructor(private readonly source: FileSource) {}
+
+  read(): Promise<Uint8Array> {
+    return this.cache.get(async () => {
+      const folders = ART_UNIVERSES.flatMap(({ id: world }) => ART_ROLES.map(({ id: role }) => ({ world, role })))
+      const albums = await Promise.all(folders.map(async ({ world, role }) => {
+        const folder = `${world}/${role}/base-art`
+        const file = await this.source.read(`${folder}/index.json`)
+        if (!file) return []
+        const index = record(JSON.parse(new TextDecoder().decode(file)) as unknown)
+        if (index.schemaVersion !== 1 || index.kind !== 'uma-art-catalog' || !Array.isArray(index.assets)) return []
+        const selected = new Map<string, { path: string; score: number }>()
+        const prefix = `${folder}/images/`
+        for (const value of index.assets as unknown[]) {
+          const { actorId, path, sha256, title } = record(value)
+          if (typeof actorId !== 'string' || !identity.test(actorId) || typeof path !== 'string' || !path.startsWith(prefix) ||
+              typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256) || typeof title !== 'string') continue
+          const filename = assetName.exec(path.slice(prefix.length))
+          if (filename?.[1] !== sha256.slice(0, 16)) continue
+          // Prefer an outfit base over its square profile crop when both are in this album.
+          const priority = preference(world, role, title)
+          const score = priority * 2 + Number(filename[2] === 'png')
+          if (priority && score > (selected.get(actorId)?.score ?? 0)) selected.set(actorId, { path, score })
+        }
+        return [...selected].map(([actorId, { path }]) => ({ identity: actorId, world, path }))
+      }))
+      return new TextEncoder().encode(JSON.stringify({ schemaVersion: 1, portraits: albums.flat() }))
+    })
+  }
+}
