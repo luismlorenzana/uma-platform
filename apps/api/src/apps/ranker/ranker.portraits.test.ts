@@ -1,6 +1,7 @@
 import sharp from 'sharp'
+import { safePackPath } from '@luismlorenzana/uma-server/content'
 import { describe, expect, it, vi } from 'vitest'
-import { RankerPortraits, renderRankerPortrait } from './ranker.portraits'
+import { PORTRAIT_PACK_ALLOW, RankerPortraits, renderRankerPortrait } from './ranker.portraits'
 import { RankerPortraitCatalog } from './ranker.portrait-catalog'
 
 describe('Ranker portraits', () => {
@@ -35,8 +36,10 @@ describe('Ranker portraits', () => {
     const missing = { read: async () => null }
     const portraits = new RankerPortraits({ 'character-art': base, art: missing, ranker: missing, master: missing, 'enemy-art': missing })
     const file = 'uma-quest/devil/base-art/images/test-neutral.0123456789abcdef.png'
-    expect(await portraits.read(`portraits/v1/face/character-art/${file.replace('base-art', 'splash-art')}.webp`)).toBeNull()
-    const image = await portraits.read(`portraits/v1/face/character-art/${file}.webp`)
+    const url = 'portraits/v1/face/character-art/uma-quest/devil/base-art/images/test-neutral-png.0123456789abcdef.webp'
+    expect(safePackPath(url, [PORTRAIT_PACK_ALLOW])).toEqual({ path: url, immutable: true })
+    expect(await portraits.read(url.replace('base-art', 'splash-art'))).toBeNull()
+    const image = await portraits.read(url)
     expect(base.read).toHaveBeenCalledExactlyOnceWith(file)
     expect(await sharp(image!).metadata()).toMatchObject({ format: 'webp', width: 53, height: 53 })
   })
