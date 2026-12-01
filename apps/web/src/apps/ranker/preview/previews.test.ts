@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Entry } from './model'
-import { portraitCatalog, type QuestPortraitIndex } from './previews'
+import { portraitCatalog, type BaseArtPortraitIndex, type QuestPortraitIndex } from './previews'
 
 const entry: Entry = { id: '10101', identity: '101', characterId: 101, name: 'Fern Rider', subtitle: 'Base', source: 'uma', face: null, art: null }
 const look = (world: string, outfit: string) => ({
@@ -34,4 +34,16 @@ it('matches the current Quest base by identity for Umas and imported allies', ()
   expect(profiles(ally)).toEqual([{ url: `/api/ranker/content/${file('b')}` }])
   expect(profiles({ ...entry, identity: 's10102' })).toEqual([])
   expect(portraitCatalog(legacy, [], null, 'high-fantasy')(entry)).toEqual([])
+})
+
+it('prefers canonical published bases over older feeds and leaves the original source available', () => {
+  const path = 'uma-cyberpunk/uma/base-art/images/test-pilot.0123456789abcdef.png'
+  const base: BaseArtPortraitIndex = { schemaVersion: 1, portraits: [
+    { identity: '101', world: 'uma-cyberpunk', path },
+  ] }
+  const worlds = [{ id: 'cyberpunk', looks: [look('cyberpunk', 'pilot')] }]
+  const profiles = portraitCatalog(worlds, [], null, 'cyberpunk', base)
+  expect(profiles(entry)[0]).toEqual({ url: `/api/ranker/content/portraits/v1/face/character-art/${path}.webp` })
+  expect(profiles(entry, 'original')).toEqual([])
+  expect(profiles({ ...entry, identity: 's10102', sisterOutfit: 10102 })).toEqual([])
 })

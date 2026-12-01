@@ -1,7 +1,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan, currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
-import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, seedRoster } from './model'
+import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, relationshipDraft, seedRoster } from './model'
 
 const outfit = (id: number) => ({
   id, title: 'Base', original: true, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' },
@@ -186,6 +186,21 @@ describe('preview edits', () => {
     const previous = [...first, fourth, reverse, legacy]
     expect(() => validateCanonRelationshipChanges(previous, [...previous, other])).not.toThrow()
     expect(currentManualRelationships(previous)).toEqual(first)
+  })
+
+  it('auto-saves confirmed links after a retry and keeps ranking drafts separate', () => {
+    const { roster } = fixture()
+    const base = roster.baseline
+    const link = { kind: 'link', lane: 'uma', from: 's90102', to: '901' } as const
+    const ranking = { kind: 'place', lane: 'uma', id: '90102', at: 'shortlist' } as const
+    const first = relationshipDraft(roster, base, [ranking, link])
+    expect(first.edits).toEqual([link])
+    expect(first.state.slots.uma).toBe(base.slots.uma)
+    expect(first.state.links).toEqual([{ lane: 'uma', from: 's90102', to: '901' }])
+    expect(relationshipDraft(roster, first.state, [link])).toEqual({ edits: [link], state: first.state })
+    const reverse = { kind: 'link', lane: 'uma', from: '901', to: 's90102' } as const
+    expect(relationshipDraft(roster, first.state, [reverse]).edits).toEqual([])
+    expect(relationshipDraft(roster, base, [{ ...link, to: 'missing' }]).edits).toEqual([])
   })
 
   it('allows a Human relationship across franchises on the Human board', () => {

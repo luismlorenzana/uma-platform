@@ -236,6 +236,8 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP134 | Relationships uses the fixed spot in Tiers 1–5. Elf maps to Uma, Human and Devil. Devil maps to Uma, Human and Angel. Angel maps to Uma, Human and Elf. Vacant ranking spots show as open. Uma and Human each have three editable picks on their own board, including any franchise on the Human board. Each pair has one direction. |
 | AP135 | Use `rankerCanon.relationshipMap.links` (schema 1) for the current graph. Links include `fromSection`, `toSection`, `from`, `to` and a `kind` of `manual` or `same-slot`. Same-slot links include the `slot` key. Use the stable section IDs `elf`, `tiefling` and `aasimar` for Elf, Devil and Angel. Existing links remain in `rankerCanon.relationships`. Previous picks beyond the new rules remain available under **Previous picks**. |
 | AP136 | The Ranker removes the read-only Art Batches tab and count. The private canon snapshot, `plan.batches` and `rankerCanon.artBatches` continue to carry the existing batch data for art workflows and plan readers. |
+| AP137 | **Add relationship** and **Remove** save to the signed-in canon automatically. The browser keeps a draft until the revision-checked write succeeds. A relationship that depends on a pending ranking waits for **Publish changes**. |
+| AP138 | The portrait switcher reads the published Base Art albums by stable actor ID, including all five Cyberpunk and Quest lanes. It prefers Cyberpunk pilot suits, Quest villager bases, and Farm Work. Older approved portraits and the original source fill gaps. The Ranker refreshes its catalog on load without a separate portrait pack publication. |
 
 [Desktop page](previews/platform-app.html#ranker-canon)
 

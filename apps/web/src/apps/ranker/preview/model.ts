@@ -1,5 +1,6 @@
 
 import { CANON_LANES, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, identityByOutfit, isMainRank,
+  canAddCanonRelationship, currentManualRelationships,
   type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import type { RankerData } from '../data'
 
@@ -36,6 +37,7 @@ export type Edit =
   | PlaceEdit
   | TransferEdit
   | { kind: 'link' | 'unlink'; lane: Lane; from: string; to: string }
+export const isRelationshipEdit = (edit: Edit): edit is Extract<Edit, Link> => edit.kind === 'link' || edit.kind === 'unlink'
 
 export interface Roster {
   entries: Map<string, Entry>
@@ -246,7 +248,7 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
   }
   if (edit.kind !== 'place') {
     const matching = (link: Link) => link.lane === lane && link.from === edit.from && link.to === edit.to
-    if (edit.kind === 'unlink') return { ...state, links: state.links.filter((link) => !matching(link)) }
+    if (edit.kind === 'unlink') return state.links.some(matching) ? { ...state, links: state.links.filter((link) => !matching(link)) } : state
     const entries = relationshipCharacters(roster, state, lane, false)
     const from = entries.find((entry) => entry.identity === edit.from)
     const to = entries.find((entry) => entry.identity === edit.to)
@@ -278,4 +280,25 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
   const excluded = prior.filter((id) => id !== edit.id)
   if (edit.at === 'out') excluded.push(edit.id)
   return { ...state, slots: { ...state.slots, [lane]: slots }, excluded: { ...state.excluded, [lane]: excluded } }
+}
+
+/** Auto-save from the published rankings alone. A link that needs a draft placement waits for Publish changes. */
+export function relationshipDraft(roster: Roster, published: PreviewState, draft: readonly Edit[]) {
+  let state = published
+  const edits: Edit[] = []
+  for (const edit of draft) {
+    if (!isRelationshipEdit(edit)) continue
+    if (edit.kind === 'link') {
+      if (state.links.some(({ lane, from, to }) => lane === edit.lane && from === edit.from && to === edit.to)) {
+        edits.push(edit)
+        continue
+      }
+      if (!canAddCanonRelationship(currentManualRelationships(state.links), edit)) break
+    }
+    const next = applyEdit(roster, state, edit)
+    if (next === state && edit.kind === 'link') break
+    edits.push(edit)
+    state = next
+  }
+  return { edits, state }
 }

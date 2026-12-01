@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { canAddCanonRelationship, currentManualRelationships, tierPlan, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
@@ -8,8 +8,10 @@ import { CandidatePools, TierRows, type BandSet, type Choice } from './Board'
 import { CharacterDialog } from './CharacterDialog'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { Relationships } from './Relationships'
-import { applyEdit, isTransferLane, LANES, seedRoster, type Edit, type Lane, type Placement, type Roster } from './model'
-import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type PortraitCatalog, type PortraitMode, type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
+import { applyEdit, isRelationshipEdit, isTransferLane, LANES, relationshipDraft, seedRoster,
+  type Edit, type Lane, type Placement, type PreviewState, type Roster } from './model'
+import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPortraitIndex, type PortraitCatalog, type PortraitMode,
+  type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
 type View = Lane | 'relationships' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
@@ -45,11 +47,15 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   portraitMode: PortraitMode
   choosePortraits: (mode: PortraitMode) => void
 }) {
-  const key = `uma-ranker-local-preview/1/${roster.seedKey}`
-  const [edits, setEdits] = useState(() => canon ? [] : savedEdits(key))
+  const key = `${canon ? 'uma-ranker-cloud-draft' : 'uma-ranker-local-preview'}/1/${roster.seedKey}`
+  const [edits, setEdits] = useState(() => savedEdits(key))
+  const latestEdits = useRef(edits)
+  const storedDraft = useRef(edits.length ? JSON.stringify(edits) : null)
+  const inFlight = useRef(false)
   const [published, setPublished] = useState(canon)
   const [saving, setSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
+  const [autoPaused, setAutoPaused] = useState(false)
   const [storageFailed, setStorageFailed] = useState(false)
   const [capture, setCapture] = useState('')
   const [view, setView] = useState<View>(() => {
@@ -71,42 +77,76 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     if (place) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
   }, [place, lane])
 
-  const save = (next: Edit[]) => {
+  const save = useCallback((next: Edit[]) => {
+    latestEdits.current = next
     setEdits(next)
-    if (published) { setSaveMessage(''); return }
     try {
-      localStorage.setItem(key, JSON.stringify(next))
+      if (next.length) {
+        const serialized = JSON.stringify(next)
+        localStorage.setItem(key, serialized)
+        storedDraft.current = serialized
+      } else if (localStorage.getItem(key) === storedDraft.current) {
+        localStorage.removeItem(key)
+        storedDraft.current = null
+      }
       setStorageFailed(false)
     } catch {
       setStorageFailed(true)
     }
-  }
+  }, [key])
   const edit = (change: Edit): boolean => {
-    if (saving || (change.kind === 'link' && !canAddCanonRelationship(currentManualRelationships(state.links), change)) ||
+    if ((inFlight.current && !isRelationshipEdit(change)) ||
+        (change.kind === 'link' && !canAddCanonRelationship(currentManualRelationships(state.links), change)) ||
         applyEdit(roster, state, change) === state) return false
-    save([...edits, change])
+    if (!inFlight.current) setSaveMessage('')
+    save([...latestEdits.current, change])
     if (change.kind === 'place' && change.at === place) setPlace(undefined)
     return true
   }
-  const publish = async () => {
-    if (!published || !edits.length || saving) return
+  const publish = useCallback(async (batch: Edit[], desired: PreviewState, auto: boolean) => {
+    if (!published || !batch.length || inFlight.current) return
+    const sent = new Set(batch)
+    const finish = () => {
+      const remaining = latestEdits.current.filter((change) => !sent.has(change))
+      save(remaining)
+      setAutoPaused(false)
+      setSaveMessage(auto ? (remaining.length ? 'Relationships saved. Other edits are queued.' : 'Relationships saved') : 'Published')
+    }
+    if (JSON.stringify(desired) === JSON.stringify(published.state)) { finish(); return }
+    inFlight.current = true
     setSaving(true)
-    setSaveMessage('Publishing…')
+    setSaveMessage(auto ? 'Saving relationships…' : 'Publishing…')
     try {
       const next = await request<RankerCanon>('/api/ranker/canon', {
-        method: 'PUT', body: JSON.stringify({ revision: published.revision, state }),
+        method: 'PUT', body: JSON.stringify({ revision: published.revision, state: desired }),
       })
       setPublished(next)
-      setEdits([])
-      setSaveMessage('Published')
+      finish()
     } catch (error) {
-      setSaveMessage(error instanceof ApiError && error.status === 409
-        ? 'A newer revision was published. Reload before publishing these changes.'
-        : error instanceof ApiError ? (error.body as { error?: string })?.error ?? error.message : String(error))
+      setAutoPaused(true)
+      const conflict = error instanceof ApiError && error.status === 409
+      const message = error instanceof ApiError ? (error.body as { error?: string })?.error ?? error.message : String(error)
+      setSaveMessage(conflict ? 'A newer revision was published. Reload to retry this browser draft.' : `Save failed. ${message}`)
     } finally {
+      inFlight.current = false
       setSaving(false)
     }
-  }
+  }, [published, save])
+
+  useEffect(() => {
+    if (!published || saving || autoPaused) return
+    const draft = relationshipDraft(roster, published.state, edits)
+    if (!draft.edits.length) return
+    const timer = window.setTimeout(() => void publish(draft.edits, draft.state, true), 350)
+    return () => window.clearTimeout(timer)
+  }, [published, saving, autoPaused, roster, edits, publish])
+
+  useEffect(() => {
+    if (!storageFailed || !edits.length) return
+    const preventLoss = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = '' }
+    window.addEventListener('beforeunload', preventLoss)
+    return () => window.removeEventListener('beforeunload', preventLoss)
+  }, [storageFailed, edits.length])
 
   const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined) }
   const vacancy = (next: Lane, at: Placement) => {
@@ -172,10 +212,12 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
               onClick={() => choosePortraits(id)}>{name}</button>)}
           </div>
           {!onEnemyRanks && <div className="rp-preview-controls">
-            <span role="status">{published ? saveMessage || (edits.length ? 'Unpublished changes' : '') :
+            <span role="status">{published ? saveMessage || (edits.some(isRelationshipEdit) ? 'Relationship draft is saved in this browser.' :
+              edits.length ? 'Unpublished changes' : '') :
               storageFailed ? 'Edits will last until you close this page' : edits.length ? 'Edits saved in this browser' : 'Imported snapshot'}</span>
             <button type="button" disabled={saving || edits.length === 0} onClick={() => save(edits.slice(0, -1))}>Undo</button>
-            {published && <button type="button" className="rp-primary" disabled={saving || edits.length === 0} onClick={() => void publish()}>Publish changes</button>}
+            {published && <button type="button" className="rp-primary" disabled={saving || edits.length === 0}
+              onClick={() => void publish(edits, state, false)}>Publish changes</button>}
           </div>}
         </div>
         {lane && <>
@@ -199,6 +241,7 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
   const [fallback, setFallback] = useState(false)
   const [worlds, setWorlds] = useState<PublishedWorld[]>([])
   const [questPortraits, setQuestPortraits] = useState<QuestPortraitIndex | null>(null)
+  const [baseArt, setBaseArt] = useState<BaseArtPortraitIndex | null>(null)
   const [enemyGames, setEnemyGames] = useState<PublishedEnemyGame[]>([])
   const [portraitMode, setPortraitMode] = useState<PortraitMode>(() => {
     try {
@@ -206,7 +249,7 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
       return PORTRAIT_MODES.find(({ id }) => id === saved)?.id ?? DEFAULT_PORTRAIT_MODE
     } catch { return DEFAULT_PORTRAIT_MODE }
   })
-  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames, questPortraits, portraitMode), [worlds, enemyGames, questPortraits, portraitMode])
+  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames, questPortraits, portraitMode, baseArt), [worlds, enemyGames, questPortraits, portraitMode, baseArt])
   const [error, setError] = useState<string | null>(null)
   const choosePortraits = (mode: PortraitMode) => {
     setPortraitMode(mode)
@@ -237,6 +280,9 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
       .catch(() => undefined)
     void request<QuestPortraitIndex>('/api/ranker/content/quest-portraits/index.json', options)
       .then((index) => { if (!controller.signal.aborted) setQuestPortraits(index) })
+      .catch(() => undefined)
+    void request<BaseArtPortraitIndex>('/api/ranker/content/portraits/base-art.json', { ...options, cache: 'no-cache' })
+      .then((index) => { if (!controller.signal.aborted) setBaseArt(index) })
       .catch(() => undefined)
     void request<PublishedEnemyGame[]>('/api/enemy-art/games', options)
       .then((games) => { if (!controller.signal.aborted) setEnemyGames(games) })
