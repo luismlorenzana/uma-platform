@@ -32,6 +32,6 @@ Keep this spec immutable for attempts that name its hash. A later owner-approved
 
 ## Earlier scenes
 
-Create a sibling attempt from the character's own bikini base and Happy portrait. Show it for review before replacing the accepted scene. Approval belongs to exact bytes: keep the prior image, prompt, record and verdict. After explicit replacement approval, change only that character's beach row and album links, preserving the other eight scenes, every other character and publication markers. Existing approved legacy provenance remains valid; do not claim an older generation used this new spec.
+Create a sibling attempt from the character's own bikini base and Happy portrait. Show it for review before replacing the accepted scene. Approval belongs to exact bytes: keep the prior image, prompt, record and verdict. After explicit replacement approval, change only that character's beach row and album links, preserving the other active scenes, every other character and publication markers. Existing approved legacy provenance remains valid; do not claim an older generation used this new spec.
 
 Album replacement is local authoring. Publishing, release packing and game integration remain separate workflows.

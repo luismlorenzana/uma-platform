@@ -21,9 +21,6 @@ Scene: [location, season, time, light and story beat].
 Pose and crop: [action, camera angle and included body landmarks]. Make her
 the focus. Keep both ear tips clear of the upper edge; leave at least a small
 margin above them. If full figure, keep both feet and the silhouette in frame.
-For a cropped recline, her body runs mostly up and down inside the horizontal
-room. Her head and shoulders rest against pillows, face nearly frontal and
-gaze toward the viewer. Crop around the upper thighs; show the wider room.
 
 Identity and wardrobe: [same-character invariants and exact visible wardrobe
 construction, colors, trim and accessory sides]. Keep her adult model.

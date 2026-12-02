@@ -120,7 +120,7 @@ function retiredFarmSplash(look: UniverseArtEntry): boolean {
     return (slot !== undefined && !retainedPajamaSlots.includes(slot)) ||
       keys.some(key => /(?:^|-)(?:window|couch|sofa)(?:-|$)/.test(key))
   }
-  return !look.category && (keys.some(key => /(?:^|-)(?:pajamas?-(?:by-the-)?window|pajamas?-(?:couch|sofa)|standing-near-(?:the-)?window|sitting-(?:down-)?(?:on-|in-)?(?:the-)?sofa)(?:-|$)/.test(key)) ||
+  return !look.category && (/(?:^|-splash-)(?:wedding-night-seated|wedding-night-bedside-flustered|wedding-night-recline|wedding-night-cropped-recline-wide-loving|quiet-evening-loving|pajamas-recline|pajamas-cropped-recline-wide-loving)$/.test(keyOf(look.id)) || keys.some(key => /(?:^|-)(?:pajamas?-(?:by-the-)?window|pajamas?-(?:couch|sofa)|standing-near-(?:the-)?window|sitting-(?:down-)?(?:on-|in-)?(?:the-)?sofa)(?:-|$)/.test(key)) ||
     (/^pajamas(?:-|$)/.test(look.outfit) && keys.some(key => /(?:^|-)(?:window|couch|sofa)(?:-|$)/.test(key))))
 }
 
