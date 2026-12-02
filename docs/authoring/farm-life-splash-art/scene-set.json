@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "canvas": "16:9 landscape",
   "scenes": [
     {
@@ -41,30 +41,6 @@
       "outfit": "wedding",
       "expression": "tearful-joy",
       "direction": "Full figure facing the viewer at the aisle's end under Willowmere chapel's bell. Show the gown silhouette, flowers and tall windows in warm spring afternoon light."
-    },
-    {
-      "id": "wedding-night-seated",
-      "moment": "wedding-night",
-      "title": "Wedding Night — Seated — Flustered",
-      "outfit": "wedding-night",
-      "expression": "flustered",
-      "direction": "Seated at the bed's edge in the approved bridal nightwear. Front-facing, hands grounded on bedding or lap, warm bedside lamp on a spring night."
-    },
-    {
-      "id": "wedding-night-recline",
-      "moment": "wedding-night-end",
-      "title": "Wedding Night — Cropped Recline — Loving",
-      "outfit": "wedding-night",
-      "expression": "loving",
-      "direction": "Supported on pillows, near-frontal upward gaze, vertically arranged body within the horizontal room, crop around upper thighs. Dim bedside light; retain bridal nightwear and accessories."
-    },
-    {
-      "id": "pajamas-recline",
-      "moment": "companion",
-      "title": "Pajamas — Cropped Recline — Loving",
-      "outfit": "pajamas-playful",
-      "expression": "loving",
-      "direction": "Supported on pillows, near-frontal upward gaze, vertically arranged body within the horizontal room, crop around upper thighs. Dim warm light and approved everyday pajamas. Use the wedding-night recline as a framing reference."
     }
   ]
 }
