@@ -68,6 +68,18 @@ describe('the Ranker store', () => {
     const updated = await store.writePlan(catalog)
     expect(updated.rankerCanon?.lanes).toEqual(plan.rankerCanon?.lanes)
     expect(updated.rankerCanon?.franchiseRankings[1]?.tiers[0]?.slots.map(({ spot, pick }) => [spot, pick.id])).toEqual([[3, 'al-a'], [5, 'gi-1']])
+    const franchiseExcluded = { crossovers: ['al-a'] }
+    await expect(store.saveCanon({ revision: 4, state: { ...state, franchiseExcluded } }, catalog)).rejects.toBeInstanceOf(RankerInvalid)
+    await expect(store.saveCanon({ revision: 4, state: { ...state, franchiseRankings: {}, franchiseExcluded: { crossovers: ['gi-1'] } } }, catalog))
+      .rejects.toBeInstanceOf(RankerInvalid)
+    await store.saveCanon({ revision: 4, state: { ...state, franchiseRankings: { gen: { 'T1:5': 'gi-1' } }, franchiseExcluded } }, catalog)
+    await expect(store.saveCanon({ revision: 5, state }, catalog)).resolves.toMatchObject({ state: { franchiseExcluded } })
+    const excluded = await store.writePlan(catalog)
+    expect(excluded.rankerCanon?.lanes).toEqual(plan.rankerCanon?.lanes)
+    for (const ranking of excluded.rankerCanon?.franchiseRankings ?? []) {
+      expect(ranking.notUsing.map(({ id }) => id)).toContain('al-a')
+      expect(ranking.shortlist.flatMap(({ candidates }) => candidates.map(({ id }) => id))).not.toContain('al-a')
+    }
   })
   it('keeps Quest revisions and the exported plan independent of Cyberpunk and rejects unknown picks', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)

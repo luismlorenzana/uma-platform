@@ -1,5 +1,5 @@
 
-import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseSlots, franchiseSources, identityByOutfit, isMainRank,
+import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise, isMainRank,
   canAddCanonRelationship, currentManualRelationships,
   type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
@@ -35,7 +35,7 @@ export type PreviewState = CanonState
 type PlaceEdit = { kind: 'place'; lane: Lane; id: string; at: Placement | 'shortlist' | 'out'; replace?: string }
 type TransferEdit = { kind: 'transfer'; lane: TransferLane; id: string; to: TransferLane; at: Placement; replace: string | null }
 export type FranchiseEdit = { kind: 'franchise-place'; board: FranchiseRanking; id: string; from: Placement | null;
-  at: Placement | 'shortlist'; replace: string | null }
+  at: Placement | 'shortlist' | 'out'; replace: string | null }
 export type Edit =
   | PlaceEdit
   | TransferEdit
@@ -295,39 +295,57 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
 export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewState, edit: FranchiseEdit): PreviewState {
   const { board, id, from, at, replace } = edit
   const entry = entries.get(id)
-  if (!entry || !franchiseSources(board).includes(entry.source) || from === at ||
-      (at !== 'shortlist' && !CANON_SLOT.test(at))) return state
+  const destination = at === 'shortlist' || at === 'out' ? null : at
+  if (!entry || !franchiseSources(board).includes(entry.source) || from === at || (destination && !CANON_SLOT.test(destination))) return state
   const ranked = franchiseSlots(state, board)
   const current = Object.entries(ranked).find(([, pick]) => pick === id)?.[0] ?? null
   if (from !== current) return state
-  const occupant = at === 'shortlist' ? null : ranked[at] ?? null
+  const occupant = destination ? ranked[destination] ?? null : null
   if (occupant !== replace) return state
+
+  const original = board === 'uma' && entry.source === 'uma'
+  const shared = isCrossoverFranchise(entry.source)
+  const exclusionKey = shared ? 'crossovers' : board
+  const previous = original ? state.excluded.uma : state.franchiseExcluded?.[exclusionKey] ?? []
+  const withExcluded = (next: PreviewState, ids: string[]): PreviewState => original
+    ? { ...next, excluded: { ...next.excluded, uma: ids } }
+    : { ...next, franchiseExcluded: { ...next.franchiseExcluded, [exclusionKey]: ids } }
+  if (previous.includes(id)) return at === 'shortlist' ? withExcluded(state, previous.filter((pick) => pick !== id)) : state
+  if (at === 'shortlist' && !from) return state
+  if (shared && at === 'out') {
+    const franchiseRankings = { ...state.franchiseRankings }
+    for (const key of Object.keys(franchiseRankings) as FranchiseRanking[]) {
+      const slots = franchiseRankings[key]
+      if (!slots || !Object.values(slots).includes(id)) continue
+      franchiseRankings[key] = Object.fromEntries(Object.entries(slots).filter(([, pick]) => pick !== id))
+    }
+    return withExcluded({ ...state, franchiseRankings }, [...previous, id])
+  }
+  if (at === 'out' && !from) return withExcluded(state, [...previous, id])
 
   const extra = { ...state.franchiseRankings?.[board] }
   const umas = { ...state.slots.uma }
-  const original = board === 'uma' && entry.source === 'uma'
   if (from) {
     delete extra[from]
     if (original) umas[from] = null
   }
-  if (at !== 'shortlist') {
+  if (destination) {
     if (occupant) {
-      delete extra[at]
-      if (board === 'uma' && state.slots.uma[at]) {
-        umas[at] = null
+      delete extra[destination]
+      if (board === 'uma' && state.slots.uma[destination]) {
+        umas[destination] = null
         if (from) umas[from] = occupant
       } else if (from) extra[from] = occupant
     }
-    if (original) umas[at] = id
-    else extra[at] = id
+    if (original) umas[destination] = id
+    else extra[destination] = id
   }
-  const excluded = original ? state.excluded.uma.filter((pick) => pick !== id) : state.excluded.uma
-  if (at === 'shortlist' && !from && excluded.length === state.excluded.uma.length) return state
-  return {
+  const next: PreviewState = {
     ...state,
-    ...(board === 'uma' ? { slots: { ...state.slots, uma: umas }, excluded: { ...state.excluded, uma: excluded } } : {}),
+    ...(board === 'uma' ? { slots: { ...state.slots, uma: umas } } : {}),
     franchiseRankings: { ...state.franchiseRankings, [board]: extra },
   }
+  return at === 'out' ? withExcluded(next, [...previous, id]) : next
 }
 
 /** Auto-save from the published rankings alone. A link that needs a draft placement waits for Publish changes. */

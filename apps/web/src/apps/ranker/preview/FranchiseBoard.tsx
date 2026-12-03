@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { franchiseSlots, franchiseSources, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
+import { franchiseExcluded, franchiseSlots, franchiseSources, isCrossoverFranchise, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
 import { matchesEntry, type BandSet } from './Board'
 import { BANDS, bandLabel, sourceLabel, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster } from './model'
 import { ApprovedProfiles, CharacterAvatar, SourceArt, type PortraitCatalog } from './previews'
@@ -16,23 +16,26 @@ interface Props {
   portraits: PortraitCatalog
   query: string
   bandSet: BandSet
+  showExcluded: boolean
   edit: (change: FranchiseEdit) => boolean
 }
 
-export function FranchiseBoard({ board, roster, state, portraits, query, bandSet, edit }: Props) {
+export function FranchiseBoard({ board, roster, state, portraits, query, bandSet, showExcluded, edit }: Props) {
   const [target, setTarget] = useState<Placement>()
   const [selected, setSelected] = useState<{ entry: Entry; target?: Placement }>()
   const slots = useMemo(() => franchiseSlots(state, board), [state, board])
+  const excluded = useMemo(() => new Set(franchiseExcluded(state, board)), [state, board])
   const groups = useMemo(() => {
     const ranked = new Set(Object.values(slots))
-    const excluded = new Set(board === 'uma' ? state.excluded.uma : [])
     const available = [...roster.entries.values()].filter((entry) => !ranked.has(entry.id) && matchesEntry(entry, query))
       .sort((a, b) => a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle))
     return {
       shortlist: franchiseSources(board).map((source) => ({ source, entries: available.filter((entry) => entry.source === source && !excluded.has(entry.id)) })),
-      excluded: available.filter(({ id }) => excluded.has(id)),
+      excluded: franchiseSources(board).map((source) => ({ source, entries: available.filter((entry) => entry.source === source && excluded.has(entry.id)) }))
+        .filter(({ entries }) => entries.length > 0),
     }
-  }, [board, query, roster, slots, state.excluded.uma])
+  }, [board, excluded, query, roster, slots])
+  const excludedCount = groups.excluded.reduce((count, group) => count + group.entries.length, 0)
   const bands = bandSet === 'tiers' ? BANDS.slice(0, 5) : BANDS.slice(5)
   const choose = (slot: Placement) => {
     setTarget(slot)
@@ -47,6 +50,13 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
     : <p className="rp-empty">{query ? 'No matches.' : 'No unranked characters.'}</p>
 
   return <>
+    {showExcluded ? <section className="rp-board" aria-label="Not Using">
+      <header className="rp-board-head"><div><h2>Not Using</h2><p>{excludedCount} characters</p></div></header>
+      {groups.excluded.map(({ source, entries }) => <section className="rp-source-group" key={source}>
+        <h3>{sourceLabel(source)} <span>{entries.length}</span></h3>{cards(entries)}
+      </section>)}
+      {excludedCount === 0 && <p className="rp-empty">{query ? 'No matches.' : 'No characters marked Not Using.'}</p>}
+    </section> : <>
     <section className="rp-tier-board" aria-label={`${board.toUpperCase()} rankings`}>
       {bands.map(({ id: tier, label }) => {
         const count = spots(slots, tier)
@@ -82,11 +92,9 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
           <summary>{sourceLabel(source)} <span>{entries.length}</span></summary>{cards(entries, target)}
         </details>)}
     </section>
-    {board === 'uma' && groups.excluded.length > 0 && <details className="rp-board rp-out">
-      <summary>Not using <span>{groups.excluded.length}</span></summary><div className="rp-source-group">{cards(groups.excluded)}</div>
-    </details>}
+    </>}
     {selected && <FranchiseCharacter key={selected.entry.id} board={board} entry={selected.entry} target={selected.target}
-      slots={slots} entries={roster.entries} portraits={portraits} close={() => setSelected(undefined)} edit={(change) => {
+      excluded={excluded.has(selected.entry.id)} slots={slots} entries={roster.entries} portraits={portraits} close={() => setSelected(undefined)} edit={(change) => {
         if (!edit(change)) return false
         if (change.at === target) setTarget(undefined)
         return true
@@ -94,8 +102,8 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
   </>
 }
 
-function FranchiseCharacter({ board, entry, target, slots, entries, portraits, close, edit }: {
-  board: FranchiseRanking; entry: Entry; target?: Placement; slots: Slots; entries: Roster['entries']; portraits: PortraitCatalog;
+function FranchiseCharacter({ board, entry, target, excluded, slots, entries, portraits, close, edit }: {
+  board: FranchiseRanking; entry: Entry; target?: Placement; excluded: boolean; slots: Slots; entries: Roster['entries']; portraits: PortraitCatalog;
   close: () => void; edit: Props['edit'];
 }) {
   const current = Object.keys(slots).find((at) => slots[at as Placement] === entry.id) as Placement | undefined
@@ -107,10 +115,12 @@ function FranchiseCharacter({ board, entry, target, slots, entries, portraits, c
   const at: Placement = `${tier}:${spot}`
   const other = entries.get(slots[at] ?? '')
   const same = other?.id === entry.id
-  const put = (destination: Placement | 'shortlist', keepOpen = false) => {
+  const shared = isCrossoverFranchise(entry.source)
+  const put = (destination: FranchiseEdit['at'], keepOpen = false) => {
+    const toRank = destination !== 'shortlist' && destination !== 'out'
     if (!edit({ kind: 'franchise-place', board, id: entry.id, from: current ?? null, at: destination,
-      replace: destination === 'shortlist' ? null : slots[destination] ?? null })) return
-    if (keepOpen && destination !== 'shortlist') {
+      replace: toRank ? slots[destination] ?? null : null })) return
+    if (keepOpen && toRank) {
       setTier(destination.split(':')[0] as UmaTier)
       setSpot(slotNumber(destination))
     } else close()
@@ -139,7 +149,7 @@ function FranchiseCharacter({ board, entry, target, slots, entries, portraits, c
             <button type="button" disabled={!up} onClick={() => up && put(up, true)}>↑ Move up</button>
             <button type="button" disabled={!down} onClick={() => down && put(down, true)}>↓ Move down</button>
           </div>}
-          <div className="rp-edit-fields">
+          {!excluded && <div className="rp-edit-fields">
             <label>Tier<select value={tier} onChange={(event) => { setTier(event.target.value as UmaTier); setSpot(1) }}>
               {BANDS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select></label>
@@ -149,12 +159,15 @@ function FranchiseCharacter({ board, entry, target, slots, entries, portraits, c
                 return <option key={index + 1} value={index + 1}>{index + 1}{pick && ` · ${pick.name}`}</option>
               })}
             </select></label>
-          </div>
+          </div>}
           <div className="rp-move-controls">
-            <button className="rp-primary" type="button" disabled={same} onClick={() => put(at)}>
+            {!excluded && <button className="rp-primary" type="button" disabled={same} onClick={() => put(at)}>
               {other && !same ? current ? `Swap with ${other.name}` : `Replace ${other.name}` : 'Place character'}
-            </button>
-            {current && <button type="button" onClick={() => put('shortlist')}>Move to unranked</button>}
+            </button>}
+            {(current || excluded) && <button type="button" onClick={() => put('shortlist')}>
+              {excluded && shared ? 'Restore to Unranked on all boards' : 'Move to Unranked'}
+            </button>}
+            {!excluded && <button type="button" onClick={() => put('out')}>{shared ? 'Not Using on all boards' : 'Not Using'}</button>}
           </div>
         </div>
         <div className="rp-source-art"><h3>Source art</h3><SourceArt entry={entry} /></div>

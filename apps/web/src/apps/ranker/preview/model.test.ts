@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from 'vitest'
-import { BOARDS, FRANCHISE_RANKINGS, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
+import { BOARDS, FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
   currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
 import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, relationshipDraft, seedRoster } from './model'
 
@@ -57,6 +57,30 @@ describe('franchise rankings', () => {
     expect(franchiseSlots(deranked, 'gen')).toEqual({ 'T1:3': 'foe-a' })
     expect(franchiseSlots(deranked, 'uma')).toEqual(franchiseSlots(ranked, 'uma'))
     expect(applyEdit(roster, deranked, { kind: 'franchise-place', board: 'gen', id: 'foe-c', from: null, at: 'T1:1', replace: null })).toBe(deranked)
+  })
+
+  it('excludes an individual crossover on all five boards and restores it to Unranked without shifting other picks', () => {
+    const { roster } = fixture()
+    const uma = applyEdit(roster, roster.baseline, { kind: 'franchise-place', board: 'uma', id: 'foe-a', from: null, at: 'T1:3', replace: null })
+    const hsr = applyEdit(roster, uma, { kind: 'franchise-place', board: 'hsr', id: 'foe-a', from: null, at: 'T1:6', replace: null })
+    const neighbor = applyEdit(roster, hsr, { kind: 'franchise-place', board: 'hsr', id: 'foe-b', from: null, at: 'T1:7', replace: null })
+    const marked = applyEdit(roster, neighbor, { kind: 'franchise-place', board: 'gen', id: 'foe-a', from: null, at: 'out', replace: null })
+    for (const { id } of FRANCHISE_RANKINGS) expect(franchiseExcluded(marked, id)).toContain('foe-a')
+    expect(franchiseSlots(marked, 'uma')).toEqual(roster.baseline.slots.uma)
+    expect(franchiseSlots(marked, 'hsr')).toEqual({ 'T1:7': 'foe-b' })
+    expect(marked.slots).toEqual(roster.baseline.slots)
+    expect(applyEdit(roster, marked, { kind: 'franchise-place', board: 'hsr', id: 'foe-a', from: null, at: 'T1:6', replace: null })).toBe(marked)
+    const restored = applyEdit(roster, marked, { kind: 'franchise-place', board: 'zzz', id: 'foe-a', from: null, at: 'shortlist', replace: null })
+    for (const { id } of FRANCHISE_RANKINGS) expect(franchiseExcluded(restored, id)).not.toContain('foe-a')
+    expect(restored.franchiseRankings).toEqual(marked.franchiseRankings)
+  })
+
+  it('flags a primary-franchise character only on its home board', () => {
+    const { roster } = fixture()
+    const marked = applyEdit(roster, roster.baseline, { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: null, at: 'out', replace: null })
+    expect(franchiseExcluded(marked, 'gen')).toEqual(['foe-h'])
+    expect(franchiseExcluded(marked, 'uma')).not.toContain('foe-h')
+    expect(marked.slots).toEqual(roster.baseline.slots)
   })
 })
 
