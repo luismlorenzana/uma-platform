@@ -1,7 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, parseRankerCanon, tierPlan,
-  type FranchiseRanking, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
+  type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
 import type { RankerData } from '../data'
@@ -10,8 +10,8 @@ import { CharacterDialog } from './CharacterDialog'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { FranchiseBoard } from './FranchiseBoard'
 import { Relationships } from './Relationships'
-import { applyEdit, automaticDraft, isAutomaticEdit, isExclusionEdit, isRelationshipEdit, isTransferLane, LANES, queueEdit, seedRoster,
-  type Edit, type Lane, type Placement, type PreviewState, type Roster } from './model'
+import { applyEdit, automaticDraft, bandLabel, isAutomaticEdit, isExclusionEdit, isRelationshipEdit, isTransferLane, LANES, queueEdit, reviewFranchiseMove, seedRoster,
+  type Edit, type FranchiseEdit, type Lane, type Placement, type PreviewState, type Roster } from './model'
 import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPortraitIndex, type PortraitCatalog, type PortraitMode,
   type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
@@ -20,6 +20,12 @@ type View = Lane | `franchise-${FranchiseRanking}` | 'relationships' | `enemy-ra
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 
 const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
+const describeDestination = (at: FranchiseEdit['at']) => {
+  if (at === 'shortlist') return 'Unranked'
+  if (at === 'out') return 'Not Using'
+  const [tier, spot] = at.split(':')
+  return `${bandLabel(tier as UmaTier)} · Spot ${spot}`
+}
 
 function isEdit(value: unknown): value is Edit {
   if (typeof value !== 'object' || value === null || !('kind' in value)) return false
@@ -85,6 +91,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const onEnemyRanks = showEnemyRanks && view.startsWith('enemy-ranks-')
   const pendingAutomatic = edits.some(isAutomaticEdit)
   const pendingPlacements = edits.some((change) => !isAutomaticEdit(change))
+  const automatic = useMemo(() => published && automaticDraft(roster, published.state, edits), [edits, published, roster])
+  const automaticReady = Boolean(automatic?.edits.length)
 
   useEffect(() => {
     if (place) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
@@ -125,7 +133,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     const intended = new Map(batch.filter(isRelationshipEdit).map((change) => [linkKey(change), change.kind === 'link']))
     const actual = new Set(desired.links.map(linkKey))
     const sent = new Set(batch.filter((change) => !isRelationshipEdit(change) || intended.get(linkKey(change)) === actual.has(linkKey(change))))
-    const label = batch.some(isExclusionEdit) ? (batch.some(isRelationshipEdit) ? 'Not Using and relationship changes' : 'Not Using changes') : 'Relationships'
+    const label = batch.some((change) => change.kind === 'franchise-place' && !isExclusionEdit(change)) ? 'Ranking changes' :
+      batch.some(isExclusionEdit) ? (batch.some(isRelationshipEdit) ? 'Not Using and relationship changes' : 'Not Using changes') : 'Relationships'
     if (!sent.size) {
       setAutoPaused(true)
       setSaveMessage('Those relationship picks need available ranking spots. The browser kept your draft.')
@@ -171,12 +180,13 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   }, [published, save])
 
   useEffect(() => {
-    if (!published || saving || autoPaused) return
-    const draft = automaticDraft(roster, published.state, edits)
-    if (!draft.edits.length) return
-    const timer = window.setTimeout(() => void publish(draft.edits, draft.state, true), 350)
+    if (!published || saving || autoPaused || !automaticReady) return
+    const timer = window.setTimeout(() => {
+      const draft = automaticDraft(roster, published.state, latestEdits.current)
+      void publish(draft.edits, draft.state, true)
+    }, 350)
     return () => window.clearTimeout(timer)
-  }, [published, saving, autoPaused, roster, edits, publish])
+  }, [published, saving, autoPaused, roster, automaticReady, publish])
 
   const retryAutomaticSave = useCallback(() => {
     retriedConflict.current = false
@@ -188,6 +198,18 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     window.addEventListener('online', retryAutomaticSave)
     return () => window.removeEventListener('online', retryAutomaticSave)
   }, [autoPaused, pendingAutomatic, retryAutomaticSave])
+
+  const resolveMove = (move: FranchiseEdit, revised: FranchiseEdit | null) => {
+    if (inFlight.current) return
+    save(latestEdits.current.flatMap((edit) => edit === move ? revised ? [revised] : [] : [edit]))
+    retryAutomaticSave()
+  }
+
+  const publishManual = () => {
+    if (!published) return
+    const draft = automaticDraft(roster, published.state, latestEdits.current, true)
+    void publish(draft.edits, draft.state, false)
+  }
 
   useEffect(() => {
     if (!storageFailed || !edits.length) return
@@ -273,10 +295,27 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
             </span>
             {published && autoPaused && pendingAutomatic && <button type="button" onClick={retryAutomaticSave}>Retry automatic save</button>}
             <button type="button" disabled={saving || edits.length === 0} onClick={() => save(edits.slice(0, -1))}>Undo</button>
-            {published && <button type="button" className="rp-primary" disabled={saving || edits.length === 0}
-              onClick={() => void publish(edits, state, false)}>Publish changes</button>}
+            {published && (lane || pendingPlacements) && <button type="button" className="rp-primary" disabled={saving || !pendingPlacements}
+              onClick={publishManual}>Publish changes</button>}
           </div>}
         </div>
+        {automatic && automatic.conflicts.length > 0 && <section className="rp-board rp-save-conflicts" aria-label="Ranking moves to review">
+          <h2>Ranking moves to review</h2>
+          <p>The source or destination differs from the current cloud ranking. These moves are still in this browser.</p>
+          <ul>{automatic.conflicts.map((move) => {
+            const revised = reviewFranchiseMove(roster, automatic.state, move)
+            const occupant = revised?.replace ? roster.entries.get(revised.replace)?.name : undefined
+            return <li key={move.board}>
+              <div><strong>{roster.entries.get(move.id)?.name ?? move.id}</strong> · {move.board.toUpperCase()} · {describeDestination(move.at)}
+                {occupant && <p>{occupant} currently occupies that spot.</p>}
+              </div>
+              <button type="button" disabled={saving} onClick={() => resolveMove(move, null)}>Discard this draft move</button>
+              {revised && <button type="button" className="rp-primary" disabled={saving} onClick={() => resolveMove(move, revised)}>
+                {occupant ? revised.from ? `Swap with ${occupant}` : `Replace ${occupant}` : 'Save this move'}
+              </button>}
+            </li>
+          })}</ul>
+        </section>}
         {franchise && <FranchiseBoard key={franchise.id} board={franchise.id} roster={roster} state={state}
           portraits={portraits} query={query.trim()} bandSet={bandSet} showExcluded={showExcluded} edit={edit} />}
         {lane && <>
