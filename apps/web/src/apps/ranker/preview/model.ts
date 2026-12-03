@@ -1,5 +1,5 @@
 
-import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise, isMainRank,
+import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise, isMainRank,
   canAddCanonRelationship, currentManualRelationships,
   type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
@@ -314,6 +314,7 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
 
   const original = board === 'uma' && entry.source === 'uma'
   const shared = isCrossoverFranchise(entry.source)
+  if (destination && shared && franchiseAssignments(state).get(id)?.some((assigned) => assigned !== board)) return state
   const exclusionKey = shared ? 'crossovers' : board
   const previous = original ? state.excluded.uma : state.franchiseExcluded?.[exclusionKey] ?? []
   const withExcluded = (next: PreviewState, ids: string[]): PreviewState => original

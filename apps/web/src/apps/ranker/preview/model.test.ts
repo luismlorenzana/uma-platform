@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from 'vitest'
-import { BOARDS, FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
+import { BOARDS, FRANCHISE_RANKINGS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
   currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
 import { applyEdit, automaticDraft, available, bandLabel, laneLabel, laneTransfers, queueEdit, rankMove, relationshipCharacters, reviewFranchiseMove, seedRoster } from './model'
 
@@ -18,7 +18,7 @@ function fixture() {
       { id: '901', name: 'Fern Rider', face: null, portrait: null, before: null, outfits: [outfit(90101), outfit(90102)] },
       { id: '902', name: 'Lake Rider', face: null, portrait: null, before: null, outfits: [outfit(90201)] },
     ],
-    enemies: [unit('foe-h', 'genshin'), unit('foe-a', 'azurlane'), unit('foe-b', 'azurlane'), unit('foe-c', 'wuwa'), unit('unit-n', 'nikke')],
+    enemies: [unit('foe-h', 'genshin'), unit('foe-a', 'azurlane'), unit('foe-b', 'azurlane'), unit('foe-c', 'wuwa'), unit('foe-i', 'hi3'), unit('unit-n', 'nikke')],
   }
   const profiles = { ...emptyProfiles(), sisters: [{ outfitId: 90102, characterId: 901, name: 'Fern Sister', age: 'Later', relation: 'Twin', profile: '' }] }
   const states = Object.fromEntries(BOARDS.map(({ id }) => [id, emptyBoard(id)])) as BoardStates
@@ -51,19 +51,34 @@ describe('franchise rankings', () => {
     const ranked = applyEdit(roster, original, { kind: 'franchise-place', board: 'uma', id: 'foe-a', from: null, at: 'T1:3', replace: null })
     expect(ranked.slots).toEqual(original.slots)
     expect(franchiseSlots(ranked, 'uma')['T1:3']).toBe('foe-a')
-    const gen = applyEdit(roster, ranked, { kind: 'franchise-place', board: 'gen', id: 'foe-a', from: null, at: 'T1:3', replace: null })
+    const gen = applyEdit(roster, ranked, { kind: 'franchise-place', board: 'gen', id: 'foe-b', from: null, at: 'T1:3', replace: null })
     const placed = applyEdit(roster, gen, { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: null, at: 'T1:1', replace: null })
     const deranked = applyEdit(roster, placed, { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: 'T1:1', at: 'shortlist', replace: null })
-    expect(franchiseSlots(deranked, 'gen')).toEqual({ 'T1:3': 'foe-a' })
+    expect(franchiseSlots(deranked, 'gen')).toEqual({ 'T1:3': 'foe-b' })
     expect(franchiseSlots(deranked, 'uma')).toEqual(franchiseSlots(ranked, 'uma'))
     expect(applyEdit(roster, deranked, { kind: 'franchise-place', board: 'gen', id: 'foe-c', from: null, at: 'T1:1', replace: null })).toBe(deranked)
+  })
+
+  it.each(['foe-a', 'foe-i'])('holds a stale cross-board pick for review and frees it when deranked (%s)', (id) => {
+    const { roster } = fixture()
+    const pick = { kind: 'franchise-place', board: 'uma', id, from: null, at: 'T1:3', replace: null } as const
+    const second = { ...pick, board: 'gen' } as const
+    const ranked = applyEdit(roster, roster.baseline, pick)
+    expect(franchiseAssignments(ranked).get(id)).toEqual(['uma'])
+    expect(applyEdit(roster, ranked, second)).toBe(ranked)
+    expect(automaticDraft(roster, ranked, [second])).toEqual({ state: ranked, edits: [], conflicts: [second] })
+    expect(reviewFranchiseMove(roster, ranked, second)).toBeNull()
+    const unranked = applyEdit(roster, ranked, { ...pick, from: pick.at, at: 'shortlist' })
+    expect(franchiseAssignments(unranked).has(id)).toBe(false)
+    const moved = automaticDraft(roster, unranked, [second])
+    expect(moved.conflicts).toEqual([])
+    expect(franchiseAssignments(moved.state).get(id)).toEqual(['gen'])
   })
 
   it('excludes an individual crossover on all five boards and restores it to Unranked without shifting other picks', () => {
     const { roster } = fixture()
     const uma = applyEdit(roster, roster.baseline, { kind: 'franchise-place', board: 'uma', id: 'foe-a', from: null, at: 'T1:3', replace: null })
-    const hsr = applyEdit(roster, uma, { kind: 'franchise-place', board: 'hsr', id: 'foe-a', from: null, at: 'T1:6', replace: null })
-    const neighbor = applyEdit(roster, hsr, { kind: 'franchise-place', board: 'hsr', id: 'foe-b', from: null, at: 'T1:7', replace: null })
+    const neighbor = applyEdit(roster, uma, { kind: 'franchise-place', board: 'hsr', id: 'foe-b', from: null, at: 'T1:7', replace: null })
     const marked = applyEdit(roster, neighbor, { kind: 'franchise-place', board: 'gen', id: 'foe-a', from: null, at: 'out', replace: null })
     for (const { id } of FRANCHISE_RANKINGS) expect(franchiseExcluded(marked, id)).toContain('foe-a')
     expect(franchiseSlots(marked, 'uma')).toEqual(roster.baseline.slots.uma)
@@ -112,12 +127,13 @@ describe('franchise rankings', () => {
 
   it('auto-saves placements and deranking across all five boards', () => {
     const { roster } = fixture()
+    const picks = { uma: 'foe-i', gen: 'foe-h', hsr: 'foe-a', wuwa: 'foe-c', zzz: 'foe-b' }
     const initial = FRANCHISE_RANKINGS.map(({ id: board }) => ({
-      kind: 'franchise-place' as const, board, id: 'foe-a', from: null, at: 'T2:1' as const, replace: null,
+      kind: 'franchise-place' as const, board, id: picks[board], from: null, at: 'T2:1' as const, replace: null,
     }))
     const drafted = automaticDraft(roster, roster.baseline, initial)
     expect(drafted.edits).toEqual(initial)
-    for (const { id } of FRANCHISE_RANKINGS) expect(franchiseSlots(drafted.state, id)['T2:1']).toBe('foe-a')
+    for (const { id } of FRANCHISE_RANKINGS) expect(franchiseSlots(drafted.state, id)['T2:1']).toBe(picks[id])
 
     const next = initial.map((edit) => ({ ...edit, from: edit.at, at: 'shortlist' as const }))
     const deranked = automaticDraft(roster, drafted.state, next)

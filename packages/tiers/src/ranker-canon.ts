@@ -2,7 +2,7 @@ import { UMA_TIERS, batchOf, isUmaTier, type BoardState, type BoardStates, type 
 import { identityByOutfit, type UmaProfiles } from './profiles.js'
 import { pools, rankedIdentities } from './plan.js'
 import { QUEST_MEMBER_IDS, QUEST_PEOPLES, emptyQuestParty, parseQuestCast, questAnchors, questCandidates, type QuestCast } from './quest-cast.js'
-import { FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, franchiseSources, parseFranchiseRankings,
+import { FRANCHISE_RANKINGS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, parseFranchiseRankings,
   validateFranchiseRankings, type FranchiseExclusions, type FranchiseRankingState } from './ranker-franchises.js'
 
 export const CANON_LANES = [
@@ -169,9 +169,9 @@ function canonEntries(catalog: TierCatalog, profiles: UmaProfiles) {
   return new Map([...outfits, ...enemies].map((entry) => [entry.id, entry]))
 }
 
-export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, profiles: UmaProfiles): void {
+export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, profiles: UmaProfiles, previous?: CanonState): void {
   const entries = canonEntries(catalog, profiles)
-  validateFranchiseRankings(canon.state, entries)
+  validateFranchiseRankings(canon.state, entries, previous)
   for (const { id: lane } of CANON_LANES) {
     const unknown = canon.candidates[lane].filter((id) => !entries.has(id) || (entries.get(id)?.franchise === 'uma') !== (lane === 'uma'))
     if (unknown.length) invalid(`${lane} contains ${unknown.length} unknown catalog candidates, starting with ${unknown[0]}.`)
@@ -278,9 +278,9 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
         to: resolve(id).identity, slot,
       }] : [])
     })))
+  const assigned = franchiseAssignments(canon.state)
   const franchiseRankings = FRANCHISE_RANKINGS.map(({ id, label, source }) => {
     const slots = franchiseSlots(canon.state, id)
-    const assigned = new Set(Object.values(slots))
     const excluded = new Set(franchiseExcluded(canon.state, id))
     return { id, label, franchise: source, tiers: UMA_TIERS.map(({ id: tier }) => ({ tier,
       slots: sortedSlots(slots, tier).flatMap(([at, pick]) => pick ? [{ spot: Number(at.split(':')[1]), pick: resolve(pick) }] : []),

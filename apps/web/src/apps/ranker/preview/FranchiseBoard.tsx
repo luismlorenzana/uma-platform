@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { franchiseExcluded, franchiseSlots, franchiseSources, isCrossoverFranchise, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
+import { franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, isCrossoverFranchise, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
 import { matchesEntry, type BandSet } from './Board'
 import { BANDS, bandLabel, sourceLabel, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster } from './model'
 import { ApprovedProfiles, CharacterAvatar, SourceArt, sortFranchiseCandidates, type PortraitCatalog } from './previews'
@@ -26,7 +26,7 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
   const slots = useMemo(() => franchiseSlots(state, board), [state, board])
   const excluded = useMemo(() => new Set(franchiseExcluded(state, board)), [state, board])
   const groups = useMemo(() => {
-    const ranked = new Set(Object.values(slots))
+    const ranked = franchiseAssignments(state)
     const available = sortFranchiseCandidates(
       [...roster.entries.values()].filter((entry) => !ranked.has(entry.id) && matchesEntry(entry, query)), portraits,
     )
@@ -35,7 +35,7 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
       excluded: franchiseSources(board).map((source) => ({ source, entries: available.filter((entry) => entry.source === source && excluded.has(entry.id)) }))
         .filter(({ entries }) => entries.length > 0),
     }
-  }, [board, excluded, portraits, query, roster, slots])
+  }, [board, excluded, portraits, query, roster, state])
   const excludedCount = groups.excluded.reduce((count, group) => count + group.entries.length, 0)
   const bands = bandSet === 'tiers' ? BANDS.slice(0, 5) : BANDS.slice(5)
   const choose = (slot: Placement) => {
