@@ -2,8 +2,8 @@ import { UMA_TIERS, batchOf, isUmaTier, type BoardState, type BoardStates, type 
 import { identityByOutfit, type UmaProfiles } from './profiles.js'
 import { pools, rankedIdentities } from './plan.js'
 import { QUEST_MEMBER_IDS, QUEST_PEOPLES, emptyQuestParty, parseQuestCast, questAnchors, questCandidates, type QuestCast } from './quest-cast.js'
-import { FRANCHISE_RANKINGS, franchiseSlots, franchiseSources, parseFranchiseRankings,
-  validateFranchiseRankings, type FranchiseRankingState } from './ranker-franchises.js'
+import { FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, franchiseSources, parseFranchiseRankings,
+  validateFranchiseRankings, type FranchiseExclusions, type FranchiseRankingState } from './ranker-franchises.js'
 
 export const CANON_LANES = [
   { id: 'uma', section: 'uma', label: 'Uma' },
@@ -23,6 +23,7 @@ export interface CanonState {
   excluded: CanonLaneValues<string[]>
   links: CanonLink[]
   franchiseRankings?: FranchiseRankingState
+  franchiseExcluded?: FranchiseExclusions
 }
 export interface CanonBatch { tier: UmaTier; batch: number; outfits: number[] }
 export interface RankerCanon {
@@ -94,6 +95,17 @@ function lanes<T>(value: unknown, read: (item: unknown) => T): CanonLaneValues<T
   return Object.fromEntries(CANON_LANES.map(({ id }) => [id, read(value[id])])) as CanonLaneValues<T>
 }
 
+function readFranchiseExclusions(value: unknown): FranchiseExclusions {
+  if (!isRecord(value)) return invalid('Expected franchise exclusions keyed by board.')
+  const result: FranchiseExclusions = {}
+  for (const [board, excluded] of Object.entries(value)) {
+    const ranking = board === 'crossovers' ? board : FRANCHISE_RANKINGS.find(({ id }) => id === board)?.id
+    if (!ranking) return invalid('Invalid franchise exclusion board.')
+    result[ranking] = ids(excluded)
+  }
+  return result
+}
+
 export function parseRankerCanon(value: unknown): RankerCanon {
   if (!isRecord(value) || value.schemaVersion !== 1 || value.kind !== 'ranker-canon' ||
       typeof value.revision !== 'number' || !Number.isSafeInteger(value.revision) || value.revision < 1 ||
@@ -137,9 +149,10 @@ export function parseRankerCanon(value: unknown): RankerCanon {
     return { batch: offset + 1, tier: entry.tier, outfits: entry.outfits as number[] }
   })
   return { schemaVersion: 1, kind: 'ranker-canon', revision: value.revision, publishedAt: value.publishedAt, source: value.source,
-    state: { slots, excluded, links, ...(value.state.franchiseRankings === undefined ? {} : {
-      franchiseRankings: parseFranchiseRankings(value.state.franchiseRankings),
-    }) }, candidates, batches }
+    state: { slots, excluded, links,
+      ...(value.state.franchiseRankings === undefined ? {} : { franchiseRankings: parseFranchiseRankings(value.state.franchiseRankings) }),
+      ...(value.state.franchiseExcluded === undefined ? {} : { franchiseExcluded: readFranchiseExclusions(value.state.franchiseExcluded) }),
+    }, candidates, batches }
 }
 
 function canonEntries(catalog: TierCatalog, profiles: UmaProfiles) {
@@ -268,12 +281,12 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
   const franchiseRankings = FRANCHISE_RANKINGS.map(({ id, label, source }) => {
     const slots = franchiseSlots(canon.state, id)
     const assigned = new Set(Object.values(slots))
-    const excluded = id === 'uma' ? new Set(canon.state.excluded.uma) : new Set<string>()
+    const excluded = new Set(franchiseExcluded(canon.state, id))
     return { id, label, franchise: source, tiers: UMA_TIERS.map(({ id: tier }) => ({ tier,
       slots: sortedSlots(slots, tier).flatMap(([at, pick]) => pick ? [{ spot: Number(at.split(':')[1]), pick: resolve(pick) }] : []),
     })), shortlist: franchiseSources(id).map((franchise) => ({ franchise,
       candidates: [...entries.values()].filter((pick) => pick.franchise === franchise && !assigned.has(pick.id) && !excluded.has(pick.id)),
-    })), ...(id === 'uma' ? { notUsing: [...excluded].map(resolve) } : {}) }
+    })), notUsing: [...excluded].map(resolve) }
   })
   return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, lanes, franchiseRankings,
     relationships, relationshipMap: { schemaVersion: 1 as const, links: [...sameSlot, ...manual] }, artBatches: canon.batches }

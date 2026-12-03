@@ -25,7 +25,7 @@ function isEdit(value: unknown): value is Edit {
   if (typeof value !== 'object' || value === null || !('kind' in value)) return false
   if (value.kind === 'franchise-place') return 'board' in value && FRANCHISE_RANKINGS.some(({ id }) => id === value.board) &&
     'id' in value && typeof value.id === 'string' && 'from' in value && (value.from === null || typeof value.from === 'string' && CANON_SLOT.test(value.from)) &&
-    'at' in value && typeof value.at === 'string' && (value.at === 'shortlist' || CANON_SLOT.test(value.at)) &&
+    'at' in value && typeof value.at === 'string' && (value.at === 'shortlist' || value.at === 'out' || CANON_SLOT.test(value.at)) &&
     'replace' in value && (value.replace === null || typeof value.replace === 'string')
   if (!('lane' in value) || !LANES.some(({ id }) => id === value.lane)) return false
   if (value.kind === 'transfer') return isTransferLane(value.lane) && 'to' in value && isTransferLane(value.to) &&
@@ -71,6 +71,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     return tab === 'cyberpunk' || tab === 'quest' ? `enemy-ranks-${tab}` : 'franchise-uma'
   })
   const [bandSet, setBandSet] = useState<BandSet>('tiers')
+  const [showExcluded, setShowExcluded] = useState(false)
   const [query, setQuery] = useState('')
   const [choice, setChoice] = useState<Choice | null>(null)
   const [place, setPlace] = useState<Placement | undefined>()
@@ -165,7 +166,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     return () => window.removeEventListener('beforeunload', preventLoss)
   }, [storageFailed, edits.length])
 
-  const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined); setChoice(null) }
+  const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined); setChoice(null); setShowExcluded(false) }
   const vacancy = (next: Lane, at: Placement) => {
     if (lane === next && place === at) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
     changeView(next)
@@ -223,11 +224,12 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
         <div className="rp-toolbar">
           {(lane || franchise) && <>
             <div className="rp-band-switch" role="group" aria-label="Rank rows">
-              <button type="button" aria-pressed={bandSet === 'tiers'} onClick={() => setBandSet('tiers')}>Tiers 1–5</button>
-              <button type="button" aria-pressed={bandSet === 'dlc'} onClick={() => setBandSet('dlc')}>DLC 1–5</button>
+              <button type="button" aria-pressed={!showExcluded && bandSet === 'tiers'} onClick={() => { setShowExcluded(false); setBandSet('tiers') }}>Tiers 1–5</button>
+              <button type="button" aria-pressed={!showExcluded && bandSet === 'dlc'} onClick={() => { setShowExcluded(false); setBandSet('dlc') }}>DLC 1–5</button>
+              {franchise && <button type="button" aria-pressed={showExcluded} onClick={() => setShowExcluded(true)}>Not Using</button>}
             </div>
             <label className="rp-search"><span aria-hidden="true">⌕</span><input type="search" value={query} placeholder="Find a character or franchise" aria-label="Find a character or franchise" onChange={(event) => setQuery(event.target.value)} /></label>
-            <a className="rp-shortlist-link" href="#rp-shortlist">{franchise ? 'Unranked' : 'Shortlist'} ↓</a>
+            {!showExcluded && <a className="rp-shortlist-link" href="#rp-shortlist">{franchise ? 'Unranked' : 'Shortlist'} ↓</a>}
           </>}
           <div className="rp-band-switch rp-portrait-switch" role="group" aria-label="Portrait source">
             {PORTRAIT_MODES.map(({ id, name }) => <button type="button" key={id} aria-pressed={portraitMode === id}
@@ -243,7 +245,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
           </div>}
         </div>
         {franchise && <FranchiseBoard key={franchise.id} board={franchise.id} roster={roster} state={state}
-          portraits={portraits} query={query.trim()} bandSet={bandSet} edit={edit} />}
+          portraits={portraits} query={query.trim()} bandSet={bandSet} showExcluded={showExcluded} edit={edit} />}
         {lane && <>
           <TierRows roster={roster} state={state} lane={lane} bandSet={bandSet} query={query.trim()} portraits={portraits} select={setChoice} onVacancy={vacancy} />
           <CandidatePools roster={roster} state={state} lane={lane} query={query.trim()} portraits={portraits}

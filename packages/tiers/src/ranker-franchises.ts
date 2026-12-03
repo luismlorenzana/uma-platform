@@ -14,6 +14,9 @@ export type FranchiseRanking = typeof FRANCHISE_RANKINGS[number]['id']
 export type RankingSource = Franchise | 'uma'
 type FranchiseSlots = Partial<Record<CanonSlot, string>>
 export type FranchiseRankingState = Partial<Record<FranchiseRanking, FranchiseSlots>>
+export type FranchiseExclusions = Partial<Record<FranchiseRanking | 'crossovers', string[]>>
+
+export const isCrossoverFranchise = (source: RankingSource): boolean => CROSSOVER_FRANCHISES.some((id) => id === source)
 
 export function franchiseSources(board: FranchiseRanking): readonly RankingSource[] {
   return [FRANCHISE_RANKINGS.find(({ id }) => id === board)!.source, ...CROSSOVER_FRANCHISES]
@@ -22,6 +25,11 @@ export function franchiseSources(board: FranchiseRanking): readonly RankingSourc
 export function franchiseSlots(state: CanonState, board: FranchiseRanking): CanonState['slots']['uma'] {
   const slots = state.franchiseRankings?.[board] ?? {}
   return board === 'uma' ? { ...state.slots.uma, ...slots } : slots
+}
+
+export function franchiseExcluded(state: CanonState, board: FranchiseRanking): string[] {
+  const excluded = state.franchiseExcluded?.[board] ?? []
+  return [...(board === 'uma' ? state.excluded.uma : excluded), ...(state.franchiseExcluded?.crossovers ?? [])]
 }
 
 export function parseFranchiseRankings(value: unknown): FranchiseRankingState {
@@ -47,12 +55,25 @@ export function parseFranchiseRankings(value: unknown): FranchiseRankingState {
 }
 
 export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMap<string, { franchise: RankingSource }>): void {
-  for (const { id: board } of FRANCHISE_RANKINGS) {
+  const sharedExcluded = new Set(state.franchiseExcluded?.crossovers)
+  for (const id of sharedExcluded) {
+    const entry = entries.get(id)
+    if (!entry || !isCrossoverFranchise(entry.franchise)) throw new Error('Shared exclusions only accept HI3 and AZL characters.')
+  }
+  for (const { id: board, source } of FRANCHISE_RANKINGS) {
     const sources = board === 'uma' ? CROSSOVER_FRANCHISES : franchiseSources(board)
-    for (const [slot, pick] of Object.entries(state.franchiseRankings?.[board] ?? {})) {
+    const slots = Object.entries(state.franchiseRankings?.[board] ?? {})
+    for (const [slot, pick] of slots) {
       const entry = pick && entries.get(pick)
-      if (!entry || !sources.some((source) => source === entry.franchise) || (board === 'uma' && state.slots.uma[slot as CanonSlot])) {
-        throw new Error(`A ${board.toUpperCase()} ranking pick has an ineligible franchise or occupies a reserved spot.`)
+      if (!pick || !entry || !sources.some((source) => source === entry.franchise) || sharedExcluded.has(pick) ||
+          (board === 'uma' && state.slots.uma[slot as CanonSlot])) {
+        throw new Error(`A ${board.toUpperCase()} ranking pick has an ineligible franchise, is excluded or occupies a reserved spot.`)
+      }
+    }
+    const ranked = new Set(slots.map(([, pick]) => pick))
+    for (const id of state.franchiseExcluded?.[board] ?? []) {
+      if (board === 'uma' || entries.get(id)?.franchise !== source || ranked.has(id)) {
+        throw new Error(`A ${board.toUpperCase()} exclusion has an ineligible franchise or is already ranked.`)
       }
     }
   }
