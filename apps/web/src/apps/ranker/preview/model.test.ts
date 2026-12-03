@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { BOARDS, FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
   currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
-import { applyEdit, automaticDraft, available, bandLabel, laneLabel, laneTransfers, queueEdit, rankMove, relationshipCharacters, seedRoster } from './model'
+import { applyEdit, automaticDraft, available, bandLabel, laneLabel, laneTransfers, queueEdit, rankMove, relationshipCharacters, reviewFranchiseMove, seedRoster } from './model'
 
 const outfit = (id: number) => ({
   id, title: 'Base', original: true, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' },
@@ -83,7 +83,7 @@ describe('franchise rankings', () => {
     expect(marked.slots).toEqual(roster.baseline.slots)
   })
 
-  it('saves a flag and restore while keeping unrelated ranking edits as browser drafts', () => {
+  it('saves moves, flags and restores while keeping role ranking edits as browser drafts', () => {
     const { roster } = fixture()
     const base = applyEdit(roster, roster.baseline, {
       kind: 'franchise-place', board: 'uma', id: 'foe-a', from: null, at: 'T1:3', replace: null,
@@ -91,21 +91,60 @@ describe('franchise rankings', () => {
     const move = { kind: 'franchise-place', board: 'uma', id: 'foe-a', from: 'T1:3', at: 'T1:4', replace: null } as const
     const unrelated = { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: null, at: 'T1:6', replace: null } as const
     const flag = { ...move, from: 'T1:4', at: 'out' } as const
-    const draft = queueEdit(roster, [move, unrelated], flag)
-    expect(draft).toEqual([unrelated, flag])
+    const roleMove = { kind: 'place', lane: 'uma', id: '90102', at: 'T2:1' } as const
+    const draft = queueEdit(roster, [roleMove, move, unrelated], flag)
+    expect(draft).toEqual([roleMove, move, unrelated, flag])
 
     const saved = automaticDraft(roster, base, draft)
-    expect(saved.edits).toEqual([flag])
-    expect(franchiseSlots(saved.state, 'uma')).toEqual(roster.baseline.slots.uma)
-    expect(franchiseSlots(saved.state, 'gen')).toEqual({})
+    expect(saved.edits).toEqual([move, unrelated, flag])
+    expect(saved.state.slots.uma).toEqual(roster.baseline.slots.uma)
+    expect(franchiseSlots(saved.state, 'uma')['T1:4']).toBeUndefined()
+    expect(franchiseSlots(saved.state, 'gen')).toEqual({ 'T1:6': 'foe-h' })
     expect(franchiseExcluded(saved.state, 'zzz')).toContain('foe-a')
-    expect(automaticDraft(roster, saved.state, [flag])).toEqual({ state: saved.state, edits: [flag] })
+    expect(automaticDraft(roster, saved.state, [flag])).toEqual({ state: saved.state, edits: [flag], conflicts: [] })
 
     const restore = { kind: 'franchise-place', board: 'zzz', id: 'foe-a', from: null, at: 'shortlist', replace: null } as const
     const restored = automaticDraft(roster, saved.state, [unrelated, restore])
-    expect(restored.edits).toEqual([restore])
+    expect(restored.edits).toEqual([unrelated, restore])
     expect(franchiseExcluded(restored.state, 'uma')).not.toContain('foe-a')
     expect(restored.state.franchiseRankings).toEqual(saved.state.franchiseRankings)
+  })
+
+  it('auto-saves placements and deranking across all five boards', () => {
+    const { roster } = fixture()
+    const initial = FRANCHISE_RANKINGS.map(({ id: board }) => ({
+      kind: 'franchise-place' as const, board, id: 'foe-a', from: null, at: 'T2:1' as const, replace: null,
+    }))
+    const drafted = automaticDraft(roster, roster.baseline, initial)
+    expect(drafted.edits).toEqual(initial)
+    for (const { id } of FRANCHISE_RANKINGS) expect(franchiseSlots(drafted.state, id)['T2:1']).toBe('foe-a')
+
+    const next = initial.map((edit) => ({ ...edit, from: edit.at, at: 'shortlist' as const }))
+    const deranked = automaticDraft(roster, drafted.state, next)
+    expect(deranked.edits).toEqual(next)
+    for (const { id } of FRANCHISE_RANKINGS) expect(franchiseSlots(deranked.state, id)['T2:1']).toBeUndefined()
+  })
+
+  it('keeps a conflicting move and later moves on its board until review, while saving independent boards', () => {
+    const { roster } = fixture()
+    const cloud = applyEdit(roster, roster.baseline, {
+      kind: 'franchise-place', board: 'gen', id: 'foe-b', from: null, at: 'T2:1', replace: null,
+    })
+    const blocked = { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: null, at: 'T2:1', replace: null } as const
+    const follows = { ...blocked, id: 'foe-b', at: 'T2:2' } as const
+    const independent = { ...blocked, board: 'wuwa', id: 'foe-c' } as const
+    const draft = automaticDraft(roster, cloud, [blocked, follows, independent])
+    expect(draft.conflicts).toEqual([blocked])
+    expect(draft.edits).toEqual([independent])
+    expect(franchiseSlots(draft.state, 'gen')).toEqual({ 'T2:1': 'foe-b' })
+    expect(franchiseSlots(draft.state, 'wuwa')).toEqual({ 'T2:1': 'foe-c' })
+
+    const revised = reviewFranchiseMove(roster, draft.state, blocked)
+    expect(revised).toEqual({ ...blocked, replace: 'foe-b' })
+    const saved = automaticDraft(roster, draft.state, [revised!, follows])
+    expect(saved.conflicts).toEqual([])
+    expect(franchiseSlots(saved.state, 'gen')).toEqual({ 'T2:1': 'foe-h', 'T2:2': 'foe-b' })
+    expect(automaticDraft(roster, saved.state, [follows]).edits).toEqual([follows])
   })
 })
 
@@ -272,7 +311,7 @@ describe('preview edits', () => {
     expect(first.edits).toEqual([link])
     expect(first.state.slots.uma).toBe(base.slots.uma)
     expect(first.state.links).toEqual([{ lane: 'uma', from: 's90102', to: '901' }])
-    expect(automaticDraft(roster, first.state, [link])).toEqual({ edits: [link], state: first.state })
+    expect(automaticDraft(roster, first.state, [link])).toEqual({ edits: [link], state: first.state, conflicts: [] })
     const reverse = { kind: 'link', lane: 'uma', from: '901', to: 's90102' } as const
     expect(automaticDraft(roster, first.state, [reverse]).edits).toEqual([])
     const flag = { kind: 'franchise-place', board: 'gen', id: 'foe-a', from: null, at: 'out', replace: null } as const

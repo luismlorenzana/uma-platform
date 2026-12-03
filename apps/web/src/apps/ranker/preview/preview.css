@@ -47,6 +47,11 @@
 .rp-portrait-switch { max-width: 100%; overflow-x: auto; }
 .rp-preview-controls { display: flex; align-items: center; gap: 9px; margin-left: auto; font-size: .71rem; color: var(--rp-muted); }
 .rp-preview-controls button { min-height: 35px; padding: 0 7px; font-size: .77rem; font-weight: 650; color: var(--rp-pine); }
+.rp-save-conflicts { padding: 12px 15px; margin-bottom: 9px; font-size: .83rem; }
+.rp-save-conflicts ul { display: grid; gap: 7px; margin: 8px 0 0; padding: 0; list-style: none; }
+.rp-save-conflicts li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rp-save-conflicts li > div { flex: 1 1 230px; }
+.rp-save-conflicts button { min-height: 36px; padding: 0 9px; border-radius: 6px; }
 .rp-search { display: flex; align-items: center; gap: 6px; max-width: 320px; width: 100%; min-height: 36px; padding-inline: 9px; border: 1px solid var(--rp-edge); border-radius: 7px; background: var(--rp-panel); color: var(--rp-muted); }
 .rp-search span { font-size: 1.2rem; line-height: 1; }
 .rp-search input { min-width: 0; width: 100%; padding: 5px 0; font-size: .78rem; background: transparent; }
