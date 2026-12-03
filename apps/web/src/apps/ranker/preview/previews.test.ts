@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { Entry } from './model'
-import { portraitCatalog, type BaseArtPortraitIndex, type QuestPortraitIndex } from './previews'
+import { portraitCatalog, sortFranchiseCandidates, type BaseArtPortraitIndex, type QuestPortraitIndex } from './previews'
 
 const entry: Entry = { id: '10101', identity: '101', characterId: 101, name: 'Fern Rider', subtitle: 'Base', source: 'uma', face: null, art: null }
 const look = (world: string, outfit: string) => ({
@@ -48,4 +48,23 @@ it('prefers canonical published bases over older feeds and leaves the original s
   })
   expect(profiles(entry, 'original')).toEqual([])
   expect(profiles({ ...entry, identity: 's10102', sisterOutfit: 10102 })).toEqual([])
+})
+
+it('puts published Farm profiles first in both crossover pools regardless of the portrait switcher', () => {
+  const candidate = (id: string, name: string, source: Entry['source']): Entry => ({
+    ...entry, id, identity: id, name, subtitle: '', source, face: 'assets/enemies/test-face.01234567.webp',
+  })
+  const azl = [candidate('azl-a', 'Aster', 'azurlane'), candidate('azl-z', 'Zinnia', 'azurlane'),
+    candidate('azl-v', 'Violet', 'azurlane')]
+  const hi3 = [candidate('hi3-a', 'Aster', 'hi3'), candidate('hi3-z', 'Zinnia', 'hi3')]
+  const main = [candidate('gen-a', 'Aster', 'genshin'), candidate('gen-z', 'Zinnia', 'genshin')]
+  const farm = (identity: string) => ({ identity, world: 'uma-farm', path: `uma-farm/human/base-art/images/${identity}.0123456789abcdef.webp` })
+  const base: BaseArtPortraitIndex = { schemaVersion: 1, portraits: [
+    farm('azl-z'), farm('azl-v'), farm('hi3-z'), farm('gen-z'),
+    { identity: 'hi3-a', world: 'uma-quest', path: 'uma-quest/human/base-art/images/hi3-a.0123456789abcdef.webp' },
+  ] }
+  const profiles = portraitCatalog([], [], null, 'original', base)
+  expect(sortFranchiseCandidates(azl, profiles).map(({ id }) => id)).toEqual(['azl-v', 'azl-z', 'azl-a'])
+  expect(sortFranchiseCandidates(hi3, profiles).map(({ id }) => id)).toEqual(['hi3-z', 'hi3-a'])
+  expect(sortFranchiseCandidates(main, profiles)).toEqual(main)
 })

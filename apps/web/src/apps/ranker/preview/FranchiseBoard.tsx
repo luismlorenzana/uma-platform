@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { franchiseExcluded, franchiseSlots, franchiseSources, isCrossoverFranchise, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
 import { matchesEntry, type BandSet } from './Board'
 import { BANDS, bandLabel, sourceLabel, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster } from './model'
-import { ApprovedProfiles, CharacterAvatar, SourceArt, type PortraitCatalog } from './previews'
+import { ApprovedProfiles, CharacterAvatar, SourceArt, sortFranchiseCandidates, type PortraitCatalog } from './previews'
 
 type Slots = ReturnType<typeof franchiseSlots>
 const slotNumber = (slot: string) => Number(slot.split(':')[1])
@@ -27,14 +27,15 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
   const excluded = useMemo(() => new Set(franchiseExcluded(state, board)), [state, board])
   const groups = useMemo(() => {
     const ranked = new Set(Object.values(slots))
-    const available = [...roster.entries.values()].filter((entry) => !ranked.has(entry.id) && matchesEntry(entry, query))
-      .sort((a, b) => a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle))
+    const available = sortFranchiseCandidates(
+      [...roster.entries.values()].filter((entry) => !ranked.has(entry.id) && matchesEntry(entry, query)), portraits,
+    )
     return {
       shortlist: franchiseSources(board).map((source) => ({ source, entries: available.filter((entry) => entry.source === source && !excluded.has(entry.id)) })),
       excluded: franchiseSources(board).map((source) => ({ source, entries: available.filter((entry) => entry.source === source && excluded.has(entry.id)) }))
         .filter(({ entries }) => entries.length > 0),
     }
-  }, [board, excluded, query, roster, slots])
+  }, [board, excluded, portraits, query, roster, slots])
   const excludedCount = groups.excluded.reduce((count, group) => count + group.entries.length, 0)
   const bands = bandSet === 'tiers' ? BANDS.slice(0, 5) : BANDS.slice(5)
   const choose = (slot: Placement) => {

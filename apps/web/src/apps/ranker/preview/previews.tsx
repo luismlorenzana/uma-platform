@@ -1,5 +1,6 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
+import { isCrossoverFranchise } from '@uma-platform/tiers'
 import { idToken } from '@luismlorenzana/uma-kit/auth'
 import { createContentClient, useArtUrl, type ArtSource } from '@luismlorenzana/uma-kit/content'
 import { FIREBASE } from '../../../app/firebase-config'
@@ -143,6 +144,13 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
 }
 
 export type PortraitCatalog = ReturnType<typeof portraitCatalog>
+
+export function sortFranchiseCandidates(entries: Entry[], portraits: PortraitCatalog): Entry[] {
+  const farmProfiles = new Set(entries.filter((entry) => isCrossoverFranchise(entry.source) && portraits(entry, 'farm-life').length > 0)
+    .map(({ id }) => id))
+  return [...entries].sort((a, b) => Number(farmProfiles.has(b.id)) - Number(farmProfiles.has(a.id)) ||
+    a.name.localeCompare(b.name) || a.subtitle.localeCompare(b.subtitle))
+}
 
 function sourcePictures(entry: Entry, size: 'portrait' | 'card' | 'full'): Picture[] {
   const prefix = entry.source === 'uma' ? '/api/master/files/' : '/api/ranker/content/'
