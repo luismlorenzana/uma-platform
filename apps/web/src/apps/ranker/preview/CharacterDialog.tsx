@@ -31,6 +31,7 @@ export function CharacterDialog({ choice, entry, roster, state, portraits, close
   const occupant = state.slots[lane][destination]
   const other = occupant && occupant !== id ? roster.entries.get(occupant) : undefined
   const needsUma = lane !== 'enemies' && lane !== 'uma' && (!state.slots.uma[destination] || Boolean(other && current && !state.slots.uma[current]))
+  const reserved = lane === 'uma' && Boolean(state.franchiseRankings?.uma?.[destination])
   const out = state.excluded[lane].includes(id)
   const faction = entry.source === 'uma' ? roster.factions.get(entry.identity) : null
   const change = (at: Placement | 'shortlist' | 'out', replace?: string) => {
@@ -83,10 +84,11 @@ export function CharacterDialog({ choice, entry, roster, state, portraits, close
               })}
             </select></label>
           </div>
-          <button type="button" className="rp-primary rp-move" disabled={needsUma || destination === current} onClick={() => change(destination, other?.id)}>
+          <button type="button" className="rp-primary rp-move" disabled={reserved || needsUma || destination === current} onClick={() => change(destination, other?.id)}>
             {other ? current ? `Swap with ${other.name}` : `Place here · shortlist ${other.name}` : 'Place in slot'}
           </button>
           {needsUma && <p className="rp-hint">A ranked Uma must anchor each destination.</p>}
+          {reserved && <p className="rp-hint">Use the UMA franchise tab to move the character in this spot.</p>}
           <div className="rp-dialog-actions">
             <button type="button" disabled={!current && !out} onClick={() => change('shortlist')}>Move to Shortlist</button>
             <button type="button" disabled={out} onClick={() => change('out')}>Not using</button>

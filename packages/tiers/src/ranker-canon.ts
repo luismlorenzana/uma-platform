@@ -2,6 +2,8 @@ import { UMA_TIERS, batchOf, isUmaTier, type BoardState, type BoardStates, type 
 import { identityByOutfit, type UmaProfiles } from './profiles.js'
 import { pools, rankedIdentities } from './plan.js'
 import { QUEST_MEMBER_IDS, QUEST_PEOPLES, emptyQuestParty, parseQuestCast, questAnchors, questCandidates, type QuestCast } from './quest-cast.js'
+import { FRANCHISE_RANKINGS, franchiseSlots, franchiseSources, parseFranchiseRankings,
+  validateFranchiseRankings, type FranchiseRankingState } from './ranker-franchises.js'
 
 export const CANON_LANES = [
   { id: 'uma', section: 'uma', label: 'Uma' },
@@ -20,6 +22,7 @@ export interface CanonState {
   slots: CanonLaneValues<Partial<Record<CanonSlot, string | null>>>
   excluded: CanonLaneValues<string[]>
   links: CanonLink[]
+  franchiseRankings?: FranchiseRankingState
 }
 export interface CanonBatch { tier: UmaTier; batch: number; outfits: number[] }
 export interface RankerCanon {
@@ -134,7 +137,9 @@ export function parseRankerCanon(value: unknown): RankerCanon {
     return { batch: offset + 1, tier: entry.tier, outfits: entry.outfits as number[] }
   })
   return { schemaVersion: 1, kind: 'ranker-canon', revision: value.revision, publishedAt: value.publishedAt, source: value.source,
-    state: { slots, excluded, links }, candidates, batches }
+    state: { slots, excluded, links, ...(value.state.franchiseRankings === undefined ? {} : {
+      franchiseRankings: parseFranchiseRankings(value.state.franchiseRankings),
+    }) }, candidates, batches }
 }
 
 function canonEntries(catalog: TierCatalog, profiles: UmaProfiles) {
@@ -153,6 +158,7 @@ function canonEntries(catalog: TierCatalog, profiles: UmaProfiles) {
 
 export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, profiles: UmaProfiles): void {
   const entries = canonEntries(catalog, profiles)
+  validateFranchiseRankings(canon.state, entries)
   for (const { id: lane } of CANON_LANES) {
     const unknown = canon.candidates[lane].filter((id) => !entries.has(id) || (entries.get(id)?.franchise === 'uma') !== (lane === 'uma'))
     if (unknown.length) invalid(`${lane} contains ${unknown.length} unknown catalog candidates, starting with ${unknown[0]}.`)
@@ -259,6 +265,16 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
         to: resolve(id).identity, slot,
       }] : [])
     })))
-  return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, lanes,
+  const franchiseRankings = FRANCHISE_RANKINGS.map(({ id, label, source }) => {
+    const slots = franchiseSlots(canon.state, id)
+    const assigned = new Set(Object.values(slots))
+    const excluded = id === 'uma' ? new Set(canon.state.excluded.uma) : new Set<string>()
+    return { id, label, franchise: source, tiers: UMA_TIERS.map(({ id: tier }) => ({ tier,
+      slots: sortedSlots(slots, tier).flatMap(([at, pick]) => pick ? [{ spot: Number(at.split(':')[1]), pick: resolve(pick) }] : []),
+    })), shortlist: franchiseSources(id).map((franchise) => ({ franchise,
+      candidates: [...entries.values()].filter((pick) => pick.franchise === franchise && !assigned.has(pick.id) && !excluded.has(pick.id)),
+    })), ...(id === 'uma' ? { notUsing: [...excluded].map(resolve) } : {}) }
+  })
+  return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, lanes, franchiseRankings,
     relationships, relationshipMap: { schemaVersion: 1 as const, links: [...sameSlot, ...manual] }, artBatches: canon.batches }
 }

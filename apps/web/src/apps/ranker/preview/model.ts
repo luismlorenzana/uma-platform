@@ -1,7 +1,8 @@
 
-import { CANON_LANES, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, identityByOutfit, isMainRank,
+import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseSlots, franchiseSources, identityByOutfit, isMainRank,
   canAddCanonRelationship, currentManualRelationships,
-  type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
+  type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise,
+  type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import type { RankerData } from '../data'
 
 // Browser edits use the original lane IDs. Each lane takes its role from Quest.
@@ -33,9 +34,12 @@ export type Link = CanonLink
 export type PreviewState = CanonState
 type PlaceEdit = { kind: 'place'; lane: Lane; id: string; at: Placement | 'shortlist' | 'out'; replace?: string }
 type TransferEdit = { kind: 'transfer'; lane: TransferLane; id: string; to: TransferLane; at: Placement; replace: string | null }
+export type FranchiseEdit = { kind: 'franchise-place'; board: FranchiseRanking; id: string; from: Placement | null;
+  at: Placement | 'shortlist'; replace: string | null }
 export type Edit =
   | PlaceEdit
   | TransferEdit
+  | FranchiseEdit
   | { kind: 'link' | 'unlink'; lane: Lane; from: string; to: string }
 export const isRelationshipEdit = (edit: Edit): edit is Extract<Edit, Link> => edit.kind === 'link' || edit.kind === 'unlink'
 
@@ -54,7 +58,10 @@ export interface Roster {
 
 export const bandLabel = (band: UmaTier): string => BANDS.find((item) => item.id === band)?.label ?? band
 export const laneLabel = (id: Lane): string => LANES.find((lane) => lane.id === id)!.label
-export const sourceLabel = (id: Source): string => FRANCHISES.find((source) => source.id === id)?.label ?? 'Uma'
+export const sourceLabel = (id: Source): string => FRANCHISES.find((source) => source.id === id)?.label ?? 'Uma Musume'
+export const sourceTag: Record<Source, string> = {
+  uma: 'UMA', genshin: 'GEN', hsr: 'HSR', wuwa: 'WUWA', zzz: 'ZZZ', hi3: 'HI3', azurlane: 'AZL', nikke: 'NIKKE',
+}
 
 const byLane = <T,>(create: () => T): BoardValues<T> => Object.fromEntries(LANES.map(({ id }) => [id, create()])) as BoardValues<T>
 
@@ -200,7 +207,8 @@ export function rankMove(
   const slots = state.slots[lane]
   const positions = (tier: UmaTier): Placement[] => Array.from(
     { length: placesInBand(state, lane, tier) }, (_, offset): Placement => `${tier}:${offset + 1}`,
-  ).filter((at) => !usesUma || (state.slots.uma[at] && (!slots[at] || state.slots.uma[current])))
+  ).filter((at) => (!usesUma || (state.slots.uma[at] && (!slots[at] || state.slots.uma[current]))) &&
+    (lane !== 'uma' || !state.franchiseRankings?.uma?.[at]))
   const within = positions(here.id).filter((at) => direction * (Number(at.split(':')[1]) - Number(spot)) > 0)
   const edge = (choices: Placement[]) => direction < 0 ? choices.at(-1) : choices[0]
   const neighbor = BANDS[index + direction]
@@ -230,6 +238,7 @@ export function relationshipCharacters(roster: Roster, state: PreviewState, lane
 }
 
 export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): PreviewState {
+  if (edit.kind === 'franchise-place') return applyFranchiseEdit(roster.entries, state, edit)
   const { lane } = edit
   if (edit.kind === 'transfer') {
     const { to, id, at, replace } = edit
@@ -264,7 +273,8 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
     const n = Number(position)
     if (!BANDS.some(({ id }) => id === band) || !Number.isSafeInteger(n) || n < 1 || n > placesInBand(state, lane, band as UmaTier) + 1) return state
     const occupied = slots[edit.at]
-    if (occupied === edit.id || (occupied && edit.replace !== occupied)) return state
+    if (occupied === edit.id || (occupied && edit.replace !== occupied) ||
+        (lane === 'uma' && state.franchiseRankings?.uma?.[edit.at])) return state
     if (lane !== 'uma' && lane !== 'enemies' && (!state.slots.uma[edit.at] || (!!occupied && !!old && !state.slots.uma[old]))) return state
     if (old) {
       slots[old] = null
@@ -280,6 +290,44 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
   const excluded = prior.filter((id) => id !== edit.id)
   if (edit.at === 'out') excluded.push(edit.id)
   return { ...state, slots: { ...state.slots, [lane]: slots }, excluded: { ...state.excluded, [lane]: excluded } }
+}
+
+export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewState, edit: FranchiseEdit): PreviewState {
+  const { board, id, from, at, replace } = edit
+  const entry = entries.get(id)
+  if (!entry || !franchiseSources(board).includes(entry.source) || from === at ||
+      (at !== 'shortlist' && !CANON_SLOT.test(at))) return state
+  const ranked = franchiseSlots(state, board)
+  const current = Object.entries(ranked).find(([, pick]) => pick === id)?.[0] ?? null
+  if (from !== current) return state
+  const occupant = at === 'shortlist' ? null : ranked[at] ?? null
+  if (occupant !== replace) return state
+
+  const extra = { ...state.franchiseRankings?.[board] }
+  const umas = { ...state.slots.uma }
+  const original = board === 'uma' && entry.source === 'uma'
+  if (from) {
+    delete extra[from]
+    if (original) umas[from] = null
+  }
+  if (at !== 'shortlist') {
+    if (occupant) {
+      delete extra[at]
+      if (board === 'uma' && state.slots.uma[at]) {
+        umas[at] = null
+        if (from) umas[from] = occupant
+      } else if (from) extra[from] = occupant
+    }
+    if (original) umas[at] = id
+    else extra[at] = id
+  }
+  const excluded = original ? state.excluded.uma.filter((pick) => pick !== id) : state.excluded.uma
+  if (at === 'shortlist' && !from && excluded.length === state.excluded.uma.length) return state
+  return {
+    ...state,
+    ...(board === 'uma' ? { slots: { ...state.slots, uma: umas }, excluded: { ...state.excluded, uma: excluded } } : {}),
+    franchiseRankings: { ...state.franchiseRankings, [board]: extra },
+  }
 }
 
 /** Auto-save from the published rankings alone. A link that needs a draft placement waits for Publish changes. */

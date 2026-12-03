@@ -1,7 +1,7 @@
 
 import { FRANCHISES, type UmaTier } from '@uma-platform/tiers'
 import {
-  available, BANDS, bandLabel, laneLabel, placesInBand, SHARED_LANES, sourceLabel,
+  available, BANDS, bandLabel, laneLabel, placesInBand, SHARED_LANES, sourceLabel, sourceTag,
   type Entry, type Lane, type Placement, type PreviewState, type Roster,
 } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
@@ -9,7 +9,7 @@ import { CharacterAvatar, type PortraitCatalog } from './previews'
 const bySource = ['uma', 'nikke', ...FRANCHISES.filter(({ id }) => id !== 'nikke').map(({ id }) => id)] as const
 
 export const matchesEntry = (entry: Entry, query: string): boolean => !query ||
-  `${entry.name} ${entry.subtitle} ${sourceLabel(entry.source)}`.toLowerCase().includes(query.toLowerCase())
+  `${entry.name} ${entry.subtitle} ${sourceLabel(entry.source)} ${sourceTag[entry.source]}`.toLowerCase().includes(query.toLowerCase())
 
 export interface Choice { lane: Lane; id: string; target?: Placement }
 export type BandSet = 'tiers' | 'dlc'
@@ -51,6 +51,7 @@ export function TierRows({ roster, state, portraits, lane, query, bandSet, selec
               {shown.map(({ spot, at, focus, other }) => <li key={at} className="rp-cast-card" aria-label={`${band.label}, spot ${spot}`}>
                 <span className="rp-cast-number" aria-hidden="true">{String(spot).padStart(2, '0')}</span>
                 <Slot lane={lane} entry={focus} at={at} band={band.id} spot={spot} portraits={portraits} select={select}
+                  reserved={lane === 'uma' && Boolean(state.franchiseRankings?.uma?.[at])}
                   anchor={Boolean(state.slots.uma[at])} onVacancy={onVacancy} primary />
                 {other.length > 0 && <div className="rp-cast-companions" aria-label="Other characters in this slot">
                   {other.map((member) => <Slot key={member.lane} {...member} at={at} band={band.id} spot={spot}
@@ -71,10 +72,11 @@ interface SlotProps extends Pick<BoardProps, 'portraits' | 'select'> {
   spot: number
   anchor: boolean
   primary?: boolean
+  reserved?: boolean
   onVacancy: TierRowsProps['onVacancy']
 }
 
-function Slot({ lane, entry, at, band, spot, anchor, portraits, select, primary, onVacancy }: SlotProps) {
+function Slot({ lane, entry, at, band, spot, anchor, portraits, select, primary, reserved, onVacancy }: SlotProps) {
   const label = laneLabel(lane)
   return entry
     ? <button type="button" className={primary ? 'rp-cast-focus' : 'rp-cast-member'} onClick={() => select({ lane, id: entry.id })}
@@ -83,9 +85,9 @@ function Slot({ lane, entry, at, band, spot, anchor, portraits, select, primary,
         {primary && <strong>{entry.name}</strong>}
       </button>
     : <button type="button" className={primary ? 'rp-cast-focus rp-cast-open' : 'rp-cast-member rp-cast-open'}
-        disabled={!anchor && lane !== 'uma' && lane !== 'enemies'} onClick={() => onVacancy(lane, at)}
-        aria-label={`Choose ${label} for ${bandLabel(band)}, spot ${spot}`} title={`${label} · Open`}>
-        <span className="rp-open-mark" aria-hidden="true">+</span>{primary && <strong>Open</strong>}
+        disabled={reserved || !anchor && lane !== 'uma' && lane !== 'enemies'} onClick={() => onVacancy(lane, at)}
+        aria-label={reserved ? `${bandLabel(band)}, spot ${spot} is filled on the UMA board` : `Choose ${label} for ${bandLabel(band)}, spot ${spot}`}>
+        <span className="rp-open-mark" aria-hidden="true">{reserved ? '—' : '+'}</span>{primary && <strong>{reserved ? 'Filled on UMA' : 'Open'}</strong>}
       </button>
 }
 

@@ -4,7 +4,7 @@
 // P192 is read on its new scale (A and B unranked) and written that way on its next save.
 import {
   BOARDS, CANON_PATH, CAST_GAMES, ENEMY_RANK_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest,
-  enemyRankCandidates, enemyRankPath, identities, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
+  enemyRankCandidates, enemyRankPath, identities, identityByOutfit, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
   pools, profileProblems, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipChanges,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
   type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
@@ -122,8 +122,14 @@ export class RankerStore {
     if (value.revision !== current.canon.revision) throw new RankerConflict(current.canon)
     let next: RankerCanon
     try {
-      next = parseRankerCanon({ ...current.canon, state: value.state, revision: current.canon.revision + 1, publishedAt: this.now().toISOString() })
-      validateCanonCatalog(next, catalog, (await this.profiles()).profiles)
+      const state = value.state && typeof value.state === 'object' && !Array.isArray(value.state)
+        ? { franchiseRankings: current.canon.state.franchiseRankings, ...value.state }
+        : value.state
+      const { profiles } = await this.profiles()
+      const uma = [...new Set([...current.canon.candidates.uma, ...identityByOutfit(catalog, profiles).keys()].map(String))]
+      next = parseRankerCanon({ ...current.canon, candidates: { ...current.canon.candidates, uma }, state,
+        revision: current.canon.revision + 1, publishedAt: this.now().toISOString() })
+      validateCanonCatalog(next, catalog, profiles)
       validateCanonRelationshipChanges(current.canon.state.links, next.state.links)
     } catch (error) {
       throw new RankerInvalid((error as Error).message)
