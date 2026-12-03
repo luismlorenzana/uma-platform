@@ -35,7 +35,7 @@ export function CharacterDialog({ choice, entry, roster, state, portraits, close
   const out = state.excluded[lane].includes(id)
   const faction = entry.source === 'uma' ? roster.factions.get(entry.identity) : null
   const change = (at: Placement | 'shortlist' | 'out', replace?: string) => {
-    if (edit({ kind: 'place', lane, id, at, replace })) close()
+    if (edit({ kind: 'place', lane, id, at, replace, ...(at === 'shortlist' && out ? { restore: true } : {}) })) close()
   }
   const move = (direction: -1 | 1, wholeTier = false) => current && rankMove(state, lane, id, current, direction, wholeTier)
   const step = (direction: -1 | 1, wholeTier = false) => {

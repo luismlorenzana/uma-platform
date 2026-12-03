@@ -178,6 +178,8 @@ export interface UmaOutfit {
   /** Release paths of her art (`art/…`), or null. */
   face: string | null
   portrait: string | null
+  /** Full-body release image when available. */
+  render?: string
   /** Her tier on the old outfit board (2026-11-06), on the lettered scale, or null: a hint only. */
   before: Tier | null
 }

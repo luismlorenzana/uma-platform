@@ -158,8 +158,18 @@ button.rp-candidate:hover { background: #e9f0e5; }
 .rp-slot-group .rp-avatar { width: 48px; height: 48px; }
 .rp-source-art { align-self: start; border: 1px solid var(--rp-edge); border-radius: 8px; padding: 8px; }
 .rp-source-art summary { cursor: pointer; font-size: .75rem; font-weight: 650; }
-.rp-source-art .rp-avatar { width: 100%; height: 192px; margin-top: 8px; background: var(--rp-sage); }
-.rp-source-art img { object-fit: contain; }
+.rp-source-art .rp-source-preview .rp-avatar { width: 100%; height: 192px; margin-top: 8px; background: var(--rp-sage); }
+.rp-source-preview { display: grid; gap: 5px; width: 100%; color: var(--rp-pine); font-size: .78rem; font-weight: 650; cursor: zoom-in; }
+.rp-source-preview img, .rp-art-viewport img { object-fit: contain; }
+.rp-dialog.rp-art-viewer { width: min(1400px, calc(100% - 24px)); max-height: calc(100dvh - 24px); }
+.rp-art-viewer header { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+.rp-art-viewer h2 { flex: 1 0 min(220px, 100%); margin: 0; font-size: 1.08rem; }
+.rp-art-viewer .rp-icon-button { margin-left: 0; }
+.rp-art-zoom { min-height: 42px; padding: 0 10px; border: 1px solid var(--rp-edge); border-radius: 7px; }
+.rp-art-zoom[aria-pressed="true"] { background: var(--rp-sage); }
+.rp-art-viewport { height: min(82dvh, 1100px); overflow: auto; background: var(--rp-sage); }
+.rp-art-viewport .rp-avatar { display: grid; width: 100%; height: 100%; border: 0; border-radius: 0; }
+.rp-art-viewport[data-zoomed="true"] .rp-avatar { width: 200%; height: 200%; }
 
 .rp-rel-body { display: grid; gap: 10px; padding: 0 16px 16px; }
 .rp-rel-boards { justify-self: start; max-width: 100%; overflow-x: auto; }

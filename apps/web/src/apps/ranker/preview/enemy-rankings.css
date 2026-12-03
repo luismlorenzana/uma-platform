@@ -46,8 +46,7 @@
 .rp-enemy-inspector header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
 .rp-enemy-inspector h3 { overflow-wrap: anywhere; }
 .rp-enemy-inspector p { color: var(--rp-muted); font-size: .76rem; }
-.rp-enemy-inspector .rp-avatar { width: 100%; height: min(60dvh, 600px); background: var(--rp-sage); }
-.rp-enemy-inspector .rp-avatar img { object-fit: contain; }
+.rp-enemy-inspector .rp-source-preview .rp-avatar { width: 100%; height: min(60dvh, 600px); background: var(--rp-sage); }
 
 @media (max-width: 650px) {
   .rp-enemy-actions, .rp-enemy-powers, .rp-enemy-pool { margin-inline: 10px; }

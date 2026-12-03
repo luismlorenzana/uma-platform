@@ -168,10 +168,12 @@ export function buildCatalog(input: CatalogInput): TierCatalog {
   const byCharacter = new Map<number, UmaCharacter>()
   for (const o of input.outfits) {
     const id = String(o.id), face = image('outfit-faces', id) ?? image('outfit-busts', id) ?? image('outfit-portraits', id)
+    const render = image('outfit-renders', id)
     const character = byCharacter.get(o.characterId) ?? { id: String(o.characterId), name: names.get(o.characterId) ?? `Uma ${o.characterId}`, face: null, portrait: null, outfits: [], before: characterTier.get(String(o.characterId)) ?? null }
     character.outfits.push({
       id: o.id, title: (o.title.global ?? o.title.en ?? o.title.ja).replace(/^\[(.*)\]$/, '$1'), original: o.variant === null, way: wayOf(o.aptitudes.strategy), strategy: { ...o.aptitudes.strategy },
-      face, portrait: image('outfit-busts', id) ?? image('outfit-portraits', id) ?? face, before: outfitTier.get(o.id) ?? null,
+      face, portrait: image('outfit-busts', id) ?? image('outfit-portraits', id) ?? face, ...(render ? { render } : {}),
+      before: outfitTier.get(o.id) ?? null,
     })
     byCharacter.set(o.characterId, character)
   }
