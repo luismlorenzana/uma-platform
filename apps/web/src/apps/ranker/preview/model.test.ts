@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { BOARDS, FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
   currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
-import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, relationshipDraft, seedRoster } from './model'
+import { applyEdit, automaticDraft, available, bandLabel, laneLabel, laneTransfers, queueEdit, rankMove, relationshipCharacters, seedRoster } from './model'
 
 const outfit = (id: number) => ({
   id, title: 'Base', original: true, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' },
@@ -81,6 +81,31 @@ describe('franchise rankings', () => {
     expect(franchiseExcluded(marked, 'gen')).toEqual(['foe-h'])
     expect(franchiseExcluded(marked, 'uma')).not.toContain('foe-h')
     expect(marked.slots).toEqual(roster.baseline.slots)
+  })
+
+  it('saves a flag and restore while keeping unrelated ranking edits as browser drafts', () => {
+    const { roster } = fixture()
+    const base = applyEdit(roster, roster.baseline, {
+      kind: 'franchise-place', board: 'uma', id: 'foe-a', from: null, at: 'T1:3', replace: null,
+    })
+    const move = { kind: 'franchise-place', board: 'uma', id: 'foe-a', from: 'T1:3', at: 'T1:4', replace: null } as const
+    const unrelated = { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: null, at: 'T1:6', replace: null } as const
+    const flag = { ...move, from: 'T1:4', at: 'out' } as const
+    const draft = queueEdit(roster, [move, unrelated], flag)
+    expect(draft).toEqual([unrelated, flag])
+
+    const saved = automaticDraft(roster, base, draft)
+    expect(saved.edits).toEqual([flag])
+    expect(franchiseSlots(saved.state, 'uma')).toEqual(roster.baseline.slots.uma)
+    expect(franchiseSlots(saved.state, 'gen')).toEqual({})
+    expect(franchiseExcluded(saved.state, 'zzz')).toContain('foe-a')
+    expect(automaticDraft(roster, saved.state, [flag])).toEqual({ state: saved.state, edits: [flag] })
+
+    const restore = { kind: 'franchise-place', board: 'zzz', id: 'foe-a', from: null, at: 'shortlist', replace: null } as const
+    const restored = automaticDraft(roster, saved.state, [unrelated, restore])
+    expect(restored.edits).toEqual([restore])
+    expect(franchiseExcluded(restored.state, 'uma')).not.toContain('foe-a')
+    expect(restored.state.franchiseRankings).toEqual(saved.state.franchiseRankings)
   })
 })
 
@@ -243,14 +268,15 @@ describe('preview edits', () => {
     const base = roster.baseline
     const link = { kind: 'link', lane: 'uma', from: 's90102', to: '901' } as const
     const ranking = { kind: 'place', lane: 'uma', id: '90102', at: 'shortlist' } as const
-    const first = relationshipDraft(roster, base, [ranking, link])
+    const first = automaticDraft(roster, base, [ranking, link])
     expect(first.edits).toEqual([link])
     expect(first.state.slots.uma).toBe(base.slots.uma)
     expect(first.state.links).toEqual([{ lane: 'uma', from: 's90102', to: '901' }])
-    expect(relationshipDraft(roster, first.state, [link])).toEqual({ edits: [link], state: first.state })
+    expect(automaticDraft(roster, first.state, [link])).toEqual({ edits: [link], state: first.state })
     const reverse = { kind: 'link', lane: 'uma', from: '901', to: 's90102' } as const
-    expect(relationshipDraft(roster, first.state, [reverse]).edits).toEqual([])
-    expect(relationshipDraft(roster, base, [{ ...link, to: 'missing' }]).edits).toEqual([])
+    expect(automaticDraft(roster, first.state, [reverse]).edits).toEqual([])
+    const flag = { kind: 'franchise-place', board: 'gen', id: 'foe-a', from: null, at: 'out', replace: null } as const
+    expect(automaticDraft(roster, base, [{ ...link, to: 'missing' }, flag]).edits).toEqual([flag])
   })
 
   it('allows a Human relationship across franchises on the Human board', () => {

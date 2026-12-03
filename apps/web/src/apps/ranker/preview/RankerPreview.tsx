@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, tierPlan,
+import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, parseRankerCanon, tierPlan,
   type FranchiseRanking, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
@@ -10,7 +10,7 @@ import { CharacterDialog } from './CharacterDialog'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { FranchiseBoard } from './FranchiseBoard'
 import { Relationships } from './Relationships'
-import { applyEdit, isRelationshipEdit, isTransferLane, LANES, relationshipDraft, seedRoster,
+import { applyEdit, automaticDraft, isAutomaticEdit, isExclusionEdit, isRelationshipEdit, isTransferLane, LANES, queueEdit, seedRoster,
   type Edit, type Lane, type Placement, type PreviewState, type Roster } from './model'
 import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPortraitIndex, type PortraitCatalog, type PortraitMode,
   type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
@@ -33,7 +33,8 @@ function isEdit(value: unknown): value is Edit {
     'replace' in value && (value.replace === null || typeof value.replace === 'string')
   if (value.kind === 'place') return 'id' in value && typeof value.id === 'string' && 'at' in value &&
     typeof value.at === 'string' && (slotPattern.test(value.at) || value.at === 'shortlist' || value.at === 'out') &&
-    (!('replace' in value) || typeof value.replace === 'string')
+    (!('replace' in value) || typeof value.replace === 'string') &&
+    (!('restore' in value) || value.restore === true && value.at === 'shortlist')
   return (value.kind === 'link' || value.kind === 'unlink') && 'from' in value && 'to' in value &&
     typeof value.from === 'string' && typeof value.to === 'string'
 }
@@ -59,6 +60,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const latestEdits = useRef(edits)
   const storedDraft = useRef(edits.length ? JSON.stringify(edits) : null)
   const inFlight = useRef(false)
+  const retriedConflict = useRef(false)
   const [published, setPublished] = useState(canon)
   const [saving, setSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
@@ -81,6 +83,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const entry = choice && roster.entries.get(choice.id)
   const showEnemyRanks = previewMode || Boolean(published)
   const onEnemyRanks = showEnemyRanks && view.startsWith('enemy-ranks-')
+  const pendingAutomatic = edits.some(isAutomaticEdit)
+  const pendingPlacements = edits.some((change) => !isAutomaticEdit(change))
 
   useEffect(() => {
     if (place) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
@@ -104,11 +108,14 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     }
   }, [key])
   const edit = (change: Edit): boolean => {
-    if ((inFlight.current && !isRelationshipEdit(change)) ||
+    if ((inFlight.current && !isAutomaticEdit(change)) ||
         (change.kind === 'link' && !canAddCanonRelationship(currentManualRelationships(state.links), change)) ||
         applyEdit(roster, state, change) === state) return false
-    if (!inFlight.current) setSaveMessage('')
-    save([...latestEdits.current, change])
+    if (!inFlight.current) {
+      setSaveMessage('')
+      if (isAutomaticEdit(change)) { retriedConflict.current = false; setAutoPaused(false) }
+    }
+    save(queueEdit(roster, latestEdits.current, change))
     if (change.kind === 'place' && change.at === place) setPlace(undefined)
     return true
   }
@@ -118,6 +125,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     const intended = new Map(batch.filter(isRelationshipEdit).map((change) => [linkKey(change), change.kind === 'link']))
     const actual = new Set(desired.links.map(linkKey))
     const sent = new Set(batch.filter((change) => !isRelationshipEdit(change) || intended.get(linkKey(change)) === actual.has(linkKey(change))))
+    const label = batch.some(isExclusionEdit) ? (batch.some(isRelationshipEdit) ? 'Not Using and relationship changes' : 'Not Using changes') : 'Relationships'
     if (!sent.size) {
       setAutoPaused(true)
       setSaveMessage('Those relationship picks need available ranking spots. The browser kept your draft.')
@@ -127,13 +135,13 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
       const remaining = latestEdits.current.filter((change) => !sent.has(change))
       save(remaining)
       setAutoPaused(false)
-      setSaveMessage(auto ? (remaining.length ? 'Relationships saved. Other edits are queued.' : 'Relationships saved') :
-        remaining.length ? 'Published. The browser kept the remaining relationship draft.' : 'Published')
+      retriedConflict.current = false
+      setSaveMessage(auto ? `${label} saved to cloud.` : 'Published')
     }
     if (JSON.stringify(desired) === JSON.stringify(published.state)) { finish(); return }
     inFlight.current = true
     setSaving(true)
-    setSaveMessage(auto ? 'Saving relationships…' : 'Publishing…')
+    setSaveMessage(auto ? 'Saving to cloud…' : 'Publishing…')
     try {
       const next = await request<RankerCanon>('/api/ranker/canon', {
         method: 'PUT', body: JSON.stringify({ revision: published.revision, state: desired }),
@@ -141,8 +149,19 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
       setPublished(next)
       finish()
     } catch (error) {
-      setAutoPaused(true)
       const conflict = error instanceof ApiError && error.status === 409
+      if (conflict && auto && !retriedConflict.current) {
+        try {
+          const current = parseRankerCanon((error.body as { current?: unknown })?.current)
+          if (current.revision > published.revision) {
+            retriedConflict.current = true
+            setPublished(current)
+            setSaveMessage('Retrying against the latest cloud revision…')
+            return
+          }
+        } catch { /* Keep the browser draft if the latest revision was unavailable. */ }
+      }
+      setAutoPaused(true)
       const message = error instanceof ApiError ? (error.body as { error?: string })?.error ?? error.message : String(error)
       setSaveMessage(conflict ? 'A newer revision was published. Reload to retry this browser draft.' : `Save failed. ${message}`)
     } finally {
@@ -153,11 +172,22 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
 
   useEffect(() => {
     if (!published || saving || autoPaused) return
-    const draft = relationshipDraft(roster, published.state, edits)
+    const draft = automaticDraft(roster, published.state, edits)
     if (!draft.edits.length) return
     const timer = window.setTimeout(() => void publish(draft.edits, draft.state, true), 350)
     return () => window.clearTimeout(timer)
   }, [published, saving, autoPaused, roster, edits, publish])
+
+  const retryAutomaticSave = useCallback(() => {
+    retriedConflict.current = false
+    setSaveMessage('')
+    setAutoPaused(false)
+  }, [])
+  useEffect(() => {
+    if (!autoPaused || !pendingAutomatic) return
+    window.addEventListener('online', retryAutomaticSave)
+    return () => window.removeEventListener('online', retryAutomaticSave)
+  }, [autoPaused, pendingAutomatic, retryAutomaticSave])
 
   useEffect(() => {
     if (!storageFailed || !edits.length) return
@@ -236,9 +266,12 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
               onClick={() => choosePortraits(id)}>{name}</button>)}
           </div>
           {!onEnemyRanks && <div className="rp-preview-controls">
-            <span role="status">{published ? saveMessage || (edits.some(isRelationshipEdit) ? 'Relationship draft is saved in this browser.' :
-              edits.length ? 'Unpublished changes' : '') :
-              storageFailed ? 'Edits will last until you close this page' : edits.length ? 'Edits saved in this browser' : 'Imported snapshot'}</span>
+            <span role="status">
+              {published ? saveMessage || (pendingAutomatic ? 'Automatic edits pending.' : '') : edits.length ? 'Draft edits' : 'Imported snapshot'}
+              {edits.length > 0 && (storageFailed ? ' Keep this page open. Browser storage failed.' :
+                pendingPlacements ? ' Unpublished ranking draft saved in this browser.' : !saving && ' Draft saved in this browser.')}
+            </span>
+            {published && autoPaused && pendingAutomatic && <button type="button" onClick={retryAutomaticSave}>Retry automatic save</button>}
             <button type="button" disabled={saving || edits.length === 0} onClick={() => save(edits.slice(0, -1))}>Undo</button>
             {published && <button type="button" className="rp-primary" disabled={saving || edits.length === 0}
               onClick={() => void publish(edits, state, false)}>Publish changes</button>}

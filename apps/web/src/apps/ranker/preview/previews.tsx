@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { idToken } from '@luismlorenzana/uma-kit/auth'
 import { createContentClient, useArtUrl, type ArtSource } from '@luismlorenzana/uma-kit/content'
 import { FIREBASE } from '../../../app/firebase-config'
@@ -144,12 +144,11 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
 
 export type PortraitCatalog = ReturnType<typeof portraitCatalog>
 
-function sourcePicture(entry: Entry, large: boolean): Picture[] {
+function sourcePictures(entry: Entry, size: 'portrait' | 'card' | 'full'): Picture[] {
   const prefix = entry.source === 'uma' ? '/api/master/files/' : '/api/ranker/content/'
-  if (large) return entry.art ? [{ url: prefix + entry.art }] : []
-  const paths = [...new Set([entry.face, entry.art])]
+  const paths = [...new Set(size === 'portrait' ? [entry.face, entry.art] : [size === 'full' ? entry.render : null, entry.art, entry.face])]
   return paths.flatMap((path) => path ? [{
-    url: portraitUrl(prefix + path, !/(?:^|\/)(?:outfit|character)-faces\/|-face\.[a-f0-9]+\.webp$/.test(path)),
+    url: size === 'portrait' ? portraitUrl(prefix + path, !/(?:^|\/)(?:outfit|character)-faces\/|-face\.[a-f0-9]+\.webp$/.test(path)) : prefix + path,
   }] : [])
 }
 
@@ -181,12 +180,46 @@ export function Avatar({ pictures, alt = '', className = '', tag }: {
 }
 
 export function CharacterAvatar({ entry, portraits }: { entry: Entry; portraits: PortraitCatalog }) {
-  return <Avatar pictures={[...portraits(entry), ...sourcePicture(entry, false)]}
+  return <Avatar pictures={[...portraits(entry), ...sourcePictures(entry, 'portrait')]}
     tag={{ text: sourceTag[entry.source], title: sourceLabel(entry.source) }} />
 }
 
 export function SourceArt({ entry }: { entry: Entry }) {
-  return <Avatar pictures={[...sourcePicture(entry, true), ...sourcePicture(entry, false)]} alt={`Source art for ${entry.name}`} />
+  const [expanded, setExpanded] = useState(false)
+  const originals = sourcePictures(entry, 'full')
+  const alt = `Source art for ${entry.name}`
+  if (!originals.length) return <p className="rp-empty">No source art available.</p>
+  return <>
+    <button type="button" className="rp-source-preview" aria-label={`Expand source art for ${entry.name}`} onClick={() => setExpanded(true)}>
+      <Avatar pictures={[...sourcePictures(entry, 'card'), ...sourcePictures(entry, 'portrait')]} />
+      <span>Expand source art</span>
+    </button>
+    {expanded && <SourceArtViewer pictures={originals} title={alt} close={() => setExpanded(false)} />}
+  </>
+}
+
+function SourceArtViewer({ pictures, title, close }: { pictures: Picture[]; title: string; close: () => void }) {
+  const dialog = useRef<HTMLDialogElement>(null)
+  const viewport = useRef<HTMLDivElement>(null)
+  const id = useId()
+  const [zoomed, setZoomed] = useState(false)
+  useEffect(() => { dialog.current?.showModal() }, [])
+  const changeZoom = () => {
+    setZoomed(!zoomed)
+    if (zoomed) viewport.current?.scrollTo(0, 0)
+  }
+  return <dialog className="rp-dialog rp-art-viewer" ref={dialog} aria-labelledby={id} onClose={close}
+    onCancel={(event) => event.stopPropagation()} onKeyDown={(event) => event.stopPropagation()}
+    onClick={(event) => { if (event.target === dialog.current) dialog.current?.close() }}>
+    <header>
+      <h2 id={id}>{title}</h2>
+      <button type="button" className="rp-art-zoom" aria-pressed={zoomed} onClick={changeZoom}>2× zoom</button>
+      <button type="button" className="rp-icon-button" aria-label="Close expanded source art" onClick={() => dialog.current?.close()}>×</button>
+    </header>
+    <div ref={viewport} className="rp-art-viewport" data-zoomed={zoomed} tabIndex={0} aria-label="Source image">
+      <Avatar pictures={pictures} alt={title} />
+    </div>
+  </dialog>
 }
 
 export function ApprovedProfiles({ entry, portraits }: { entry: Entry; portraits: PortraitCatalog }) {

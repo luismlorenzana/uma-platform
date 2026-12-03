@@ -1,5 +1,5 @@
 
-import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise, isMainRank,
+import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise, isMainRank,
   canAddCanonRelationship, currentManualRelationships,
   type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
@@ -27,12 +27,13 @@ export interface Entry {
   source: Source
   face: string | null
   art: string | null
+  render?: string
   characterId?: number
   sisterOutfit?: number
 }
 export type Link = CanonLink
 export type PreviewState = CanonState
-type PlaceEdit = { kind: 'place'; lane: Lane; id: string; at: Placement | 'shortlist' | 'out'; replace?: string }
+type PlaceEdit = { kind: 'place'; lane: Lane; id: string; at: Placement | 'shortlist' | 'out'; replace?: string; restore?: true }
 type TransferEdit = { kind: 'transfer'; lane: TransferLane; id: string; to: TransferLane; at: Placement; replace: string | null }
 export type FranchiseEdit = { kind: 'franchise-place'; board: FranchiseRanking; id: string; from: Placement | null;
   at: Placement | 'shortlist' | 'out'; replace: string | null }
@@ -42,6 +43,10 @@ export type Edit =
   | FranchiseEdit
   | { kind: 'link' | 'unlink'; lane: Lane; from: string; to: string }
 export const isRelationshipEdit = (edit: Edit): edit is Extract<Edit, Link> => edit.kind === 'link' || edit.kind === 'unlink'
+export const isExclusionEdit = (edit: Edit): edit is (PlaceEdit | FranchiseEdit) & { at: 'out' | 'shortlist' } =>
+  (edit.kind === 'place' && (edit.at === 'out' || edit.at === 'shortlist' && edit.restore === true)) ||
+  (edit.kind === 'franchise-place' && (edit.at === 'out' || edit.at === 'shortlist' && edit.from === null))
+export const isAutomaticEdit = (edit: Edit): boolean => isRelationshipEdit(edit) || isExclusionEdit(edit)
 
 export interface Roster {
   entries: Map<string, Entry>
@@ -79,7 +84,7 @@ export function seedRoster(data: RankerData, plan: TierPlan, seedRelease = data.
       if (!who) continue
       entries.set(String(outfit.id), {
         id: String(outfit.id), identity: who.id, name: who.name, subtitle: outfit.title, source: 'uma',
-        face: outfit.face ?? uma.face, art: outfit.portrait ?? uma.portrait,
+        face: outfit.face ?? uma.face, art: outfit.portrait ?? uma.portrait, render: outfit.render,
         characterId: Number(uma.id), sisterOutfit: who.sister?.outfitId,
       })
     }
@@ -266,6 +271,7 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
     return { ...state, links: [...state.links, { lane, from: edit.from, to: edit.to }] }
   }
   if (!available(roster, state, lane, edit.id)) return state
+  if (edit.restore && !state.excluded[lane].includes(edit.id)) return state
   const old = positionOf(state, lane, edit.id)
   const slots = { ...state.slots[lane] }
   if (edit.at !== 'shortlist' && edit.at !== 'out') {
@@ -298,8 +304,8 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
   const destination = at === 'shortlist' || at === 'out' ? null : at
   if (!entry || !franchiseSources(board).includes(entry.source) || from === at || (destination && !CANON_SLOT.test(destination))) return state
   const ranked = franchiseSlots(state, board)
-  const current = Object.entries(ranked).find(([, pick]) => pick === id)?.[0] ?? null
-  if (from !== current) return state
+  const current = (Object.keys(ranked) as Placement[]).find((slot) => ranked[slot] === id) ?? null
+  if (at !== 'out' && from !== current) return state
   const occupant = destination ? ranked[destination] ?? null : null
   if (occupant !== replace) return state
 
@@ -321,13 +327,13 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
     }
     return withExcluded({ ...state, franchiseRankings }, [...previous, id])
   }
-  if (at === 'out' && !from) return withExcluded(state, [...previous, id])
+  if (at === 'out' && !current) return withExcluded(state, [...previous, id])
 
   const extra = { ...state.franchiseRankings?.[board] }
   const umas = { ...state.slots.uma }
-  if (from) {
-    delete extra[from]
-    if (original) umas[from] = null
+  if (current) {
+    delete extra[current]
+    if (original) umas[current] = null
   }
   if (destination) {
     if (occupant) {
@@ -348,21 +354,47 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
   return at === 'out' ? withExcluded(next, [...previous, id]) : next
 }
 
-/** Auto-save from the published rankings alone. A link that needs a draft placement waits for Publish changes. */
-export function relationshipDraft(roster: Roster, published: PreviewState, draft: readonly Edit[]) {
+/** Flagging takes precedence over earlier unpublished placements for that character. */
+export function queueEdit(roster: Roster, draft: readonly Edit[], change: Edit): Edit[] {
+  if (!isExclusionEdit(change) || change.at !== 'out') return [...draft, change]
+  const entry = roster.entries.get(change.id)
+  const shared = change.kind === 'franchise-place' && entry && isCrossoverFranchise(entry.source)
+  const onUma = (edit: PlaceEdit | FranchiseEdit) => edit.kind === 'place' ? edit.lane === 'uma' : edit.board === 'uma'
+  const umaOutfit = entry?.source === 'uma' && onUma(change)
+  const remaining = draft.filter((edit) => {
+    if ((edit.kind !== 'place' && edit.kind !== 'franchise-place') || edit.id !== change.id || isAutomaticEdit(edit)) return true
+    if (umaOutfit) return !onUma(edit)
+    if (edit.kind === 'place') return change.kind !== 'place' || edit.lane !== change.lane
+    return change.kind !== 'franchise-place' || (!shared && edit.board !== change.board)
+  })
+  return [...remaining, change]
+}
+
+/** Save automatic edits against the published snapshot, leaving pending placements in the browser. */
+export function automaticDraft(roster: Roster, published: PreviewState, draft: readonly Edit[]) {
   let state = published
   const edits: Edit[] = []
+  let linksBlocked = false
   for (const edit of draft) {
-    if (!isRelationshipEdit(edit)) continue
+    if (isExclusionEdit(edit)) {
+      const next = applyEdit(roster, state, edit)
+      const excluded = edit.kind === 'place' ? next.excluded[edit.lane] : franchiseExcluded(next, edit.board)
+      if (excluded.includes(edit.id) === (edit.at === 'out')) {
+        edits.push(edit)
+        state = next
+      }
+      continue
+    }
+    if (linksBlocked || !isRelationshipEdit(edit)) continue
     if (edit.kind === 'link') {
       if (state.links.some(({ lane, from, to }) => lane === edit.lane && from === edit.from && to === edit.to)) {
         edits.push(edit)
         continue
       }
-      if (!canAddCanonRelationship(currentManualRelationships(state.links), edit)) break
+      if (!canAddCanonRelationship(currentManualRelationships(state.links), edit)) { linksBlocked = true; continue }
     }
     const next = applyEdit(roster, state, edit)
-    if (next === state && edit.kind === 'link') break
+    if (next === state && edit.kind === 'link') { linksBlocked = true; continue }
     edits.push(edit)
     state = next
   }

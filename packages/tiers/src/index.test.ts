@@ -267,11 +267,15 @@ describe('the catalog', () => {
         { id: 90102, characterId: 901, title: { ja: 'j', en: 'Second', global: null }, variant: 'summer', aptitudes: { strategy: { front: 'G', pace: 'A', late: 'A', end: 'B' } } as never },
         { id: 90101, characterId: 901, title: { ja: 'j', en: 'First', global: null }, variant: null, aptitudes: { strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' } } as never },
       ],
-      art: { atlases: {}, images: { 'outfit-faces': { '90101': { path: 'art/outfit-faces/90101.0a1b2c3d.webp', width: 192, height: 192 } } } } as never,
+      art: { atlases: {}, images: {
+        'outfit-faces': { '90101': { path: 'art/outfit-faces/90101.0a1b2c3d.webp', width: 192, height: 192 } },
+        'outfit-renders': { '90101': { path: 'art/outfit-renders/90101.0a1b2c3d.webp', width: 768, height: 1024 } },
+      } } as never,
       enemies: null, imports: [], legacy: parseLegacy(JSON.parse(JSON.stringify(legacy)) as unknown),
     })
     expect(built.umas).toEqual([expect.objectContaining({ id: '901', name: 'Runner 901', before: 'SS', face: 'art/outfit-faces/90101.0a1b2c3d.webp' })])
     expect(built.umas[0]!.outfits.map((o) => [o.id, o.way, o.before])).toEqual([[90101, 'front', null], [90102, 'pace-late', 'S']])
+    expect(built.umas[0]!.outfits[0]).toMatchObject({ portrait: 'art/outfit-faces/90101.0a1b2c3d.webp', render: 'art/outfit-renders/90101.0a1b2c3d.webp' })
     expect(leadOutfit(built.umas[0]!.outfits)?.id).toBe(90102)
   })
   it('reads a playstyle from the best running-style grades, ties included', () => {
