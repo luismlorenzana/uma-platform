@@ -1,6 +1,7 @@
 
 import { describe, expect, it } from 'vitest'
-import { BOARDS, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan, currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
+import { BOARDS, FRANCHISE_RANKINGS, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
+  currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
 import { applyEdit, available, bandLabel, laneLabel, laneTransfers, rankMove, relationshipCharacters, relationshipDraft, seedRoster } from './model'
 
 const outfit = (id: number) => ({
@@ -33,6 +34,31 @@ function fixture() {
   const data = { release: catalog.release, builtAt: plan.generatedAt, catalog, states, profiles, casts, imports: [] }
   return { roster: seedRoster(data, plan), data, plan }
 }
+
+describe('franchise rankings', () => {
+  it('carries every Uma placement forward and starts the other boards with ordered franchise pools and no picks', () => {
+    const { roster: { baseline } } = fixture()
+    expect(franchiseSlots(baseline, 'uma')).toEqual(baseline.slots.uma)
+    for (const { id, source } of FRANCHISE_RANKINGS.slice(1)) {
+      expect(franchiseSlots(baseline, id)).toEqual({})
+      expect(franchiseSources(id)).toEqual([source, 'hi3', 'azurlane'])
+    }
+  })
+
+  it('keeps guest picks out of the Uma role lane and leaves neighboring slots in place after deranking', () => {
+    const { roster } = fixture()
+    const original = roster.baseline
+    const ranked = applyEdit(roster, original, { kind: 'franchise-place', board: 'uma', id: 'foe-a', from: null, at: 'T1:3', replace: null })
+    expect(ranked.slots).toEqual(original.slots)
+    expect(franchiseSlots(ranked, 'uma')['T1:3']).toBe('foe-a')
+    const gen = applyEdit(roster, ranked, { kind: 'franchise-place', board: 'gen', id: 'foe-a', from: null, at: 'T1:3', replace: null })
+    const placed = applyEdit(roster, gen, { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: null, at: 'T1:1', replace: null })
+    const deranked = applyEdit(roster, placed, { kind: 'franchise-place', board: 'gen', id: 'foe-h', from: 'T1:1', at: 'shortlist', replace: null })
+    expect(franchiseSlots(deranked, 'gen')).toEqual({ 'T1:3': 'foe-a' })
+    expect(franchiseSlots(deranked, 'uma')).toEqual(franchiseSlots(ranked, 'uma'))
+    expect(applyEdit(roster, deranked, { kind: 'franchise-place', board: 'gen', id: 'foe-c', from: null, at: 'T1:1', replace: null })).toBe(deranked)
+  })
+})
 
 describe('local Ranker migration', () => {
   it('carries forward ordered outfit batches, sister identities, cast picks and NIKKE ranks', () => {

@@ -4,7 +4,7 @@ import { idToken } from '@luismlorenzana/uma-kit/auth'
 import { createContentClient, useArtUrl, type ArtSource } from '@luismlorenzana/uma-kit/content'
 import { FIREBASE } from '../../../app/firebase-config'
 import { CONTENT } from '../../../content/client'
-import type { Entry } from './model'
+import { sourceLabel, sourceTag, type Entry } from './model'
 
 interface PublishedPicture {
   characterId: number | null
@@ -153,7 +153,9 @@ function sourcePicture(entry: Entry, large: boolean): Picture[] {
   }] : [])
 }
 
-export function Avatar({ pictures, alt = '', className = '' }: { pictures: Picture[]; alt?: string; className?: string }) {
+export function Avatar({ pictures, alt = '', className = '', tag }: {
+  pictures: Picture[]; alt?: string; className?: string; tag?: { text: string; title: string }
+}) {
   const [failed, setFailed] = useState<string[]>([])
   const [near, setNear] = useState(() => local || typeof IntersectionObserver === 'undefined')
   const box = useRef<HTMLSpanElement>(null)
@@ -174,11 +176,13 @@ export function Avatar({ pictures, alt = '', className = '' }: { pictures: Pictu
       ? <img key={url} src={url} alt={alt} loading="lazy" decoding="async"
           onError={() => setFailed((paths) => [...paths, image.url])} />
       : <span aria-hidden="true">?</span>}
+    {tag && <span className="rp-origin-tag" title={tag.title}>{tag.text}</span>}
   </span>
 }
 
 export function CharacterAvatar({ entry, portraits }: { entry: Entry; portraits: PortraitCatalog }) {
-  return <Avatar pictures={[...portraits(entry), ...sourcePicture(entry, false)]} />
+  return <Avatar pictures={[...portraits(entry), ...sourcePicture(entry, false)]}
+    tag={{ text: sourceTag[entry.source], title: sourceLabel(entry.source) }} />
 }
 
 export function SourceArt({ entry }: { entry: Entry }) {

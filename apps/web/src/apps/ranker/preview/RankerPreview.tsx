@@ -1,12 +1,14 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { canAddCanonRelationship, currentManualRelationships, tierPlan, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
+import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, tierPlan,
+  type FranchiseRanking, type RankerCanon, type TierPlan } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
 import type { RankerData } from '../data'
 import { CandidatePools, TierRows, type BandSet, type Choice } from './Board'
 import { CharacterDialog } from './CharacterDialog'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
+import { FranchiseBoard } from './FranchiseBoard'
 import { Relationships } from './Relationships'
 import { applyEdit, isRelationshipEdit, isTransferLane, LANES, relationshipDraft, seedRoster,
   type Edit, type Lane, type Placement, type PreviewState, type Roster } from './model'
@@ -14,13 +16,18 @@ import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPor
   type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
-type View = Lane | 'relationships' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
+type View = Lane | `franchise-${FranchiseRanking}` | 'relationships' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 
 const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
 
 function isEdit(value: unknown): value is Edit {
-  if (typeof value !== 'object' || value === null || !('lane' in value) || !LANES.some(({ id }) => id === value.lane) || !('kind' in value)) return false
+  if (typeof value !== 'object' || value === null || !('kind' in value)) return false
+  if (value.kind === 'franchise-place') return 'board' in value && FRANCHISE_RANKINGS.some(({ id }) => id === value.board) &&
+    'id' in value && typeof value.id === 'string' && 'from' in value && (value.from === null || typeof value.from === 'string' && CANON_SLOT.test(value.from)) &&
+    'at' in value && typeof value.at === 'string' && (value.at === 'shortlist' || CANON_SLOT.test(value.at)) &&
+    'replace' in value && (value.replace === null || typeof value.replace === 'string')
+  if (!('lane' in value) || !LANES.some(({ id }) => id === value.lane)) return false
   if (value.kind === 'transfer') return isTransferLane(value.lane) && 'to' in value && isTransferLane(value.to) &&
     'id' in value && typeof value.id === 'string' && 'at' in value && typeof value.at === 'string' && slotPattern.test(value.at) &&
     'replace' in value && (value.replace === null || typeof value.replace === 'string')
@@ -59,9 +66,9 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const [storageFailed, setStorageFailed] = useState(false)
   const [capture, setCapture] = useState('')
   const [view, setView] = useState<View>(() => {
-    if (!previewMode && !canon) return 'uma'
+    if (!previewMode && !canon) return 'franchise-uma'
     const tab = new URLSearchParams(window.location.search).get('enemy-ranks')
-    return tab === 'cyberpunk' || tab === 'quest' ? `enemy-ranks-${tab}` : 'uma'
+    return tab === 'cyberpunk' || tab === 'quest' ? `enemy-ranks-${tab}` : 'franchise-uma'
   })
   const [bandSet, setBandSet] = useState<BandSet>('tiers')
   const [query, setQuery] = useState('')
@@ -69,6 +76,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const [place, setPlace] = useState<Placement | undefined>()
   const state = useMemo(() => edits.reduce((previous, edit) => applyEdit(roster, previous, edit), published?.state ?? roster.baseline), [edits, roster, published])
   const lane = LANES.find(({ id }) => id === view)?.id
+  const franchise = FRANCHISE_RANKINGS.find(({ id }) => view === `franchise-${id}`)
   const entry = choice && roster.entries.get(choice.id)
   const showEnemyRanks = previewMode || Boolean(published)
   const onEnemyRanks = showEnemyRanks && view.startsWith('enemy-ranks-')
@@ -157,7 +165,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     return () => window.removeEventListener('beforeunload', preventLoss)
   }, [storageFailed, edits.length])
 
-  const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined) }
+  const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined); setChoice(null) }
   const vacancy = (next: Lane, at: Placement) => {
     if (lane === next && place === at) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
     changeView(next)
@@ -197,8 +205,13 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
         <button type="button" onClick={() => void captureCanon()}>Capture canon ({edits.length} edits)</button>
       </div>}
       <nav className="rp-nav" aria-label="Ranker">
-        {[...LANES, { id: 'relationships', label: 'Relationships' }].map(({ id, label }) =>
-          <button type="button" key={id} aria-pressed={view === id} onClick={() => changeView(id as View)}>{label}</button>)}
+        {FRANCHISE_RANKINGS.map(({ id, label }) => <button type="button" key={id} aria-pressed={view === `franchise-${id}`}
+          onClick={() => changeView(`franchise-${id}`)}>{label}</button>)}
+        <button type="button" aria-pressed={view === 'relationships'} onClick={() => changeView('relationships')}>Relationships</button>
+        <select className="rp-role-nav" aria-label="Role rankings" value={lane ?? ''} onChange={(event) => changeView(event.target.value as Lane)}>
+          <option value="" disabled>Role rankings</option>
+          {LANES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+        </select>
         {showEnemyRanks && ENEMY_RANK_TABS.map(({ id, label }) =>
           <button type="button" key={id} aria-pressed={view === `enemy-ranks-${id}`}
             onClick={() => changeView(`enemy-ranks-${id}`)}>{label}</button>)}
@@ -208,13 +221,13 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
       </nav>
       <div className="rp-workspace">
         <div className="rp-toolbar">
-          {lane && <>
+          {(lane || franchise) && <>
             <div className="rp-band-switch" role="group" aria-label="Rank rows">
               <button type="button" aria-pressed={bandSet === 'tiers'} onClick={() => setBandSet('tiers')}>Tiers 1–5</button>
               <button type="button" aria-pressed={bandSet === 'dlc'} onClick={() => setBandSet('dlc')}>DLC 1–5</button>
             </div>
             <label className="rp-search"><span aria-hidden="true">⌕</span><input type="search" value={query} placeholder="Find a character or franchise" aria-label="Find a character or franchise" onChange={(event) => setQuery(event.target.value)} /></label>
-            <a className="rp-shortlist-link" href="#rp-shortlist">Shortlist ↓</a>
+            <a className="rp-shortlist-link" href="#rp-shortlist">{franchise ? 'Unranked' : 'Shortlist'} ↓</a>
           </>}
           <div className="rp-band-switch rp-portrait-switch" role="group" aria-label="Portrait source">
             {PORTRAIT_MODES.map(({ id, name }) => <button type="button" key={id} aria-pressed={portraitMode === id}
@@ -229,6 +242,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
               onClick={() => void publish(edits, state, false)}>Publish changes</button>}
           </div>}
         </div>
+        {franchise && <FranchiseBoard key={franchise.id} board={franchise.id} roster={roster} state={state}
+          portraits={portraits} query={query.trim()} bandSet={bandSet} edit={edit} />}
         {lane && <>
           <TierRows roster={roster} state={state} lane={lane} bandSet={bandSet} query={query.trim()} portraits={portraits} select={setChoice} onVacancy={vacancy} />
           <CandidatePools roster={roster} state={state} lane={lane} query={query.trim()} portraits={portraits}
