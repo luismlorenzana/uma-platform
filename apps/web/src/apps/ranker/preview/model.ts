@@ -307,8 +307,11 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
   const shared = isCrossoverFranchise(entry.source)
   const exclusionKey = shared ? 'crossovers' : board
   const previous = original ? state.excluded.uma : state.franchiseExcluded?.[exclusionKey] ?? []
-  const excluded = previous.includes(id)
-  if (excluded ? at !== 'shortlist' : (at === 'shortlist' && !from)) return state
+  const withExcluded = (next: PreviewState, ids: string[]): PreviewState => original
+    ? { ...next, excluded: { ...next.excluded, uma: ids } }
+    : { ...next, franchiseExcluded: { ...next.franchiseExcluded, [exclusionKey]: ids } }
+  if (previous.includes(id)) return at === 'shortlist' ? withExcluded(state, previous.filter((pick) => pick !== id)) : state
+  if (at === 'shortlist' && !from) return state
   if (shared && at === 'out') {
     const franchiseRankings = { ...state.franchiseRankings }
     for (const key of Object.keys(franchiseRankings) as FranchiseRanking[]) {
@@ -316,8 +319,9 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
       if (!slots || !Object.values(slots).includes(id)) continue
       franchiseRankings[key] = Object.fromEntries(Object.entries(slots).filter(([, pick]) => pick !== id))
     }
-    return { ...state, franchiseRankings, franchiseExcluded: { ...state.franchiseExcluded, crossovers: [...previous, id] } }
+    return withExcluded({ ...state, franchiseRankings }, [...previous, id])
   }
+  if (at === 'out' && !from) return withExcluded(state, [...previous, id])
 
   const extra = { ...state.franchiseRankings?.[board] }
   const umas = { ...state.slots.uma }
@@ -336,14 +340,12 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
     if (original) umas[destination] = id
     else extra[destination] = id
   }
-  const nextExcluded = at === 'out' ? [...previous, id] : previous.filter((pick) => pick !== id)
-  return {
+  const next: PreviewState = {
     ...state,
     ...(board === 'uma' ? { slots: { ...state.slots, uma: umas } } : {}),
-    ...(original && (excluded || at === 'out') ? { excluded: { ...state.excluded, uma: nextExcluded } } : {}),
-    ...(!original && (excluded || at === 'out') ? { franchiseExcluded: { ...state.franchiseExcluded, [exclusionKey]: nextExcluded } } : {}),
     franchiseRankings: { ...state.franchiseRankings, [board]: extra },
   }
+  return at === 'out' ? withExcluded(next, [...previous, id]) : next
 }
 
 /** Auto-save from the published rankings alone. A link that needs a draft placement waits for Publish changes. */
