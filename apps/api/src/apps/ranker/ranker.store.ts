@@ -129,7 +129,7 @@ export class RankerStore {
       const uma = [...new Set([...current.canon.candidates.uma, ...identityByOutfit(catalog, profiles).keys()].map(String))]
       next = parseRankerCanon({ ...current.canon, candidates: { ...current.canon.candidates, uma }, state,
         revision: current.canon.revision + 1, publishedAt: this.now().toISOString() })
-      validateCanonCatalog(next, catalog, profiles)
+      validateCanonCatalog(next, catalog, profiles, current.canon.state)
       validateCanonRelationshipChanges(current.canon.state.links, next.state.links)
     } catch (error) {
       throw new RankerInvalid((error as Error).message)

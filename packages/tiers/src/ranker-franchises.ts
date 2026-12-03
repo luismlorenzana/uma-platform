@@ -27,6 +27,19 @@ export function franchiseSlots(state: CanonState, board: FranchiseRanking): Cano
   return board === 'uma' ? { ...state.slots.uma, ...slots } : slots
 }
 
+export function franchiseAssignments(state: CanonState): Map<string, FranchiseRanking[]> {
+  const assignments = new Map<string, FranchiseRanking[]>()
+  for (const { id: board } of FRANCHISE_RANKINGS) {
+    for (const pick of Object.values(franchiseSlots(state, board))) {
+      if (!pick) continue
+      const boards = assignments.get(pick)
+      if (boards) boards.push(board)
+      else assignments.set(pick, [board])
+    }
+  }
+  return assignments
+}
+
 export function franchiseExcluded(state: CanonState, board: FranchiseRanking): string[] {
   const excluded = state.franchiseExcluded?.[board] ?? []
   return [...(board === 'uma' ? state.excluded.uma : excluded), ...(state.franchiseExcluded?.crossovers ?? [])]
@@ -54,7 +67,7 @@ export function parseFranchiseRankings(value: unknown): FranchiseRankingState {
   return result
 }
 
-export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMap<string, { franchise: RankingSource }>): void {
+export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMap<string, { franchise: RankingSource }>, previous?: CanonState): void {
   const sharedExcluded = new Set(state.franchiseExcluded?.crossovers)
   for (const id of sharedExcluded) {
     const entry = entries.get(id)
@@ -75,6 +88,15 @@ export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMa
       if (board === 'uma' || entries.get(id)?.franchise !== source || ranked.has(id)) {
         throw new Error(`A ${board.toUpperCase()} exclusion has an ineligible franchise or is already ranked.`)
       }
+    }
+  }
+  const previousAssignments = previous && franchiseAssignments(previous)
+  for (const [pick, boards] of franchiseAssignments(state)) {
+    if (boards.length < 2) continue
+    // Older snapshots can be repaired one slot at a time without adding any duplicate placements.
+    const previousBoards = previousAssignments?.get(pick)
+    if (boards.some((board) => !previousBoards?.includes(board))) {
+      throw new Error('An HI3 or AZL character can only rank on one franchise board at a time.')
     }
   }
 }

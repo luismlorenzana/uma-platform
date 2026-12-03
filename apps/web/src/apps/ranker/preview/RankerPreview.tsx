@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, parseRankerCanon, tierPlan,
+import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, franchiseAssignments, parseRankerCanon, tierPlan,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
@@ -305,9 +305,11 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
           <ul>{automatic.conflicts.map((move) => {
             const revised = reviewFranchiseMove(roster, automatic.state, move)
             const occupant = revised?.replace ? roster.entries.get(revised.replace)?.name : undefined
+            const otherBoards = franchiseAssignments(automatic.state).get(move.id)?.filter((board) => board !== move.board)
             return <li key={move.board}>
               <div><strong>{roster.entries.get(move.id)?.name ?? move.id}</strong> · {move.board.toUpperCase()} · {describeDestination(move.at)}
                 {occupant && <p>{occupant} currently occupies that spot.</p>}
+                {otherBoards?.length ? <p>Ranked on {otherBoards.map((board) => board.toUpperCase()).join(', ')}. Move to Unranked there to use this board.</p> : null}
               </div>
               <button type="button" disabled={saving} onClick={() => resolveMove(move, null)}>Discard this draft move</button>
               {revised && <button type="button" className="rp-primary" disabled={saving} onClick={() => resolveMove(move, revised)}>
