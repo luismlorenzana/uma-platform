@@ -123,7 +123,8 @@ export class RankerStore {
     let next: RankerCanon
     try {
       const state = value.state && typeof value.state === 'object' && !Array.isArray(value.state)
-        ? { franchiseRankings: current.canon.state.franchiseRankings, franchiseExcluded: current.canon.state.franchiseExcluded, ...value.state }
+        ? { franchiseRankings: current.canon.state.franchiseRankings, franchiseExcluded: current.canon.state.franchiseExcluded,
+          relationshipPicks: current.canon.state.relationshipPicks, ...value.state }
         : value.state
       const { profiles } = await this.profiles()
       const uma = [...new Set([...current.canon.candidates.uma, ...identityByOutfit(catalog, profiles).keys()].map(String))]

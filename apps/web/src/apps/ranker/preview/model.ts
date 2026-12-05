@@ -1,7 +1,7 @@
 
-import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise, isMainRank,
-  canAddCanonRelationship, currentManualRelationships,
-  type CanonLane, type CanonLaneValues, type CanonLink, type CanonSlot, type CanonState, type Franchise,
+import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise,
+  canPickRelationship, relationshipKey, relationshipPicksFor, relationshipRoster,
+  type CanonLane, type CanonLaneValues, type CanonSlot, type CanonState, type Franchise, type RelationshipPick,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import type { RankerData } from '../data'
 
@@ -31,18 +31,18 @@ export interface Entry {
   characterId?: number
   sisterOutfit?: number
 }
-export type Link = CanonLink
 export type PreviewState = CanonState
 type PlaceEdit = { kind: 'place'; lane: Lane; id: string; at: Placement | 'shortlist' | 'out'; replace?: string; restore?: true }
 type TransferEdit = { kind: 'transfer'; lane: TransferLane; id: string; to: TransferLane; at: Placement; replace: string | null }
 export type FranchiseEdit = { kind: 'franchise-place'; board: FranchiseRanking; id: string; from: Placement | null;
   at: Placement | 'shortlist' | 'out'; replace: string | null }
+type RelationshipEdit = RelationshipPick & { kind: 'link' | 'unlink'; lane?: Lane }
 export type Edit =
   | PlaceEdit
   | TransferEdit
   | FranchiseEdit
-  | { kind: 'link' | 'unlink'; lane: Lane; from: string; to: string }
-export const isRelationshipEdit = (edit: Edit): edit is Extract<Edit, Link> => edit.kind === 'link' || edit.kind === 'unlink'
+  | RelationshipEdit
+export const isRelationshipEdit = (edit: Edit): edit is RelationshipEdit => edit.kind === 'link' || edit.kind === 'unlink'
 export const isExclusionEdit = (edit: Edit): edit is (PlaceEdit | FranchiseEdit) & { at: 'out' | 'shortlist' } =>
   (edit.kind === 'place' && (edit.at === 'out' || edit.at === 'shortlist' && edit.restore === true)) ||
   (edit.kind === 'franchise-place' && (edit.at === 'out' || edit.at === 'shortlist' && edit.from === null))
@@ -227,23 +227,20 @@ export function available(roster: Roster, state: PreviewState, lane: Lane, id: s
   return !QUEST_LANES.some(({ id: other }) => other !== lane && positionOf(state, other, id))
 }
 
-const slotOrder = new Intl.Collator('en', { numeric: true })
-
-export function relationshipCharacters(roster: Roster, state: PreviewState, lane: Lane, mainTiersOnly = true): Entry[] {
-  if (lane === 'enemies') return []
-  const seen = new Set<string>()
-  const slots = Object.entries(state.slots[lane]).sort(([a], [b]) => slotOrder.compare(a, b))
-  return slots.flatMap(([slot, id]) => {
-    if (!id || !state.slots.uma[slot as Placement] || (mainTiersOnly && !isMainRank(slot))) return []
-    const entry = roster.entries.get(id)
-    if (!entry || seen.has(entry.identity)) return []
-    seen.add(entry.identity)
-    return [entry]
-  })
-}
-
 export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): PreviewState {
   if (edit.kind === 'franchise-place') return applyFranchiseEdit(roster.entries, state, edit)
+  if (isRelationshipEdit(edit)) {
+    const picks = relationshipPicksFor(state, roster.entries)
+    const key = relationshipKey(edit)
+    if (edit.kind === 'unlink') {
+      const remaining = picks.filter((pick) => relationshipKey(pick) !== key)
+      return remaining.length < picks.length ? { ...state, relationshipPicks: remaining } : state
+    }
+    if (!canPickRelationship(picks, edit)) return state
+    const eligible = new Set(relationshipRoster(state, roster.entries).map(({ entry }) => entry.identity))
+    if (!eligible.has(edit.from) || !eligible.has(edit.to)) return state
+    return { ...state, relationshipPicks: [...picks, { from: edit.from, to: edit.to }] }
+  }
   const { lane } = edit
   if (edit.kind === 'transfer') {
     const { to, id, at, replace } = edit
@@ -259,16 +256,6 @@ export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): Prev
         [to]: state.excluded[to].filter((candidate) => candidate !== id),
       },
     }
-  }
-  if (edit.kind !== 'place') {
-    const matching = (link: Link) => link.lane === lane && link.from === edit.from && link.to === edit.to
-    if (edit.kind === 'unlink') return state.links.some(matching) ? { ...state, links: state.links.filter((link) => !matching(link)) } : state
-    const entries = relationshipCharacters(roster, state, lane, false)
-    const from = entries.find((entry) => entry.identity === edit.from)
-    const to = entries.find((entry) => entry.identity === edit.to)
-    if (!from || !to || from.identity === to.identity || (lane !== 'human' && from.source !== to.source) ||
-        state.links.some(matching)) return state
-    return { ...state, links: [...state.links, { lane, from: edit.from, to: edit.to }] }
   }
   if (!available(roster, state, lane, edit.id)) return state
   if (edit.restore && !state.excluded[lane].includes(edit.id)) return state
@@ -381,7 +368,7 @@ export function reviewFranchiseMove(roster: Roster, state: PreviewState, edit: F
 
 /** A conflicting move holds its board's later placements until the author reviews it. */
 export function automaticDraft(roster: Roster, published: PreviewState, draft: readonly Edit[], includeManual = false) {
-  let state = published
+  let state: PreviewState = { ...published, relationshipPicks: relationshipPicksFor(published, roster.entries) }
   const edits: Edit[] = []
   const conflicts = new Map<FranchiseRanking, FranchiseEdit>()
   let linksBlocked = false
@@ -412,12 +399,9 @@ export function automaticDraft(roster: Roster, published: PreviewState, draft: r
       continue
     }
     if (linksBlocked) continue
-    if (edit.kind === 'link') {
-      if (state.links.some(({ lane, from, to }) => lane === edit.lane && from === edit.from && to === edit.to)) {
-        edits.push(edit)
-        continue
-      }
-      if (!canAddCanonRelationship(currentManualRelationships(state.links), edit)) { linksBlocked = true; continue }
+    if (edit.kind === 'link' && state.relationshipPicks?.some((pick) => relationshipKey(pick) === relationshipKey(edit))) {
+      edits.push(edit)
+      continue
     }
     const next = applyEdit(roster, state, edit)
     if (next === state && edit.kind === 'link') { linksBlocked = true; continue }

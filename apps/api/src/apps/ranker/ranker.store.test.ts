@@ -34,6 +34,32 @@ describe('the blob store', () => {
 })
 
 describe('the Ranker store', () => {
+  it('persists cross-board relationships, rejects a stale edit and preserves the graph in subsequent saves', async () => {
+    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
+    const empty = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
+    const lists = { uma: ['70101', '70102', '70201'], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] }
+    const state = {
+      slots: { ...empty, uma: { 'T1:1': '70101', 'T6:1': '70201' } },
+      excluded: { ...lists, uma: [] }, links: [],
+      franchiseRankings: { gen: { 'T1:1': 'gi-1' } },
+    }
+    const canon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, publishedAt: at.toISOString(), source: 'synthetic',
+      state, candidates: lists, batches: UMA_TIERS.map(({ id }, i) => ({ tier: id, batch: i + 1, outfits: [] })) }
+    await blobs.write(CANON_PATH, new TextEncoder().encode(JSON.stringify(canon)), ABSENT)
+    const relationshipPicks = [{ from: 'gi-1', to: '701' }]
+    await expect(store.saveCanon({ revision: 1, state: { ...state, relationshipPicks: [{ from: 'gi-1', to: '702' }] } }, catalog))
+      .rejects.toThrow(/Tiers 1–5/)
+    await store.saveCanon({ revision: 1, state: { ...state, relationshipPicks } }, catalog)
+    await expect(store.saveCanon({ revision: 1, state }, catalog)).rejects.toBeInstanceOf(RankerConflict)
+    await expect(store.saveCanon({ revision: 2, state }, catalog)).resolves.toMatchObject({ state: { relationshipPicks } })
+    const plan = await store.writePlan(catalog)
+    expect(plan.rankerCanon?.relationshipMap.links).toEqual([
+      { kind: 'manual', fromSection: 'gen', toSection: 'uma', from: 'gi-1', to: '701' },
+    ])
+    await store.saveCanon({ revision: 3, state: { ...state, relationshipPicks: [] } }, catalog)
+    expect((await store.writePlan(catalog)).rankerCanon?.relationshipMap.links).toEqual([])
+  })
+
   it('checks canon revisions and exports authored slots alongside the original art batches', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'T1', note: '' }] }, catalog)

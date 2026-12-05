@@ -1,8 +1,9 @@
 
 import { describe, expect, it } from 'vitest'
 import { BOARDS, FRANCHISE_RANKINGS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, emptyBoard, emptyCast, emptyProfiles, tierPlan, canonPlan,
-  currentManualRelationships, validateCanonRelationshipChanges, type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
-import { applyEdit, automaticDraft, available, bandLabel, laneLabel, laneTransfers, queueEdit, rankMove, relationshipCharacters, reviewFranchiseMove, seedRoster } from './model'
+  currentManualRelationships, relationshipPickCounts, relationshipPicksFor, relationshipRoster, validateCanonRelationshipChanges,
+  type BoardStates, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
+import { applyEdit, automaticDraft, available, bandLabel, laneLabel, laneTransfers, queueEdit, rankMove, reviewFranchiseMove, seedRoster } from './model'
 
 const outfit = (id: number) => ({
   id, title: 'Base', original: true, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' },
@@ -212,7 +213,7 @@ describe('preview edits', () => {
     expect(state.slots['elf-b']).toBe(roster.baseline.slots['elf-b'])
     expect(state.slots['elf-c']).toBe(roster.baseline.slots['elf-c'])
     expect(roster.batches[0]?.outfits).toEqual([90102, 90101])
-    expect(relationshipCharacters(roster, state, 'human')).toEqual([])
+    expect(relationshipRoster(state, roster.entries).some(({ board, entry }) => board === 'human' && entry.id === 'foe-h')).toBe(true)
   })
 
   it('requires an explicit swap for an occupied position and never shifts surrounding slots', () => {
@@ -287,20 +288,23 @@ describe('preview edits', () => {
       uma: { 'T2:1': '90201', 'T1:10': '90102', 'T1:2': '90101' },
       human: { 'T1:10': 'foe-c', 'T2:1': 'foe-h', 'T1:2': 'foe-z' },
     } }
-    expect(relationshipCharacters(roster, state, 'human').map(({ id }) => id)).toEqual(['foe-z', 'foe-c', 'foe-h'])
-    expect(relationshipCharacters(roster, state, 'uma').map(({ id }) => id)).toEqual(['90101', '90102', '90201'])
+    const ranked = relationshipRoster(state, roster.entries)
+    expect(ranked.filter(({ board }) => board === 'human').map(({ entry }) => entry.id)).toEqual(['foe-z', 'foe-c', 'foe-h'])
+    expect(ranked.filter(({ board }) => board === 'uma').map(({ entry }) => entry.id)).toEqual(['90101', '90102', '90201'])
   })
 
-  it('creates one directed relationship across bands and keeps it if the source leaves the ranked roster', () => {
+  it('allows an editable cross-board pick and parks it if either endpoint leaves the main tiers', () => {
     const { roster } = fixture()
-    const link = { lane: 'uma', from: 's90102', to: '902' } as const
-    const start = applyEdit(roster, roster.baseline, { kind: 'link', ...link })
-    expect(start.links).toEqual([link])
-    expect(relationshipCharacters(roster, start, 'uma').map(({ identity }) => identity)).not.toContain('902')
+    const link = { from: 's90102', to: 'foe-h' } as const
+    const initial = { ...roster.baseline, relationshipPicks: [] }
+    expect(applyEdit(roster, initial, { kind: 'link', from: 's90102', to: '902' })).toBe(initial)
+    const start = applyEdit(roster, initial, { kind: 'link', ...link })
+    expect(start.relationshipPicks).toEqual([link])
     expect(applyEdit(roster, start, { kind: 'link', ...link })).toBe(start)
     const next = applyEdit(roster, start, { kind: 'place', lane: 'uma', id: '90102', at: 'out' })
-    expect(next.links).toEqual([link])
-    expect(relationshipCharacters(roster, next, 'uma').map((entry) => entry.identity)).not.toContain('s90102')
+    const active = new Set(relationshipRoster(next, roster.entries).map(({ entry }) => entry.identity))
+    expect(next.relationshipPicks).toEqual([link])
+    expect(relationshipPickCounts(next.relationshipPicks!, active).get('foe-h')).toBeUndefined()
   })
 
   it('caps new manual picks at three, allows a shared target and rejects reverse picks and edits on mapped lanes', () => {
@@ -326,7 +330,7 @@ describe('preview edits', () => {
     const first = automaticDraft(roster, base, [ranking, link])
     expect(first.edits).toEqual([link])
     expect(first.state.slots.uma).toBe(base.slots.uma)
-    expect(first.state.links).toEqual([{ lane: 'uma', from: 's90102', to: '901' }])
+    expect(first.state.relationshipPicks?.find(({ from }) => from === 's90102')).toEqual({ from: 's90102', to: '901' })
     expect(automaticDraft(roster, first.state, [link])).toEqual({ edits: [link], state: first.state, conflicts: [] })
     const reverse = { kind: 'link', lane: 'uma', from: '901', to: 's90102' } as const
     expect(automaticDraft(roster, first.state, [reverse]).edits).toEqual([])
@@ -336,12 +340,33 @@ describe('preview edits', () => {
 
   it('allows a Human relationship across franchises on the Human board', () => {
     const { roster } = fixture()
-    const state = { ...roster.baseline, slots: {
+    const state = { ...roster.baseline, relationshipPicks: [], slots: {
       ...roster.baseline.slots, human: { 'T1:1': 'foe-h', 'T1:2': 'foe-c' }, 'elf-c': {},
     } }
-    const link = { lane: 'human', from: 'foe-h', to: 'foe-c' } as const
-    expect(applyEdit(roster, state, { kind: 'link', ...link }).links).toEqual([link])
-    expect(applyEdit(roster, state, { kind: 'link', ...link, to: 'foe-a' })).toBe(state)
+    const link = { from: 'foe-h', to: 'foe-c' } as const
+    expect(applyEdit(roster, state, { kind: 'link', ...link }).relationshipPicks).toContainEqual(link)
+    expect(applyEdit(roster, state, { kind: 'link', ...link, to: 'foe-a' }).relationshipPicks)
+      .toContainEqual({ from: 'foe-h', to: 'foe-a' })
+  })
+
+  it('lets role and franchise characters edit seeded picks and counts repeated targets once per relationship', () => {
+    const { roster, data } = fixture()
+    const state = { ...roster.baseline, franchiseRankings: { gen: { 'T1:5': 'foe-a' } } } as const
+    const initial = relationshipPicksFor(state, roster.entries)
+    expect(initial).toContainEqual({ from: 'foe-a', to: 's90102' })
+    const seeded = { ...state, relationshipPicks: initial }
+    const cleared = applyEdit(roster, seeded, { kind: 'unlink', from: 'foe-a', to: 's90102' })
+    const replaced = applyEdit(roster, cleared, { kind: 'link', from: 'foe-a', to: '901' })
+    const shared = applyEdit(roster, replaced, { kind: 'link', from: 'foe-h', to: '901' })
+    const eligible = new Set(relationshipRoster(shared, roster.entries).map(({ entry }) => entry.identity))
+    expect(relationshipPickCounts(shared.relationshipPicks!, eligible).get('901')).toBe(2)
+    expect(applyEdit(roster, shared, { kind: 'link', from: '901', to: 'foe-a' })).toBe(shared)
+    expect(applyEdit(roster, shared, { kind: 'link', from: 'foe-a', to: 'foe-c' })).toBe(shared)
+    const canon: RankerCanon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, source: 'synthetic',
+      publishedAt: data.builtAt, batches: roster.batches, candidates: roster.candidates, state: shared }
+    const exportLinks = canonPlan(canon, data.catalog, data.profiles).relationshipMap.links
+    expect(exportLinks.filter(({ to }) => to === '901')).toHaveLength(2)
+    expect(exportLinks).not.toContainEqual(expect.objectContaining({ from: 'foe-a', to: 's90102' }))
   })
 
   it('exports the nine same-slot directions and follows the current occupants', () => {

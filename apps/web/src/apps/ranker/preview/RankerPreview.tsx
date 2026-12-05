@@ -1,6 +1,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CANON_SLOT, FRANCHISE_RANKINGS, canAddCanonRelationship, currentManualRelationships, franchiseAssignments, parseRankerCanon, tierPlan,
+import { CANON_SLOT, FRANCHISE_RANKINGS, franchiseAssignments, parseRankerCanon, relationshipKey, relationshipPicksFor, tierPlan,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import { Navigate } from 'react-router'
 import { ApiError, request } from '../../../api/client'
@@ -29,6 +29,8 @@ const describeDestination = (at: FranchiseEdit['at']) => {
 
 function isEdit(value: unknown): value is Edit {
   if (typeof value !== 'object' || value === null || !('kind' in value)) return false
+  if (value.kind === 'link' || value.kind === 'unlink') return 'from' in value && 'to' in value &&
+    typeof value.from === 'string' && typeof value.to === 'string'
   if (value.kind === 'franchise-place') return 'board' in value && FRANCHISE_RANKINGS.some(({ id }) => id === value.board) &&
     'id' in value && typeof value.id === 'string' && 'from' in value && (value.from === null || typeof value.from === 'string' && CANON_SLOT.test(value.from)) &&
     'at' in value && typeof value.at === 'string' && (value.at === 'shortlist' || value.at === 'out' || CANON_SLOT.test(value.at)) &&
@@ -41,8 +43,7 @@ function isEdit(value: unknown): value is Edit {
     typeof value.at === 'string' && (slotPattern.test(value.at) || value.at === 'shortlist' || value.at === 'out') &&
     (!('replace' in value) || typeof value.replace === 'string') &&
     (!('restore' in value) || value.restore === true && value.at === 'shortlist')
-  return (value.kind === 'link' || value.kind === 'unlink') && 'from' in value && 'to' in value &&
-    typeof value.from === 'string' && typeof value.to === 'string'
+  return false
 }
 
 function savedEdits(key: string): Edit[] {
@@ -83,7 +84,11 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const [query, setQuery] = useState('')
   const [choice, setChoice] = useState<Choice | null>(null)
   const [place, setPlace] = useState<Placement | undefined>()
-  const state = useMemo(() => edits.reduce((previous, edit) => applyEdit(roster, previous, edit), published?.state ?? roster.baseline), [edits, roster, published])
+  const state = useMemo(() => {
+    const start = published?.state ?? roster.baseline
+    const seeded: PreviewState = { ...start, relationshipPicks: relationshipPicksFor(start, roster.entries) }
+    return edits.reduce((previous, edit) => applyEdit(roster, previous, edit), seeded)
+  }, [edits, roster, published])
   const lane = LANES.find(({ id }) => id === view)?.id
   const franchise = FRANCHISE_RANKINGS.find(({ id }) => view === `franchise-${id}`)
   const entry = choice && roster.entries.get(choice.id)
@@ -116,9 +121,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     }
   }, [key])
   const edit = (change: Edit): boolean => {
-    if ((inFlight.current && !isAutomaticEdit(change)) ||
-        (change.kind === 'link' && !canAddCanonRelationship(currentManualRelationships(state.links), change)) ||
-        applyEdit(roster, state, change) === state) return false
+    if ((inFlight.current && !isAutomaticEdit(change)) || applyEdit(roster, state, change) === state) return false
     if (!inFlight.current) {
       setSaveMessage('')
       if (isAutomaticEdit(change)) { retriedConflict.current = false; setAutoPaused(false) }
@@ -129,10 +132,10 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   }
   const publish = useCallback(async (batch: Edit[], desired: PreviewState, auto: boolean) => {
     if (!published || !batch.length || inFlight.current) return
-    const linkKey = ({ lane, from, to }: PreviewState['links'][number]) => `${lane}/${from}/${to}`
-    const intended = new Map(batch.filter(isRelationshipEdit).map((change) => [linkKey(change), change.kind === 'link']))
-    const actual = new Set(desired.links.map(linkKey))
-    const sent = new Set(batch.filter((change) => !isRelationshipEdit(change) || intended.get(linkKey(change)) === actual.has(linkKey(change))))
+    const intended = new Map(batch.filter(isRelationshipEdit).map((change) => [relationshipKey(change), change.kind === 'link']))
+    const actual = new Set(desired.relationshipPicks?.map(relationshipKey))
+    const sent = new Set(batch.filter((change) => !isRelationshipEdit(change) ||
+      intended.get(relationshipKey(change)) === actual.has(relationshipKey(change))))
     const label = batch.some((change) => change.kind === 'franchise-place' && !isExclusionEdit(change)) ? 'Ranking changes' :
       batch.some(isExclusionEdit) ? (batch.some(isRelationshipEdit) ? 'Not Using and relationship changes' : 'Not Using changes') : 'Relationships'
     if (!sent.size) {
