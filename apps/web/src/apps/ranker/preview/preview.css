@@ -192,6 +192,8 @@ button.rp-candidate:hover { background: #e9f0e5; }
 .rp-picker-card .rp-avatar { width: 60px; height: 60px; }
 .rp-picker-card :is(strong,small) { max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: .67rem; }
 .rp-picker-card small { color: var(--rp-muted); font-size: .6rem; }
+.rp-pick-count { color: var(--rp-pine); font-size: .69rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.rp-picker-card .rp-pick-count { color: var(--rp-pine); font-size: .69rem; }
 .rp-rel-actions { display: flex; justify-content: flex-end; }
 .rp-rel-picks { display: grid; gap: 7px; padding: 9px; }
 .rp-rel-picks header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
