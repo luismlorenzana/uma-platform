@@ -408,5 +408,5 @@ export function automaticDraft(roster: Roster, published: PreviewState, draft: r
     edits.push(edit)
     state = next
   }
-  return { edits, state, conflicts: [...conflicts.values()] }
+  return { edits, state: edits.length ? state : published, conflicts: [...conflicts.values()] }
 }
