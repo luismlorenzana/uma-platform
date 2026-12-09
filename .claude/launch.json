@@ -74,6 +74,23 @@
       "port": 4322
     },
     {
+      "name": "story-sandbox-valley",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "../uma-story-valley",
+        "exec",
+        "node",
+        "--env-file=../uma-story-authoring/content/farm/sandbox-valley.env",
+        "--no-warnings",
+        "--experimental-strip-types",
+        "--import",
+        "tsx",
+        "hub.mjs"
+      ],
+      "port": 4325
+    },
+    {
       "name": "art-reviews",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
