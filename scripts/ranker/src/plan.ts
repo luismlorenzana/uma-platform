@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
   BOARDS, CANON_PATH, buildCatalog, CAST_GAMES, emptyBoard, emptyCast, emptyLegacy, emptyQuest, IMPORTED, parseBoard, parseCast, parseEnemyCatalog, parseEnemyImport, parseLegacy, parseProfiles, parseQuestCast, parseRankerCanon, parseRemoved,
-  ENEMY_RANK_GAMES, enemyRankPath, parseEnemyRankBoard, pools, questAtCanonCutover, questCandidates, rankedIdentities, retireTiers, seedQuestCast, tierPlan, validateCanonCatalog,
+  CYBERPUNK_PARTIES_PATH, parseCyberpunkParties, ENEMY_RANK_GAMES, enemyRankPath, parseEnemyRankBoard, pools, questAtCanonCutover, questCandidates, rankedIdentities, retireTiers, seedQuestCast, tierPlan, validateCanonCatalog,
   type BoardId, type BoardState, type BoardStates, type EnemyImport,
 } from '@uma-platform/tiers'
 import { content, gcloud, localRelease, mirror, releaseInputs, REMOTE } from './lib.js'
@@ -28,7 +28,7 @@ try {
   // The bucket's side, as it is now: boards, profiles, the catalog files, and the plan's generation to replace.
   const generation = gcloud(['objects', 'describe', `${REMOTE}/plan.json`, '--format=value(generation)'], { allowFail: true }).trim() || '0'
   const questGeneration = gcloud(['objects', 'describe', `${REMOTE}/casts/quest.json`, '--format=value(generation)'], { allowFail: true }).trim() || '0'
-  for (const dir of ['boards', 'catalog', 'imports', 'casts', 'enemy-ranks']) mkdirSync(join(work, dir))
+  for (const dir of ['boards', 'catalog', 'imports', 'casts', 'enemy-ranks', 'parties']) mkdirSync(join(work, dir))
   gcloud(['cp', `${REMOTE}/boards/*.json`, `${join(work, 'boards')}/`])
   gcloud(['cp', `${REMOTE}/profiles.json`, `${work}/`])
   gcloud(['cp', `${REMOTE}/legacy.json`, `${work}/`], { allowFail: true })
@@ -36,6 +36,12 @@ try {
   gcloud(['cp', `${REMOTE}/catalog/removed.json`, `${join(work, 'catalog')}/`], { allowFail: true })
   gcloud(['cp', `${REMOTE}/casts/*.json`, `${join(work, 'casts')}/`], { allowFail: true })
   gcloud(['cp', `${REMOTE}/enemy-ranks/*.json`, `${join(work, 'enemy-ranks')}/`], { allowFail: true })
+  const rankerPaths = gcloud(['ls', `${REMOTE}/`]).trim().split(/\r?\n/)
+  if (rankerPaths.includes(`${REMOTE}/parties/`)) {
+    const partyFiles = gcloud(['ls', `${REMOTE}/parties/`]).trim().split(/\r?\n/)
+    const cyberpunkFile = `${REMOTE}/${CYBERPUNK_PARTIES_PATH}`
+    if (partyFiles.includes(cyberpunkFile)) gcloud(['cp', cyberpunkFile, join(work, CYBERPUNK_PARTIES_PATH)])
+  }
   gcloud(['cp', `${REMOTE}/${CANON_PATH}`, join(work, CANON_PATH)], { allowFail: true })
   gcloud(['cp', `${REMOTE}/imports/*.json`, `${join(work, 'imports')}/`], { allowFail: true })
   const read = (path: string): unknown => JSON.parse(readFileSync(join(work, path), 'utf8')) as unknown
@@ -94,7 +100,9 @@ try {
     gcloud(['cp', '--if-generation-match=0', path, `${REMOTE}/casts/quest.json`])
     console.log('Initialized Quest’s party cast from Cyberpunk suggestions.')
   }
-  const plan = tierPlan(catalog, boards, profiles, now, casts, quest, canon, enemyRanks)
+  const rawCyberpunk = optional(CYBERPUNK_PARTIES_PATH)
+  const cyberpunkParties = rawCyberpunk === null ? undefined : parseCyberpunkParties(rawCyberpunk)
+  const plan = tierPlan(catalog, boards, profiles, now, casts, quest, canon, enemyRanks, cyberpunkParties)
 
   const out = resolve(mirror, checkCanon ? 'canon-review-plan.json' : 'plan.json')
   mkdirSync(mirror, { recursive: true })

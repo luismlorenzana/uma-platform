@@ -26,7 +26,8 @@ export class RankerController {
       this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.casts(), this.store.quest(), this.store.canon(),
     ])
     return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, states, profiles: profiles.profiles, casts,
-      quest: quest.cast, canon: canon.canon, imports: loaded.imports }
+      quest: quest.cast, canon: canon.canon, imports: loaded.imports,
+      ...(!canon.canon && { partyCanon: await this.store.partyCanon() }) }
   }
 
   /** A few numbers for the home tile (AP4). */
@@ -47,6 +48,16 @@ export class RankerController {
   @Get('plan')
   async plan() {
     return this.store.writePlan((await this.catalogs.get()).catalog)
+  }
+
+  @Get('parties/cyberpunk')
+  async cyberpunkParties() {
+    return (await this.store.cyberpunkParties()).cast
+  }
+
+  @Put('parties/cyberpunk')
+  async saveCyberpunkParties(@Body() body: unknown) {
+    return guarded(async () => this.store.saveCyberpunkParties(body, (await this.catalogs.get()).catalog))
   }
 
   @Get('enemy-ranks/:game')

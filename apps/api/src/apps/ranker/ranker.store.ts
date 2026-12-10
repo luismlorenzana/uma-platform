@@ -4,10 +4,11 @@
 // P192 is read on its new scale (A and B unranked) and written that way on its next save.
 import {
   BOARDS, CANON_PATH, CAST_GAMES, ENEMY_RANK_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest,
+  CYBERPUNK_PARTIES_PATH, canonEntries, cyberpunkPartyRanks, emptyCyberpunkParties, parseCyberpunkParties, validateCyberpunkParties,
   enemyRankCandidates, enemyRankPath, identities, identityByOutfit, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
   pools, profileProblems, pruneCanonRelationships, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipChanges,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
-  type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
+  type CyberpunkParties, type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
 } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
@@ -35,7 +36,7 @@ function knownIds(board: BoardId, catalog: TierCatalog): Set<string> {
 
 export class RankerStore {
   constructor(private readonly blobs: BlobStore, private readonly now: () => Date = () => new Date(),
-    private readonly questBlobs = blobs, private readonly enemyRankBlobs = blobs) {}
+    private readonly questBlobs = blobs, private readonly previewBlobs = blobs) {}
 
   async board(id: BoardId): Promise<{ state: BoardState; generation: string }> {
     const blob = await this.blobs.read(boardPath(id))
@@ -165,7 +166,7 @@ export class RankerStore {
   }
 
   private async enemyRankBoard(game: EnemyRankGame) {
-    const blob = await this.enemyRankBlobs.read(enemyRankPath(game))
+    const blob = await this.previewBlobs.read(enemyRankPath(game))
     return blob ? { board: parseEnemyRankBoard(parse(blob.bytes), game), generation: blob.generation } :
       { board: emptyEnemyRankBoard(game), generation: ABSENT }
   }
@@ -203,9 +204,42 @@ export class RankerStore {
       throw new RankerInvalid('An enemy rank names an unknown or unavailable character.')
     }
     const saved = { ...requested, revision: current.board.revision + 1 }
-    if (await this.enemyRankBlobs.write(enemyRankPath(game), json(saved), current.generation) === null) {
+    if (await this.previewBlobs.write(enemyRankPath(game), json(saved), current.generation) === null) {
       throw new RankerConflict((await this.enemyRankBoard(game)).board)
     }
+    return saved
+  }
+
+  async partyCanon(): Promise<RankerCanon | null> {
+    const { canon } = await this.canon()
+    if (canon || this.questBlobs === this.blobs) return canon
+    const reference = await this.blobs.read(CANON_PATH)
+    return reference ? parseRankerCanon(parse(reference.bytes)) : null
+  }
+
+  async cyberpunkParties(): Promise<{ cast: CyberpunkParties; generation: string }> {
+    const blob = await this.previewBlobs.read(CYBERPUNK_PARTIES_PATH)
+    return blob ? { cast: parseCyberpunkParties(parse(blob.bytes)), generation: blob.generation } :
+      { cast: emptyCyberpunkParties(), generation: ABSENT }
+  }
+
+  async saveCyberpunkParties(value: unknown, catalog: TierCatalog): Promise<CyberpunkParties> {
+    let requested: CyberpunkParties
+    try { requested = parseCyberpunkParties(value) } catch (error) { throw new RankerInvalid((error as Error).message) }
+    const current = await this.cyberpunkParties()
+    if (requested.revision !== current.cast.revision) throw new RankerConflict(current.cast)
+    const [canon, { profiles }] = await Promise.all([this.partyCanon(), this.profiles()])
+    try {
+      validateCyberpunkParties(requested, current.cast, cyberpunkPartyRanks(canon?.state), canonEntries(catalog, profiles))
+    } catch (error) {
+      throw new RankerInvalid((error as Error).message)
+    }
+    const saved = { ...requested, revision: current.cast.revision + 1, updatedAt: this.now().toISOString() }
+    if (await this.previewBlobs.write(CYBERPUNK_PARTIES_PATH, json(saved), current.generation) === null) {
+      throw new RankerConflict((await this.cyberpunkParties()).cast)
+    }
+    // Keep the local cast isolated from the mirrored Story plan.
+    if (this.previewBlobs === this.blobs) await this.writePlan(catalog)
     return saved
   }
 
@@ -213,10 +247,10 @@ export class RankerStore {
   async writePlan(catalog: TierCatalog): Promise<ReturnType<typeof tierPlan>> {
     for (;;) {
       const current = await this.questBlobs.read(PLAN)
-      const [boards, { profiles }, casts, { cast }, { canon }, enemyRanks] = await Promise.all([
-        this.boards(), this.profiles(), this.casts(), this.quest(), this.canon(), this.enemyRankBoards(),
+      const [boards, { profiles }, casts, { cast }, { canon }, enemyRanks, { cast: cyberpunkParties }] = await Promise.all([
+        this.boards(), this.profiles(), this.casts(), this.quest(), this.canon(), this.enemyRankBoards(), this.cyberpunkParties(),
       ])
-      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon, enemyRanks)
+      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon, enemyRanks, cyberpunkParties)
       if (await this.questBlobs.write(PLAN, json(plan), current?.generation ?? ABSENT) !== null) return plan
     }
   }

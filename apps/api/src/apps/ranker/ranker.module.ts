@@ -18,7 +18,7 @@ const blobs = rankerBlobs()
 const questBlobs = process.env.RANKER_PREVIEW_QUEST_DIR && !process.env.CONTENT_BUCKET
   ? new DirectoryBlobStore(resolve(process.cwd(), process.env.RANKER_PREVIEW_QUEST_DIR))
   : blobs
-const enemyRankBlobs = process.env.RANKER_PREVIEW_ROOT && !process.env.CONTENT_BUCKET
+const previewBlobs = process.env.RANKER_PREVIEW_ROOT && !process.env.CONTENT_BUCKET
   ? new DirectoryBlobStore(resolve(process.cwd(), process.env.RANKER_PREVIEW_ROOT))
   : blobs
 const assets: FileSource = { read: async (path) => (await blobs.read(path))?.bytes ?? null }
@@ -48,7 +48,7 @@ const pack: FileSource = { read: (path) => {
   ] })],
   controllers: [RankerController],
   providers: [
-    { provide: RANKER_STORE, useFactory: () => new RankerStore(blobs, undefined, questBlobs, enemyRankBlobs) },
+    { provide: RANKER_STORE, useFactory: () => new RankerStore(blobs, undefined, questBlobs, previewBlobs) },
     { provide: RANKER_CATALOG, useFactory: () => new CatalogService(releaseSource(release()), blobs) },
   ],
 })
