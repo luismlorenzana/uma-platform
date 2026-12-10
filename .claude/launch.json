@@ -78,7 +78,7 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "-C",
-        "../uma-story-valley",
+        "../uma-story-authoring",
         "exec",
         "node",
         "--env-file=../uma-story-authoring/content/farm/sandbox-valley.env",
