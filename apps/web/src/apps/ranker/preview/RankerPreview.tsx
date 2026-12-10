@@ -7,6 +7,7 @@ import { ApiError, request } from '../../../api/client'
 import type { RankerData } from '../data'
 import { CandidatePools, TierRows, type BandSet, type Choice } from './Board'
 import { CharacterDialog } from './CharacterDialog'
+import { CyberpunkParties } from './CyberpunkParties'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { FranchiseBoard } from './FranchiseBoard'
 import { Relationships } from './Relationships'
@@ -16,7 +17,7 @@ import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPor
   type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
-type View = Lane | `franchise-${FranchiseRanking}` | 'relationships' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
+type View = Lane | `franchise-${FranchiseRanking}` | 'relationships' | 'cyberpunk-parties' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 
 const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
@@ -55,10 +56,11 @@ function savedEdits(key: string): Edit[] {
   }
 }
 
-function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits }: {
+function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, choosePortraits }: {
   roster: Roster
   portraits: PortraitCatalog
   canon?: RankerCanon
+  partyCanon?: RankerCanon
   portraitMode: PortraitMode
   choosePortraits: (mode: PortraitMode) => void
 }) {
@@ -76,7 +78,9 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const [capture, setCapture] = useState('')
   const [view, setView] = useState<View>(() => {
     if (!previewMode && !canon) return 'franchise-uma'
-    const tab = new URLSearchParams(window.location.search).get('enemy-ranks')
+    const params = new URLSearchParams(window.location.search)
+    if (params.get('tab') === 'cyberpunk-parties') return 'cyberpunk-parties'
+    const tab = params.get('enemy-ranks')
     return tab === 'cyberpunk' || tab === 'quest' ? `enemy-ranks-${tab}` : 'franchise-uma'
   })
   const [bandSet, setBandSet] = useState<BandSet>('tiers')
@@ -94,6 +98,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
   const entry = choice && roster.entries.get(choice.id)
   const showEnemyRanks = previewMode || Boolean(published)
   const onEnemyRanks = showEnemyRanks && view.startsWith('enemy-ranks-')
+  const onCyberpunkParties = view === 'cyberpunk-parties'
+  const [openedCyberpunkParties, setOpenedCyberpunkParties] = useState(onCyberpunkParties)
   const pendingAutomatic = edits.some(isAutomaticEdit)
   const pendingPlacements = edits.some((change) => !isAutomaticEdit(change))
   const automatic = useMemo(() => published && automaticDraft(roster, published.state, edits), [edits, published, roster])
@@ -221,7 +227,19 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
     return () => window.removeEventListener('beforeunload', preventLoss)
   }, [storageFailed, edits.length])
 
-  const changeView = (next: View) => { setView(next); setQuery(''); setPlace(undefined); setChoice(null); setShowExcluded(false) }
+  const changeView = (next: View) => {
+    if (next === 'cyberpunk-parties' || view === 'cyberpunk-parties') {
+      const url = new URL(window.location.href)
+      url.hash = ''
+      if (next === 'cyberpunk-parties') {
+        setOpenedCyberpunkParties(true)
+        url.searchParams.set('tab', 'cyberpunk-parties')
+        url.searchParams.delete('enemy-ranks')
+      } else url.searchParams.delete('tab')
+      window.history.replaceState(window.history.state, '', url)
+    }
+    setView(next); setQuery(''); setPlace(undefined); setChoice(null); setShowExcluded(false)
+  }
   const vacancy = (next: Lane, at: Placement) => {
     if (lane === next && place === at) document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })
     changeView(next)
@@ -256,7 +274,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
           <div><dt>Party picks</dt><dd>{LANES.slice(1, 5).reduce((count, { id }) => count + Object.values(state.slots[id]).filter(Boolean).length, 0)}</dd></div>
         </dl>
       </section>
-      {previewMode && !published && !onEnemyRanks && <div className="rp-preview-controls">
+      {previewMode && !published && !onEnemyRanks && !onCyberpunkParties && <div className="rp-preview-controls">
         <span role="status">{capture}</span>
         <button type="button" onClick={() => void captureCanon()}>Capture canon ({edits.length} edits)</button>
       </div>}
@@ -264,6 +282,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
         {FRANCHISE_RANKINGS.map(({ id, label }) => <button type="button" key={id} aria-pressed={view === `franchise-${id}`}
           onClick={() => changeView(`franchise-${id}`)}>{label}</button>)}
         <button type="button" aria-pressed={view === 'relationships'} onClick={() => changeView('relationships')}>Relationships</button>
+        <button type="button" aria-pressed={onCyberpunkParties} onClick={() => changeView('cyberpunk-parties')}>Cyberpunk Parties</button>
         <select className="rp-role-nav" aria-label="Role rankings" value={lane ?? ''} onChange={(event) => changeView(event.target.value as Lane)}>
           <option value="" disabled>Role rankings</option>
           {LANES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
@@ -290,7 +309,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
             {PORTRAIT_MODES.map(({ id, name }) => <button type="button" key={id} aria-pressed={portraitMode === id}
               onClick={() => choosePortraits(id)}>{name}</button>)}
           </div>
-          {!onEnemyRanks && <div className="rp-preview-controls">
+          {!onEnemyRanks && !onCyberpunkParties && <div className="rp-preview-controls">
             <span role="status">
               {published ? saveMessage || (pendingAutomatic ? 'Automatic edits pending.' : '') : edits.length ? 'Draft edits' : 'Imported snapshot'}
               {edits.length > 0 && (storageFailed ? ' Keep this page open. Browser storage failed.' :
@@ -302,7 +321,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
               onClick={publishManual}>Publish changes</button>}
           </div>}
         </div>
-        {automatic && automatic.conflicts.length > 0 && <section className="rp-board rp-save-conflicts" aria-label="Ranking moves to review">
+        {!onCyberpunkParties && automatic && automatic.conflicts.length > 0 && <section className="rp-board rp-save-conflicts" aria-label="Ranking moves to review">
           <h2>Ranking moves to review</h2>
           <p>The source or destination differs from the current cloud ranking. These moves are still in this browser.</p>
           <ul>{automatic.conflicts.map((move) => {
@@ -329,6 +348,8 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
             target={place} select={setChoice} clearTarget={() => setPlace(undefined)} />
         </>}
         {view === 'relationships' && <Relationships roster={roster} state={state} portraits={portraits} edit={edit} />}
+        {openedCyberpunkParties && <CyberpunkParties active={onCyberpunkParties} roster={roster}
+          state={published?.state ?? partyCanon?.state ?? roster.baseline} portraits={portraits} />}
         {showEnemyRanks && ENEMY_RANK_TABS.map(({ id }) => <EnemyRankings key={id} game={id}
           active={view === `enemy-ranks-${id}`} live={Boolean(published)} portraits={portraits} />)}
       </div>
@@ -341,6 +362,7 @@ function PreviewEditor({ roster, portraits, canon, portraitMode, choosePortraits
 export default function RankerPreview({ live = false }: { live?: boolean }) {
   const [roster, setRoster] = useState<Roster | null>(null)
   const [canon, setCanon] = useState<RankerCanon>()
+  const [partyCanon, setPartyCanon] = useState<RankerCanon>()
   const [fallback, setFallback] = useState(false)
   const [worlds, setWorlds] = useState<PublishedWorld[]>([])
   const [questPortraits, setQuestPortraits] = useState<QuestPortraitIndex | null>(null)
@@ -373,6 +395,7 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
       const active = live ? data.canon ?? undefined : undefined
       const baseline = plan ?? tierPlan(data.catalog, data.states, data.profiles, data.builtAt, data.casts, data.quest)
       setCanon(active)
+      setPartyCanon(data.canon ?? data.partyCanon ?? undefined)
       setRoster(seedRoster(data, baseline, seedRelease, active))
     })
       .catch((failure: unknown) => {
@@ -394,7 +417,7 @@ export default function RankerPreview({ live = false }: { live?: boolean }) {
   }, [live])
 
   if (fallback) return <Navigate to="/ranker/legacy" replace />
-  if (roster) return <PreviewEditor roster={roster} portraits={portraits} canon={canon}
+  if (roster) return <PreviewEditor roster={roster} portraits={portraits} canon={canon} partyCanon={partyCanon}
     portraitMode={portraitMode} choosePortraits={choosePortraits} />
   return <div className="rp rp-loading" role={error ? 'alert' : 'status'}>
     <h1>Uma Ranker</h1>

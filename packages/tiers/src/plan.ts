@@ -9,8 +9,9 @@ import {
 import { defaultOutfit, identities, identityByOutfit, outfitPick, ownOutfits, playstyleOf, type UmaIdentity, type UmaProfiles } from './profiles.js'
 import { CAST_GAMES, castPlan, emptyCast, type CastGame, type EnemyCast } from './cast.js'
 import { questCandidates, questPlan, seedQuestCast, type QuestCast } from './quest-cast.js'
-import { boardsWithCanon, canonPlan, type RankerCanon } from './ranker-canon.js'
+import { boardsWithCanon, canonEntries, canonPlan, type RankerCanon } from './ranker-canon.js'
 import { enemyRankPlan, type EnemyRankBoard, type EnemyRankGame } from './enemy-ranks.js'
+import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, type CyberpunkParties } from './cyberpunk-parties.js'
 
 export type Pools = Record<BoardId, PoolMember[]>
 
@@ -80,7 +81,7 @@ const group = (i: RankedIdentity): number => (inBatch(i) ? 0 : i.tier === null ?
 /** The plan every later tool reads (schema 2, P131); since P193 with each game's enemy casting. */
 export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profiles: UmaProfiles, generatedAt: string,
   casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null, canon?: RankerCanon | null,
-  enemyRanks: Partial<Record<EnemyRankGame, EnemyRankBoard>> = {}) {
+  enemyRanks: Partial<Record<EnemyRankGame, EnemyRankBoard>> = {}, cyberpunkParties: CyberpunkParties = emptyCyberpunkParties()) {
   const states = boardsWithCanon(sourceBoards, canon)
   const all = pools(catalog, states, profiles), stats = allStats(catalog, states, profiles, all)
   const umas = new Map(catalog.umas.map((u) => [u.id, u])), enemies = new Map(catalog.enemies.map((u) => [u.id, u]))
@@ -131,7 +132,8 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     playstyles: playstyleCounts(catalog, states, profiles),
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
     enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, sourceBoards, cyberpunkRanked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
-    partyCasts: { quest: questPlan(ranked, questPool, parties) },
+    partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: cyberpunkPartyPlan(cyberpunkParties,
+      cyberpunkPartyRanks(canon?.state), canonEntries(catalog, profiles)) },
     artTaxonomy: ART_TAXONOMY,
     enemyRanks: enemyRankPlan(enemyRanks, questPool),
     ...(canon ? { rankerCanon: canonPlan(canon, catalog, profiles) } : {}),
