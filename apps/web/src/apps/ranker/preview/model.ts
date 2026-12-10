@@ -1,6 +1,6 @@
 
 import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise,
-  canPickRelationship, relationshipKey, relationshipPicksFor, relationshipRoster,
+  canPickRelationship, pruneRelationshipState, relationshipKey, relationshipPicksFor, relationshipRoster,
   type CanonLane, type CanonLaneValues, type CanonSlot, type CanonState, type Franchise, type RelationshipPick,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import type { RankerData } from '../data'
@@ -417,5 +417,5 @@ export function automaticDraft(roster: Roster, published: PreviewState, draft: r
     edits.push(edit)
     state = next
   }
-  return { edits, state: edits.length ? state : published, conflicts: [...conflicts.values()] }
+  return { edits, state: edits.length ? pruneRelationshipState(state, roster.entries) : published, conflicts: [...conflicts.values()] }
 }
