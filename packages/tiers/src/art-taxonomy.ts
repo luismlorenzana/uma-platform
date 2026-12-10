@@ -1,3 +1,5 @@
+import { ART_FRANCHISE_BOARDS } from './art-franchise-boards.js'
+
 /** Shared names for galleries and publish catalogs. Saved Ranker and game IDs keep their original values. */
 export const ART_UNIVERSES = [
   { id: 'uma-farm', label: 'Uma Farm', legacy: 'farm-life', enemyBoard: null },
@@ -26,6 +28,8 @@ export const ART_TAXONOMY = {
   characterRoot: 'character-art',
   enemyRoot: 'enemy-art',
   universes: ART_UNIVERSES,
+  characterGrouping: 'franchise-board',
+  boards: ART_FRANCHISE_BOARDS,
   roles: ART_ROLES,
   categories: ART_CATEGORIES,
 } as const

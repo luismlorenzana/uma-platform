@@ -30,6 +30,11 @@ uma-platform also runs **the Uma Platform app** (P127, [design](platform-app/REA
 platform's own tools, in uma-rpg's project with every piece its own, like the games. It reads master data and what the
 games publish, and writes only to its own bucket.
 
+Character Art uses `character-art/<universe>/<board>/<actor>/<category>`. The five Ranker franchise boards supply
+membership and order for tiers 1–5. Publication writes `character-art/<universe>/<board>/<category>/board-index.json`
+with checksum-pinned references to the existing media. The lower-level art sources and game release recipes keep stable
+object names. Enemy Art follows `enemy-art/<universe>/<category>` and its own Ranker boards.
+
 `uma-planner` is **not part of this initiative** (P12). It may be used once as a source for initial loads into
 uma-platform. It never consumes uma-platform.
 
