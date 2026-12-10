@@ -1,9 +1,10 @@
-import { Controller, Get, Header, Module, NotFoundException, Param } from '@nestjs/common'
+import { Controller, Get, Header, Module, NotFoundException, Param, Query } from '@nestjs/common'
 import { PrivatePackModule } from '@luismlorenzana/uma-server/content'
 import { resolve } from 'node:path'
-import { ART_CATEGORIES, ART_ROLES, ART_UNIVERSES } from '@uma-platform/tiers'
+import { ART_CATEGORIES, ART_ROLES, ART_UNIVERSES, boardArtAssets, readArtFranchiseBoards } from '@uma-platform/tiers'
 import { blobStore, type BlobStore } from '../../store/blob-store'
 import { publishedArtMedia } from '../../store/art-media'
+import { CatalogCache } from '../../store/catalog-cache'
 
 type Row = Record<string, unknown>
 const row = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {}
@@ -26,6 +27,10 @@ const defineStore = (root: string, env: string) => blobStore({
 })
 const characters = defineStore('character-art', 'CHARACTER_ART_DIR')
 const enemies = defineStore('enemy-art', 'ENEMY_ART_DIR')
+const ranker = blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'ranker/',
+  dir: resolve(process.cwd(), process.env.RANKER_DIR ?? '../../content/authoring/ranker') })
+const artBoards = new CatalogCache<ReturnType<typeof readArtFranchiseBoards>>()
+const roleAlbums = new Map<string, CatalogCache<Awaited<ReturnType<typeof readAlbum>>>>()
 
 /** Only validated, published media can be served through the owner-authenticated pack routes. */
 const imageRoute = (store: BlobStore) => ({ read: async (path: string) => (await store.read(path))?.bytes ?? null })
@@ -121,8 +126,66 @@ export function parseExpressionRecipe(value: unknown, folder: string) {
   return recipe
 }
 
+async function readBoard(world: string, board: string) {
+  if (!universeIds.has(world)) throw new NotFoundException()
+  const catalog = await artBoards.get(async () => {
+    const file = await ranker.read('plan.json')
+    if (!file) throw new NotFoundException('The Ranker export is unavailable.')
+    return readArtFranchiseBoards(JSON.parse(new TextDecoder().decode(file.bytes)))
+  })
+  const entry = catalog.boards.find(candidate => candidate.id === board)
+  if (!entry) throw new NotFoundException()
+  return { ...entry, revision: catalog.revision }
+}
+
+async function publishedBoardCatalog(world: string, board: string, category: string, revision: number) {
+  const file = await characters.read(`${world}/${board}/${category}/board-index.json`)
+  if (!file) return
+  const catalog = row(JSON.parse(new TextDecoder().decode(file.bytes)))
+  if (catalog.rankerRevision !== revision) return
+  if (catalog.schemaVersion !== 1 || catalog.kind !== 'uma-franchise-art-catalog' || catalog.world !== world ||
+      catalog.board !== board || catalog.category !== category || !Array.isArray(catalog.assets)) {
+    throw new Error('Invalid published Character Art board.')
+  }
+  return catalog.assets.map(raw => {
+    const asset = row(raw)
+    const path = typeof asset.path === 'string' ? asset.path : ''
+    const role = ART_ROLES.find(candidate => path.startsWith(`${world}/${candidate.id}/${category}/images/`))
+    if (!role) throw new Error('A Character Art board references media outside its category.')
+    const [entry] = parseAlbum({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [asset] }, `${world}/${role.id}/${category}`)
+    const { file: source, ...info } = entry!
+    return { ...info, url: '/api/character-art/media/' + source }
+  })
+}
+
+function publishedByCategory(world: string, category: string) {
+  const key = world + '/' + category
+  let cache = roleAlbums.get(key)
+  if (!cache) roleAlbums.set(key, cache = new CatalogCache())
+  return cache.get(async () =>
+    (await Promise.all(ART_ROLES.map(role => readAlbum(characters, 'character-art', [world, role.id, category])))).flat())
+}
+
 @Controller('character-art')
 class CharacterArtController {
+  @Get(':world/boards/:board')
+  @Header('Cache-Control', 'private, no-cache')
+  roster(@Param('world') world: string, @Param('board') board: string) {
+    return readBoard(world, board)
+  }
+
+  @Get(':world/boards/:board/:category')
+  @Header('Cache-Control', 'private, no-cache')
+  async boardAlbum(@Param('world') world: string, @Param('board') board: string, @Param('category') category: string,
+    @Query('actor') identity?: string) {
+    if (!categoryIds.has(category)) throw new NotFoundException()
+    const boardEntry = await readBoard(world, board)
+    const actors = identity === undefined ? boardEntry.actors : boardEntry.actors.filter(actor => actor.identity === identity)
+    if (identity !== undefined && !actors.length) throw new NotFoundException()
+    const assets = await publishedBoardCatalog(world, board, category, boardEntry.revision) ?? await publishedByCategory(world, category)
+    return boardArtAssets(actors, assets)
+  }
+
   @Get(':world/:role/expressions/recipe')
   @Header('Cache-Control', 'private, no-cache')
   async expressionRecipe(@Param('world') world: string, @Param('role') role: string) {

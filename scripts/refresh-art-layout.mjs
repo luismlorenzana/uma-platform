@@ -35,4 +35,8 @@ if (hasLayout.every(value => !value)) {
   const verifiedStage = await realpath(stage)
   if (dirname(verifiedStage) !== await realpath(work)) throw new Error('The publication stage is outside its cache folder')
   await rm(verifiedStage, { recursive: true })
+  const boards = spawnSync(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning',
+    fileURLToPath(new URL('./publish-franchise-art.mjs', import.meta.url)), 'uma-farm', 'uma-cyberpunk',
+    ...(args.includes('--dry-run') ? ['--dry-run'] : [])], { stdio: 'inherit' })
+  if (boards.status !== 0) throw new Error('The franchise board catalog refresh failed. Retry the publishing command.')
 }
