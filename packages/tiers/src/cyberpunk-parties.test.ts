@@ -4,8 +4,8 @@ import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, parseCy
 import type { CanonState } from './ranker-canon.js'
 
 const state: CanonState = {
-  slots: { uma: { 'T1:1': '70101', 'T4:1': '70102' }, human: {}, 'elf-a': {}, 'elf-b': {}, 'aasimar': {}, enemies: {} },
-  excluded: { uma: [], human: [], 'elf-a': [], 'elf-b': [], 'aasimar': [], enemies: [] },
+  slots: { uma: { 'T1:1': '70101', 'T4:1': '70102' }, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} },
+  excluded: { uma: [], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] },
   links: [],
   franchiseRankings: { uma: { 'T5:7': 'az-demo' }, gen: { 'T2:1': 'gen-demo', 'T6:1': 'dlc-demo' }, zzz: { 'T1:3': 'hi-demo' } },
   franchiseExcluded: { crossovers: ['hi-demo'] },

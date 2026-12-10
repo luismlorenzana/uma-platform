@@ -36,8 +36,8 @@ describe('the blob store', () => {
 describe('the Ranker store', () => {
   it('saves the independent Cyberpunk party cast, rejects stale revisions and preserves seats after a rerank', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, aasimar: {}, enemies: {} }
-    const lists = { uma: ['70101', '70201'], human: [], 'elf-a': [], 'elf-b': [], aasimar: [], enemies: [] }
+    const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
+    const lists = { uma: ['70101', '70201'], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] }
     const state = { slots: { ...lanes, uma: { 'T1:1': '70101', 'T6:1': '70201' } },
       excluded: { ...lists, uma: [] }, links: [], franchiseRankings: { gen: { 'T5:1': 'gi-1' } } }
     const canon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, publishedAt: at.toISOString(), source: 'synthetic',
@@ -69,8 +69,8 @@ describe('the Ranker store', () => {
     const { blobs } = await fresh()
     const { blobs: quest } = await fresh(), { blobs: preview } = await fresh()
     const production = new RankerStore(blobs, () => at), local = new RankerStore(blobs, () => at, quest, preview)
-    const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, aasimar: {}, enemies: {} }
-    const lists = { uma: ['70101'], human: [], 'elf-a': [], 'elf-b': [], aasimar: [], enemies: [] }
+    const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
+    const lists = { uma: ['70101'], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] }
     const canon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, publishedAt: at.toISOString(), source: 'synthetic',
       state: { slots: { ...lanes, uma: { 'T1:1': '70101' } }, excluded: { ...lists, uma: [] }, links: [] },
       candidates: lists, batches: UMA_TIERS.map(({ id }, i) => ({ tier: id, batch: i + 1, outfits: [] })) }
