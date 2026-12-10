@@ -1,15 +1,15 @@
-import { useId, useMemo, useState } from 'react'
+import { Fragment, useId, useMemo, useState } from 'react'
 import { RELATIONSHIP_BOARDS, RELATIONSHIP_LIMIT, canPickRelationship, relationshipPickCounts,
   relationshipPicksFor, relationshipRoster } from '@uma-platform/tiers'
 import { matchesEntry } from './Board'
-import { sourceLabel, type Edit, type Entry, type PreviewState, type Roster } from './model'
+import { sortRelationshipCandidates, sourceLabel, type Edit, type Entry, type PreviewState, type Roster } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
 
 function PickCount({ count }: { count: number }) {
   return <small className="rp-pick-count">Picked by {count}</small>
 }
 
-function PortraitPicker({ title, entries, counts, portraits, selection, onSelect, empty }: {
+function PortraitPicker({ title, entries, counts, portraits, selection, onSelect, empty, groupOf }: {
   title: string
   entries: Entry[]
   counts: ReadonlyMap<string, number>
@@ -17,6 +17,7 @@ function PortraitPicker({ title, entries, counts, portraits, selection, onSelect
   selection: string
   onSelect: (identity: string) => void
   empty: string
+  groupOf?: (entry: Entry) => string
 }) {
   const [query, setQuery] = useState('')
   const titleId = useId()
@@ -29,13 +30,19 @@ function PortraitPicker({ title, entries, counts, portraits, selection, onSelect
     </header>
     <div className="rp-picker-grid">
       {!shown.length && <p>{entries.length ? 'No matching characters.' : empty}</p>}
-      {shown.map((entry) => <button type="button" key={entry.identity} className="rp-picker-card" aria-pressed={selection === entry.identity}
-        onClick={() => onSelect(entry.identity)} title={entry.name + ' · ' + sourceLabel(entry.source)}>
-        <CharacterAvatar entry={entry} portraits={portraits} />
-        <strong>{entry.name}</strong>
-        <small>{sourceLabel(entry.source)}</small>
-        <PickCount count={counts.get(entry.identity) ?? 0} />
-      </button>)}
+      {shown.map((entry, index) => {
+        const group = groupOf?.(entry), previous = shown[index - 1]
+        return <Fragment key={entry.identity}>
+          {group && (!previous || group !== groupOf?.(previous)) && <h4 className="rp-picker-group">{group}</h4>}
+          <button type="button" className="rp-picker-card" aria-pressed={selection === entry.identity}
+            onClick={() => onSelect(entry.identity)} title={entry.name + ' · ' + sourceLabel(entry.source)}>
+            <CharacterAvatar entry={entry} portraits={portraits} />
+            <strong>{entry.name}</strong>
+            <small>{sourceLabel(entry.source)}</small>
+            <PickCount count={counts.get(entry.identity) ?? 0} />
+          </button>
+        </Fragment>
+      })}
     </div>
   </section>
 }
@@ -53,14 +60,17 @@ export function Relationships({ roster, state, portraits, edit }: {
   const [to, setTo] = useState('')
   const ranked = useMemo(() => relationshipRoster(state, roster.entries), [state, roster.entries])
   const eligible = new Map(ranked.map(({ entry }) => [entry.identity, entry]))
+  const eligibleIds = new Set(eligible.keys())
   const characters = ranked.filter((row) => row.board === board).map(({ entry }) => entry)
   const subject = characters.find((entry) => entry.identity === from)
-  const picks = relationshipPicksFor(state, roster.entries)
-  const counts = relationshipPickCounts(picks, new Set(eligible.keys()))
+  const picks = relationshipPicksFor(state, roster.entries, eligibleIds)
+  const counts = relationshipPickCounts(picks, eligibleIds)
   const selected = picks.filter((pick) => pick.from === from)
   const full = selected.length >= RELATIONSHIP_LIMIT
-  const targets = subject && !full ? ranked.filter(({ entry }) => canPickRelationship(picks, { from, to: entry.identity }))
-    .sort((a, b) => a.order - b.order || a.spot - b.spot).map(({ entry }) => entry) : []
+  const targets = subject && !full ? sortRelationshipCandidates(
+    ranked.filter(({ entry }) => canPickRelationship(picks, { from, to: entry.identity })), board, counts).map(({ entry }) => entry) : []
+  const sameBoard = new Set(characters.map(({ identity }) => identity))
+  const boardLabel = RELATIONSHIP_BOARDS.find(({ id }) => id === board)!.label
   const target = targets.find((entry) => entry.identity === to)
 
   return <section className="rp-board rp-relationships" aria-label="Relationships">
@@ -81,12 +91,12 @@ export function Relationships({ roster, state, portraits, edit }: {
             <header><h3>{subject.name}’s relationships</h3><span>{selected.length} / {RELATIONSHIP_LIMIT}</span></header>
             <ul>
               {selected.map((pick) => {
-                const entry = eligible.get(pick.to)
+                const entry = eligible.get(pick.to)!
                 return <li key={pick.to}>
-                  {entry && <CharacterAvatar entry={entry} portraits={portraits} />}
-                  <strong>{entry?.name ?? 'Outside Tiers 1–5'}</strong>
-                  {entry && <PickCount count={counts.get(entry.identity) ?? 0} />}
-                  <button type="button" aria-label={entry ? 'Remove ' + entry.name : 'Remove the parked relationship'}
+                  <CharacterAvatar entry={entry} portraits={portraits} />
+                  <strong>{entry.name}</strong>
+                  <PickCount count={counts.get(entry.identity) ?? 0} />
+                  <button type="button" aria-label={'Remove ' + entry.name}
                     onClick={() => edit({ kind: 'unlink', ...pick })}>Remove</button>
                 </li>
               })}
@@ -95,6 +105,7 @@ export function Relationships({ roster, state, portraits, edit }: {
             </ul>
           </section>}
           <PortraitPicker key={from} title="Choose a relationship" entries={targets} counts={counts}
+            groupOf={(entry) => sameBoard.has(entry.identity) ? boardLabel : 'Other boards'}
             portraits={portraits} selection={to} empty={full ? 'Remove a pick to add another.' : subject
               ? 'No other eligible characters.' : 'Choose a character to start.'} onSelect={setTo} />
           <div className="rp-rel-actions">
