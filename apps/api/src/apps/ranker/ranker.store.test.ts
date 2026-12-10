@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CANON_PATH, UMA_TIERS, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
+import { CANON_PATH, CYBERPUNK_PARTIES_PATH, UMA_TIERS, emptyCyberpunkParties, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
 import { afterAll, describe, expect, it } from 'vitest'
 import { ABSENT, DirectoryBlobStore } from '../../store/blob-store'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
@@ -34,6 +34,54 @@ describe('the blob store', () => {
 })
 
 describe('the Ranker store', () => {
+  it('saves the independent Cyberpunk party cast, rejects stale revisions and preserves seats after a rerank', async () => {
+    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
+    const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
+    const lists = { uma: ['70101', '70201'], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] }
+    const state = { slots: { ...lanes, uma: { 'T1:1': '70101', 'T6:1': '70201' } },
+      excluded: { ...lists, uma: [] }, links: [], franchiseRankings: { gen: { 'T5:1': 'gi-1' } } }
+    const canon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, publishedAt: at.toISOString(), source: 'synthetic',
+      state, candidates: lists, batches: UMA_TIERS.map(({ id }, i) => ({ tier: id, batch: i + 1, outfits: [] })) }
+    await blobs.write(CANON_PATH, new TextEncoder().encode(JSON.stringify(canon)), ABSENT)
+    const initial = (await store.cyberpunkParties()).cast
+    expect(initial).toEqual(emptyCyberpunkParties())
+    initial.parties[0]!.seats.uma = '70201'
+    await expect(store.saveCyberpunkParties(initial, catalog)).rejects.toBeInstanceOf(RankerInvalid)
+    initial.parties[0]!.seats.uma = '70101'
+    initial.parties[0]!.seats.gen = 'gi-1'
+    const saved = await store.saveCyberpunkParties(initial, catalog)
+    expect(saved).toMatchObject({ revision: 1, updatedAt: at.toISOString() })
+    expect(await blobs.read(CYBERPUNK_PARTIES_PATH)).not.toBeNull()
+    await expect(store.saveCyberpunkParties(initial, catalog)).rejects.toBeInstanceOf(RankerConflict)
+    const before = await store.writePlan(catalog)
+    expect(before.partyCasts.cyberpunk.parties[0]?.seats.gen).toMatchObject({ id: 'gi-1', tier: 'T5', stale: false })
+    await store.saveCanon({ revision: 1, state: { ...state, franchiseRankings: { gen: { 'T6:1': 'gi-1' } } } }, catalog)
+    saved.parties[0]!.system = 'arclight'
+    await expect(store.saveCyberpunkParties(saved, catalog)).resolves.toMatchObject({ revision: 2 })
+    const after = await store.writePlan(catalog)
+    expect(after.partyCasts.cyberpunk.parties[0]?.seats.gen).toMatchObject({ id: 'gi-1', tier: 'T6', stale: true })
+    expect(after.partyCasts.quest).toEqual(before.partyCasts.quest)
+    expect(after.enemyCasts).toEqual(before.enemyCasts)
+    expect(after.enemyRanks).toEqual(before.enemyRanks)
+  })
+
+  it('reads the mirrored canon for the local party preview and only writes to its preview directory', async () => {
+    const { blobs } = await fresh()
+    const { blobs: quest } = await fresh(), { blobs: preview } = await fresh()
+    const production = new RankerStore(blobs, () => at), local = new RankerStore(blobs, () => at, quest, preview)
+    const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
+    const lists = { uma: ['70101'], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] }
+    const canon = { schemaVersion: 1, kind: 'ranker-canon', revision: 1, publishedAt: at.toISOString(), source: 'synthetic',
+      state: { slots: { ...lanes, uma: { 'T1:1': '70101' } }, excluded: { ...lists, uma: [] }, links: [] },
+      candidates: lists, batches: UMA_TIERS.map(({ id }, i) => ({ tier: id, batch: i + 1, outfits: [] })) }
+    await blobs.write(CANON_PATH, new TextEncoder().encode(JSON.stringify(canon)), ABSENT)
+    const cast = emptyCyberpunkParties()
+    cast.parties[0]!.seats.uma = '70101'
+    await local.saveCyberpunkParties(cast, catalog)
+    expect((await local.cyberpunkParties()).cast.parties[0]?.seats.uma).toBe('70101')
+    expect((await production.cyberpunkParties()).cast).toEqual(emptyCyberpunkParties())
+    expect(await blobs.read('plan.json')).toBeNull()
+  })
   it('persists cross-board relationships, rejects a stale edit and preserves the graph in subsequent saves', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     const empty = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }

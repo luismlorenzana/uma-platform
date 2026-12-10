@@ -171,7 +171,7 @@ export function parseRankerCanon(value: unknown): RankerCanon {
     }, candidates, batches }
 }
 
-function canonEntries(catalog: TierCatalog, profiles: UmaProfiles) {
+export function canonEntries(catalog: TierCatalog, profiles: UmaProfiles) {
   const owners = identityByOutfit(catalog, profiles)
   const outfits = catalog.umas.flatMap((uma) => uma.outfits.flatMap((outfit) => {
     const owner = owners.get(outfit.id)

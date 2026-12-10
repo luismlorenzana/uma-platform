@@ -15,6 +15,7 @@ export interface RankerData {
   casts: Record<CastGame, EnemyCast>
   quest?: QuestCast | null
   canon?: RankerCanon | null
+  partyCanon?: RankerCanon | null
   imports: { franchise: string; source: string; filter: string; importedAt: string; units: number }[]
 }
 export type SaveState = 'saved' | 'saving' | 'failed'
