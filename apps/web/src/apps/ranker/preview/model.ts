@@ -227,17 +227,26 @@ export function available(roster: Roster, state: PreviewState, lane: Lane, id: s
   return !QUEST_LANES.some(({ id: other }) => other !== lane && positionOf(state, other, id))
 }
 
+type RelationshipCandidate = ReturnType<typeof relationshipRoster<Entry>>[number]
+
+export function sortRelationshipCandidates(candidates: RelationshipCandidate[], board: FranchiseRanking, counts: ReadonlyMap<string, number>) {
+  return [...candidates].sort((a, b) =>
+    Number(b.board === board) - Number(a.board === board) ||
+    (counts.get(b.entry.identity) ?? 0) - (counts.get(a.entry.identity) ?? 0) ||
+    a.order - b.order || a.spot - b.spot)
+}
+
 export function applyEdit(roster: Roster, state: PreviewState, edit: Edit): PreviewState {
   if (edit.kind === 'franchise-place') return applyFranchiseEdit(roster.entries, state, edit)
   if (isRelationshipEdit(edit)) {
-    const picks = relationshipPicksFor(state, roster.entries)
+    const eligible = new Set(relationshipRoster(state, roster.entries).map(({ entry }) => entry.identity))
+    const picks = relationshipPicksFor(state, roster.entries, eligible)
     const key = relationshipKey(edit)
     if (edit.kind === 'unlink') {
       const remaining = picks.filter((pick) => relationshipKey(pick) !== key)
       return remaining.length < picks.length ? { ...state, relationshipPicks: remaining } : state
     }
     if (!canPickRelationship(picks, edit)) return state
-    const eligible = new Set(relationshipRoster(state, roster.entries).map(({ entry }) => entry.identity))
     if (!eligible.has(edit.from) || !eligible.has(edit.to)) return state
     return { ...state, relationshipPicks: [...picks, { from: edit.from, to: edit.to }] }
   }

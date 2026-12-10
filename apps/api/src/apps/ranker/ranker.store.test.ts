@@ -56,8 +56,13 @@ describe('the Ranker store', () => {
     expect(plan.rankerCanon?.relationshipMap.links).toEqual([
       { kind: 'manual', fromSection: 'gen', toSection: 'uma', from: 'gi-1', to: '701' },
     ])
-    await store.saveCanon({ revision: 3, state: { ...state, relationshipPicks: [] } }, catalog)
+    const moved = await store.saveCanon({ revision: 3, state: {
+      ...state, franchiseRankings: { gen: { 'T6:1': 'gi-1' } },
+    } }, catalog)
+    expect(moved.state.relationshipPicks).toEqual([])
     expect((await store.writePlan(catalog)).rankerCanon?.relationshipMap.links).toEqual([])
+    const restored = await store.saveCanon({ revision: 4, state }, catalog)
+    expect(restored.state.relationshipPicks).toEqual([])
   })
 
   it('checks canon revisions and exports authored slots alongside the original art batches', async () => {

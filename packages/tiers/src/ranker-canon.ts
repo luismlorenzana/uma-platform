@@ -205,8 +205,8 @@ export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, p
     }
   }
   if (canon.state.relationshipPicks) {
-    const eligible = new Set(relationshipRoster(canon.state, entries).map(({ entry }) => entry.identity))
-    const previousPicks = new Set(previous && relationshipPicksFor(previous, entries).map(relationshipKey))
+    const eligible = relationshipIdentities(canon.state, entries)
+    const previousPicks = new Set(previous && (previous.relationshipPicks ?? relationshipPicksFor(previous, entries)).map(relationshipKey))
     for (const pick of canon.state.relationshipPicks) {
       if (!identities.has(pick.from) || !identities.has(pick.to)) invalid('A relationship names an unknown identity.')
       if (previous && !previousPicks.has(relationshipKey(pick)) && (!eligible.has(pick.from) || !eligible.has(pick.to))) {
@@ -219,7 +219,7 @@ export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, p
 const sortedSlots = (slots: CanonState['slots'][CanonLane], tier: UmaTier) =>
   Object.entries(slots).filter(([at]) => at.startsWith(`${tier}:`)).sort(([a], [b]) => Number(a.split(':')[1]) - Number(b.split(':')[1]))
 
-export const RELATIONSHIP_BOARDS = [...FRANCHISE_RANKINGS, ...CANON_LANES.filter(({ id }) => id !== 'uma')]
+export const RELATIONSHIP_BOARDS = FRANCHISE_RANKINGS
 export const relationshipKey = ({ from, to }: RelationshipPick) => `${from}/${to}`
 
 export function canPickRelationship(picks: readonly RelationshipPick[], { from, to }: RelationshipPick): boolean {
@@ -227,12 +227,12 @@ export function canPickRelationship(picks: readonly RelationshipPick[], { from, 
     !picks.some((pick) => (pick.from === from && pick.to === to) || (pick.from === to && pick.to === from))
 }
 
-/** Prefer the franchise placement when an identity has both a franchise and a role rank. */
+/** Relationships use only Tier 1–5 on the five franchise boards. */
 export function relationshipRoster<T extends { identity: string }>(state: CanonState, entries: ReadonlyMap<string, T>) {
   const excluded = new Set(state.franchiseExcluded?.crossovers)
   const seen = new Set<string>()
   return RELATIONSHIP_BOARDS.flatMap((board) => {
-    const slots = 'source' in board ? franchiseSlots(state, board.id) : state.slots[board.id]
+    const slots = franchiseSlots(state, board.id)
     return UMA_TIERS.slice(0, 5).flatMap(({ id: tier }, order) => sortedSlots(slots, tier).flatMap(([at, id]) => {
       if (!id || excluded.has(id)) return []
       const entry = entries.get(id)
@@ -242,6 +242,9 @@ export function relationshipRoster<T extends { identity: string }>(state: CanonS
     }))
   })
 }
+
+const relationshipIdentities = (state: CanonState, entries: ReadonlyMap<string, { identity: string }>) =>
+  new Set(relationshipRoster(state, entries).map(({ entry }) => entry.identity))
 
 function legacySameSlotLinks(state: CanonState, identity: (id: string) => string | undefined) {
   const sections = new Map(CANON_LANES.map(({ id, section }) => [id, section]))
@@ -258,25 +261,61 @@ function legacySameSlotLinks(state: CanonState, identity: (id: string) => string
 }
 
 /** A saved empty list is deliberate. Legacy picks are seeded only for snapshots without the new field. */
-export function relationshipPicksFor(state: CanonState, entries: ReadonlyMap<string, { identity: string }>): RelationshipPick[] {
-  if (state.relationshipPicks) return state.relationshipPicks
+export function relationshipPicksFor(state: CanonState, entries: ReadonlyMap<string, { identity: string }>,
+  eligible = relationshipIdentities(state, entries)): RelationshipPick[] {
+  if (state.relationshipPicks) return activeRelationshipPicks(state.relationshipPicks, eligible)
   const picks: RelationshipPick[] = []
   const manual = currentManualRelationships(state.links)
   for (const { from, to } of [...manual, ...legacySameSlotLinks(state, (id) => entries.get(id)?.identity)]) {
     const pick = { from, to }
     if (canPickRelationship(picks, pick)) picks.push(pick)
   }
-  return picks
+  return activeRelationshipPicks(picks, eligible)
 }
 
-export function activeRelationshipPicks(picks: readonly RelationshipPick[], eligible: ReadonlySet<string>) {
+export function activeRelationshipPicks<T extends RelationshipPick>(picks: readonly T[], eligible: ReadonlySet<string>) {
   return picks.filter(({ from, to }) => eligible.has(from) && eligible.has(to))
+}
+
+export function pruneRelationshipState(state: CanonState, entries: ReadonlyMap<string, { identity: string }>): CanonState {
+  const eligible = relationshipIdentities(state, entries)
+  return { ...state, links: activeRelationshipPicks(state.links, eligible), relationshipPicks: relationshipPicksFor(state, entries, eligible) }
+}
+
+export function pruneCanonRelationships(canon: RankerCanon, catalog: TierCatalog, profiles: UmaProfiles): RankerCanon {
+  return { ...canon, state: pruneRelationshipState(canon.state, canonEntries(catalog, profiles)) }
 }
 
 export function relationshipPickCounts(picks: readonly RelationshipPick[], eligible: ReadonlySet<string>) {
   const counts = new Map<string, number>()
   for (const { to } of activeRelationshipPicks(picks, eligible)) counts.set(to, (counts.get(to) ?? 0) + 1)
   return counts
+}
+
+/** Project only relationship data so maintenance can leave rankings and casts intact. */
+export function canonRelationshipPlan(state: CanonState, entries: ReadonlyMap<string, { identity: string }>) {
+  const groups = new Map(relationshipRoster(state, entries).map(({ entry, board }) => [entry.identity, board]))
+  const eligible = new Set(groups.keys())
+  const identity = (id: string) => entries.get(id)?.identity
+  const legacyLanes = new Map(CANON_LANES.map(({ id, section }) => [id, {
+    section, aligned: new Set(Object.entries(state.slots[id]).flatMap(([slot, outfit]) => {
+      const actor = outfit && isMainRank(slot) && state.slots.uma[slot as CanonSlot] ? identity(outfit) : undefined
+      return actor ? [actor] : []
+    })),
+  }]))
+  const relationships = activeRelationshipPicks(state.links, eligible).map(({ lane, from, to }) => {
+    const { section, aligned } = legacyLanes.get(lane)!
+    return { section, from, to, active: aligned.has(from) && aligned.has(to) }
+  })
+  const seeded = new Map((state.relationshipPicks ? [] : legacySameSlotLinks(state, identity)).map((link) => [relationshipKey(link), link]))
+  const links = relationshipPicksFor(state, entries, eligible).map(({ from, to }) => {
+    const fromSection = groups.get(from)!, toSection = groups.get(to)!
+    const previous = seeded.get(relationshipKey({ from, to }))
+    return previous
+      ? { kind: 'same-slot' as const, fromSection, toSection, from, to, slot: previous.slot }
+      : { kind: 'manual' as const, fromSection, toSection, from, to }
+  })
+  return { relationships, relationshipMap: { schemaVersion: 1 as const, links } }
 }
 
 /** Existing plan readers see the authored Uma order through the original Playable Umas fields. */
@@ -345,25 +384,6 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
       (id === 'uma' || id === 'enemies' || !allyPicks.has(pick))).map(resolve)
     return { id: section, label, tiers, shortlist, notUsing: [...excluded].map(resolve) }
   })
-  const enabled = new Map(CANON_LANES.map(({ id }) => [id, new Set(Object.entries(canon.state.slots[id]).flatMap(([at, pick]) =>
-    pick && isMainRank(at) && canon.state.slots.uma[at as CanonSlot] ? [resolve(pick).identity] : []))]))
-  const relationships = canon.state.links.map(({ lane, from, to }) => ({
-    section: CANON_LANES.find(({ id }) => id === lane)!.section,
-    from, to, active: enabled.get(lane)!.has(from) && enabled.get(lane)!.has(to),
-  }))
-  const sections = new Map<string, typeof CANON_LANES[number]['section']>(CANON_LANES.map(({ id, section }) => [id, section]))
-  const manual = currentManualRelationships(canon.state.links).flatMap(({ lane, from, to }) =>
-    enabled.get(lane)?.has(from) && enabled.get(lane)?.has(to)
-      ? [{ kind: 'manual' as const, fromSection: sections.get(lane)!, toSection: sections.get(lane)!, from, to }] : [])
-  const sameSlot = legacySameSlotLinks(canon.state, (id) => resolve(id).identity)
-  const knownSections = new Map(relationshipRoster(canon.state, entries).map(({ board, entry }) => [entry.identity, sections.get(board) ?? board]))
-  const eligible = new Set(knownSections.keys())
-  for (const { id, section } of CANON_LANES) {
-    for (const identity of enabled.get(id)!) knownSections.set(identity, section)
-  }
-  const authored = activeRelationshipPicks(relationshipPicksFor(canon.state, entries), eligible).map(({ from, to }) => ({
-    kind: 'manual' as const, fromSection: knownSections.get(from)!, toSection: knownSections.get(to)!, from, to,
-  }))
   const assigned = franchiseAssignments(canon.state)
   const franchiseRankings = FRANCHISE_RANKINGS.map(({ id, label, source }) => {
     const slots = franchiseSlots(canon.state, id)
@@ -375,6 +395,6 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
     })), notUsing: [...excluded].map(resolve) }
   })
   return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, lanes, franchiseRankings,
-    relationships, relationshipMap: { schemaVersion: 1 as const, links: canon.state.relationshipPicks ? authored : [...sameSlot, ...manual] },
+    ...canonRelationshipPlan(canon.state, entries),
     artBatches: canon.batches }
 }
