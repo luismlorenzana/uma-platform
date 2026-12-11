@@ -91,6 +91,23 @@
       "port": 4325
     },
     {
+      "name": "story-sandbox-edition",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "-C",
+        "../uma-story-authoring",
+        "exec",
+        "node",
+        "--env-file=../uma-story-authoring/content/cyberpunk-edition/sandbox.env",
+        "--no-warnings",
+        "--experimental-strip-types",
+        "--import",
+        "tsx",
+        "hub.mjs"
+      ],
+      "port": 4326
+    },
+    {
       "name": "art-reviews",
       "runtimeExecutable": "python3",
       "runtimeArgs": [
