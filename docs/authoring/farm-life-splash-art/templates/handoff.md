@@ -1,15 +1,3 @@
-# Splash handoff: <character>
+# <character> outfit-date splash handoff
 
-- Study directory and selected versions (`study.json`):
-- Wardrobe / dialogue reference versions:
-- Technical check: command, date, result and unresolved checks:
-- Visual check: face, outfit, scene, pose, framing and continuity:
-- Owner approvals: selected scene IDs and hashes, exact scope and evidence:
-- Rejected, superseded or pending versions:
-- Beach spec version/hash, fresh-generation inputs, tail occlusion check, and any prior approved scene retained during replacement review:
-- Direct links to individual scene PNGs (default; no combined sheet required):
-- Optional review page/comparison artifact, only if requested:
-- Local album: authorization, integration status and validation:
-- Uma Character Art publication: status, if performed by the delivery session:
-- Master data/game handoff: scene IDs and moments, status if performed:
-- Next action for a new session:
+For each selected outfit, record the canonical slot, story cue, exact outfit source hash, painting path and hash, generation record, and owner approval. Include the activity and venue. Identify open slots and any requested revisions. Deliver one active painting per slot through the standard album. Use the numbered night and duo collections for their own paintings.

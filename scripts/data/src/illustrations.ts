@@ -26,6 +26,8 @@ export const ILLUSTRATION_PSNR_FLOOR = 38
 
 /** One entry of a universe's published index, as `pnpm art:push` writes it. */
 export interface UniverseArtEntry {
+  wardrobeRevision?: string
+  sourceBaseSha256?: string
   id: string
   character: string
   outfit: string
@@ -149,14 +151,38 @@ function nightWardrobeScene(look: UniverseArtEntry, looks: readonly UniverseArtE
  * its `<her key>-splash-` prefix); and why any is left out. A scene neither the moments map nor the scene set gives a
  * moment stops it (`momentsOf`).
  */
+const farmOutfitDateBases = new Set(['spring', 'summer', 'fall', 'winter', 'farm-work', 'garden-party', 'kimono', 'dinner', 'swimsuit', 'wedding'])
+
+/** Require the canonical slot and a pin to the exact published fresh wardrobe PNG. */
+function farmOutfitDateScene(look: UniverseArtEntry, bases: readonly UniverseArtEntry[]): SceneSlot | undefined {
+  if (!farmOutfitDateBases.has(look.outfit) || !look.approvedOn ||
+      !look.sourceBaseSha256 || !/^[a-f0-9]{64}$/.test(look.sourceBaseSha256)) return undefined
+  const id = 'date-look-' + look.outfit
+  if (look.id !== id && look.id !== `${keyOf(look.character)}-splash-${id}`) return undefined
+  const hashes = new Set(bases.map(base => base.sha256))
+  if (hashes.size !== 1 || !bases.some(base => base.wardrobeRevision === 'farm-outfit-dates-v1' &&
+      base.sha256 === look.sourceBaseSha256)) return undefined
+  return { id, outfit: look.outfit, moment: id }
+}
+
 export function planIllustrations(index: UniverseArtIndex, moments: IllustrationMoments, characterIdOf: (name: string) => number | CharacterArtIdentity | null, slots: readonly SceneSlot[] = []): { plans: IllustrationPlan[]; skipped: string[]; defaulted: string[] } {
+  const farm = index.universe === 'farm-life'
   const active = index.looks.filter(look => look.kind === 'splash' && (index.universe !== 'farm-life' || !retiredFarmSplash(look)))
-  const splash = active.filter(l => !l.category)
+  const splash = farm ? [] : active.filter(l => !l.category)
   const { moment, defaulted, unmapped } = momentsOf(splash, moments, slots)
   if (unmapped.length > 0) throw new Error(`No moment for ${unmapped.join(', ')}: the scene set has no free slot for its outfit; name each in content/authoring/illustrations/${index.universe}.json`)
   const plans = new Map<string, IllustrationPlan>(), skipped: string[] = []
-  const wardrobe = index.universe === 'farm-life' ? active.flatMap(look => {
-    const scene = nightWardrobeScene(look, index.looks)
+  const bases = new Map<string, UniverseArtEntry[]>()
+  if (farm) for (const look of index.looks) {
+    if (look.kind || look.category || !look.approvedOn) continue
+    const key = `${keyOf(look.character)}/${look.outfit}`
+    const selected = bases.get(key)
+    if (selected) selected.push(look)
+    else bases.set(key, [look])
+  }
+  const wardrobe = farm ? active.flatMap(look => {
+    const scene = look.category ? nightWardrobeScene(look, index.looks)
+      : farmOutfitDateScene(look, bases.get(`${keyOf(look.character)}/${look.outfit}`) ?? [])
     return scene ? [{ look, scene }] : []
   }) : []
   for (const { look, scene } of [...splash.map(look => ({ look, scene: undefined })), ...wardrobe]) {

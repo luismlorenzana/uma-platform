@@ -1,46 +1,87 @@
 {
-  "version": 3,
+  "version": 5,
+  "wardrobeRevision": "farm-outfit-dates-v1",
   "canvas": "16:9 landscape",
   "scenes": [
     {
-      "id": "greeting",
-      "moment": "meeting",
-      "title": "Greeting at the Farm",
+      "id": "date-look-spring",
+      "moment": "date-look-spring",
+      "title": "Blossom walk",
       "outfit": "spring",
       "expression": "happy",
-      "direction": "Full figure opening the farm gate or taking a natural step. Yard, misty fields and farmhouse; clear spring morning. Keep a visible point of contact with the setting."
+      "direction": "Walk through a spring square, garden or orchard in daylight."
     },
     {
-      "id": "beach",
-      "moment": "beach",
-      "title": "A Day at the Beach — Sunbathing",
+      "id": "date-look-summer",
+      "moment": "date-look-summer",
+      "title": "Iced tea by the water",
+      "outfit": "summer",
+      "expression": "happy",
+      "direction": "Use a shaded terrace or pond path in summer."
+    },
+    {
+      "id": "date-look-fall",
+      "moment": "date-look-fall",
+      "title": "Autumn market walk",
+      "outfit": "fall",
+      "expression": "happy",
+      "direction": "Use a harvest lane or market among autumn trees."
+    },
+    {
+      "id": "date-look-winter",
+      "moment": "date-look-winter",
+      "title": "Winter bakery stop",
+      "outfit": "winter",
+      "expression": "tender",
+      "direction": "Use a snowy street, bakery or inn window."
+    },
+    {
+      "id": "date-look-farm-work",
+      "moment": "date-look-farm-work",
+      "title": "Farm walk and seed sorting",
+      "outfit": "farm-work",
+      "expression": "thinking",
+      "direction": "Match her farm task and the selected farm venue."
+    },
+    {
+      "id": "date-look-garden-party",
+      "moment": "date-look-garden-party",
+      "title": "Garden tea or picnic",
+      "outfit": "garden-party",
+      "expression": "happy",
+      "direction": "Use the planned garden or picnic spot."
+    },
+    {
+      "id": "date-look-kimono",
+      "moment": "date-look-kimono",
+      "title": "Lantern stroll",
+      "outfit": "kimono",
+      "expression": "tender",
+      "direction": "Use a lantern-lit lane that can also stage the confession if her story uses it."
+    },
+    {
+      "id": "date-look-dinner",
+      "moment": "date-look-dinner",
+      "title": "Dinner for two",
+      "outfit": "dinner",
+      "expression": "loving",
+      "direction": "Match the table, venue and time in her Dinner in Town scene."
+    },
+    {
+      "id": "date-look-swimsuit",
+      "moment": "date-look-swimsuit",
+      "title": "Summer shore date",
       "outfit": "swimsuit",
       "expression": "happy",
-      "direction": "Use beach-spec.json via prepare-beach: fresh generation from her own approved swimsuit base and Happy portrait. Eye-level full figure on a raised-back wooden lounger, character left of center, legs toward lower right; striped towel/parasol, flower and lemonade table, basket, shells and harbour bay. Tail behind her toward viewer-right, root/upper length hidden by body and cushion; a small visible section is optional."
+      "direction": "Use the planned shore venue and her approved fresh swimsuit."
     },
     {
-      "id": "confession-flustered",
-      "moment": "confession",
-      "title": "The Confession (Kimono) — Flustered",
-      "outfit": "kimono",
-      "expression": "flustered",
-      "direction": "Frontal waist-up at the summer night festival. Floating Pond lanterns, stalls and soft fireworks. The pair uses the same pose, outfit, location, camera and lighting."
-    },
-    {
-      "id": "confession-loving",
-      "moment": "confession-yes",
-      "title": "The Confession (Kimono) — Loving",
-      "outfit": "kimono",
-      "expression": "loving",
-      "direction": "Expression edit of the frontal Flustered scene. Keep the composition and kimono fixed; change the face using this character's approved Loving portrait."
-    },
-    {
-      "id": "wedding",
-      "moment": "wedding",
-      "title": "The Wedding — Tearful Joy",
+      "id": "date-look-wedding",
+      "moment": "date-look-wedding",
+      "title": "Wedding portrait",
       "outfit": "wedding",
-      "expression": "tearful-joy",
-      "direction": "Full figure facing the viewer at the aisle's end under Willowmere chapel's bell. Show the gown silhouette, flowers and tall windows in warm spring afternoon light."
+      "expression": "loving",
+      "direction": "Stage her ceremony or a vow renewal that can share the same painting."
     }
   ]
 }

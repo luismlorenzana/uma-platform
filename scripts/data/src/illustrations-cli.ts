@@ -52,24 +52,34 @@ async function main(): Promise<void> {
   }
   const index = readUniverseArtIndex(JSON.parse(await readFile(resolve(mirror, 'index.json'), 'utf8')) as unknown, universe)
   const duoArt = planFarmDuoArt(index)
-  if (farm) await farm.mirror(false, mirror, duosOnly ? duoArt.map(entry => entry.look) : index.looks.filter(look => look.kind === 'splash'))
-  else if (!args.includes('--no-fetch')) {
+  if (!farm && !args.includes('--no-fetch')) {
     // Only the splash scenes, and only those not already mirrored with their approved bytes.
     const sources = duosOnly ? duoArt.map(entry => entry.look) : index.looks.filter(look => look.kind === 'splash')
     const want = sources.filter((l) => !(existsSync(resolve(mirror, l.path)) && sha256(readFileSync(resolve(mirror, l.path))) === l.sha256))
     if (want.length > 0) gcloud(['storage', 'cp', ...want.map((l) => `${remote}/${l.path}`), resolve(mirror, 'images')])
   }
   if (duosOnly) {
+    if (farm) await farm.mirror(false, mirror, duoArt.map(entry => entry.look))
     const manifest = await writeFarmDuoArt(releaseDir, mirror, duoArt)
     console.log(`Release: ${manifest.version} (${duoArt.length} shared Farm duo pictures from ${universe} r${index.revision})`)
     return
   }
-  if (!existsSync(momentsFile)) throw new Error(`No moments map for ${universe}: write ${momentsFile} (docs/sprites/illustrations.md)`)
-  const moments = readIllustrationMoments(JSON.parse(await readFile(momentsFile, 'utf8')) as unknown, universe)
+  const moments = universe === 'farm-life' ? { universe, moments: {} }
+    : readIllustrationMoments(JSON.parse(await readFile(momentsFile, 'utf8')) as unknown, universe)
   const local = await readLocalManifest(releaseDir)
   if (!local) throw new Error('No local release; run pnpm data:import first')
   const slots = existsSync(sceneSetFile) ? readSceneSet(JSON.parse(await readFile(sceneSetFile, 'utf8')) as unknown) : []
   const { plans, skipped, defaulted } = planIllustrations(index, moments, await localArtIdentityLookup(universe, releaseDir, local, index.looks.filter(l => l.kind === 'splash').map(l => l.character)), slots)
+  if (universe === 'farm-life') {
+    const selected = new Set(plans.flatMap(plan => plan.scenes.map(scene => scene.universeId)))
+    const standard = index.looks.filter(look => look.kind === 'splash' && !look.category)
+    const admitted = standard.filter(look => selected.has(look.id)).length
+    console.log(`Farm standard splash intake: ${admitted} admitted, ${standard.length - admitted} excluded.`)
+    if (farm) await farm.mirror(false, mirror, [
+      ...index.looks.filter(look => selected.has(look.id)),
+      ...duoArt.map(entry => entry.look),
+    ])
+  }
   for (const s of skipped) console.log(`skip ${s}`)
   const fromSet = new Set(defaulted)
   if (defaulted.length > 0) console.log(`${defaulted.length} scene(s) take their moment from the splash brief's scene set (marked *)`)

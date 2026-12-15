@@ -146,7 +146,7 @@ describe('a universe’s published splash art', () => {
     expect(() => planIllustrations(index, partial, idOf)).toThrow(/No moment for test-uma-splash-confession-flustered/)
     expect(() => readIllustrationMoments({ universe: 'test-life', moments: { a: 'Big Moment' } }, 'test-life')).toThrow(/lowercase/)
   })
-  it('packs Farm wardrobe scenes by approved slot without changing older scene ids', async () => {
+  it('packs numbered Farm wardrobe scenes and excludes superseded standard paintings', async () => {
     const { index } = await universe()
     const [template] = index.looks
     index.looks.push(
@@ -166,13 +166,30 @@ describe('a universe’s published splash art', () => {
     const moments = { ...MOMENTS, universe: 'farm-life' }
     const [plan] = planIllustrations(index, moments, idOf).plans
     expect(plan!.scenes.map(({ id, outfit, moment }) => [id, outfit, moment])).toEqual([
-      ...SCENES,
       ['night-pajamas-1-bed', 'pajamas-1', 'night-pajamas-1-bed'],
       ['night-anniversary-5-bed', 'wedding-anniversary-5', 'night-anniversary-5-bed'],
     ])
     const base = index.looks.find(look => look.id === 'new-formal')!
     base.outfit = 'another-design'
     expect(() => planIllustrations(index, moments, idOf)).toThrow(/no approved AN05 look/)
+  })
+  it('admits exactly the ten fresh Farm outfit slots and rejects stale or mislabeled pins', async () => {
+    const { index } = await universe()
+    index.universe = 'farm-life'
+    const old = [...index.looks]
+    const outfits = ['spring', 'summer', 'fall', 'winter', 'farm-work', 'garden-party', 'kimono', 'dinner', 'swimsuit', 'wedding']
+    const approved = outfits.flatMap(outfit => [
+      { ...old[0]!, id: 'fresh-' + outfit, outfit, wardrobeRevision: 'farm-outfit-dates-v1' },
+      { ...old[1]!, id: 'test-uma-splash-date-look-' + outfit, outfit, sourceBaseSha256: old[0]!.sha256 },
+    ])
+    index.looks = [...old.slice(1), ...approved, { ...approved[1]!, id: 'test-uma-splash-date-look-eleventh' }]
+    const moments = { universe: 'farm-life', moments: { 'test-uma-splash-date-look-kimono': 'greeting' } }
+    const plan = () => planIllustrations(index, moments, idOf).plans[0]?.scenes
+    expect(plan()?.map(scene => scene.id)).toEqual(outfits.map(outfit => 'date-look-' + outfit))
+    expect(plan()?.find(scene => scene.outfit === 'kimono')?.moment).toBe('date-look-kimono')
+    index.looks.push({ ...approved[0]!, id: 'conflicting-spring', sha256: 'f'.repeat(64) })
+    expect(plan()).toHaveLength(9)
+    expect(plan()?.some(scene => scene.outfit === 'spring')).toBe(false)
   })
   it('gives a scene the map doesn’t name the scene set’s moment: her own id first, then her outfit’s next free slot (P203)', async () => {
     const { index } = await universe()
