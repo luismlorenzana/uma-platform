@@ -2,7 +2,7 @@
 
 Outfit-specific identities can coexist with the original character since 1.10.0; see [identity keys and authoring aliases](character-art-identities.md).
 
-> **Status: 2026-11-14, live (P176): master data `e7cdecde7c15`, uma-data 1.8.0.** uma-farm's F84 opens its big
+> **Historical F84 release, 2026-11-14: master data `e7cdecde7c15`, uma-data 1.8.0.** uma-farm's F84 opens its big
 > moments onto these. The first Uma is character 1068: her 9 Farm Life splash scenes, 1672 × 941. Private: they show
 > franchise characters, so they live in master data's private release only, never in git or uma-art.
 > [Desktop page](previews/illustrations.html).
@@ -25,7 +25,7 @@ The moments, in story order: `meeting`, `beach`, `confession`, `confession-yes`,
 `wedding-night-end`, `night-in`, `companion` (`ILLUSTRATION_MOMENTS`). The parser accepts new names in the same form
 (lowercase words joined by hyphens), for moments and outfits, so a new one needs no uma-data release.
 
-Character 1068's:
+Legacy event mapping in retained Farm releases:
 
 | Moment | Outfit | Her scene |
 |---|---|---|
@@ -59,13 +59,18 @@ Character 1068's:
 1. The art pipeline publishes a universe's approved splash art to the platform app's bucket with `pnpm art:push` (P175):
    each scene joins the universe's index, `art/universes/<universe>/index.json`, as `kind: "splash"`, its PNG under
    `images/`.
-2. Each scene's moment comes from the universe's splash brief,
+2. Farm's standard splash authoring uses one `date-look-<outfit>` slot per fresh base from
+   the [outfit-date scene set](../authoring/farm-life-splash-art/scene-set.json). The slot is both the scene ID and
+   its moment. The packer requires a `sourceBaseSha256` that matches the same character's approved full-body base
+   marked `wardrobeRevision: "farm-outfit-dates-v1"`. The older event pictures stay with their retained editions.
+   Farm's game maps the older confession, swimsuit and wedding cues onto matching outfit-date paintings.
+
+   For other universes, each scene's moment comes from the universe's splash brief,
    [`docs/authoring/<universe>-splash-art/scene-set.json`](../authoring/farm-life-splash-art/scene-set.json) (P203): the
    slot whose id is her scene's own id (`greeting`, `confession-loving`…), else the next slot of its outfit, in the set's
    order, whose moment she hasn't used. The private moments map, `content/authoring/illustrations/<universe>.json`
    (`{ universe, moments: { <the universe's id>: <moment> } }`), overrides a scene when the game asks for another moment
-   (character 1068's ids predate the brief, so hers are named there). A scene neither gives a moment stops the pack, so a
-   new scene never goes out without one.
+   to a different story moment. A scene with no mapped moment stops the pack.
    Farm's numbered wardrobe splashes use the approved album slot as their scene ID and moment. A pajama slot has
    `night-pajamas-<slot>-bed`, and each anniversary slot has `night-anniversary-<slot>-bed`. AN01 covers Wedding Night.
    PJM01 covers A Quiet Evening In and the companion morning.
@@ -80,9 +85,10 @@ Character 1068's:
    `--portraits-only` too, both families go in one release); `pnpm release:check -- --channel candidate --against latest`
    reads it back; `--promote <version>` moves latest.
 
-The next Umas join the same way: `pnpm art:push farm-life` publishes their scenes and runs `pnpm art:release farm-life`,
-which is steps 3 and 4, then the profile pictures (P203).
-Use the [Farm Life splash art authoring packet](../authoring/farm-life-splash-art/README.md) to prepare a character's local set; its scene set gives her scenes' moments, so only a scene that departs from it needs a line in the moments map.
+Routine `pnpm art:release farm-life` publishes portraits and profile pictures and carries forward latest's illustration
+family. For the outfit-date edition, pack the illustrations into its working release, verify the new slot and fallback
+coverage, and use the existing Farm edition candidate and promotion steps. Use the
+[Farm outfit-date packet](../authoring/farm-life-splash-art/README.md) to prepare each local set.
 
 ### Farm duo night illustrations
 

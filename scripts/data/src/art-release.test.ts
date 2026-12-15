@@ -19,13 +19,12 @@ function fake(options: { newArt?: boolean; failAt?: string; latestMovesTo?: stri
 }
 
 describe('art:release, a universe’s character art to master data latest (P203)', () => {
-  it('packs both families, publishes the candidate, checks it against latest, promotes it, then pushes the profile pictures', async () => {
+  it('publishes portraits through the candidate without rebuilding the live illustration family', async () => {
     const f = fake()
     const r = await artRelease('farm-life', f)
     expect(f.ran).toEqual([
       'portraits-cli.ts farm-life',
-      'illustrations-cli.ts farm-life',
-      'publish-cli.ts --portraits-only --illustrations-only --channel candidate',
+      'publish-cli.ts --portraits-only --channel candidate',
       'check-cli.ts --channel candidate --against latest',
       'publish-cli.ts --promote bbbb',
       'profiles-push-cli.ts farm-life',
@@ -54,7 +53,7 @@ describe('art:release, a universe’s character art to master data latest (P203)
   it('only plans the candidate on a dry run, and does nothing for a universe master data doesn’t ship', async () => {
     const f = fake()
     expect(await artRelease('farm-life', { ...f, dryRun: true })).toMatchObject({ promoted: false, reason: 'dry run' })
-    expect(f.ran.at(-1)).toBe('publish-cli.ts --portraits-only --illustrations-only --channel candidate --dry-run')
+    expect(f.ran.at(-1)).toBe('publish-cli.ts --portraits-only --channel candidate --dry-run')
     const g = fake()
     expect(await artRelease('cyberpunk', g)).toMatchObject({ promoted: false, reason: expect.stringMatching(/ships no character art from cyberpunk/) })
     expect(g.ran).toEqual([])
