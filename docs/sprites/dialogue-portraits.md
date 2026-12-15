@@ -70,7 +70,7 @@ nothing is drawn. [Desktop page](previews/profile-pictures.html).
 
 | | |
 |---|---|
-| **Size** | 192 × 192, **lossy WebP at quality 90**, no alpha: 9–12 KB each on the first three Umas (35–39 dB colour PSNR against the scaled crop; the pack refuses one under **34 dB**) |
+| **Size** | 192 × 192, WebP with no alpha. Quality 90 gave 9–12 KB on the first three Umas. The pack tries higher quality and then lossless when needed to reach **34 dB** colour PSNR against the scaled crop. |
 | **Where it's cut** | A square of the base around her face: the face is where her expression faces draw (the box of every face pixel of every expression, alpha ≥ 32, placed at the base's face position), **42%** of the square's side and at its centre, so each side keeps about 29% margin. The square moves only as far as it must to stay on the base. For the first three Umas: 331–336 px squares from about (92, 71), the face box about 141 × 130 |
 | **The corners** | Her face stays out of every corner square of 28% of the side, so a corner badge covers hair, shoulders or background, never her face. The pack refuses an automatic square that breaks this |
 | **By hand** | `content/authoring/profiles/<universe>.json` (private, optional): `{ "universe": "farm-life", "crops": { "<character id>/<outfit>": { "left", "top", "size" } } }` in the base's pixels. A square by hand must still hold her whole face. None is set today |

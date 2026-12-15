@@ -3,15 +3,16 @@
 // the crop is a square around her face (where her expression faces draw, measured from their alpha), the face a fixed share
 // of its width and at its centre, so every corner shows hair, shoulders or background and a corner badge never covers
 // her face. A private override file can set any base's square by hand. The crop is scaled down to 192 px and stored as
-// lossy WebP, checked against the scaled crop within a quality floor.
+// WebP, checked against the scaled crop within a quality floor.
 
 import sharp from 'sharp'
-import { decodeRgba, encodeLossyOpaque, psnr, type Rgba } from './enemy-images'
+import { decodeRgba, encodeLosslessOpaque, encodeLossyOpaque, psnr, type Rgba } from './enemy-images'
 
 /** The profile picture's side, in pixels. */
 export const PROFILE_SIZE = 192
 /** Its WebP quality: 9–12 KB a picture on Farm Life's first three Umas, 35–39 dB. */
 export const PROFILE_QUALITY = 90
+const PROFILE_QUALITIES = [PROFILE_QUALITY, 94, 98, 'lossless'] as const
 /** The lowest colour PSNR (dB) a released profile may have against its scaled crop. */
 export const PROFILE_PSNR_FLOOR = 34
 /** Her face's share of the crop's side: the rest is margin, about 29% a side. */
@@ -85,13 +86,15 @@ export async function cutProfile(base: Rgba, crop: ProfileCrop): Promise<Rgba> {
   return decodeRgba(png)
 }
 
-/** One profile picture: the scaled crop as lossy WebP, decoded back at its size within the floor. */
+/** A scaled crop as WebP, raising fidelity only if its decoded pixels miss the floor. */
 export async function packProfile(base: Rgba, crop: ProfileCrop, label: string): Promise<{ bytes: Buffer; width: number; height: number; crop: ProfileCrop; psnr: number }> {
   const cut = await cutProfile(base, crop)
-  const bytes = await encodeLossyOpaque(cut, PROFILE_QUALITY)
-  const back = await decodeRgba(bytes)
-  if (back.width !== PROFILE_SIZE || back.height !== PROFILE_SIZE) throw new Error(`${label}: its profile doesn't decode at ${PROFILE_SIZE} px`)
-  const db = psnr(cut, back)
-  if (db < PROFILE_PSNR_FLOOR) throw new Error(`${label}: its profile encodes at ${db.toFixed(1)} dB, under the ${PROFILE_PSNR_FLOOR} dB floor`)
-  return { bytes, width: PROFILE_SIZE, height: PROFILE_SIZE, crop, psnr: db }
+  for (const quality of PROFILE_QUALITIES) {
+    const bytes = quality === 'lossless' ? await encodeLosslessOpaque(cut) : await encodeLossyOpaque(cut, quality)
+    const back = await decodeRgba(bytes)
+    if (back.width !== PROFILE_SIZE || back.height !== PROFILE_SIZE) throw new Error(`${label}: its profile doesn't decode at ${PROFILE_SIZE} px`)
+    const db = psnr(cut, back)
+    if (db >= PROFILE_PSNR_FLOOR) return { bytes, width: PROFILE_SIZE, height: PROFILE_SIZE, crop, psnr: db }
+  }
+  throw new Error(`${label}: even the lossless WebP profile falls below the ${PROFILE_PSNR_FLOOR} dB floor`)
 }
