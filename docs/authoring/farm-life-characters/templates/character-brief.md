@@ -8,7 +8,7 @@ Copy this template into the character's gitignored study folder. Fill it before 
 - Universe: `farm-life`
 - Working adult age: `25`, unless the owner specifies otherwise
 - Owner request and date: `<exact scope and source of authorization>`
-- Requested outfits: `<standard twelve, or explicit subset>`
+- Requested outfits: `<ten regular outfits and requested numbered scope>`
 - Requested expressions: `<standard sixteen, or explicit subset>`
 - Already approved components: `<paths, versions, hashes and verdict scope; none for a fresh character>`
 - Review preferences: `<decisions the owner wants first; scope already authorized to proceed>`
@@ -62,11 +62,9 @@ For occasion wear, record venue, time, dress code and fashion era before choosin
 | `wedding` | `<individual bridal silhouette>` | `<white fabrics/trim>` | `<veil/motif>` | `<...>` |
 | `farm-work` | `<functional; overalls, styled utility apron or another practical cut>` | `<...>` | `<gloves hanging from apron/workwear loop, bare hands, pockets, sturdy boots, tail clearance>` | `<...>` |
 | `garden-party` | `<outdoor festival dress>` | `<...>` | `<...>` | `<...>` |
-| `pajamas-playful` | `<playful adult sleepwear>` | `<...>` | `<...>` | `<...>` |
-| `wedding-night` | `<private adult occasion wear>` | `<...>` | `<...>` | `<...>` |
 
 - Occasion definitions and degree of formality: `<venue/time/dress code/era for the relevant outfits>`
-- Playful Pajamas / Wedding Night distinction and requested coverage: `<character-specific solutions>`
+- Numbered Pajama and Anniversary Night slots and requested coverage: `<character-specific solutions>`
 - Inner / outer garment construction, lengths and transparency: `<where layered>`
 - Clothing research, if needed: `<primary product URLs and useful principles; clothing-only reference roles>`
 - Temporary variants and final canonical selection: `<one selected look per outfit key; alternatives retained as history>`

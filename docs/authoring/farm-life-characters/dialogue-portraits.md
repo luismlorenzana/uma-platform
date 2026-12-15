@@ -4,15 +4,15 @@
 
 ## Author the pieces; verify the compositions
 
-The game-facing assets are **one neutral waist-up base per outfit, fifteen transparent expression face layers per character, and a placement/composition recipe**. The game draws the selected face over the selected base at runtime. Neutral uses the base alone. Each face belongs to one character; it is reused across that character's outfits, never across different characters.
+The game-facing assets are **one Neutral waist-up base per outfit, approved transparent face layers, and a placement recipe**. A face layer applies to the outfit and expression in its approved recipe. Neutral uses the base alone.
 
 This is the existing CA5 direction, not a proposed replacement pipeline. See [P169](../../decisions.md), [AP85–AP90](../../platform-app/README.md) and the implementation in `scripts/character-art/src/portraits.ts`. The publisher carries the pieces and the recipe; local flattened composites remain review and verification evidence. Do not deliver an opaque generated face square as an alpha layer, or assume the game should store all flattened outfit/expression permutations.
 
-For one new character, twelve bases plus fifteen faces represent 192 states. Author fifteen small facial expressions, review them on Spring, and automatically check their reuse across the wardrobe. There is no requirement to save 180 flattened portraits or have the model inspect every combination. The published assets remain the bases, face layers and recipe.
+Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/main/docs/farm-life-expressions.md) and per-Uma exceptions for the 106 regular and 40 numbered reviews. Record the exact source and crop hashes, face and placement.
 
 ## Compact expression workflow
 
-1. Extract the character's own Spring face tile. Prove Happy, Angry and Shy, then finish the fifteen non-neutral expressions using face-only edits. A full-pass authorization covers this internal proof and continuation.
+1. Prepare the character’s own Spring Neutral. Prove representative expressions on it, then review the other approved combinations on the outfits where they appear.
 2. Review all expressions on Spring, preferably in one sheet. Check recognizable likeness, readable differences, clean masks and small-size presentation. Neutral is the approved base; it needs no generated face.
 3. Measure placement on each outfit's neutral face. Automatically compose every authorized state in memory and check bounds, opaque feature guards, matching face/mask alpha, unchanged pixels outside the mask and deterministic reconstruction. Record source/face/mask hashes, positions and computed state hashes/results.
 4. Visually inspect a small stress set on contrasting outfits, such as Winter's scarf and Wedding's veil. Choose expressions that exercise closed eyes, a large mouth, blush and tears. Investigate every failed check or visible mismatch; checking Spring alone does not establish fit on the other outfits.
@@ -129,7 +129,7 @@ Keep the final approved face PNG bytes unchanged across every outfit. Placement 
 
 ## Revise one outfit after face approval
 
-When the owner requests album inclusion of a revised outfit, retain its exact selected full-body bytes. Make its new literal neutral crop, measure placement against the accepted Spring face, and automatically check the fifteen existing layers in memory. Visually inspect representative native feature details and nearby straps, earrings, necklines or sheer layers; save proofs for exceptions or useful review cases. A clothing revision does not by itself require new facial-expression art or fifteen saved composites.
+When the owner requests album inclusion of a revised outfit, retain its selected full-body bytes and prepare the new literal Neutral crop. Check the planned expressions and exceptions on the new base. Inspect the affected hair and garment edges. Bind approvals to the new crop hash.
 
 Keep unchanged sources, faces, masks and previews at their existing paths where practical. Use fresh paths for changed derivatives, preserve earlier candidate files, and replace the active outfit's references throughout the album and recipe only after verification. Retain existing approvals and record the new master verdict and derivative checks separately, honoring the actual scope of the owner's verdict. Remove superseded variant keys from active selectors once a final outfit is chosen. Reuse the current viewer rather than creating a new site for each design iteration.
 
@@ -145,7 +145,7 @@ The current private builders are hard-coded studies. For example, `dialogue-port
 6. Adapt the viewer, sheet builder and verifier to enumerate the expanded manifest, including the new character and every current outfit/expression. Preserve existing publication marker blocks and generated flag files. Do not run publishing or status tools during this authoring handoff.
 7. Recheck every old approved asset against its snapshot. Only the intended new records and files should be added. Show the new character's local review, then deliver the stable revision to the publishing session.
 
-With three characters on the standard twelve-outfit/sixteen-state scope, totals become **36 full-body looks, 36 neutral crops, 45 faces and 576 dialogue states**. These totals are a sanity check, not a license to manufacture approvals or remove differing future scopes.
+Verify the manifest against this character’s regular and numbered scopes and her per-Uma exceptions. Each crop and face binding needs its own evidence.
 
 ## Manifest and approval fields
 

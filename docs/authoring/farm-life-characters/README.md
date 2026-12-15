@@ -4,9 +4,9 @@ Use this packet to author a new adult Uma for the Farm Life Adventure, from iden
 
 The target is **the same quality and shared rendering style, with a distinct person and wardrobe**. Match the project's linework, shading, staging and asset behavior. Preserve the new character's own facial design, hair, markings, proportions, accessories and manner of expressing emotion. An existing character is a style reference, never a replacement identity.
 
-Once the required outfits and expressions are approved, use the [Farm Life splash art packet](../farm-life-splash-art/README.md) to author her nine event illustrations in a separate study.
+Use the [outfit-date splash packet](../farm-life-splash-art/README.md) after selecting her ten regular full-body bases. Each standard outfit has one splash pinned to the exact fresh base and her chosen date. Both confession beats share the Kimono painting when the staging fits.
 
-Every character's beach scene follows the [locked beach baseline](../farm-life-splash-art/beach-baseline.md): the shared lounger/harbour setting and props, her own approved bikini base and Happy portrait, and a tail mostly hidden behind her toward viewer-right. Use the packet's `prepare-beach` command for fresh generation, including when replacing earlier beach art; each replacement gets its own review and exact-image approval.
+The swimsuit date uses her current swimsuit base and chosen scene venue. Historical beach studies remain staging references.
 
 ## Start here
 
@@ -21,7 +21,7 @@ The generic method and blank templates belong in git. Reference images, characte
 
 ## Standard scope
 
-The owner-approved two-character pilot baseline has twelve full-body looks and sixteen dialogue states per look: **24 full-body images, 24 neutral crops, 30 reusable non-neutral face layers, and 384 dialogue states**. These are baseline counts, not a fixed roster. Inspect the current manifests and each character's active-study pointer for later approved additions. New characters need their own review; the pilots' approval does not approve new art.
+The twelve-base pilot is historical. New work follows the wardrobe and approval checklist below.
 
 | Part | Direction |
 | --- | --- |
@@ -29,12 +29,13 @@ The owner-approved two-character pilot baseline has twelve full-body looks and s
 | Illustration | Softly shaded 2D anime, delicate warm linework, gentle painterly cel shading, restrained fabric texture |
 | Full-body staging | Frontal, upright, level shoulders and hips, balanced stance, both arms relaxed down, visible hands, complete ears-to-footwear silhouette |
 | Background | Opaque warm ivory, soft neutral daylight, faint grounding shadow |
-| Wardrobe | Spring, Summer, Fall, Winter, Swimsuit, Kimono, Dinner, Wedding, Farm Work, Garden Party, Playful Pajamas, Wedding Night |
+| Regular wardrobe | Spring, Summer, Fall, Winter, Swimsuit, Kimono, Dinner, Wedding, Farm Work, Garden Party |
+| Night wardrobe | Pajamas 1, 2, 5, 9 and 10 and Anniversary Night 1–5 use their own bedside collections. |
 | Dialogue | Literal **frontal waist-up crops** of approved full-body images; no separately redrawn neutral busts or slight side angles |
 | Expressions | Ten core and six romance states, including Neutral; see the [expression table](prompt-kit.md#expression-directions) |
 | Excluded | Original `pajamas` look is retired. Crying, Teasing, Smug, Embarrassed, Startled and Dreamy are **won't do** because they do not fit the game's direction |
 
-For one new character with this scope, author **12 full-body looks, 12 neutral crops and 15 reusable expression face layers**. These pieces represent 192 dialogue states. Review expressions on Spring, automatically validate reuse across the wardrobe, and render other previews on demand. Saving or visually reviewing 180 separate composites is not a completion requirement. Neutral is the crop alone; do not generate a sixteenth face overlay. See the [compact expression workflow](dialogue-portraits.md#compact-expression-workflow).
+The ten regular looks require **106 approved outfit-expression combinations**, including ten Neutral crops. The numbered looks add **40**. Follow the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/main/docs/farm-life-expressions.md) and the per-Uma exceptions. Review the exact composition before reusing a face tile on another outfit.
 
 ## Local source of truth
 
@@ -83,7 +84,7 @@ the splash art's own pages, and a character's own album) are built by code in gi
   a character's `build-review.mjs`) are now short stubs that call it.
 - **A new character's own album:** add `album.json` to her active version (copy Satono Diamond's `v005/album.json` and
   change its words); `pnpm -C ../uma-art-authoring albums` builds her page from her manifest.
-- **Her approved splash art:** add `splashArt: { "dir": "../../../splash-art", "text": { "expectedCount": 9 } }`
+- **Her approved splash art:** add `splashArt: { "dir": "../../../splash-art", "text": { "expectedCount": 10 } }`
   to that version's `album.json`. The optional Splash Art tab selects her scenes by the manifest's character name from
   the shared collection, checks approval against each exact image hash, and links its images, prompts and art records.
   `dir` is relative to the character version; `text.intro` is optional. Albums without this setting keep their existing tabs.
@@ -108,7 +109,7 @@ prompt kit, dialogue recipe and templates.
 
 Identity references: <local paths or attached images>.
 Character/story facts supplied by me: <facts, or unknown>.
-Requested scope: <the standard twelve outfits and sixteen dialogue states,
+Requested scope: <ten regular outfits and their scene-based expressions,
 or my explicit subset>.
 Existing authorization/review preferences: <what to complete autonomously
 and which design decisions I want to review first>.
