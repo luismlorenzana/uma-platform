@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { lstat, readFile, realpath } from 'node:fs/promises'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { IMPORT_PREFIX, parseEnemyImport } from '@uma-platform/tiers'
+import { IMPORT_PREFIX, parseEnemyCatalog, parseEnemyImport, parseSourceRarities } from '@uma-platform/tiers'
 import { bucketURL, cloudClient, listObjects, mapLimit, query } from '../storage/cloud.mjs'
 
 const franchises = ['granblue', 'arknights', 'priconne']
@@ -77,6 +77,28 @@ const writes = await Promise.all(franchises.map(async franchise => {
   return { franchise, path, raw, catalog, current, files }
 }))
 
+const rarityPath = 'catalog/source-rarities.json'
+const rarityRelease = await source(rarityPath).then(async raw => {
+  const rarities = parseSourceRarities(JSON.parse(raw.toString('utf8')))
+  const [ships, suits, current] = await Promise.all([
+    source('catalog/enemies.json').then(bytes => parseEnemyCatalog(JSON.parse(bytes.toString('utf8')))),
+    source('imports/hi3.json').then(bytes => parseEnemyImport(JSON.parse(bytes.toString('utf8')))),
+    metadata(rarityPath),
+  ])
+  const ids = new Set([
+    ...ships.units.filter(unit => unit.franchise === 'azurlane').map(unit => unit.id),
+    ...suits.units.map(unit => unit.id),
+    ...writes.flatMap(({ catalog }) => catalog.units.map(unit => unit.id)),
+  ])
+  if (!rarities.size || [...rarities.keys()].some(id => !ids.has(id))) {
+    throw new Error('Source rarity entries must belong to installed crossover candidates.')
+  }
+  return { raw, current, size: rarities.size }
+}, error => {
+  if (error.code !== 'ENOENT') throw error
+  return null
+})
+
 const imageWrites = writes.flatMap(({ files }) => files.filter(file => !file.ready))
 if (apply) {
   await mapLimit(imageWrites, 16, ({ path, bytes }) => upload(path, bytes, '0', 'image/webp'))
@@ -85,7 +107,10 @@ if (apply) {
       await upload(entry.path, entry.raw, entry.current?.generation ?? '0', 'application/json')
     }
   }
+  if (rarityRelease && rarityRelease.current?.md5Hash !== md5(rarityRelease.raw)) {
+    await upload(rarityPath, rarityRelease.raw, rarityRelease.current?.generation ?? '0', 'application/json')
+  }
 }
-console.log(JSON.stringify({ apply, images: imageWrites.length, catalogs: writes.map(({ franchise, catalog, files }) => ({
+console.log(JSON.stringify({ apply, images: imageWrites.length, rarities: rarityRelease?.size ?? 0, catalogs: writes.map(({ franchise, catalog, files }) => ({
   franchise, candidates: catalog.units.length, images: files.length,
 })) }))

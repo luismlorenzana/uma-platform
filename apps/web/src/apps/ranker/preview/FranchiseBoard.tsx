@@ -141,7 +141,7 @@ export function FranchiseCharacter({ board, entry, target, excluded, slots, entr
     <div className="rp-dialog-body">
       <header className="rp-dialog-head">
         <CharacterAvatar entry={entry} portraits={portraits} />
-        <div><h2 id="rp-franchise-character">{entry.name}</h2><p>{entry.subtitle} · {board.toUpperCase()}</p></div>
+        <div><h2 id="rp-franchise-character">{entry.name}</h2><p>{[entry.subtitle, entry.rarity, board.toUpperCase()].filter(Boolean).join(' · ')}</p></div>
         <button className="rp-icon-button" type="button" onClick={close} aria-label="Close character">×</button>
       </header>
       <ApprovedProfiles entry={entry} portraits={portraits} />

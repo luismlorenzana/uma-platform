@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { CROSSOVER_FRANCHISES, FRANCHISE_RANKINGS, franchiseSlots, type CrossoverFranchise, type FranchiseRanking } from '@uma-platform/tiers'
+import { CROSSOVER_FRANCHISES, FRANCHISE_RANKINGS, compareSourceRarity, franchiseSlots, type CrossoverFranchise, type FranchiseRanking } from '@uma-platform/tiers'
 import { matchesEntry } from './Board'
 import { FranchiseCharacter } from './FranchiseBoard'
 import { sourceLabel, type Entry, type FranchiseEdit, type PreviewState, type Roster } from './model'
-import { CharacterAvatar, sortFranchiseCandidates, type PortraitCatalog } from './previews'
+import { CharacterAvatar, type PortraitCatalog } from './previews'
 
 const statuses = ['Unranked', 'Ranked', 'Not Using'] as const
 const boards = FRANCHISE_RANKINGS.map(({ id }) => id)
@@ -21,6 +21,7 @@ interface Props {
 export function CrossoverSources({ source, roster, state, portraits, edit }: Props) {
   const [status, setStatus] = useState<Status>('Unranked')
   const [query, setQuery] = useState('')
+  const [sort, setSort] = useState<'rarity' | 'name'>('rarity')
   const [selection, setSelection] = useState<Entry>()
   const [destination, setDestination] = useState<FranchiseRanking>('uma')
   const groups = useMemo(() => {
@@ -52,7 +53,9 @@ export function CrossoverSources({ source, roster, state, portraits, edit }: Pro
     </div>
   </section>
 
-  const visible = sortFranchiseCandidates(current.cards[status].filter((entry) => matchesEntry(entry, query.trim())), portraits)
+  const visible = current.cards[status].filter((entry) => matchesEntry(entry, query.trim())).sort((a, b) =>
+    (sort === 'rarity' ? compareSourceRarity(a.rarity, b.rarity) : 0) ||
+    a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
   const placement = selection && groups.placements.get(selection.id)
   const excluded = selection ? groups.excluded.has(selection.id) : false
   const board = placement?.board ?? destination
@@ -70,13 +73,20 @@ export function CrossoverSources({ source, roster, state, portraits, edit }: Pro
         <label className="rp-search">
           <input type="search" value={query} placeholder="Find a character" aria-label="Find a character" onChange={(event) => setQuery(event.target.value)} />
         </label>
+        <label className="rp-source-sort">Sort by<select value={sort} onChange={(event) => setSort(event.target.value === 'name' ? 'name' : 'rarity')}>
+          <option value="rarity">Original rarity</option>
+          <option value="name">Name</option>
+        </select></label>
       </div>
       {visible.length ? <div className="rp-candidates">
         {visible.map((entry) => {
           const ranked = groups.placements.get(entry.id)
           return <button className="rp-candidate" key={entry.id} type="button" onClick={() => setSelection(entry)}>
             <CharacterAvatar entry={entry} portraits={portraits} />
-            <span><strong>{entry.name}</strong><small>{ranked ? ranked.board.toUpperCase() + ' · ' + ranked.slot.replace(':', ' · Spot ') : entry.subtitle}</small></span>
+            <span>
+              <strong>{entry.name}</strong>
+              <small>{[entry.rarity, ranked ? ranked.board.toUpperCase() + ' · ' + ranked.slot.replace(':', ' · Spot ') : entry.subtitle].filter(Boolean).join(' · ')}</small>
+            </span>
           </button>
         })}
       </div> : <p className="rp-empty">{query ? 'No matches.' : 'No characters in this list.'}</p>}

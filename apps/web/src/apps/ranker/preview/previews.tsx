@@ -154,7 +154,8 @@ export function sortFranchiseCandidates(entries: Entry[], portraits: PortraitCat
 
 function sourcePictures(entry: Entry, size: 'portrait' | 'card' | 'full'): Picture[] {
   const prefix = entry.source === 'uma' ? '/api/master/files/' : '/api/ranker/content/'
-  const paths = [...new Set(size === 'portrait' ? [entry.face, entry.art] : [size === 'full' ? entry.render : null, entry.art, entry.face])]
+  const preferRender = size === 'full' || (size === 'card' && entry.source === 'arknights')
+  const paths = [...new Set(size === 'portrait' ? [entry.face, entry.art] : [preferRender ? entry.render : null, entry.art, entry.face])]
   return paths.flatMap((path) => path ? [{
     url: size === 'portrait' ? portraitUrl(prefix + path, !/(?:^|\/)(?:outfit|character)-faces\/|-face\.[a-f0-9]+\.webp$/.test(path)) : prefix + path,
   }] : [])

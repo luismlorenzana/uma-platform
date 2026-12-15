@@ -254,9 +254,13 @@ HSR, WUWA or ZZZ, or to mark her Not Using. The source pages use the same revisi
 controls as those boards. Honkai Impact 3rd and Azur Lane also retain their older enemy source boards.
 Granblue Fantasy includes Relink. Arknights includes Endfield. Princess Connect! Re:Dive follows the Japanese playable
 roster. The three new pools contain one entry per verified female identity, with an original portrait and art reference.
+On franchise pages, Original rarity sorts the visible list highest first and Name sorts alphabetically.
+Verified base rarity comes from the optional private `catalog/source-rarities.json` index by stable Ranker ID.
+Entries with no verified rarity appear last in the rarity sort. Endfield compact lists keep the portrait while the
+character card and expanded art viewer start with the larger operator illustration.
 
 Use `pnpm ranker:push-crossovers` to verify the source catalogs and exact image bytes, then run it with `--apply`
-to send images before publishing their three private catalogs. Read the sources from the ignored Ranker mirror’s
+to send images before publishing their three private catalogs and the optional source rarity index. Read the sources from the ignored Ranker mirror’s
 `source-rosters` directory and use the Studio’s `crossover-import.ts` to build the local catalogs. The uploader preserves
 existing IDs and uploads only crossover image and import objects. Rebuild the downstream plan from the live canon
 and imports with `pnpm ranker:plan`. The deployed API loads the new catalog on start or on a signed-in catalog reload.

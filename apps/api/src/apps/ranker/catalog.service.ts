@@ -5,7 +5,7 @@
 import { createReleaseClient, ReleaseSourceError, type ReleaseSource } from '@luismlorenzana/uma-data'
 import type { FileSource } from '@luismlorenzana/uma-server/content'
 import {
-  buildCatalog, emptyLegacy, enemyImagePaths, IMPORTED, parseEnemyCatalog, parseEnemyImport, parseLegacy, parseRemoved,
+  buildCatalog, emptyLegacy, enemyImagePaths, IMPORTED, parseEnemyCatalog, parseEnemyImport, parseLegacy, parseRemoved, parseSourceRarities,
   type EnemyImport, type TierCatalog,
 } from '@uma-platform/tiers'
 import type { BlobStore } from '../../store/blob-store'
@@ -52,15 +52,16 @@ export class CatalogService {
   private async build(): Promise<LoadedCatalog> {
     const client = createReleaseClient({ source: this.release })
     const manifest = await client.manifest()
-    const [characters, outfits, art, enemies, legacy, imports, removed] = await Promise.all([
+    const [characters, outfits, art, enemies, legacy, imports, removed, sourceRarities] = await Promise.all([
       client.set(manifest, 'characters'), client.set(manifest, 'outfits'), client.art(manifest),
       read(this.blobs, 'catalog/enemies.json').then((v) => (v === null ? null : parseEnemyCatalog(v))),
       read(this.blobs, 'legacy.json').then((v) => (v === null ? emptyLegacy() : parseLegacy(v))),
       Promise.all(IMPORTED.map((f) => read(this.blobs, `imports/${f}.json`).then((v) => (v === null ? null : parseEnemyImport(v))))),
       read(this.blobs, 'catalog/removed.json').then((v) => (v === null ? [] : parseRemoved(v).units.map((u) => u.id))),
+      read(this.blobs, 'catalog/source-rarities.json').then((v) => v === null ? undefined : parseSourceRarities(v)),
     ])
     const found = imports.filter((i): i is EnemyImport => i !== null)
-    const catalog = buildCatalog({ release: manifest.version, characters, outfits, art, enemies, imports: found, legacy, removed })
+    const catalog = buildCatalog({ release: manifest.version, characters, outfits, art, enemies, imports: found, legacy, removed, sourceRarities })
     return {
       catalog, images: enemyImagePaths(catalog), builtAt: new Date().toISOString(),
       imports: found.map((i) => ({ franchise: i.franchise, source: i.source, filter: i.filter, importedAt: i.importedAt, units: i.units.length })),
