@@ -1,8 +1,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { CANON_SLOT, FRANCHISE_RANKINGS, franchiseAssignments, parseRankerCanon, relationshipKey, relationshipPicksFor, tierPlan,
+import { CANON_SLOT, CROSSOVER_FRANCHISES, FRANCHISE_RANKINGS, franchiseAssignments, parseRankerCanon, relationshipKey, relationshipPicksFor, tierPlan,
   type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
-import { Navigate } from 'react-router'
+import { Link, Navigate, useSearchParams } from 'react-router'
 import { ApiError, request } from '../../../api/client'
 import type { RankerData } from '../data'
 import { CandidatePools, TierRows, type BandSet, type Choice } from './Board'
@@ -10,6 +10,7 @@ import { CharacterDialog } from './CharacterDialog'
 import { CyberpunkParties } from './CyberpunkParties'
 import { ENEMY_RANK_TABS, EnemyRankings } from './EnemyRankings'
 import { FranchiseBoard } from './FranchiseBoard'
+import { CrossoverSources } from './CrossoverSources'
 import { Relationships } from './Relationships'
 import { applyEdit, automaticDraft, bandLabel, isAutomaticEdit, isExclusionEdit, isRelationshipEdit, isTransferLane, LANES, queueEdit, reviewFranchiseMove, seedRoster,
   type Edit, type FranchiseEdit, type Lane, type Placement, type PreviewState, type Roster } from './model'
@@ -83,6 +84,10 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
     const tab = params.get('enemy-ranks')
     return tab === 'cyberpunk' || tab === 'quest' ? `enemy-ranks-${tab}` : 'franchise-uma'
   })
+  const [searchParams, setSearchParams] = useSearchParams()
+  const source = CROSSOVER_FRANCHISES.find((id) => id === searchParams.get('source'))
+  const onSources = Boolean(source) || searchParams.get('source') === 'all'
+  const currentView = onSources ? null : view
   const [bandSet, setBandSet] = useState<BandSet>('tiers')
   const [showExcluded, setShowExcluded] = useState(false)
   const [query, setQuery] = useState('')
@@ -93,12 +98,12 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
     const seeded: PreviewState = { ...start, relationshipPicks: relationshipPicksFor(start, roster.entries) }
     return edits.reduce((previous, edit) => applyEdit(roster, previous, edit), seeded)
   }, [edits, roster, published])
-  const lane = LANES.find(({ id }) => id === view)?.id
-  const franchise = FRANCHISE_RANKINGS.find(({ id }) => view === `franchise-${id}`)
+  const lane = LANES.find(({ id }) => id === currentView)?.id
+  const franchise = FRANCHISE_RANKINGS.find(({ id }) => currentView === `franchise-${id}`)
   const entry = choice && roster.entries.get(choice.id)
   const showEnemyRanks = previewMode || Boolean(published)
-  const onEnemyRanks = showEnemyRanks && view.startsWith('enemy-ranks-')
-  const onCyberpunkParties = view === 'cyberpunk-parties'
+  const onEnemyRanks = showEnemyRanks && Boolean(currentView?.startsWith('enemy-ranks-'))
+  const onCyberpunkParties = currentView === 'cyberpunk-parties'
   const [openedCyberpunkParties, setOpenedCyberpunkParties] = useState(onCyberpunkParties)
   const pendingAutomatic = edits.some(isAutomaticEdit)
   const pendingPlacements = edits.some((change) => !isAutomaticEdit(change))
@@ -228,15 +233,15 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
   }, [storageFailed, edits.length])
 
   const changeView = (next: View) => {
-    if (next === 'cyberpunk-parties' || view === 'cyberpunk-parties') {
-      const url = new URL(window.location.href)
-      url.hash = ''
+    if (onSources || next === 'cyberpunk-parties' || view === 'cyberpunk-parties') {
+      const params = new URLSearchParams(searchParams)
+      params.delete('source')
       if (next === 'cyberpunk-parties') {
         setOpenedCyberpunkParties(true)
-        url.searchParams.set('tab', 'cyberpunk-parties')
-        url.searchParams.delete('enemy-ranks')
-      } else url.searchParams.delete('tab')
-      window.history.replaceState(window.history.state, '', url)
+        params.set('tab', 'cyberpunk-parties')
+        params.delete('enemy-ranks')
+      } else params.delete('tab')
+      setSearchParams(params, { replace: true })
     }
     setView(next); setQuery(''); setPlace(undefined); setChoice(null); setShowExcluded(false)
   }
@@ -279,16 +284,17 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
         <button type="button" onClick={() => void captureCanon()}>Capture canon ({edits.length} edits)</button>
       </div>}
       <nav className="rp-nav" aria-label="Ranker">
-        {FRANCHISE_RANKINGS.map(({ id, label }) => <button type="button" key={id} aria-pressed={view === `franchise-${id}`}
+        {FRANCHISE_RANKINGS.map(({ id, label }) => <button type="button" key={id} aria-pressed={currentView === `franchise-${id}`}
           onClick={() => changeView(`franchise-${id}`)}>{label}</button>)}
-        <button type="button" aria-pressed={view === 'relationships'} onClick={() => changeView('relationships')}>Relationships</button>
+        <Link className="rp-shortlist-link" to="?source=all" aria-current={onSources ? 'page' : undefined}>Franchises</Link>
+        <button type="button" aria-pressed={currentView === 'relationships'} onClick={() => changeView('relationships')}>Relationships</button>
         <button type="button" aria-pressed={onCyberpunkParties} onClick={() => changeView('cyberpunk-parties')}>Cyberpunk Parties</button>
         <select className="rp-role-nav" aria-label="Role rankings" value={lane ?? ''} onChange={(event) => changeView(event.target.value as Lane)}>
           <option value="" disabled>Role rankings</option>
           {LANES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
         {showEnemyRanks && ENEMY_RANK_TABS.map(({ id, label }) =>
-          <button type="button" key={id} aria-pressed={view === `enemy-ranks-${id}`}
+          <button type="button" key={id} aria-pressed={currentView === `enemy-ranks-${id}`}
             onClick={() => changeView(`enemy-ranks-${id}`)}>{label}</button>)}
         <a className="rp-shortlist-link" href="/ranker/quest">Quest casting</a>
         {published && <a className="rp-shortlist-link" href="/ranker/cyberpunk">Cyberpunk casting</a>}
@@ -340,6 +346,8 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
             </li>
           })}</ul>
         </section>}
+        {onSources && <CrossoverSources key={source ?? 'all'} source={source} roster={roster} state={state}
+          portraits={portraits} edit={edit} />}
         {franchise && <FranchiseBoard key={franchise.id} board={franchise.id} roster={roster} state={state}
           portraits={portraits} query={query.trim()} bandSet={bandSet} showExcluded={showExcluded} edit={edit} />}
         {lane && <>
@@ -347,11 +355,11 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
           <CandidatePools roster={roster} state={state} lane={lane} query={query.trim()} portraits={portraits}
             target={place} select={setChoice} clearTarget={() => setPlace(undefined)} />
         </>}
-        {view === 'relationships' && <Relationships roster={roster} state={state} portraits={portraits} edit={edit} />}
+        {currentView === 'relationships' && <Relationships roster={roster} state={state} portraits={portraits} edit={edit} />}
         {openedCyberpunkParties && <CyberpunkParties active={onCyberpunkParties} roster={roster}
           state={published?.state ?? partyCanon?.state ?? roster.baseline} portraits={portraits} />}
         {showEnemyRanks && ENEMY_RANK_TABS.map(({ id }) => <EnemyRankings key={id} game={id}
-          active={view === `enemy-ranks-${id}`} live={Boolean(published)} portraits={portraits} />)}
+          active={currentView === `enemy-ranks-${id}`} live={Boolean(published)} portraits={portraits} />)}
       </div>
     </main>
     {choice && entry && <CharacterDialog key={`${choice.lane}/${choice.id}`} choice={choice} entry={entry} roster={roster}

@@ -143,7 +143,7 @@ describe('the Ranker store', () => {
       .rejects.toBeInstanceOf(RankerInvalid)
     const franchiseRankings = { uma: { 'T1:2': 'al-a' }, gen: { 'T1:5': 'gi-1' } }
     await expect(store.saveCanon({ revision: 2, state: { ...state, franchiseRankings: { ...franchiseRankings, hsr: { 'T1:3': 'al-a' } } } }, catalog))
-      .rejects.toThrow('An HI3 or AZL character can only rank on one franchise board at a time.')
+      .rejects.toThrow('A crossover character can only rank on one franchise board at a time.')
     await store.saveCanon({ revision: 2, state: { ...state, franchiseRankings } }, catalog)
     await expect(store.saveCanon({ revision: 3, state }, catalog)).resolves.toMatchObject({ state: { franchiseRankings } })
     const updated = await store.writePlan(catalog)

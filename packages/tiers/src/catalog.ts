@@ -46,9 +46,9 @@ export function parseEnemyCatalog(value: unknown): EnemyCatalogFile {
 
 // ---- The franchise imports (P115–P120; Punishing: Gray Raven removed, P195) ----
 
-export const IMPORTED = ['genshin', 'wuwa', 'hsr', 'zzz', 'hi3'] as const
+export const IMPORTED = ['genshin', 'wuwa', 'hsr', 'zzz', 'hi3', 'granblue', 'arknights', 'priconne'] as const
 export type ImportedFranchise = typeof IMPORTED[number]
-export const IMPORT_PREFIX: Record<ImportedFranchise, string> = { genshin: 'gi-', wuwa: 'ww-', hsr: 'hsr-', zzz: 'zzz-', hi3: 'hi3-' }
+export const IMPORT_PREFIX: Record<ImportedFranchise, string> = { genshin: 'gi-', wuwa: 'ww-', hsr: 'hsr-', zzz: 'zzz-', hi3: 'hi3-', granblue: 'gbf-', arknights: 'ak-', priconne: 'pc-' }
 export interface ImportUnit { id: string; name: string; category: Category; details: string[]; images: { face?: string; art?: string; splash?: string } }
 export interface EnemyImport {
   schemaVersion: 1

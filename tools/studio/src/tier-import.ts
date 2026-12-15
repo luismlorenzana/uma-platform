@@ -141,11 +141,13 @@ async function run(franchise: ImportedFranchise): Promise<void> {
     const locs = await json<{ en: Record<string, string> }>('https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store/zzz/locs.json', franchise)
     roster = zzzCandidates(agents, locs.en)
     source = 'Enka (EnkaNetwork/API-docs): agents whose internal name is Avatar_Female'
-  } else {
+  } else if (franchise === 'wuwa') {
     const list = await json<{ roleList: EncoreRole[] }>('https://api.encore.moe/en/character', franchise), details = []
     for (const role of list.roleList) details.push({ role, detail: await json<EncoreDetail>(`https://api.encore.moe/en/character/${role.Id}`, franchise) })
     roster = wuwaCandidates(details)
     source = 'Encore (api.encore.moe): playable resonators listed as female'
+  } else {
+    throw new Error('Use crossover-import with the verified local source roster for ' + franchise + '.')
   }
   const extra = await inbox(franchise), units: ImportUnit[] = []
   await mkdir(resolve(enemies, 'assets/enemies'), { recursive: true })
