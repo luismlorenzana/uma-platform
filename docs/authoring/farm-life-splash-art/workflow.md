@@ -36,8 +36,30 @@ For a local Farm master build, pass the verified directory as `--wardrobe-dir <s
 story ID, writes the full art and Library previews, and records the approved PNG used by each output in
 `master-illustration-sources.json` in the staged wardrobe directory.
 
-After the dialogue artist approves neutral crops from these exact bases, put their source pins in ordinary ignored
-content as an array of \`{ storyId, outfit, cropSha256, sourceBaseSha256 }\`. Pass that file to
-\`pnpm portraits:pack farm-life --wardrobe-sources <file>\`. The portrait packer verifies the supplied crop
-digests against the published feed and emits \`master-portrait-sources.json\`. Use both packing receipts to
-fill the source hashes in the approved regional game receipt.
+## Neutral dialogue portraits
+
+Run the local crop review from the Platform checkout.
+
+    pnpm --filter @uma-platform/data-pipeline exec tsx src/farm-neutral-review-cli.ts <staged-wardrobe-dir> <frames.json> <review-dir>
+
+Keep the recipe and review under ordinary ignored content. The recipe pins the exact wardrobe catalog and
+one native 525 x 700 crop rectangle and 224 x 224 face-window placement for every actor and outfit.
+An existing approved crop can pin its original pixels as well. The review command reads back each
+lossless WebP, records the output hashes and supports a small pilot with the optional final `--limit=N`.
+Review framing from those exact WebPs.
+
+After approval, record the framing review as JSON with `kind: "farm-neutral-framing-approval"`,
+`status: "approved"`, `by: "owner"`, `recipeSha256` and `approvedOn`. Build against a staged local master.
+
+    pnpm portraits:pack farm-life --release-dir <staged-master> --wardrobe-dir <staged-wardrobe-dir> --neutral-frames <frames.json> --neutral-approval <approval.json>
+
+The release verifies the wardrobe source and regenerates the Neutral WebP at its original scale. It also
+makes seasonal profile thumbnails. The game downloads the small portrait and does no cropping on the
+phone. Face layers for unchanged crops keep their existing placement. A changed crop uses its Neutral
+portrait until a matching face layer is available. Numbered night outfits retain their current art.
+The crop packer emits `master-portrait-sources.json` beside the recipe. Use it with
+`master-illustration-sources.json` to fill the source hashes in the approved regional game receipt.
+
+A release with portraits already in the published feed can still use
+`pnpm portraits:pack farm-life --wardrobe-sources <file>` with
+`{ storyId, outfit, cropSha256, sourceBaseSha256 }` per approved crop.
