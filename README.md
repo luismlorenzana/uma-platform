@@ -130,13 +130,13 @@ pnpm release:publish -- --promote <version>
 
 **Dialogue portraits and illustrations** (per character, uma-farm F75 and F84, P170, P176) come from the art the
 pipeline published to the app's bucket ([dialogue-portraits.md](docs/sprites/dialogue-portraits.md),
-[illustrations.md](docs/sprites/illustrations.md)). `pnpm art:push farm-life` ends by running all of it as one step,
-`pnpm art:release [universe] [--dry-run]` (P203): both packs, the candidate, its check against latest, the promotion
-(only when the art index changed and latest didn't move meanwhile), then the profile pictures. By hand, the steps are:
+[illustrations.md](docs/sprites/illustrations.md)). `pnpm art:release [universe] [--dry-run]` packs portraits, verifies
+the candidate against latest and promotes it if latest still matches the base. It carries the current illustration
+family forward. Use a working edition for the Farm outfit-date illustration cutover. To build both families:
 
 ```bash
 pnpm portraits:pack                                                  # a universe's portraits and profile pictures → content/release/
-pnpm illustrations:pack                                              # its splash scenes, with the private moments map
+pnpm illustrations:pack farm-life --release-dir <working-release>     # approved fresh outfit dates and separate night and duo collections
 pnpm release:publish -- --portraits-only --illustrations-only        # to candidate; every other file carried byte for byte
 pnpm release:check -- --channel candidate --against latest
 pnpm release:publish -- --promote <version>

@@ -1,8 +1,7 @@
 // `pnpm art:release [universe]` (P203): a universe's published character art → master data `latest`, in one step. It runs
-// the steps README.md's "Dialogue portraits and illustrations" lists, in order: pack the portraits and the illustrations
-// from the app's bucket, publish latest plus both families to `candidate`, read the candidate back like a game against
-// latest, promote it, then push the profile pictures to Character Art. `pnpm art:push` runs it after publishing a universe
-// master data ships (MASTER_DATA_UNIVERSES), so publishing her art ends with the games able to read it.
+// packs the dialogue portraits from the app's bucket, publishes a candidate against latest, promotes it after readback,
+// and pushes the profile pictures to Character Art. The illustration family is carried from latest so a routine portrait
+// publish cannot cut over the current game's paintings while the next Farm edition's splash set is being authored.
 // It stops at the first step that fails, promotes nothing when the candidate holds no new art, never promotes over a
 // latest that moved while it ran (that release would be lost), and does nothing for a universe master data doesn't ship.
 
@@ -48,10 +47,9 @@ export async function artRelease(universe: string, options: { run: StepRunner; c
     return { latest: null, candidate: null, promoted: false, reason }
   }
   await run({ label: 'pack the dialogue portraits', script: 'portraits-cli.ts', args: [universe] })
-  await run({ label: 'pack the illustrations', script: 'illustrations-cli.ts', args: [universe] })
   const before = await channel('latest')
   if (!before) throw new Error('No latest channel to build on')
-  const publish = ['--portraits-only', '--illustrations-only', '--channel', 'candidate']
+  const publish = ['--portraits-only', '--channel', 'candidate']
   if (options.dryRun) {
     await run({ label: 'plan the candidate (dry run)', script: 'publish-cli.ts', args: [...publish, '--dry-run'] })
     return { latest: before.version, candidate: null, promoted: false, reason: 'dry run' }
