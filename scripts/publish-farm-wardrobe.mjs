@@ -8,9 +8,11 @@ const media = /^characters\/[a-z0-9]+(?:-[a-z0-9]+)*\/BASE(?:0[1-9]|10)-[a-z-]+\
 const eligibleSource = /^character-art\/uma-farm\/uma\/(?:base-art|splash-art)\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.png$/
 const hash = (data, algorithm = 'sha256', encoding = 'hex') => createHash(algorithm).update(data).digest(encoding)
 
-const [selection, mode] = process.argv.slice(2)
-if (!selection || !['--apply', '--dry-run'].includes(mode)) {
-  throw new Error('Supply the staged Farm wardrobe folder and --dry-run or --apply.')
+const [selection, mode, ...options] = process.argv.slice(2)
+const baseEdition = options[0]?.match(/^--from=([a-f0-9]{64})$/)?.[1]
+if (!selection || !['--apply', '--dry-run'].includes(mode) ||
+    options.length > 1 || (options.length && !baseEdition)) {
+  throw new Error('Supply the staged Farm wardrobe folder and --dry-run or --apply, with an optional --from=<published digest>.')
 }
 const root = await realpath(selection)
 if (reserved.test(root) || !root.split(/[\\/]/).includes('content')) throw new Error('Use ordinary ignored Farm content.')
@@ -25,7 +27,8 @@ const indexBytes = await readFile(await stagedFile('wardrobe.json'))
 const catalog = JSON.parse(indexBytes)
 if (catalog.kind !== 'farm-wardrobe' || catalog.schemaVersion !== 1 || !Array.isArray(catalog.actors) ||
     !Array.isArray(catalog.illustratedOutfits)) throw new Error('Expected an approved Farm wardrobe catalog.')
-const assets = catalog.actors.flatMap(actor => actor.outfits.flatMap(look => [look.base, ...(look.splash ? [look.splash] : [])]))
+const editionAssets = catalog => catalog.actors.flatMap(actor => actor.outfits.flatMap(look => [look.base, ...(look.splash ? [look.splash] : [])]))
+const assets = editionAssets(catalog)
 const id = hash(indexBytes)
 const prefix = 'character-art/uma-farm/wardrobe-releases/' + id + '/'
 const bucket = 'uma-platform-content'
@@ -39,6 +42,18 @@ const originals = Map.groupBy(layout.moves.filter(move => eligibleSource.test(mo
 const prior = new Map((await listObjects(cloud,bucket,{prefix})).map(object => [object.name,object]))
 const sourceMetadata = new Map((mode === '--apply' ? (await Promise.all(['base-art','splash-art'].map(folder =>
   listObjects(cloud,bucket,{prefix:'character-art/uma-farm/uma/'+folder+'/images/'})))).flat() : []).map(object => [object.name,object]))
+const previousPrefix = baseEdition ? 'character-art/uma-farm/wardrobe-releases/' + baseEdition + '/' : undefined
+let previousAssets = new Map(), previousMetadata = new Map()
+if (previousPrefix) {
+  if (baseEdition === id) throw new Error('The Farm wardrobe copy source must be an earlier edition.')
+  const previousBytes = await cloud(query(at(previousPrefix + 'wardrobe.json'), {alt:'media'}), {binary:true})
+  const previous = JSON.parse(Buffer.from(previousBytes))
+  if (hash(previousBytes) !== baseEdition || previous.kind !== 'farm-wardrobe' || previous.schemaVersion !== 1) {
+    throw new Error('The earlier Farm wardrobe catalog does not match its published digest.')
+  }
+  previousAssets = new Map(editionAssets(previous).map(asset => [asset.path, asset]))
+  previousMetadata = new Map((await listObjects(cloud,bucket,{prefix:previousPrefix})).map(object => [object.name,object]))
+}
 const seen = new Set()
 for (const asset of assets) {
   if (!media.test(asset.path) || seen.has(asset.path) || !/^[a-f0-9]{64}$/.test(asset.sha256) ||
@@ -72,7 +87,15 @@ await mapLimit(assets, 20, async asset => {
   }
   const hasStageChecksum = Number.isSafeInteger(asset.bytes) && asset.bytes > 0 &&
     /^[A-Za-z0-9+/]{22}==$/.test(asset.md5)
-  if (mode === '--dry-run' || !hasStageChecksum) bytes = await readApproved()
+  const previousAsset = previousAssets.get(asset.path)
+  const previousKey = previousPrefix + asset.path
+  const previousObject = previousMetadata.get(previousKey)
+  const reusePrevious = hasStageChecksum && previousAsset?.sha256 === asset.sha256 &&
+    previousAsset.bytes === asset.bytes && previousAsset.md5 === asset.md5
+  if (reusePrevious && !same(previousObject,asset.bytes,asset.md5)) {
+    throw new Error('A PNG in the earlier Farm wardrobe differs from its published checksum.')
+  }
+  if ((mode === '--dry-run' && !reusePrevious) || !hasStageChecksum) bytes = await readApproved()
   const size = bytes?.length ?? asset.bytes
   const md5 = bytes ? hash(bytes, 'md5', 'base64') : asset.md5
   if (hasStageChecksum && (asset.bytes !== size || asset.md5 !== md5)) throw new Error('The Farm wardrobe image has a different staging checksum.')
@@ -81,7 +104,10 @@ await mapLimit(assets, 20, async asset => {
   if (existing && !same(existing,size,md5)) throw new Error('An existing Farm wardrobe object differs from its approved file.')
   if (existing) totals.retained++
   else if (mode === '--dry-run') totals.pending++
-  else {
+  else if (reusePrevious) {
+    await copy(previousKey,previousObject,target)
+    totals.copied++
+  } else {
     let reused = false
     for (const candidate of originals.get(asset.sha256) ?? []) {
       const found = sourceMetadata.get(candidate.to)
@@ -115,6 +141,6 @@ if (mode === '--apply') {
   const final = await cloud(query(at(name),{alt:'media'}),{binary:true})
   if (hash(final) !== id) throw new Error('Farm wardrobe catalog failed readback.')
 }
-const receipt = { id, catalog:prefix+'wardrobe.json', mode, missing, ...totals }
+const receipt = { id, catalog:prefix+'wardrobe.json', mode, ...(baseEdition ? { baseEdition } : {}), missing, ...totals }
 await writeFile(resolve(root,mode==='--apply'?'publication.json':'publication-dry-run.json'),JSON.stringify(receipt,null,2)+'\n')
 console.log(JSON.stringify(receipt))

@@ -18,7 +18,15 @@ The wardrobe staging command reads the local approved selection and writes `ward
 painting. PNG names include their content hashes. The catalog pins an approved scene to the current base hash.
 It records the rendering input and provenance hashes when a painting used an approved fitted reference.
 
+An approved continuity closeout keeps the selected splash and records the exact historical and current base digests.
+A revised splash can identify its approved earlier edit target. The wardrobe catalog records both cases explicitly
+and verifies the approved image, outfit and recorded source hashes before staging.
+
 Run `node scripts/publish-farm-wardrobe.mjs <staged-directory> --dry-run` to verify the candidate.
+Add `--from=<published digest>` to reuse images from an earlier wardrobe catalog. The publisher checks the earlier
+catalog digest and the exact stored image checksums before copying matching images in Cloud Storage. Both the dry run and
+publish perform the same source checks. A completed edition has its own immutable catalog.
+
 With `--apply`, the publisher reads back each image before writing the catalog in
 `character-art/uma-farm/wardrobe-releases/<catalog-sha256>/`. A snapshot can be inspected independently from
 the game edition. Its receipt reports required paintings still awaiting intake.
