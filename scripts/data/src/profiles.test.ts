@@ -1,6 +1,7 @@
 // uma-farm F88 (P180): the profile picture's square, its corner rule and the override file, on code-drawn numbers.
+import { decodeRgba, encodeLossyOpaque, psnr } from './enemy-images'
 import { describe, expect, it } from 'vitest'
-import { cropProblem, faceExtent, PROFILE_BADGE_SHARE, PROFILE_FACE_SHARE, profileCrop, readProfileOverrides } from './profiles'
+import { cropProblem, faceExtent, packProfile, PROFILE_BADGE_SHARE, PROFILE_FACE_SHARE, PROFILE_PSNR_FLOOR, PROFILE_QUALITY, PROFILE_SIZE, profileCrop, readProfileOverrides } from './profiles'
 
 const BASE = { width: 525, height: 700 }
 
@@ -68,4 +69,19 @@ describe('the review copy in the app\'s bucket', async () => {
     expect(index.profiles.map((x) => [x.id, x.path])).toEqual([['test-uma-spring', `profiles/test-uma-spring.${'ab'.repeat(8)}.webp`], ['test-uma-winter', `profiles/test-uma-winter.${'0'.repeat(16)}.webp`]])
     expect(index.profiles[0]!.crop).toEqual({ left: 94, top: 84, size: 336 })
   })
+})
+
+it('keeps the quality floor on profiles with fine colour detail', async () => {
+  const data = new Uint8Array(PROFILE_SIZE * PROFILE_SIZE * 4)
+  for (let y = 0; y < PROFILE_SIZE; y++) for (let x = 0; x < PROFILE_SIZE; x++) {
+    data.set((x + y) % 2 ? [215, 17, 40, 255] : [23, 65, 240, 255], (y * PROFILE_SIZE + x) * 4)
+  }
+  const source = { data, width: PROFILE_SIZE, height: PROFILE_SIZE }
+  const crop = { left: 0, top: 0, size: PROFILE_SIZE }
+  expect(psnr(source, await decodeRgba(await encodeLossyOpaque(source, PROFILE_QUALITY)))).toBeLessThan(PROFILE_PSNR_FLOOR)
+
+  const profile = await packProfile(source, crop, 'test/detail')
+  const decoded = await decodeRgba(profile.bytes)
+  expect(profile).toMatchObject({ width: PROFILE_SIZE, height: PROFILE_SIZE, crop })
+  expect(psnr(source, decoded)).toBeGreaterThanOrEqual(PROFILE_PSNR_FLOOR)
 })
