@@ -1,4 +1,4 @@
-// CLI for `pnpm portraits:pack [universe] [--no-fetch] [--release-dir <dir>] [--wardrobe-sources <file>]` (uma-farm F75, P170): mirrors the
+// CLI for `pnpm portraits:pack [universe] [--no-fetch] [--release-dir <dir>] [--wardrobe-sources <file>] [--wardrobe-dir <dir> --neutral-frames <file> --neutral-approval <file>]` (uma-farm F75, P170): mirrors the
 // universe's published portraits from the app's bucket (read only), then writes every character's into the local
 // release's `dialogue-portraits` family, each base with its profile picture (P180; squares by hand from
 // `content/authoring/profiles/<universe>.json`, when it exists). The universe defaults to farm-life. It prints ids and
@@ -7,9 +7,10 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync } from 'node:fs'
 import { readFile, realpath, writeFile } from 'node:fs/promises'
-import { resolve } from 'node:path'
+import { dirname, resolve } from 'node:path'
 import { localArtIdentityLookup } from './art-identities'
-import { writeDialoguePortraitRelease } from './dialogue-portrait-release'
+import { FACE_SIZE, NEUTRAL_SIZE, loadFarmNeutralFrames, packFarmNeutralBase, replaceFarmNeutrals, requireFarmNeutralApproval } from './farm-neutral-crops'
+import { writeDialoguePortraitRelease, type PackedDialoguePortraits } from './dialogue-portrait-release'
 import { packPortraits, planPortraits, readPortraitsIndex } from './portraits'
 import { readProfileOverrides } from './profiles'
 import { publishedFarmArt } from './published-art'
@@ -17,12 +18,19 @@ import { DEFAULT_CONTENT_DIR, readLocalManifest } from './release-dir'
 
 const args = process.argv.slice(2).filter((a) => a !== '--')
 const option = (name: string) => { const i = args.indexOf(name); return i < 0 ? undefined : args[i + 1] }
-const pathOptions = new Set(['--release-dir', '--wardrobe-sources'])
+const pathOptions = new Set(['--release-dir', '--wardrobe-sources', '--wardrobe-dir', '--neutral-frames', '--neutral-approval'])
 const requestedUniverse = args.find((a, i) => !a.startsWith('--') && !pathOptions.has(args[i - 1]!)) ?? 'uma-farm'
 const universe = requestedUniverse === 'uma-farm' ? 'farm-life' : requestedUniverse
 if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(universe)) throw new Error(`A universe is a lowercase name joined by hyphens: ${universe}`)
 const wardrobeSources = option('--wardrobe-sources')
 if (wardrobeSources && universe !== 'farm-life') throw new Error('--wardrobe-sources is for the standard Farm wardrobe')
+const wardrobeDir = option('--wardrobe-dir')
+const neutralFrames = option('--neutral-frames')
+const neutralApproval = option('--neutral-approval')
+const buildsNeutrals = wardrobeDir || neutralFrames || neutralApproval
+if (buildsNeutrals && (!wardrobeDir || !neutralFrames || !neutralApproval || universe !== 'farm-life' || wardrobeSources)) {
+  throw new Error('Use --wardrobe-dir, --neutral-frames and --neutral-approval together for Farm Neutral crops.')
+}
 const releaseDir = resolve(option('--release-dir') ?? resolve(DEFAULT_CONTENT_DIR, 'release'))
 const mirror = resolve(process.env.ART_DIR ?? resolve(DEFAULT_CONTENT_DIR, '../../uma-art-authoring/content/published/art'), 'universes', universe, 'portraits')
 const bucket = process.env.CONTENT_BUCKET ?? 'uma-platform-content'
@@ -46,6 +54,14 @@ async function readCropPins(file: string): Promise<{ path: string; rows: CropPin
 }
 
 async function main(): Promise<void> {
+  const frames = wardrobeDir && neutralFrames ? await loadFarmNeutralFrames(wardrobeDir, neutralFrames) : undefined
+  const frameApprovalDate = frames && neutralApproval ? await requireFarmNeutralApproval(neutralApproval, frames.recipeSha256) : undefined
+  const byResident = new Map<string, NonNullable<typeof frames>['jobs']>()
+  for (const frame of frames?.jobs ?? []) {
+    const jobs = byResident.get(frame.storyId) ?? []
+    jobs.push(frame)
+    byResident.set(frame.storyId, jobs)
+  }
   const farm = !args.includes('--no-fetch') && universe === 'farm-life' ? publishedFarmArt(bucket) : null
   if (farm) await farm.index(true, mirror)
   else if (!args.includes('--no-fetch')) {
@@ -69,22 +85,41 @@ async function main(): Promise<void> {
   }
   for (const s of skipped) console.log(`skip ${s}`)
   const overrides = existsSync(overridesFile) ? readProfileOverrides(JSON.parse(await readFile(overridesFile, 'utf8')) as unknown, universe) : null
-  const packed = []
+  const packed: PackedDialoguePortraits[] = []
   for (const plan of plans) {
-    const p = await packPortraits(mirror, index, plan, overrides)
+    const original = await packPortraits(mirror, index, plan, overrides)
+    const jobs = plan.outfitId === undefined ? byResident.get(String(plan.characterId)) : undefined
+    if (jobs && (original.base.width !== NEUTRAL_SIZE.width || original.base.height !== NEUTRAL_SIZE.height ||
+        original.faceSize.width !== FACE_SIZE.width || original.faceSize.height !== FACE_SIZE.height)) {
+      throw new Error('The Farm portrait feed and new Neutral crops must use the same canvas sizes.')
+    }
+    const p = frames && jobs ? replaceFarmNeutrals(original, Object.fromEntries(
+      await Promise.all(jobs.map(async job => [job.outfit, await packFarmNeutralBase(frames.root, job)])),
+    )) : original
+    if (frameApprovalDate && jobs && p.approvedOn < frameApprovalDate) p.approvedOn = frameApprovalDate
     const all = [...Object.values(p.bases), ...Object.values(p.faces)]
     console.log(`${p.characterId} r${p.revision}: ${Object.keys(p.bases).length} bases, ${Object.keys(p.faces).length} faces; ${(all.reduce((s, i) => s + i.bytes.byteLength, 0) / 2 ** 20).toFixed(1)} MB lossless`)
-    const kb = p.profiles.map((r) => r.bytes / 1024), db = p.profiles.map((r) => r.psnr)
-    console.log(`  profiles: ${p.profiles.length} at 192 px, ${Math.min(...kb).toFixed(1)}–${Math.max(...kb).toFixed(1)} KB, worst ${Math.min(...db).toFixed(1)} dB`)
-    for (const r of p.profiles) console.log(`    ${r.outfit.padEnd(16)} square ${r.crop.size} at ${r.crop.left},${r.crop.top}${r.override ? ' (by hand)' : ''}  ${(r.bytes / 1024).toFixed(1)} KB  ${r.psnr.toFixed(1)} dB`)
+    const kb = original.profiles.map((r) => r.bytes / 1024), db = original.profiles.map((r) => r.psnr)
+    console.log(`  feed profiles: ${original.profiles.length} at 192 px, ${Math.min(...kb).toFixed(1)}–${Math.max(...kb).toFixed(1)} KB, worst ${Math.min(...db).toFixed(1)} dB`)
+    for (const r of original.profiles) console.log(`    ${r.outfit.padEnd(16)} square ${r.crop.size} at ${r.crop.left},${r.crop.top}${r.override ? ' (by hand)' : ''}  ${(r.bytes / 1024).toFixed(1)} KB  ${r.psnr.toFixed(1)} dB`)
     packed.push(p)
   }
+  if (frames && frameApprovalDate) {
+    for (const [storyId, jobs] of byResident) {
+      if (residents.has(storyId)) continue
+      const bases = Object.fromEntries(await Promise.all(jobs.map(async job => [job.outfit, await packFarmNeutralBase(frames.root, job)])))
+      packed.push({ characterId: Number(storyId), revision: index.revision, approvedOn: frameApprovalDate,
+        base: NEUTRAL_SIZE, faceSize: FACE_SIZE, bases, faces: {} })
+    }
+  }
   const manifest = await writeDialoguePortraitRelease(releaseDir, packed)
-  if (pins) {
+  const sourceRows = pins?.rows ?? frames?.jobs
+  const sourceRecipe = pins?.path ?? frames?.recipePath
+  if (sourceRows && sourceRecipe) {
     const index = JSON.parse(await readFile(resolve(releaseDir, manifest.art!), 'utf8')) as { dialoguePortraits: Record<string, string> }
     const assets = new Map<string, { bases: Record<string, {path: string; sha256: string}> }>()
     const receipt = []
-    for (const row of pins.rows) {
+    for (const row of sourceRows) {
       let art = assets.get(row.storyId)
       if (!art) {
         const path = index.dialoguePortraits[row.storyId]
@@ -96,7 +131,7 @@ async function main(): Promise<void> {
       if (!base) throw new Error('The approved Farm crop is missing from the packed portraits.')
       receipt.push({ path: base.path, sha256: base.sha256, wardrobeSourceSha256: row.sourceBaseSha256 })
     }
-    await writeFile(resolve(pins.path, '..', 'master-portrait-sources.json'), JSON.stringify(receipt, null, 2) + '\n')
+    await writeFile(resolve(dirname(sourceRecipe), 'master-portrait-sources.json'), JSON.stringify(receipt, null, 2) + '\n')
   }
   console.log(`Release: ${manifest.version} (${packed.length} character(s) in the dialogue-portraits family, from ${universe} r${index.revision}, approved ${index.approvedOn})`)
 }

@@ -39,7 +39,13 @@ export async function writeDialoguePortraitRelease(releaseDir: string, character
         out.bases[name] = { ...(await write(`${stem}-base-${name}`, b)), face: b.face }
         if (b.profile) out.bases[name]!.profile = { ...(await write(`${stem}-profile-${name}`, b.profile)), crop: b.profile.crop }
       }
-      for (const name of Object.keys(packed.faces).sort()) out.faces[name] = await write(`${stem}-face-${name}`, packed.faces[name]!)
+      const faceFiles = new Map<PackedPortraitImage, DialoguePortraits['faces'][string]>()
+      for (const name of Object.keys(packed.faces).sort()) {
+        const face = packed.faces[name]!
+        const file = faceFiles.get(face) ?? await write(`${stem}-face-${name}`, face)
+        faceFiles.set(face, file)
+        out.faces[name] = file
+      }
       return out
     },
   })), now)
