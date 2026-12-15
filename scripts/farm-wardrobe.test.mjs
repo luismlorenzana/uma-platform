@@ -4,7 +4,7 @@ import { link, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { test } from 'node:test'
-import { FARM_WARDROBE_OUTFITS, planFarmWardrobe, stageFarmWardrobe } from './farm-wardrobe.mjs'
+import { FARM_WARDROBE_OUTFITS, planFarmWardrobe, stageFarmWardrobe, verifyFarmSplashProvenance } from './farm-wardrobe.mjs'
 
 const png = (sha256,file = 'approved/base.png') => ({ sha256, file, width: 100, height: 140, approvedOn: '2026-01-01' })
 const base = png('1'.repeat(64))
@@ -57,4 +57,30 @@ test('resumes the same approved hardlink and writes one immutable catalog', asyn
   assert.equal(result.bases, 10)
   assert.equal(catalog.actors[0].outfits[0].base.md5, createHash('md5').update(bytes).digest('base64'))
   await assert.rejects(stageFarmWardrobe({ selection, content, output, resume: true }), /immutable catalog/)
+})
+
+test('requires a retained splash approval to pin both bases and the exact selected scene', () => {
+  const chosen = { ...splash, binding: 'continuity', renderSourceSha256: '4'.repeat(64) }
+  const study = { actorId: 'sample-uma', outfit: 'kimono', reviewCloseout: {
+    status: 'closed', disposition: 'retained', imageSha256: chosen.sha256,
+    currentBaseSha256: chosen.sourceBaseSha256, recordedBaseSha256: chosen.renderSourceSha256,
+  } }
+  const bytes = Buffer.from(JSON.stringify(study))
+  const signed = { ...chosen, provenanceSha256: createHash('sha256').update(bytes).digest('hex') }
+  verifyFarmSplashProvenance(signed, bytes, 'sample-uma', 'kimono')
+  assert.throws(() => verifyFarmSplashProvenance({ ...signed, renderSourceSha256: '5'.repeat(64) },
+    bytes, 'sample-uma', 'kimono'), /both recorded bases/)
+  assert.throws(() => verifyFarmSplashProvenance(signed, bytes, 'sample-uma', 'dinner'), /selected image for this outfit/)
+})
+
+test('checks the recorded edit target of an approved splash revision', () => {
+  const original = '6'.repeat(64)
+  const study = { actorId:'sample-uma', outfit:'kimono', referenceInputs:[{ role:'Approved splash, edit target', sha256:original }],
+    reviewCloseout:{ status:'closed', disposition:'approved', imageSha256:splash.sha256 } }
+  const bytes = Buffer.from(JSON.stringify(study))
+  const chosen = { ...splash, binding:'edit', renderSourceSha256:original,
+    provenanceSha256:createHash('sha256').update(bytes).digest('hex') }
+  verifyFarmSplashProvenance(chosen, bytes, 'sample-uma', 'kimono')
+  assert.throws(() => verifyFarmSplashProvenance({ ...chosen, renderSourceSha256:'7'.repeat(64) },
+    bytes, 'sample-uma', 'kimono'), /pinned source image/)
 })

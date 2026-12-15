@@ -21,6 +21,28 @@ function approvedImage(image) {
     Number.isSafeInteger(image.height) && image.height > 0 && date.test(image.approvedOn)
 }
 
+export function verifyFarmSplashProvenance(splash, bytes, actorId, outfit) {
+  if (hash(bytes) !== splash.provenanceSha256) throw new Error('An approved Farm splash provenance record changed.')
+  if (!['continuity', 'edit'].includes(splash.binding)) return
+  const study = JSON.parse(bytes)
+  const review = study.reviewCloseout
+  const retained = splash.binding === 'continuity'
+  if (String(study.actorId) !== actorId || study.outfit !== outfit || review?.status !== 'closed' ||
+      review.imageSha256 !== splash.sha256 || review.disposition !== (retained ? 'retained' : 'approved')) {
+    throw new Error('The Farm splash closeout does not approve the selected image for this outfit.')
+  }
+  if (retained) {
+    if (review.currentBaseSha256 !== splash.sourceBaseSha256 || review.recordedBaseSha256 !== splash.renderSourceSha256) {
+      throw new Error('The Farm continuity approval does not match both recorded bases.')
+    }
+    return
+  }
+  const refs = [...(study.references ?? []), ...(study.referenceInputs ?? [])]
+  if (!refs.some(ref => ref.sha256 === splash.renderSourceSha256 && /edit target/i.test(ref.role))) {
+    throw new Error('The Farm splash edit does not identify its pinned source image.')
+  }
+}
+
 export function planFarmWardrobe({ rankerRevision, illustratedOutfits, outfits }) {
   if (!Number.isSafeInteger(rankerRevision) || rankerRevision < 1 || !Array.isArray(illustratedOutfits) ||
       new Set(illustratedOutfits).size !== illustratedOutfits.length ||
@@ -47,7 +69,7 @@ export function planFarmWardrobe({ rankerRevision, illustratedOutfits, outfits }
       const path = folder + '/' + kind + '.' + image.sha256.slice(0, 16) + '.png'
       const { sha256, width, height, approvedOn } = image
       const entry = { path, sha256, width, height, approvedOn, ...sceneFields }
-      assets.push({ ...image, path, entry })
+      assets.push({ ...image, path, entry, actorId, outfit })
       return entry
     }
     const entry = { slot, outfit, base: store('base', base) }
@@ -57,7 +79,7 @@ export function planFarmWardrobe({ rankerRevision, illustratedOutfits, outfits }
           typeof splash.provenanceFile !== 'string' || !splash.provenanceFile.endsWith('.json') ||
           isAbsolute(splash.provenanceFile) || reserved.test(splash.provenanceFile) ||
           splash.provenanceFile.split(/[\\/]/).includes('..') ||
-          !['direct', 'fitting'].includes(splash.binding) ||
+          !['direct', 'fitting', 'continuity', 'edit'].includes(splash.binding) ||
           (splash.binding === 'direct') !== (splash.renderSourceSha256 === base.sha256)) {
         throw new Error('A Farm splash needs a verified reference to its exact selected base.')
       }
@@ -113,11 +135,13 @@ export async function stageFarmWardrobe({ selection, content, output, complete =
     if (error.code !== 'ENOENT') throw error
   })
   if (completed) throw new Error('A staged Farm wardrobe already has its immutable catalog.')
+  const explicit = Map.groupBy(assets.filter(asset => ['continuity', 'edit'].includes(asset.binding)), asset => asset.provenanceFile)
   const records = [...proof]
   for (let offset = 0; offset < records.length; offset += 24) {
     await Promise.all(records.slice(offset, offset + 24).map(async ([file, digest]) => {
       const bytes = await readFile(await normalPath(root, file))
       if (hash(bytes) !== digest) throw new Error('An approved Farm splash provenance record changed.')
+      for (const asset of explicit.get(file) ?? []) verifyFarmSplashProvenance(asset, bytes, asset.actorId, asset.outfit)
     }))
   }
   const prepared = new Map()
