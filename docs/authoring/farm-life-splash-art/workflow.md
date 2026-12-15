@@ -7,3 +7,29 @@
 5. Run `pnpm study check <character-key> --approved` on a complete set. Promote the exact approved art with `id: "date-look-<outfit>"`, `outfit`, `sourceBaseSha256` and the splash's exact image approval into the standard album manifest. Keep only one selected row per outfit. Record the story cue with the date variant for game integration.
 
 Keep past versions for reference and published editions. The numbered night and duo collections use their existing reviews and delivery paths.
+
+## Standard wardrobe delivery
+
+Use the ranked actor ID and the fixed order `BASE01` Spring, `BASE02` Summer, `BASE03` Fall, `BASE04` Winter,
+`BASE05` Farm Work, `BASE06` Garden Party, `BASE07` Kimono, `BASE08` Dinner, `BASE09` Swimsuit and `BASE10` Wedding.
+
+The wardrobe staging command reads the local approved selection and writes `wardrobe.json` beside
+`characters/<actor-id>/<base-slot>-<outfit>/`. Each folder holds the base and its selected `date-look-<outfit>`
+painting. PNG names include their content hashes. The catalog pins an approved scene to the current base hash.
+It records the rendering input and provenance hashes when a painting used an approved fitted reference.
+
+Run `node scripts/publish-farm-wardrobe.mjs <staged-directory> --dry-run` to verify the candidate.
+With `--apply`, the publisher reads back each image before writing the catalog in
+`character-art/uma-farm/wardrobe-releases/<catalog-sha256>/`. A snapshot can be inspected independently from
+the game edition. Its receipt reports required paintings still awaiting intake.
+
+For a local Farm master build, pass the verified directory as `--wardrobe-dir <staged-directory>` to
+`illustrations:pack` and use the standard release and numbered wardrobe inputs. The packer keys scenes by
+story ID, writes the full art and Library previews, and records the approved PNG used by each output in
+`master-illustration-sources.json` in the staged wardrobe directory.
+
+After the dialogue artist approves neutral crops from these exact bases, put their source pins in ordinary ignored
+content as an array of \`{ storyId, outfit, cropSha256, sourceBaseSha256 }\`. Pass that file to
+\`pnpm portraits:pack farm-life --wardrobe-sources <file>\`. The portrait packer verifies the supplied crop
+digests against the published feed and emits \`master-portrait-sources.json\`. Use both packing receipts to
+fill the source hashes in the approved regional game receipt.
