@@ -24,7 +24,7 @@ Save the filled handoff in the private study folder. Update it after each meanin
 | Full-body outfits | `<12 or scope>` | `<...>` | `<...>` | `<manifest/prompt/source hashes>` |
 | Native neutral bases | `<12 or scope>` | `<...>` | `<...>` | `<crop verification>` |
 | Non-neutral faces and masks | `<15 or scope>` | `<...>` | `<...>` | `<raw edits, patches, guards>` |
-| Dialogue states including Neutral | `<192 or scope>` | `<...>` | `<...>` | `<approval.json and hash bindings>` |
+| Dialogue states including Neutral | `<106 regular, 40 numbered, plus approved exceptions>` | `<...>` | `<...>` | `<approval.json and hash bindings>` |
 
 Owner approval evidence: `<date, actual verdict and exact batch/version/hash scope>`. Technical QA is recorded separately and does not imply owner approval. Preserve any already granted authorization; do not ask the owner to approve the same bytes again.
 

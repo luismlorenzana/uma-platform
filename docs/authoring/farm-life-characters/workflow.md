@@ -36,10 +36,8 @@ Write a wardrobe matrix before generation. Give each occasion a silhouette, mate
 | `wedding` | An individual white bridal dress and veil with the character's own motifs |
 | `farm-work` | Practical clothes with work gloves hanging from the apron or workwear utility loop, bare hands, usable pockets, movement, sturdy footwear and tail clearance; a styled utility apron is an option |
 | `garden-party` | Harvest-festival dress suitable for an outdoor celebration and garden paths |
-| `pajamas-playful` | Active sleepwear category: cute, playful adult pajamas with the requested degree of coverage |
-| `wedding-night` | Private adult occasion wear with individual fabric and trim choices; non-explicit presentation |
 
-The two private outfit categories and bikini were explicitly selected for the adult pilot characters. Preserve the requested category when it is included for a new adult character; do not replace it with the retired plain pajamas or impose a different costume brief from the older technical packet. The owner can narrow scope or set different coverage for a new character. Do not add unrequested variants just to probe boundaries.
+Use the separate numbered collection for Pajamas 1, 2, 5, 9 and 10 and Anniversary Night 1–5. Those looks retain their existing bedside slots.
 
 Design variety across the cast as well as within one wardrobe. For the same occasion, compare neckline, sleeve, waist treatment, skirt/trouser structure, length, fabric and accessories. Meaningful structural differences matter more than recoloring. A workwear pair can differ in overalls versus apron-and-trousers; bridal looks can differ in silhouette and textile treatment. These are examples of design axes, not costumes to copy onto every future character.
 
@@ -57,7 +55,7 @@ If an outfit keeps reading in the wrong era or occasion, inspect real garment re
 
 ### Separate sleepwear, private occasion wear and garment layers
 
-Playful Pajamas is cute adult sleepwear; Wedding Night is intended to be the wardrobe's most playfully revealing and sexy private occasion look, within the established non-explicit fashion presentation. Express that distinction in the garment construction. Preserve the owner's requested coverage rather than assuming a reserved personality or farm setting requires a covered nightgown.
+Give each numbered Pajama or Anniversary Night look its own construction and wardrobe brief. Preserve the coverage requested by the owner.
 
 Describe inner and outer garments separately: one-piece or two-piece construction, neckline, coverage, material, transparency and length for each. For example, an opaque two-piece beneath a transparent ankle-length robe is a different design from a one-piece teddy with a short capelet. A request to lengthen the sheer outer layer does not ask for a longer opaque inner dress. Retain successful colors, lace, bows and motifs when revising those specific construction choices. One selected solution does not become the mandatory costume for every new character.
 
@@ -97,7 +95,7 @@ After an owner verdict, copy the selected bytes and prompt into the approved loc
 
 If the owner likes the set and names only a few exceptions, preserve acceptance of the unchanged remainder and rework the named parts. Start a targeted edit from the best selected same-character image, returning to her accepted anchor when identity needs reinforcement. Change the requested garment features while retaining accepted face, proportions, pose, rendering and successful clothing details. A failed generation or a more covered fallback does not change the owner's brief or approve the fallback; record what happened accurately.
 
-Multiple candidates for one occasion are temporary choices. Once selected, keep one active image under the canonical outfit key, retire the alternatives from current selectors and retain their files as provenance. The standard collection still has twelve outfits. Update the full-body card, crop, expression references, recipe, active-study pointer and statuses together when album inclusion is requested; an approved new dress must not leave the previous dress in the dialogue view.
+Multiple candidates for one occasion are temporary choices. Once selected, keep one active image under the canonical outfit key, retire the alternatives from current selectors and retain their files as provenance. The standard collection has ten looks. Update the full-body card, crop, expression references, recipe, active-study pointer and statuses together when album inclusion is requested; an approved new dress must not leave the previous dress in the dialogue view.
 
 ## 5. Establish dialogue framing with literal crops
 
@@ -113,9 +111,9 @@ Extract a square edit target from the new character's spring crop and record its
 
 Review those layers on unchanged Spring, then use a contrasting outfit such as Winter to check reuse. Do not redraw the head or whole bust to obtain an expression. Measure translation on the neutral outfit faces, keep eye/brow/mouth replacements fully opaque, and verify zero outside-mask changes. Save a small proof or sheet for seams and leftover neutral features; a separate image for every combination is unnecessary. With a full pass authorized, resolve this proof internally and continue without an extra approval pause.
 
-Inspect the exported transparent face itself on a checkerboard and light/dark backgrounds before expanding the set. It needs a continuous, softly feathered facial field with fully opaque feature guards, not only disconnected or rectangular feature patches. Measure skin continuity regions on this character so gaps through the nose or cheeks fail verification. Repeat the export check for all fifteen layers; see [mask construction](dialogue-portraits.md#masks-must-replace-old-and-new-features).
+Inspect the exported transparent face itself on a checkerboard and light/dark backgrounds before expanding the set. It needs a continuous, softly feathered facial field with fully opaque feature guards, not only disconnected or rectangular feature patches. Measure skin continuity regions on this character so gaps through the nose or cheeks fail verification. Repeat the export check for every approved face layer; see [mask construction](dialogue-portraits.md#masks-must-replace-old-and-new-features).
 
-The proof is an opportunity to resolve face drift, mask coverage or framing once. It is not an excuse to assume a universal face across different characters. Each character gets her own fifteen layers and masks. If a later outfit needs scaling, rotation or extensive skin repainting to fit, diagnose the full-body model or hairstyle mismatch rather than quietly stretching the approved face.
+The proof is an opportunity to resolve face drift, mask coverage or framing once. It is not an excuse to assume a universal face across different characters. Each character gets her own face layers and masks. If a later outfit needs scaling, rotation or extensive skin repainting to fit, diagnose the full-body model or hairstyle mismatch rather than quietly stretching the approved face.
 
 ## 7. Finish the sixteen accepted states
 
@@ -125,15 +123,15 @@ Compare nearby states directly: Happy/Laughing, Sad/Worried, Angry/Pouting, Shy/
 
 Do not author Crying, Teasing, Smug, Embarrassed, Startled or Dreamy. They are closed as **won't do**, including for the standard new-character packet, unless the owner explicitly changes direction.
 
-Review each new face on Spring, comparing nearby states together. When a full pass is authorized, finish all fifteen face layers and their checks before delivering the candidate set; no per-expression permission pauses are needed. Keep per-expression masks for blush, tears and large feature changes. One Spring expression sheet per character is sufficient for the main visual review.
+Compare nearby expressions together. Start on Spring for shared faces and review each approved combination on the outfit where it plays.
 
 ## 8. Complete the wardrobe combinations and local gallery
 
-Make a neutral crop for each of the twelve full-body looks. Measure each outfit's face placement relative to **that character's spring neutral**. Reuse the same fifteen face PNGs byte for byte across her outfits. Run automatic placement, alpha, feature-guard and outside-mask checks for every authorized combination. Compositions can be computed in memory; keep their hashes and results in the recipe/report without saving all the images.
+Prepare a literal Neutral crop for each regular full-body look and for each numbered look in the requested scope. Bind every approved face to its exact outfit and placement. Keep decoded-pixel checks and approval hashes in the recipe.
 
-The per-character deliverable is twelve neutral bases, fifteen small face layers and the placement recipe, representing 192 states. Only the fifteen faces need expression generation. Visually review all expressions on Spring, plus a small selection on contrasting or obstructed outfits such as Winter and Wedding. Render additional previews only for a suspected mismatch, a failed check or an owner request. Persist representative proofs and failures; neither 180 saved composites nor a manual review of every combination is required. This authoring QA simplification does not change the publishing format or its approval/hash gates.
+Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/main/docs/farm-life-expressions.md) for the 106 regular and 40 numbered reviews. The per-Uma exception report adds the states her scenes require. Keep representative proofs and failures.
 
-When an outfit is revised after the faces are accepted, prepare only its new literal crop, measure placement and automatically check the existing fifteen faces on it. Inspect representative expressions around changed garment or hair edges, saving a preview only when useful. Reuse accepted faces without regeneration and reference unchanged outfits in place. See [the dialogue revision guidance](dialogue-portraits.md#revise-one-outfit-after-face-approval).
+When an outfit is revised, prepare its new literal crop and check the planned face bindings on it. Inspect representative expressions around changed garment or hair edges, saving a preview only when useful. Reuse accepted faces without regeneration and reference unchanged outfits in place. See [the dialogue revision guidance](dialogue-portraits.md#revise-one-outfit-after-face-approval).
 
 Before adding the character to shared active galleries, follow the preservation and builder-adaptation instructions in [dialogue-portraits.md](dialogue-portraits.md). A local study can be complete while still awaiting the owner's selection. Do not relabel candidates as approved or publish them to make counts look complete.
 
@@ -141,6 +139,6 @@ Before adding the character to shared active galleries, follow the preservation 
 
 Deliver the local review link, a short description of what is new, the saved prompts, and the validation result. Report any visual uncertainty, failed check or review still needed. Fill the [handoff template](templates/handoff.md), including a precise next action.
 
-Completion for an approved character means selected full-body masters and prompts; literal neutral crops; fifteen shared faces and masks; all authorized combinations; owner approval bound to exact hashes and positions; functioning gallery links and selectors; checked small-size readability; and existing approved art preserved. Production sprites, animation, transparency conversion, runtime integration and publishing are separate tasks unless the owner requests them.
+Completion for an approved character means selected full-body masters and prompts; literal neutral crops; approved face layers and masks; all authorized combinations; owner approval bound to exact hashes and positions; functioning gallery links and selectors; checked small-size readability; and existing approved art preserved. Production sprites, animation, transparency conversion, runtime integration and publishing are separate tasks unless the owner requests them.
 
 Report four delivery states separately: local authoring/approval, integration into the shared canonical collections, publication/readback, and composition tested in the game. A complete approved character album can still await the latter three. Record which are done and the exact remaining action; do not imply that a local album is already published or game-integrated.
