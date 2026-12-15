@@ -9,7 +9,8 @@ export const FRANCHISE_RANKINGS = [
   { id: 'zzz', source: 'zzz', label: 'ZZZ' },
 ] as const
 
-export const CROSSOVER_FRANCHISES = ['hi3', 'azurlane'] as const
+export const CROSSOVER_FRANCHISES = ['hi3', 'azurlane', 'granblue', 'arknights', 'priconne'] as const
+export type CrossoverFranchise = typeof CROSSOVER_FRANCHISES[number]
 export type FranchiseRanking = typeof FRANCHISE_RANKINGS[number]['id']
 export type RankingSource = Franchise | 'uma'
 type FranchiseSlots = Partial<Record<CanonSlot, string>>
@@ -71,7 +72,7 @@ export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMa
   const sharedExcluded = new Set(state.franchiseExcluded?.crossovers)
   for (const id of sharedExcluded) {
     const entry = entries.get(id)
-    if (!entry || !isCrossoverFranchise(entry.franchise)) throw new Error('Shared exclusions only accept HI3 and AZL characters.')
+    if (!entry || !isCrossoverFranchise(entry.franchise)) throw new Error('Shared exclusions only accept crossover characters.')
   }
   for (const { id: board, source } of FRANCHISE_RANKINGS) {
     const sources = board === 'uma' ? CROSSOVER_FRANCHISES : franchiseSources(board)
@@ -96,7 +97,7 @@ export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMa
     // Older snapshots can be repaired one slot at a time without adding any duplicate placements.
     const previousBoards = previousAssignments?.get(pick)
     if (boards.some((board) => !previousBoards?.includes(board))) {
-      throw new Error('An HI3 or AZL character can only rank on one franchise board at a time.')
+      throw new Error('A crossover character can only rank on one franchise board at a time.')
     }
   }
 }

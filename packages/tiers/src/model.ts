@@ -202,6 +202,8 @@ export const FRANCHISES = [
   { id: 'azurlane', label: 'Azur Lane' }, { id: 'genshin', label: 'Genshin Impact' },
   { id: 'wuwa', label: 'Wuthering Waves' }, { id: 'hsr', label: 'Honkai: Star Rail' }, { id: 'zzz', label: 'Zenless Zone Zero' },
   { id: 'hi3', label: 'Honkai Impact 3rd' }, { id: 'nikke', label: 'NIKKE' },
+  { id: 'granblue', label: 'Granblue Fantasy' }, { id: 'arknights', label: 'Arknights' },
+  { id: 'priconne', label: 'Princess Connect! Re:Dive' },
 ] as const
 export type Franchise = typeof FRANCHISES[number]['id']
 export const CATEGORIES = [

@@ -47,6 +47,7 @@
     "tiers:import": "pnpm --filter @uma-platform/studio run import",
     "ranker:seed": "turbo run build --filter=@uma-platform/tiers... --output-logs=errors-only && pnpm --filter @uma-platform/ranker-scripts run seed",
     "ranker:push": "pnpm --filter @uma-platform/ranker-scripts run push",
+    "ranker:push-crossovers": "pnpm --filter @uma-platform/ranker-scripts exec node publish-crossovers.mjs",
     "ranker:pull": "pnpm --filter @uma-platform/ranker-scripts run pull",
     "ranker:plan": "pnpm --filter @uma-platform/ranker-scripts run plan",
     "ranker:quest-portraits": "pnpm --filter @uma-platform/ranker-scripts run quest-portraits",

@@ -249,7 +249,19 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP148 | Relationships uses Tiers 1–5 on UMA, GEN, HSR, WUWA and ZZZ. Both endpoints must be eligible. Saves remove links when either character leaves those tiers. The picker puts the selected character's board first, then the other boards together. Each section sorts by descending **Picked by** count, then by tier and spot. The current graph exports the franchise board IDs as its sections. |
 | AP149–AP152 | [Cyberpunk Parties](party-casting.md) adds hand-authored parties in five writing waves, one ranked character per franchise board, home systems, leader flags and balance warnings. The private autosave feeds the Story plan's `partyCasts.cyberpunk` section. |
 
-Publishing a franchise edit updates the revisioned private canon and refreshes `plan.json`. Consumers get it via `pnpm ranker:pull`. The additive `rankerCanon.franchiseRankings` array lists boards in tab order. Each board has `id`, `label`, `franchise`, `tiers`, `shortlist` and `notUsing`. Tier entries have `tier` and `slots`, ordered by numeric `spot` with a resolved `pick`. The shortlist groups `candidates` by `franchise` in primary, HI3, AZL order. Each board's `notUsing` list includes shared HI3 and AZL flags. Empty slots keep their spot numbers available. Existing readers keep using `rankerCanon.lanes`, `rankerCanon.relationshipMap`, `partyCasts`, `enemyCasts`, `enemyRanks` and the art batches.
+The Franchises view gives each crossover pool its own page. Open a character there to choose a rank on UMA, GEN,
+HSR, WUWA or ZZZ, or to mark her Not Using. The source pages use the same revisioned placements, flags and restore
+controls as those boards. Honkai Impact 3rd and Azur Lane also retain their older enemy source boards.
+Granblue Fantasy includes Relink. Arknights includes Endfield. Princess Connect! Re:Dive follows the Japanese playable
+roster. The three new pools contain one entry per verified female identity, with an original portrait and art reference.
+
+Use `pnpm ranker:push-crossovers` to verify the source catalogs and exact image bytes, then run it with `--apply`
+to send images before publishing their three private catalogs. Read the sources from the ignored Ranker mirror’s
+`source-rosters` directory and use the Studio’s `crossover-import.ts` to build the local catalogs. The uploader preserves
+existing IDs and uploads only crossover image and import objects. Rebuild the downstream plan from the live canon
+and imports with `pnpm ranker:plan`. The deployed API loads the new catalog on start or on a signed-in catalog reload.
+
+Publishing a franchise edit updates the revisioned private canon and refreshes `plan.json`. Consumers get it via `pnpm ranker:pull`. The additive `rankerCanon.franchiseRankings` array lists boards in tab order. Each board has `id`, `label`, `franchise`, `tiers`, `shortlist` and `notUsing`. Tier entries have `tier` and `slots`, ordered by numeric `spot` with a resolved `pick`. The shortlist groups `candidates` by `franchise` in primary and crossover source order. Each board's `notUsing` list includes shared crossover flags. Empty slots keep their spot numbers available. Existing readers keep using `rankerCanon.lanes`, `rankerCanon.relationshipMap`, `partyCasts`, `enemyCasts`, `enemyRanks` and the art batches.
 
 Relationship autosave records `state.relationshipPicks` in the private canon, with `from` and `to` identity IDs. Downstream readers continue to use `rankerCanon.relationshipMap.links`. Active authored picks have `kind: manual`, and both endpoints use their franchise board IDs for the sections.
 

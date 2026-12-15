@@ -20,7 +20,8 @@ function fixture() {
       { id: '901', name: 'Fern Rider', face: null, portrait: null, before: null, outfits: [outfit(90101), outfit(90102)] },
       { id: '902', name: 'Lake Rider', face: null, portrait: null, before: null, outfits: [outfit(90201)] },
     ],
-    enemies: [unit('foe-h', 'genshin'), unit('foe-a', 'azurlane'), unit('foe-b', 'azurlane'), unit('foe-c', 'wuwa'), unit('foe-i', 'hi3'), unit('unit-n', 'nikke')],
+    enemies: [unit('foe-h', 'genshin'), unit('foe-a', 'azurlane'), unit('foe-b', 'azurlane'), unit('foe-c', 'wuwa'), unit('foe-i', 'hi3'), unit('unit-n', 'nikke'),
+      unit('guest-g', 'granblue'), unit('guest-k', 'arknights'), unit('guest-p', 'priconne')],
   }
   const profiles = { ...emptyProfiles(), sisters: [{ outfitId: 90102, characterId: 901, name: 'Fern Sister', age: 'Later', relation: 'Twin', profile: '' }] }
   const states = Object.fromEntries(BOARDS.map(({ id }) => [id, emptyBoard(id)])) as BoardStates
@@ -43,7 +44,7 @@ describe('franchise rankings', () => {
     expect(franchiseSlots(baseline, 'uma')).toEqual(baseline.slots.uma)
     for (const { id, source } of FRANCHISE_RANKINGS.slice(1)) {
       expect(franchiseSlots(baseline, id)).toEqual({})
-      expect(franchiseSources(id)).toEqual([source, 'hi3', 'azurlane'])
+      expect(franchiseSources(id)).toEqual([source, 'hi3', 'azurlane', 'granblue', 'arknights', 'priconne'])
     }
   })
 
@@ -61,7 +62,7 @@ describe('franchise rankings', () => {
     expect(applyEdit(roster, deranked, { kind: 'franchise-place', board: 'gen', id: 'foe-c', from: null, at: 'T1:1', replace: null })).toBe(deranked)
   })
 
-  it.each(['foe-a', 'foe-i'])('holds a stale cross-board pick for review and frees it when deranked (%s)', (id) => {
+  it.each(['foe-a', 'foe-i', 'guest-g', 'guest-k', 'guest-p'])('holds a stale cross-board pick for review and frees it when deranked (%s)', (id) => {
     const { roster } = fixture()
     const pick = { kind: 'franchise-place', board: 'uma', id, from: null, at: 'T1:3', replace: null } as const
     const second = { ...pick, board: 'gen' } as const

@@ -103,9 +103,10 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
   </>
 }
 
-function FranchiseCharacter({ board, entry, target, excluded, slots, entries, portraits, close, edit }: {
+export function FranchiseCharacter({ board, entry, target, excluded, slots, entries, portraits, close, edit, destination }: {
   board: FranchiseRanking; entry: Entry; target?: Placement; excluded: boolean; slots: Slots; entries: Roster['entries']; portraits: PortraitCatalog;
   close: () => void; edit: Props['edit'];
+  destination?: { boards: readonly FranchiseRanking[]; select: (board: FranchiseRanking) => void }
 }) {
   const current = Object.keys(slots).find((at) => slots[at as Placement] === entry.id) as Placement | undefined
   const first = target ?? current ?? 'T1:1'
@@ -151,6 +152,12 @@ function FranchiseCharacter({ board, entry, target, excluded, slots, entries, po
             <button type="button" disabled={!down} onClick={() => down && put(down, true)}>↓ Move down</button>
           </div>}
           {!excluded && <div className="rp-edit-fields">
+            {destination && <label>Board<select value={board} onChange={(event) => {
+              const next = destination.boards.find((id) => id === event.target.value)
+              if (next) { destination.select(next); setTier('T1'); setSpot(1) }
+            }}>
+              {destination.boards.map((id) => <option value={id} key={id}>{id.toUpperCase()}</option>)}
+            </select></label>}
             <label>Tier<select value={tier} onChange={(event) => { setTier(event.target.value as UmaTier); setSpot(1) }}>
               {BANDS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
             </select></label>

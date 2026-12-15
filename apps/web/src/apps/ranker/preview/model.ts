@@ -66,6 +66,7 @@ export const laneLabel = (id: Lane): string => LANES.find((lane) => lane.id === 
 export const sourceLabel = (id: Source): string => FRANCHISES.find((source) => source.id === id)?.label ?? 'Uma Musume'
 export const sourceTag: Record<Source, string> = {
   uma: 'UMA', genshin: 'GEN', hsr: 'HSR', wuwa: 'WUWA', zzz: 'ZZZ', hi3: 'HI3', azurlane: 'AZL', nikke: 'NIKKE',
+  granblue: 'GBF', arknights: 'AK', priconne: 'PCR',
 }
 
 const byLane = <T,>(create: () => T): BoardValues<T> => Object.fromEntries(LANES.map(({ id }) => [id, create()])) as BoardValues<T>
