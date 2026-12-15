@@ -212,6 +212,8 @@ export const CATEGORIES = [
 ] as const
 export type Category = typeof CATEGORIES[number]['id']
 export interface EnemyUnit {
+  /** Base rarity in the original game, where verified. */
+  rarity?: import('./source-rarity.js').SourceRarity
   id: string
   name: string
   franchise: Franchise

@@ -157,6 +157,7 @@ export interface CatalogInput {
   legacy: LegacyHints
   /** Unit ids off the catalog for good (P196). */
   removed?: readonly string[]
+  sourceRarities?: ReadonlyMap<string, import('./source-rarity.js').SourceRarity>
 }
 
 /** Every Uma character with an outfit (outfits original first), and every enemy unit but the removed, each sorted by name. */
@@ -194,6 +195,10 @@ export function buildCatalog(input: CatalogInput): TierCatalog {
       id: u.id, name: u.name, franchise: i.franchise, category: u.category, studyAvailable: false, images: { ...u.images }, details: u.details, before: null,
     }))),
   ].filter((u) => !removed.has(u.id)).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id))
+  for (const unit of enemies) {
+    const rarity = input.sourceRarities?.get(unit.id)
+    if (rarity) unit.rarity = rarity
+  }
   return { release: input.release, umas, enemies }
 }
 

@@ -38,6 +38,15 @@ function fixture() {
   return { roster: seedRoster(data, plan), data, plan }
 }
 
+it('keeps the Endfield list portrait and uses the larger illustration for source art', () => {
+  const { data, plan } = fixture()
+  data.catalog.enemies.push({ ...unit('ak-endfield-synthetic', 'arknights'), details: ['Endfield Example'],
+    rarity: '6★', images: { face: 'face.webp', art: 'portrait.webp', splash: 'illustration.webp' } })
+  expect(seedRoster(data, plan).entries.get('ak-endfield-synthetic')).toMatchObject({
+    face: 'face.webp', art: 'portrait.webp', render: 'illustration.webp', rarity: '6★',
+  })
+})
+
 describe('franchise rankings', () => {
   it('carries every Uma placement forward and starts the other boards with ordered franchise pools and no picks', () => {
     const { roster: { baseline } } = fixture()

@@ -2,7 +2,7 @@
 import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise,
   canPickRelationship, pruneRelationshipState, relationshipKey, relationshipPicksFor, relationshipRoster,
   type CanonLane, type CanonLaneValues, type CanonSlot, type CanonState, type Franchise, type RelationshipPick,
-  type FranchiseRanking, type RankerCanon, type TierPlan, type UmaTier } from '@uma-platform/tiers'
+  type FranchiseRanking, type RankerCanon, type SourceRarity, type TierPlan, type UmaTier } from '@uma-platform/tiers'
 import type { RankerData } from '../data'
 
 // Browser edits use the original lane IDs. Each lane takes its role from Quest.
@@ -28,6 +28,7 @@ export interface Entry {
   face: string | null
   art: string | null
   render?: string
+  rarity?: SourceRarity
   characterId?: number
   sisterOutfit?: number
 }
@@ -91,9 +92,14 @@ export function seedRoster(data: RankerData, plan: TierPlan, seedRelease = data.
     }
   }
   for (const unit of data.catalog.enemies) {
+    const endfield = unit.franchise === 'arknights' && unit.id.startsWith('ak-endfield-')
     entries.set(unit.id, {
-      id: unit.id, identity: unit.id, name: unit.name, subtitle: sourceLabel(unit.franchise), source: unit.franchise,
+      id: unit.id, identity: unit.id, name: unit.name,
+      subtitle: endfield ? unit.details[0] ?? sourceLabel(unit.franchise) : sourceLabel(unit.franchise),
+      source: unit.franchise, rarity: unit.rarity,
       face: unit.images.face ?? unit.images.art ?? null, art: unit.images.art ?? unit.images.splash ?? null,
+      // Endfield imports carry a portrait crop as art and the larger operator illustration as splash.
+      render: endfield ? unit.images.splash : undefined,
     })
   }
   const baseline: PreviewState = { slots: byLane(() => ({})), excluded: byLane(() => []), links: [] }
