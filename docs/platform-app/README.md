@@ -249,6 +249,7 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP148 | Relationships uses Tiers 1–5 on UMA, GEN, HSR, WUWA and ZZZ. Both endpoints must be eligible. Saves remove links when either character leaves those tiers. The picker puts the selected character's board first, then the other boards together. Each section sorts by descending **Picked by** count, then by tier and spot. The current graph exports the franchise board IDs as its sections. |
 | AP149–AP152 | [Cyberpunk Parties](party-casting.md) adds hand-authored parties in five writing waves, one ranked character per franchise board, home systems, leader flags and balance warnings. The private autosave feeds the Story plan's `partyCasts.cyberpunk` section. |
 | AP153–AP155 | [Four official tiers and four DLC tiers](ranker-tiers.md) define the Ranker roster, the relationship and Cyberpunk party cutover, and the Farm Spring portrait source. |
+| AP156–AP158 | [Official authoring handoff](ranker-authoring.md) publishes the Tier 1–4 roster, 40 Cyberpunk parties, and revisioned folders for Art and Story sessions. |
 
 The Franchises view gives each crossover pool its own page. Open a character there to choose a rank on UMA, GEN,
 HSR, WUWA or ZZZ, or to mark her Not Using. The source pages use the same revisioned placements, flags and restore

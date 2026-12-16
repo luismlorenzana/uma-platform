@@ -21,11 +21,11 @@ const entries = new Map<string, CyberpunkPartyEntry>([
 const ranks = cyberpunkPartyRanks(state)
 
 describe('Cyberpunk party casts', () => {
-  it('starts with exactly fifty empty ordered parties, and checks keys, systems and uniqueness', () => {
+  it('starts with forty empty ordered parties, and checks keys, systems and uniqueness', () => {
     const cast = emptyCyberpunkParties()
     expect(parseCyberpunkParties({ ...cast, parties: [...cast.parties].reverse() })).toEqual(cast)
-    expect(cast.parties[49]).toEqual({ number: 50, system: null, seats: { uma: null, gen: null, hsr: null, wuwa: null, zzz: null } })
-    expect(() => parseCyberpunkParties({ ...cast, parties: cast.parties.slice(1) })).toThrow(/50/)
+    expect(cast.parties[39]).toEqual({ number: 40, system: null, seats: { uma: null, gen: null, hsr: null, wuwa: null, zzz: null } })
+    expect(() => parseCyberpunkParties({ ...cast, parties: cast.parties.slice(1) })).toThrow(/40/)
     expect(() => parseCyberpunkParties({ ...cast, leaders: ['demo', 'demo'] })).toThrow(/unique leader/)
     expect(() => parseCyberpunkParties({ ...cast, parties: [{ ...cast.parties[0], system: 'unknown' }, ...cast.parties.slice(1)] }))
       .toThrow(/home system/)
@@ -56,6 +56,23 @@ describe('Cyberpunk party casts', () => {
     expect(() => validateCyberpunkParties(next, ranks, entries)).toThrow(/only one/)
   })
 
+  it('reads a legacy 50-row snapshot and exports only its forty active parties', () => {
+    const cast = emptyCyberpunkParties()
+    const extra = Array.from({ length: 10 }, (_, index) => ({ ...emptyCyberpunkParties().parties[0]!,
+      number: 41 + index, system: 'arclight' as const }))
+    const legacy = parseCyberpunkParties({ ...cast, parties: [...cast.parties, ...extra] })
+    legacy.parties[0]!.seats.uma = '70101'
+    legacy.parties[0]!.seats.gen = 'gen-demo'
+    const plan = cyberpunkPartyPlan(legacy, ranks, entries, [{ from: '701', to: 'gen-demo' }, { from: '701', to: 'az-demo' }])
+    expect(legacy.parties).toHaveLength(50)
+    expect(plan.parties).toHaveLength(40)
+    expect(plan.counts.bySystem.arclight.parties).toBe(0)
+    expect(plan.parties[0]).toMatchObject({ seats: { uma: { identity: '701', spot: 1 } },
+      relationships: [{ from: '701', to: 'gen-demo' }] })
+    legacy.parties[40]!.seats.uma = 'az-demo'
+    expect(() => validateCyberpunkParties(legacy, ranks, entries)).toThrow(/Only parties 1–40/)
+  })
+
   it('clears DLC seats and leader flags while preserving the party number, system, and eligible members', () => {
     const cast = emptyCyberpunkParties()
     cast.leaders = ['70101', 'az-demo', 'dlc-demo']
@@ -71,8 +88,8 @@ describe('Cyberpunk party casts', () => {
     expect(exportPlan.parties[10]).toMatchObject({ number: 11, wave: 2, system: 'arclight',
       seats: { uma: { id: '70101', board: 'uma', tier: 'T1', leader: true, stale: false },
         gen: null, hsr: null } })
-    expect(exportPlan.counts).toMatchObject({ placed: 1, open: 249, leaders: 2, stale: 0, eligible: 4, exactlyOneLeader: 1,
-      withoutSystem: 49, byBoard: { uma: { placed: 1, leaders: 2 }, gen: { placed: 0, stale: 0, eligible: 1 } },
+    expect(exportPlan.counts).toMatchObject({ placed: 1, open: 199, leaders: 2, stale: 0, eligible: 4, exactlyOneLeader: 1,
+      withoutSystem: 39, byBoard: { uma: { placed: 1, leaders: 2 }, gen: { placed: 0, stale: 0, eligible: 1 } },
       bySystem: { arclight: { parties: 1, leaders: 1 } } })
   })
 })

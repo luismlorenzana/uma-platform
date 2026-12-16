@@ -8,7 +8,10 @@ export const CYBERPUNK_SYSTEMS = [
   { id: 'arclight', label: 'Arclight' }, { id: 'nacre', label: 'Nacre' }, { id: 'cindervale', label: 'Cindervale' },
   { id: 'far-meridian', label: 'Far Meridian' }, { id: 'virelai', label: 'Virelai' },
 ] as const
-export const CYBERPUNK_PARTY_TARGETS = { parties: 50, seats: 250, perBoard: 50, leaders: 50, perSystem: 10 } as const
+export const CYBERPUNK_PARTY_TARGETS = { parties: 40, seats: 200, perBoard: 40, leaders: 40, perSystem: 8 } as const
+export const CYBERPUNK_WAVE_SIZE = 10
+const LEGACY_PARTY_COUNT = 50
+export const isActiveCyberpunkParty = (number: number) => Number.isInteger(number) && number >= 1 && number <= CYBERPUNK_PARTY_TARGETS.parties
 export type CyberpunkSystem = typeof CYBERPUNK_SYSTEMS[number]['id']
 export type CyberpunkSeats<T = string | null> = Record<FranchiseRanking, T>
 export interface CyberpunkParty {
@@ -30,7 +33,7 @@ export interface CyberpunkPartyEntry { identity: string; name: string; franchise
 export interface CyberpunkPartyRank { tier: UmaTier; spot: number; eligible: boolean }
 export type CyberpunkPartyRanks = CyberpunkSeats<ReadonlyMap<string, CyberpunkPartyRank>>
 
-export const cyberpunkWave = (party: number) => Math.ceil(party / 10)
+export const cyberpunkWave = (party: number) => Math.ceil(party / CYBERPUNK_WAVE_SIZE)
 export const cyberpunkBoardValues = <T>(value: (board: FranchiseRanking) => T): CyberpunkSeats<T> =>
   Object.fromEntries(FRANCHISE_RANKINGS.map(({ id }) => [id, value(id)])) as CyberpunkSeats<T>
 
@@ -51,16 +54,17 @@ export function parseCyberpunkParties(value: unknown): CyberpunkParties {
       typeof value.revision !== 'number' || !Number.isSafeInteger(value.revision) || value.revision < 0 ||
       value.updatedAt !== null && (typeof value.updatedAt !== 'string' || !Number.isFinite(Date.parse(value.updatedAt))) ||
       !Array.isArray(value.leaders) || !Array.from(value.leaders).every(isId) || new Set(value.leaders).size !== value.leaders.length ||
-      !Array.isArray(value.parties) || value.parties.length !== CYBERPUNK_PARTY_TARGETS.parties) {
-    throw new Error('Expected a revisioned Cyberpunk cast with 50 numbered parties and unique leader IDs.')
+      !Array.isArray(value.parties) || ![CYBERPUNK_PARTY_TARGETS.parties, LEGACY_PARTY_COUNT].includes(value.parties.length)) {
+    throw new Error('Expected a revisioned Cyberpunk cast with 40 numbered parties or the legacy 50-row snapshot.')
   }
   const seated = new Set<string>(), numbered = new Set<number>()
+  const count = value.parties.length
   const parties = Array.from(value.parties, (party: unknown): CyberpunkParty => {
     if (!record(party) || typeof party.number !== 'number' || !Number.isInteger(party.number) ||
-        party.number < 1 || party.number > CYBERPUNK_PARTY_TARGETS.parties || numbered.has(party.number) ||
+        party.number < 1 || party.number > count || numbered.has(party.number) ||
         party.system !== null && !isSystem(party.system) || !record(party.seats) ||
         Object.keys(party.seats).length !== FRANCHISE_RANKINGS.length) {
-      throw new Error('Each party needs a unique number from 1 to 50, a home system or null, and five franchise seats.')
+      throw new Error('Each party needs a consecutive unique number, a home system or null, and five franchise seats.')
     }
     numbered.add(party.number)
     const source = party.seats
@@ -120,10 +124,11 @@ export function validateCyberpunkParties(next: CyberpunkParties,
     throw new Error('Leaders must be in Tiers 1–4 on a franchise board.')
   }
   const identities = new Set<string>()
-  for (const { seats } of next.parties) {
+  for (const { number, seats } of next.parties) {
     for (const { id: board, label } of FRANCHISE_RANKINGS) {
       const id = seats[board]
       if (!id) continue
+      if (!isActiveCyberpunkParty(number)) throw new Error('Only parties 1–40 accept seats.')
       const entry = entries.get(id), identity = entry?.identity ?? id
       if (identities.has(identity)) throw new Error('Each character can hold only one Cyberpunk party seat.')
       identities.add(identity)
@@ -135,7 +140,7 @@ export function validateCyberpunkParties(next: CyberpunkParties,
 }
 
 export function cyberpunkPartyPlan(cast: CyberpunkParties, ranks: CyberpunkPartyRanks,
-  entries: ReadonlyMap<string, CyberpunkPartyEntry>) {
+  entries: ReadonlyMap<string, CyberpunkPartyEntry>, links: readonly { from: string; to: string }[] = []) {
   const leaders = new Set(cast.leaders)
   const byBoard = cyberpunkBoardValues((board) => ({ placed: 0, leaders: 0, stale: 0,
     eligible: [...ranks[board]].filter(([id, rank]) => rank.eligible && entries.has(id)).length }))
@@ -143,7 +148,7 @@ export function cyberpunkPartyPlan(cast: CyberpunkParties, ranks: CyberpunkParty
     Record<CyberpunkSystem, { parties: number; leaders: number }>
   const seatedLeaders = new Set<string>()
   let placed = 0, stale = 0, exactlyOneLeader = 0, withoutSystem = 0
-  const parties = cast.parties.map(({ number, system, seats }) => {
+  const parties = cast.parties.filter(({ number }) => isActiveCyberpunkParty(number)).map(({ number, system, seats }) => {
     let leaderCount = 0
     const picks = cyberpunkBoardValues((board) => {
       const id = seats[board]
@@ -154,13 +159,15 @@ export function cyberpunkPartyPlan(cast: CyberpunkParties, ranks: CyberpunkParty
       placed++
       if (isStale) { byBoard[board].stale++; stale++ }
       if (leader) { byBoard[board].leaders++; leaderCount++; seatedLeaders.add(id) }
-      return { id, name: entry?.name ?? id, board, franchise: entry?.franchise ?? null,
-        tier: rank?.tier ?? null, leader, stale: isStale }
+      return { id, identity: entry?.identity ?? id, name: entry?.name ?? id, board, franchise: entry?.franchise ?? null,
+        tier: rank?.tier ?? null, spot: rank?.spot ?? null, leader, stale: isStale }
     })
     if (leaderCount === 1) exactlyOneLeader++
     if (system) { bySystem[system].parties++; bySystem[system].leaders += leaderCount }
     else withoutSystem++
-    return { number, wave: cyberpunkWave(number), system, seats: picks }
+    const members = new Set(Object.values(picks).flatMap(pick => pick ? [pick.identity] : []))
+    const relationships = links.filter(({ from, to }) => members.has(from) && members.has(to)).map(({ from, to }) => ({ from, to }))
+    return { number, wave: cyberpunkWave(number), system, seats: picks, relationships }
   })
   for (const id of leaders) {
     if (seatedLeaders.has(id)) continue

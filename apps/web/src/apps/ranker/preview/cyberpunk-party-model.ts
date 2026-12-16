@@ -1,4 +1,4 @@
-import { FRANCHISE_RANKINGS, type CyberpunkParties, type CyberpunkParty, type CyberpunkPartyEntry, type CyberpunkPartyRanks,
+import { FRANCHISE_RANKINGS, isActiveCyberpunkParty, type CyberpunkParties, type CyberpunkParty, type CyberpunkPartyEntry, type CyberpunkPartyRanks,
   type CyberpunkSystem, type FranchiseRanking, type RelationshipPick, type UmaTier } from '@uma-platform/tiers'
 
 export interface PartySeat { number: number; board: FranchiseRanking }
@@ -14,7 +14,7 @@ export const samePartyEdits = (a: CyberpunkParties, b: CyberpunkParties) =>
 
 const identityOf = (entries: ReadonlyMap<string, CyberpunkPartyEntry>, id: string) => entries.get(id)?.identity ?? id
 const usedIdentities = (cast: CyberpunkParties, entries: ReadonlyMap<string, CyberpunkPartyEntry>) =>
-  new Set(cast.parties.flatMap(({ seats }) => Object.values(seats).flatMap((id) => id ? [identityOf(entries, id)] : [])))
+  new Set(cast.parties.filter(({ number }) => isActiveCyberpunkParty(number)).flatMap(({ seats }) => Object.values(seats).flatMap((id) => id ? [identityOf(entries, id)] : [])))
 
 export function partyChoices(cast: CyberpunkParties, board: FranchiseRanking, ranks: CyberpunkPartyRanks,
   entries: ReadonlyMap<string, CyberpunkPartyEntry>, tier: UmaTier | '' = '', leadersOnly = false) {
@@ -48,6 +48,7 @@ export function partyHasRelationship(id: string, party: CyberpunkParty, board: F
 }
 
 export function canSwapPartySeat(cast: CyberpunkParties, seat: PartySeat, destination: number, ranks: CyberpunkPartyRanks) {
+  if (!isActiveCyberpunkParty(seat.number) || !isActiveCyberpunkParty(destination)) return false
   const id = cast.parties[seat.number - 1]?.seats[seat.board]
   const target = cast.parties[destination - 1]?.seats[seat.board]
   return Boolean(seat.number !== destination && id && ranks[seat.board].get(id)?.eligible &&
@@ -63,6 +64,7 @@ export function editCyberpunkParties(cast: CyberpunkParties, edit: PartyEdit, ra
     return { ...cast, leaders: [...cast.leaders, id] }
   }
   const number = 'seat' in edit ? edit.seat.number : edit.number
+  if (!isActiveCyberpunkParty(number)) return cast
   const party = cast.parties[number - 1]
   if (!party) return cast
   const parties = [...cast.parties]
@@ -71,6 +73,7 @@ export function editCyberpunkParties(cast: CyberpunkParties, edit: PartyEdit, ra
     parties[number - 1] = { ...party, system: edit.system }
   } else if (edit.kind === 'reorder') {
     const otherNumber = number + edit.direction
+    if (!isActiveCyberpunkParty(otherNumber)) return cast
     const other = parties[otherNumber - 1]
     if (!other) return cast
     parties[number - 1] = { ...other, number }

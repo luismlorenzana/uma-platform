@@ -1,4 +1,4 @@
-import { CYBERPUNK_SYSTEMS, CYBERPUNK_PARTY_TARGETS, FRANCHISE_RANKINGS, RANKER_MAIN_BANDS, cyberpunkPartyPlan, cyberpunkPartyRanks, cyberpunkWave,
+import { CYBERPUNK_SYSTEMS, CYBERPUNK_PARTY_TARGETS, CYBERPUNK_WAVE_SIZE, FRANCHISE_RANKINGS, RANKER_MAIN_BANDS, cyberpunkPartyPlan, cyberpunkPartyRanks, cyberpunkWave,
   relationshipPicksFor, type CyberpunkParties as Cast, type CyberpunkParty, type CyberpunkPartyRanks, type CyberpunkSystem,
   type FranchiseRanking, type RelationshipPick, type UmaTier } from '@uma-platform/tiers'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -9,7 +9,7 @@ import { canSwapPartySeat, editCyberpunkParties, partyChoices, partyHasRelations
 import { useCyberpunkParties } from './useCyberpunkParties'
 import './cyberpunk-parties.css'
 
-const waves = [1, 2, 3, 4, 5]
+const waves = Array.from({ length: cyberpunkWave(CYBERPUNK_PARTY_TARGETS.parties) }, (_, index) => index + 1)
 const boardLabel = (board: FranchiseRanking) => FRANCHISE_RANKINGS.find(({ id }) => id === board)!.label
 type Entries = ReadonlyMap<string, Entry & { franchise: Entry['source'] }>
 type PartyPlan = ReturnType<typeof cyberpunkPartyPlan>
@@ -166,7 +166,7 @@ export function CyberpunkParties({ active, roster, state, portraits }: {
         {waves.map((wave) => <a key={wave} href={'#cyberpunk-wave-' + wave}>Wave {wave}</a>)}
       </nav>
       {waves.map((wave) => <section className="rp-cp-wave" key={wave} id={'cyberpunk-wave-' + wave} aria-label={'Wave ' + wave}>
-        <h3>Wave {wave} <small>Parties {(wave - 1) * 10 + 1}–{wave * 10}</small></h3>
+        <h3>Wave {wave} <small>Parties {(wave - 1) * CYBERPUNK_WAVE_SIZE + 1}–{wave * CYBERPUNK_WAVE_SIZE}</small></h3>
         {plan.parties.filter((party) => party.wave === wave).map(({ number, system, seats }) => {
           const party = cast.parties[number - 1]!
           const links = partyRelationshipLinks(party, relationships, entries)
