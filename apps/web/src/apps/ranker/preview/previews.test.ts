@@ -7,7 +7,7 @@ const look = (world: string, outfit: string) => ({
   characterId: 101, outfit, path: `universes/${world}/images/test-${outfit}.0123456789abcdef.png`,
 })
 
-it('uses the pilot base by default and switches to published Farm art', () => {
+it('uses the published Farm base by default and switches to the Cyberpunk pilot', () => {
   const worlds = [
     { id: 'cyberpunk', looks: [look('cyberpunk', 'street'), look('cyberpunk', 'pilot')] },
     { id: 'farm-life', looks: [look('farm-life', 'kimono'), look('farm-life', 'farm-work')] },
@@ -16,8 +16,11 @@ it('uses the pilot base by default and switches to published Farm art', () => {
     { url: `/api/ranker/content/portraits/v1/face/art/universes/${world}/images/test-${outfit}.0123456789abcdef.webp` },
   ]
   const profiles = portraitCatalog(worlds, [])
-  expect(profiles(entry)).toEqual(path('cyberpunk', 'pilot'))
-  expect(profiles(entry, 'farm-life')).toEqual(path('farm-life', 'farm-work'))
+  expect(profiles(entry)).toEqual(path('farm-life', 'farm-work'))
+  expect(profiles(entry, 'cyberpunk')).toEqual(path('cyberpunk', 'pilot'))
+  const spring = 'farm-spring-portraits/images/spring.' + 'a'.repeat(64) + '.webp'
+  const base: BaseArtPortraitIndex = { schemaVersion: 1, portraits: [{ identity: entry.identity, world: 'uma-farm', path: spring }] }
+  expect(portraitCatalog(worlds, [], null, 'farm-life', base)(entry)[0]).toEqual({ url: '/api/ranker/content/' + spring })
   expect(portraitCatalog(worlds, [], null, 'original')(entry)).toEqual([])
   expect(profiles({ ...entry, sisterOutfit: 10102 })).toEqual([])
 })

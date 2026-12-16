@@ -21,7 +21,7 @@ import './preview.css'
 type View = Lane | `franchise-${FranchiseRanking}` | 'relationships' | 'cyberpunk-parties' | `enemy-ranks-${typeof ENEMY_RANK_TABS[number]['id']}`
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
 
-const slotPattern = /^T(?:[1-9]|10):[1-9][0-9]*$/
+const slotPattern = /^T[1-8]:[1-9][0-9]{0,3}$/
 const describeDestination = (at: FranchiseEdit['at']) => {
   if (at === 'shortlist') return 'Unranked'
   if (at === 'out') return 'Not Using'
@@ -304,8 +304,8 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
         <div className="rp-toolbar">
           {(lane || franchise) && <>
             <div className="rp-band-switch" role="group" aria-label="Rank rows">
-              <button type="button" aria-pressed={!showExcluded && bandSet === 'tiers'} onClick={() => { setShowExcluded(false); setBandSet('tiers') }}>Tiers 1–5</button>
-              <button type="button" aria-pressed={!showExcluded && bandSet === 'dlc'} onClick={() => { setShowExcluded(false); setBandSet('dlc') }}>DLC 1–5</button>
+              <button type="button" aria-pressed={!showExcluded && bandSet === 'tiers'} onClick={() => { setShowExcluded(false); setBandSet('tiers') }}>Tiers 1–4</button>
+              <button type="button" aria-pressed={!showExcluded && bandSet === 'dlc'} onClick={() => { setShowExcluded(false); setBandSet('dlc') }}>DLC 1–4</button>
               {franchise && <button type="button" aria-pressed={showExcluded} onClick={() => setShowExcluded(true)}>Not Using</button>}
             </div>
             <label className="rp-search"><span aria-hidden="true">⌕</span><input type="search" value={query} placeholder="Find a character or franchise" aria-label="Find a character or franchise" onChange={(event) => setQuery(event.target.value)} /></label>

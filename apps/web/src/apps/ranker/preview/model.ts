@@ -1,5 +1,5 @@
 
-import { CANON_LANES, CANON_SLOT, FRANCHISES, QUEST_PEOPLES, UMA_TIERS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise,
+import { CANON_LANES, RANKER_SLOT, FRANCHISES, QUEST_PEOPLES, RANKER_BANDS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, identityByOutfit, isCrossoverFranchise,
   canPickRelationship, pruneRelationshipState, relationshipKey, relationshipPicksFor, relationshipRoster,
   type CanonLane, type CanonLaneValues, type CanonSlot, type CanonState, type Franchise, type RelationshipPick,
   type FranchiseRanking, type RankerCanon, type SourceRarity, type TierPlan, type UmaTier } from '@uma-platform/tiers'
@@ -13,7 +13,7 @@ type TransferLane = (typeof TRANSFER_LANES)[number]['id']
 export const isTransferLane = (id: unknown): id is TransferLane => TRANSFER_LANES.some((lane) => lane.id === id)
 
 export const SHARED_LANES = LANES.filter((lane) => lane.id !== 'enemies')
-export const BANDS = UMA_TIERS.map(({ id }, index) => ({ id, label: index < 5 ? `Tier ${index + 1}` : `DLC ${index - 4}` }))
+export const BANDS = RANKER_BANDS
 export type Lane = CanonLane
 export type Placement = CanonSlot
 type BoardValues<T> = CanonLaneValues<T>
@@ -152,6 +152,7 @@ export function seedRoster(data: RankerData, plan: TierPlan, seedRelease = data.
   const castIds = new Set<string>()
   const seenOutfits = new Set<number>()
   for (const batch of plan.batches) {
+    if (!RANKER_BANDS.some(({ id }) => id === batch.tier)) continue
     for (const [index, outfit] of batch.outfits.entries()) {
       const at: Placement = `${batch.tier}:${index + 1}`
       const entry = entries.get(String(outfit))
@@ -308,7 +309,7 @@ export function applyFranchiseEdit(entries: Roster['entries'], state: PreviewSta
   const { board, id, from, at, replace } = edit
   const entry = entries.get(id)
   const destination = at === 'shortlist' || at === 'out' ? null : at
-  if (!entry || !franchiseSources(board).includes(entry.source) || from === at || (destination && !CANON_SLOT.test(destination))) return state
+  if (!entry || !franchiseSources(board).includes(entry.source) || from === at || (destination && !RANKER_SLOT.test(destination))) return state
   const ranked = franchiseSlots(state, board)
   const current = franchisePosition(ranked, id)
   if (at !== 'out' && from !== current) return state

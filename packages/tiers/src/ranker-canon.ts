@@ -1,4 +1,5 @@
 import { UMA_TIERS, batchOf, isUmaTier, type BoardState, type BoardStates, type TierCatalog, type UmaTier } from './model.js'
+import { isMainRank, RANKER_BANDS, RANKER_MAIN_BANDS, RANKER_SLOT } from './ranker-bands.js'
 import { identityByOutfit, type UmaProfiles } from './profiles.js'
 import { pools, rankedIdentities } from './plan.js'
 import { QUEST_MEMBER_IDS, QUEST_PEOPLES, emptyQuestParty, parseQuestCast, questAnchors, questCandidates, type QuestCast } from './quest-cast.js'
@@ -41,7 +42,6 @@ export interface RankerCanon {
 
 export const CANON_PATH = 'canon.json'
 export const CANON_SLOT = /^T(?:[1-9]|10):[1-9][0-9]{0,3}$/
-export const isMainRank = (at: string): boolean => /^T[1-5]:/.test(at)
 export const RELATIONSHIP_LIMIT = 3
 export const SAME_SLOT_RELATIONSHIPS = {
   uma: [], human: [], 'elf-a': ['uma', 'human', 'elf-b'], 'elf-b': ['uma', 'human', 'elf-c'],
@@ -132,9 +132,9 @@ export function parseRankerCanon(value: unknown): RankerCanon {
   const candidates = lanes(value.candidates, ids), excluded = lanes(value.state.excluded, ids)
   const slots = lanes(value.state.slots, (item) => {
     if (!isRecord(item) || Object.keys(item).length > 10000) return invalid('Invalid canon slots.')
-    return Object.fromEntries(Object.entries(item).map(([at, id]) => {
+    return Object.fromEntries(Object.entries(item).flatMap(([at, id]) => {
       if (!CANON_SLOT.test(at) || !(id === null || isId(id))) return invalid('Invalid canon slot or pick.')
-      return [at, id]
+      return RANKER_SLOT.test(at) ? [[at, id]] : []
     }))
   })
   const allies = new Set<string>()
@@ -210,7 +210,7 @@ export function validateCanonCatalog(canon: RankerCanon, catalog: TierCatalog, p
     for (const pick of canon.state.relationshipPicks) {
       if (!identities.has(pick.from) || !identities.has(pick.to)) invalid('A relationship names an unknown identity.')
       if (previous && !previousPicks.has(relationshipKey(pick)) && (!eligible.has(pick.from) || !eligible.has(pick.to))) {
-        invalid('New relationships need both characters ranked in Tiers 1–5.')
+        invalid('New relationships need both characters ranked in Tiers 1–4.')
       }
     }
   }
@@ -227,13 +227,13 @@ export function canPickRelationship(picks: readonly RelationshipPick[], { from, 
     !picks.some((pick) => (pick.from === from && pick.to === to) || (pick.from === to && pick.to === from))
 }
 
-/** Relationships use only Tier 1–5 on the five franchise boards. */
+/** Relationships use only Tier 1–4 on the five franchise boards. */
 export function relationshipRoster<T extends { identity: string }>(state: CanonState, entries: ReadonlyMap<string, T>) {
   const excluded = new Set(state.franchiseExcluded?.crossovers)
   const seen = new Set<string>()
   return RELATIONSHIP_BOARDS.flatMap((board) => {
     const slots = franchiseSlots(state, board.id)
-    return UMA_TIERS.slice(0, 5).flatMap(({ id: tier }, order) => sortedSlots(slots, tier).flatMap(([at, id]) => {
+    return RANKER_MAIN_BANDS.flatMap(({ id: tier }, order) => sortedSlots(slots, tier).flatMap(([at, id]) => {
       if (!id || excluded.has(id)) return []
       const entry = entries.get(id)
       if (!entry || seen.has(entry.identity)) return []
@@ -249,7 +249,7 @@ const relationshipIdentities = (state: CanonState, entries: ReadonlyMap<string, 
 function legacySameSlotLinks(state: CanonState, identity: (id: string) => string | undefined) {
   const sections = new Map(CANON_LANES.map(({ id, section }) => [id, section]))
   return CANON_LANES.flatMap(({ id: lane, section }) =>
-    UMA_TIERS.slice(0, 5).flatMap(({ id: tier }) => sortedSlots(state.slots[lane], tier).flatMap(([at, source]) => {
+    RANKER_MAIN_BANDS.flatMap(({ id: tier }) => sortedSlots(state.slots[lane], tier).flatMap(([at, source]) => {
       const slot = at as CanonSlot
       const from = source ? identity(source) : undefined
       if (!from || !state.slots.uma[slot]) return []
@@ -376,8 +376,8 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
   const lanes = CANON_LANES.map(({ id, section, label }) => {
     const assigned = new Set(Object.values(canon.state.slots[id]).filter(isId))
     const excluded = new Set(canon.state.excluded[id])
-    const tiers = UMA_TIERS.map(({ id: tier }) => ({
-      tier, label: batchOf(tier) <= 5 ? `Tier ${batchOf(tier)}` : `DLC ${batchOf(tier) - 5}`,
+    const tiers = RANKER_BANDS.map(({ id: tier, label, kind }) => ({
+      tier, label, kind,
       slots: sortedSlots(canon.state.slots[id], tier).map(([at, pick]) => ({ spot: Number(at.split(':')[1]), pick: pick ? resolve(pick) : null })),
     }))
     const shortlist = canon.candidates[id].filter((pick) => !assigned.has(pick) && !excluded.has(pick) &&
@@ -388,13 +388,13 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
   const franchiseRankings = FRANCHISE_RANKINGS.map(({ id, label, source }) => {
     const slots = franchiseSlots(canon.state, id)
     const excluded = new Set(franchiseExcluded(canon.state, id))
-    return { id, label, franchise: source, tiers: UMA_TIERS.map(({ id: tier }) => ({ tier,
+    return { id, label, franchise: source, tiers: RANKER_BANDS.map(({ id: tier, label, kind }) => ({ tier, label, kind,
       slots: sortedSlots(slots, tier).flatMap(([at, pick]) => pick ? [{ spot: Number(at.split(':')[1]), pick: resolve(pick) }] : []),
     })), shortlist: franchiseSources(id).map((franchise) => ({ franchise,
       candidates: [...entries.values()].filter((pick) => pick.franchise === franchise && !assigned.has(pick.id) && !excluded.has(pick.id)),
     })), notUsing: [...excluded].map(resolve) }
   })
-  return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, lanes, franchiseRankings,
+  return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, rankBands: RANKER_BANDS, lanes, franchiseRankings,
     ...canonRelationshipPlan(canon.state, entries),
     artBatches: canon.batches }
 }

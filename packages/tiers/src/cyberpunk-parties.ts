@@ -1,4 +1,5 @@
-import { isMainRank, type CanonState } from './ranker-canon.js'
+import type { CanonState } from './ranker-canon.js'
+import { isMainRank } from './ranker-bands.js'
 import { FRANCHISE_RANKINGS, franchiseExcluded, franchiseSlots, type FranchiseRanking, type RankingSource } from './ranker-franchises.js'
 import { isUmaTier, type UmaTier } from './model.js'
 
@@ -89,13 +90,34 @@ export function cyberpunkPartyRanks(state?: CanonState | null): CyberpunkPartyRa
   })
 }
 
-export function validateCyberpunkParties(next: CyberpunkParties, previous: CyberpunkParties,
+function partyEligible(board: FranchiseRanking, id: string, ranks: CyberpunkPartyRanks,
+  entries: ReadonlyMap<string, CyberpunkPartyEntry>) {
+  return entries.has(id) && ranks[board].get(id)?.eligible === true
+}
+
+const canLead = (id: string, ranks: CyberpunkPartyRanks, entries: ReadonlyMap<string, CyberpunkPartyEntry>) =>
+  FRANCHISE_RANKINGS.some(({ id: board }) => partyEligible(board, id, ranks, entries))
+
+export function pruneCyberpunkParties(cast: CyberpunkParties, ranks: CyberpunkPartyRanks,
+  entries: ReadonlyMap<string, CyberpunkPartyEntry>): CyberpunkParties {
+  const leaders = cast.leaders.filter((id) => canLead(id, ranks, entries))
+  let changed = leaders.length !== cast.leaders.length
+  const parties = cast.parties.map((party) => {
+    const seats = cyberpunkBoardValues((board) => {
+      const id = party.seats[board]
+      return id && partyEligible(board, id, ranks, entries) ? id : null
+    })
+    if (FRANCHISE_RANKINGS.every(({ id }) => party.seats[id] === seats[id])) return party
+    changed = true
+    return { ...party, seats }
+  })
+  return changed ? { ...cast, parties, leaders } : cast
+}
+
+export function validateCyberpunkParties(next: CyberpunkParties,
   ranks: CyberpunkPartyRanks, entries: ReadonlyMap<string, CyberpunkPartyEntry>): void {
-  const previouslySeated = cyberpunkBoardValues((board) => new Set(previous.parties.map(({ seats }) => seats[board])))
-  const eligibleLeader = (id: string) => entries.has(id) && FRANCHISE_RANKINGS.some(({ id: board }) => ranks[board].get(id)?.eligible)
-  const previousLeaders = new Set(previous.leaders)
-  if (next.leaders.some((id) => !previousLeaders.has(id) && !eligibleLeader(id))) {
-    throw new Error('New leaders must be in Tiers 1–5 on a franchise board.')
+  if (next.leaders.some((id) => !canLead(id, ranks, entries))) {
+    throw new Error('Leaders must be in Tiers 1–4 on a franchise board.')
   }
   const identities = new Set<string>()
   for (const { seats } of next.parties) {
@@ -105,9 +127,8 @@ export function validateCyberpunkParties(next: CyberpunkParties, previous: Cyber
       const entry = entries.get(id), identity = entry?.identity ?? id
       if (identities.has(identity)) throw new Error('Each character can hold only one Cyberpunk party seat.')
       identities.add(identity)
-      // An existing placement can outlive its rank. Party order is independent of seat eligibility.
-      if (!previouslySeated[board].has(id) && (!entry || !ranks[board].get(id)?.eligible)) {
-        throw new Error(label + ' seats only accept characters in Tiers 1–5 on that board.')
+      if (!partyEligible(board, id, ranks, entries)) {
+        throw new Error(label + ' seats only accept characters in Tiers 1–4 on that board.')
       }
     }
   }
@@ -116,7 +137,8 @@ export function validateCyberpunkParties(next: CyberpunkParties, previous: Cyber
 export function cyberpunkPartyPlan(cast: CyberpunkParties, ranks: CyberpunkPartyRanks,
   entries: ReadonlyMap<string, CyberpunkPartyEntry>) {
   const leaders = new Set(cast.leaders)
-  const byBoard = cyberpunkBoardValues(() => ({ placed: 0, leaders: 0, stale: 0 }))
+  const byBoard = cyberpunkBoardValues((board) => ({ placed: 0, leaders: 0, stale: 0,
+    eligible: [...ranks[board]].filter(([id, rank]) => rank.eligible && entries.has(id)).length }))
   const bySystem = Object.fromEntries(CYBERPUNK_SYSTEMS.map(({ id }) => [id, { parties: 0, leaders: 0 }])) as
     Record<CyberpunkSystem, { parties: number; leaders: number }>
   const seatedLeaders = new Set<string>()
@@ -147,5 +169,6 @@ export function cyberpunkPartyPlan(cast: CyberpunkParties, ranks: CyberpunkParty
   }
   return { schemaVersion: cast.schemaVersion, revision: cast.revision, updatedAt: cast.updatedAt, parties,
     counts: { placed, open: CYBERPUNK_PARTY_TARGETS.seats - placed, leaders: leaders.size,
+      eligible: Object.values(byBoard).reduce((total, board) => total + board.eligible, 0),
       exactlyOneLeader, withoutSystem, stale, byBoard, bySystem, targets: CYBERPUNK_PARTY_TARGETS } }
 }

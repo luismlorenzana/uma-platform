@@ -3,12 +3,14 @@ import { ART_ROLES, ART_UNIVERSES } from '@uma-platform/tiers'
 import { CatalogCache } from '../../store/catalog-cache'
 
 export const BASE_ART_PORTRAITS = 'portraits/base-art.json'
+export const FARM_SPRING_INDEX = 'farm-spring-portraits/index.json'
+export const FARM_SPRING_IMAGE = /^farm-spring-portraits\/images\/spring\.[a-f0-9]{64}\.webp$/
 const assetName = /^[a-z0-9][a-z0-9-]*\.([a-f0-9]{16})\.(png|webp)$/
 const identity = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 function preference(world: string, role: string, title: string): number {
   if (world === 'uma-quest') return /\bvillager\b/i.test(title) ? 1 : 0
-  if (world === 'uma-farm') return /\bfarm[- ]work\b/i.test(title) ? 2 : 1
+  if (world === 'uma-farm') return /\bspring\b/i.test(title) ? 3 : /\bfarm[- ]work\b/i.test(title) ? 2 : 1
   if (/\b(?:evangelion|pilot suit)\b/i.test(title)) return 2
   return role === 'uma' && /\bship operating\b/i.test(title) ? 1 : 0
 }
@@ -20,7 +22,7 @@ function record(value: unknown): Record<string, unknown> {
 /** Each world follows its current approved Base Art index. Full albums remain in Character Art. */
 export class RankerPortraitCatalog {
   private readonly cache = new CatalogCache<Uint8Array>()
-  constructor(private readonly source: FileSource) {}
+  constructor(private readonly source: FileSource, private readonly ranker?: FileSource) {}
 
   read(): Promise<Uint8Array> {
     return this.cache.get(async () => {
@@ -46,7 +48,20 @@ export class RankerPortraitCatalog {
         }
         return [...selected].map(([actorId, { path }]) => ({ identity: actorId, world, path }))
       }))
-      return new TextEncoder().encode(JSON.stringify({ schemaVersion: 1, portraits: albums.flat() }))
+      const spring = await this.ranker?.read(FARM_SPRING_INDEX)
+      const current = spring && record(JSON.parse(new TextDecoder().decode(spring)) as unknown)
+      const pinned = new Map<string, string>()
+      if (current?.schemaVersion === 1 && current.kind === 'farm-spring-ranker-portraits' && Array.isArray(current.portraits)) {
+        for (const value of current.portraits as unknown[]) {
+          const { identity: id, path } = record(value)
+          if (typeof id === 'string' && identity.test(id) && typeof path === 'string' && FARM_SPRING_IMAGE.test(path)) {
+            pinned.set(id, path)
+          }
+        }
+      }
+      const portraits = albums.flat().filter((portrait) => portrait.world !== 'uma-farm' || !pinned.has(portrait.identity))
+      for (const [id, path] of pinned) portraits.push({ identity: id, world: 'uma-farm', path })
+      return new TextEncoder().encode(JSON.stringify({ schemaVersion: 1, portraits }))
     })
   }
 }

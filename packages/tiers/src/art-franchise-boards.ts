@@ -33,7 +33,9 @@ export function readArtFranchiseBoards(plan: unknown) {
   const boards = ART_FRANCHISE_BOARDS.map(board => {
     const spec = byId.get(board.id)
     if (!spec) throw new Error('The Ranker export is missing a Character Art board.')
-    const ranks = rows(spec.tiers).filter(tier => typeof tier.tier === 'string' && /^T[1-5]$/.test(tier.tier))
+    const bandIds = Array.isArray(canon.rankBands) ? new Set(rows(canon.rankBands).map(({ id }) => id)) : null
+    const ranks = rows(spec.tiers).filter(tier => bandIds ? bandIds.has(tier.tier)
+      : typeof tier.tier === 'string' && /^T[1-5]$/.test(tier.tier))
     const slots = new Set<string>()
     const actors = ranks.flatMap(tier => rows(tier.slots).flatMap<RankedArtActor>(slot => {
       if (!slot.pick) return []

@@ -11,7 +11,7 @@ import { CAST_GAMES, castPlan, emptyCast, type CastGame, type EnemyCast } from '
 import { questCandidates, questPlan, seedQuestCast, type QuestCast } from './quest-cast.js'
 import { boardsWithCanon, canonEntries, canonPlan, type RankerCanon } from './ranker-canon.js'
 import { enemyRankPlan, type EnemyRankBoard, type EnemyRankGame } from './enemy-ranks.js'
-import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, type CyberpunkParties } from './cyberpunk-parties.js'
+import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, pruneCyberpunkParties, type CyberpunkParties } from './cyberpunk-parties.js'
 
 export type Pools = Record<BoardId, PoolMember[]>
 
@@ -105,6 +105,8 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
   const cyberpunkRanked = canon ? rankedIdentities(catalog, sourceBoards, profiles) : ranked
   const questPool = questCandidates(catalog, states, profiles, all)
   const parties = quest ?? seedQuestCast(ranked, questPool, casts.cyberpunk ?? emptyCast('cyberpunk'))
+  const partyRanks = cyberpunkPartyRanks(canon?.state), partyEntries = canonEntries(catalog, profiles)
+  const partyCast = canon ? pruneCyberpunkParties(cyberpunkParties, partyRanks, partyEntries) : cyberpunkParties
   return {
     schemaVersion: 2, kind: 'tier-plan', generatedAt, release: catalog.release, profilesRevision: profiles.revision,
     umaTiers: UMA_TIERS.map((t) => t.id), playableTiers: PLAYABLE_TIERS.map((t) => t.id), tierOrder: TIERS.map((t) => t.id),
@@ -132,8 +134,7 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     playstyles: playstyleCounts(catalog, states, profiles),
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
     enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, sourceBoards, cyberpunkRanked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
-    partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: cyberpunkPartyPlan(cyberpunkParties,
-      cyberpunkPartyRanks(canon?.state), canonEntries(catalog, profiles)) },
+    partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: cyberpunkPartyPlan(partyCast, partyRanks, partyEntries) },
     artTaxonomy: ART_TAXONOMY,
     enemyRanks: enemyRankPlan(enemyRanks, questPool),
     ...(canon ? { rankerCanon: canonPlan(canon, catalog, profiles) } : {}),

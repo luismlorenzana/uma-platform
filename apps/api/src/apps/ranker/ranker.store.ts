@@ -4,7 +4,7 @@
 // P192 is read on its new scale (A and B unranked) and written that way on its next save.
 import {
   BOARDS, CANON_PATH, CAST_GAMES, ENEMY_RANK_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest,
-  CYBERPUNK_PARTIES_PATH, canonEntries, cyberpunkPartyRanks, emptyCyberpunkParties, parseCyberpunkParties, validateCyberpunkParties,
+  CYBERPUNK_PARTIES_PATH, canonEntries, cyberpunkPartyRanks, emptyCyberpunkParties, parseCyberpunkParties, pruneCyberpunkParties, validateCyberpunkParties,
   enemyRankCandidates, enemyRankPath, identities, identityByOutfit, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
   pools, profileProblems, pruneCanonRelationships, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipChanges,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
@@ -138,6 +138,7 @@ export class RankerStore {
       throw new RankerInvalid((error as Error).message)
     }
     if (await this.questBlobs.write(CANON_PATH, json(next), current.generation) === null) throw new RankerConflict((await this.canon()).canon)
+    await this.reconcileCyberpunkParties(catalog)
     return next
   }
 
@@ -223,6 +224,19 @@ export class RankerStore {
       { cast: emptyCyberpunkParties(), generation: ABSENT }
   }
 
+  private async reconcileCyberpunkParties(catalog: TierCatalog): Promise<CyberpunkParties> {
+    for (;;) {
+      const [{ cast, generation }, canon, { profiles }] = await Promise.all([
+        this.cyberpunkParties(), this.partyCanon(), this.profiles(),
+      ])
+      if (!canon || generation === ABSENT) return cast
+      const cleaned = pruneCyberpunkParties(cast, cyberpunkPartyRanks(canon.state), canonEntries(catalog, profiles))
+      if (cleaned === cast) return cast
+      const saved = { ...cleaned, revision: cast.revision + 1, updatedAt: this.now().toISOString() }
+      if (await this.previewBlobs.write(CYBERPUNK_PARTIES_PATH, json(saved), generation) !== null) return saved
+    }
+  }
+
   async saveCyberpunkParties(value: unknown, catalog: TierCatalog): Promise<CyberpunkParties> {
     let requested: CyberpunkParties
     try { requested = parseCyberpunkParties(value) } catch (error) { throw new RankerInvalid((error as Error).message) }
@@ -230,7 +244,7 @@ export class RankerStore {
     if (requested.revision !== current.cast.revision) throw new RankerConflict(current.cast)
     const [canon, { profiles }] = await Promise.all([this.partyCanon(), this.profiles()])
     try {
-      validateCyberpunkParties(requested, current.cast, cyberpunkPartyRanks(canon?.state), canonEntries(catalog, profiles))
+      validateCyberpunkParties(requested, cyberpunkPartyRanks(canon?.state), canonEntries(catalog, profiles))
     } catch (error) {
       throw new RankerInvalid((error as Error).message)
     }
@@ -238,9 +252,10 @@ export class RankerStore {
     if (await this.previewBlobs.write(CYBERPUNK_PARTIES_PATH, json(saved), current.generation) === null) {
       throw new RankerConflict((await this.cyberpunkParties()).cast)
     }
+    const reconciled = await this.reconcileCyberpunkParties(catalog)
     // Keep the local cast isolated from the mirrored Story plan.
     if (this.previewBlobs === this.blobs) await this.writePlan(catalog)
-    return saved
+    return reconciled
   }
 
   /** Re-read the inputs after a competing plan write so the mirror catches the most recent saves. */

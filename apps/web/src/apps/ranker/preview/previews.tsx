@@ -48,7 +48,7 @@ const WORLDS = [
 ] as const
 export const PORTRAIT_MODES = [{ name: 'Original source', id: 'original' }, ...WORLDS] as const
 export type PortraitMode = typeof PORTRAIT_MODES[number]['id']
-export const DEFAULT_PORTRAIT_MODE: PortraitMode = 'cyberpunk'
+export const DEFAULT_PORTRAIT_MODE: PortraitMode = 'farm-life'
 
 const umaKey = (characterId: number, outfitId?: number): string => `uma:${characterId}:${outfitId ?? ''}`
 const local = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
@@ -116,13 +116,15 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
     ? quest.portraits.filter(({ path }) => /^quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp$/.test(path))
       .map(({ identity, path }) => [identity, { url: `/api/ranker/content/${path}` }] as const)
     : [])
-  const approvedBases = new Map(baseArt?.schemaVersion === 1 ? baseArt.portraits
-    .filter(({ world, path }) => path.startsWith(`${world}/`) &&
-      /^uma-(?:cyberpunk|farm|quest)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path))
-    .map(({ world, identity, path }) => [`${world}/${identity}`, {
-      url: `/api/ranker/content/portraits/v1/face/character-art/${path.replace(/\.([a-f0-9]{16})\.(png|webp)$/, '-$2.$1.webp')}`,
-    }] as const)
-    : [])
+  const approvedBases = new Map(baseArt?.schemaVersion === 1 ? baseArt.portraits.flatMap(({ world, identity, path }) => {
+    if (world === 'uma-farm' && /^farm-spring-portraits\/images\/spring\.[a-f0-9]{64}\.webp$/.test(path)) {
+      return [[world + '/' + identity, { url: '/api/ranker/content/' + path }] as const]
+    }
+    if (!path.startsWith(world + '/') ||
+        !/^uma-(?:cyberpunk|farm|quest)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path)) return []
+    const crop = path.replace(/\.([a-f0-9]{16})\.(png|webp)$/, '-$2.$1.webp')
+    return [[world + '/' + identity, { url: '/api/ranker/content/portraits/v1/face/character-art/' + crop }] as const]
+  }) : [])
 
   return (entry: Entry, world: PortraitMode = mode): Picture[] => {
     const published = WORLDS.find(({ id }) => id === world)?.published

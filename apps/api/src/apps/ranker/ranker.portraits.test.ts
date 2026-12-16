@@ -50,7 +50,7 @@ describe('Ranker portraits', () => {
     const albums = new Map([
       ['uma-cyberpunk/uma/base-art', [['Ship operating', 'ship'], ['Evangelion-style pilot suit', 'pilot']]],
       ['uma-quest/devil/base-art', [['Battle outfit', 'battle'], ['Tiefling Villager', 'villager']]],
-      ['uma-farm/uma/base-art', [['Festival', 'festival'], ['Farm Work', 'farm-work']]],
+      ['uma-farm/uma/base-art', [['Festival', 'festival'], ['Farm Work', 'farm-work'], ['Spring (True Base)', 'spring']]],
     ])
     const source = { read: vi.fn(async (file: string) => {
       const folder = file.replace('/index.json', '')
@@ -66,7 +66,13 @@ describe('Ranker portraits', () => {
     expect(JSON.parse(new TextDecoder().decode(catalog)).portraits).toEqual(expect.arrayContaining([
       { identity: 'unit-1', world: 'uma-cyberpunk', path: pathFor('uma-cyberpunk/uma/base-art', 'pilot') },
       { identity: 'unit-1', world: 'uma-quest', path: pathFor('uma-quest/devil/base-art', 'villager') },
-      { identity: 'unit-1', world: 'uma-farm', path: pathFor('uma-farm/uma/base-art', 'farm-work') },
+      { identity: 'unit-1', world: 'uma-farm', path: pathFor('uma-farm/uma/base-art', 'spring') },
     ]))
+    const path = 'farm-spring-portraits/images/spring.' + sha256 + '.webp'
+    const pins = { read: async () => new TextEncoder().encode(JSON.stringify({ schemaVersion: 1,
+      kind: 'farm-spring-ranker-portraits', portraits: [{ identity: 'unit-1', path }] })) }
+    const current = await new RankerPortraitCatalog(source, pins).read()
+    expect(JSON.parse(new TextDecoder().decode(current)).portraits.filter((portrait: { world: string }) => portrait.world === 'uma-farm'))
+      .toEqual([{ identity: 'unit-1', world: 'uma-farm', path }])
   })
 })

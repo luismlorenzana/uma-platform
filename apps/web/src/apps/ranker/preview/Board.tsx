@@ -27,7 +27,7 @@ interface TierRowsProps extends BoardProps {
 }
 
 export function TierRows({ roster, state, portraits, lane, query, bandSet, select, onVacancy }: TierRowsProps) {
-  const bands = bandSet === 'tiers' ? BANDS.slice(0, 5) : BANDS.slice(5)
+  const bands = BANDS.filter(({ kind }) => kind === (bandSet === 'tiers' ? 'tier' : 'dlc'))
   const companions = lane === 'enemies' ? [] : SHARED_LANES.filter(({ id }) => id !== lane)
   return <section className="rp-tier-board" aria-label={`${laneLabel(lane)} ${bandSet === 'tiers' ? 'tiers' : 'DLC'}`}>
     {bands.map((band) => {
