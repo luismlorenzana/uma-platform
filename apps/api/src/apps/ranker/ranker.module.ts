@@ -9,7 +9,7 @@ import { CatalogService, releaseSource } from './catalog.service'
 import { RANKER_CATALOG, RANKER_STORE, RankerController } from './ranker.controller'
 import { PORTRAIT_PACK_ALLOW, RankerPortraits } from './ranker.portraits'
 import { RankerStore } from './ranker.store'
-import { BASE_ART_PORTRAITS, RankerPortraitCatalog } from './ranker.portrait-catalog'
+import { BASE_ART_PORTRAITS, FARM_SPRING_IMAGE, RankerPortraitCatalog } from './ranker.portrait-catalog'
 
 /** The bucket in production; `content/authoring/ranker` in dev (RANKER_DIR). */
 export const rankerBlobs = (): BlobStore =>
@@ -28,7 +28,7 @@ const portraitFiles = (prefix: 'art' | 'enemy-art' | 'character-art', dir: strin
   publishedArtMedia(prefix, new DirectoryFileSource(resolve(process.cwd(), dir)))
 const master = release()
 const characterArt = portraitFiles('character-art', process.env.CHARACTER_ART_DIR ?? '../../../uma-art-authoring/content/published/character-art')
-const portraitCatalog = new RankerPortraitCatalog(characterArt)
+const portraitCatalog = new RankerPortraitCatalog(characterArt, assets)
 const portraits = new RankerPortraits({
   master: { read: (path) => master.read(`files/${path}`) },
   ranker: assets,
@@ -44,7 +44,7 @@ const pack: FileSource = { read: (path) => {
 @Module({
   imports: [PrivatePackModule.forRoot({ route: 'ranker/content', source: pack, allow: [
     /assets\/enemies\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, BASE_ART_PORTRAITS, PORTRAIT_PACK_ALLOW,
-    'quest-portraits/index.json', /quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp/,
+    'quest-portraits/index.json', FARM_SPRING_IMAGE, /quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp/,
   ] })],
   controllers: [RankerController],
   providers: [

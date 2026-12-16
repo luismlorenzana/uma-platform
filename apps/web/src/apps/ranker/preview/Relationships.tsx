@@ -85,7 +85,7 @@ export function Relationships({ roster, state, portraits, edit }: {
       </div>
       <div className="rp-rel-pickers">
         <PortraitPicker key={board} title="Character" entries={characters} counts={counts} portraits={portraits} selection={from}
-          empty="No Tier 1–5 characters on this board." onSelect={(identity) => { setFrom(identity); setTo('') }} />
+          empty="No Tier 1–4 characters on this board." onSelect={(identity) => { setFrom(identity); setTo('') }} />
         <div className="rp-rel-editor">
           {subject && <section className="rp-rel-picks" aria-label={'Relationships for ' + subject.name}>
             <header><h3>{subject.name}’s relationships</h3><span>{selected.length} / {RELATIONSHIP_LIMIT}</span></header>

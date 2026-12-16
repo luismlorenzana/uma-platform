@@ -264,6 +264,7 @@ to send images before publishing their three private catalogs and the optional s
 `source-rosters` directory and use the Studio’s `crossover-import.ts` to build the local catalogs. The uploader preserves
 existing IDs and uploads only crossover image and import objects. Rebuild the downstream plan from the live canon
 and imports with `pnpm ranker:plan`. The deployed API loads the new catalog on start or on a signed-in catalog reload.
+| AP153–AP155 | [Four official tiers and four DLC tiers](ranker-tiers.md) define the Ranker roster, the relationship and Cyberpunk party cutover, and the Farm Spring portrait source. |
 
 Publishing a franchise edit updates the revisioned private canon and refreshes `plan.json`. Consumers get it via `pnpm ranker:pull`. The additive `rankerCanon.franchiseRankings` array lists boards in tab order. Each board has `id`, `label`, `franchise`, `tiers`, `shortlist` and `notUsing`. Tier entries have `tier` and `slots`, ordered by numeric `spot` with a resolved `pick`. The shortlist groups `candidates` by `franchise` in primary and crossover source order. Each board's `notUsing` list includes shared crossover flags. Empty slots keep their spot numbers available. Existing readers keep using `rankerCanon.lanes`, `rankerCanon.relationshipMap`, `partyCasts`, `enemyCasts`, `enemyRanks` and the art batches.
 

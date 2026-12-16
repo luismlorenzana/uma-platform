@@ -58,7 +58,7 @@ const previewRoutes = (req, res, next) => {
   }
   // The legacy plan export rewrites the source file. Serve the saved snapshot through Vite below.
   if (!isRead || !['/api/ranker', '/api/art/universes', '/api/enemy-art/games', '/api/health'].includes(path) &&
-      !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/ranker/content/portraits/',
+      !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/ranker/content/farm-spring-portraits/', '/api/ranker/content/portraits/',
         '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
         .some((prefix) => path.startsWith(prefix))) {
     res.statusCode = 404

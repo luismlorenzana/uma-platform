@@ -1,4 +1,4 @@
-import { CYBERPUNK_SYSTEMS, CYBERPUNK_PARTY_TARGETS, FRANCHISE_RANKINGS, UMA_TIERS, cyberpunkPartyPlan, cyberpunkPartyRanks, cyberpunkWave,
+import { CYBERPUNK_SYSTEMS, CYBERPUNK_PARTY_TARGETS, FRANCHISE_RANKINGS, RANKER_MAIN_BANDS, cyberpunkPartyPlan, cyberpunkPartyRanks, cyberpunkWave,
   relationshipPicksFor, type CyberpunkParties as Cast, type CyberpunkParty, type CyberpunkPartyRanks, type CyberpunkSystem,
   type FranchiseRanking, type RelationshipPick, type UmaTier } from '@uma-platform/tiers'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -16,18 +16,18 @@ type PartyPlan = ReturnType<typeof cyberpunkPartyPlan>
 type PartyPick = NonNullable<PartyPlan['parties'][number]['seats'][FranchiseRanking]>
 
 function Balance({ counts }: { counts: PartyPlan['counts'] }) {
-  const { placed, open, leaders, exactlyOneLeader, byBoard, bySystem, withoutSystem, targets, stale } = counts
+  const { placed, open, eligible, leaders, exactlyOneLeader, byBoard, bySystem, withoutSystem, targets, stale } = counts
   return <div className="rp-cp-balance" aria-label="Party balance">
     <ul className="rp-cp-totals">
-      <li><strong>{placed}/{targets.seats}</strong> placed</li>
-      <li data-warning={open > 0}><strong>{open}</strong> open</li>
+      <li><strong>{placed}/{eligible}</strong> eligible ranked characters seated</li>
+      <li><strong>{open}</strong> open seats across {targets.parties} parties</li>
       <li data-warning={leaders !== targets.leaders}><strong>{leaders}/{targets.leaders}</strong> leaders</li>
       <li data-warning={exactlyOneLeader !== targets.parties}><strong>{exactlyOneLeader}/{targets.parties}</strong> with one leader</li>
       <li data-warning={stale > 0}><strong>{stale}</strong> stale</li>
     </ul>
     <ul className="rp-cp-counts" aria-label="Board totals">
       {FRANCHISE_RANKINGS.map(({ id, label }) => <li key={id}>
-        <strong>{label}</strong> {byBoard[id].placed}/{targets.perBoard} seats · {byBoard[id].leaders} ★
+        <strong>{label}</strong> {byBoard[id].placed}/{byBoard[id].eligible} seated · {byBoard[id].leaders} ★
       </li>)}
     </ul>
     <ul className="rp-cp-counts" aria-label="Home system totals">
@@ -73,7 +73,7 @@ function SeatPicker({ cast, seat, party, ranks, entries, portraits, relationship
     <div className="rp-cp-filters">
       <label>Tier <select value={tier} onChange={(event) => setTier(event.target.value as UmaTier | '')}>
         <option value="">All main tiers</option>
-        {UMA_TIERS.slice(0, 5).map(({ id }) => <option key={id} value={id}>{bandLabel(id)}</option>)}
+        {RANKER_MAIN_BANDS.map(({ id }) => <option key={id} value={id}>{bandLabel(id)}</option>)}
       </select></label>
       <label><input type="checkbox" checked={leadersOnly} onChange={(event) => setLeadersOnly(event.target.checked)} /> Leaders only</label>
       {current && <button type="button" onClick={() => place(null)}>Clear seat</button>}

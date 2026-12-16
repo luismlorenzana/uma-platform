@@ -37,7 +37,7 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
     }
   }, [board, excluded, portraits, query, roster, state])
   const excludedCount = groups.excluded.reduce((count, group) => count + group.entries.length, 0)
-  const bands = bandSet === 'tiers' ? BANDS.slice(0, 5) : BANDS.slice(5)
+  const bands = BANDS.filter(({ kind }) => kind === (bandSet === 'tiers' ? 'tier' : 'dlc'))
   const choose = (slot: Placement) => {
     setTarget(slot)
     document.getElementById('rp-shortlist')?.scrollIntoView({ block: 'start' })

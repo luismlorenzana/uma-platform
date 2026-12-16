@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, parseCyberpunkParties, validateCyberpunkParties,
+import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, parseCyberpunkParties, pruneCyberpunkParties, validateCyberpunkParties,
   type CyberpunkPartyEntry } from './cyberpunk-parties.js'
 import type { CanonState } from './ranker-canon.js'
 
@@ -7,7 +7,7 @@ const state: CanonState = {
   slots: { uma: { 'T1:1': '70101', 'T4:1': '70102' }, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} },
   excluded: { uma: [], human: [], 'elf-a': [], 'elf-b': [], 'elf-c': [], enemies: [] },
   links: [],
-  franchiseRankings: { uma: { 'T5:7': 'az-demo' }, gen: { 'T2:1': 'gen-demo', 'T6:1': 'dlc-demo' }, zzz: { 'T1:3': 'hi-demo' } },
+  franchiseRankings: { uma: { 'T4:7': 'az-demo' }, gen: { 'T2:1': 'gen-demo', 'T5:1': 'dlc-demo' }, zzz: { 'T1:3': 'hi-demo' } },
   franchiseExcluded: { crossovers: ['hi-demo'] },
 }
 const entries = new Map<string, CyberpunkPartyEntry>([
@@ -35,41 +35,44 @@ describe('Cyberpunk party casts', () => {
   })
 
   it('validates exact board IDs and ingroup crossovers while excluding DLC and Not Using', () => {
-    const empty = emptyCyberpunkParties(), next = emptyCyberpunkParties()
+    const next = emptyCyberpunkParties()
     next.parties[0]!.seats.uma = 'az-demo'
     next.parties[0]!.seats.gen = 'gen-demo'
     next.leaders = ['70101']
-    expect(() => validateCyberpunkParties(next, empty, ranks, entries)).not.toThrow()
+    expect(() => validateCyberpunkParties(next, ranks, entries)).not.toThrow()
     next.parties[0]!.seats.gen = 'dlc-demo'
-    expect(() => validateCyberpunkParties(next, empty, ranks, entries)).toThrow(/GEN seats/)
+    expect(() => validateCyberpunkParties(next, ranks, entries)).toThrow(/GEN seats/)
     next.parties[0]!.seats.gen = null
     next.parties[0]!.seats.zzz = 'hi-demo'
-    expect(() => validateCyberpunkParties(next, empty, ranks, entries)).toThrow(/ZZZ seats/)
+    expect(() => validateCyberpunkParties(next, ranks, entries)).toThrow(/ZZZ seats/)
     next.parties[0]!.seats.zzz = '701'
-    expect(() => validateCyberpunkParties(next, empty, ranks, entries)).toThrow(/ZZZ seats/)
+    expect(() => validateCyberpunkParties(next, ranks, entries)).toThrow(/ZZZ seats/)
     next.parties[0]!.seats.zzz = null
     next.leaders = ['dlc-demo']
-    expect(() => validateCyberpunkParties(next, empty, ranks, entries)).toThrow(/New leaders/)
+    expect(() => validateCyberpunkParties(next, ranks, entries)).toThrow(/Leaders must be/)
     next.leaders = []
     next.parties[0]!.seats.uma = '70101'
     next.parties[1]!.seats.uma = '70102'
-    expect(() => validateCyberpunkParties(next, empty, ranks, entries)).toThrow(/only one/)
+    expect(() => validateCyberpunkParties(next, ranks, entries)).toThrow(/only one/)
   })
 
-  it('preserves old seats after rankings change and reports live balance by board and system', () => {
+  it('clears DLC seats and leader flags while preserving the party number, system, and eligible members', () => {
     const cast = emptyCyberpunkParties()
-    cast.leaders = ['70101', 'az-demo']
+    cast.leaders = ['70101', 'az-demo', 'dlc-demo']
     cast.parties[10]!.seats.gen = 'dlc-demo'
     cast.parties[10]!.seats.uma = '70101'
     cast.parties[10]!.system = 'nacre'
     const edited = { ...cast, parties: cast.parties.map((party) => party.number === 11 ? { ...party, system: 'arclight' as const } : party) }
-    expect(() => validateCyberpunkParties(edited, cast, ranks, entries)).not.toThrow()
-    const exportPlan = cyberpunkPartyPlan(edited, ranks, entries)
+    const cleaned = pruneCyberpunkParties(edited, ranks, entries)
+    expect(() => validateCyberpunkParties(cleaned, ranks, entries)).not.toThrow()
+    expect(cleaned.leaders).toEqual(['70101', 'az-demo'])
+    expect(pruneCyberpunkParties(cleaned, ranks, entries)).toBe(cleaned)
+    const exportPlan = cyberpunkPartyPlan(cleaned, ranks, entries)
     expect(exportPlan.parties[10]).toMatchObject({ number: 11, wave: 2, system: 'arclight',
       seats: { uma: { id: '70101', board: 'uma', tier: 'T1', leader: true, stale: false },
-        gen: { id: 'dlc-demo', board: 'gen', tier: 'T6', leader: false, stale: true }, hsr: null } })
-    expect(exportPlan.counts).toMatchObject({ placed: 2, open: 248, leaders: 2, stale: 1, exactlyOneLeader: 1,
-      withoutSystem: 49, byBoard: { uma: { placed: 1, leaders: 2 }, gen: { placed: 1, stale: 1 } },
+        gen: null, hsr: null } })
+    expect(exportPlan.counts).toMatchObject({ placed: 1, open: 249, leaders: 2, stale: 0, eligible: 4, exactlyOneLeader: 1,
+      withoutSystem: 49, byBoard: { uma: { placed: 1, leaders: 2 }, gen: { placed: 0, stale: 0, eligible: 1 } },
       bySystem: { arclight: { parties: 1, leaders: 1 } } })
   })
 })

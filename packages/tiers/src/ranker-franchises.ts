@@ -1,4 +1,5 @@
 import { CANON_SLOT, type CanonSlot, type CanonState } from './ranker-canon.js'
+import { RANKER_SLOT } from './ranker-bands.js'
 import type { Franchise } from './model.js'
 
 export const FRANCHISE_RANKINGS = [
@@ -60,6 +61,7 @@ export function parseFranchiseRankings(value: unknown): FranchiseRankingState {
       if (!CANON_SLOT.test(slot) || typeof id !== 'string' || !/^[a-z0-9][a-z0-9-]{0,99}$/.test(id) || used.has(id)) {
         throw new Error('Invalid or duplicate franchise ranking pick.')
       }
+      if (!RANKER_SLOT.test(slot)) continue
       slots[slot as CanonSlot] = id
       used.add(id)
     }
