@@ -9,7 +9,8 @@
 # devDependencies, the same copies the API's: a production-only install drops them, and uma-server's dynamic
 # `import('firebase-admin/app')` can't be pointed elsewhere (NODE_PATH covers only `require`; SH2's first deploy).
 
-FROM node:22-slim AS builder
+ARG NODE_IMAGE=mirror.gcr.io/library/node:22-slim
+FROM ${NODE_IMAGE} AS builder
 RUN corepack enable
 WORKDIR /repo
 
@@ -17,7 +18,7 @@ COPY . .
 RUN CI=true pnpm install --filter @uma-platform/api... --frozen-lockfile
 RUN pnpm --filter @uma-platform/api... run build
 
-FROM node:22-slim AS runtime
+FROM ${NODE_IMAGE} AS runtime
 ENV NODE_ENV=production
 ENV PORT=8080
 WORKDIR /repo
