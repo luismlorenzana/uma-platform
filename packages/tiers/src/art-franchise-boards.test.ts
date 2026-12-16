@@ -17,6 +17,18 @@ describe('Character Art Ranker boards', () => {
     expect(read.boards[0]?.actors).toEqual([{ identity: 'uma-resident', name: 'Invented Name', tier: 'T1', tierLabel: 'First tier', spot: 2 }])
   })
 
+  it('uses the board labels and DLC rows in a current export', () => {
+    const legacy = plan().rankerCanon
+    const read = readArtFranchiseBoards({ rankerCanon: {
+      ...legacy,
+      rankBands: [{ id: 'T1' }, { id: 'T6' }],
+      franchiseRankings: legacy.franchiseRankings.map(board => ({
+        ...board, tiers: board.tiers.map(tier => tier.tier === 'T6' ? { ...tier, label: 'DLC 2' } : tier),
+      })),
+    } })
+    expect(read.boards[0]?.actors.map(({ tierLabel }) => tierLabel)).toEqual(['First tier', 'DLC 2'])
+  })
+
   it('rejects ambiguous actor placements even across different boards', () => {
     const invalid = plan()
     invalid.rankerCanon.franchiseRankings[1]!.tiers[0]!.slots[0]!.pick.identity = 'uma-resident'
