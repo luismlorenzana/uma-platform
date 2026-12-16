@@ -57,3 +57,11 @@ describe('Cyberpunk Parties picker', () => {
     expect(partyHasRelationship('gen-c', party, 'gen', links, entries)).toBe(false)
   })
 })
+
+it('preserves hidden legacy party rows when editing party 40', () => {
+  const cast = emptyCyberpunkParties()
+  const last = cast.parties[39]!
+  const legacy = { ...cast, parties: [...cast.parties, { ...last, number: 41, system: 'nacre' as const }] }
+  expect(editCyberpunkParties(legacy, { kind: 'reorder', number: 40, direction: 1 }, ranks, entries)).toBe(legacy)
+  expect(editCyberpunkParties(legacy, { kind: 'system', number: 41, system: 'arclight' }, ranks, entries)).toBe(legacy)
+})

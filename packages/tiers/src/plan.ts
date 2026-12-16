@@ -107,6 +107,8 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
   const parties = quest ?? seedQuestCast(ranked, questPool, casts.cyberpunk ?? emptyCast('cyberpunk'))
   const partyRanks = cyberpunkPartyRanks(canon?.state), partyEntries = canonEntries(catalog, profiles)
   const partyCast = canon ? pruneCyberpunkParties(cyberpunkParties, partyRanks, partyEntries) : cyberpunkParties
+  const rankerCanon = canon ? canonPlan(canon, catalog, profiles) : null
+  const cyberpunk = cyberpunkPartyPlan(partyCast, partyRanks, partyEntries, rankerCanon?.relationshipMap.links)
   return {
     schemaVersion: 2, kind: 'tier-plan', generatedAt, release: catalog.release, profilesRevision: profiles.revision,
     umaTiers: UMA_TIERS.map((t) => t.id), playableTiers: PLAYABLE_TIERS.map((t) => t.id), tierOrder: TIERS.map((t) => t.id),
@@ -134,10 +136,10 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     playstyles: playstyleCounts(catalog, states, profiles),
     /** Each game's enemy casting (P193): the batches' Umas by tier and by faction, each with her Boss and three Sub-bosses. */
     enemyCasts: Object.fromEntries(CAST_GAMES.map((g) => [g, castPlan(catalog, sourceBoards, cyberpunkRanked, casts[g] ?? emptyCast(g))])) as Record<CastGame, ReturnType<typeof castPlan>>,
-    partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: cyberpunkPartyPlan(partyCast, partyRanks, partyEntries) },
+    partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: { ...cyberpunk, rankerRevision: rankerCanon?.revision ?? null } },
     artTaxonomy: ART_TAXONOMY,
     enemyRanks: enemyRankPlan(enemyRanks, questPool),
-    ...(canon ? { rankerCanon: canonPlan(canon, catalog, profiles) } : {}),
+    ...(rankerCanon ? { rankerCanon } : {}),
   }
 }
 export type TierPlan = ReturnType<typeof tierPlan>

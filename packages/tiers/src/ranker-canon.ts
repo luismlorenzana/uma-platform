@@ -394,7 +394,11 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
       candidates: [...entries.values()].filter((pick) => pick.franchise === franchise && !assigned.has(pick.id) && !excluded.has(pick.id)),
     })), notUsing: [...excluded].map(resolve) }
   })
+  const officialRoster = franchiseRankings.map(({ id, label, franchise, tiers }) => ({
+    id, label, franchise, tiers: tiers.filter(({ kind }) => kind === 'tier'),
+  }))
   return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, rankBands: RANKER_BANDS, lanes, franchiseRankings,
+    officialRoster,
     ...canonRelationshipPlan(canon.state, entries),
     artBatches: canon.batches }
 }

@@ -5,7 +5,7 @@
 import {
   BOARDS, CANON_PATH, CAST_GAMES, ENEMY_RANK_GAMES, boardsWithCanon, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest,
   CYBERPUNK_PARTIES_PATH, canonEntries, cyberpunkPartyRanks, emptyCyberpunkParties, parseCyberpunkParties, pruneCyberpunkParties, validateCyberpunkParties,
-  enemyRankCandidates, enemyRankPath, identities, identityByOutfit, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
+  isActiveCyberpunkParty, enemyRankCandidates, enemyRankPath, identities, identityByOutfit, outfitIndex, parseBoard, parseCast, parseEnemyRankBoard, parseProfiles, parseQuestCast, parseRankerCanon,
   pools, profileProblems, pruneCanonRelationships, questAnchors, questCandidates, questUsed, rankedIdentities, retireTiers, tierPlan, validateCanonCatalog, validateCanonRelationshipChanges,
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
   type CyberpunkParties, type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
@@ -248,7 +248,9 @@ export class RankerStore {
     } catch (error) {
       throw new RankerInvalid((error as Error).message)
     }
-    const saved = { ...requested, revision: current.cast.revision + 1, updatedAt: this.now().toISOString() }
+    const parties = [...requested.parties.filter(({ number }) => isActiveCyberpunkParty(number)),
+      ...current.cast.parties.filter(({ number }) => !isActiveCyberpunkParty(number))]
+    const saved = { ...requested, parties, revision: current.cast.revision + 1, updatedAt: this.now().toISOString() }
     if (await this.previewBlobs.write(CYBERPUNK_PARTIES_PATH, json(saved), current.generation) === null) {
       throw new RankerConflict((await this.cyberpunkParties()).cast)
     }
