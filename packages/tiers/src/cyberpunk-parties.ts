@@ -53,9 +53,11 @@ export function parseCyberpunkParties(value: unknown): CyberpunkParties {
   if (!record(value) || value.schemaVersion !== 1 || value.kind !== 'parties' || value.game !== 'cyberpunk' ||
       typeof value.revision !== 'number' || !Number.isSafeInteger(value.revision) || value.revision < 0 ||
       value.updatedAt !== null && (typeof value.updatedAt !== 'string' || !Number.isFinite(Date.parse(value.updatedAt))) ||
-      !Array.isArray(value.leaders) || !Array.from(value.leaders).every(isId) || new Set(value.leaders).size !== value.leaders.length ||
       !Array.isArray(value.parties) || ![CYBERPUNK_PARTY_TARGETS.parties, LEGACY_PARTY_COUNT].includes(value.parties.length)) {
     throw new Error('Expected a revisioned Cyberpunk cast with 40 numbered parties or the legacy 50-row snapshot.')
+  }
+  if (!Array.isArray(value.leaders) || !Array.from(value.leaders).every(isId) || new Set(value.leaders).size !== value.leaders.length) {
+    throw new Error('Expected unique leader IDs in the Cyberpunk cast.')
   }
   const seated = new Set<string>(), numbered = new Set<number>()
   const count = value.parties.length

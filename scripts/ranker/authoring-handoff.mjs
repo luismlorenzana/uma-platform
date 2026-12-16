@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
@@ -17,7 +17,8 @@ export function officialAuthoringData(plan) {
   const canon = plan?.rankerCanon, cast = plan?.partyCasts?.cyberpunk
   if (!Number.isSafeInteger(canon?.revision) || !Number.isSafeInteger(cast?.revision) ||
       cast.rankerRevision !== canon.revision || cast.parties?.length !== 40 ||
-      canon.officialRoster?.map(board => board.id).join(',') !== boardIds.join(',')) {
+      !Array.isArray(canon.officialRoster) || canon.officialRoster.map(board => board.id).join(',') !== boardIds.join(',') ||
+      !Array.isArray(canon.franchiseRankings) || canon.franchiseRankings.map(board => board.id).join(',') !== boardIds.join(',')) {
     throw new Error('Use a current Ranker plan with five official boards and the 40-party export.')
   }
   const actors = new Map()
@@ -51,7 +52,7 @@ export function officialAuthoringData(plan) {
     throw new Error('The official relationship export contains an unranked identity.')
   }
   const source = { rankerRevision: canon.revision, partyRevision: cast.revision, masterRelease: plan.release }
-  return { source, boards, actors, links, cast, seated: seated.size }
+  return { source, boards, franchiseRankings: canon.franchiseRankings, actors, links, cast, seated: seated.size }
 }
 
 function within(root, path) {
@@ -59,21 +60,52 @@ function within(root, path) {
   return suffix !== '..' && !suffix.startsWith('../') && !suffix.startsWith('..\\') && !isAbsolute(suffix)
 }
 
-function albumFolders(root, revision) {
-  const index = read(join(root, 'cast/ranker-albums.json'))
-  if (index.franchiseRevision !== revision) throw new Error('Refresh the installed Art Authoring franchise albums to the current Ranker revision.')
-  const folders = new Map()
-  for (const { members } of index.franchiseBoards) for (const member of members) {
-    const folder = member.folder
-    if (typeof member.identity !== 'string' || !id.test(member.identity) || typeof folder !== 'string' || forbidden.test(folder) ||
-        !folder.split('/').every(part => id.test(part))) continue
-    const location = resolve(root, folder)
-    if (!existsSync(location)) continue
-    const real = realpathSync(location)
-    if (!within(realpathSync(root), real) || forbidden.test(real.replaceAll('\\', '/'))) continue
-    folders.set(member.identity, folder)
+function projectAlbums(root, data) {
+  const file = join(root, 'cast/ranker-albums.json')
+  const previous = readFileSync(file, 'utf8')
+  const index = JSON.parse(previous.replace(/^\uFEFF/, ''))
+  if (index.kind !== 'ranker-albums' || index.franchiseRevision > data.source.rankerRevision || !Array.isArray(index.franchiseBoards)) {
+    throw new Error('Use an installed Art Authoring album index at or before the supplied Ranker revision.')
   }
-  return folders
+  const stored = new Map()
+  for (const [album, members] of Object.entries(index.albums ?? {})) {
+    for (const member of members) if (!stored.has(member.identity)) stored.set(member.identity, { ...member, album })
+  }
+  for (const { members } of index.franchiseBoards) for (const member of members) stored.set(member.identity, member)
+  const folders = new Map(), roster = realpathSync(root)
+  const franchiseBoards = data.franchiseRankings.map(({ id: board, label, tiers }) => ({
+    id: board, label, tierLabels: Object.fromEntries(tiers.map(({ tier, label }) => [tier, label])),
+    members: tiers.flatMap(({ tier, slots }) => slots.flatMap(({ spot, pick }) => {
+      if (!pick) return []
+      const member = stored.get(pick.identity)
+      const folder = member?.folder ?? 'franchise-cast/' + pick.identity
+      const safe = typeof folder === 'string' && !forbidden.test(folder) && folder.split('/').every(part => id.test(part))
+      const directory = safe ? resolve(root, folder) : null
+      const real = directory && existsSync(directory) ? realpathSync(directory) : null
+      if (!real || !within(roster, real) || forbidden.test(real.replaceAll('\\', '/'))) return []
+      if (!member) {
+        const card = join(real, 'character.json')
+        if (!existsSync(card) || read(card).id !== pick.identity) return []
+      }
+      folders.set(pick.identity, folder)
+      return [{ ...(member ?? { identity: pick.identity, key: pick.identity, folder, album: 'franchise' }), name: pick.name, tier, spot,
+        franchiseReference: { art: pick.art ?? '', face: pick.face ?? '', release: data.source.masterRelease } }]
+    })),
+  }))
+  if ([...data.actors.keys()].some(identity => !folders.has(identity))) throw new Error('An official actor is missing its local Art Authoring album.')
+  return { file, previous, next: json({ ...index, franchiseRevision: data.source.rankerRevision, franchiseBoards }), folders }
+}
+
+function replaceCurrent(file, previous, next) {
+  if (previous === next) return
+  const temp = file + '.' + randomUUID() + '.tmp'
+  writeFileSync(temp, next, { flag: 'wx' })
+  try {
+    if ((existsSync(file) ? readFileSync(file, 'utf8') : null) !== previous) throw new Error('A downstream index changed during publication.')
+    renameSync(temp, file)
+  } finally {
+    if (existsSync(temp)) unlinkSync(temp)
+  }
 }
 
 function publish(target, data, folders, includeParties, dryRun) {
@@ -119,26 +151,22 @@ function publish(target, data, folders, includeParties, dryRun) {
         if (readFileSync(destination, 'utf8') !== value) throw new Error('An immutable Ranker handoff file differs from the verified content.')
       } else writeFileSync(destination, value, { flag: 'wx' })
     }
-    const next = json(pointer)
-    if (previous !== next) {
-      const temp = current + '.' + randomUUID() + '.tmp'
-      writeFileSync(temp, next, { flag: 'wx' })
-      if ((existsSync(current) ? readFileSync(current, 'utf8') : null) !== previous) throw new Error('A downstream handoff changed during publication.')
-      renameSync(temp, current)
-    }
+    replaceCurrent(current, previous, json(pointer))
   }
   return { officialActors: actors.size, parties: includeParties ? cast.parties.length : 0,
     albumLinks: Object.fromEntries(Object.entries(folders).map(([world, index]) =>
       [world, [...actors.keys()].filter(identity => index.has(identity)).length])) }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const { values } = parseArgs({ options: { workspace: { type: 'string' }, plan: { type: 'string' }, 'dry-run': { type: 'boolean' } } })
   const platform = fileURLToPath(new URL('../..', import.meta.url))
   const workspace = resolve(values.workspace ?? join(platform, '..'))
   const data = officialAuthoringData(read(resolve(values.plan ?? join(platform, 'content/authoring/ranker/plan.json'))))
   const root = world => join(workspace, 'uma-art-authoring/content', world, 'roster')
-  const folders = Object.fromEntries(worlds.map(world => [world, albumFolders(root(world), data.source.rankerRevision)]))
+  const indexes = worlds.map(world => [world, projectAlbums(root(world), data)])
+  if (!values['dry-run']) for (const [, { file, previous, next }] of indexes) replaceCurrent(file, previous, next)
+  const folders = Object.fromEntries(indexes.map(([world, index]) => [world, index.folders]))
   const result = Object.fromEntries(worlds.map(world => [world, publish(
     join(root(world), 'cast/ranker-handoff'), data, { [world]: folders[world] }, world === 'uma-cyberpunk', values['dry-run'],
   )]))
