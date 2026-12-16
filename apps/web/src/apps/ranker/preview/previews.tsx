@@ -48,7 +48,7 @@ const WORLDS = [
 ] as const
 export const PORTRAIT_MODES = [{ name: 'Original source', id: 'original' }, ...WORLDS] as const
 export type PortraitMode = typeof PORTRAIT_MODES[number]['id']
-export const DEFAULT_PORTRAIT_MODE: PortraitMode = 'cyberpunk'
+export const DEFAULT_PORTRAIT_MODE: PortraitMode = 'farm-life'
 
 const umaKey = (characterId: number, outfitId?: number): string => `uma:${characterId}:${outfitId ?? ''}`
 const local = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
