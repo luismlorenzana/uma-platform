@@ -81,7 +81,7 @@
         "../uma-story-authoring",
         "exec",
         "node",
-        "--env-file=../uma-story-authoring/content/farm/sandbox-valley.env",
+        "--env-file=../uma-story-authoring/content/farm/archives/old-book/sandbox-valley.env",
         "--no-warnings",
         "--experimental-strip-types",
         "--import",
