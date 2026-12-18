@@ -98,7 +98,7 @@
         "../uma-story-authoring",
         "exec",
         "node",
-        "--env-file=../uma-story-authoring/content/cyberpunk-edition/sandbox.env",
+        "--env-file=../uma-story-authoring/content/cyberpunk/book/sandbox.env",
         "--no-warnings",
         "--experimental-strip-types",
         "--import",
