@@ -120,6 +120,20 @@
         "../uma-art-authoring/content/reviews"
       ],
       "port": 4330
+    },
+    {
+      "name": "story-canon",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "4327",
+        "--bind",
+        "127.0.0.1",
+        "--directory",
+        "../uma-story-authoring/content/canon/site"
+      ],
+      "port": 4327
     }
   ]
 }
