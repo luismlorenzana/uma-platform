@@ -1,7 +1,7 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CANON_PATH, CYBERPUNK_PARTIES_PATH, UMA_TIERS, emptyCyberpunkParties, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
+import { CANON_PATH, CYBERPUNK_PARTIES_PATH, ENEMY_AUTHORING_PATH, UMA_TIERS, enemyRosterFromStory, emptyCyberpunkParties, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
 import { afterAll, describe, expect, it } from 'vitest'
 import { ABSENT, DirectoryBlobStore } from '../../store/blob-store'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
@@ -34,6 +34,38 @@ describe('the blob store', () => {
 })
 
 describe('the Ranker store', () => {
+  it('publishes one Nikke enemy ranking for all worlds and saves restorable Won’t Rank flags', async () => {
+    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
+    const worlds = { farm: 'Sample Farm', quest: 'Sample Quest', cyber: 'Sample Cyberpunk' }
+    const systems = ['sample-a', 'sample-b', 'sample-c', 'sample-d', 'sample-e']
+    const groups = { queen: 1, herald: 3, lieutenant: 5 }
+    const roster = enemyRosterFromStory({
+      built: '2026-01-01', courts: systems.map(system => ({ system, home: worlds })),
+      slots: systems.flatMap(system => ['outer', 'inner'].flatMap(position =>
+        Object.entries(groups).flatMap(([rank, count]) => Array.from({ length: count }, (_, index) => {
+          const n = index + 1, dlc = rank === 'lieutenant' && n === 5 || position === 'inner' && rank === 'herald' && n === 3
+          return { id: [system, position, rank === 'queen' ? rank : rank + '-' + n].join('.'), system, position, rank, n,
+            act: dlc ? null : 'IV', ...(dlc && { reserved: 'dlc' }), flesh: worlds }
+        })))),
+    })
+    const slot = roster.slots[0]!.id
+    const sources: TierCatalog = { ...catalog, enemies: [...catalog.enemies, ...['test-a', 'test-b'].map(id => ({
+      id, name: id, franchise: 'nikke' as const, category: 'boss' as const, studyAvailable: false, images: {}, details: [], before: null,
+    }))] }
+    await blobs.write(ENEMY_AUTHORING_PATH, new TextEncoder().encode(JSON.stringify({ schemaVersion: 1,
+      kind: 'enemy-authoring', revision: 1, roster, picks: { farm: {}, quest: {}, cyberpunk: { [slot]: 'test-a' } },
+    })), ABSENT)
+    expect((await store.enemyAuthoringData(sources))?.candidates.map(candidate => candidate.id)).toEqual(['test-a', 'test-b'])
+    const saved = { revision: 1, sharedPicks: { [slot]: 'test-a' }, wontRank: ['test-b'] }
+    await expect(store.saveEnemyAuthoring({ ...saved, sharedPicks: { [slot]: 'al-a' } }, sources)).rejects.toBeInstanceOf(RankerInvalid)
+    await expect(store.saveEnemyAuthoring({ ...saved, wontRank: ['test-a'] }, sources)).rejects.toBeInstanceOf(RankerInvalid)
+    const board = await store.saveEnemyAuthoring(saved, sources)
+    expect(board.picks).toEqual({ farm: saved.sharedPicks, quest: saved.sharedPicks, cyberpunk: saved.sharedPicks })
+    await expect(store.saveEnemyAuthoring(saved, sources)).rejects.toBeInstanceOf(RankerConflict)
+    expect((await store.writePlan(sources)).enemyAuthoring).toMatchObject({ ...saved, revision: 2, candidates: [{ id: 'test-a' }] })
+    await expect(store.saveEnemyAuthoring({ ...saved, revision: 2, wontRank: [] }, sources)).resolves.toMatchObject({ wontRank: [] })
+  })
+
   it('saves the independent Cyberpunk party cast, rejects stale revisions and clears ineligible seats after a rerank', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     const lanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
