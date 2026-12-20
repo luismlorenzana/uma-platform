@@ -434,7 +434,7 @@ always gets the same version, so republishing identical content is a no-op.
 the art index), upload missing files (`--no-clobber`), upload the manifest if the bucket lacks it (an existing one
 must list exactly the same files), then move the channel and read it back. Nothing is ever deleted.
 
-Master Data publication and channel moves consult the signed derived-art retirement inventory. They reject a manifest that still declares an exact withdrawn portrait or sprite file. Releases with approved replacement paths can move through the usual channels.
+Master Data publication and channel moves consult the signed derived-art retirement inventory. They reject a manifest that still declares an exact withdrawn portrait, sprite, or illustration file. Releases with approved replacement paths can move through the usual channels.
 
 ## Release client
 

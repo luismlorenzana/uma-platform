@@ -132,7 +132,7 @@ function checkRemoteManifest(bytes: Buffer, local: ReleaseManifest, path: string
 }
 
 const DERIVED_RETIREMENTS = 'retirements/v1/derived-art.json'
-const derivedPath = /^(?:art\/(?:outfit-sprites|dialogue-portraits|character-sprites)\/[a-z0-9._-]+\.(?:json|png|webp)|atlases\/outfit-sprites-\d+-\d+\.[a-f0-9]{16}\.webp)$/i
+const derivedPath = /^(?:art\/(?:outfit-sprites|dialogue-portraits|character-sprites|illustrations)\/[a-z0-9._-]+\.(?:json|png|webp)|atlases\/outfit-sprites-\d+-\d+\.[a-f0-9]{16}\.webp)$/i
 
 async function checkDerivedRetirements(storage: ReleaseStorageClient, manifest: ReleaseManifest): Promise<void> {
   const inventory = await storage.read(DERIVED_RETIREMENTS)

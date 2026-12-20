@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import { assertMoveInventory, SOURCE_INDEXES } from './art-move-inventory.mjs'
+import { assertMoveInventory, isRetiredSplash, parseRetiredSplashes, SOURCE_INDEXES, SPLASH_RETIREMENTS } from './art-move-inventory.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const [directory, action] = process.argv.slice(2)
@@ -83,6 +83,19 @@ await mapLimit(scopeInputs, 8, async name => {
   const data = await cloud(media(path), { binary: true })
   if (hash(data) !== plan.sourceDigests[path]) throw new Error('A live index changed since the inventory was prepared')
 })
+
+if (!baseArtWorld) {
+  await Promise.all([...worlds].map(async ([world, moves]) => {
+    const data = await cloud(media(SPLASH_RETIREMENTS[world].path), { binary: true }).catch(error => {
+      if (error.status === 404) return null
+      throw error
+    })
+    const retired = parseRetiredSplashes(data, world)
+    if (moves.some(move => isRetiredSplash(retired, move.to.split('/')[3], move.sha256))) {
+      throw new Error('The inventory includes a retired splash. Refresh the inventory before publishing.')
+    }
+  }))
+}
 
 async function destination(move) {
   const meta = await cloud(query(objectURL(move.to), { fields: 'name,generation,md5Hash,size' }))
