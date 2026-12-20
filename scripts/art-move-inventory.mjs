@@ -9,25 +9,38 @@ export const SOURCE_INDEXES = {
   'cyberpunk-scene-splashes': 'art/universes/cyberpunk/scene-splashes/index.json',
 }
 
-export const SPLASH_RETIREMENTS = {
+export const ART_RETIREMENTS = {
   'uma-farm': { universe: 'farm-life', path: 'art/universes/farm-life/derived-retirement.json' },
   'uma-cyberpunk': { universe: 'cyberpunk', path: 'art/universes/cyberpunk/derived-retirement.json' },
 }
 
-export function parseRetiredSplashes(bytes, world) {
-  if (bytes === null) return new Set()
+export function parseArtRetirements(bytes, world) {
+  if (bytes === null) return { baseArt: new Set(), splashes: new Set(), enemyGalleryPaused: false }
   const registry = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''))
-  const digests = registry?.splashes === undefined ? [] : registry.splashes
+  const digests = rows => Array.isArray(rows) && rows.every(digest => typeof digest === 'string' && /^[a-f0-9]{64}$/.test(digest))
+  const baseArt = registry?.baseArt === undefined ? [] : registry.baseArt
+  const splashes = registry?.splashes === undefined ? [] : registry.splashes
   if (registry?.schemaVersion !== 1 || registry.kind !== 'derived-art-retirement' ||
-      registry.universe !== SPLASH_RETIREMENTS[world].universe ||
-      !Array.isArray(digests) || digests.some(digest => typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))) {
-    throw new Error('Invalid normal splash retirement registry for ' + world)
+      registry.universe !== ART_RETIREMENTS[world].universe || !digests(baseArt) || !digests(splashes) ||
+      registry.enemyGalleryPaused !== undefined && typeof registry.enemyGalleryPaused !== 'boolean') {
+    throw new Error('Invalid normal art retirement registry for ' + world)
   }
-  return new Set(digests)
+  return { baseArt: new Set(baseArt), splashes: new Set(splashes), enemyGalleryPaused: registry.enemyGalleryPaused === true }
 }
 
-export const isRetiredSplash = (retired, category, sha256) =>
-  (category === 'splash-art' || category === 'duos') && retired.has(sha256)
+export function isRetiredArt(retired, category, sha256, source) {
+  return retired.enemyGalleryPaused && source.startsWith('enemy-art/cyberpunk/') ||
+    category === 'base-art' && retired.baseArt.has(sha256) ||
+    (category === 'splash-art' || category === 'duos') && retired.splashes.has(sha256)
+}
+
+export function officialCharacterArtActors(ranker) {
+  const boards = ranker.rankerCanon?.franchiseRankings
+  if (!Array.isArray(boards) || !boards.length) throw new Error('The official Ranker placements are missing')
+  return new Set(boards.flatMap(board => board.tiers
+    .filter(tier => /^T[1-4]$/.test(tier.tier))
+    .flatMap(tier => tier.slots.flatMap(slot => slot.pick ? [slot.pick.identity] : []))))
+}
 
 const legacyPath = /^(?:art\/universes\/(?:farm-life|cyberpunk)\/(?:images|profiles|portraits\/(?:bases|faces))|enemy-art\/cyberpunk\/images)\/[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/
 const scenePath = /^art\/universes\/cyberpunk\/scene-splashes\/images\/[a-f0-9]{64}\.png$/

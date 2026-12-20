@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
-import { assertMoveInventory, isRetiredSplash, parseRetiredSplashes, SOURCE_INDEXES, SPLASH_RETIREMENTS } from './art-move-inventory.mjs'
+import { ART_RETIREMENTS, assertMoveInventory, isRetiredArt, officialCharacterArtActors, parseArtRetirements, SOURCE_INDEXES } from './art-move-inventory.mjs'
 
 /** A local inventory only; this command cannot write to Cloud Storage. */
 const [input, output, scope, selection] = process.argv.slice(2)
@@ -35,15 +35,15 @@ if (!resolve(output).split(/[\\/]/).some(part => part === '.cache' || part === '
 }
 function readOptionalRetirements(world) {
   try {
-    return readFileSync(resolve(input, world + '-retired-splashes.json'))
+    return readFileSync(resolve(input, world + '-retired-art.json'))
   } catch (error) {
     if (error.code === 'ENOENT') return null
     throw error
   }
 }
-const retiredSplashes = new Map(Object.keys(SPLASH_RETIREMENTS).map(world => [
+const retirements = new Map(Object.keys(ART_RETIREMENTS).map(world => [
   world,
-  parseRetiredSplashes(readOptionalRetirements(world), world),
+  parseArtRetirements(readOptionalRetirements(world), world),
 ]))
 const plan = read('ranker')
 if (plan.rankerCanon?.schemaVersion !== 1) throw new Error('A finalized Ranker plan is required.')
@@ -100,8 +100,7 @@ for (const board of plan.rankerCanon.franchiseRankings ?? []) {
     if (pick) remember(pick.identity, pick.name, identities.get(pick.identity)?.role ?? 'uma')
   }
 }
-const rankedFranchiseActors = new Set((plan.rankerCanon.franchiseRankings ?? []).flatMap(board =>
-  board.tiers.flatMap(tier => tier.slots.flatMap(({ pick }) => pick ? [pick.identity] : []))))
+const rankedFranchiseActors = officialCharacterArtActors(plan)
 for (const id of selectedFarmActors.values()) {
   if (!rankedFranchiseActors.has(id)) throw new Error('A selected Farm Base Art actor is absent from the current franchise boards')
 }
@@ -121,7 +120,8 @@ const nativeCategory = (asset) => ({ 'duo-splash': 'duos', 'character-sprites': 
   ?? asset.category ?? (asset.kind === 'splash' ? 'splash-art' : 'base-art')
 function assetUnder(world, actor, category, prefix, asset) {
   if (baseArtWorld && (baseArtWorld !== world || category !== 'base-art')) return
-  if (retiredSplashes.has(world) && isRetiredSplash(retiredSplashes.get(world), category, asset.sha256)) return
+  if (actor && !rankedFranchiseActors.has(actor.id)) return
+  if (isRetiredArt(retirements.get(world), category, asset.sha256, prefix + '/')) return
   const path = String(asset.path ?? '')
   if (selectedBasePaths && selectedBasePaths.get(path) !== asset.sha256) return
   if (reserved.test(path)) throw new Error('A reserved path was found in a normal published index.')
