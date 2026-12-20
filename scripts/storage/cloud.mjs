@@ -6,19 +6,37 @@ export function cloudClient() {
   const authenticate = () => execFileSync(process.platform === 'win32' ? 'gcloud.cmd' : 'gcloud', args, {
     encoding: 'utf8', shell: process.platform === 'win32', stdio: ['ignore', 'pipe', 'pipe'],
   }).trim()
+  return authenticatedStorageRequest(authenticate)
+}
+
+const transientTransport = new Set(['ECONNABORTED', 'ECONNRESET', 'EPIPE', 'ETIMEDOUT', 'UND_ERR_SOCKET', 'UND_ERR_CONNECT_TIMEOUT'])
+const delay = attempt => new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt))
+
+export function authenticatedStorageRequest(authenticate, send = fetch) {
   let token = authenticate()
   return async (url, { method = 'GET', body, contentType = 'application/json', binary = false } = {}) => {
+    const parameters = new URL(url).searchParams
+    const safeToRetry = method === 'GET' || method === 'HEAD' || parameters.has('ifGenerationMatch')
+    const payload = body === undefined || typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body)
     for (let attempt = 0; attempt < 4; attempt++) {
       const attemptToken = token
-      const response = await fetch(url, { method, headers: { Authorization: `Bearer ${attemptToken}`, ...(body === undefined ? {} : { 'Content-Type': contentType }) },
-        body: body === undefined || typeof body === 'string' || body instanceof Uint8Array ? body : JSON.stringify(body), signal: AbortSignal.timeout(45_000) })
-      if (response.ok) return response.status === 204 ? null : binary ? new Uint8Array(await response.arrayBuffer()) : response.json()
-      await response.arrayBuffer()
+      let response
+      try {
+        response = await send(url, { method, headers: { Authorization: 'Bearer ' + attemptToken, ...(body === undefined ? {} : { 'Content-Type': contentType }) },
+          body: payload, signal: AbortSignal.timeout(body === undefined ? 45_000 : 180_000) })
+        if (response.ok) return response.status === 204 ? null : binary ? new Uint8Array(await response.arrayBuffer()) : await response.json()
+        await response.arrayBuffer()
+      } catch (error) {
+        if (!safeToRetry || attempt === 3 ||
+            (error.name !== 'TimeoutError' && !transientTransport.has(error.cause?.code ?? error.code))) throw error
+        await delay(attempt)
+        continue
+      }
       if (response.status === 401 && attempt === 0) {
         if (token === attemptToken) token = authenticate()
         continue
       }
-      if ([429, 500, 502, 503, 504].includes(response.status) && attempt < 3) { await new Promise(resolve => setTimeout(resolve, 500 * 2 ** attempt)); continue }
+      if ([429, 500, 502, 503, 504].includes(response.status) && attempt < 3) { await delay(attempt); continue }
       const error = new Error(`Cloud request failed (${response.status}) at ${new URL(url).hostname}`)
       error.status = response.status
       throw error
