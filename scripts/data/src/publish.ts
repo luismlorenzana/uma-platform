@@ -131,6 +131,28 @@ function checkRemoteManifest(bytes: Buffer, local: ReleaseManifest, path: string
   if (!same) throw new Error(`${path} already exists with different files; refusing to publish over it`)
 }
 
+const DERIVED_RETIREMENTS = 'retirements/v1/derived-art.json'
+const derivedPath = /^(?:art\/(?:outfit-sprites|dialogue-portraits|character-sprites)\/[a-z0-9._-]+\.(?:json|png|webp)|atlases\/outfit-sprites-\d+-\d+\.[a-f0-9]{16}\.webp)$/i
+
+async function checkDerivedRetirements(storage: ReleaseStorageClient, manifest: ReleaseManifest): Promise<void> {
+  const inventory = await storage.read(DERIVED_RETIREMENTS)
+  if (!inventory) return
+  const list = JSON.parse(inventory.toString('utf8')) as { schemaVersion?: unknown; kind?: unknown; files?: unknown } | null
+  if (list?.schemaVersion !== 1 || list.kind !== 'master-derived-art-retirement' || !Array.isArray(list.files)) {
+    throw new Error('Invalid shared derived art retirement inventory')
+  }
+  const key = (path: string, sha256: string) => path + '\0' + sha256
+  const retired = new Set<string>(list.files.map((f: { path?: unknown; sha256?: unknown } | null) => {
+    if (typeof f?.path !== 'string' || !derivedPath.test(f.path) ||
+        typeof f.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(f.sha256)) {
+      throw new Error('A retired shared derivative needs an exact art path and SHA-256')
+    }
+    return key(f.path, f.sha256)
+  }))
+  const hit = manifest.files.find((f) => retired.has(key(f.path, f.sha256)))
+  if (hit) throw new Error('The release still declares a retired derived art file: ' + hit.path)
+}
+
 export async function publishRelease(options: PublishReleaseOptions): Promise<PublishReleaseResult> {
   const startedAt = (options.now ?? (() => new Date()))().getTime()
   const local = await verifyLocalRelease(options.releaseDir)
@@ -167,6 +189,7 @@ export async function publishManifest(options: PublishManifestOptions): Promise<
   const startedAt = options.startedAt ?? now().getTime()
   const channel = options.channel ?? 'latest'
   const { storage, manifest } = options
+  await checkDerivedRetirements(storage, manifest)
 
   const channelPath = releasePaths.channel(channel)
   const manifestObject = releasePaths.manifest(manifest.version)
@@ -197,7 +220,10 @@ export async function publishManifest(options: PublishManifestOptions): Promise<
     if (!uploaded) throw new Error(`${manifestObject} is missing after upload`)
     checkRemoteManifest(uploaded, manifest, manifestObject)
 
-    if (channelBefore !== manifest.version) await writeChannel(storage, channel, manifest.version, manifestObject, now())
+    if (channelBefore !== manifest.version) {
+      await checkDerivedRetirements(storage, manifest)
+      await writeChannel(storage, channel, manifest.version, manifestObject, now())
+    }
     channelAfter = parseRemoteChannel(await storage.read(channelPath), channelPath)?.version ?? null
     if (channelAfter !== manifest.version) {
       throw new Error(`Channel verification failed: ${channelPath} points at ${channelAfter ?? 'nothing'}, expected ${manifest.version}`)
@@ -251,6 +277,7 @@ export async function moveChannel(options: MoveChannelOptions): Promise<{ before
   if (!raw) throw new Error(`${manifestObject} isn't in the bucket`)
   const manifest = parseReleaseManifest(JSON.parse(raw.toString('utf8')) as unknown, manifestObject)
   await verifyReleaseVersion(manifest)
+  await checkDerivedRetirements(storage, manifest)
   const generation = options.expectedBase ? await storage.generation?.(channelPath) : undefined
   if (options.expectedBase && generation === undefined) throw new Error('Storage does not support guarded channel updates')
   const before = parseRemoteChannel(await storage.read(channelPath), channelPath)?.version ?? null
