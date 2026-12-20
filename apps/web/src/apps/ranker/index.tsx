@@ -8,6 +8,7 @@ import { CastPage } from './CastPage'
 import { RankerProvider, useRanker } from './data'
 import { RankerHome } from './RankerHome'
 import { QuestPage } from './QuestPage'
+import { EnemyAuthoring } from './EnemyAuthoring'
 
 const Boards = lazy(() => import('./preview/RankerPreview'))
 const previewMode = import.meta.env.DEV && import.meta.env.VITE_RANKER_PREVIEW === '1'
@@ -27,6 +28,7 @@ export default function Ranker() {
     <Routes>
       <Route index element={<Suspense fallback={<p className="p-8">Loading Ranker…</p>}><Boards key="live" live /></Suspense>} />
       {previewMode && <Route path="preview" element={<Suspense fallback={<p className="p-8">Loading Ranker preview…</p>}><Boards key="preview" /></Suspense>} />}
+      <Route path="enemies" element={<EnemyAuthoring />} />
       <Route element={<LegacyRanker />}>
         <Route path="legacy" element={<RankerHome />} />
         <Route path="cyberpunk" element={<CastPage game="cyberpunk" />} />

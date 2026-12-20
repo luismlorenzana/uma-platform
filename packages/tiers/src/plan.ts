@@ -10,6 +10,7 @@ import { defaultOutfit, identities, identityByOutfit, outfitPick, ownOutfits, pl
 import { CAST_GAMES, castPlan, emptyCast, type CastGame, type EnemyCast } from './cast.js'
 import { questCandidates, questPlan, seedQuestCast, type QuestCast } from './quest-cast.js'
 import { boardsWithCanon, canonEntries, canonPlan, type RankerCanon } from './ranker-canon.js'
+import type { EnemyAuthoringBoard } from './enemy-authoring.js'
 import { enemyRankPlan, type EnemyRankBoard, type EnemyRankGame } from './enemy-ranks.js'
 import { cyberpunkPartyPlan, cyberpunkPartyRanks, emptyCyberpunkParties, pruneCyberpunkParties, type CyberpunkParties } from './cyberpunk-parties.js'
 
@@ -81,7 +82,7 @@ const group = (i: RankedIdentity): number => (inBatch(i) ? 0 : i.tier === null ?
 /** The plan every later tool reads (schema 2, P131); since P193 with each game's enemy casting. */
 export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profiles: UmaProfiles, generatedAt: string,
   casts: Partial<Record<CastGame, EnemyCast>> = {}, quest?: QuestCast | null, canon?: RankerCanon | null,
-  enemyRanks: Partial<Record<EnemyRankGame, EnemyRankBoard>> = {}, cyberpunkParties: CyberpunkParties = emptyCyberpunkParties()) {
+  enemyRanks: Partial<Record<EnemyRankGame, EnemyRankBoard>> = {}, cyberpunkParties: CyberpunkParties = emptyCyberpunkParties(), enemyAuthoring?: EnemyAuthoringBoard) {
   const states = boardsWithCanon(sourceBoards, canon)
   const all = pools(catalog, states, profiles), stats = allStats(catalog, states, profiles, all)
   const umas = new Map(catalog.umas.map((u) => [u.id, u])), enemies = new Map(catalog.enemies.map((u) => [u.id, u]))
@@ -109,6 +110,7 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
   const partyCast = canon ? pruneCyberpunkParties(cyberpunkParties, partyRanks, partyEntries) : cyberpunkParties
   const rankerCanon = canon ? canonPlan(canon, catalog, profiles) : null
   const cyberpunk = cyberpunkPartyPlan(partyCast, partyRanks, partyEntries, rankerCanon?.relationshipMap.links)
+  const enemySources = new Set(Object.values(enemyAuthoring?.picks ?? {}).flatMap(Object.values))
   return {
     schemaVersion: 2, kind: 'tier-plan', generatedAt, release: catalog.release, profilesRevision: profiles.revision,
     umaTiers: UMA_TIERS.map((t) => t.id), playableTiers: PLAYABLE_TIERS.map((t) => t.id), tierOrder: TIERS.map((t) => t.id),
@@ -139,6 +141,7 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: { ...cyberpunk, rankerRevision: rankerCanon?.revision ?? null } },
     artTaxonomy: ART_TAXONOMY,
     enemyRanks: enemyRankPlan(enemyRanks, questPool),
+    ...(enemyAuthoring && { enemyAuthoring: { ...enemyAuthoring, candidates: questPool.filter(candidate => enemySources.has(candidate.id)) } }),
     ...(rankerCanon ? { rankerCanon } : {}),
   }
 }
