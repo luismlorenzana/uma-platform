@@ -7,7 +7,6 @@ export const SOURCE_INDEXES = {
   'cyberpunk-expressions': 'art/universes/cyberpunk/portraits/index.json',
   'cyberpunk-legacy-enemies': 'enemy-art/cyberpunk/index.json',
   'cyberpunk-scene-splashes': 'art/universes/cyberpunk/scene-splashes/index.json',
-  'quest-legacy-looks': 'art/universes/high-fantasy/index.json',
 }
 
 const legacyPath = /^(?:art\/universes\/(?:farm-life|cyberpunk)\/(?:images|profiles|portraits\/(?:bases|faces))|enemy-art\/cyberpunk\/images)\/[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/

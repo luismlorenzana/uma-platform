@@ -10,8 +10,7 @@ type Row = Record<string, unknown>
 const row = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {}
 const sha = /^[a-f0-9]{64}$/
 const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
-const categoryIds = new Set<string>([...ART_CATEGORIES.map(category => category.id),
-  'pajama-outfits', 'wedding-anniversary-outfits', 'pajama-splash', 'wedding-anniversary-splash', 'weapons'])
+const categoryIds = new Set<string>([...ART_CATEGORIES.map(category => category.id), 'weapons'])
 const universeIds = new Set<string>(ART_UNIVERSES.map(universe => universe.id))
 const enemyUniverse = (id: string) => id === 'uma-cyberpunk' || id === 'uma-quest'
 const roleIds = new Set<string>(ART_ROLES.map(role => role.id))
