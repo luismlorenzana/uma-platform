@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
-import { assertMoveInventory, SOURCE_INDEXES } from './art-move-inventory.mjs'
+import { assertMoveInventory, isRetiredSplash, parseRetiredSplashes, SOURCE_INDEXES, SPLASH_RETIREMENTS } from './art-move-inventory.mjs'
 
 /** A local inventory only; this command cannot write to Cloud Storage. */
 const [input, output, scope, selection] = process.argv.slice(2)
@@ -33,6 +33,18 @@ const read = (name) => {
 if (!resolve(output).split(/[\\/]/).some(part => part === '.cache' || part === 'content')) {
   throw new Error('The private inventory output must be in an ignored directory.')
 }
+function readOptionalRetirements(world) {
+  try {
+    return readFileSync(resolve(input, world + '-retired-splashes.json'))
+  } catch (error) {
+    if (error.code === 'ENOENT') return null
+    throw error
+  }
+}
+const retiredSplashes = new Map(Object.keys(SPLASH_RETIREMENTS).map(world => [
+  world,
+  parseRetiredSplashes(readOptionalRetirements(world), world),
+]))
 const plan = read('ranker')
 if (plan.rankerCanon?.schemaVersion !== 1) throw new Error('A finalized Ranker plan is required.')
 
@@ -109,6 +121,7 @@ const nativeCategory = (asset) => ({ 'duo-splash': 'duos', 'character-sprites': 
   ?? asset.category ?? (asset.kind === 'splash' ? 'splash-art' : 'base-art')
 function assetUnder(world, actor, category, prefix, asset) {
   if (baseArtWorld && (baseArtWorld !== world || category !== 'base-art')) return
+  if (retiredSplashes.has(world) && isRetiredSplash(retiredSplashes.get(world), category, asset.sha256)) return
   const path = String(asset.path ?? '')
   if (selectedBasePaths && selectedBasePaths.get(path) !== asset.sha256) return
   if (reserved.test(path)) throw new Error('A reserved path was found in a normal published index.')

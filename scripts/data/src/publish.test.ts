@@ -143,14 +143,18 @@ describe('publishRelease', () => {
     expect((await createReleaseClient({ source: bucket.source() }).channel()).version).toBe(version)
   })
 
-  it('refuses retired derivative files on publish and channel rollback, while accepting a newer identity-bound file', async () => {
+  it.each([
+    'art/dialogue-portraits/9001-face',
+    'art/illustrations/example-splash',
+    'art/illustrations/example-splash-preview',
+  ])('blocks retired %s on publish and rollback while accepting an approved replacement', async (stem) => {
     const dir = await localRelease()
     const base = (await readLocalManifest(dir))!
     const bucket = new FakeBucket()
-    await mkdir(resolve(dir, 'art/dialogue-portraits'), { recursive: true })
+    await mkdir(resolve(dir, stem, '..'), { recursive: true })
     const addDerivative = async (body: string) => {
       const digest = sha256(body)
-      const path = 'art/dialogue-portraits/9001-face.' + digest.slice(0, 16) + '.webp'
+      const path = stem + '.' + digest.slice(0, 16) + '.webp'
       await writeFile(resolve(dir, path), body)
       await writeLocalManifest(dir, { ...base, files: [...base.files, { path, bytes: Buffer.byteLength(body), sha256: digest }] })
       return { path, sha256: digest }

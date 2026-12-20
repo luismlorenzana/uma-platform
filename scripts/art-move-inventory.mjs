@@ -9,6 +9,26 @@ export const SOURCE_INDEXES = {
   'cyberpunk-scene-splashes': 'art/universes/cyberpunk/scene-splashes/index.json',
 }
 
+export const SPLASH_RETIREMENTS = {
+  'uma-farm': { universe: 'farm-life', path: 'art/universes/farm-life/derived-retirement.json' },
+  'uma-cyberpunk': { universe: 'cyberpunk', path: 'art/universes/cyberpunk/derived-retirement.json' },
+}
+
+export function parseRetiredSplashes(bytes, world) {
+  if (bytes === null) return new Set()
+  const registry = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''))
+  const digests = registry?.splashes === undefined ? [] : registry.splashes
+  if (registry?.schemaVersion !== 1 || registry.kind !== 'derived-art-retirement' ||
+      registry.universe !== SPLASH_RETIREMENTS[world].universe ||
+      !Array.isArray(digests) || digests.some(digest => typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest))) {
+    throw new Error('Invalid normal splash retirement registry for ' + world)
+  }
+  return new Set(digests)
+}
+
+export const isRetiredSplash = (retired, category, sha256) =>
+  (category === 'splash-art' || category === 'duos') && retired.has(sha256)
+
 const legacyPath = /^(?:art\/universes\/(?:farm-life|cyberpunk)\/(?:images|profiles|portraits\/(?:bases|faces))|enemy-art\/cyberpunk\/images)\/[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/
 const scenePath = /^art\/universes\/cyberpunk\/scene-splashes\/images\/[a-f0-9]{64}\.png$/
 const canonicalPath = /^character-art\/(uma-farm|uma-cyberpunk)\/(uma|human|elf|devil|angel)\/(base-art|expressions|splash-art|sprites|duos|weapons|pajama-outfits|wedding-anniversary-outfits|pajama-splash|wedding-anniversary-splash)\/images\/(?:[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)|[a-f0-9]{64}\.png)$/
