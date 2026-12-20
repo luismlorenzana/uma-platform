@@ -5,7 +5,6 @@ import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 const worlds = ['uma-farm', 'uma-cyberpunk', 'uma-quest']
 const roles = ['uma', 'human', 'elf', 'devil', 'angel']
 const mainCategories = ['base-art', 'expressions', 'splash-art', 'sprites']
-const farmExtras = ['pajama-outfits', 'wedding-anniversary-outfits', 'pajama-splash', 'wedding-anniversary-splash']
 const args = process.argv.slice(2)
 const requested = args.filter(arg => !arg.startsWith('--'))
 if (requested.some(world => !worlds.includes(world)) || args.some(arg => arg.startsWith('--') && arg !== '--dry-run')) {
@@ -55,7 +54,6 @@ const view = readArtFranchiseBoards(json(ranker))
 const jobs = selected.flatMap(world => [
   ...mainCategories,
   ...(world === 'uma-quest' ? [] : ['duos']),
-  ...(world === 'uma-farm' ? farmExtras : []),
 ].map(category => ({ world, category })))
 const inputs = [{ key: ranker.key, generation: ranker.generation }]
 const results = await mapLimit(jobs, 5, async ({ world, category }) => {

@@ -72,8 +72,10 @@ const lookup = (value, role) => {
 const normalMedia = /^(?:(?:images|faces|bases|profiles)\/)?([a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp))$/
 const reserved = /(?:^|\/)(?:private|owner-private|owner-only|private-variants|private-art-outbox|art-private|secrets)(?:\/|$)|\.private\./i
 const moves = new Map(), destinations = new Map(), albums = new Map(), recipes = new Map(), held = []
-const categories = new Set(['base-art', 'expressions', 'splash-art', 'sprites', 'duos',
-  'pajama-outfits', 'wedding-anniversary-outfits', 'pajama-splash', 'wedding-anniversary-splash', 'weapons'])
+const categories = new Set(['base-art', 'expressions', 'splash-art', 'sprites', 'duos', 'weapons'])
+const retiredFarmCategories = new Set(['pajama-outfits', 'wedding-anniversary-outfits', 'pajama-splash', 'wedding-anniversary-splash'])
+const retiredCyberpunkBase = asset => asset.baseArtNumber === 6 ||
+  /^(?:armor-helmet|helmeted-(?:(?:full-combat|space-body|body|combat)-)?armor)$/i.test(asset.outfit ?? asset.look ?? '')
 const nativeCategory = (asset) => ({ 'duo-splash': 'duos', 'character-sprites': 'sprites', 'combat-sprites': 'sprites' })[asset.category]
   ?? asset.category ?? (asset.kind === 'splash' ? 'splash-art' : 'base-art')
 function assetUnder(world, actor, category, prefix, asset) {
@@ -121,6 +123,8 @@ for (const look of legacyEnemies.looks) {
 for (const [short, legacy] of [['farm', 'farm-life'], ['cyberpunk', 'cyberpunk']]) {
   const world = 'uma-' + short, universe = 'art/universes/' + legacy
   for (const asset of read(short + '-looks').looks) {
+    if (short === 'farm' && retiredFarmCategories.has(asset.category)) continue
+    if (short === 'cyberpunk' && !asset.category && asset.kind !== 'splash' && retiredCyberpunkBase(asset)) continue
     const owner = asset.duo?.members?.find(member => member.role === 'character' && key(member.name) === key(asset.character))
     const actor = (owner && identities.get(owner.id)) ?? lookup(asset.character, 'uma')
     assetUnder(world, actor, nativeCategory(asset), universe, asset)
@@ -180,6 +184,7 @@ for (const asset of profiles.profiles) {
   assetUnder('uma-farm', lookup(profileNames.get(asset.character), 'uma'), 'base-art', 'art/universes/farm-life', asset)
 }
 for (const asset of legacyEnemies.looks) {
+  if (retiredCyberpunkBase(asset)) continue
   const actor = identities.get(asset.unitId)
   const known = actor && (asset.kind === 'lieutenant' ? ['elf', 'devil', 'angel'].includes(actor.role) : actor.role === 'human')
   assetUnder('uma-cyberpunk', known ? actor : null, 'base-art', 'enemy-art/cyberpunk', asset)
@@ -200,12 +205,6 @@ for (const asset of scenes.assets) {
   }
   assetUnder('uma-cyberpunk', who, 'splash-art', 'art/universes/cyberpunk/scene-splashes', { ...asset, title: asset.variant })
 }
-// The earlier Quest wardrobe remains an archive. New Quest Art uses current exact approvals.
-for (const asset of read('quest-legacy-looks').looks) {
-  if (reserved.test(String(asset.path))) throw new Error('Reserved path in legacy Quest index.')
-  held.push({ from: 'art/universes/high-fantasy/' + asset.path, reason: 'retired Quest artwork' })
-}
-
 const byFolder = {}, heldReasons = {}
 for (const item of moves.values()) {
   const folder = item.to.split('/').slice(1, 4).join('/')

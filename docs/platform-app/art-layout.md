@@ -3,6 +3,9 @@
 Character Art uses `character-art/<game>/<people>/<category>/`. The game IDs are
 `uma-farm`, `uma-cyberpunk`, and `uma-quest`. The people are `uma`, `human`, `elf`, `devil`, and `angel`.
 Base Art, Expressions, Splash Art, and Sprites appear in that order. Duos and named collections can follow.
+Farm's regular Night outfit and matching scene use Base Art and Splash Art. The former numbered Pajama and
+Wedding Anniversary categories are retired from Character Art and the board-catalog publisher. Cyberpunk
+base-art slot 06 is retired. Combat sprites use their own format and category.
 The Ranker exports the public vocabulary as `artTaxonomy` while retaining the legacy stored slot and cast IDs.
 Devil uses the existing Tiefling lane and Angel uses the existing Aasimar lane.
 
@@ -31,7 +34,9 @@ node scripts/plan-art-move.mjs <index-snapshot-dir> <ignored-output-dir>
 
 It writes the original and proposed object keys with approved hashes and sizes. Entries that do not resolve by
 stable identity, fit the expected media path, or have an unambiguous destination remain on the hold list.
-The inventory covers published looks, dialogue media, and profiles. It has no storage mutation or deletion code.
+The inventory covers current Farm and Cyberpunk looks, dialogue media, and profiles. It skips the retired
+Farm categories and Cyberpunk helmet bases. Quest publishes directly from its current approved catalogs.
+The inventory has no storage mutation or deletion code.
 
 Each migrating world has a `character-art/<game>/source-layout.json` with the exact old and new image paths,
 approved SHA-256 and byte count. The legacy indexes stay useful as publication records and keep their IDs.

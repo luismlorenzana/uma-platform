@@ -84,15 +84,18 @@ describe('the universe looks (CA4)', () => {
       { ...look('rider-one-idle', HASH), category: 'character-sprites' },
       { ...look('rider-one-extra', HASH), category: 'pajama-outfits' },
       { ...look('rider-one-evening', OTHER), kind: 'splash', category: 'wedding-anniversary-splash' },
+      look('rider-one-pajamas', HASH, { outfit: 'pajamas' }),
+      look('rider-one-splash-pajamas-bedroom-recline', OTHER, { outfit: 'pajamas', kind: 'splash' }),
     ]))
     const extra = (await universes(store(withSplash), () => 9001)).find((u) => u.id === 'farm-life')!
     expect(extra.looks.map(({ category, kind }) => [category, kind])).toEqual([
       ['character-sprites', 'look'],
-      ['pajama-outfits', 'look'], ['wedding-anniversary-splash', 'splash'],
+      [undefined, 'look'], [undefined, 'splash'],
     ])
     withSplash.set('universes/cyberpunk/index.json', index('cyberpunk', [
       { ...look('rider-one-weapon', HASH), category: 'weapons' },
       { ...look('rider-one-idle', OTHER), category: 'combat-sprites' },
+      look('rider-one-helmeted-body-armor', HASH, { outfit: 'helmeted-body-armor' }),
     ]))
     const combat = (await universes(store(withSplash), () => 9001)).find((u) => u.id === 'cyberpunk')!
     expect(combat.looks.map(({ category }) => category)).toEqual(['weapons', 'combat-sprites'])

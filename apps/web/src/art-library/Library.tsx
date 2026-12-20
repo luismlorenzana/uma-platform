@@ -16,13 +16,6 @@ interface CatalogImage {
 }
 
 const tile = 'rounded-xl border border-line bg-surface p-5 font-semibold text-ink hover:border-primary'
-const farmOptions = [
-  { id: 'pajama-outfits', label: 'Pajama Outfits' },
-  { id: 'wedding-anniversary-outfits', label: 'Wedding Anniversary Outfits' },
-  { id: 'pajama-splash', label: 'Pajama Splash' },
-  { id: 'wedding-anniversary-splash', label: 'Wedding Anniversary Splash' },
-]
-
 function Picture({ art }: { art: CatalogImage }) {
   const [src, setSrc] = useState('')
   useEffect(() => {
@@ -97,7 +90,6 @@ function BoardLibrary({ world, board, actor, categoryId }: { world: World; board
   const selected = roster?.find(member => member.identity === actor)
   const categories = [
     ...ART_CATEGORIES.filter(category => category.id !== 'duos' || world.id !== 'uma-quest'),
-    ...(world.id === 'uma-farm' ? farmOptions : []),
   ]
   const category = categories.find(item => item.id === (categoryId ?? (actor ? 'base-art' : undefined)))
   const toActor = actor ? toBoard + '/' + actor : toBoard
@@ -156,7 +148,6 @@ export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
   const categoryId = enemies ? second : third
   const categories = [
     ...ART_CATEGORIES.filter(category => category.id !== 'duos' || (!enemies && role?.id === 'uma' && worldId !== 'uma-quest')),
-    ...(!enemies && worldId === 'uma-farm' && role?.id === 'uma' ? farmOptions : []),
     ...(worldId === 'uma-cyberpunk' ? [{ id: 'weapons', label: 'Weapons' }] : []),
   ]
   const category = categories.find(category => category.id === categoryId)
