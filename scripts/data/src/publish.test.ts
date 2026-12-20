@@ -143,6 +143,33 @@ describe('publishRelease', () => {
     expect((await createReleaseClient({ source: bucket.source() }).channel()).version).toBe(version)
   })
 
+  it('refuses retired derivative files on publish and channel rollback, while accepting a newer identity-bound file', async () => {
+    const dir = await localRelease()
+    const base = (await readLocalManifest(dir))!
+    const bucket = new FakeBucket()
+    await mkdir(resolve(dir, 'art/dialogue-portraits'), { recursive: true })
+    const addDerivative = async (body: string) => {
+      const digest = sha256(body)
+      const path = 'art/dialogue-portraits/9001-face.' + digest.slice(0, 16) + '.webp'
+      await writeFile(resolve(dir, path), body)
+      await writeLocalManifest(dir, { ...base, files: [...base.files, { path, bytes: Buffer.byteLength(body), sha256: digest }] })
+      return { path, sha256: digest }
+    }
+    const retiredFile = await addDerivative('invented old face')
+    const old = await publishRelease({ releaseDir: dir, storage: bucket })
+    bucket.objects.set('retirements/v1/derived-art.json', Buffer.from(JSON.stringify({
+      schemaVersion: 1, kind: 'master-derived-art-retirement', files: [retiredFile],
+    })))
+    const before = new Map(bucket.objects)
+    await expect(publishRelease({ releaseDir: dir, storage: bucket })).rejects.toThrow('still declares a retired derived art file')
+    expect(bucket.objects).toEqual(before)
+
+    await addDerivative('invented replacement face')
+    const current = await publishRelease({ releaseDir: dir, storage: bucket })
+    await expect(moveChannel({ storage: bucket, channel: 'latest', version: old.version })).rejects.toThrow('still declares a retired derived art file')
+    expect((await createReleaseClient({ source: bucket.source() }).channel()).version).toBe(current.version)
+  })
+
   it('refuses to publish over a different manifest with the same version', async () => {
     const dir = await localRelease()
     const manifest = (await readLocalManifest(dir))!
