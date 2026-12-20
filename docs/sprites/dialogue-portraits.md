@@ -59,8 +59,7 @@ hasn't got is neutral.
    `--illustrations-only` too, both families go in one release);
    `pnpm release:check -- --channel candidate --against latest` reads it back; `--promote <version>` moves latest.
 
-The next Umas join the same way: the art pipeline publishes them, then steps 2 and 3, then `pnpm profiles:push` for
-the owner's review of their profile pictures.
+New Farm Umas use the same portrait publishing steps. Profile crops travel with the dialogue portrait pack.
 
 ## Profile pictures
 
@@ -82,7 +81,5 @@ ignore it; `client.dialoguePortraits` (uma-data 1.9.0) checks each profile's byt
 that has one (spring first), or null in a release made before them. The seasons are `spring`, `summer`, `fall` and
 `winter`. Tests: `syntheticDialoguePortraits(id, outfits, expressions, { profiles: true })`.
 
-**Review:** `pnpm profiles:push [universe]` reads the profiles from the master data channel (hash-checked, as a game
-reads them) and sends them, then their index (`kind: universe-profiles`, with the release's version), to the app's
-bucket, `art/universes/<universe>/profiles/`. Uma Character Art shows them on her page under "Profile pictures", one a
-outfit. If one looks off, its square goes in the override file, then the pack, the publish and the push again.
+Farm publishes portrait crops in the dialogue portrait pack. The Base Art albums list full wardrobe plates. For a crop
+adjustment, update its override and publish the portrait pack again.
