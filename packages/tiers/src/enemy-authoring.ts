@@ -5,7 +5,6 @@ export const ENEMY_SLOT_RANKS = ['queen', 'herald', 'lieutenant'] as const
 export type EnemyGame = typeof ENEMY_GAMES[number]
 export type EnemySlotRank = typeof ENEMY_SLOT_RANKS[number]
 type PerGame<T> = Record<EnemyGame, T>
-export const isEnemyGame = (value: unknown): value is EnemyGame => ENEMY_GAMES.some(game => game === value)
 export const enemyGames = <T>(make: (game: EnemyGame) => T) =>
   Object.fromEntries(ENEMY_GAMES.map(game => [game, make(game)])) as PerGame<T>
 
@@ -29,6 +28,9 @@ export interface EnemyAuthoringBoard {
   kind: 'enemy-authoring'
   revision: number
   roster: EnemyAuthoringRoster
+  sharedPicks: Record<string, string>
+  wontRank: string[]
+  /** The shared ranking projected for existing readers and all three games. */
   picks: PerGame<Record<string, string>>
 }
 
@@ -103,17 +105,43 @@ export function parseEnemyPicks(input: unknown, roster: EnemyAuthoringRoster): R
   const known = new Set(roster.slots.map(s => s.id)), used = new Set<string>()
   return Object.fromEntries(Object.entries(record(input)).map(([slot, id]) => {
     if (!known.has(slot) || typeof id !== 'string' || !slug.test(id) || used.has(id)) {
-      throw new Error('Each enemy needs a known slot and a unique candidate per game.')
+      throw new Error('Each enemy needs a known slot and a unique candidate.')
     }
     used.add(id)
     return [slot, id]
   }))
 }
 
+export function parseEnemyExclusions(input: unknown, picks: Record<string, string>): string[] {
+  const ranked = new Set(Object.values(picks))
+  if (!Array.isArray(input) || input.some(id => typeof id !== 'string' || !slug.test(id) || ranked.has(id)) ||
+      new Set(input).size !== input.length) throw new Error('Won’t Rank needs unique candidates with no assigned slot.')
+  return input.slice()
+}
+
+export function withEnemyRanking(board: Pick<EnemyAuthoringBoard, 'schemaVersion' | 'kind' | 'revision' | 'roster'>,
+  sharedPicks: Record<string, string>, wontRank: string[]): EnemyAuthoringBoard {
+  return { ...board, sharedPicks, wontRank, picks: enemyGames(() => ({ ...sharedPicks })) }
+}
+
 export function parseEnemyAuthoring(input: unknown): EnemyAuthoringBoard {
   const value = record(input), revision = value.revision
   if (value.schemaVersion !== 1 || value.kind !== 'enemy-authoring' ||
       typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) throw new Error('Invalid enemy authoring revision.')
-  const roster = parseEnemyRoster(value.roster), picks = record(value.picks)
-  return { schemaVersion: 1, kind: 'enemy-authoring', revision, roster, picks: enemyGames(game => parseEnemyPicks(picks[game], roster)) }
+  const roster = parseEnemyRoster(value.roster)
+  let sharedPicks: Record<string, string>
+  if (value.sharedPicks === undefined) {
+    const legacy = record(value.picks), used = new Set<string>()
+    sharedPicks = {}
+    // Cyberpunk was the default board. Keep its placements first when older boards overlap.
+    for (const game of ['cyberpunk', 'quest', 'farm'] as const) {
+      for (const [slot, id] of Object.entries(parseEnemyPicks(legacy[game], roster))) {
+        if (sharedPicks[slot] || used.has(id)) continue
+        sharedPicks[slot] = id
+        used.add(id)
+      }
+    }
+  } else sharedPicks = parseEnemyPicks(value.sharedPicks, roster)
+  return withEnemyRanking({ schemaVersion: 1, kind: 'enemy-authoring', revision, roster },
+    sharedPicks, parseEnemyExclusions(value.wontRank ?? [], sharedPicks))
 }

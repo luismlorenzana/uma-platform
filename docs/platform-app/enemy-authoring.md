@@ -1,8 +1,10 @@
 # Shared enemy authoring
 
-The Enemies Authoring page at /ranker/enemies uses the story canon roster (UC28–UC30). It has 90 stable slots shared by Farm, Quest and Cyberpunk. Each game has a separate source pick for each slot. Five courts each have an outer and inner group with one Queen, three Heralds, and five Lieutenants. The 15 DLC slots appear when Show DLC is on.
+The Enemies Authoring page at /ranker/enemies uses the story canon roster (UC28–UC30). It has 90 stable slots shared by Farm, Quest and Cyberpunk. Each slot has one Nikke source pick across all three games. World labels let authors review each game’s own courts and enemy variants. Five courts each have an outer and inner group with one Queen, three Heralds, and five Lieutenants. The 15 DLC slots appear when Show DLC is on.
 
-The signed-in API reads /api/ranker/enemy-authoring and saves a single game at /api/ranker/enemy-authoring/<game>. Saves include a board revision and reject stale edits with 409. The private plan exports the roster, per-game picks and referenced candidates under enemyAuthoring. Existing enemy-ranks, enemyCasts and partyCasts carry the earlier authoring and game casts.
+Select an open or filled slot to assign a candidate from the searchable shortlist. Open any portrait to inspect the full source art. Won’t Rank sets a candidate aside, and Restore returns them to Unranked. Slot changes and flags autosave.
+
+The signed-in API reads and saves the shared ranking at /api/ranker/enemy-authoring. Saves include a board revision and reject stale edits with 409. The private plan exports the roster, sharedPicks, wontRank and referenced candidates under enemyAuthoring. The per-game picks fields project the same shared ranking for existing readers. Earlier split drafts read into the shared ranking with Cyberpunk, then Quest, then Farm placements taking priority on overlap. Existing enemy-ranks, enemyCasts and partyCasts carry the earlier authoring and game casts.
 
 The private story roster is the input to the seed command. Run the script with Node and the workspace tsx loader. The seed writes a file with zero picks. Install it as enemy-authoring.json in the private Ranker root. Keep the input and generated data in ignored content.
 

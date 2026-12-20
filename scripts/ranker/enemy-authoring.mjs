@@ -4,7 +4,7 @@ import { existsSync, lstatSync, realpathSync } from 'node:fs'
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { parseArgs } from 'node:util'
-import { ENEMY_GAMES, enemyGames, enemyRosterFromStory, parseEnemyAuthoring } from '../../packages/tiers/src/enemy-authoring.ts'
+import { ENEMY_GAMES, enemyRosterFromStory, parseEnemyAuthoring, withEnemyRanking } from '../../packages/tiers/src/enemy-authoring.ts'
 
 const { positionals: [action], values } = parseArgs({ allowPositionals: true, options: {
   story: { type: 'string' }, file: { type: 'string' }, art: { type: 'string' },
@@ -19,7 +19,7 @@ const create = async (file, value) => {
 
 if (action === 'seed' && values.story && values.file) {
   const roster = enemyRosterFromStory(await read(values.story))
-  await writeFile(resolve(values.file), json({ schemaVersion: 1, kind: 'enemy-authoring', revision: 0, roster, picks: enemyGames(() => ({})) }), { flag: 'wx' })
+  await writeFile(resolve(values.file), json(withEnemyRanking({ schemaVersion: 1, kind: 'enemy-authoring', revision: 0, roster }, {}, [])), { flag: 'wx' })
   console.log(JSON.stringify({ slots: roster.slots.length, reserved: roster.slots.filter(slot => slot.reserved).length, games: ENEMY_GAMES.length }))
 } else if (action === 'albums' && values.file && values.art) {
   const input = await read(values.file)

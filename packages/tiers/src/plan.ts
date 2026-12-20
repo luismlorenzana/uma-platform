@@ -110,7 +110,7 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
   const partyCast = canon ? pruneCyberpunkParties(cyberpunkParties, partyRanks, partyEntries) : cyberpunkParties
   const rankerCanon = canon ? canonPlan(canon, catalog, profiles) : null
   const cyberpunk = cyberpunkPartyPlan(partyCast, partyRanks, partyEntries, rankerCanon?.relationshipMap.links)
-  const enemySources = new Set(Object.values(enemyAuthoring?.picks ?? {}).flatMap(Object.values))
+  const enemySources = new Set(Object.values(enemyAuthoring?.sharedPicks ?? {}))
   return {
     schemaVersion: 2, kind: 'tier-plan', generatedAt, release: catalog.release, profilesRevision: profiles.revision,
     umaTiers: UMA_TIERS.map((t) => t.id), playableTiers: PLAYABLE_TIERS.map((t) => t.id), tierOrder: TIERS.map((t) => t.id),
@@ -141,7 +141,9 @@ export function tierPlan(catalog: TierCatalog, sourceBoards: BoardStates, profil
     partyCasts: { quest: questPlan(ranked, questPool, parties), cyberpunk: { ...cyberpunk, rankerRevision: rankerCanon?.revision ?? null } },
     artTaxonomy: ART_TAXONOMY,
     enemyRanks: enemyRankPlan(enemyRanks, questPool),
-    ...(enemyAuthoring && { enemyAuthoring: { ...enemyAuthoring, candidates: questPool.filter(candidate => enemySources.has(candidate.id)) } }),
+    ...(enemyAuthoring && { enemyAuthoring: { ...enemyAuthoring, candidates: questPool.filter(candidate => enemySources.has(candidate.id)).map(candidate => ({
+      ...candidate, art: candidate.art ?? enemies.get(candidate.id)?.images.splash ?? null,
+    })) } }),
     ...(rankerCanon ? { rankerCanon } : {}),
   }
 }

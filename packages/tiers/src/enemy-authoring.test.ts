@@ -1,6 +1,6 @@
 
 import { describe, expect, it } from 'vitest'
-import { enemyGames, enemyRosterFromStory, parseEnemyAuthoring, parseEnemyPicks } from './enemy-authoring.js'
+import { enemyGames, enemyRosterFromStory, parseEnemyAuthoring, parseEnemyExclusions, parseEnemyPicks } from './enemy-authoring.js'
 
 const systems = ['sample-a', 'sample-b', 'sample-c', 'sample-d', 'sample-e']
 const labels = { farm: 'Sample Farm', quest: 'Sample Quest', cyber: 'Sample Cyberpunk' }
@@ -28,8 +28,25 @@ describe('shared enemy authoring', () => {
     expect(board.roster.slots.filter(slot => slot.reserved)).toHaveLength(15)
     expect(board.roster.slots[0]?.variants.cyberpunk).toBe('Sample Cyberpunk')
     expect(board.picks).toEqual({ farm: {}, quest: {}, cyberpunk: {} })
+    expect(board.sharedPicks).toEqual({})
+    expect(board.wontRank).toEqual([])
     expect(() => enemyRosterFromStory({ ...story, slots: story.slots.slice(1) })).toThrow(/90/)
   })
+  it('carries a saved legacy placement into all three games and uses the shared ranking for new saves', () => {
+    const [first, second] = roster.slots
+    const sharedPicks = { [first!.id]: 'test-a' }
+    const legacy = { schemaVersion: 1, kind: 'enemy-authoring', revision: 3, roster,
+      picks: { cyberpunk: sharedPicks, farm: { [second!.id]: 'test-a' }, quest: {} } }
+    const parsed = parseEnemyAuthoring(legacy)
+    expect(parsed.sharedPicks).toEqual(sharedPicks)
+    expect(parsed.picks).toEqual(enemyGames(() => sharedPicks))
+    expect(parseEnemyAuthoring({ ...legacy, sharedPicks: {}, wontRank: ['test-a'] })).toMatchObject({
+      sharedPicks: {}, picks: enemyGames(() => ({})), wontRank: ['test-a'],
+    })
+    expect(() => parseEnemyExclusions(['test-a'], sharedPicks)).toThrow(/no assigned slot/)
+    expect(() => parseEnemyExclusions(['test-b', 'test-b'], sharedPicks)).toThrow(/unique/)
+  })
+
   it('refuses unknown slots and duplicate candidates per game', () => {
     const [one, two] = roster.slots
     expect(() => parseEnemyPicks({ unknown: 'test-a' }, roster)).toThrow(/known slot/)

@@ -10,7 +10,7 @@ import {
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
   type CyberpunkParties, type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
 } from '@uma-platform/tiers'
-import { ENEMY_AUTHORING_PATH, parseEnemyAuthoring, parseEnemyPicks, type EnemyGame } from '@uma-platform/tiers'
+import { ENEMY_AUTHORING_PATH, parseEnemyAuthoring, parseEnemyExclusions, parseEnemyPicks, withEnemyRanking } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
 export class RankerConflict extends Error {
@@ -220,24 +220,30 @@ export class RankerStore {
   async enemyAuthoringData(catalog: TierCatalog) {
     const saved = await this.enemyAuthoringSnapshot()
     if (!saved) return null
-    return { board: saved.board, candidates: await this.enemyRankPool('cyberpunk', catalog) }
+    const candidates = catalog.enemies.filter(unit => unit.franchise === 'nikke').map(({ id, name, images }) => ({
+      id, name, face: images.face ?? images.art ?? null, art: images.art ?? images.splash ?? images.face ?? null,
+    }))
+    return { board: saved.board, candidates }
   }
 
-  async saveEnemyAuthoring(game: EnemyGame, value: unknown, catalog: TierCatalog) {
+  async saveEnemyAuthoring(value: unknown, catalog: TierCatalog) {
     const current = await this.enemyAuthoringSnapshot()
     if (!current) throw new RankerInvalid('The shared enemy roster has not been installed.')
-    if (!value || typeof value !== 'object' || !('revision' in value) || !('picks' in value)) {
-      throw new RankerInvalid('An enemy authoring save needs a revision and slot picks.')
+    if (!value || typeof value !== 'object' || !('revision' in value) || !('sharedPicks' in value) || !('wontRank' in value)) {
+      throw new RankerInvalid('An enemy authoring save needs a revision, slot picks, and Won’t Rank candidates.')
     }
     if (value.revision !== current.board.revision) throw new RankerConflict(current.board)
-    let picks
-    try { picks = parseEnemyPicks(value.picks, current.board.roster) }
-    catch (error) { throw new RankerInvalid((error as Error).message) }
-    const eligible = new Set((await this.enemyRankPool('cyberpunk', catalog)).map(candidate => candidate.id))
-    if (Object.entries(picks).some(([slot, id]) => id !== current.board.picks[game][slot] && !eligible.has(id))) {
-      throw new RankerInvalid('An enemy slot names an unknown or unavailable source.')
+    let picks, wontRank
+    try {
+      picks = parseEnemyPicks(value.sharedPicks, current.board.roster)
+      wontRank = parseEnemyExclusions(value.wontRank, picks)
+    } catch (error) { throw new RankerInvalid((error as Error).message) }
+    const eligible = new Set(catalog.enemies.filter(unit => unit.franchise === 'nikke').map(unit => unit.id))
+    if (Object.entries(picks).some(([slot, id]) => id !== current.board.sharedPicks[slot] && !eligible.has(id)) ||
+        wontRank.some(id => !eligible.has(id) && !current.board.wontRank.includes(id))) {
+      throw new RankerInvalid('Only known Nikke candidates can be added to Enemies Authoring.')
     }
-    const board = { ...current.board, revision: current.board.revision + 1, picks: { ...current.board.picks, [game]: picks } }
+    const board = withEnemyRanking({ ...current.board, revision: current.board.revision + 1 }, picks, wontRank)
     if (await this.previewBlobs.write(ENEMY_AUTHORING_PATH, json(board), current.generation) === null) {
       throw new RankerConflict((await this.enemyAuthoringSnapshot())?.board)
     }
