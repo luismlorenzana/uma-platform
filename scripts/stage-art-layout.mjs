@@ -75,7 +75,11 @@ const cloud = cloudClient()
 const bucket = 'uma-platform-content'
 const objectURL = (key, home = bucket) => `${bucketURL(home)}/o/${encodeURIComponent(key)}`
 const media = key => query(objectURL(key), { alt: 'media' })
-await mapLimit(Object.values(SOURCE_INDEXES), 8, async path => {
+const scopeInputs = baseArtWorld === 'uma-farm'
+  ? ['ranker', 'farm-looks', ...(!partialBaseArt ? ['farm-profiles'] : [])]
+  : baseArtWorld === 'uma-cyberpunk' ? ['ranker', 'cyberpunk-looks', 'cyberpunk-legacy-enemies'] : Object.keys(SOURCE_INDEXES)
+await mapLimit(scopeInputs, 8, async name => {
+  const path = SOURCE_INDEXES[name]
   const data = await cloud(media(path), { binary: true })
   if (hash(data) !== plan.sourceDigests[path]) throw new Error('A live index changed since the inventory was prepared')
 })
