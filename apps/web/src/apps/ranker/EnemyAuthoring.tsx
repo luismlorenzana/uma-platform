@@ -72,7 +72,7 @@ export function EnemyAuthoring() {
   const resetSelection = () => { setTarget(null); setInspected(null) }
   const art = inspected?.art || inspected?.face || null
 
-  return <AppFrame top={<PlaceHeader title="Enemies Authoring" onBack={() => void navigate('/ranker')} />}>
+  return <AppFrame top={<PlaceHeader title="Enemies Authoring" words={{ back: 'Back to Ranker', about: 'About' }} onBack={() => void navigate('/ranker')} />}>
     <main className="enemy-authoring">
       <div className="ea-controls" aria-label="Game variants">
         {ENEMY_GAMES.map(id => <button key={id} type="button" disabled={saving} aria-pressed={game === id}
