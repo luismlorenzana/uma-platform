@@ -6,6 +6,10 @@ import { SOURCE_INDEXES } from './art-move-inventory.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const args = process.argv.slice(2)
+const scope = args.find(arg => arg.startsWith('--base-art='))
+const selection = args.find(arg => arg.startsWith('--base-art-selection='))
+const baseArtWorld = scope?.match(/^--base-art=(uma-farm|uma-cyberpunk)$/)?.[1]
+if ((scope || selection) && !baseArtWorld) throw new Error('Invalid Base Art refresh scope')
 const mirror = resolve(args.find(arg => arg.startsWith('--mirror='))?.slice('--mirror='.length) ?? '../uma-art-authoring/content/published')
 const cloud = cloudClient()
 const base = bucketURL('uma-platform-content') + '/o/'
@@ -29,14 +33,15 @@ if (hasLayout.every(value => !value)) {
     const child = spawnSync(process.execPath, [fileURLToPath(new URL(script, import.meta.url)), ...argumentsForScript], { stdio: 'inherit' })
     if (child.status !== 0) throw new Error(`The canonical Platform art step stopped in ${script}. The previous live images remain readable.`)
   }
-  run('./plan-art-move.mjs', stage, stage)
+  run('./plan-art-move.mjs', stage, stage, ...(scope ? [scope] : []), ...(selection ? [selection] : []))
   run('./verify-art-move.mjs', resolve(stage, 'migration-plan.json'), mirror, resolve(stage, 'cloud-proof.json'), '--incremental')
   run('./stage-art-layout.mjs', stage, args.includes('--dry-run') ? '--check' : '--sync')
   const verifiedStage = await realpath(stage)
   if (dirname(verifiedStage) !== await realpath(work)) throw new Error('The publication stage is outside its cache folder')
   await rm(verifiedStage, { recursive: true })
   const boards = spawnSync(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning',
-    fileURLToPath(new URL('./publish-franchise-art.mjs', import.meta.url)), 'uma-farm', 'uma-cyberpunk',
+    fileURLToPath(new URL('./publish-franchise-art.mjs', import.meta.url)),
+    ...(baseArtWorld ? [baseArtWorld] : ['uma-farm', 'uma-cyberpunk']),
     ...(args.includes('--dry-run') ? ['--dry-run'] : [])], { stdio: 'inherit' })
   if (boards.status !== 0) throw new Error('The franchise board catalog refresh failed. Retry the publishing command.')
 }

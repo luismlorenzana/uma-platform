@@ -13,6 +13,14 @@ const hash = data => createHash('sha256').update(data).digest('hex')
 const rawPlan = await read('migration-plan.json')
 const plan = JSON.parse(rawPlan)
 assertMoveInventory(plan.moves)
+const baseArtWorld = plan.baseArtWorld
+const partialBaseArt = plan.partialBaseArt === true
+if (partialBaseArt && !baseArtWorld) throw new Error('A partial Base Art sync needs its world')
+const baseArtAlbum = key => key.startsWith('character-art/' + baseArtWorld + '/') && key.endsWith('/base-art/index.json')
+if (baseArtWorld && (!['uma-farm', 'uma-cyberpunk'].includes(baseArtWorld) ||
+    plan.moves.some(move => !baseArtAlbum(move.to.split('/').slice(0, -2).join('/') + '/index.json')))) {
+  throw new Error('A scoped refresh contains media outside its Base Art albums')
+}
 if (action === '--sync' && plan.held.some(item => item.reason !== 'retired Quest artwork')) {
   throw new Error('A current art entry needs a resolved identity, category or approval before the library can update')
 }
@@ -67,7 +75,11 @@ const cloud = cloudClient()
 const bucket = 'uma-platform-content'
 const objectURL = (key, home = bucket) => `${bucketURL(home)}/o/${encodeURIComponent(key)}`
 const media = key => query(objectURL(key), { alt: 'media' })
-await mapLimit(Object.values(SOURCE_INDEXES), 8, async path => {
+const scopeInputs = baseArtWorld === 'uma-farm'
+  ? ['ranker', 'farm-looks', ...(!partialBaseArt ? ['farm-profiles'] : [])]
+  : baseArtWorld === 'uma-cyberpunk' ? ['ranker', 'cyberpunk-looks', 'cyberpunk-legacy-enemies'] : Object.keys(SOURCE_INDEXES)
+await mapLimit(scopeInputs, 8, async name => {
+  const path = SOURCE_INDEXES[name]
   const data = await cloud(media(path), { binary: true })
   if (hash(data) !== plan.sourceDigests[path]) throw new Error('A live index changed since the inventory was prepared')
 })
@@ -189,11 +201,22 @@ if (action === '--check') {
       throw new Error('The incremental proof no longer matches the live source layout')
     }
   }
-  const emptyKeys = new Set([...oldPaths.values()].map(move => move.to.split('/').slice(0, -2).join('/') + '/index.json')
-    .filter(key => !candidates.has(key)))
+  const emptyKeys = new Set(partialBaseArt ? [] : [...oldPaths.values()].map(move => move.to.split('/').slice(0, -2).join('/') + '/index.json')
+    .filter(key => !candidates.has(key) && (!baseArtWorld || baseArtAlbum(key))))
   const emptyAlbum = Buffer.from(JSON.stringify({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [] }) + '\n')
   const emptied = await mapLimit([...emptyKeys].map(key => [key, emptyAlbum]), 8, readCurrent)
   const catalogs = [...active.filter(item => !item.key.endsWith('/source-layout.json')), ...emptied]
+  if (partialBaseArt) for (const item of catalogs) {
+    if (!item.previous) continue
+    const before = JSON.parse(Buffer.from(item.previous)), after = JSON.parse(item.bytes)
+    if (before.schemaVersion !== 1 || before.kind !== 'uma-art-catalog' || !Array.isArray(before.assets)) {
+      throw new Error('The existing Base Art album is invalid')
+    }
+    const identity = asset => asset.actorId + '/' + asset.path.split('/').at(-1).replace(/\.[a-f0-9]{16}\.png$/, '')
+    const updated = new Set(after.assets.map(identity))
+    after.assets = [...before.assets.filter(asset => !updated.has(identity(asset))), ...after.assets]
+    item.bytes = Buffer.from(JSON.stringify(after) + '\n')
+  }
   for (const item of [...layouts, ...catalogs]) {
     if (!item.previous || hash(item.previous) !== hash(item.bytes)) {
       item.generation = await writeCandidate(item.key, item.bytes, item.generation) ?? item.generation
