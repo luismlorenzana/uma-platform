@@ -62,7 +62,8 @@ const results = await mapLimit(jobs, 5, async ({ world, category }) => {
   const assets = source.flatMap(parseSource)
   const catalogs = view.boards.map(board => {
     const key = `character-art/${world}/${board.id}/${category}/board-index.json`
-    const assetsForBoard = boardArtAssets(board.actors, assets)
+    const actors = world === 'uma-quest' ? board.actors : board.actors.filter(actor => /^T[1-4]$/.test(actor.tier))
+    const assetsForBoard = boardArtAssets(actors, assets)
     return { key, data: { schemaVersion: 1, kind: 'uma-franchise-art-catalog', world, board: board.id,
       category, rankerRevision: view.revision, assets: assetsForBoard } }
   })

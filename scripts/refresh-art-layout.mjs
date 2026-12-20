@@ -2,7 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SOURCE_INDEXES, SPLASH_RETIREMENTS } from './art-move-inventory.mjs'
+import { ART_RETIREMENTS, SOURCE_INDEXES } from './art-move-inventory.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const args = process.argv.slice(2)
@@ -29,15 +29,13 @@ if (hasLayout.every(value => !value)) {
   await mapLimit(Object.entries(SOURCE_INDEXES), 8, async ([name, path]) => {
     await writeFile(resolve(stage, name + '.json'), await read(path))
   })
-  if (!baseArtWorld) {
-    await Promise.all(Object.entries(SPLASH_RETIREMENTS).map(async ([world, registry]) => {
-      const bytes = await read(registry.path).catch(error => {
-        if (error.status === 404) return null
-        throw error
-      })
-      if (bytes !== null) await writeFile(resolve(stage, world + '-retired-splashes.json'), bytes)
-    }))
-  }
+  await Promise.all(Object.entries(ART_RETIREMENTS).map(async ([world, registry]) => {
+    const bytes = await read(registry.path).catch(error => {
+      if (error.status === 404) return null
+      throw error
+    })
+    if (bytes !== null) await writeFile(resolve(stage, world + '-retired-art.json'), bytes)
+  }))
   const run = (script, ...argumentsForScript) => {
     const child = spawnSync(process.execPath, [fileURLToPath(new URL(script, import.meta.url)), ...argumentsForScript], { stdio: 'inherit' })
     if (child.status !== 0) throw new Error(`The canonical Platform art step stopped in ${script}. The previous live images remain readable.`)
