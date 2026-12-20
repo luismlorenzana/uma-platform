@@ -74,5 +74,7 @@ The normal approved Art Authoring and Cyberpunk scene splash commands can run
 `node scripts/refresh-art-layout.mjs` from the Platform checkout after publishing their metadata. It checks newly
 approved media, updates canonical albums by generation, and moves those new objects to their library folders.
 A retry resumes any pending renames, and `--dry-run` validates the current plan without writing to the bucket.
+A scoped Farm Base Art selection can include the stable actor ID from each approved album next to the exact artwork ID and SHA-256. Their stable actor IDs override the shared role lookup and resolve the images to Farm's Uma catalog. The planner checks each pinned identity against the current Ranker franchise boards.
+
 For a standalone Base Art delivery, use `--base-art=uma-farm` or `--base-art=uma-cyberpunk`. The refresh validates
 the chosen world's Base Art data and retains its existing non-Base Art catalogs and source mappings.
