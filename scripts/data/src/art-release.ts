@@ -67,6 +67,5 @@ export async function artRelease(universe: string, options: { run: StepRunner; c
   const now = await channel('latest')
   if (now?.version !== before.version) throw new Error(`latest moved from ${before.version} to ${now?.version ?? 'nothing'} while this ran; ${candidate} is built on the old one, so it isn't promoted. Run it again.`)
   await run({ label: 'promote the candidate to latest', script: 'publish-cli.ts', args: ['--promote', candidate] })
-  await run({ label: 'push the profile pictures to Character Art', script: 'profiles-push-cli.ts', args: [universe] })
   return { latest: candidate, candidate, promoted: true }
 }

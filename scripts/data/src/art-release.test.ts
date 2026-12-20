@@ -27,7 +27,6 @@ describe('art:release, a universe’s character art to master data latest (P203)
       'publish-cli.ts --portraits-only --channel candidate',
       'check-cli.ts --channel candidate --against latest',
       'publish-cli.ts --promote bbbb',
-      'profiles-push-cli.ts farm-life',
     ])
     expect(r).toEqual({ latest: 'bbbb', candidate: 'bbbb', promoted: true })
     expect(f.channels.latest!.version).toBe('bbbb')

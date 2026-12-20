@@ -223,11 +223,8 @@ for (const [short, legacy] of [['farm', 'farm-life'], ['cyberpunk', 'cyberpunk']
     recipes.set(folder, { ...portraits, characters, bases, faces, states })
   }
 }
-const profiles = read('farm-profiles')
-const profileNames = new Map(profiles.characters.map(actor => [actor.id, actor.name]))
-for (const asset of profiles.profiles) {
-  assetUnder('uma-farm', lookup(profileNames.get(asset.character), 'uma'), 'base-art', 'art/universes/farm-life', asset)
-}
+// Pin the legacy index during staging. Dialogue profile crops are not Base Art.
+read('farm-profiles')
 for (const asset of legacyEnemies.looks) {
   if (retiredCyberpunkBase(asset)) continue
   const actor = identities.get(asset.unitId)

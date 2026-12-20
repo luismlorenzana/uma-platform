@@ -13,6 +13,9 @@ const hash = data => createHash('sha256').update(data).digest('hex')
 const rawPlan = await read('migration-plan.json')
 const plan = JSON.parse(rawPlan)
 assertMoveInventory(plan.moves)
+if (plan.moves.some(move => move.from.startsWith('art/universes/farm-life/profiles/'))) {
+  throw new Error('This inventory includes retired Farm profile moves. Prepare a new inventory.')
+}
 const baseArtWorld = plan.baseArtWorld
 const partialBaseArt = plan.partialBaseArt === true
 if (partialBaseArt && !baseArtWorld) throw new Error('A partial Base Art sync needs its world')

@@ -11,7 +11,6 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { artIdentityLookup, artIdentityOverrides } from './art-identities'
 import { DEFAULT_BUCKET, DEFAULT_PROJECT, GcloudStorageClient } from './gcloud-storage'
-import { publishFarmProfileCatalog } from './farm-profile-catalog'
 import { readPortraitsIndex } from './portraits'
 import { buildProfilesIndex } from './profiles-push'
 import { DEFAULT_CONTENT_DIR } from './release-dir'
@@ -30,6 +29,10 @@ const gcloud = (argv: string[]) => execFileSync('gcloud', argv, {
 })
 
 async function main(): Promise<void> {
+  if (universe === 'farm-life') {
+    console.log('Farm profile crops ship in the approved dialogue portrait pack. The legacy gallery mirror is retired.')
+    return
+  }
   const storage = new GcloudStorageClient(process.env.UMA_RELEASE_BUCKET ?? DEFAULT_BUCKET, process.env.UMA_GCP_PROJECT ?? DEFAULT_PROJECT)
   const source: ReleaseSource = {
     async read(path) {
@@ -64,10 +67,6 @@ async function main(): Promise<void> {
   try {
     mkdirSync(join(stage, 'profiles'))
     for (const [name, bytes] of files) writeFileSync(join(stage, 'profiles', name), bytes)
-    if (universe === 'farm-life' && await publishFarmProfileCatalog(new GcloudStorageClient(appBucket, process.env.APP_PROJECT ?? 'uma-rpg'), out, files, stage)) {
-      console.log('Pushed the verified Farm profiles and their canonical and legacy indexes')
-      return
-    }
     const remote = `gs://${appBucket}/art/universes/${universe}/profiles/`
     gcloud(['storage', 'cp', ...[...files.keys()].map((name) => join(stage, 'profiles', name)), remote])
     writeFileSync(join(stage, 'index.json'), `${JSON.stringify(out, null, 1)}\n`)
