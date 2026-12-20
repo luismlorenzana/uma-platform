@@ -4,7 +4,21 @@ import { createHash } from 'node:crypto'
 import { assertMoveInventory, SOURCE_INDEXES } from './art-move-inventory.mjs'
 
 /** A local inventory only; this command cannot write to Cloud Storage. */
-const [input, output] = process.argv.slice(2)
+const [input, output, scope, selection] = process.argv.slice(2)
+const baseArtWorld = scope?.match(/^--base-art=(uma-farm|uma-cyberpunk)$/)?.[1]
+if (scope && !baseArtWorld) throw new Error('Invalid Base Art refresh scope')
+const baseArtSelectionPath = selection?.startsWith('--base-art-selection=') ? selection.slice('--base-art-selection='.length) : ''
+if (selection && (!baseArtWorld || !baseArtSelectionPath || !resolve(baseArtSelectionPath).split(/[\\/]/).includes('.cache'))) {
+  throw new Error('A Base Art selection must be in an ignored .cache directory')
+}
+const baseArtSelection = baseArtSelectionPath ? JSON.parse(readFileSync(baseArtSelectionPath, 'utf8')) : null
+if (baseArtSelection && (!Array.isArray(baseArtSelection) || !baseArtSelection.length || baseArtSelection.some(asset =>
+    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(asset.id) || !/^[a-f0-9]{64}$/.test(asset.sha256)))) {
+  throw new Error('Provide an exact nonempty Base Art ID and digest list')
+}
+const selectedBasePaths = baseArtSelection && new Map(baseArtSelection.map(asset =>
+  ['images/' + asset.id + '.' + asset.sha256.slice(0, 16) + '.png', asset.sha256]))
+if (baseArtSelection && selectedBasePaths.size !== baseArtSelection.length) throw new Error('Duplicate Base Art selection')
 if (!input || !output) throw new Error('Provide an index snapshot directory and an ignored output directory.')
 const sourceDigests = {}
 const read = (name) => {
@@ -64,6 +78,12 @@ for (const tier of plan.enemyCasts?.cyberpunk?.tiers ?? []) {
     }
   }
 }
+// The same actor can also occupy a current franchise slot outside the historical role lanes.
+for (const board of plan.rankerCanon.franchiseRankings ?? []) {
+  for (const tier of board.tiers) for (const { pick } of tier.slots) {
+    if (pick) remember(pick.identity, pick.name, identities.get(pick.identity)?.role ?? 'uma')
+  }
+}
 const lookup = (value, role) => {
   const matched = [...(tokens.get(key(value)) ?? [])].filter(actor => !role || actor.role === role)
   return matched.length === 1 ? matched[0] : null
@@ -79,7 +99,9 @@ const retiredCyberpunkBase = asset => asset.baseArtNumber === 6 ||
 const nativeCategory = (asset) => ({ 'duo-splash': 'duos', 'character-sprites': 'sprites', 'combat-sprites': 'sprites' })[asset.category]
   ?? asset.category ?? (asset.kind === 'splash' ? 'splash-art' : 'base-art')
 function assetUnder(world, actor, category, prefix, asset) {
+  if (baseArtWorld && (baseArtWorld !== world || category !== 'base-art')) return
   const path = String(asset.path ?? '')
+  if (selectedBasePaths && selectedBasePaths.get(path) !== asset.sha256) return
   if (reserved.test(path)) throw new Error('A reserved path was found in a normal published index.')
   const scene = prefix === 'art/universes/cyberpunk/scene-splashes'
   const leaf = scene ? /^images\/([a-f0-9]{64}\.png)$/.exec(path)?.[1] : normalMedia.exec(path)?.[1]
@@ -212,16 +234,19 @@ for (const item of moves.values()) {
 }
 for (const item of held) heldReasons[item.reason] = (heldReasons[item.reason] ?? 0) + 1
 const summary = { planned: moves.size, bytes: [...moves.values()].reduce((total, item) => total + item.bytes, 0), byFolder, held: heldReasons }
+if (selectedBasePaths && moves.size !== selectedBasePaths.size) {
+  throw new Error('Every selected Base Art PNG must resolve in the current published source')
+}
 assertMoveInventory([...moves.values()])
 mkdirSync(output, { recursive: true })
-writeFileSync(resolve(output, 'migration-plan.json'), JSON.stringify({ summary, sourceDigests, moves: [...moves.values()], held }, null, 2) + '\n')
+writeFileSync(resolve(output, 'migration-plan.json'), JSON.stringify({ summary, sourceDigests, moves: [...moves.values()], held, ...(baseArtWorld && { baseArtWorld }), ...(selectedBasePaths && { partialBaseArt: true }) }, null, 2) + '\n')
 for (const [folder, assets] of albums) {
   const file = resolve(output, 'candidate', folder, 'index.json')
   mkdirSync(dirname(file), { recursive: true })
   const recipe = recipes.get(folder)
   writeFileSync(file, JSON.stringify({ schemaVersion: 1, kind: 'uma-art-catalog', assets, ...(recipe ? { recipe } : {}) }, null, 2) + '\n')
 }
-for (const world of ['uma-farm', 'uma-cyberpunk']) {
+for (const world of baseArtWorld ? [baseArtWorld] : ['uma-farm', 'uma-cyberpunk']) {
   const file = resolve(output, 'candidate', 'character-art', world, 'source-layout.json')
   const entries = [...moves.values()].filter(item => item.to.startsWith(`character-art/${world}/`))
     .map(({ from, to, sha256, bytes }) => ({ from, to, sha256, bytes }))
