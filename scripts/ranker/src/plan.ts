@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import {
   BOARDS, CANON_PATH, buildCatalog, CAST_GAMES, emptyBoard, emptyCast, emptyLegacy, emptyQuest, IMPORTED, parseBoard, parseCast, parseEnemyCatalog, parseEnemyImport, parseLegacy, parseProfiles, parseQuestCast, parseRankerCanon, parseRemoved,
-  CYBERPUNK_PARTIES_PATH, parseCyberpunkParties, ENEMY_RANK_GAMES, enemyRankPath, parseEnemyRankBoard, pools, questAtCanonCutover, questCandidates, rankedIdentities, retireTiers, seedQuestCast, tierPlan, validateCanonCatalog,
+  ENEMY_AUTHORING_PATH, parseEnemyAuthoring, CYBERPUNK_PARTIES_PATH, parseCyberpunkParties, ENEMY_RANK_GAMES, enemyRankPath, parseEnemyRankBoard, pools, questAtCanonCutover, questCandidates, rankedIdentities, retireTiers, seedQuestCast, tierPlan, validateCanonCatalog,
   type BoardId, type BoardState, type BoardStates, type EnemyImport,
 } from '@uma-platform/tiers'
 import { content, gcloud, localRelease, mirror, releaseInputs, REMOTE } from './lib.js'
@@ -35,6 +35,7 @@ try {
   gcloud(['cp', `${REMOTE}/catalog/enemies.json`, `${join(work, 'catalog')}/`], { allowFail: true })
   gcloud(['cp', `${REMOTE}/catalog/removed.json`, `${join(work, 'catalog')}/`], { allowFail: true })
   gcloud(['cp', `${REMOTE}/casts/*.json`, `${join(work, 'casts')}/`], { allowFail: true })
+  gcloud(['cp', `${REMOTE}/${ENEMY_AUTHORING_PATH}`, join(work, ENEMY_AUTHORING_PATH)], { allowFail: true })
   gcloud(['cp', `${REMOTE}/enemy-ranks/*.json`, `${join(work, 'enemy-ranks')}/`], { allowFail: true })
   const rankerPaths = gcloud(['ls', `${REMOTE}/`]).trim().split(/\r?\n/)
   if (rankerPaths.includes(`${REMOTE}/parties/`)) {
@@ -102,7 +103,9 @@ try {
   }
   const rawCyberpunk = optional(CYBERPUNK_PARTIES_PATH)
   const cyberpunkParties = rawCyberpunk === null ? undefined : parseCyberpunkParties(rawCyberpunk)
-  const plan = tierPlan(catalog, boards, profiles, now, casts, quest, canon, enemyRanks, cyberpunkParties)
+  const sharedEnemies = optional(ENEMY_AUTHORING_PATH)
+  const plan = tierPlan(catalog, boards, profiles, now, casts, quest, canon, enemyRanks, cyberpunkParties,
+    sharedEnemies === null ? undefined : parseEnemyAuthoring(sharedEnemies))
 
   const out = resolve(mirror, checkCanon ? 'canon-review-plan.json' : 'plan.json')
   mkdirSync(mirror, { recursive: true })

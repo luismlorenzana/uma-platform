@@ -10,6 +10,7 @@ import {
   type BoardId, type BoardState, type BoardStates, type CastGame, type EnemyCast, type QuestCast, type RankerCanon, type TierCatalog, type UmaProfiles,
   type CyberpunkParties, type EnemyRankBoard, type EnemyRankData, type EnemyRankGame,
 } from '@uma-platform/tiers'
+import { ENEMY_AUTHORING_PATH, parseEnemyAuthoring, parseEnemyPicks, type EnemyGame } from '@uma-platform/tiers'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
 export class RankerConflict extends Error {
@@ -211,6 +212,39 @@ export class RankerStore {
     return saved
   }
 
+  private async enemyAuthoringSnapshot() {
+    const blob = await this.previewBlobs.read(ENEMY_AUTHORING_PATH)
+    return blob ? { board: parseEnemyAuthoring(parse(blob.bytes)), generation: blob.generation } : null
+  }
+
+  async enemyAuthoringData(catalog: TierCatalog) {
+    const saved = await this.enemyAuthoringSnapshot()
+    if (!saved) return null
+    return { board: saved.board, candidates: await this.enemyRankPool('cyberpunk', catalog) }
+  }
+
+  async saveEnemyAuthoring(game: EnemyGame, value: unknown, catalog: TierCatalog) {
+    const current = await this.enemyAuthoringSnapshot()
+    if (!current) throw new RankerInvalid('The shared enemy roster has not been installed.')
+    if (!value || typeof value !== 'object' || !('revision' in value) || !('picks' in value)) {
+      throw new RankerInvalid('An enemy authoring save needs a revision and slot picks.')
+    }
+    if (value.revision !== current.board.revision) throw new RankerConflict(current.board)
+    let picks
+    try { picks = parseEnemyPicks(value.picks, current.board.roster) }
+    catch (error) { throw new RankerInvalid((error as Error).message) }
+    const eligible = new Set((await this.enemyRankPool('cyberpunk', catalog)).map(candidate => candidate.id))
+    if (Object.entries(picks).some(([slot, id]) => id !== current.board.picks[game][slot] && !eligible.has(id))) {
+      throw new RankerInvalid('An enemy slot names an unknown or unavailable source.')
+    }
+    const board = { ...current.board, revision: current.board.revision + 1, picks: { ...current.board.picks, [game]: picks } }
+    if (await this.previewBlobs.write(ENEMY_AUTHORING_PATH, json(board), current.generation) === null) {
+      throw new RankerConflict((await this.enemyAuthoringSnapshot())?.board)
+    }
+    if (this.previewBlobs === this.blobs) await this.writePlan(catalog)
+    return board
+  }
+
   async partyCanon(): Promise<RankerCanon | null> {
     const { canon } = await this.canon()
     if (canon || this.questBlobs === this.blobs) return canon
@@ -264,10 +298,10 @@ export class RankerStore {
   async writePlan(catalog: TierCatalog): Promise<ReturnType<typeof tierPlan>> {
     for (;;) {
       const current = await this.questBlobs.read(PLAN)
-      const [boards, { profiles }, casts, { cast }, { canon }, enemyRanks, { cast: cyberpunkParties }] = await Promise.all([
-        this.boards(), this.profiles(), this.casts(), this.quest(), this.canon(), this.enemyRankBoards(), this.cyberpunkParties(),
+      const [boards, { profiles }, casts, { cast }, { canon }, enemyRanks, { cast: cyberpunkParties }, enemyAuthoring] = await Promise.all([
+        this.boards(), this.profiles(), this.casts(), this.quest(), this.canon(), this.enemyRankBoards(), this.cyberpunkParties(), this.enemyAuthoringSnapshot(),
       ])
-      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon, enemyRanks, cyberpunkParties)
+      const plan = tierPlan(catalog, boards, profiles, this.now().toISOString(), casts, cast, canon, enemyRanks, cyberpunkParties, enemyAuthoring?.board)
       if (await this.questBlobs.write(PLAN, json(plan), current?.generation ?? ABSENT) !== null) return plan
     }
   }

@@ -293,9 +293,7 @@ function PreviewEditor({ roster, portraits, canon, partyCanon, portraitMode, cho
           <option value="" disabled>Role rankings</option>
           {LANES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
         </select>
-        {showEnemyRanks && ENEMY_RANK_TABS.map(({ id, label }) =>
-          <button type="button" key={id} aria-pressed={currentView === `enemy-ranks-${id}`}
-            onClick={() => changeView(`enemy-ranks-${id}`)}>{label}</button>)}
+        {showEnemyRanks && <a className="rp-shortlist-link" href="/ranker/enemies">Enemies Authoring</a>}
         <a className="rp-shortlist-link" href="/ranker/quest">Quest casting</a>
         {published && <a className="rp-shortlist-link" href="/ranker/cyberpunk">Cyberpunk casting</a>}
         {published && <a className="rp-shortlist-link" href="/ranker/legacy">Source boards</a>}

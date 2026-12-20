@@ -1,6 +1,6 @@
 // The Ranker's routes (RK1), under /api/ranker, behind the owner guard like every route.
 import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
-import { boardOf, boardsWithCanon, BOARDS, inBatch, inCast, isCastGame, isEnemyRankGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
+import { boardOf, boardsWithCanon, BOARDS, inBatch, inCast, isCastGame, isEnemyGame, isEnemyRankGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
 import { CatalogService } from './catalog.service'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
 
@@ -58,6 +58,19 @@ export class RankerController {
   @Put('parties/cyberpunk')
   async saveCyberpunkParties(@Body() body: unknown) {
     return guarded(async () => this.store.saveCyberpunkParties(body, (await this.catalogs.get()).catalog))
+  }
+
+  @Get('enemy-authoring')
+  async enemyAuthoring() {
+    const data = await this.store.enemyAuthoringData((await this.catalogs.get()).catalog)
+    if (!data) throw new NotFoundException({ error: 'The shared enemy roster has not been installed.' })
+    return data
+  }
+
+  @Put('enemy-authoring/:game')
+  async saveEnemyAuthoring(@Param('game') game: string, @Body() body: unknown) {
+    if (!isEnemyGame(game)) throw new NotFoundException({ error: 'No such enemy authoring game.' })
+    return guarded(async () => this.store.saveEnemyAuthoring(game, body, (await this.catalogs.get()).catalog))
   }
 
   @Get('enemy-ranks/:game')
