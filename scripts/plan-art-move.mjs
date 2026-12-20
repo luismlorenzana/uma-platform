@@ -12,12 +12,16 @@ if (selection && (!baseArtWorld || !baseArtSelectionPath || !resolve(baseArtSele
   throw new Error('A Base Art selection must be in an ignored .cache directory')
 }
 const baseArtSelection = baseArtSelectionPath ? JSON.parse(readFileSync(baseArtSelectionPath, 'utf8')) : null
+const validFarmActorPin = id => id === undefined ||
+  (baseArtWorld === 'uma-farm' && typeof id === 'string' && /^[a-z0-9][a-z0-9-]*$/.test(id))
 if (baseArtSelection && (!Array.isArray(baseArtSelection) || !baseArtSelection.length || baseArtSelection.some(asset =>
-    !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(asset.id) || !/^[a-f0-9]{64}$/.test(asset.sha256)))) {
-  throw new Error('Provide an exact nonempty Base Art ID and digest list')
+  !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(asset.id) || !/^[a-f0-9]{64}$/.test(asset.sha256) || !validFarmActorPin(asset.actorId)))) {
+  throw new Error('Provide an exact nonempty Base Art ID and digest list, with optional stable Farm actor IDs')
 }
-const selectedBasePaths = baseArtSelection && new Map(baseArtSelection.map(asset =>
-  ['images/' + asset.id + '.' + asset.sha256.slice(0, 16) + '.png', asset.sha256]))
+const selectedBasePath = asset => 'images/' + asset.id + '.' + asset.sha256.slice(0, 16) + '.png'
+const selectedBasePaths = baseArtSelection && new Map(baseArtSelection.map(asset => [selectedBasePath(asset), asset.sha256]))
+const selectedFarmActors = new Map((baseArtSelection ?? []).filter(asset => asset.actorId !== undefined)
+  .map(asset => [selectedBasePath(asset), asset.actorId]))
 if (baseArtSelection && selectedBasePaths.size !== baseArtSelection.length) throw new Error('Duplicate Base Art selection')
 if (!input || !output) throw new Error('Provide an index snapshot directory and an ignored output directory.')
 const sourceDigests = {}
@@ -84,6 +88,11 @@ for (const board of plan.rankerCanon.franchiseRankings ?? []) {
     if (pick) remember(pick.identity, pick.name, identities.get(pick.identity)?.role ?? 'uma')
   }
 }
+const rankedFranchiseActors = new Set((plan.rankerCanon.franchiseRankings ?? []).flatMap(board =>
+  board.tiers.flatMap(tier => tier.slots.flatMap(({ pick }) => pick ? [pick.identity] : []))))
+for (const id of selectedFarmActors.values()) {
+  if (!rankedFranchiseActors.has(id)) throw new Error('A selected Farm Base Art actor is absent from the current franchise boards')
+}
 const lookup = (value, role) => {
   const matched = [...(tokens.get(key(value)) ?? [])].filter(actor => !role || actor.role === role)
   return matched.length === 1 ? matched[0] : null
@@ -148,7 +157,8 @@ for (const [short, legacy] of [['farm', 'farm-life'], ['cyberpunk', 'cyberpunk']
     if (short === 'farm' && retiredFarmCategories.has(asset.category)) continue
     if (short === 'cyberpunk' && !asset.category && asset.kind !== 'splash' && retiredCyberpunkBase(asset)) continue
     const owner = asset.duo?.members?.find(member => member.role === 'character' && key(member.name) === key(asset.character))
-    const actor = (owner && identities.get(owner.id)) ?? lookup(asset.character, 'uma')
+    const pinnedFarmActor = short === 'farm' ? identities.get(selectedFarmActors.get(asset.path)) : undefined
+    const actor = pinnedFarmActor ? { ...pinnedFarmActor, role: 'uma' } : (owner && identities.get(owner.id)) ?? lookup(asset.character, 'uma')
     assetUnder(world, actor, nativeCategory(asset), universe, asset)
   }
   const portraits = read(short + '-expressions')
