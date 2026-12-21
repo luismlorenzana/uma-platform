@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto'
 import { ART_FRANCHISE_BOARDS, boardArtAssets, readArtFranchiseBoards } from '../packages/tiers/src/art-franchise-boards.ts'
+import { ART_GROUP_IDS } from './art-groups.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const worlds = ['uma-farm', 'uma-cyberpunk', 'uma-quest']
-const roles = ['uma', 'human', 'elf', 'devil', 'angel']
 const mainCategories = ['base-art', 'expressions', 'splash-art', 'sprites']
 const args = process.argv.slice(2)
 const requested = args.filter(arg => !arg.startsWith('--'))
@@ -59,7 +59,7 @@ const jobs = selected.flatMap(world => (baseOnly ? ['base-art'] : [
 ]).map(category => ({ world, category })))
 const inputs = [{ key: ranker.key, generation: ranker.generation }]
 const results = await mapLimit(jobs, 5, async ({ world, category }) => {
-  const source = await Promise.all(roles.map(role => read(`character-art/${world}/${role}/${category}/index.json`)))
+  const source = await Promise.all(ART_GROUP_IDS.map(group => read(`character-art/${world}/${group}/${category}/index.json`)))
   inputs.push(...source.map(({ key, generation }) => ({ key, generation })))
   const assets = source.flatMap(parseSource)
   const catalogs = view.boards.map(board => {

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
+import { ART_GROUP_IDS } from './art-groups.mjs'
 import { ART_RETIREMENTS, assertMoveInventory, isRetiredArt, officialCharacterArtActors, parseArtRetirements, SOURCE_INDEXES } from './art-move-inventory.mjs'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
@@ -220,9 +221,8 @@ if (action === '--check') {
     }
   }
   const legacyKeys = partialBaseArt ? [] : [...oldPaths.values()].map(move => move.to.split('/').slice(0, -2).join('/') + '/index.json')
-  const baseRoles = ['uma', 'human', 'elf', 'devil', 'angel']
   const directBaseKeys = [...worlds.keys()].flatMap(world =>
-    baseRoles.map(role => 'character-art/' + world + '/' + role + '/base-art/index.json'))
+    ART_GROUP_IDS.map(group => 'character-art/' + world + '/' + group + '/base-art/index.json'))
   const currentOnly = new Set([...legacyKeys, ...directBaseKeys]
     .filter(key => !candidates.has(key) && (!baseArtWorld || baseArtAlbum(key))))
   const emptyAlbum = Buffer.from(JSON.stringify({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [] }) + '\n')

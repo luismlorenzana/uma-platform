@@ -1,3 +1,5 @@
+import { ART_FOLDER_IDS, boardArtActors } from './art-groups.mjs'
+
 export const SOURCE_INDEXES = {
   ranker: 'ranker/plan.json',
   'farm-looks': 'art/universes/farm-life/index.json',
@@ -34,17 +36,14 @@ export function isRetiredArt(retired, category, sha256, source) {
     (category === 'splash-art' || category === 'duos') && retired.splashes.has(sha256)
 }
 
-export function officialCharacterArtActors(ranker) {
-  const boards = ranker.rankerCanon?.franchiseRankings
-  if (!Array.isArray(boards) || !boards.length) throw new Error('The official Ranker placements are missing')
-  return new Set(boards.flatMap(board => board.tiers
-    .filter(tier => /^T[1-4]$/.test(tier.tier))
-    .flatMap(tier => tier.slots.flatMap(slot => slot.pick ? [slot.pick.identity] : []))))
-}
+export const officialCharacterArtActors = ranker =>
+  new Set([...boardArtActors(ranker).values()].filter(({ official }) => official).map(({ id }) => id))
 
 const legacyPath = /^(?:art\/universes\/(?:farm-life|cyberpunk)\/(?:images|profiles|portraits\/(?:bases|faces))|enemy-art\/cyberpunk\/images)\/[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/
 const scenePath = /^art\/universes\/cyberpunk\/scene-splashes\/images\/[a-f0-9]{64}\.png$/
-const canonicalPath = /^character-art\/(uma-farm|uma-cyberpunk)\/(uma|human|elf|devil|angel)\/(base-art|expressions|splash-art|sprites|duos|weapons|pajama-outfits|wedding-anniversary-outfits|pajama-splash|wedding-anniversary-splash)\/images\/(?:[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)|[a-f0-9]{64}\.png)$/
+const canonicalPath = new RegExp(`^character-art/(uma-farm|uma-cyberpunk)/(${ART_FOLDER_IDS.join('|')})/` +
+  '(base-art|expressions|splash-art|sprites|duos|weapons|pajama-outfits|wedding-anniversary-outfits|pajama-splash|wedding-anniversary-splash)/images/' +
+  '(?:[a-z0-9][a-z0-9-]*\\.[a-f0-9]{16}\\.(?:png|webp)|[a-f0-9]{64}\\.png)$')
 
 export function assertMoveInventory(moves) {
   if (!Array.isArray(moves) || !moves.length) throw new Error('The art inventory has no move candidates')
