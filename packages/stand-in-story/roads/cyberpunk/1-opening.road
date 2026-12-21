@@ -1,0 +1,160 @@
+% Uma Cyberpunk · her opening. The Captain isn't here yet, so the player chooses what she does. No courtship (UC54).
+% The occupation doesn't shout. It has one rule: nobody moves above walking pace.
+
+# opening-1 | Walking pace
+@place home-port
+0600. {place}, the lower ramp. Nine hundred people, and nobody's running.
+desk: Movement above walking pace is prohibited. Thank you for walking.
+There's a grey band on {her}'s left ankle, with a light in it. Green.
+noor: You're late.
+her: I *walked*.
+noor: Well, sit down and eat, before they think of a reason why you can't.
+Noor's counter. Four stools, one burner.
+her: What's the count?
+noor: Six since Sunday. Two for running, and three for what they're calling *brisk*.
+her: That's five.
+noor: One of them jumped a puddle.
+Nobody at the counter laughs.
+dace: Morning, slowcoaches! Who wants post?
+her: Those socks are going to get you arrested. I mean it, Dace. They can see you from the *moon*.
+dace: I looked it up! There's nothing about socks. There's four whole pages on *skipping*, but you can wear what you like while you're not doing it.
+noor: Have some soup.
+dace: Can't. Sixty drops, and it takes me till midnight now. I used to be done by lunch. I used to go round by the old track and do a lap, just to spoil my dinner.
+her: Don't look at it.
+dace: I'm not looking at it. The clock still works, though, did you know that? It's been on zero since they put the fence up. Somebody ought to tell it.
+Two levels up, something gives.
+noor: What was that?
+her: Cable drum. It's off its cradle. It's coming down the ramp. *Hey!* You with the trolley! Behind you!
+noor: She can't hear you.
+her: Dace—
+Dace *runs*.
+Eleven strides. She takes the woman round the waist and over the rail. The drum goes by, into the wall.
+dace: Are you all right, love? Anything broken? No? Good. Worth it.
+On her ankle, the light's gone red.
+desk: Citizen. You have exceeded walking pace. Please remain where you are.
+dace: What did I do?
+desk: Thirty-one point four kilometres an hour.
+dace [happy]: *Thirty-one?* From a standing start? {her}! Did you hear that?
+Two Mutes come off the wall. No faces. They don't hurry. They've never had to.
+? rail
+- go | Go to her.
+  noor: Not now. {her}. Not with nine hundred people on this ramp and nowhere to put them.
+  her: Let go of my jacket.
+  noor: I lift gas bottles for a living. Sit *down*.
+- stay | Stay at the counter. Count the Mutes.
+  her: Two here. Two on the stair. One at the top, and it's looking this way.
+  noor: Then don't point.
+dace: It's fine! It's a form, it's always a form! {her}, water my plant! It's the green one!
+They walk her up the ramp, at walking pace. You can see the socks for a long time.
+desk: Thank you for walking.
+her: Where do they take them?
+noor: Intake. Level four. There's one door, and they leave it open, because who'd go in?
+Nothing.
+noor: {her}. Why are you asking me that?
+her: I don't know how often she waters it.
+
+# opening-2 | Four hundred metres
+@place home-port
+1540. Level four. The front door.
+desk: State your business.
+her: Post.
+desk: The post has been delivered.
+her: That's what the last one said, and look where she is. I've got one here for Bay Three, and it needs a signature. I can wait. I've got all day, I'm not allowed to *hurry*.
+It's a machine with a form in it. She's found the one box it can't leave empty.
+desk: Bay Three. Four minutes. Thank you for walking.
+Bay Three. A bench, a drain, a pair of orange socks.
+dace: You came in the *front*?
+her: It was open.
+dace: Did you water my—
+her: Get up. They count this room in four minutes. It's four hundred metres to the ramp, and we're walking it.
+dace: Four hundred. Course it is.
+A white corridor. A Mute every fifty metres. Two green lights, side by side.
+dace: How fast is walking?
+her: Six. At six and a half it blinks, and at seven the doors shut. You're *bouncing*.
+dace: That's my natural gait!
+her: Then have a different one. That's three hundred.
+desk: Bay Three. Count.
+dace: That was never four minutes.
+? pace
+- hold | Hold the pace.
+  her: Eyes front. Talk to me about the plant.
+  dace: It's a fern. It's called Admiral. It doesn't like draughts, and it doesn't like Tuesdays, and I think it's lonely.
+- slow | Slow down.
+  her: Slower.
+  dace: *Slower?*
+  her: Nobody who's escaping stops to read a notice. Read the notice.
+  dace: It's the one about skipping.
+desk: Bay Three. Recount.
+her: Two hundred. Don't look round. You're doing really well, you're walking like somebody's *gran*.
+dace: There's two of them on the gate.
+@battle opening
+There aren't two of them on the gate.
+desk: Please walk. All citizens. Please walk.
+her: Give me your foot. Hold still. Noor's snips. They're only meant for tin.
+It's good steel. The band goes. So do the snips.
+dace: That's mine. What about yours?
+her: It's only a light.
+dace: They can see it from *orbit*!
+her: Then they'll be looking at me, won't they? Drain's on your left, and Noor's holding it open. How are the legs?
+dace: Rested.
+her: Go on, then. *Run.*
+Dace goes one way. {her} goes the other. Her ankle goes red, and thirty grey heads turn to look.
+Over the fence. Lane one.
+desk: Citizen. You are not walking.
+Nine hundred people have stopped walking.
+She runs.
+The clock starts. Nobody ever told it not to. They cut her off on the second bend, and she goes round them. She comes up the straight as if there's somebody standing at the end of it.
+The clock stops at *23.6*.
+desk: Please walk. Please walk. Please walk.
+noor: I've got bad knees.
+desk: Thank you for walking.
+noor: I've got bad knees, and a pan on. And I'm going up that ramp to see what the *time* is.
+She goes a little bit too fast. Her light turns red. Then the next one. Then nine hundred.
+
+# gathering | Berth Six
+@place berth
+2215. Berth Six, behind the crates. {her}, with an orange sock pulled up over her ankle. It's red underneath.
+ally1: Twenty-three six.
+her: Hello to you, too.
+ally1: You went wide on the second bend.
+her: There was a *Mute* on the second bend.
+ally1: I'm only saying what I saw. It's up there in lights. They can't find the switch.
+ally3: Noor says eat this. She's fine. They took nine hundred names, and every one of them said that it was *her* with the pan.
+ally2: That's four of us. Where's—
+ally4: Here. I've been here for an hour. There are eleven of them at the top of the ramp, by the way. I'm only mentioning it.
+So that's five. They grew up on the same stairs. Nobody says how long it's been.
+ally1: You can come to mine. There's a space behind the tank. We've had people in it for a month.
+ally2: With *that* on her leg? They'd have your door off. She's got to go up, and off, and out.
+ally3: And who's here, then? If everyone who can run goes?
+ally2: I didn't say *everyone*.
+ally3: You were about to. I know your face. You had that face when you were going to tell me about the cat.
+Nobody shouts. {ally3} takes the lid off the soup, and doesn't give it to anyone.
+ally4: There's a ship.
+ally1: There's always a ship.
+ally4: It's that one. It's behind you. It says *Homestretch*. She's on the board: *Captain hiring*.
+ally2: Hiring what?
+ally4: It doesn't say. It just says *yes*.
+? board
+- soup | Take the soup. Drink it. Pass it on.
+  ally1: Is there carrot in that? Who had the carrot?
+  ally4: I had the carrot.
+  ally2: You *always* have the carrot.
+- stand | Stand up.
+  ally1: Where are you going?
+  her: To ask what kind of yes.
+You can see the counter from here. The burner's still lit.
+her: I'm not leaving. I want that understood. I'm going to go and get something big enough to come back with.
+It's the longest thing that anybody's said all night.
+ally3: I'll need my good boots.
+A hatch, with a speaker next to it.
+log: State number of persons.
+her: Five.
+log: State skills.
+ally1: How long *is* this form?
+ally4: Put *carrots*.
+log: State purpose of travel.
+Up on the ramp somebody's being told to walk. {her} puts her hand on the hull. It's warm.
+her: Put *return*.
+log: Return of what?
+her: Just put return.
+The hatch opens.

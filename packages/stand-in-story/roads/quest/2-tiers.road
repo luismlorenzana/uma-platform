@@ -1,0 +1,295 @@
+% Uma Quest · her tiers. Everyone talks at once. The storyteller only stops exaggerating for "trusted" and the oath.
+
+# met | The goose
+@place riverbank
+There are three ways to catch a goose while you're holding up a bedsheet. None of them work. You're about to see all three.
+@if piece/opening-2 = played
+  You know {her}, of course. She's the one with the ham. You've just never seen her in a sheet.
+@else
+  You haven't met {her} yet. You're about to meet a good deal of her.
+It's washday. Everything she owns is on a bush. You've sat down upstream, to give the Crown some air, and that's your mistake.
+*Honk.*
+her: Is that your goose?
+It isn't your goose.
+her: Then why's it wearing your *hat*?
+The goose has got the Empty Crown on. It suits it, that's the awful thing.
+her: Nobody move. I'm good with animals. They can *tell*. You just go up to them, ever so slowly, and you look them in the eye.
+She isn't good with animals.
+her: Ow! Ow, *ow*, it's got my, get it *off*, not the sheet! Not the *sheet*!
+? goose
+- head | Head it off at the bridge.
+  her: Left! It's going left! No, that's *me*, I'm the one in the sheet!
+- sheet | Save the sheet. It's a matter of honour.
+  You get a corner of it. So does the goose. {her}'s in the middle, going round like a maypole.
+  her: Whose side are you *on*?
+Round the willow they go, and through the washing.
+her: Sorry! Sorry, madam! Is that your lunch? It's got your *lunch*!
+She runs it down on the shingle. She's an Uma, there isn't a goose born. She goes in low with both arms out, and it's only then that she remembers what she'd been holding.
+her: Got it! I've got it! Where's my, who's got my. *Oh.*
+You look at the sky. It's a very interesting sky.
+her: Are you looking? You're not looking! Well, that's just *rude*. I've got mud all down my best side, and you're doing the *weather*?
+She's got the goose under one arm and a petticoat off the bush in front of her, and it isn't a big petticoat. She holds out her other hand, as if you'd met at church.
+her: How do you do? I'm {her}. I'm usually wearing more than this. Not a *lot* more.
+? name
+- pity | Say that's a pity.
+  There's a pause. Then she throws back her head and *roars*, and the goose joins in.
+  her: Oh, I'm keeping you! I'm keeping you, and I'm eating the goose.
+- turn | Turn round so she can dress.
+  her: And {they} said it with a straight face! Look at that. There's manners.
+  her: Tell me when your ears stop glowing. I've got all day, my shirt's wet.
+The Crown's rolled up against your foot. *Ting.*
+her: Does it always do that?
+It does. She picks it up. She tries it on.
+Now, nobody can wear that Crown. It bit an archbishop. It sits there on her wet hair, a bit on one side, good as gold.
+her: How do I look? No, don't tell me, I can see. Look at that. You've gone *red*.
+She takes it off again. She weighs it in her hand.
+her: It's *heavy*. You carry this about on your own?
+@earn tier/met
+
+# friend-1 | A bit more armour
+@place mirrorgate
+her: I need armour. I've got eleven coppers. You're coming, because you've got an honest face, and I'll need somebody to stand in front of me while I cry.
+The shop's called *Bronwyn's Defensive Wear*. Bronwyn's a harpy. She's got a tape round her neck and pins in her feathers.
+harpy: Now, this is very popular. This is the *Valkyrie*.
+her: Where's the rest of it?
+harpy: That's all of it, darling.
+her: That's not armour. That's an *earring*.
+harpy: It's enchanted! The enemy's so busy looking that she forgets to hit you!
+her: And what if she *remembers*?
+? armour
+- try | Tell her she should try it on.
+  She comes out from behind the curtain with her chin up. There are three buckles, and a principle.
+  her: Well? Say something. It's *freezing*.
+  You walk into a rack of helmets.
+  harpy: You see? It *works*.
+- turnip | Offer to throw something at it.
+  It's only a turnip, and only a gentle one. It goes through the gaps, twice.
+  her: *Ow!* That's my actual stomach! That's just where I keep it!
+They try the *Fortress*. She can't get out of the *Fortress*. It takes the two of you and a shoehorn.
+her: Pull. Not that. That's *attached*.
+harpy: How about a nice breastplate? One owner. She only wore it the once.
+her: There's a hole in it.
+harpy: Yes, well. That's why she only wore it the once.
+It fits, though. She goes quiet in front of the mirror, and stands up straight.
+harpy: You see, darling, that's what I call a *shoulder*.
+her [soft]: Oh. Is that me?
+? mirror
+- queen | Tell her she looks like a queen.
+  her: Don't. I'll cry on the merchandise.
+- you | Tell her she looks like herself, but shinier.
+  her [laugh]: *That's* what I'm getting carved on my castle.
+harpy: Two hundred crowns.
+her: I've got eleven coppers and a goose.
+harpy: What sort of goose?
+The goose runs the till in there now. She walked you home the long way, so that everybody could see her.
+her: Look, there's the baker. *Morning!* Does it clank? I want it to clank. When I'm rich I'm having a horse, just to run next to. I'm calling it *Slow*.
+At your door she stops. She knocks on her own chest, *bonk, bonk.*
+her: I'd normally do all that by myself, you know. I'd have said I was fine. I'd have bought the earring.
+her: Same time tomorrow? I need boots.
+@earn tier/friend
+
+# friend-2 | An offer in writing
+her: You've got to be in love with me. Right now. She's coming up the *stairs*.
+gall: {her}? Are you decent? I've brought *lilies*!
+Captain Gall has to come in sideways. She's had her hair done. She's got lilies in one fist and a document in the other.
+gall: I've put it in writing, so there's no mistake. I want your hand in marriage. There's a schedule at the back about the goats.
+her: That's, that's so *kind*, Captain, only I can't. I'm spoken for.
+gall: Who by?
+Nobody's ever been pointed at so hard.
+? spoken
+- arm | Put your arm round her.
+  You go for the shoulder. She goes for the waist. You both end up holding a lampshade.
+  her: We're very *happy*.
+- kneel | Kiss her hand like they do in ballads.
+  her: You see what I've got to live with? Every morning. I can't get the *washing-up* done.
+gall: How did you meet?
+her: At a dance.
+You've said it was a funeral. You've both said it at once.
+her: It was a very good funeral.
+gall [sad]: What's her favourite thing in the world? If you love her, you'll know. Go on.
+It goes awfully quiet. {her} is looking at you with her eyebrows right up under her hair. You could say anything. You could say ham.
+? favourite
+- winning | Say: winning. She'd race her own shadow.
+  Her eyebrows come down. They come down quite slowly.
+  her: When did you notice *that*?
+- crust | Say: the crust. She always gives it away.
+  There's an actual silence. She does do that. She gives you the crust every time, and she's never said, and nor have you.
+gall: Oh, *no*. Oh, that's real. You can't make that up.
+And Captain Gall sits down on the end of the bed and cries like a gutter.
+her: Oh, *Captain*. Don't. Here, have the lampshade.
+The bed goes.
+gall: I only ever wanted what you've got. Look at you both! You can't even look at each *other*!
+You can't. She's right.
+She leaves you the lilies. She shakes your hand until something clicks.
+gall: If you ever hurt her, I'll invade you. Not your town. *You.*
+The door shuts. You listen to her go down, stair by stair, blowing her nose.
+her: Well, that worked.
+You've still got hold of each other. Nobody's said to stop.
+her: I should let go of you now. I should. Shouldn't I? In a *minute*.
+Down in the street a bailiff's writing something on a pad, and she's got such beautiful handwriting.
+thrupp: One bed!
+
+# friend-3 | The pit
+@place the-road
+her: Don't touch the lever.
+You haven't touched the lever.
+her: I'm just *saying*, it's a dungeon, there's a lever, and people always, who put this rope here?
+And that's you both in the pit.
+It's a good one, twelve feet, straight sides. There's a skeleton at the bottom with a sandwich.
+her: I didn't touch the *lever*. I'd like that remembered. When they find us, I want it on the stone.
+Hour one, she's climbing out.
+her: Nearly! Did you see that? *Nearly!*
+Hour two, she's shouting.
+her: *Hello! Heroes! Down here! Bring a ladder!*
+Hour three, you're playing I-spy.
+? spy
+- wall | "Something beginning with W."
+  her: Wall.
+  her: It's wall again, isn't it? It was wall *last* time.
+- skeleton | Do the voice of the skeleton.
+  her [laugh]: What's she say? What's she saying?
+  She says that the sandwich isn't worth it. {her} laughs till she's got to lie down.
+Hour four, it's cold. She doesn't ask. She lifts up your arm and gets in under it, and puts it down again on top of herself, like a woman shutting a trunk.
+her: This is for warmth.
+her: I'd do the same with the skeleton.
+You can hear water dripping, somewhere off in the dark. She's got her ear right against you. It keeps twitching.
+her: You know I could have jumped it. The first hour. If I'd stood on your shoulders I could've got the edge.
+You ask why she didn't.
+her: Well, then you'd have been down here with nobody to play I-spy.
+It's not much of a light, down there. It's enough. There's about as much room between you as you'd need for a playing card. Nobody's breathing. The skeleton's not breathing.
+? card
+- wait | Stay exactly where you are.
+  She stays there, too. She's never kept still for that long in her life.
+- name | Say her name.
+  her [soft]: Yes? What? Yes?
+thrupp: Is there anybody in the pit?
+If she'd only stopped to do up her shoe. But there she was, up at the top, with a ladder and her pencil out, and to be fair to the woman she did go scarlet.
+thrupp: I can come *back*.
+her: No! No, it's fine! We were just, we were keeping *warm*! What do we owe?
+thrupp: One pit.
+
+# trusted | The other version
+landlady: One more time, my loves! *The Ham of* {place}! All nineteen verses!
+The whole tavern's got its arms round itself. {her}'s chair is empty.
+You find her up on the roof with her knees under her chin. You can hear them down there, banging the tables.
+her: They've put a bit in where I laugh.
+You sit down.
+her: Verse eleven. The gate comes down, and I stand there, and I *laugh*. I've never even, who'd laugh? There were two hundred of them.
+I had this part from her, years after, and I don't do voices for it. I just say it.
+her: Can I tell you something? You can't put it on the Bill.
+? tell
+- promise | Promise her.
+  her: You don't have to promise. I think I only wanted to hear you say it.
+- closer | Move up next to her.
+  She leans her shoulder into yours. It's cold up there. She's shaking a bit, and it isn't only that.
+her: I ran.
+her: I did. In my head, I'd gone. I looked round and there was nobody there, and I thought, right, that's that, off you go. And I told my legs to go. And they wouldn't.
+her: That's it. That's the whole of the Ham of whatever. I wasn't brave. I was *stuck*.
+They've got to the chorus, down there. Somebody's doing the harmony.
+her [sad]: And now they all want me to do it again. Every town. They come out with their hands together, and they look at me like that, and I say something funny. And I think, next time, my legs are going to work.
+? legs
+- scared | Tell her you're scared every single time.
+  her: *You?* You just stand there!
+  You tell her that you're stuck as well. You've been stuck since the first day. You'd assumed that she knew.
+  She makes a noise. It's some of it laughing.
+- stayed | Tell her that you don't care why. She was there.
+  her: But it wasn't *on purpose*.
+  You say there was a gate down, and a row of very small shoes by the well, and she was in the way. You say that you were glad of her legs.
+She puts her head down on her arms. You don't say anything, and she doesn't either. You put your hand flat on her back and you leave it there, and after a time you can feel her breathing go slow.
+her: I've never told anybody that.
+her: If I do run, one day. If they do work. Would you come and find me?
+You say you'd bring the hatbox.
+her [soft]: And a turnip.
+She wipes her nose on her wrist. She pulls you up after her, and she holds on to your hand a good bit longer than the pulling takes.
+her: Right. Verse eleven. Let's go down there and I'll show them how I *laugh*.
+@earn tier/trusted
+
+# courtship | Pistols, or something, at dawn
+There's a note on your door with a dagger through it.
+*I CHALLENGE YOU,* it says. *THE OLD ARCHERY FIELD. DAWNBELL. COME ALONE. BRING BUTTER.*
+There's mist up to your knees. {her}'s there already, all in black, with one boot up on a tree stump.
+her: So. You *came*. I've been standing like this for an hour, my leg's gone. Did you bring the butter?
+You brought the butter.
+her: *Good.* Choose your weapon.
+There's a cloth over the stump. She whips it off. There are two wooden swords, a loaf, and a pot of jam.
+? weapon
+- sword | Take a sword.
+  her: Ha! I hoped you would! I've been wanting to hit you for *weeks*.
+- jam | Take the jam.
+  her: That isn't, no, that's for after! Put it back! Take a *sword*!
+You fight. I'd call it that. *Tock*, on the arm. *Tock*, on the hatbox.
+her: That's one to me! Guard up! That's two! Now that was your *own foot*. You know I'm going to win, don't you?
+You know that she's going to win.
+her: Loser has to tell the truth. That's the rules. I should've said. I should've said that *first*.
+And she stops. She's got you cold, she's got the point just under your chin, and any fool could see that all she has to do is push.
+She drops her sword.
+It lands on her foot.
+her: *Ow.* Oh, look at that. I've lost.
+gall: That's cheating!
+They're all behind trees, and there's not a tree in that field wider than a broom.
+her [angry]: I said *alone*!
+landlady: I'm only here with the *eggs*!
+thrupp: I was just passing.
+gall: You said for {them} to come alone! You never said a thing about *us*!
+her: Turn round! All of you! And *hum*!
+They turn round. They hum. It's the ham song.
+And {her} looks at you, and she hasn't got a joke. You can see her go and look for one. She comes back without it.
+her: I lost, so I've got to tell the truth. That's the rules. They're my own rules. I'm an *idiot*.
+her: I love you. I'm *in* love with you. I have been since the goose. I want to court you, properly, with flowers, and I want to kiss you, and I'd like to do it now, but I'll wait if there's a form.
+? answer
+- yes | Tell her there's no form. You love her too.
+  her: You do? Since when? *No*, don't tell me, tell me after!
+  She gets you round the waist and lifts you clean off the grass, and she kisses you. It's a real one. The humming goes up at the end like a question.
+  gall: Can we *look*? What's happening? Is it good? It's gone very *quiet*.
+  thrupp: I'd give it a minute.
+  They gave it several. The sun came up, and the mist went, and the butter melted.
+  her: You can look *now*! No, wait. No. One more.
+  @earn tier/dating
+- not-yet | Tell her you're not there yet. You might be.
+  The humming falters.
+  her: Not yet?
+  her: Not yet's all right. I can do not yet. I thought you'd say *what goose*.
+  She lets out a breath that you could see from the road. Then she bends down and picks up the bread.
+  her: Come on, sit. You did bring the butter. And you lot can stop humming, and come and have some *toast*.
+
+# true-love | The oath
+@place the-road
+You'll have heard it was in a cathedral. It was a shed.
+There's a chapel by the road with half a roof, and somebody's cow in it.
+her: Don't sit down. No, do. No, stand *there*. Not near the cow.
+her: You know how the five of us swear, when we get a castle? Hand on the Crown?
+her: It's a good oath, that. *I'll hold it. I'll come when I'm called.* I'd mean it. But it's to a *building*.
+She's got the hatbox. She's got it in both arms.
+her: I don't want to swear to a building.
+You can always hear that Crown. It rang straight through a funeral. You take off the lid, and it isn't ringing.
+her: I've got nothing written. You know me. I'll get it wrong, and I'll make a joke, and I'll have to start again.
+? oath
+- ready | Put your hand on the Crown and wait for her.
+  She looks at your hand. She puts hers on top of it. Hers is warm, and there's a scar on it from a pie dish.
+  her: I'll hold it. That's you. I'll hold *you*.
+  her: I'll come when you call. I'll come if you don't. I'll get there first, I always do, and I'll be there when you get there.
+  You can hear the rain coming in on the straw.
+  her: I'm not brave. You know that, you're the only one that knows it. But I looked round, that day, and there was nobody next to me. And I look round now, and there's always *you*.
+  her: So I don't care if my legs work. I'm not going anywhere.
+  That's the longest I ever knew her go without a joke.
+  ? swear
+  - come | Swear that you'll always come and find her.
+    her [soft]: With the turnip?
+    With the turnip.
+  - stay | Swear that you'll be standing behind her.
+    her: No. Not behind. *Next* to. Say it again with next to.
+    You say it again with next to.
+  And the Crown, that's never once done as it was told, gives one note. It's low, and clear, and it goes on. Every bell in the realm picked it up, one after another, all night long, and nobody'd touched a rope.
+  Then she kisses you, and the cow *moos*, and it's all back to normal.
+  gall: Is it done? Did she say it? I can't *see*, there's a cow!
+  landlady: I've got a *cake* here, and it's getting *wet*!
+  And that bailiff comes up last, and she's got the Bill out, and she's got something in her eye.
+  her: Go on, then. What do we owe?
+  thrupp: Nothing. There's no charge. Not for that. There's a *small* one for the cow.
+  @earn tier/true-love
+- not-yet | Tell her you're not ready to swear.
+  She nods. She keeps on nodding. Then she puts the lid back on, quite gently, as if there's somebody asleep in there.
+  her: That's all right. I've sprung it on you. In front of a *cow*.
+  her: I meant it, though. I'll go on meaning it. It's not the sort that goes off.
+  She holds out her hand to you, and you take it, and you go out into the rain. *Ting,* says the hatbox, very small.
+  her: And you can mind your own business.

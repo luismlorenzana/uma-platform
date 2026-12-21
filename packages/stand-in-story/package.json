@@ -1,0 +1,28 @@
+{
+  "name": "@uma-platform/stand-in-story",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The stand-in stories (UC62, P260): one complete road per game that any Heroine can play, with its checker, its pack compiler and a local reading page. Never published.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "node scripts/check.ts",
+    "build": "node scripts/build.ts",
+    "read": "node scripts/read.ts",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

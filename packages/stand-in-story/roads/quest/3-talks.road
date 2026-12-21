@@ -1,0 +1,298 @@
+% Uma Quest · talks, six a tier. On the road, at a table, up a ladder. Any day and any inn.
+
+# talk/met/1 | The song
+her: Have you heard it? They've put it to a *tune*. There's a verse where I wrestle a bear!
+You ask whether she's ever wrestled a bear.
+her: No! But it's a really good verse!
+? bear
+- sing | Sing the bear verse.
+  You haven't got the voice for it. That's never stopped anyone in this realm. By the end there's a dog joining in, and {her}'s being the bear.
+- truth | Ask what really happened.
+  her: It was a cow. It was dark. I said sorry.
+
+# talk/met/2 | What are you looking at?
+her: You were staring at my legs.
+You were staring at her boot. There's a scorpion on it.
+her [happy]: Oh, that's a relief! I thought you'd gone *odd*!
+She flicks it off, and it lands in someone's soup. She's still got her leg stuck out in front of you.
+landlady: Who ordered the *scorpion*?
+her: You could look *now*, though. If you'd got a minute.
+
+# talk/met/3 | Interviews
+her: So what do you *do*? She fights, she fights, I fight. You've got a box.
+You explain about the Crown, and the law, and the fifty thrones. It takes some time.
+her: So you're in charge.
+? charge
+- no | Tell her nobody's in charge.
+  her: That explains the *soup*.
+- box | Tell her the box is in charge.
+  *Ting.*
+  her: You know, I'd sooner that than some I've worked for.
+
+# talk/met/4 | Terms of employment
+her: Right, I've been thinking. If I'm going to be a queen, I want it in writing. One: no mornings.
+her: Two: I get a hat for best. Three: anybody that says *my lady* and does the voice, I get to push them in something.
+You ask if there's a four.
+her: Four's private.
+She looks at you across her beer for slightly too long.
+her: I might tell you four when I know you better. It's got you in it.
+
+# talk/met/5 | Bailiff at the window
+thrupp: Don't get up. I'm only counting the chairs.
+her: We haven't *done* anything!
+thrupp: No, no. I'm just getting a figure for before.
+You do have to admire the woman. It's raining, she's up a drainpipe, and there's not a hair out of place.
+? chairs
+- offer | Offer Bailiff Thrupp a seat.
+  thrupp: That's very civil. Is it one of the ones that'll be broken?
+  her: Probably *that* one.
+- fewer | Tell her there are fewer than she thinks.
+  her: I've only sat on *two*!
+
+# talk/met/6 | The bet
+her: I bet you a silver I can get that apple off your head from here.
+You haven't got an apple on your head.
+her: No, there's a stage before that.
+? apple
+- brave | Put the apple on your head.
+  *Thunk.* You open one eye. It's gone clean through the core, and the tavern's on its feet.
+  her: I've never done that before! Has anybody got another *apple*?
+- swap | Tell her to wear it, and you'll throw.
+  She sizes you up. She backs off slowly, out of the door, still smiling.
+
+# talk/friend/1 | First watch
+her: Are you awake?
+You're awake. She's been asking since midnight.
+her: What do you think bats *talk* about?
+? bats
+- each-other | "Each other, mostly."
+  her: That's awful. That's just like home.
+- upside | "How odd we look, all upside down."
+  She doesn't say anything for ages. You think she's dropped off.
+  her [laugh]: *All that blood in our feet*, they're saying. *She'll go off like a cork.*
+
+# talk/friend/2 | A present for you
+her: I got you a sword!
+It's a very big sword. The end of it hits the floor and goes through.
+her: You needn't *use* it. I just thought, if anybody comes at you, you could be holding it, and they'd have to stop and wonder how.
+? sword
+- lift | Try to lift it.
+  You get it as high as your knee. She claps. She's not being funny, she's really clapping.
+- hang | Say you'll hang it over your bed.
+  her: On that *wall*? It'd come down in the night and have your head off.
+  thrupp: One floorboard!
+
+# talk/friend/3 | Hair
+her: Can you do plaits? She does them too tight, and *she* does them crooked, and if I do it myself I look like a rope.
+She sits down on the floor between your feet without waiting for you to say. You make a start. It's a lot of hair, and there are twigs.
+her: You're good at this. You're *really* good. What are you doing, is that a fishtail? Don't stop.
+You've finished. You did finish a while ago. Neither one of you is about to bring it up.
+her: Have you done the back? Do the back *again*.
+
+# talk/friend/4 | Somebody said something
+You come back from the bar, and there's a woman hanging from the antlers by her belt.
+her: She said something about you.
+You ask her what she said.
+her: She said you were *no use*. So I explained.
+? antlers
+- down | Get the poor woman down.
+  She's very grateful. She thinks that you're a lot of use. {her} glares at her the entire time she's saying so.
+- drink | Give {her} her beer.
+  her: I didn't break anything. Did you notice? I *hung* her.
+  thrupp: One belt.
+
+# talk/friend/5 | Reading aloud
+She's got a book from the academy. It's called *Queenship: A Beginning*.
+her: "The queen does not run." Well, that's me finished! "The queen does not eat in the street." What's she think a street's *for*?
+her: "The queen will have a *confidant*, before whom she may be foolish." What's a confidant?
+You tell her what a confidant is.
+her: Oh! No, I've got one of those.
+She turns over the page. She's got a bit of pie on her sleeve.
+
+# talk/friend/6 | The captain writes
+gall: "Dearest {her}. I've burned down a mill and I thought of you."
+Captain Gall reads out her own post. She doesn't trust the mail.
+gall: "It's lonely at the front of an army. How's your little friend with the box? Has {name} said anything yet?"
+her [shy]: Said anything about *what*?
+gall: "P.S. Nothing. Forget I said it. Burn this."
+She rips it up. She eats it, to be sure, and salutes, and goes.
+
+# talk/trusted/1 | Not hungry
+her: I'm not hungry.
+The whole table stops.
+ally3: Say that *again*?
+ally4: Can I have hers?
+? table
+- walk | Ask her to come for a walk.
+  She comes. She doesn't say what it is until you're right round the wall and halfway back.
+  her: There was a woman at the well who knew all nineteen verses. She had her hand on my arm. I just wanted it *back*.
+- quiet | Push the bread nearer and say nothing.
+  She breaks bits off it. She makes a little gate, and then she squashes it.
+  her: It's only a bad day. You get them. I didn't use to *tell* people, that's all.
+
+# talk/trusted/2 | A list of things
+her: Tell me something you've never told anybody. I did you a big one, up on that roof. It's lopsided.
+? secret
+- crown | Tell her you talk to the Crown at night.
+  her: What about?
+  You say it's mostly about her. *Ting,* says the box, the traitor.
+- soup | Tell her you've been pouring her soup away.
+  her: I *knew* it! That plant's nine feet tall!
+  She isn't cross. She's delighted. She drags you off that minute to have a look at the plant.
+
+# talk/trusted/3 | Letting you win
+You're arm-wrestling. You've no business to be arm-wrestling her, and you're winning.
+her: Ooh. Ooh, you're *strong*. Oh, no.
+? wrestle
+- call | Tell her she's letting you win.
+  her: I'm not! I'm holding your hand! There just isn't another way of doing it in *here*, with them all looking!
+- win | Take your time about winning.
+  It's the slowest arm-wrestle ever seen in the realm of Elarion. They played two games of cards behind you while it was on. You were both sorry to get to the table.
+
+# talk/trusted/4 | What the scar's from
+her: People always ask me how I got this. I say a griffin.
+It's on her thumb, about as long as a bean.
+her: Do you want to know what it is? It's a cheese grater. I'll kill you if you tell.
+You explain about yours. It was a drawer.
+her [laugh]: That's *worse*! Oh, that's so much worse! That's in the ballad, when they write yours. *And lo, a drawer.*
+She kisses it better, before she's thought. She looks up at you with her mouth still there.
+her: So! *Cheese!* It's all in the wrist!
+
+# talk/trusted/5 | Practising being rude
+her: You've got to help me with *no*. Every town wants a speech. Be a mayor.
+? mayor
+- grovel | Grovel at her.
+  her: Oh, don't cry! I'll do it! I'll do *two*! Wait. Damn.
+- grand | Be very, very grand.
+  her: *No*, my lord! I shan't! You can take your platform and your little flag, and you can put the one up the, is that right? Is that how you say it?
+  thrupp: It's a bit wordy.
+
+# talk/trusted/6 | Next to
+It's been a long day. The others are strung out ahead of you, singing. {her}'s dropped back.
+her: I'm not tired. My boot's loose.
+Her boot isn't loose.
+her: You always walk at the back. How come you always walk at the back?
+You tell her it's so you can see that everybody's there.
+her: So who's looking to see if *you're* there?
+ally2: Are you two *coming*?
+her: We're looking at a *bird*!
+She walks at the back with you after that. I don't believe I ever saw her out in front again unless there was something to hit.
+
+# talk/dating/1 | Rules for the road
+her: Rule one, no kissing in front of the others. It's bad for discipline.
+You agree. It's very sensible.
+her: Rule two. What's behind that hay cart?
+There's nothing behind the hay cart.
+her: *Good.*
+It's quite some time before you find out about rule three. There are cheers from the road. The hay cart, it turns out, has *left*.
+
+# talk/dating/2 | Flowers
+She did say flowers. She said that she'd court you properly, with flowers. She's brought you a tree.
+her: It had more on it.
+? tree
+- vase | Ask the landlady for a vase.
+  landlady: I've got a *well*.
+- where | Ask her whose tree it is.
+  her: It's yours! I just gave it to you!
+  thrupp: One orchard, part.
+She's got mud to the elbows.
+her: Did I do it right? I've never courted anyone. I asked Gall, and she said to bring a *goat*.
+You tell her she's done it right.
+
+# talk/dating/3 | What she likes
+her: I like your hands. I like that you hum. I like it when you're cross and you go all *polite*.
+You ask her what's brought this on.
+her: Nothing! I'm just saying it. I spent months not saying it, and I nearly burst, and now I can say it all day. I like the back of your *neck*.
+landlady: Are you two ordering?
+her: I like how {they} said thank you to the *goose*. Two pies, please.
+
+# talk/dating/4 | An important meeting
+gall: So that's us. That's them. This bun is the *river*.
+{her}'s next to you, listening. Her face is as solemn as a church. Under the table she's taken off her boot, and she's got her foot in your lap.
+gall: And if we come at them from *behind*?
+her: Mm. I'd support that.
+? meeting
+- foot | Get hold of the foot.
+  You find the ticklish part. She goes up like a pheasant.
+  her: *Attack!* I mean, I agree! I'm agreeing!
+- calm | Carry on as if nothing's happening.
+  gall: Is it warm in here? Are *you* two warm? You've gone a very funny colour.
+
+# talk/dating/5 | Jealous
+her: That mermaid winked at you.
+She winks at everybody. She's got something in her eye.
+her: She's got everything in her eye. She's got you in her eye. I'm not jealous, I just think she'd look nice on a *plate*.
+? mermaid
+- wink | Wink at {her}.
+  her: That's not a wink. That's both of them. That's a *blink*.
+  She's forgotten all about the mermaid, though.
+- say | Tell her there's only one woman in the room.
+  She looks round. She actually counts them. Then it gets to her, and she slides down in her chair till you can only see the ears.
+
+# talk/dating/6 | Kiss for luck
+her: Kiss for luck.
+You give her a kiss for luck. She gets as far as the door.
+her: I think that one went wrong. I felt it go. Do it again, and lean on it.
+You lean on it. ally1: Is she *coming*? They've started the war!
+her: One more. It's a big war.
+
+# talk/true-love/1 | Titles
+her: What do I *call* you? *Spouse* sounds like something you'd catch, and *consort* sounds like something with strings.
+? title
+- hers | Tell her "mine" would do.
+  her: *Mine.* Ladies, this is Mine. Oh, that's nice. Oh, I'm going to be unbearable.
+- bearer | Remind her that you've got a title.
+  her: Crownbearer. You bear the crown, and I am the crown, so it's *me* you're bearing.
+  She jumps on your back to check. It holds up.
+
+# talk/true-love/2 | Snoring
+her: I don't snore. Queens don't. It's in the book.
+You tell her there was an alarm raised, last night, at the castle over the river.
+her: That was *wolves*.
+? snore
+- wolves | Agree that it was wolves.
+  her: Thank you. That's love, that is. That's what the poets don't tell you.
+- evidence | Call in the wolves as witnesses.
+  thrupp: I've got it down as a *siege*.
+
+# talk/true-love/3 | The nineteenth verse
+landlady: There's a new verse, my loves! It's you two, and the *cow*!
+The tavern sings it at you with its hand on its heart, and it gets every single thing wrong.
+her: We should tell them that's not how it went.
+You look at her. She's got her chin on your shoulder and her arms round you from behind, and she's singing it. She's singing the harmony.
+her: It *should've* been a swan, though. They're right. It's better with a swan.
+
+# talk/true-love/4 | Retirement
+her: When we're old, I want a porch. I want to sit on it and shout at people.
+You ask who she'd shout at.
+her: Heroes! They'll all come by, won't they, with their little swords. *You're holding it wrong!* I can't wait. I'm going to be *horrible*.
+? porch
+- chair | Ask if there's a chair for you.
+  her: There's *one* chair. I've thought about it a lot. You'll have to put up with being sat on.
+- turnips | Say you'll grow turnips.
+  She gets a bit wet round the eyes. She says that it's the wind. There's no wind in there, it's a cellar.
+
+# talk/true-love/5 | Bad handwriting
+She's writing it down, all of it, for the archive. She's got ink on her ears.
+her: How d'you spell *catastrophe*?
+You spell it for her.
+her: And *goose*?
+? spell
+- help | Offer to write it for her.
+  her: No! You'd make it sound as if we knew what we were *doing*.
+- thrupp | Say she should ask Bailiff Thrupp.
+  her: Why, what would *she* know about it?
+  I'll let that go by. I'm a bigger woman than that.
+
+# talk/true-love/6 | The usual
+landlady: What'll it be, my loves?
+her: The usual.
+You've never been here before in your lives. You've come through a blizzard. There's an owl in your hood.
+landlady: One pie, two forks, the good room, and I'm to move the chairs. My sister wrote and told me.
+? usual
+- crust | Give {her} the crust.
+  She looks at it. She looks at you. It's always been *her* that did that.
+  her [soft]: Well, now I don't know what to do with my hands.
+- owl | Ask if there's anything for the owl.
+  landlady: Is it paying?
+  her: It's with {name}. It's all on the *Bill*.

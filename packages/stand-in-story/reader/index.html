@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stand-in stories</title>
+<style>
+:root { --ink:#2c2118; --soft:#7a6a58; --paper:#fbf5ea; --panel:#fffdf8; --line:#e6d9c3; --accent:#b8681a; --stage-a:#4b3322; --stage-b:#e09b45; --box:#fffaf0; --box-ink:#33251a; --display:"Iowan Old Style","Palatino Linotype",Georgia,serif; --body:"Avenir Next","Segoe UI",system-ui,sans-serif }
+[data-game=quest] { --ink:#2a1714; --soft:#7d5f55; --paper:#faf1e6; --panel:#fffaf2; --line:#e7d2bd; --accent:#a3271f; --stage-a:#3a1220; --stage-b:#c5842f; --box:#fdf3dc; --box-ink:#331712 }
+[data-game=cyberpunk] { --ink:#dfe9ee; --soft:#8ba0ad; --paper:#0f151b; --panel:#151d25; --line:#263542; --accent:#3fd0d4; --stage-a:#0a1016; --stage-b:#2c4a5c; --box:#111a22; --box-ink:#e6f1f5; --display:"Avenir Next Condensed","Arial Narrow",system-ui,sans-serif }
+* { box-sizing:border-box }
+body { margin:0; font:16px/1.55 var(--body); color:var(--ink); background:var(--paper) }
+button, select, input { font:inherit; color:inherit }
+button { cursor:pointer }
+:focus-visible { outline:2px solid var(--accent); outline-offset:2px }
+header { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:12px 20px; border-bottom:1px solid var(--line); background:var(--panel); position:sticky; top:0; z-index:3 }
+header h1 { font:600 19px/1.2 var(--display); margin:0 }
+.tabs { display:flex; gap:2px; flex-wrap:wrap }
+.tabs button { border:0; background:none; padding:7px 12px; border-radius:7px; color:var(--soft) }
+.tabs button[aria-pressed=true] { background:var(--accent); color:#fff }
+[data-game=cyberpunk] .tabs button[aria-pressed=true] { color:#06222a }
+.who { margin-left:auto; display:flex; flex-wrap:wrap; gap:6px }
+.who label { display:flex; flex-direction:column; font-size:11px; color:var(--soft) }
+.who input, .who select { width:112px; padding:4px 7px; border:1px solid var(--line); border-radius:6px; background:var(--paper); font-size:14px; color:var(--ink) }
+main { display:grid; grid-template-columns:270px minmax(0,1fr); min-height:calc(100vh - 66px) }
+nav { border-right:1px solid var(--line); padding:14px 10px 60px; overflow:auto; height:calc(100vh - 66px); position:sticky; top:66px }
+nav h2 { font:600 13px/1.3 var(--body); color:var(--soft); margin:16px 8px 4px }
+nav button { display:block; width:100%; text-align:left; border:0; background:none; padding:4px 8px; border-radius:6px; font-size:14px; line-height:1.35 }
+nav button:hover { background:color-mix(in srgb, var(--accent) 12%, transparent) }
+nav button[aria-current=true] { background:color-mix(in srgb, var(--accent) 22%, transparent); font-weight:600 }
+nav button.seen::after { content:" ✓"; color:var(--accent) }
+nav small { color:var(--soft) }
+.view { padding:22px clamp(14px,4vw,54px) 80px; min-width:0 }
+.phone { width:min(400px,100%); height:min(780px,calc(100vh - 190px)); min-height:500px; border:1px solid color-mix(in srgb, var(--accent) 35%, transparent); margin:0 auto; border-radius:26px; overflow:hidden; position:relative; display:flex; flex-direction:column; justify-content:flex-end; background:radial-gradient(120% 60% at 70% 12%, var(--stage-b), transparent 65%), linear-gradient(var(--stage-a), #1a120c); color:#fff; box-shadow:0 14px 44px rgb(0 0 0 / .28); cursor:pointer; user-select:none }
+[data-game=cyberpunk] .phone { background:repeating-linear-gradient(90deg, rgb(255 255 255 / .028) 0 1px, transparent 1px 34px), radial-gradient(90% 40% at 50% 8%, var(--stage-b), transparent 70%), linear-gradient(#0a1016,#0d161e) }
+.place { position:absolute; top:18px; left:20px; right:20px; font-size:13px; opacity:.85 }
+.place b { display:block; font:600 21px/1.2 var(--display); opacity:1 }
+.trail { flex:1; overflow:hidden; display:flex; flex-direction:column; justify-content:flex-end; padding:84px 20px 14px; gap:8px; font-size:14px; line-height:1.45; opacity:.62; mask-image:linear-gradient(transparent, #000 45%) }
+.trail p { margin:0 } .trail b { font-weight:600 }
+.box { margin:0 12px 12px; padding:16px 18px 18px; min-height:150px; border-radius:16px; background:var(--box); color:var(--box-ink); font-size:17px; line-height:1.5; position:relative }
+.box .name { font:600 15px/1.2 var(--display); color:var(--accent); margin-bottom:5px }
+.box .mood { font:400 12px var(--body); opacity:.6; margin-left:6px }
+.box.narrate { font-style:normal } .box p { margin:0 }
+.box .more { position:absolute; right:16px; bottom:9px; font-size:12px; opacity:.5 }
+.choices { display:grid; gap:7px; margin:0 12px 14px }
+.choices button { border:1px solid rgb(255 255 255 / .3); background:rgb(0 0 0 / .42); color:#fff; padding:11px 14px; border-radius:12px; text-align:left; font-size:15.5px; line-height:1.35 }
+.choices button:hover { background:var(--accent) }
+.cue { text-align:center; font:600 17px/1.4 var(--display) }
+.under { max-width:400px; margin:12px auto 0; font-size:13.5px; color:var(--soft); text-align:center }
+.book { max-width:660px } .book h2 { font:600 27px/1.2 var(--display); margin:44px 0 2px } .book h2:first-child { margin-top:0 }
+.book .meta { color:var(--soft); font-size:13.5px; margin:0 0 14px }
+.book p { margin:0 0 9px } .book .say b { color:var(--accent); font-weight:600; margin-right:4px }
+.book .opt { border-left:3px solid var(--line); padding:2px 0 2px 14px; margin:8px 0 12px } .book .opt > .label { font-weight:600; margin-bottom:4px }
+.book .step { color:var(--soft); font-size:14px }
+.doc { max-width:820px } .doc h1, .doc h2, .doc h3 { font-family:var(--display); line-height:1.2 } .doc h1 { font-size:32px } .doc h2 { font-size:22px; margin-top:34px }
+.scroll { overflow-x:auto } .doc table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px } .doc td, .doc th { border-bottom:1px solid var(--line); padding:7px 10px 7px 0; text-align:left; vertical-align:top } .doc th { color:var(--soft); font-weight:600 }
+.doc blockquote { margin:12px 0; padding:2px 0 2px 16px; border-left:3px solid var(--accent) } .doc code { font-size:.9em; background:color-mix(in srgb, var(--accent) 12%, transparent); padding:1px 5px; border-radius:4px }
+.held { max-width:400px; margin:60px auto; text-align:center }
+@media (max-width:820px) { main { grid-template-columns:1fr } nav { position:static; height:auto; max-height:210px; border-right:0; border-bottom:1px solid var(--line) } header { position:static } .who { margin-left:0 } .phone { height:min(720px,calc(100vh - 40px)) } }
+@media (prefers-reduced-motion:no-preference) { .box { animation:rise .16s ease-out } @keyframes rise { from { transform:translateY(5px); opacity:.4 } } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stand-in stories</h1>
+  <div class="tabs" id="games" role="group" aria-label="Game"></div>
+  <div class="tabs" id="modes" role="group" aria-label="View"></div>
+  <form class="who" id="who" onsubmit="return false"></form>
+</header>
+<main><nav id="list" aria-label="Pieces"></nav><section class="view" id="view"></section></main>
+<script type="module">
+const data = await (await fetch('/data.json')).json()
+const $ = (id) => document.getElementById(id)
+const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids.filter((k) => k != null)); return node }
+const esc = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
+const MODES = [['play', 'Play'], ['read', 'Read'], ['beats', 'Beat sheet'], ['guide', 'How to write her'], ['numbers', 'Numbers'], ['next', 'Milestone 2']]
+const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love']
+const TIER_NAME = { met: 'Met', friend: 'Friend', trusted: 'Trusted', dating: 'Dating', 'true-love': 'True Love' }
+const PART = { opening: 'Her opening', tiers: 'Tiers', talks: 'Talks', table: 'Meals and gifts', dates: 'Dates', calendar: 'Calendar', perks: 'Perk lines', ending: 'Ending and after' }
+const PRONOUNS = { they: ['they', 'them', 'their'], she: ['she', 'her', 'her'], he: ['he', 'him', 'his'] }
+const keep = (key, value) => { try { localStorage.setItem('stand-in-' + key, value) } catch {} }
+const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } catch { return null } }
+
+const who = { heroine: kept('heroine') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Robin', pronouns: kept('pronouns') ?? 'they' }
+let game = 'farm', mode = 'play', piece = 'opening-1'
+const state = { played: {}, choices: {}, tier: {} }
+const road = () => data.roads.find((r) => r.game === game)
+const gameState = (key) => (state[key][game] ??= key === 'tier' ? 'dating' : {})
+
+// The road as a player would meet it: scenes in order, with everyday pieces between them.
+const range = (id, count) => Array.from({ length: count }, (_, i) => `${id}/${i + 1}`)
+const order = () => {
+  const festival = road().beats.find((b) => b.id.startsWith('festival/')).id
+  const date = (n) => [`date/${n}`, `date/${n}/invite`, `date/${n}/night`, `date/${n}/morning`, `date/${n}/not-tonight`]
+  return ['opening-1', 'opening-2', 'gathering', 'met', ...range('talk/met', 6), 'meal/1', 'gift/2', 'friend-1', 'perk/friend', ...range('talk/friend', 6), 'meal/2', 'friend-2', 'gift/3', 'season/1', 'friend-3',
+    'trusted', 'perk/trusted', ...range('talk/trusted', 6), 'season/2', 'gift/1', 'courtship', 'perk/dating', ...date(1), ...range('talk/dating', 6), ...date(2), ...date(3), 'meal/3', 'season/3', ...date(4), 'birthday', ...date(5), 'gift/4', ...date(6), festival, ...date(7), 'season/4',
+    'true-love', 'perk/true-love', ...range('talk/true-love', 6), 'meal/4', 'ending', ...range('after', 3)]
+}
+
+function values() {
+  const { book } = road()
+  const pick = data.roster.find((entry) => entry.id === who.heroine)
+  const party = pick ? data.roster.filter((entry) => entry.party === pick.party && entry.id !== pick.id) : []
+  const [they, them, their] = PRONOUNS[who.pronouns]
+  const fallback = (key) => book.tokens[key].fallback
+  return { they, them, their, name: who.name || fallback('name'), her: pick?.name || who.her || 'Marigold', work: who.work || fallback('work'),
+    place: who.place || (game === 'farm' && pick?.place) || fallback('place'), season: book.seasons[who.season - 1],
+    ...Object.fromEntries([1, 2, 3, 4].map((n) => [`ally${n}`, party[n - 1]?.name || fallback(`ally${n}`)])) }
+}
+const fill = (text) => { const v = values(); return text.replace(/\{(\w+)\}/g, (_, key) => v[key] ?? `{${key}}`) }
+const rich = (text) => esc(fill(text)).replace(/\*([^*]+)\*/g, '<em>$1</em>')
+const speaker = (id) => fill(road().book.cast.find((c) => c.id === id)?.name ?? id)
+const placeName = (id) => id === 'here' ? '' : road().book.places.find((p) => p.id === id)?.name ?? id
+const held = (id) => data.hold.heroines.includes(who.heroine) && !data.hold.serves.includes(id)
+
+function truth(step) {
+  if (step.when === 'season') return String(who.season) === step.is
+  if (step.when === 'tier') return TIERS.indexOf(gameState('tier')) >= TIERS.indexOf(step.is)
+  if (step.when.startsWith('piece/')) return !!gameState('played')[step.when.slice(6)]
+  return gameState('choices')[step.when.slice(7)] === step.is
+}
+
+let queue = [], trail = [], now = null, stayed = null
+function start() { queue = [...road().pieces[piece].steps]; trail = []; now = null; stayed = null; advance() }
+function advance() {
+  if (now?.text) trail.push(now)
+  for (;;) {
+    const step = queue.shift()
+    if (!step) { gameState('played')[piece] = true; now = { end: true }; break }
+    if (step.when) { queue.unshift(...(truth(step) ? step.then : step.else ?? [])); continue }
+    if (step.choice) { now = { choice: step }; break }
+    if (step.say) { now = { who: speaker(step.say), mood: step.mood, text: step.line }; break }
+    if (step.narrate) { now = { text: step.narrate }; break }
+    if (step.earn) { const tier = step.earn.slice(5); state.tier[game] = tier; now = { cue: `${TIER_NAME[tier]}`, sub: 'A scene earned this, not a number' }; break }
+    if (step.battle) { now = { cue: 'A battle goes here', sub: 'The game plays it, then the scene goes on' }; break }
+    if (step.show) { now = { cue: 'Her bloom', sub: 'A full-frame picture goes here' }; break }
+  }
+  render()
+}
+function pick(step, option) {
+  gameState('choices')[`${piece}/${step.choice}`] = option.id
+  if (option.id === 'stay' || option.id === 'not-tonight') stayed = option.id
+  trail.push({ text: option.label, mine: true }); now = null
+  queue.unshift(...(option.then ?? [])); advance()
+}
+function after() {
+  if (piece.endsWith('/invite')) return piece.replace('invite', stayed === 'not-tonight' ? 'not-tonight' : 'night')
+  const list = order(); let next = list[list.indexOf(piece) + 1]
+  if (piece.endsWith('/morning')) next = list[list.indexOf(piece) + 2]
+  return next
+}
+
+function play() {
+  if (held(piece)) return el('div', { className: 'held' }, el('p', {}, data.hold.why), el('p', {}, 'She has her opening. The rest of her road waits for a story of her own.'))
+  const scene = road().pieces[piece]
+  const phone = el('div', { className: 'phone', tabIndex: 0, role: 'group', ariaLabel: 'Scene' })
+  phone.append(el('div', { className: 'place' }, placeName(scene.place) || values().place, el('b', {}, scene.title)))
+  const past = el('div', { className: 'trail' })
+  for (const line of trail.slice(-7)) past.append(el('p', { innerHTML: (line.who ? `<b>${esc(line.who)}</b> ` : '') + (line.mine ? '› ' : '') + rich(line.text) }))
+  phone.append(past)
+  if (now.choice) {
+    const box = el('div', { className: 'choices' })
+    for (const option of now.choice.options) box.append(el('button', { innerHTML: rich(option.label), onclick: (event) => { event.stopPropagation(); pick(now.choice, option) } }))
+    phone.append(box)
+  } else if (now.end) {
+    const next = after(), box = el('div', { className: 'choices' })
+    if (next) box.append(el('button', { textContent: `Next: ${fill(road().pieces[next].title)}`, onclick: (event) => { event.stopPropagation(); go({ piece: next }) } }))
+    box.append(el('button', { textContent: 'Play this one again', onclick: (event) => { event.stopPropagation(); start() } }))
+    phone.append(box)
+  } else if (now.cue) phone.append(el('div', { className: 'box cue' }, now.cue, el('p', { className: 'mood', textContent: now.sub })))
+  else {
+    const box = el('div', { className: 'box' + (now.who ? '' : ' narrate') })
+    if (now.who) box.append(el('div', { className: 'name' }, now.who, now.mood ? el('span', { className: 'mood' }, now.mood) : null))
+    box.append(el('p', { innerHTML: rich(now.text) }), el('span', { className: 'more', textContent: '▾' }))
+    phone.append(box)
+  }
+  if (!now.choice && !now.end) { phone.onclick = advance }
+  phone.onkeydown = (event) => { if ((event.key === ' ' || event.key === 'Enter') && event.target === phone && !now.choice && !now.end) { event.preventDefault(); advance() } }
+  const beat = road().beats.find((b) => b.id === piece)
+  return el('div', {}, phone, el('p', { className: 'under', textContent: `${piece} · ${beat.does}` }))
+}
+
+function written(steps) {
+  const out = document.createDocumentFragment()
+  for (const step of steps) {
+    if (step.say) out.append(el('p', { className: 'say', innerHTML: `<b>${esc(speaker(step.say))}</b> ${rich(step.line)}` }))
+    else if (step.narrate) out.append(el('p', { innerHTML: rich(step.narrate) }))
+    else if (step.choice) for (const option of step.options) out.append(el('div', { className: 'opt' }, el('div', { className: 'label', innerHTML: rich(option.label) }), written(option.then ?? [])))
+    else if (step.when) {
+      const label = step.when === 'tier' ? `If you're at ${TIER_NAME[step.is]} or past it` : step.when === 'season' ? `If it's ${road().book.seasons[step.is - 1]}` : step.when.startsWith('piece/') ? `If “${fill(road().pieces[step.when.slice(6)].title)}” has been played` : `If you chose ${step.is}`
+      out.append(el('div', { className: 'opt' }, el('div', { className: 'step', textContent: label }), written(step.then)))
+      if (step.else) out.append(el('div', { className: 'opt' }, el('div', { className: 'step', textContent: 'If not' }), written(step.else)))
+    } else out.append(el('p', { className: 'step', textContent: step.earn ? `Earns ${TIER_NAME[step.earn.slice(5)]}` : step.battle ? 'A battle' : step.show ? 'A picture' : `Moves to ${placeName(step.to)}` }))
+  }
+  return out
+}
+function read() {
+  const out = el('div', { className: 'book' })
+  for (const id of order()) {
+    if (held(id)) continue
+    const scene = road().pieces[id], beat = road().beats.find((b) => b.id === id)
+    out.append(el('h2', { id: 'p-' + id, textContent: fill(scene.title) }), el('p', { className: 'meta', textContent: `${id} · ${scene.words} words · ${beat.does}` }), written(scene.steps))
+  }
+  return out
+}
+
+function markdown(text) {
+  const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>').replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, href) => /^http/.test(href) ? `<a href="${href}">${label}</a>` : label)
+  let html = ''
+  for (const block of text.trim().split(/\n{2,}/)) {
+    const lines = block.split('\n'), first = lines[0]
+    const head = /^(#{1,3}) (.+)$/.exec(first)
+    if (head) { html += `<h${head[1].length}>${inline(head[2])}</h${head[1].length}>`; if (lines.length > 1) html += markdown(lines.slice(1).join('\n')); continue }
+    if (first.startsWith('|')) { const rows = lines.filter((l) => !/^\|[-| :]+\|$/.test(l)).map((l) => l.replace(/^\||\|$/g, '').split(/(?<!\\)\|/).map((c) => inline(c.trim()))); html += `<div class="scroll"><table><tr>${rows[0].map((c) => `<th>${c}</th>`).join('')}</tr>${rows.slice(1).map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`; continue }
+    if (/^(- |\d+\. )/.test(first)) { const tag = first.startsWith('- ') ? 'ul' : 'ol'; const items = []; for (const l of lines) /^(- |\d+\. )/.test(l) ? items.push(l.replace(/^(- |\d+\. )/, '')) : items[items.length - 1] += ' ' + l.trim(); html += `<${tag}>${items.map((i) => `<li>${inline(i)}</li>`).join('')}</${tag}>`; continue }
+    if (first.startsWith('> ')) { html += `<blockquote>${markdown(lines.map((l) => l.replace(/^> ?/, '')).join('\n'))}</blockquote>`; continue }
+    html += `<p>${inline(lines.join(' '))}</p>`
+  }
+  return html
+}
+const doc = (name) => el('div', { className: 'doc', innerHTML: data.docs[name] ? markdown(data.docs[name]) : '<p>Not written yet.</p>' })
+
+function numbers() {
+  const percent = (value) => `${Math.round(value * 100)}%`
+  const rows = data.roads.map((r) => `<tr><td><b>${r.book.name}</b></td><td>${r.measures.words.toLocaleString()}</td><td>${percent(r.measures.narration)} <small>of ${percent(r.target.narration[0])}–${percent(r.target.narration[1])}</small></td><td>${r.measures.line.toFixed(1)} <small>of ${r.target.line.join('–')}</small></td><td>${percent(r.measures.short)} <small>of ${percent(r.target.short)}+</small></td><td>${percent(r.measures.iCan)} <small>of 2% at most</small></td></tr>`).join('')
+  const findings = data.roads.flatMap((r) => r.findings).map((f) => `<li>${esc(`${f.game} ${f.piece}: ${f.rule}, ${f.detail}`)}</li>`).join('')
+  return el('div', { className: 'doc', innerHTML: `<h1>What the checker counts</h1><p>The targets are the ones in the canon's page on voices. They catch a flat scene. They never prove a good one.</p><div class="scroll"><table><tr><th>Book</th><th>Words</th><th>Narration</th><th>Average spoken line</th><th>Eight words or fewer</th><th>Opens “I can”</th></tr>${rows}</table></div><h2>To fix</h2>${findings ? `<ul>${findings}</ul>` : '<p>Nothing. Every piece is there and every rule holds.</p>'}` })
+}
+
+function render() {
+  document.documentElement.dataset.game = game
+  $('games').replaceChildren(...data.roads.map((r) => el('button', { textContent: r.book.name, ariaPressed: String(r.game === game), onclick: () => go({ game: r.game }) })))
+  $('modes').replaceChildren(...MODES.map(([id, label]) => el('button', { textContent: label, ariaPressed: String(id === mode), onclick: () => go({ mode: id }) })))
+  const list = $('list'), scroll = list.scrollTop
+  list.replaceChildren()
+  for (const [part, label] of Object.entries(PART)) {
+    list.append(el('h2', { textContent: label }))
+    for (const beat of road().beats.filter((b) => b.part === part)) {
+      const scene = road().pieces[beat.id]; if (!scene) continue
+      const sub = /\/(invite|night|morning|not-tonight)$/.exec(beat.id)
+      list.append(el('button', { className: gameState('played')[beat.id] ? 'seen' : '', ariaCurrent: String(beat.id === piece && (mode === 'play' || mode === 'read')), innerHTML: (sub ? '<small>· ' + sub[1].replace('-', ' ') + '</small> ' : '') + rich(scene.title), onclick: () => go({ piece: beat.id, mode: mode === 'read' ? 'read' : 'play' }) }))
+    }
+  }
+  list.scrollTop = scroll
+  const view = mode === 'play' ? play() : mode === 'read' ? read() : mode === 'beats' ? doc('beat-sheet') : mode === 'guide' ? doc('write-' + game) : mode === 'numbers' ? numbers() : doc('milestone-2')
+  const had = document.activeElement?.classList?.contains('phone') || document.activeElement?.closest?.('.phone')
+  $('view').replaceChildren(view)
+  if (mode === 'play' && had) $('view').querySelector('.choices button, .phone')?.focus({ preventScroll: true })
+}
+function form() {
+  const field = (key, label, input) => { input.oninput = input.onchange = () => { who[key] = key === 'season' ? Number(input.value) : input.value; keep(key, input.value); if (key === 'heroine') form(); render() }; return el('label', {}, label, input) }
+  const options = (list, value) => { const select = el('select'); for (const [id, text] of list) select.append(el('option', { value: id, textContent: text, selected: String(id) === String(value) })); return select }
+  const { book } = road()
+  $('who').replaceChildren(
+    data.roster.length ? field('heroine', 'Heroine', options([['', 'Anyone'], ...data.roster.map((r) => [r.id, r.name]).sort((a, b) => a[1].localeCompare(b[1]))], who.heroine)) : null,
+    who.heroine ? '' : field('her', 'Her name', el('input', { value: who.her })),
+    field('work', 'Her work', el('input', { value: who.work, placeholder: book.tokens.work.fallback })), field('place', 'Her place', el('input', { value: who.place, placeholder: values().place })),
+    field('season', 'Season', options(book.seasons.map((s, i) => [i + 1, s]), who.season)), field('name', 'You', el('input', { value: who.name })), field('pronouns', 'Pronouns', options([['they', 'they'], ['she', 'she'], ['he', 'he']], who.pronouns)))
+}
+function go(next) {
+  const changed = next.game && next.game !== game
+  game = next.game ?? game; mode = next.mode ?? mode; piece = next.piece ?? piece
+  if (!road().pieces[piece]) piece = 'opening-1'
+  history.replaceState(null, '', `#${game}/${mode}/${piece}`)
+  if (changed) form()
+  if (mode === 'play' && !held(piece)) start(); else render()
+  if (mode === 'read') document.getElementById('p-' + piece)?.scrollIntoView({ block: 'start' }); else scrollTo(0, 0)
+}
+const [g, m, ...p] = decodeURIComponent(location.hash.slice(1)).split('/')
+if (data.roads.some((r) => r.game === g)) game = g
+form(); go({ mode: MODES.some(([id]) => id === m) ? m : 'play', piece: p.join('/') || 'opening-1' })
+</script>
+</body>
+</html>

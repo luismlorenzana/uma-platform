@@ -1,0 +1,443 @@
+% Uma Quest · seven dates. She says what she wants and enjoys watching you hear it. The storyteller always leaves by the
+% time the door shuts, and always says so a different way.
+
+# date/1 | One quiet evening
+her: One evening. *One.* We go in, we sit down, we eat, we go home, and nothing gets broken. I've got money on it.
+landlady: Best table! There's a cloth! Oh, it's *you*. I'll take the cloth.
+Over in the corner a very striking bailiff's got her pencil out, just in case.
+her: Look at me. I'm sitting. I'm using a *napkin*.
+A big woman comes past and knocks her beer in her lap.
+her: That's quite all right.
+gall: Is she *ill*?
+{her} smiles. There's a vein in her neck I could've played a tune on.
+gall: Hey! That woman called you a *turnip-puller*!
+her: I expect she's had a hard day, Captain.
+? help
+- hand | Take her hand under the table.
+  her: Keep hold of that. If it goes up, *pull*.
+- distract | Ask her about the cow and the tower.
+  her: Right, so, you'd want ropes, and you'd want a very calm *cow*. Did that woman just spit in my soup?
+Then a drunk picks up the fiddle player and throws her at the bar.
+Every head in the room turns round to {her}. She's gone purple. And very slowly she picks up her spoon.
+her: Lovely... bit... of *soup*.
+gall: She's done it! She's *done* it! Not one *tooth*!
+her: Thank you! Thank you, it was nothing, I just thought about *cows*!
+She takes a bow, and sits down again. The chair goes.
+thrupp: *Ha!* I mean, one chair.
+
+# date/1/invite | The good room
+landlady: There's the good room. It's got a door that locks, and a bed that's been in the family since the war.
+{her}'s already got the key. She's got it round her finger, and she's swinging it.
+her: I've been good all evening. I've been *so* good. I've got a whole evening's worth left over, and I want to spend it on you.
+her: Come upstairs. I'm asking nicely, because I'd like to see your ears go. *There* they go.
+? key
+- stay | Take the hand with the key in it.
+  her: *Goodnight, everybody!*
+- not-tonight | Tell her not tonight. You're full of soup.
+  her: Full of soup! That's the worst one I've ever had! I'm writing that down!
+
+# date/1/night | A bed that's survived worse
+There are fourteen stairs, and she kissed you on nine.
+her: Mind your head. Mind your *head*. That was the lamp. We'll pay for the lamp.
+She's got you through the door backwards. She stops there, with her hands on the wall either side of you, and she looks. She's got all the time in the world, and she's never had that before.
+her: I'm going to do this *slowly*. I've never done a thing slowly in my life, so you'll have to tell me if I'm doing it wrong.
+She isn't doing it wrong.
+her: Now me. No, I'll do it. I want to watch you *watch*.
+She shrugs the one shoulder, and lets the whole business slide down her arm and hang there off her elbow, and grins at you. Her tail's going like a flag. You catch it, and run it through your hand, right down to the tip, and all the boasting goes out of her in one breath.
+her [soft]: Oh, that's cheating. That's *cheating*, do it again.
+She takes a run at the bed. She's got you by both hands, so you go too, and it goes *crack*, and it holds. There's a foot hooked round the back of your knee.
+her: See? It's been through a *war*. It can put up with us.
+That's when I noticed the time. I'd got chairs to count. I pulled that door to, and I counted them twice.
+
+# date/1/morning | The other leg
+At Dawnbell the bed gives up. It does it quite gently, one leg at a time, like a cow lying down.
+her: Don't move. If we don't move, she won't know.
+You're at an angle. All the blankets have gone down to one end, and so have both of you.
+her: I had a dream that we were on a boat. I think we *are* on a boat.
+landlady: Everything all right up there, my loves?
+her: *Yes, thank you! Very comfortable!*
+thrupp: Is that one bed, or shall I put *bed, historic*?
+
+# date/1/not-tonight | Full of soup
+She sees you to your door with a candle.
+her: I'll have the good room all to myself, then. I'll sleep *sideways*. I'll have both the pillows, and I'll think about you with your soup.
+She gets to the corner. She comes back, and kisses you on the nose.
+her: Tomorrow I'm ordering you something *light*.
+
+# date/2 | The handle
+@place her-town
+Item twenty-six on the Bill's a day's work at the {work}. She's got to do it in person. She's brought you.
+her: It's easy! You do the big thing, then you do the small thing, and then you do it all again until you die. Take an end.
+You take an end. It's hotter than it looks, and it's a good deal heavier, and she's *singing*.
+reeve: Is that the Crownbearer? In an *apron*?
+her: Suits you, doesn't it? Don't touch that handle!
+You weren't going to touch the handle.
+her: No, everybody says that. There's always a handle, and nobody knows what it's for, and it's been there for a hundred years. You just don't *touch* it.
+? handle
+- why | Ask what'd happen if you did.
+  her: I don't know! I've lain awake!
+  You both look at it. It's red. It's a very *smooth* handle.
+- lean | Lean on something else. Anything else.
+  You lean on a shelf. There's a string on the shelf. It goes round a wheel and over a beam, and it comes down on the handle.
+reeve: What was that? Was that the *handle*? Who touched the *handle*?
+her: What have we *done*? Is it the drains? It's not the drains. It's *warm*!
+It's going up over the roofs in a great fat glittering plume. There's a hot spring under there. Somebody's turned it off a hundred years ago and gone for lunch.
+reeve: We've got a *spa*! We're *rich*! Get your feet in it, before somebody finds the handle!
+her: We've got a *spa*! What does that do to the Bill?
+thrupp: I'll have to turn it over and start on the *back*.
+
+# date/2/invite | Overtime
+You're the pair of you soaked to the skin and boiled pink. It's getting dark. There's a loft over the {work}, with a ladder. She's wringing out her shirt. She's still in it.
+her: I should send you home. You've done your day. You've done about a hundred *years*.
+her: There's a stove up there, and a lot of clean sacks, and nobody comes till Dawnbell. I've been watching you lift things since *breakfast*, and I'd like to put in for some overtime.
+? loft
+- stay | Ask what the rate is.
+  her: *Terrible.* Get up that ladder.
+- not-tonight | Tell her that your back's gone.
+  her: Where? There? Oh, you poor thing. I'll walk you back, and I'll do those *boots*.
+
+# date/2/night | Clean sacks
+She goes up the ladder first. She's well aware of it.
+her: Are you all right down there? You've gone quiet. Are you looking where you're *going*?
+It's dry, and low, and it smells of rope. She pulls the ladder up after you.
+her: There. That's us shut. Now help me with this, it's stuck, it's stuck to *everything*.
+The shirt has to be peeled, that's the only word for it, up off her back an inch at a time, and she stands there with her arms up and steams. You put your palm flat on the small of her back, under the wet.
+her: *Freezing!* Don't you dare move it. I'll warm it up.
+She does, too. She walks you backwards into the sacks till your legs give, and comes down on top with a knee either side.
+her: I've been thinking about this since you put that apron on. I had it all worked out. I'd got as far as the *bow*.
+Her ears are brushing the beam. There's straw coming down, and steam going by outside the window, all gold.
+her: Come here. I'm off the clock.
+There's a trapdoor. I was just underneath it, with a lantern, wanting a word about the shelf. I heard somebody laugh. I thought, the shelf'll keep.
+
+# date/2/morning | Clocking on
+Six women come in to start work at Dawnbell. They look at the ladder hole. There isn't any ladder in it.
+reeve: Hello? Is there somebody *up* there?
+You've got a sack each. She's got her hand over your mouth, and she's shaking.
+her: *Rats!*
+reeve: Then they're wearing the Crownbearer's boots! And whoever it is can stop laughing, and put the *ladder* back!
+
+# date/2/not-tonight | Boots
+She does do the boots. She sits on the step with a rag and spits on them, and she's never been happier.
+her: You know what I like? You came. It was hot and it was horrible, and you didn't say one word about being important.
+She sets them down side by side, and moves one, so it's leaning on the other.
+her: There. *That's* how they go.
+
+# date/3 | The night mail
+@place the-road
+The night mail's a boar.
+her: Two to Mirrorgate, please! Can we go in the *front*?
+There isn't a front. There's a boar, the size of a barn, with a saddle and a bell.
+landlady: Hold on to your hats, my loves! She doesn't stop for *nobody*!
+? boar
+- grip | Ask what you hold on to.
+  her: Me! Hold on to me! Further *up*! Never mind, that'll do!
+- brake | Ask where the brake is.
+  her: There's a carrot. You throw it behind you. I had the carrot. I *ate* the carrot.
+And they're off, through a hedge.
+her: *Lean!* Other lean! Duck! That was a *washing line*!
+You've got a vest on your head. You've got a letter for a Mrs. Pottle in your teeth. {her}'s up in the stirrups with her arms out.
+her: This is what it's like for *you lot*! Being carried! It's *brilliant*! Why does anybody walk?
+You go through three villages and a wedding.
+her: Congratulations! You look *lovely*! I've got your *flowers*, sorry!
+And then there's a long straight bit, up on top of the downs, with the moon on it, and it goes smooth.
+her [soft]: Oh, *look*.
+You can see the whole realm. There's a light in every one of those valleys.
+her: They're all just in there, aren't they? Having their *supper*.
+She leans back on you. She sticks the bouquet in the harness, so as to have her hands free to hold on to yours.
+
+# date/3/invite | Delivered
+The boar stops dead in the yard at Mirrorgate. You don't.
+her: Are you hurt? Is it broken? Can you feel this? Can you feel *this*?
+You're in a hay cart. She's going over you for damage. She's very thorough, and after a bit it's not damage that she's looking for.
+her: There's an inn. I can see it from here. There's a candle in the window and it says *Beds*.
+her: I'm all shook up, and I'm not a bit tired, and I've had you holding on round my middle for forty miles. If I have to say goodnight to you I'll *scream*.
+? inn
+- stay | Tell her not to scream. People are sleeping.
+  her: Not for *long*, they're not. Come on!
+- not-tonight | Tell her that you can't feel your legs.
+  her: Which one's yours? Oh, dear. That's *mine*. I'll get the boar to breathe on you.
+
+# date/3/night | Express
+She's signed the book *The Pottles*. She's written it so big that it goes over on to Thursday.
+She shuts the door with her back, and she stands against it, windblown, bright red, with half a hedge in her hair.
+her: My legs are still going. I can't make them stop. Feel that!
+You feel that. There's a hum in her, like a struck bell. You kneel down and take her boots off, one, then the other, and roll down a stocking, and she stops humming.
+her: You're not to rush. *Everybody* does fast. I want to be done like the long way round.
+So you take the hedge out a leaf at a time. You find the place just behind her ear where the fur's like a mole's.
+her: That's nothing. That's just where I'm, that's, *oh*. Has that always been there?
+It turns out that you can fold up a hero of the realm with one finger. She goes down on that bed as if you'd cut the string, and she takes a good handful of you with her, and crosses her heels behind you.
+her [soft]: *Stay.* Stay there. There. Hello.
+That's you posted. The boar's bell went, down in the yard, and I had to run for it.
+
+# date/3/morning | A letter for Mrs. Pottle
+her: We've still got her letter.
+It's under you. It's had a night of it. She holds it up to the light.
+her: "Dear Maud. I expect you'll be angry with me, but I've gone and done it, and I'm so happy I could *burst*."
+She reads it again.
+her: Good for you, whoever you are. Well, she's got to have it! She's got to have it by *noon*! Get up! Where are my, oh, never mind, I'll go without!
+You had to run. She carried you for some of it.
+
+# date/3/not-tonight | Breathing on you
+The boar does breathe on you.
+her: Better? You've gone a nicer colour. She *likes* you!
+She sits there on the edge of the hay cart till you've got both your legs back, swinging hers.
+her: Here. Half of it's yours. I'm keeping the half with the ribbon, because I'm the one that *caught* it.
+
+# date/4 | The Tragedy of the Ham
+@place mirrorgate
+her: They've done a *play* about me! It's got a real horse!
+It's called *The Tragedy of the Ham*. The leading lady's got a wooden bosom, and ears on a string.
+player-queen: *Alas!* I am {her}! How *brave* I am! Whither my ham?
+her: I never said *whither*.
+player-queen: Yet soft! I must to battle, though I am but a simple maid that weepeth!
+her: I did not *weepeth*!
+? heckle
+- shush | Try to shush her.
+  her: I'm not *shouting*! I'm only telling her!
+- join | Shout that the real one's better-looking.
+  The whole house turns round to check. There's a good deal of nodding.
+player-queen: Madam! If you think you can do it any better!
+You've seen that look. She's over the footlights before I'd got my toffee unwrapped.
+her: Right. That's the gate. You're Gall, stick your chin out. Who's got a ham?
+gall: I'll be Gall! Can I be Gall? I know her *very* well!
+There were nine Galls by the end, and the real one was fourth best.
+gall: Was that all right? Can I go *again*?
+And right in the middle of it, {her}'s got the ham up on her shoulder, and she looks round to see who's coming. It's in the play. She has to do it.
+You're there. You've gone and got up on the stage, with the hatbox.
+She forgets her line.
+player-queen: *"And lo,"* dear. It's *"and lo"*.
+her [soft]: And lo.
+
+# date/4/invite | The dressing room
+You're behind the painted sea, and she's got greasepaint on and somebody else's cloak.
+her: They want us again tomorrow! They want us to do a *week*!
+She's got you by the front. She notices, and she doesn't let go, she takes a better grip.
+her: She's lent me her dressing room. It's got a couch in it like a dead whale, and a *lock*.
+her: You came up on that stage. You great soft thing. I want to shut a door and thank you till you can't stand up.
+? couch
+- stay | Say that the critics can wait.
+  her: The critics can *watch the horse*.
+- not-tonight | Tell her to go and take her bow.
+  her: Do I look all right? Is it straight? I'm coming back for you, mind, so hold my *shoe*.
+
+# date/4/night | Behind the painted sea
+There's one candle, and forty mirrors. There are forty of her taking off the wrong ears.
+her: Which of us d'you want? Careful. That one *bites*.
+You go to the right one. She shuts her eyes for a second.
+her: You didn't even look. How did you know? I'd have had to *count*.
+She sits you down on the whale and gets up in your lap, sideways, with her legs over yours, and you wipe the paint off. Under all that white, there she is, bit by bit.
+her: There's a hook at the back. There's a whole row of them. She told me it takes two people and a *spoon*.
+It takes you, and patience. From then on it's all held up by hope, and it comes down off her shoulders with a sigh like a curtain.
+her: You're supposed to clap.
+You kiss her instead, all the way along her collarbone.
+her: Or that. That's good, too. I'd come back for that. I'd buy a *season ticket*.
+She tips over backwards, with a good deal of drama, and drags you down along the couch after her.
+her: *And lo.*
+Then somebody blew out the candle. I was only there to return a wooden bosom. I hung it on the handle and went home.
+
+# date/4/morning | Notices
+There's a review pushed under the door.
+her: "The part of {her} was taken by an unknown. She was *too loud*, and quite unlike." That's *me*! I'm unlike!
+She's never been so insulted, and she's having a wonderful time.
+her: "The Crownbearer was wooden." Oh, they've got you.
+her: There's a matinee. It's not till *three*. Shove up.
+
+# date/4/not-tonight | One shoe
+She takes nine bows. She comes off with her arms full of flowers, and finds you there on a prop throne, with her shoe on your knee.
+her: You waited! You *held* it! Did you see the bit with the horse? They got the whole of the middle wrong, I never said *lo* in my life, I never.
+She's asleep on your back before you're out of the street.
+
+# date/5 | The truce of the bath-house
+@place bath-house
+There's one law that everyone keeps in this realm, orc or queen or dragon. You don't fight in the bath-house.
+her: You leave your sword at the door, and your *armour*, and any goats, and you get in, and you're civil. It's the only place I've ever seen it.
+There's steam up to the rafters. There are towels, of a sort. {her}'s is doing its best.
+her: Don't make me laugh in this. I mean it. It's holding on by *faith*.
+gall: {name}! Come in! It's lovely! Budge up, General, that's my friend with the box!
+her: Evening. How's the siege?
+gall: Oh, you know. How's *your* siege?
+? water
+- hot | Get in. It's very hot.
+  You make a noise. A dragon lady across the way says that it's not even *on* yet.
+- plunge | Try the cold one first.
+  They heard you at the academy.
+  her: That's the *cold* one! Oh, look at you! Come here, come here!
+{her} slides in next to you. She lets her head go back on the edge, and her tail floats up. She's got bruises like a map.
+her: That's the pit. That's the boar. That's you, with the *ladder*.
+A goose goes by. I'm sorry, but it does. It's got a towel in its beak. It's got all of them.
+her: Not *again*!
+gall: *After it!*
+her: Cut it off at the *gate*! Not with *that*, General, put that down!
+There's a painting of it in the Mirrorgate guildhall. They keep a curtain over it. Four armies and a goose, in the snow.
+
+# date/5/invite | The small pool
+They've got the towels back. Most of them. {her}'s got hers on again by the one corner, and she's leaning on a little door round the back that you hadn't noticed.
+her: There's a small one through here. It's for two. You've got to ask for it, so I've asked.
+There's a drip of water going down her neck.
+her: I like it out there, it's nice, everyone's nice. But I've been sitting next to you for an hour in a *towel*, being civil. I don't want to be civil. I want to go through that door.
+? pool
+- stay | Hold the door for her.
+  her: So *polite*. I'll soon stop that.
+- not-tonight | Tell her that you've gone like a prune.
+  her: Show me. Oh, you have! You're a *walnut*! Come on, I'll dry your back.
+
+# date/5/night | Steam
+You can't see a thing in there. You've got to go by hand.
+her: Is that you? What's that? Is that your *knee*? Well, whose is it?
+She comes at you through all that white with her hair floating, and gets both arms round your neck, and there's no weight to her at all. She winds her legs round you and stays there.
+her: I could stop here for good. They'd have to bring the Crown in on a tray. They'd have to *shout*.
+You do her shoulders. She's got a knot there as big as a plum.
+her: That's the ham. Left a bit. *There.* No one's ever found that one!
+Her head drops forward on your neck, and you feel her ears go, one, two, soft wet slaps against your cheek.
+her [soft]: Listen. I'm going to say this once, while I'm no use for anything. I'm so happy I don't know where to *put* it.
+She kisses you, and she tastes of hot water. There's a couch by the wall, and dry sheets, and it's her that stands up first, all steam, and holds down her hand.
+her: Come on. Before I turn into *soup*.
+You'll have to imagine the rest. *I* had to. My spectacles had gone.
+
+# date/5/morning | Clean
+her: I've never been so clean in my life. I *squeak*. Listen.
+She squeaks. She's wrapped up in every sheet they've got, with her feet sticking out, and she's put them on you to get them warm.
+gall: Are you two coming out? Only the truce ends at Highbell, and I've got to *besiege* you.
+her: Five minutes!
+gall: I'll do the north side first.
+
+# date/5/not-tonight | A walnut
+She does dry your back. She does it like somebody rubbing down a horse, and hums.
+her: You've got a freckle there. Did you know that? No, how would you? I'm not telling you where. I found it, it's *mine*. You can have it in a year, if you're good.
+
+# date/6 | Uninvited
+@place castle-ball
+her: There's a ball. We're not invited. I've got one mask.
+It's a big mask. It's a swan.
+her: It'll do for two, if we're friendly. Put your head *there*. No, that's my nose.
+thrupp: Name?
+The bailiff's doing the door. It's extra money, and she looks a dream in black.
+her: *Lady... Swan.*
+thrupp: Both of you?
+her: We're very *close*.
+? step
+- left | Lead off with the left.
+  her: Your left or mine? We've only got the one *left*!
+- count | Count under your breath.
+  her: Don't count. I can feel you counting. It's in my *ear*.
+You go round that floor like a wardrobe on castors. Nobody minds. They think it's foreign. Four people have started copying your walk.
+gall: *Psst.* It's me. I'm the *bear*.
+her: Everyone knows that you're the bear, Captain.
+And then the band plays the slow one, and there's no way to do a slow one behind a swan. You've got to stand so near that there's no telling who's holding who. Her eyelashes are on your cheek.
+her [soft]: I'm not leading. Are you? I'm not doing anything at *all*.
+It's just going round. Then somebody lifts off the mask, and there you are, nose to nose in front of six hundred people, with your eyes shut.
+gall: That's my *friends*!
+They *applauded*. Well, I did. I started it.
+
+# date/6/invite | The east tower
+There are guards on the stairs, and guards on the lawn. You're behind a curtain. There's not a great deal of curtain.
+her: They'll have shut the gates. We can't get out before morning.
+? sure
+- gates | Point out that the gates are wide open.
+  her [shy]: Are they? Well, *I* didn't see that, and you needn't have said.
+- shoes | Point out that she's taken off her shoes.
+  her: They were *loud*!
+her: All right. There's a room at the top of the east tower. I had a look, before. It's got a fire, and nobody in it, and I left the window on the latch. I didn't come here for the *dancing*.
+? tower
+- stay | Ask how long she's been planning this.
+  her: Since I saw the *mask*.
+- not-tonight | Tell her you'd better make a run for it.
+  her: Over the lawn? With the dogs? Oh, *yes*! On three!
+
+# date/6/night | The top of the stairs
+There are a hundred and eight stairs, and no light. You can hear her in front of you, barefoot, losing count.
+her: Forty. Forty-something. Who *cares*? Come here.
+You've got a cold wall on one side of you and all of her on the other.
+her: We'll never get there at this rate. Good. Which one are we on? Let's do it again.
+At the top there's a fire, and a bed with a roof on it. I haven't said about the dress. It was borrowed, and it was green, and it fastened down one side with a single ribbon. She puts the end of it in your hand.
+her: That's all that's keeping it up. I've been thinking about it *all night*. I thought about it all through the soup. Somebody asked me about grain.
+You pull. She turns with it, once round, like the last dance, and it slides down off her shoulders, and she steps out over the top of it as pleased as a cat on a shelf.
+her: Now you go *that* way.
+She pushes you with one finger. The bed's behind you. She made sure of that. She comes down after you with her tail up, and draws the curtains, the left, then the right, and puts her face out in the middle.
+her: *Goodnight*, Bailiff.
+I'd only come up to see about the window.
+
+# date/6/morning | A small matter of a flag
+gall: Good news! We've taken the castle!
+her: *What?*
+gall: You were up here all night with a light on! They thought that you'd *captured* it! They've surrendered! It's all signed!
+You both look out. There's a flag up. It's green. It's got a ribbon on it.
+her: That's my *dress*.
+? flag
+- salute | Salute it.
+  She salutes, too. She's only got a curtain on. Down on the lawn six hundred people salute back.
+- inside | Pull her back in from the window.
+  her: They *saw* me! They all saw me! Did I look like a queen?
+
+# date/6/not-tonight | On three
+her: One. Two. *Go!* I said go! I always go on two!
+You get over that lawn with eleven dogs behind you, and through a hedge, and you lie in the road and laugh until you're sick.
+her: That was better. That was *nearly* better. Where's my shoe? A dog's got my shoe.
+In the morning there's a parcel on your step from the castle, with a shoe in it, and a very nice letter from a dog.
+
+# date/7 | A hill with a view
+her: I've found the *perfect* hill.
+It's a lovely hill. It's round. It's got a little wood on top.
+her: You see? It's quiet, there's no bandits, and there's no *lever*. It's only a hill. What could go wrong with a hill?
+The hill breathes in.
+? hill
+- still | Keep absolutely still.
+  You keep still. The bottle doesn't. It rolls off downhill, and it goes a long way, and it goes *bonk*.
+- pack | Start packing up the chicken.
+  her: Don't be silly, it's just the *wind*. It's just a very, it's a warm sort of wind. From underneath.
+hill: *Who's that?*
+It's a voice like a cellar. There's an eye. You'd thought it was a pond.
+her: We're having a picnic! Sorry! We thought that you were a *hill*!
+hill: I *was*. I was a very good one.
+And she gets up. She does it quite slowly, with the trees hanging on, and she sets off north.
+her: That's the road. That was the road! That's Mirrorgate, that's somebody's *sheets*! Excuse me! Where are we *going*?
+hill: To see my friend. She's a mountain. I've been meaning to since the *ice*.
+her: Is it far?
+hill: What's far?
+Well, there's nothing else you can do. You have your lunch, with your feet hanging over the edge of the world.
+her: Wave! There's one waving back! *We're on a hill! It's fine!*
+By teatime you've got snow, and by supper you've got the sea.
+her: I've never been anywhere without *running*. It's all always been going the other way.
+She's got her cheek on your shoulder. There's a goat up there as well.
+her: Has it been here the whole *time*?
+hill: That's Kevin.
+
+# date/7/invite | A tent with a view
+The hill's stopped for the night. She's lying down next to a mountain, and they're talking. You can feel it through the ground.
+her: That's forty miles from anywhere. That's nobody. There's no Gall, there's no *Bill*.
+She's put the cloth up over a branch. It's a tent, if you like her.
+her: It's going to be cold later. I'm not going to say that's why. I'm not a bit cold. I just want you in there with me, with the flap shut, and to find out what we're like when there's no one *listening*.
+? tent
+- stay | Crawl in after her.
+  her: Mind the goat! That's the goat's side!
+- not-tonight | Ask her to watch the stars with you instead.
+  her: Go on, then. Budge up. That one's a ham. That one's a ham as *well*.
+
+# date/7/night | Nobody listening
+It's a tablecloth. It's got gravy on. The moon comes through it all blue, and it makes her blue, too, down one side.
+her: You needn't whisper.
+She's whispering. She laughs at herself for that, very low, and it's not a laugh she does for the tavern.
+her: I don't know how I go, without anyone looking. I might be quite *shy*. I might be terrible.
+She takes your hands and puts them where she wants them. One's in under the wool, at her waist, where she's as warm as bread. One's at the top of her sleeve.
+her: That comes down. That's what it's for. And I want you to go on looking at me like that, the whole time, and not say anything *clever*.
+You push the sleeve down. She's got goose bumps, and then she hasn't. Her tail slides over the back of your legs like another blanket.
+her: You always look as if I'd already won. Did you know that? I could be flat on my back in a *pit*.
+She lies down on her back. She pulls you on to her with both her arms, till there's no moon between you.
+her [soft]: See? Just like that.
+I don't know any more about it. I was forty miles off, with a lamp in the window, wondering where you'd both got to.
+
+# date/7/morning | Subsidence
+You wake up, and the ceiling's sat on you. The goat's eaten the branch.
+her: What's that noise?
+hill: Good morning! Did you sleep well? *We* didn't. We've been up all night *talking*!
+? hill
+- kind | Ask how her friend is.
+  hill: She's grown.
+- home | Ask if she's going back by way of Mirrorgate.
+  hill: I'm going back by way of *everything*, dear. It's how I go.
+{her}'s got the tablecloth round her like an emperor. There's a whole country out there with the sun coming up on it.
+her: Tell her there's no hurry. Tell her we'll have the *scenic*.
+
+# date/7/not-tonight | Constellations
+her: Greater Ham. Lesser Ham. That's the Goose, look, *Rampant*. And that one, low down, with the nice ears, that's the Bailiff. She'll be worried about us, you know.
+I was. I was worried *sick*.

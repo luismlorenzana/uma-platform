@@ -1,0 +1,308 @@
+% Uma Cyberpunk · her tiers. Aboard. She says less than she means, and stays. When it's serious, somebody finally uses a
+% whole sentence.
+
+# met | Lap forty
+@place ring
+0310. The ring corridor. It goes all the way round the ship, and there's never anybody in it.
+Feet. Fast. Then you're on the floor, and so's she, and so's your coffee.
+her: Who *walks* at three in the morning?
+She looks at the cup. It says CAPTAIN on it.
+her: Oh, good.
+log: Captain on deck.
+her: Captain's on the *floor*, log.
+log: Noted.
+@if piece/opening-2 = played
+  log: Welcome aboard, Twenty-three Six.
+  her: Don't start.
+@else
+  log: This is the one who put *return* on the form.
+  her: It was a fair question. I gave it a fair answer.
+? floor
+- fast | Ask how fast she was going.
+  her: Not very. There was a Captain in the way.
+- sorry | Say sorry for being in the road.
+  her: You own the road. I think that's how it works.
+her: You're bleeding on it a bit. Give me that. Hold still. It's only a sleeve, I've got another one on the other side.
+her: That was lap forty. I'm calling it thirty-nine and a *Captain*.
+There's chalk by hatch nine. Strokes, in fives, floor to shoulder. It goes on round the corner.
+her: It's not damage. It's how far it is. To {place}. I worked it out, in laps.
+? far
+- many | Ask how many.
+  her: Eleven million. About. I've done four thousand and six.
+  Neither of you says the next bit.
+- done | Ask how many she's done.
+  her: Four thousand and six. You don't want to know the other number. It's got a lot of *noughts*.
+her: It isn't the number. I know what the number is. I did the sum, and I sat there for a bit, and then I did a lap.
+She's still got hold of your hand, by the bandage. She gives it back.
+? lap
+- walk | Ask if you could walk one with her.
+  her: *Walk.*
+  Something goes across her face, and it's gone.
+  her: All right. One. But we're not strolling.
+- time | Offer to time the next one.
+  You haven't got a watch. You count.
+  her: *Eleven?* You count slow. I'll take it.
+At hatch nine she does one stroke. She thinks about it, and does a very small one next to it.
+her: That's yours. Same time tomorrow, Captain. Bring a lid.
+@earn tier/met
+
+# friend-1 | Hands
+0800, Duty watch. The {work}. Every light on the board is red.
+her: Are you here as the Captain, or have you got a minute?
+? minute
+- captain | "As the Captain."
+  her: Then I've got nothing to report. Everything's *fine*. Now, have you got a minute?
+- minute | "I've got a minute."
+  her: You'll wish you hadn't said that.
+her: Good. Then you're hands. Hold that. Not that. If you let go of *that*, we all find out what it's for.
+It's hot. The whole ship's on the channel.
+cook: Is anybody going to tell me why my oven's *singing*?
+ally1: Lights are out on deck three. It's quite nice, actually. It's like camping.
+ally2: Is it meant to be raining in here?
+her: It's a feature. Ten minutes.
+ally2: You said ten minutes at seven. I was a *dry* woman at seven.
+her: That was a different ten. Captain, pass me the one that looks like it's sorry. Bent. Next to your foot. That's her.
+her: Now, then. There you are. Who did that to you? Who *did* that? Was it Tuesday? It was, wasn't it?
+She isn't talking to you. One by one, the lights go amber.
+cook: It's stopped singing! It's doing something *else* now.
+her: Is it on fire?
+cook: Define fire.
+her: That'll do. Captain, let go, slowly, and count to three, and be ready to leave.
+One. Two.
+Green. The whole board.
+ally2: Oh. It's stopped. Ta.
+her: And that's most mornings. That's the lot. That's all the thanks you get, so I hope you were listening.
+? thanks
+- who | Ask her who usually holds that.
+  her: My foot.
+- ta | Say "ta."
+  Half a laugh. She looks surprised to have had one on her.
+her: Show me. Both of them. Captain. That's a *burn*. You should've said that it was that hot.
+? hot
+- busy | Say she looked busy.
+  her: I was. I still like to be told when I'm cooking somebody.
+- foot | Say you didn't want to let down the foot.
+  her: You held on to that for eleven minutes, so as not to disappoint my *foot*.
+She's got a tin of something for it. It takes a good deal longer than ten minutes.
+Next watch, there's a stool in the {work}. There's never been one. There's tape across the back, and it says HANDS.
+@earn tier/friend
+
+# friend-2 | Bridge versus Galley
+@place ring
+ally1: Rules! Four a side, one lap each. The baton's a *ladle*, and if you drop it, Cook drops you.
+The whole ship's in the ring corridor, along both walls. There's money on it. There's a cat on it.
+cook: Galley's been training for this since the soup incident.
+her: Bridge has got *me*.
+cook: Bridge has got you, two pilots with a cold, and a gap. Who's your fourth?
+Everybody looks at the gap. Then, one after another, everybody looks at you.
+her: No. That's not fair on the ladle.
+? fourth
+- run | Say you'll run.
+  her: Captain. You're going to be sick in front of your *crew*.
+  ally2: I've got four on the sick! Any takers?
+- time | Say you'll only keep the time.
+  log: Time is being kept. The Captain is available. The Captain has been available since 1900.
+  her: Thank you, log.
+her: You're third. You've just got to get round once without dying, and give that to me. It's two hundred and twelve metres. Don't look at the walls. They look *back*.
+ally1: And there goes the Captain!
+ally3: Is {name} meant to be that colour?
+ally1: That's not a run. Is that a run? What would you call that?
+ally4: It's got *elements*.
+ally2: Who's leaning on that switch? You're leaning on the— *that's the gravity!*
+Ninety people come off the floor. So does the cat. {her}'s at the line, upside down.
+her: Give it! *Throw* it! Captain! It's four seconds, that's all you get!
+? ladle
+- throw | Throw it.
+  It turns over, twice, very slowly. She takes it out of the air as if you'd passed her the salt.
+- carry | Swim for it.
+  You put the handle in her hand yourself. She closes her fingers on yours.
+  her: You *idiot*. Let go. No, let *go*!
+The floor comes back. She lands running.
+cook: That's a foul! There was no *down*! You can't win a race when there's no down!
+ally1: She's at six. She's at nine! She's lapped the *cat*!
+log: Bridge. By a ladle.
+You don't see it. You're under four engineers. A hand gets you by the wrist. She has to put her mouth to your ear.
+her: That was the worst lap I've ever seen. I've watched it twice. They've got it on the log.
+her: Again next week?
+
+# friend-3 | Five
+@place bridge
+2340. The bridge. Five went out. There's nothing on the channel but hiss.
+ally1: *—stretch, this is boat. We've got a hole in us, and we've got a tail. Count's coming.*
+ally2: *Two here.*
+ally3: *Three. I'm driving, so nobody talk to me, and I mean it, not even nicely.*
+ally4: *Four. Present. I've lost a boot.*
+Hiss.
+ally1: *She was behind us. She said go, so we went. She was holding the door.*
+? channel
+- call | Call her name on the open channel.
+  You do it once a minute. You do it the same way every time, so she can use it to walk along.
+- hold | Hold the hatch open.
+  log: Hatch six is open. Regulations allow ten minutes.
+  log: That is ten minutes.
+  log: The log has not noticed what time it is.
+0015. The boat's in.
+ally3: Captain. Sit down. You've been stood there since we left.
+ally2: Leave it. I'd be stood there.
+0050. 0120.
+ally4: She'll have stopped to argue with something. You know what she's like. She'll have found a door that she didn't like the look of.
+Nobody laughs. {ally4} sits down on the floor.
+0142.
+her: *Is that hatch still open?*
+ally1: *Where* are *you? Do you know what time it is? Do you know what we've been*—
+her: *Only, I'm outside it.*
+She comes up on her own feet. She's black down one side. She's got a boot.
+ally4: That's not mine.
+her: Well, somebody's walking round with *one*.
+ally1: *Food.* Everybody. Now. I'm not looking at you till I've had something hot.
+Then it's only her, holding on to the back of your chair.
+her: I could hear you. The whole way in. You sounded like somebody reading out a bus timetable.
+? timetable
+- worried | Tell her you were worried.
+  her: I know. You didn't change your voice once. That's how I could tell.
+- late | Tell her that she's an hour and forty late.
+  her: Put it on my form.
+She drinks your coffee, cold. Then she puts her forehead down on your shoulder, hard, like somebody shutting a door with it.
+Four seconds.
+her: Five. That's what you're waiting for, isn't it? I'm saying it. *Five.*
+
+# trusted | The light
+@place her-cabin
+0420. You've been to the ring corridor. She isn't in it.
+her: It's open. Mind the step.
+The lights are off. She's on the deck with her back to the bunk and one boot on. There's a red light in the room, down low, going on and off.
+It's on her ankle.
+her: It's supposed to be dead. It's been out of range since I came aboard. It did that at midnight, and it won't stop.
+You thought that came off. Everyone aboard thinks that it came off.
+? light
+- sit | Sit down next to her.
+  She moves her foot, so that it isn't between you.
+- ask | Ask her why she never said.
+  her: Somebody asked, the first week. I said, *what, that old thing?* And then I'd said it.
+her: There's a catch at the back. It takes two hands, and you can't do it to your own leg. I've tried. I've tried with a *spoon*. So I'd have to ask someone, and they'd say, how long's that been on? And I'd have to say.
+Red. Dark. Red.
+her: Do you know why I run at night?
+? night
+- quiet | Say it's because it's quiet.
+  her: That's what I tell people.
+- wait | Wait.
+  She takes a while.
+her: It's because I can't, in the day. If there's somebody there I start, and I'm fine, and then I hear it. *Thank you for walking.* And I look down, to see what colour I am.
+her [sad]: Nobody's stopping me. I've been on this ship all this time, Captain, and nobody's stopping me, and when somebody comes round a corner I *slow down*.
+That's all of it. She puts her hand over the light, and you can see it through her fingers.
+? ask
+- offer | Ask if she'd like you to take it off.
+  her: I've been sitting here for four hours trying to say that.
+- hands | Hold out your hands. Show her there are two.
+  her: *Hands.* Yes. All right.
+She puts her foot in your lap. She turns her head, and looks hard at the wall.
+her: Talk. No, don't talk. Just do it. If it hurts, I'm going to say something about your ship.
+It takes a long time. She says something about your ship.
+Then there's a very small click. The light goes out.
+her: Is that it? Is it off? I can't look.
+her: That's horrible. It feels like there's a *draught*.
+And then she's got her face in your collar, and both arms round you, and she's shaking, with no noise to it at all. You stay there until the lights come up for Duty watch.
+her: You can't tell them.
+? tell
+- which | Ask which bit.
+  her [soft]: You can tell them it's off.
+- nothing | "Tell them what?"
+  her [soft]: No. You can tell them it's *off*. I'd like them to know that it's off.
+@earn tier/trusted
+
+# courtship | Ninety seconds
+@place bridge
+log: Jump in five minutes. All hands. For ninety seconds there will be no light, no channel and no log. Please hold on to something.
+her: I'm checking that rail.
+She's no reason to be on the bridge. {ally1}'s at the helm, looking very hard at nothing.
+ally1: It's a good rail.
+her: Nobody asked you. It's a *very* good rail. Captain, have you seen this rail?
+log: Ten. Nine.
+her: If somebody wanted to say something.
+log: Six. Five.
+her: And not have it *written* down.
+log: Two.
+Dark. It's like being inside a stone.
+her: Right. I've got ninety seconds. I've practised, it takes eleven, and don't say anything, because I'll lose my place.
+? dark
+- listen | Tell her that you're listening.
+  her: I know you are. You always are. It's *awful*.
+- hand | Find her hand on the rail.
+  It turns over, and gets hold of yours.
+  her: That's cheating. That was my last line.
+her: I love you. I'd like to be with you. Not aboard, I'm already *aboard*. I mean with.
+It's the first time you've ever heard her out of breath.
+her: That's it. That was nine. I left out a joke.
+And the lights come up. There are eleven people on that bridge, every one of them very busy with something.
+log: Jump complete. Seventy-one seconds.
+her: You said *ninety*.
+log: The log regrets the error.
+She's gone red to the tips. She's got the breath in for it. She looks round at the lot of them, and at you, and she lets it go again.
+her: Fine. Log, are you getting this?
+log: Recording.
+her: I love the Captain. I'm asking {them} out. You can put it under *navigation*.
+? answer
+- yes | Tell her yes. You love her. On the record.
+  log: Is that an order?
+  her: No. It's the opposite of one. Write that down as well.
+  She pulls, and she kisses you, there, in front of the navigation. Somebody drops a cup. It goes on after the cup's stopped rolling.
+  ally1: Can I breathe?
+  ally4: I had them down for *spring*. I've lost a week's pudding.
+  ally2: I had them down for the rail.
+  log: Entry closed.
+  her: Leave it open.
+  @earn tier/dating
+- not-yet | Tell her not yet. Tell her it isn't no.
+  She has to lean in to hear. It's only for her.
+  her: Not yet. That's a time. I can work with a time.
+  her: Log, strike that.
+  log: Strike what? The log had something in its eye.
+  She lets go of your hand, last finger last. At the hatch she looks back.
+  her: It really is a good rail.
+
+# true-love | Entry
+@place ring
+Free watch. The ring corridor's full, and they've all got tools.
+ally2: We're doing the lights.
+ally3: I'm doing the, this. This panel.
+cook: I'm inspecting the floor. It's *there*. Good. I'll just check that it stays there.
+her: I said nobody was to come.
+ally1: Nobody's come. This is scheduled. It's been scheduled since you ironed that jacket.
+{her}'s at hatch nine, with a bit of chalk. The strokes go right round, now. They've met.
+her: I want to do a lap with you. One. Then I'm going to ask you something, and I thought, if I ask at the end, you'll be too tired to run.
+? lap
+- run | Run it with her.
+  her: Lift your *knees*. You're not posting them.
+  ally4: It's still only got *elements*.
+- slow | Tell her you'll go at your own pace.
+  her: What pace is that? Is that it? Is that you going?
+  She falls in next to you, with her hands in her pockets. Sixty people inspect the ceiling.
+Two hundred and twelve metres. It comes out where it started.
+her: I had this written. It's no good, it's got *whereas* in it.
+her: I used to count how far I was from home. I did it every night. I came up here last week, and I'd got the chalk in my hand, and I couldn't think what I was counting *to*.
+Somebody puts down a spanner, very gently.
+her: I want to go back and open that ramp. I want to see Noor. I'm still going to. But when I say home, and I'm not thinking, it's you that I mean, and I'd like to say it in front of people, and I'd like it to stay said.
+That's the most words she's ever used in a row.
+log: State nature of entry.
+? vow
+- yes | "A vow. Mine, to her."
+  You haven't got it written down either. You say you'll hold the hatch. Any hour, any port, however late.
+  her [laugh]: And sound like a *timetable*?
+  And sound like a timetable.
+  log: Duration?
+  her: What have you got?
+  log: Single voyage. Annual. Permanent.
+  her: That. The last one.
+  log: Permanent entries cannot be amended.
+  her: *Good.*
+  You take the chalk together. It's one stroke, right where the two ends meet. Then she kisses you up against it, and it comes off all down your back, and it never does wash out.
+  cook: The floor's *wet*. That's all that is. It's coming up from the floor.
+  ally1: Are we allowed to cheer, or is this still maintenance?
+  her: It's maintenance.
+  They cheer. You can feel it through the deck.
+  @earn tier/true-love
+- not-yet | Tell her you can't say permanent yet.
+  You see it go in. She looks down at the chalk.
+  log: The log can wait.
+  her: So can I. I've been going round the same two hundred metres since I got here, I'm not what you'd call *impatient*.
+  her: Here. You keep that. When you know, you do the line. I'll see it. I come past here a lot.

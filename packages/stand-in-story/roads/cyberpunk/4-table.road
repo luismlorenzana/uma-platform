@@ -1,0 +1,84 @@
+% Uma Cyberpunk · meals and gifts.
+
+# meal/1 | The end seat
+@place mess
+her: Somebody sitting there?
+Nobody ever does. It's the Captain's table.
+her: It's got a *cloth*. Who's that for? You can't eat a cloth.
+? table
+- join | Ask her to sit down, then.
+  She moves the salt to where she can reach it.
+  her: Well, this is *lonely*. Do you eat here every night?
+- move | Pick up your tray and go to her table.
+  her: Budge up. Captain's coming *slumming*.
+  ally2: That's the officers' pudding. Is that the *officers'* pudding? Move up.
+her: I'll tell you what's wrong with you. You eat like you've got a train to catch. It's grey, Captain. It's not going to get *greyer*.
+
+# meal/2 | Real egg
+her: I got an egg.
+She's carried it across four decks, in both hands. People have come out to look.
+her: It's *real*. It came out of a chicken. I gave a week's tape for it. How do you do an egg?
+? egg
+- boil | "Boil it. Three minutes."
+  log: Three minutes.
+  cook: Don't *look* at it. You'll put it off.
+- fry | "Fry it."
+  her: In *what*?
+  cook: I've got a spoon of butter. It's for my funeral. Go on.
+ally1: Is that an *egg*?
+ally2: Who's leaning on the— *mind the egg!*
+The ship tips. Four people dive. It lands on {her}'s boot.
+her: Nobody breathe. That's *clean*, that boot. Who's got a spoon?
+You've had dinner with admirals. It wasn't close.
+
+# meal/3 | Cook's opinion
+cook: Sit. Both of you. I've got something to say and I want you *chewing*.
+You sit. There are dumplings. There are never dumplings.
+cook: She doesn't eat when you're out. And you don't eat when *she's* out. So I've got two dinners going round and round my oven like a couple of idiots.
+her: I had a biscuit.
+cook: You had *my* biscuit. It was a coaster.
+? cook
+- promise | Promise you'll eat.
+  cook: Say it to the dumpling.
+- salt | Say it needs salt.
+  It goes extremely quiet. {her} moves a knife out of reach.
+  cook: ...It does, actually. Huh. All right. You can stay.
+
+# meal/4 | Whatever's left
+0230. The mess. One light. There's half a tin of peaches.
+her: You have it.
+You say she should have it.
+her: Don't start. I've been shot at. I haven't got the strength to be *nice*.
+her: Halves, then. That's one over. No, leave it. Leave it for whoever's on next. It's the sort of thing you'd want to find.
+She puts the tin back with a bit of tape on. The tape says *YES, REALLY*.
+
+# gift/1 | Just what she wanted
+her: What's it for?
+It isn't for anything.
+her: No, but what's it *for*? What did I do?
+She keeps closing her fingers and opening them again, to see if it's still there.
+her: I'm going to put this down now, and go and check something. I'm not going to be long. It's just there's something in my *eye*, and it's in the other room.
+
+# gift/2 | That's kind
+her: That'll fit. That'll fit right *there*. How did you know I needed one?
+You say she's been using a fork.
+her: I'd got used to the fork.
+She clips it on. She gives it a tug.
+her: Look at that. *Look* at that. I'm going to have to be nice to you all week.
+
+# gift/3 | It's the thought
+her: Right.
+her: Is it food?
+? miss
+- not | Tell her it isn't food.
+  her: Good, because I'd have had to be *brave*. What is it? No. Let me keep it a week. I'll find it a job.
+  It's holding a door open now. It's very good at it.
+- was | Tell her that it was, once.
+  her: Captain. Has this got a *date* on it? This is older than the *ship*.
+
+# gift/4 | Off the record
+her: Hold out your hand. Don't look. You're *looking*.
+It's cold, and about as big as a coin. It's a disc of grey steel, polished up, with a hole through it.
+her: It's from the thing. The band. I cut out the bit where the light was.
+You don't know what to say.
+her: You needn't say anything. I was going to chuck it out of the airlock. And I thought, no. I had to carry it for all that time, and it never did a thing for me. It can work for *you*. Put your keys on it.

@@ -1,0 +1,368 @@
+% Uma Farm · seven dates. She asks you to stay, every time, and she leads (UC48). The door closes on every night here.
+% The notch's beats are actions: off a shoulder · under the hem at her back or waist · her tail or ears · legs over or
+% around yours · down together onto the bed. At least two a night, never written the same way twice.
+
+# date/1 | The usual stakes
+There are cards on the table, and a saucer of buttons. It isn't gambling, she says, if it's buttons.
+her: We'll play for the washing-up. Loser does it, winner sits on the draining board and makes remarks.
+You lose the washing-up. You lose the bins. By nine o'clock you've lost the whole of next Thursday, and there's something the matter with the way she's holding her cards.
+? cheat
+- accuse | Ask what's up her sleeve.
+  her: My arm.
+  You look at her. She looks at you. Very slowly, the seven of cups slides out of her cuff and lands in the buttons.
+  her [laugh]: That's been in there since *March*! I'd forgotten I had it!
+- cheat | Say nothing, and start cheating back.
+  It's the best game of cards either of you has ever had. By ten there are six queens on the table.
+  her: Tram ticket. Picture of a horse. I think you'll find that's a run.
+The window's open. Somebody down the road is practising the trombone, and not getting anywhere. She's got her feet in your lap, and she's counting up her buttons as though they were money.
+her: That's the bins, and Thursday, and you've got to say something nice about my pie.
+her: I haven't had such a good evening since I don't know when, and we haven't even been out.
+
+# date/1/invite | One more hand
+She shuffles. She does it for a long time, for somebody who was in such a hurry to deal.
+her: One more. I'll tell you the stakes first, so it's fair.
+She deals you five cards, and puts her own five down on the table, face up. There's nothing there. There isn't a pair. It's the worst hand you've ever seen.
+her [shy]: Stay tonight. That's what I'm playing for. I'm not bluffing, look, I've got nothing. I just want you to.
+? hand
+- stay | Put your cards down. She wins.
+  She doesn't even look to see what you had.
+- not-tonight | Tell her not tonight, and keep the cards.
+  her: That's fair. I did only have a six.
+
+# date/1/night | Six queens
+She takes you by the hand down a passage that's about four steps long, and it takes a good ten minutes. She keeps stopping. There's a wall, and she likes it.
+her: Mind the coat hook.
+You've found the coat hook. She laughs into your neck, and then she stops laughing.
+Her room's got one lamp. She doesn't turn it off, she hangs a scarf on it.
+her: I've been thinking about this since you lost the bins.
+There's a queen in her other sleeve, too. It falls out when you slide it down off her shoulder.
+her: That's *seven* queens. No, don't stop, I'm only counting.
+Her skin's very warm. When your hand goes in under the back of her shirt she breathes in, and her tail comes round behind you, as if it had been waiting for somebody to say.
+her: No, don't be careful. I'm not a *parcel*.
+She sits down on the bed and pulls you with her, so that you both go over, and a great many buttons go with you. She must've had them in her pocket. She's still laughing when she reaches out one foot and pushes the door shut.
+
+# date/1/morning | Thursday
+You wake up with a button stuck to your back.
+It's late. She's lying on her front with her chin on her fists, looking at you, and she's got nothing to say for herself and she's saying it with her whole face. One of her ears is inside out.
+her: I've let you off the bins.
+You ask about Thursday.
+her: Oh, no. I'm keeping Thursday. I've got *plans* for Thursday, now.
+
+# date/1/not-tonight | A six
+her: Go on, then, take a biscuit for the road. Mind the third stair.
+She walks you down and kisses you on the doorstep, and it's a proper one, with no sulk in it.
+her: I'll have you know I was going to let you win.
+
+# date/2 | Closing time
+You've come to the {work} at the end of her shift. She's got you a stool, and a job. The job is to stay on the stool.
+her: There are twelve things. You do them in order, or it doesn't count as shut.
+You learn the twelve things. She does look a bit defiant about number five.
+her: Big light. Small light. That tap says it's off, and it's lying. Goodnight, cupboard. Don't laugh. It's had a long day as well.
+her: Number nine's the till. Number ten's checking the till, because number nine was talking to you.
+? help
+- cupboard | Say goodnight to the cupboard.
+  She puts the keys down, and comes over, and kisses you, and it isn't on the list at all.
+  her: Nobody's ever said it without being told.
+- broom | Get off the stool and take the broom.
+  You sweep. She follows you about, moving things two inches to the left. You work it out after a while: she isn't correcting you, she's just keeping close.
+Outside, the street's packing itself up. Somebody's bringing in the chairs. Lamp Nine comes on, and the light falls in over the counter as far as her hands.
+her: Eleven's the blind.
+She pulls it down. It comes the whole way and off the wall, and lands on you both. Neither of you is in any hurry to get out.
+
+# date/2/invite | Number thirteen
+It's dark under a blind. It smells of dust and paper, and of her.
+You ask about number twelve.
+her: Twelve's the door. You lock it, and you go home.
+She doesn't move. Her nose is about an inch from yours.
+her: I've been thinking that there ought to be a thirteen. I'd come after the door. I'd have you by the hand, and it's only up the road.
+? thirteen
+- stay | Ask her to show you thirteen.
+  She's got the keys out before you've finished. She does twelve in four seconds flat.
+- not-tonight | Say you'd better stop at twelve tonight.
+  her: Twelve's a good number. People have been stopping at twelve for years.
+
+# date/2/night | After the door
+She runs, of course. She runs the whole way up the road with you on the end of her arm, and at the top you're good for nothing, and she's hardly pink.
+Her door sticks as well.
+her: Oh, not *now*. Kick it. Kick, then lift!
+Then you're inside with your back against it, and she isn't laughing any more.
+her: I've been good all day. I've been *so* good. There were people in.
+She smells of the {work}, and she's still got a pencil behind one ear. You take it out. You run your thumb up the ear itself, slowly, all the way to the tip, and her knees go. They really do. You've got to catch her.
+her [soft]: That's not fair. Do it again.
+You get as far as the bed by a sort of agreement. She pulls you down after her by your sleeves, and wraps a leg round yours in case you'd thought of leaving. The keys are still in her hand. She throws them, without looking, and they miss the hook, and the table, and go off somewhere under everything.
+her: Leave them. Leave them! We're shut.
+
+# date/2/morning | Lost property
+It's ten to eight, and she's on her hands and knees in a shirt that isn't hers, looking under the bed for the keys.
+her: They can't have gone *through* the floor.
+There's a queue outside the {work}. You can hear it from here.
+ockley: It's not like her! She's never late! Shall I send somebody up?
+her: *No!*
+You find the keys in the end. They're in the bed. They've been in there the whole time, and you've each got the print of one.
+
+# date/2/not-tonight | Twelve
+She locks up, and tries the door, and tries it once more for luck.
+her: You can still walk me home. That's not thirteen. That's twelve and a half.
+She holds your hand the whole way there, swinging it, and at her gate she makes you say goodnight to the postbox.
+
+# date/3 | The end of the line
+@place last-tram
+Nobody goes to the end of the line. You both agree about that at the seventh stop, and you both stay in your seats.
+bristow: Terminus! All change! That means you two, there's only you two.
+There's a shed, and an apple tree, and a turning circle with grass coming up through it.
+her: Oh, you can see everything! There's the pier. There's *us*. We look like something somebody dropped.
+bristow: I've got a twelve-minute break and a flask. Don't touch anything.
+She goes behind the shed. {her} looks at the cab. You can see her not touching it, with every muscle she's got.
+? cab
+- bell | Tell her nobody said anything about the bell.
+  She rings it. She rings it eleven more times. Down in the city a dog starts up, and then all of them.
+  her [happy]: I'm going to be told off! I'm going to be told off by an *orc*!
+- drive | Ask if it's hard to drive.
+  her: It's one handle. How hard could it be with one handle?
+  The tram goes forward forty yards, quite smoothly, and stops against the apple tree. It rains apples on you for some time.
+Juno Bristow comes back round the shed. She looks at the tram, and at {her}, and lets a long breath out of her nose.
+bristow: Well, that's me on a break until somebody gets that tree off my lamp. You'll have to walk. It's a lovely night for it. I'd say that's an hour of nice road, if a person didn't hurry.
+You'd swear that she winked. It's hard to tell with tusks.
+
+# date/3/invite | An hour of nice road
+You don't hurry. She's got an apple in each pocket and she's walking backwards in front of you, so as not to miss anything.
+Then it starts to rain, properly, all at once, and there's a hut by the line with a stove in it and a key on a nail.
+her: That's the tram company's hut. We shouldn't.
+She's already got the key.
+her: I'm not going to say we'll have to wait for it to stop. It'll stop in ten minutes, look at it. I'm saying I'd like to stay here with you *after* it's stopped.
+? hut
+- stay | Light the stove.
+  She turns the key behind her, and hangs it on the inside.
+- not-tonight | Say you'd like to see her home in the rain.
+  her [laugh]: In *that*? Oh, all right. Give me your arm. I'll race you to the first dry thing.
+
+# date/3/night | The tram company's hut
+There's one bunk, and one blanket, and it says *PROPERTY OF THE TRAMS* on both. The stove ticks. You're soaked, the two of you, and laughing about it, and you hang things up on the signal levers until there's a kind of washing line.
+Her hair's come down. She wrings it out over the bucket and catches you watching, and she doesn't do the next bit quickly.
+her: You could help. I'm all buttons, back there.
+You help. There are nine. You find out that if you go slowly enough down the back of her dress, her tail starts to keep time. By the last one she's turned round, and she's got both arms about your neck, and the dress is only staying up on one side out of politeness.
+her [soft]: I'm warm now. Feel. I'm warm all the way through.
+The bunk's meant for one tram man. It complains. She hooks her knee over your hip to make room, and it doesn't make room, it does the opposite, and she says *good*. The rain stops, about then. Nobody mentions it.
+She leans across you and shuts the stove door, and the light goes down to one red line.
+
+# date/3/morning | Signals
+Somebody's tapping on the window with a flask.
+bristow: Don't get up! Only you've hung a stocking on the signal for the up line, and there's been nothing moving out of Heronsford since six.
+{her} pulls the property of the trams right up over both your heads.
+her: How long have we got?
+bristow: I told them it was leaves.
+
+# date/3/not-tonight | The first dry thing
+The first dry thing is Lamp Nine, or near enough. She gets there ahead of you with her shoes in her hand and rain running off her ears, and turns round, and opens her arms.
+her: You're *drenched*. You're so slow. That was the best walk I've had in my life.
+
+# date/4 | The picture on the wall
+They're showing a film on the side of the baths. You bring your own chair. {her} has brought two, and a rug.
+her: Excuse me. Could you take that off? No, the *hat*. It's got a bird on it. I've come to look at a highwayman.
+Everybody's seen this one. They say the lines along with it, half a second early.
+ockley: She's going to look in the box. *Don't look in the box!*
+her: She looks in it every year, Mrs. Ockley.
+Ten minutes from the end the projector makes a noise like a dropped tray, and the wall's just a wall.
+There's a terrible silence.
+ockley: She's still up there! They can't *leave* her up there!
+bristow: Well, *somebody's* got to do it.
+? part
+- villain | Push {her} forward. She'd make a wonderful villain.
+  She fights you for about a second. Then somebody hands her a cloak, and she laughs, and it goes right along the back of the wall. Four people hiss. She's in heaven.
+- horse | Volunteer to be the horse.
+  You're a very good horse. {her} is the highwayman, and she rides to the rescue holding on to your shoulders, and shouts *faster* a good deal more than it says in the picture.
+crake: I know the countess. I've done her for years. In my kitchen. If it would *help*.
+She gets up on a crate.
+crake: Then I shall *jump*, sir! And the sea may have me!
+There isn't a dry eye outside the baths. You're all still clapping when the projector comes back on by itself, and somebody throws a bun at it.
+
+# date/4/invite | The other ending
+You carry the chairs home. She's still got the cloak. She keeps swirling it at cats.
+her: It's not the right ending, you know, that one. She goes off with him in a boat, and that's it, *The End*, and everyone gets their coat.
+She stops under her own window, puts a chair down in the road, and gets up on it, so she's looking down at you.
+her: I always want to know what happened when they got there. Whether there was a fire lit. Whether she'd got her hands under his, I'm asking you up. I'm making a mess of it, but that's what this is.
+% he = the highwayman in the film
+? ending
+- stay | Offer her your hand down off the chair.
+  her: *Ha!* Mind the cloak.
+- not-tonight | Tell her The End is a good place for tonight.
+  her: To be continued, then. They always put that when they've run out of money.
+
+# date/4/night | What happened when they got there
+There's a fire lit. She sees you notice it, and pulls the cloak up over her nose.
+her: I was *hoping*. You're allowed to hope. I've had that fire laid since Sunday.
+She's got a plan, and it involves the rug. It's a good plan. You're down on it in the warm with your back against the bed, and she's sitting across your lap with a knee on each side of you and the cloak round you both like a tent. In there it's all firelight, and breath, and her eyes. Her ears are touching the top of it.
+her: This is the bit they never show.
+She unties the cloak at her throat, and it goes. What she had on underneath it follows as far as her elbow and gets stuck, and she lets you see to that. You put your mouth where the strap was. She says your name, only the once, in quite a different voice. It isn't the highwayman's.
+her: Come on. Up. That's a *hard* floor, and I've got a perfectly good bed.
+She walks backwards to it without looking behind her once, as though she's been over the ground. She falls on it, and you fall on her. The fire can see to itself. So can the door, and it does, with a click.
+
+# date/4/morning | Second showing
+There's a tapping on the wall by your head. It's Mrs. Ockley's side.
+ockley: Did they get there all right, dear?
+{her} puts the pillow over her face. The whole of what you can see of her goes scarlet.
+? wall
+- yes | Tap back once for yes.
+  From behind the wall there's a small, satisfied noise, and then the sound of someone being told, downstairs.
+- quiet | Get under the pillow too.
+  It's nice under there. It's dim, and she's shaking with laughter, and she's still got ash on one shoulder from the rug.
+  her: We'll have to move. We'll have to go and live in the *sea*.
+
+# date/4/not-tonight | To be continued
+She gets down by herself, with a swirl, and nearly takes out a dustbin.
+her: Next week there's one about a submarine. I'll bring the rug, and you can be the submarine.
+She blows you a kiss from the step, and then she comes all the way back to do it properly.
+
+# date/5 | The swan
+@place larkcliff-beach
+It's the middle of the day, and it's hot, and everybody in Lanternwell has had the same idea. {her} comes out of the beach hut in a swimsuit that's mostly good news.
+her: Well, say something. I've been in there ten minutes finding the nerve.
+? suit
+- truth | Tell her you've forgotten how talking goes.
+  her [happy]: *Good.* That's what it said on the label.
+- shade | Tell her you'll need to sit down.
+  She turns round, quite slowly, in case you'd like to sit down any harder.
+There's one boat left for hire. It's a swan. It's got pedals, and it's lost some of its face.
+her: She's *beautiful*. We'll take her. Nobody's overtaking us in that.
+Nobody was going to. But there are two lifeguards out by the buoy in a rowing boat, and one of them has the bad luck to wave.
+her: Did you see that? She's laughing at our swan! *Pedal!*
+You've never pedalled like it. The swan rears up. The sea goes by in lumps. {her} is standing on the seat, dripping, with one arm round its neck, shouting things at two women who don't know they're in a race.
+You win. You go past the buoy in a sheet of spray, and there's a crack, and quite gracefully, with its beak in the air, the swan goes down.
+You come up next to each other. She's got weed on one ear. She puts her arms round your neck and floats there, out of breath, with her whole warm length against you and the beach a long way off.
+her: They'll want our *deposit*.
+
+# date/5/invite | The hut
+It's five o'clock, and the beach has emptied, and you've both got salt all over you. She's sitting on the step of the hut, combing it out of her tail. She stops.
+her: I've got it till tomorrow. The hut. They only do it by the day.
+There's a bench in there, and a lot of cushions, and a round window about as big as a plate. She doesn't look at it. She's looking at your mouth.
+her: I could be polite and say we'd better get dressed. I don't want to get dressed. I want you to come in here, and shut the door, and kiss the salt off me.
+? hut
+- stay | Go in.
+  her: Oh, thank heavens. I'd used up all my nerve on the swimsuit.
+- not-tonight | Tell her you'd better get the salt off at home.
+  her [laugh]: Worth a try! Throw me that towel. No, the *dry* one.
+
+# date/5/night | Salt
+It's all stripes in there, where the sun gets in between the boards. They go across the cushions, and over the wall, and over her.
+You do as you were asked. You start at the shoulder. She tastes of the sea, and she's hot from the day and cool from the water, both, in patches.
+her: Warm. Cold. Warm. Ooh, that's, no, go back. You missed a bit. You missed *several*.
+She peels one strap down herself, since you're being slow about it. It leaves a pale line on her skin and you follow that with your mouth. Her tail's still wet. It wraps round your leg, and you both yell, because it's freezing.
+her [laugh]: Sorry! It's got a mind of its own. It *likes* you.
+Then you're down in the cushions in a heap, laughing, with her on top, and all the stripes have moved round on to her back. You can feel them with your hand. Warm, cool, warm. She stops laughing, and looks at you as if you'd said something, and kisses you as though you're going to be examined on it.
+The door's got a hook. She's too far away from it. She does it with her foot.
+
+# date/5/morning | The deposit
+The sea's come up in the night, right to the step. There's sand in everything.
+her: I'm going to be finding this on *Thursday*.
+her: Look. *Look.* Oh, the clever thing.
+You look out of the round window over her bare shoulder. There on the wet sand, on its side, with its beak in the air, is the swan.
+her: She followed us home.
+She settles back down on your arm. She says the hut's paid for until ten, and that it'd be a shame to waste it.
+
+# date/5/not-tonight | The dry towel
+You walk back up the pier dripping, sharing a towel. She buys you a stick of rock that says *Larkcliff* all the way through, and bites the *cliff* off.
+her: I'll have you know there was a lot of me hoping. But I've had the swan. You can't have everything the same day as a swan.
+
+# date/6 | One, two, three
+@place dance-hall
+her: I've put us down for a lesson. Don't look like that, there's sherry.
+There are nine couples and a piano. The teacher's a siren, all in black, with a stick.
+teacher: The mayor will lead. *One*.
+When she says it, your foot moves by itself. You lead for four bars, and then you find you're going backwards at some speed towards the piano.
+her: I'm not leading!
+? lead
+- let | Let her. She's better at it.
+  her: Well, somebody's got to see where we're, *mind* the, sorry! Sorry, Mrs. Lomax!
+  It's a good deal like being out in a high wind. You start to enjoy it.
+- take | Get hold of the lead and keep it.
+  For eight whole bars she lets you. You can feel what it's costing her, it's like walking a very large dog past a butcher's.
+The stick comes down. The piano stops.
+teacher: You. You are *fighting* the floor. What has it ever done to you? Shut your eyes.
+{her} shuts them. You see her not like it. Then the piano starts again, slower, and you take a step, and she comes with you.
+That's all it is. It's one step, and she's come with you, and then there's another one. Her cheek's against yours. She's stopped counting. You can feel the exact moment she stops, all down the front of you, like somebody putting a bag down.
+her [soft]: Oh. It's *that*. Why don't they say it's that?
+teacher: Finally. The rest of you, go and look at the sherry.
+
+# date/6/invite | The long way round
+You walk back with the tune still going. She's got one hand up on your shoulder, as if you hadn't finished. Every so often she turns you round a lamp post.
+At the corner it's right for the Lantern House and left for hers. She stops in the middle, where the tram lines cross.
+her: Now, you're supposed to lead. I'm being very good. I'm just standing here.
+? corner
+- stay | Lead her left, towards her door.
+  her [happy]: *That's* the way. I was going to tread on your foot if you got it wrong.
+- not-tonight | Lead her in one more turn, and say goodnight.
+  She comes round under your arm and finishes up against you, laughing.
+  her: One dance too many, is it? All right. Mind my feet.
+
+# date/6/night | With her eyes shut
+her: There's no music up here. I'll hum. No, I won't, you've heard me hum.
+It doesn't matter. She stands on your feet, in her stockings, and puts her arms round your neck, and you go round her room like that at about a mile an hour.
+her: I like it when I don't know what's coming. I didn't think I would. Don't tell anyone, I've got a name for organising.
+She shuts her eyes again. She does it on purpose, and turns her face up. It's the most trusting thing you've ever seen anybody do, and you kiss her for it, on the eyelids, on the mouth, down the side of her throat. You turn her round. You find the zip. It runs all the way to the small of her back, and your hand goes in after it, flat, against the warm.
+Both of her ears fold down, like somebody sinking into a bath.
+her [soft]: One. Two.
+She never gets to three. The back of her knees finds the edge of the bed and she takes you over with her, eyes shut, laughing, quite sure that it'll be there. She's got both feet wrapped round your ankles. You're still going round, a bit, the pair of you, or the room is.
+Somewhere below, the street door swings to. That's everybody in, then.
+
+# date/6/morning | Bruises
+You've both got bruises on your shins. You lie in the sun, comparing.
+her: That one was the piano. That was Mrs. Lomax. That one, I think, was you *enjoying* yourself. And I've got no idea at all what that one was.
+She's got a very fair idea. You can tell by the ears.
+Then she puts a cool foot on top of yours, under the blankets, and moves it: one, two, three.
+
+# date/6/not-tonight | Goodnight, ladies
+her: Same time next week? She says I've got promise. She said it like a doctor.
+She goes up the road by herself, waltzing. She does it properly, too, with her arms round nobody. At the top she lets nobody lead.
+
+# date/7 | The wrong train
+It was the right platform. You'll both always say that it was the right platform.
+her: That's a cow. There aren't any cows on the way to Harbourlight.
+You're on your way to Fernbrook. It's got a garden show on, and you've got a picnic, a parasol and no ticket. You're hardly off the train before a woman with a rosette has got hold of {her} by the elbow.
+steward: You're *late*! They're all wilting! Which one of you does marrows?
+? judge
+- own-up | Tell the woman there's been a mistake.
+  steward: They always say that.
+  She hangs a badge on each of you, bitterly.
+- marrows | Tell her that you do marrows.
+  {her} looks at you. You've never seen anybody look so proud.
+  her: And I'm sweet peas. I'm very strict.
+You judge the vegetables of Fernbrook for three hours. There are forty-one marrows, in cradles, and behind each one there's a dryad with her hands clasped.
+her: Good afternoon. And how are *you* feeling? Not you, dear. I was talking to the marrow.
+her: You can't give that one second. Look at her. She *sang* to it.
+In the end you give first prize to all forty-one. There's a silence, then uproar, then crying. You both leave by the back of the tent, quite fast, with a marrow.
+The last train home's at seven. You see it from the top of the hill, with all its windows lit.
+her: Doesn't it look *nice*? Oh, well.
+
+# date/7/invite | Two beds
+@place fernbrook
+There's a café with rooms, all glass, in the middle of somebody's orangery. The woman there's sorry. She's got one room left, and it's got two beds in it.
+You carry the marrow up. {her} looks at the beds. They're narrow, and they've got a good yard of carpet between them.
+her: Well, that's no use to anybody.
+She puts the parasol down. She gets her shoulder against one of them, and shoves it right across the room, until it meets the other with a bang.
+her: I'm asking, by the way. That was me asking. I thought I'd better get the furniture done first.
+? beds
+- stay | Push from the other side.
+  her: Mind the marrow!
+- not-tonight | Put the carpet back between you.
+  her: Suits me. I kick. You'll thank me at about four.
+  She's asleep in half a minute, with one arm hanging down across the gap, so that you've got something to hold.
+
+# date/7/night | All glass
+There's no ceiling, only panes, and leaves pressed up against them from outside, and a great many stars. You could be at the bottom of a pond.
+her: Nobody knows us here. Do you realise? We could be anyone. We could be *awful*. We could be people who don't return library books.
+She's trying to look like one of those, and there's a smile that she's having no luck with at all.
+You've got pollen on you. So has she, there's a yellow stripe of it down one arm, and you're careful about getting it off. You go up the inside of her wrist, and the crook of her elbow, and where her sleeve's slid down off the round of her shoulder. She's very quiet. She's got her hand spread on the back of your head, just resting, and her tail's moving on the covers like something in a slow river.
+her: I've been in a good mood since the cow.
+She draws you in by the waist, and rolls, and has you underneath her, right on the join between the two beds. It isn't a good join. You start to go down in the middle, both of you, very slowly, holding on to each other, as they slide apart.
+You end up on the yard of carpet, in all the blankets there are. She says it's perfect. She reaches up over the edge, feels about, and turns down the lamp.
+
+# date/7/morning | First prize
+There's a rosette on you. She's pinned it to the blanket. It's a red one, and she must've had it in her bag all along.
+her: It was very close. There were some *lovely* marrows.
+The sun's coming in through the leaves, and she's green and gold all over, and she's warm along the whole side of you. It's twenty to eleven. You both heard the early train. Neither of you said a thing about it.
+her: There's one at four. I looked it up. I thought we might miss that one as well.
+
+# date/7/not-tonight | The gap
+In the morning she's got a crick in her neck and she's still holding your hand.
+her: Did I kick?
+She kicked the wall, the parasol and the marrow. You tell her she was no trouble at all.

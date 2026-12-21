@@ -1,0 +1,270 @@
+% Uma Farm · her tiers. The bond road by daylight. It works whether or not her opening has been played.
+
+# met | A gross of bulbs
+@if piece/opening-2 = played
+  You've seen her save a street in an unreasonable bow. You've never seen her sign for a parcel. It's a different sort of nerve.
+@else
+  You've got eleven letters about Lamp Nine, and they're all from the same woman. This morning you've come to meet the handwriting.
+The van's parked across the front of the {work} with its doors open. {her} is standing in the road with her arms folded, between the driver and a crate as big as a wardrobe.
+her: I ordered *one*.
+bristow: Says here a gross.
+Juno Bristow drives the last tram at night and the parts van in the mornings. She's an orc, so when she reads out a delivery note, they hear it in the next quarter.
+her: I thought it meant the ugly kind! It was cheaper!
+bristow: A gross is a hundred and forty-four, love.
+Every window on the street has somebody in it.
+ockley: I've brought my tea, dear, so you take as long as you like.
+her: You. You're the mayor. Tell her she can't leave a hundred and forty-four light bulbs in a public road.
+? bulbs
+- law | Tell her she's right. There's a form for it.
+  her: Is there really a form?
+  There are two. Juno Bristow has both of them, signed. She's done this before.
+- lift | Take the other end of the crate.
+  her: That isn't what I asked for.
+  She takes her end, though, and she's quick to see that you've got the heavy one. She doesn't say so. Her ears do.
+It takes a quarter of an hour, and it won't go through the door frontways.
+her: Left a bit. No, *my* left. Now up. Now, how did they get it in the van? Did they build the van round it?
+It won't go sideways, either. You end up on the step with your knees touching, one on each side of it, getting your breath back.
+her: Eleven letters, and I'd got you all worked out. I had a speech. It was for somebody awful.
+She hears herself. She puts one hand over her eyes.
+her [shy]: It doesn't work on you at all. It needs somebody with a moustache. I'm going to stop now.
+ockley: Don't stop, dear, it's going ever so well!
+{her} opens the crate, for something to do. There are a hundred and forty-four bulbs in there, in paper, like eggs. She takes out one and holds it up to the light, and looks at you through it with one eye.
+her: It won't fit Lamp Nine. The council has to change the fitting, and the tram company says it's theirs, and I'll be up that ladder till I'm ninety.
+Then she puts the bulb in your hand and closes your fingers over it, one at a time, so you'll take it seriously.
+her: That's a loan. Bring it back, and don't you dare break it.
+? loan
+- when | Ask when she wants it back.
+  her [tease]: I'll be here Thursday. I'm always here Thursday. Wear something you can get dusty.
+- why | Ask what you're supposed to do with one bulb.
+  her [tease]: Worry about it. That way I know you'll come back.
+She goes in. The door sticks, and she has to kick it, and that rather spoils the exit. Above you, Mrs. Ockley writes something down.
+@earn tier/met
+
+# friend-1 | The rush
+Thursday, five to twelve. You bring back the bulb. {her} takes it, looks past you at the queue, and puts an apron over your head.
+her: Can you count?
+You can, as it happens.
+her: Can you be shouted at?
+The noon rush at the {work} lasts forty minutes. Nobody warned you, because nobody's ever been found afterwards to do the warning. The bell goes, and doesn't stop. Everyone wants the thing that's just run out. A woman with four dogs wants change for the tram, and so do the dogs.
+her: Morning, Bea, it's on the end. Yes, I know. No, I *know*. Mr. Lomax, that's not yours, put it down, that's the vicar's.
+She's wonderful at it. She steers you about by the elbows, out of the way, into the way, out again, without looking.
+her: Left. Other left! Now smile at the hat, she's had a dreadful week and it's her birthday.
+You smile at the hat. The hat doesn't smile back.
+crake: You've given me the wrong one. I shall be writing to the mayor.
+There's a silence. {her} has got her lips pressed together very hard.
+? complaint
+- grave | Promise that the mayor reads every single letter.
+  crake: I should hope so. I understand the new one's hopeless.
+  {her} has to go and stand in the back for a minute.
+- note | Offer to write it down for her.
+  You get *gross incompetence* down in full, and the councillor checks your spelling. Then she reads the badge on the lantern by your feet, and leaves without her change.
+At twenty to one the bell stops. {her} turns the sign round, leans on the door, and slides down it until she's sitting on the floor.
+You sit down too. Somebody's left, unaccountably, a leek.
+her: You counted wrong four times.
+her: You stayed, though. I had a man in from the college once, very sure of himself, and at twenty past he went out for some air and moved to Whitepeak.
+% he = the man from the college
+She finds half a bun in her apron, looks at it, and gives you the bigger bit without making anything of it.
+her: They'll be back at two. You don't have to be.
+? two
+- stay | Ask where she keeps the clean aprons.
+  She stares at you. Then she points, and she goes on looking at you after you've found them.
+- coffee | Say you'll fetch the coffee first.
+  her [happy]: Two sugars. And if she asks, it isn't for me, it's for the mayor. I've got a reputation.
+At five to two there are already six people outside, and one of them is a leek short. {her} ties your apron for you at the back. She does it with a proper bow, and she takes her time, and it's a good thing you're both facing the door.
+her: Right then, Thursday. Let's have them.
+@earn tier/friend
+
+# friend-2 | Whose lamp is it?
+@place assembly
+Item six on the council's list is Lamp Nine. It has been item six since spring. Items one to five are about a bench.
+You're in the big chair, so you don't get to argue; you only get to hit the table. {her} told you on the way in that if you do her any favours she'll never speak to you again.
+her: Good evening. It's a lamp. It's broken. I'd like it mended.
+She sits down. It's the shortest speech the Assembly has ever heard, and nobody trusts it.
+tibbett: There's the question of whose it is.
+Miss Tibbett keeps the forms. She's a dryad, and every pot plant in the room is leaning her way.
+tibbett: I've got two maps, you see, and they don't agree. On this one it's the city's. On this one it belongs to the trams, or it might be a Mr. Percival, who I'm fairly sure was a goat.
+% he = Percival, a goat
+crake: I must speak for the dark.
+Councillor Crake breeds moths. She's brought one. She says it's the only properly dark corner left in the quarter, and that Duchess has been very happy there.
+her: You've got a moth called Duchess?
+crake [soft]: She comes when she's called. One is not *meant* to have a favourite.
+? table-choice
+- order | Hit the table and ask {her} for the cake.
+  You ask the lady to tell the Assembly about last month's wedding cake. She does it with her hands. By the third tier, two councillors are holding each other.
+- moth | Hit the table and ask to meet the moth.
+  It takes ten minutes. Duchess is passed round. By the time she gets to {her} there's a truce of sorts, and one of them's sitting on the other's nose.
+  her: She's got lovely eyebrows, Councillor. She doesn't need *that* corner. She needs a corner.
+And {her} stops. You can see the idea get to her: both ears go up like a cat's tail.
+her [happy]: Give her the yard behind the baths. There isn't a lamp in it. There never has been, and nobody wants one, for reasons.
+The whole council knows the reasons. Several of them look at the ceiling.
+crake: Would it be *permanently* dark?
+her: I'll take the bulb out myself.
+tibbett: All those in favour? That's nine. Against? One. It's Mr. Percival. I'm so sorry, he's still on the register.
+Outside, on the steps, {her} walks in a small circle with her fists in the air. Then she comes back, all dignity, and straightens her sleeves.
+her: You didn't help me.
+? help
+- proud | Tell her you wanted to. Twice.
+  her [soft]: I know. I saw you sit on your hands. That's why I'm not cross.
+- percival | Tell her you were waiting to hear from Percival.
+  She laughs so suddenly that she has to hold on to you. She doesn't let go straight after, either.
+her: There'll be a form now, won't there? And then a man, and then there'll have to be a form about the man. I don't care. Come on, Mayor, I'm buying you a chip.
+It really is one chip. She'd come out without her purse.
+
+# friend-3 | The last tram
+@place last-tram
+You've missed it. You can see its back light going up the hill, and Juno Bristow waving out of the cab at the pair of you, quite kindly.
+It's a warm night, and you'd only meant to stay for one song. There's a band in the square.
+her: That's my fault. I said one more. I said it about six times, but in my defence I know all the words.
+She does. She knows about half of the tune.
+her: That's the last one till morning, you know. It's four *miles*.
+She doesn't sound sorry. She's looking at the tram's light the way other people look at a cake.
+her: She goes round by the river, you know. She has to stop at the bridge.
+? tram
+- go | Tell her to go on, then.
+  her [happy]: You're holding my shoes!
+- hold | Hold out your hand for her shoes.
+  She puts them in it. She's grinning like somebody about to steal a horse.
+And she runs.
+You've seen Umas run. The whole country has; it's on the radio on Saturdays. But this isn't for anybody. She goes up the middle of the tram lines in her socks, with her skirt in one fist and her tail straight out behind her, and she's laughing. You can hear it all the way up the hill, getting smaller.
+You're left with the shoes. They're very warm. You're not sure how to stand.
+Ten minutes later the tram comes back down the hill. Trams don't do that. It stops in front of you with a sort of sigh.
+bristow: She beat me to the bridge. In *socks*! Eleven tons, I've got here, and a clear road, and she went by me waving. Well, I've got to give her a lift now, it's a point of honour.
+{her} is in the front seat with her feet up, pink to the ears and enormously pleased.
+her: What kept you?
+You give her back her shoes. She doesn't put them on. The tram's empty, and she moves over by about half as much as she needs to.
+bristow: I'm not looking. I'm driving.
+For three stops nobody says anything. The street lamps go by, and the light goes over her and off, over her and off. Her shoulder's against yours. She smells of hot tram and somebody's lilac.
+her: I don't usually do that with people there. Run, I mean. Not like that. They always want to know what the time was.
+? there
+- glad | Tell her you're glad you were.
+  She nods. She goes on nodding for rather longer than the remark needs.
+- shoes | Say somebody had to hold the shoes.
+  her [soft]: Yes. That's what I mean, though.
+Lamp Seven goes by, then Lamp Eight. Then there's the dark bit.
+It's only four seconds long. In the middle of it, she puts her head down on your shoulder, as quick as a dare, and takes it off again before the light.
+bristow: Still not looking!
+
+# trusted | The letter from Silverbank
+The {work} is shut. The water's off for the whole street, there's a sign on the door, and it's eleven in the morning on a sunny day. {her} ought to be delighted.
+You find her inside with the blinds down. She's counting bulbs.
+her: A hundred and forty-three. I keep thinking there'll be a different number.
+her: I've done the shelves. I've done the thing you do the shelves with. What do people *do*?
+You sit down on the crate, and after a bit she sits down on the other end.
+There's a letter propped against the till. It's been opened and folded up so often that it's gone soft. It has a gold edge, and a bank tower at the top.
+? letter
+- ask | Ask her what it says.
+  her: It says I'm marvellous.
+- wait | Say nothing. Move over a bit.
+  She looks at the space you've made. It takes her a minute, and then she reaches up behind her and puts the letter in your lap.
+It's from a firm in Silverbank. They've seen what she does here. They'd like her to do it there, with thirty people under her and a door that opens by itself. The number at the bottom has a comma in a place where you've never seen one.
+It's three weeks old.
+her: I haven't told anybody. They'd be so *pleased* for me.
+Nobody's teasing anybody now. Out in the street a bucket goes over, and somebody says sorry to it.
+her: I'm meant to want it. It's the sort of thing you're meant to want. I've read it every night, and every night I think, who'd do the back door for them? You've got to kick it.
+her [sad]: And that's so *small*. I'd be turning that down for a door. I lie there feeling like the smallest person in the city.
+She says it to the bulbs. Then she makes herself look at you, and it's costing her something, and she does it anyway.
+her: I like it here. I like being shouted at through a window. I'm happy, and it's embarrassing, and I've never said it out loud in case somebody told me I could do better.
+? answer
+- small | Tell her it isn't small.
+  her: Isn't it?
+  You tell her about the noon rush, and the four dogs, and a woman on the top step who couldn't move. It takes a while. She cries a bit, crossly, and uses the good cloth.
+- choose | Tell her she could go, and that you'd carry the crate.
+  It isn't what you'd like, and she can hear that. She looks at you for a long time.
+  her [soft]: You'd hate it.
+  her: You'd hate it, and you'd still carry the crate. All right. That's what I wanted to know.
+She takes the letter back, and folds it once more, small, then smaller. Then she gets up, crosses to the counter that wobbles, and puts it under the short leg.
+She leans on the counter. It doesn't wobble.
+her: There. *Now* it's useful.
+From upstairs, very gently, somebody thumps on the floor with a broom.
+ockley: Is she staying?
+her: Mrs. Ockley! How long have you been listening?
+ockley: Since Tuesday three weeks ago, dear. I steamed it open. I've been worried sick.
+@earn tier/trusted
+
+# courtship | The twelfth letter
+Lamp Nine has a new fitting, a new bulb and a ribbon round it. There's bunting. Councillor Crake is there in black, on Duchess's behalf.
+crake: We don't hold with it, but we'd like it known that we came.
+{her} has to make a speech. She's been dreading it all week.
+her: It's on cards. I've got the cards. I've got them in my pocket, and I've got a clean handkerchief, and nobody's ever died of a lamp, have they? You'd have heard.
+tibbett: It's on, dear. Speak into the round part.
+{her} takes out her cards. She clears her throat, and the whole street hears it.
+her: "Dear Mayor. I have written to you eleven times about the lamp. This one isn't about the lamp."
+She stops.
+She looks at the card. It isn't a card. It's a sheet of blue paper, folded in four, and she's gone the colour of the ribbon.
+Nobody breathes.
+bristow: Is this the one about the voltage?
+ockley: *Shush*. Go on, dear.
+her [shy]: That's not... I've got the other one here somewhere. Hang on. It's ever so good, it's got a joke in it about a plug.
+It's a very quiet street, for one with two hundred people in it. {her} looks at the paper. She looks across all those heads, and finds you, down at the front by the switch. Then she puts the microphone behind her back, and it makes no difference at all, because it's still on.
+her: I was going to put it in your tray, on Friday, under the bins, and I was going to be on a *train* by the time you got to it.
+? letter
+- read | Ask her to read you the rest.
+  She unfolds it. Her hands aren't steady, and the paper's telling everybody.
+- say | Ask her to say it without the letter.
+  her: Without it? It took me nine drafts.
+  But she folds it up again, and holds on to it.
+her: I'm in love with you. I've tried it lots of ways round, and that's the shortest.
+her: I don't want anything from the mayor. I've got my lamp. I'd like to go out with *you*, on purpose, and have everybody know. Well. They do seem to know.
+? yes
+- yes | Tell her yes. You love her too.
+  You say it at the ordinary size, but you're standing by the round part.
+  The cheer goes up the street like a kite. Windows bang open that weren't even on this side. She comes down off the box through the bunting, and she's wearing some of it when she reaches you, and she takes hold of you by both hands.
+  her [laugh]: You said that into the microphone.
+  Then she kisses you. It starts out careful. It doesn't stay careful. One of her heels finds the switch.
+  Lamp Nine comes on.
+  It's a good light, warm, about the colour of toast. It gets as far as the kerb and the step and the two of you, and it doesn't look as though it means to stop.
+  crake: Oh, for heaven's sake. Oh, for heaven's *sake*. Look, Duchess. Look at them. No, I'm perfectly all right, it's the *glare*.
+  @earn tier/dating
+- not-yet | Tell her not yet, and mean the "yet".
+  You go up to her to say it, close to, so it's only hers.
+  She listens to all of it. She nods. Then she lets out a breath as though she's been holding it since the first draft.
+  her [soft]: That's all right. I got to say it. I thought I'd be sick on the bunting.
+  her: Ask me again when you like. I'm not going anywhere. I've got a counter that doesn't wobble.
+  She reaches past you and throws the switch, and Lamp Nine comes on, warm, about the colour of toast. When the cheer goes up she bows, twice, and it's only you who can see that her ears are still pink.
+
+# true-love | A hundred and forty-three
+It's the last tram, and you've got it to yourselves. {her} is in the front seat with her feet up. You've just gone past Lamp Eight, and she's holding your hand very hard.
+her: Juno, could you stop?
+bristow: I can't stop here, it's not a stop.
+her: *Juno.*
+The tram stops. Lamp Nine's shining straight in at the window. {her} turns round in her seat until she's facing you, kneeling up on it, which isn't allowed.
+her: I had a letter for this. I burnt it. I'm no good with letters, I always end up asking the council for something.
+her: So. Will you marry me? I'd like to be shouted at through a window with you for the rest of my life.
+? marry
+- yes | Say yes.
+  You say yes. You have to say it again, because Juno Bristow has started ringing the bell.
+  @if season = 4
+    ockley: A winter wedding! I'll have to knit something for the lamp post.
+  @else
+    tibbett: You'll want the street closed. There's a form. I've had it filled in since the bunting, I hope that isn't forward.
+  bristow: What about the light, though? You'll be dancing till all hours, and you've only the one lamp.
+  Then {her} goes very quiet, and goes indoors, and comes out backwards, dragging a crate.
+  her: I've got some *bulbs*.
+  There are a hundred and forty-three. It takes the whole street all afternoon. They go up from Lamp Nine to the baths and back again, on washing line, on tram wire, on a length of Councillor Crake's best silk.
+  her: Nobody drop one! If anybody drops one I'll cry, and I've only just done my face!
+  bristow: A hundred and forty-two!
+  At dusk you wait underneath them with the lantern in your hand.
+  tibbett: Left a bit, dear. No, that was right. No, where you were.
+  Then the door of the {work} sticks. You all hear it. There's a kick, and a lift, and there she is on the top step with the dress in both fists and confetti in her ears, before anyone's thrown any.
+  She ought to walk. There's a woman playing a trumpet, a very small one, and it's quite a slow tune. {her} looks down the street at you, under all those bulbs, and you see her decide.
+  She runs.
+  She gets to you well ahead of the music. She's out of breath, and laughing, and she's lost a shoe, and it's the shoe you end up holding while Miss Tibbett finds the page.
+  her: I promise to say it when I'm happy. Out loud, even if it's only about a door.
+  her: I promise to come home. I'll always be late and I'll always have run.
+  ? vow
+  - shoes | Promise that you'll always hold the shoes.
+    her [soft]: That's the one I wanted. How did you know that was the one I wanted?
+  - letters | Promise to answer every letter.
+    her [laugh]: Within ten working days?
+    You look at Miss Tibbett. Miss Tibbett, after a struggle, says that an exception can be made.
+  You kiss her. It isn't a short one. The lantern goes up like a bonfire, and every bulb on that street comes on, all hundred and forty-two of them, and nobody's touched the switch.
+  Mrs. Ockley leans out over her cushion with a whole bag of rice.
+  ockley: I *said* it was never the electrician! Didn't I say? I said it the minute I saw that light come up the road!
+  @earn tier/true-love
+- not-yet | Tell her you're not ready, and hold on to her hand.
+  She looks at you hard. She's got a good eye for when a thing's broken and when it's only not finished.
+  her: Not no?
+  You tell her it isn't no.
+  her [soft]: Then I'll ask you on some other tram. There's one every night.
+  She turns round, and sits down properly, and puts her head on your shoulder. She doesn't take it off again when the light comes.
+  bristow: Can I go now? There's a man at the bridge.
