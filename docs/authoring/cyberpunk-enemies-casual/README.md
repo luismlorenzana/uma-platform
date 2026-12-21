@@ -1,5 +1,17 @@
 # Uma Cyberpunk enemies in casual clothing
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> The current page is the [off-duty wardrobe](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-bosses.md#off-duty-wardrobe-and-splashes) section of the art repo's boss guide, and it wins
+> wherever this packet differs.
+> In a sibling checkout, it is under `../uma-art-authoring/docs/`; the new paths below start at its `content/uma-cyberpunk/`.
+>
+> | | This packet | Now |
+> | --- | --- | --- |
+> | Looks | Everyday clothes to her own taste | Four set looks: Reform, Quarters, dress and jacket, biker suit |
+> | Her studies | `enemies/casual/cast/tier-<n>/…` | `roster/actors/<actor-id>/off-duty/` |
+> | Approvals | `enemies/casual/approved/` | `roster/guest-cast/approved/`, as `kind: "casual"` |
+> | Published to | Uma Enemy Art | Uma Character Art, with the `--guest-cast` flag |
+
 Use this packet to author each Uma Cyberpunk enemy **off duty, in everyday clothes**, and record the owner's approvals in
 the local casual album. It is the enemy art's second cycle (P185): it follows the [enemy packet](../cyberpunk-enemies/README.md)
 step for step, but its studies, approvals and album are its own, apart from the combat looks.

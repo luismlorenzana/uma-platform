@@ -1,5 +1,9 @@
 # Uma Cyberpunk lieutenants: the workflow
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Use the art repo's [Lieutenant outfits](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-lieutenant-outfits.md),
+> which wins wherever this page differs. What changed is in the [packet's note](README.md).
+
 The steps for one lieutenant's look, in order. The [README](README.md) has the look, the paths and the approval cycle;
 the local enemy baseline (`enemies/brief.md`) has the style, the model, the ranks, the colour roles and the faction kits.
 

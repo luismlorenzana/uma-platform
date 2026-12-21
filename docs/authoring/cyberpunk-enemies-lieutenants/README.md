@@ -1,5 +1,17 @@
 # Uma Cyberpunk enemies: the lieutenants
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> The current page is [Lieutenant outfits](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-lieutenant-outfits.md) in the art repo, and it wins wherever this packet
+> differs. Every lieutenant is still an elf.
+> In a sibling checkout, it is under `../uma-art-authoring/docs/`; the new paths below start at its `content/uma-cyberpunk/`.
+>
+> | | This packet | Now |
+> | --- | --- | --- |
+> | Looks | The pilot suit first, the rest to be set | Four set looks: pilot suit, combat armor, outdoor, quarters |
+> | Her studies | `enemies/lieutenants/cast/tier-<n>/…` | `roster/actors/<actor-id>/` |
+> | Approvals | `enemies/lieutenants/approved/` | `roster/guest-cast/lieutenants/approved/` |
+> | Published to | Uma Enemy Art | Uma Character Art, with the `--guest-cast` flag |
+
 Use this packet to author the **lieutenants**: the three enemies who serve each boss, cast against each Uma in the Ranker
 (the cast page's Sub-bosses). It is the enemy art's third app (P200), beside the bosses' armour looks
 ([enemy packet](../cyberpunk-enemies/README.md)) and their casual looks ([casual packet](../cyberpunk-enemies-casual/README.md)):

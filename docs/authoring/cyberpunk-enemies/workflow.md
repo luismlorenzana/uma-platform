@@ -1,5 +1,9 @@
 # Uma Cyberpunk enemy authoring: the workflow
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Use the art repo's [Cyberpunk bosses](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-bosses.md) and [Boss armor](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-boss-armor.md), which win wherever this page differs.
+> What changed is in the [packet's note](README.md).
+
 The steps for one enemy look, in order. The [README](README.md) has the scope, the paths and the approval cycle; the local
 baseline brief (`enemies/brief.md`) has the Standard, the kits and the calls.
 
