@@ -1,4 +1,4 @@
-// Refiles the published character art from the old role folders into the Ranker's five groups (UC60, P259).
+// Refiles the published character art from the old role folders into the Ranker's five groups (UC60, P261).
 //   node scripts/regroup-art.mjs [--owners=<file.json>]            a dry run: reads the bucket, writes only its report
 //   node scripts/regroup-art.mjs --apply [--owners=<file.json>]    copies, checks every copy, then switches the indexes
 //   node scripts/regroup-art.mjs --clear=<report.json>             deletes the old copies one report lists, once the owner has agreed

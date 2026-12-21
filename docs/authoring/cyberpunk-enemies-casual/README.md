@@ -1,16 +1,9 @@
 # Uma Cyberpunk enemies in casual clothing
 
-> **Kept as a record since 21 December 2026. Don't start new work from this page.**
-> The current page is the [off-duty wardrobe](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-bosses.md#off-duty-wardrobe-and-splashes) section of the art repo's boss guide, and it wins
-> wherever this packet differs.
-> In a sibling checkout, it is under `../uma-art-authoring/docs/`; the new paths below start at its `content/uma-cyberpunk/`.
->
-> | | This packet | Now |
-> | --- | --- | --- |
-> | Looks | Everyday clothes to her own taste | Four set looks: Reform, Quarters, dress and jacket, biker suit |
-> | Her studies | `enemies/casual/cast/tier-<n>/…` | `roster/actors/<actor-id>/off-duty/` |
-> | Approvals | `enemies/casual/approved/` | `roster/guest-cast/approved/`, as `kind: "casual"` |
-> | Published to | Uma Enemy Art | Uma Character Art, with the `--guest-cast` flag |
+> **Retired (UC60, P261). Don't start work from this page.** The women it calls enemies are Heroines on the GEN, HSR, WUWA
+> and ZZZ boards. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
+> other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
+> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
 
 Use this packet to author each Uma Cyberpunk enemy **off duty, in everyday clothes**, and record the owner's approvals in
 the local casual album. It is the enemy art's second cycle (P185): it follows the [enemy packet](../cyberpunk-enemies/README.md)

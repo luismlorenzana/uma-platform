@@ -43,17 +43,16 @@ holds for it:
   ([enemy authoring](docs/platform-app/enemy-authoring.md), P253, P254). `pnpm ranker:pull`, then `pnpm ranker:authoring`, writes
   the handoff the story tree and the art albums read.
 - **One roster (UC60, P258):** the 200 Heroines are the Ranker's five groups, UMA, GEN, HSR, WUWA and ZZZ, filed by stable
-  actor id. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel. Any folder, album or flag that still says so
-  is a leftover being removed: never add to it or describe it as current.
+  actor id. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
+  (AP161–AP166, P261). The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the
   owner's word, after `pnpm -C ../uma-art-authoring run publish <game> --dry-run`; `--portraits` sends the crops, faces and
   recipe. The Farm's master data release is `pnpm art:release uma-farm`. Boards are published under
-  `character-art/<game>/<board>/<category>/` ([layout](docs/platform-app/art-layout.md)).
+  `character-art/<game>/<group>/<category>/` ([layout](docs/platform-app/art-layout.md)).
 - **Enemy Art:** the ranked enemy board is `../uma-art-authoring/content/<game>/enemies/`, published under
-  `enemy-art/<game>/<category>/`. Cyberpunk's guest cast (its Humans and lieutenants) is
-  `../uma-art-authoring/content/uma-cyberpunk/roster/guest-cast/`, published with `--guest-cast` to Character Art. Follow the
+  `enemy-art/<game>/<category>/`. It holds the 90 ranked enemies and never a Heroine. For Cyberpunk, follow the
   [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
 - **Uma sprites:** [docs/sprites/format.md](docs/sprites/format.md) and [pipeline.md](docs/sprites/pipeline.md) (CR1–CR34).
   They derive from original art, so they're private: `content/authoring/sprites/` and master data's private release only,

@@ -29,6 +29,6 @@ Local edits save to ignored `content/ranker-preview/parties/cyberpunk.json`. Eli
 - `pnpm ranker:plan` and hosted saves export `partyCasts.cyberpunk` with `schemaVersion`, `revision`, `updatedAt`, `parties` and `counts`. The export has 40 rows and records its `rankerRevision`. Each row has `number`, `wave`, `system`, `seats` and directed `relationships` by stable actor ID. An occupied seat has `id`, `identity`, `name`, `board`, source `franchise`, `tier`, `spot`, `leader` and `stale`. The tier is null if the character has no rank on that board. An open seat is null.
 - `counts` reports `placed`, `open`, `leaders`, `exactlyOneLeader`, `withoutSystem`, `stale`, `byBoard`, `bySystem` and `targets`. A board counts its placed seats, leaders and stale seats. An unplaced eligible leader counts for her board. System counts include assigned parties and the leaders seated in them.
 
-The legacy Cyberpunk Boss and Sub-boss cast still reads `enemyCasts.cyberpunk`. Quest parties use `partyCasts.quest`. Keep authored story, picks and original assets in the private stores.
+The earlier Cyberpunk casting and the Quest parties left the plan (AP162). Keep authored story, picks and original assets in the private stores.
 
 [Authoring handoff](ranker-authoring.md) · [Desktop page](previews/platform-app.html#cyberpunk-parties)

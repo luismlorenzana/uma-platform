@@ -1,24 +1,27 @@
 # Unified art folders
 
-Character Art uses `character-art/<game>/<people>/<category>/`. The game IDs are
-`uma-farm`, `uma-cyberpunk`, and `uma-quest`. The people are `uma`, `human`, `elf`, `devil`, and `angel`.
+Character Art uses `character-art/<game>/<group>/<category>/`. The game IDs are
+`uma-farm`, `uma-cyberpunk`, and `uma-quest`. The groups are the Ranker's five boards: `uma`, `gen`, `hsr`, `wuwa`,
+and `zzz` (UC60, P261). A Heroine is filed by her board in every game.
 Base Art, Expressions, Splash Art, and Sprites appear in that order. Duos and named collections can follow.
 Farm's regular Night outfit and matching scene use Base Art and Splash Art. The former numbered Pajama and
 Wedding Anniversary categories are retired from Character Art and the board-catalog publisher. Cyberpunk
 base-art slot 06 is retired. Combat sprites use their own format and category.
-The Ranker exports the public vocabulary as `artTaxonomy` while retaining the legacy stored slot and cast IDs.
-Devil uses the existing Tiefling lane and Angel uses the existing Aasimar lane.
+The Ranker exports the public vocabulary as `artTaxonomy`.
 
-Enemy Art uses `enemy-art/<game>/<category>/` for Uma Cyberpunk and Uma Quest. Its membership is the
-game's separate `enemyRanks` board. Cyberpunk's former Bosses, including their combat looks, are Humans.
-Its three former lieutenant groups are Elf, Devil, and Angel in Character Art.
+The old folders `human`, `elf`, `devil`, and `angel` are retired. Nothing writes there. Readers still accept them until
+their copies are deleted. `node scripts/regroup-art.mjs` refiles them: it is a dry run unless you add `--apply`, copies
+without overwriting, checks every copy, and then switches the indexes. Its report lists the old copies. `--clear=<report>`
+deletes exactly those, only with the owner's yes.
+
+Enemy Art uses `enemy-art/<game>/<category>/` for Uma Cyberpunk and Uma Quest. Its membership is
+[Enemies Authoring](enemy-authoring.md), the 90 ranked enemies. It never holds a Heroine.
 
 ## Local and hosted rollout
 
-- Local galleries add the canonical world and role routes. Existing review links and native authoring workspaces
+- Local galleries add the canonical world and group routes. Existing review links and native authoring workspaces
   are still resolvable. Canonical URLs may select a section by path; the legacy query parameters still open it.
-- The hosted landing tiles open the canonical libraries. Existing art is also reachable through `/art`
-  and `/enemy-art/legacy`. The signed-in reader validates per-category `index.json` entries and serves
+- The hosted landing tiles open the canonical libraries. Existing art is also reachable through `/art`. The signed-in reader validates per-category `index.json` entries and serves
   hash-named normal images under the allowed folders.
 - Keep each immutable image at one canonical path once every reader can resolve it. Preserve exact bytes,
   source approvals, cast identity, recipe inputs, and the previous release needed for rollback. Never migrate
@@ -74,7 +77,7 @@ The normal approved Art Authoring and Cyberpunk scene splash commands can run
 `node scripts/refresh-art-layout.mjs` from the Platform checkout after publishing their metadata. It checks newly
 approved media, updates canonical albums by generation, and moves those new objects to their library folders.
 A retry resumes any pending renames, and `--dry-run` validates the current plan without writing to the bucket.
-A scoped Farm Base Art selection can include the stable actor ID from each approved album next to the exact artwork ID and SHA-256. Their stable actor IDs override the shared role lookup and resolve the images to Farm's Uma catalog. The planner checks each pinned identity against the current Ranker franchise boards.
+A scoped Farm Base Art selection can include the stable actor ID from each approved album next to the exact artwork ID and SHA-256. Their stable actor IDs override the lookup by name, and each image goes to that Heroine's group. The planner checks each pinned identity against the current Ranker franchise boards.
 
 For a standalone Base Art delivery, use `--base-art=uma-farm` or `--base-art=uma-cyberpunk`. The refresh validates
 the chosen world's Base Art data and retains its existing non-Base Art catalogs and source mappings.
