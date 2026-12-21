@@ -44,7 +44,7 @@ holds for it:
   the handoff the story tree and the art albums read.
 - **One roster (UC60, P258):** the 200 Heroines are the Ranker's five groups, UMA, GEN, HSR, WUWA and ZZZ, filed by stable
   actor id. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
-  (AP161–AP166, P261). The art repo's roster check refuses a path that says so.
+  (AP161–AP166, P262). The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the

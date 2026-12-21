@@ -1,6 +1,6 @@
 # Tier authoring: one local Studio, eleven boards, and a career for every Uma
 
-> **2026-12-21 (P261): all of this page is history.** The Ranker is five boards of Heroines and one enemy ranking
+> **2026-12-21 (P262): all of this page is history.** The Ranker is five boards of Heroines and one enemy ranking
 > ([platform-app](../platform-app/README.md#one-roster-in-the-ranker-and-the-albums)); the boss boards and careers are retired.
 
 > **2026-11-16 (P192–P196):** the enemy boards rank **SS, S and F**, where F is "won't use" and never flows down (A and B

@@ -2,7 +2,7 @@
 
 Character Art uses `character-art/<game>/<group>/<category>/`. The game IDs are
 `uma-farm`, `uma-cyberpunk`, and `uma-quest`. The groups are the Ranker's five boards: `uma`, `gen`, `hsr`, `wuwa`,
-and `zzz` (UC60, P261). A Heroine is filed by her board in every game.
+and `zzz` (UC60, P262). A Heroine is filed by her board in every game.
 Base Art, Expressions, Splash Art, and Sprites appear in that order. Duos and named collections can follow.
 Farm's regular Night outfit and matching scene use Base Art and Splash Art. The former numbered Pajama and
 Wedding Anniversary categories are retired from Character Art and the board-catalog publisher. Cyberpunk

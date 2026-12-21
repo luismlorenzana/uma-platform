@@ -20,7 +20,7 @@ const entry = (outfitId: number, over: Partial<AlbumEntry> = {}): AlbumEntry => 
 })
 
 describe('Character Art (CA1)', () => {
-  it('shows a shared duo splash under both Farm identities while excluding unrelated sisters and Boss Ally participants', () => {
+  it('shows a shared duo splash under both Farm identities and under no unrelated sister', () => {
     const shared: UniverseLook = { id: 'shared', character: 'Pilot One', characterId: 9001, kind: 'splash', category: 'duo-splash', outfit: 'duo', title: 'Together', path: 'shared.png', bytes: 24, sha256: 'ab'.repeat(32), width: 2, height: 1, approvedOn: null, publishedAt: null,
       duo: { id: 'pair-one', members: [
         { castId: '9001', character: 'Pilot One', characterId: 9001, role: 'character' },

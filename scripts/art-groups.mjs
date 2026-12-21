@@ -1,4 +1,4 @@
-// Published character art is filed by the Ranker's five groups (UC60, P261):
+// Published character art is filed by the Ranker's five groups (UC60, P262):
 // character-art/<world>/<group>/<category>/images/<file>. The old role folders are only ever read, until they are cleared.
 export const ART_GROUP_IDS = ['uma', 'gen', 'hsr', 'wuwa', 'zzz']
 export const RETIRED_ART_FOLDERS = ['human', 'elf', 'devil', 'angel']

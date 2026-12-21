@@ -72,7 +72,7 @@ function remember(id, name, group, official = false) {
     candidates.add(actor)
   }
 }
-// The five groups say where her art goes (UC60, P261).
+// The five groups say where her art goes (UC60, P262).
 for (const { id, name, group, official } of boardArtActors(plan).values()) remember(id, name, group, official)
 for (const board of plan.rankerCanon.franchiseRankings) for (const tier of board.tiers) for (const { pick } of tier.slots) {
   if (pick) rememberOutfit(rankedOutfits, pick.outfitId, pick.identity)

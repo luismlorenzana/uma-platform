@@ -44,7 +44,7 @@ describe('the universe looks (CA4)', () => {
     json({ schemaVersion: 1, kind: 'universe-art', universe, title: 'Sky City', style: 'Invented Style', revision: 2, publishedAt: '2026-01-03T10:00:00.000Z', looks, ...extra })
   const nobody = () => null
 
-  it('keeps one shared duo image with outfit-aware participants and never assigns a Boss Ally a playable identity', async () => {
+  it('keeps one shared duo image with outfit-aware participants and refuses a member who is not a character', async () => {
     const members = [
       { id: '9001', name: 'Rider One', role: 'character' },
       { id: 's900102', name: 'Sister One', role: 'character' },

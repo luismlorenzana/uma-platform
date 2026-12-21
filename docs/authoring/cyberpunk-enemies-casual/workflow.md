@@ -1,6 +1,6 @@
 # Uma Cyberpunk casual enemy looks: the workflow
 
-> **Retired (UC60, P261). Don't start work from this page.** The women it calls enemies are Heroines on the GEN, HSR, WUWA
+> **Retired (UC60, P262). Don't start work from this page.** The women it calls enemies are Heroines on the GEN, HSR, WUWA
 > and ZZZ boards. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
 > other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
 > The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.

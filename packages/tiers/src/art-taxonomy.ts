@@ -7,7 +7,7 @@ export const ART_UNIVERSES = [
   { id: 'uma-quest', label: 'Uma Quest', legacy: 'high-fantasy', enemyBoard: 'quest' },
 ] as const
 
-/** Published art is filed by the Ranker's five groups (UC60, P261): `character-art/<world>/<group>/<category>/`. */
+/** Published art is filed by the Ranker's five groups (UC60, P262): `character-art/<world>/<group>/<category>/`. */
 export const ART_GROUPS = ART_FRANCHISE_BOARDS
 /** The old role folders. Nothing is written there; earlier copies stay readable until the owner clears them. */
 export const RETIRED_ART_FOLDERS = ['human', 'elf', 'devil', 'angel'] as const
