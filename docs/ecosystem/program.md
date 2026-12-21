@@ -1,6 +1,6 @@
 # The rebuild · tracks and board
 
-> **Status: 21 December 2026, just started (P260).** The owner asked for parallel tracks: one technical base for the three
+> **Status: 21 December 2026, under way (P260).** The owner asked for parallel tracks: one technical base for the three
 > games, stand-in story and art so everything is playable now, top-tier relationships and calendar, and a real RPG in each
 > game. This page is the plan and the live board. **Only the program session (the main one) edits it.** The technical
 > rules every track shares are in [contracts](contracts.md).
@@ -29,7 +29,7 @@ Measured on 21 December, in each repo's `main`:
 | **How it saves** | A journal of commands, replayed. Dexie, plus the cloud | A snapshot with receipts. Dexie, plus the cloud | A progress object in localStorage, plus the cloud |
 | **Its story player** | Its own | Its own, with the shared dialogue screen | Its own |
 | **Its art loader** | Its own | Its own | Its own, with two more for retired art |
-| **Places and people on screen** | Cards and painted maps; no HD-2D stage in Lanternwell | Cards and maps; the stage in some views | Boards on the stage; decks as menus |
+| **Places and people on screen** | Cards and painted maps; one HD-2D view, people at Home | Cards and maps; the stage in some views | Boards on the stage; decks as menus |
 | **Shared packages** | uma-kit 0.20, uma-stage 0.10 | uma-kit 0.18, uma-stage 0.3 and 0.10 | uma-kit 0.19, uma-stage 0.10 |
 
 So the base is sound and the layer above it isn't shared. That's where the rebuild starts.
@@ -54,6 +54,24 @@ What each RPG aims at, from the [canon](../canon/pages/combat.md) and [flavor](.
 |---|---|---|---|
 | **The feel** | Persona-style: hit a weakness and go again, pass the turn, all strike together, friends who power it | Octopath-style: shields and Breaks, points saved for one big turn, jobs, roads and towns in HD-2D | Front Mission and Triangle Strategy: rigs that break part by part, on a grid with height and facing |
 | **Where you play it** | The Hollow: a city's grey mirror, explored by night | Roads, towns, dungeons and castles | Missions on the ground, and the ship's bridge |
+
+## The first ten minutes
+
+The atlas's first pass (21 December) found that all three games read as web forms, the first fights win themselves, and
+the calendar and the Heroines are locked or empty for a long while. So every new edition is held to this, from the title,
+with a new save:
+
+| By minute | The player has | Track |
+|---|---|---|
+| **2** | Played a full-screen scene with a face, a place and a choice that got its own answer | Engine, Stand-in Story, Stand-in Art |
+| **5** | Won a fight they could have lost, against a foe they can see, using the game's own trick | That game's RPG |
+| **8** | Met a Heroine, seen her page, and found something to do with her today on the calendar | Life |
+| **10** | Heard music and hits, and never met a word nobody explained | All of them |
+
+- **Sound:** no game has any today. The engine owns playing it (a slot, like art, with volume and mute). Stand-in Art makes
+  the stand-in music and effects, after its battle figures. Each track names the moments that need a sound.
+- **Teaching:** each track teaches its own system, in play, the first time it matters.
+- **Words:** no internal or leftover word on a player's screen.
 
 ## The order
 
@@ -124,14 +142,14 @@ request.
 
 | Track | State | Now | Waits on |
 |---|---|---|---|
-| **1. The atlas** | Starting | First run | Nothing |
-| **2. The engine** | Starting | Contracts v1, then the packages | Nothing |
-| **3. Stand-in story** | Starting | One road per game | Nothing |
-| **4. Stand-in art** | Starting | The list of slots | Nothing |
-| **5. Relationships and calendar** | Starting | The definition | Nothing |
-| **6. The Farm's RPG** | Starting | The definition | Nothing |
-| **7. Quest's RPG** | Starting | The definition | Nothing |
-| **8. Cyberpunk's RPG** | Starting | The definition | Nothing |
+| **1. The atlas** | First pass in: ten ranked gaps | Dates, the ship, Quest's castle, then the capture tool and pages | Nothing |
+| **2. The engine** | Contracts version 1 written, in review | Publishing the types, then the engine | Its own CI |
+| **3. Stand-in story** | Working | One road per game | Nothing |
+| **4. Stand-in art** | Working | The slot list and battle figures | Nothing |
+| **5. Relationships and calendar** | Working | The definition | Nothing |
+| **6. The Farm's RPG** | Working | The definition | Nothing |
+| **7. Quest's RPG** | Working | The definition | Nothing |
+| **8. Cyberpunk's RPG** | Working | The definition | Nothing |
 
 ## What happens to the work in flight
 
