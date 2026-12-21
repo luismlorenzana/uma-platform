@@ -112,7 +112,7 @@ the owner moves someone in the Ranker
 | Plan it, faces and crops | `pnpm run publish <game> --only <ids> --portraits --dry-run` |
 | Publish, on the owner's word | The same without `--dry-run`, one after the other |
 | Quest's albums | `pnpm quest:publish --dry-run`, then for real |
-| Enemies | `pnpm run publish uma-cyberpunk --enemies` |
+| Cyberpunk's guest cast (Humans and lieutenants), to Character Art | `pnpm run publish uma-cyberpunk --guest-cast` |
 
 It goes to `gs://uma-platform-content`: pictures under names made from their hash, then the index last. Then:
 

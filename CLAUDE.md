@@ -46,8 +46,8 @@ holds for it:
   recipe. The Farm's master data release is `pnpm art:release uma-farm`. Boards are published under
   `character-art/<game>/<board>/<category>/` ([layout](docs/platform-app/art-layout.md)).
 - **Enemy Art:** the ranked enemy board is `../uma-art-authoring/content/<game>/enemies/`, published under
-  `enemy-art/<game>/<category>/`. Cyberpunk's guest roster is `../uma-art-authoring/content/uma-cyberpunk/roster/enemies/`,
-  published with `--enemies`. Follow the
+  `enemy-art/<game>/<category>/`. Cyberpunk's guest cast (its Humans and lieutenants) is
+  `../uma-art-authoring/content/uma-cyberpunk/roster/guest-cast/`, published with `--guest-cast` to Character Art. Follow the
   [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
 - **Uma sprites:** [docs/sprites/format.md](docs/sprites/format.md) and [pipeline.md](docs/sprites/pipeline.md) (CR1–CR34).
   They derive from original art, so they're private: `content/authoring/sprites/` and master data's private release only,
