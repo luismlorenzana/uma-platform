@@ -8,12 +8,17 @@ export const escHtml = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').rep
 export const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[*`]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const PILLAR = (t) => (/^(Uma )?Farm\b/.test(t) ? 'farm' : /^(Uma )?Quest\b/.test(t) ? 'quest' : /^(Uma )?Cyberpunk\b/.test(t) ? 'cyber' : '')
 
-/** How relative links are written while a page renders: `pages` are the set's own names, `base` re-bases the rest. */
-let links = { pages: null, base: '' }
+/** How relative links are written while a page renders: `pages` are the set's own names, `base` re-bases the rest. With
+ * `repo` (a set two folders deep), a link to the repo's root goes to GitHub: the preview serves docs/ only. */
+let links = { pages: null, base: '', repo: '' }
 const href = (u) => {
   if (/^([a-z]+:|#|\/)/i.test(u)) return u
   const own = u.match(/^([\w-]+)\.md(#.*)?$/)
   if (own && (!links.pages || links.pages.has(own[1]))) return `${links.pages?.get(own[1]) ?? own[1]}.html${own[2] ?? ''}`
+  if (links.repo && u.startsWith('../../')) {
+    if (!u.startsWith('../../docs/')) return links.repo + u.slice('../../'.length)
+    u = '../' + u.slice('../../docs/'.length)
+  }
   // the canon's pages open in their built form from the other set
   return links.base + u.replace(/canon\/pages\/([\w-]+)\.md/, 'canon/site/$1.html').replace(/canon\/README\.md/, 'canon/site/index.html')
 }
@@ -147,14 +152,14 @@ export function render(md) {
 }
 
 /** One page. nav: [file, label][]; pages: source name → output name for links inside the set; base: prefix for other
- * relative links (the site folder may sit deeper than its sources). */
-export function page({ name, label, md, nav, brand, sub, home, css, source, pages = null, base = '', note = '' }) {
-  links = { pages, base }
+ * relative links (the site folder may sit deeper than its sources); repo: where links to the repo's root go. */
+export function page({ name, label, md, nav, brand, sub, home, css, source, pages = null, base = '', repo = '', note = '' }) {
+  links = { pages, base, repo }
   const { html, toc } = render(md)
   const h1 = (md.match(/^#\s+(.*)$/m) ?? [, label])[1]
   const bar = nav.map(([n, l]) => `<a href="${n}.html"${n === name ? ' class="on"' : ''}>${l}</a>`).join('')
   const side = toc.map(([id, t]) => `<a href="#${id}">${escHtml(t.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1'))}</a>`).join('')
-  links = { pages: null, base: '' }
+  links = { pages: null, base: '', repo: '' }
   return `<!doctype html>
 <html lang="en">
 <head>

@@ -86,8 +86,9 @@ export function outputs() {
   for (const [src, name, label] of PAGES) {
     const md = src === 'paths' ? out.get('paths.md') : read(join(dir, `${src}.md`))
     out.set(`site/${name}.html`, page({
-      name, label, md, nav, pages, base: '../', brand: 'Uma Ecosystem', sub: 'repos · story · art · sessions', home: 'index.html',
-      css: 'canon.css', source: `uma-platform/docs/ecosystem/${src}.md`, note: 'private repo: never a public URL',
+      name, label, md, nav, pages, base: '../', repo: 'https://github.com/luismlorenzana/uma-platform/blob/main/',
+      brand: 'Uma Ecosystem', sub: 'repos · story · art · sessions', home: 'index.html', css: 'canon.css',
+      source: `uma-platform/docs/ecosystem/${src}.md`, note: 'private repo: never a public URL',
     }))
   }
   return out

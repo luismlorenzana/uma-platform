@@ -41,15 +41,11 @@
     },
     {
       "name": "docs",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4401",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "docs"
+        "scripts/docs/serve.mjs",
+        "docs",
+        "4401"
       ],
       "port": 4401
     },
@@ -109,15 +105,11 @@
     },
     {
       "name": "story-canon",
-      "runtimeExecutable": "python",
+      "runtimeExecutable": "node",
       "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4327",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "docs/canon/site"
+        "scripts/docs/serve.mjs",
+        "docs/canon/site",
+        "4327"
       ],
       "port": 4327
     }
