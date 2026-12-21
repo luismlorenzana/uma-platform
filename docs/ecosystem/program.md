@@ -85,8 +85,7 @@ now        ATLAS ───────────► ranked gaps ────�
 later                                                                  the owner plays, we iterate
 ```
 
-Nobody waits. Until the engine's packages land, each track builds against the shapes in [contracts](contracts.md), inside
-its own folder.
+Nobody waits. Each track builds against `@luismlorenzana/uma-engine` ([contracts](contracts.md)), inside its own folder.
 
 ## How we know what's built
 
@@ -143,9 +142,9 @@ request.
 | Track | State | Now | Waits on |
 |---|---|---|---|
 | **1. The atlas** | First pass in: ten ranked gaps | Dates, the ship, Quest's castle, then the capture tool and pages | Nothing |
-| **2. The engine** | Contracts version 1 written, in review | Publishing the types, then the engine | Its own CI |
+| **2. The engine** | [Contracts](contracts.md) version 1 out as uma-engine 0.1.0 | 0.2.0: scenes, packs, art, saves and sound; then `/next` in each game | The owner: read access to the package for the three games |
 | **3. Stand-in story** | Working | One road per game | Nothing |
-| **4. Stand-in art** | Working | The slot list and battle figures | Nothing |
+| **4. Stand-in art** | Working | The slot list, battle figures, then sound | Nothing |
 | **5. Relationships and calendar** | Working | The definition | Nothing |
 | **6. The Farm's RPG** | Working | The definition | Nothing |
 | **7. Quest's RPG** | Working | The definition | Nothing |
