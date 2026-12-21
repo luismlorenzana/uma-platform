@@ -38,7 +38,7 @@ her: It's a big quarter. There could be any number of people in it who like a tr
 She turns it up, though, and she has to sweep the same bit of floor until it's finished.
 
 # talk/met/5 | The duck
-her: You can't walk home in that. Here. It's the only one I've got, and I want it back, and I don't want any remarks.
+her: You can't walk home in that rain. Here. It's the only umbrella I've got, and I want it back, and I don't want any remarks.
 The handle's a duck's head. The duck looks surprised to be there.
 ? duck
 - remark | Make one remark.
@@ -63,7 +63,7 @@ There's a bench outside {work}. There's one free place on it, and a woman you've
 her: Tell her it's you, or she'll hit you.
 ? seat
 - who | Ask since when you've had a seat.
-  her: Since Monday. People kept asking me where you'd got to, as if I'd know. So now when they ask I can say, not there, there's {their} seat.
+  her: Since Monday. People kept asking me where you'd got to, as if I'd know. So now I just point at the bench, and say, see that? That's {name}'s.
 - sit | Sit down in it at once.
   The string bag inspects you, and moves over.
   her: Budge up a bit more. I've got a right to that end, I sanded it.
@@ -80,9 +80,13 @@ her: I'm only saying there's a right way to cut toast, and that there are people
 She takes a bite out of the evidence, and won't be drawn on the subject of crusts.
 
 # talk/friend/3 | A point of honour
-bristow: You tell her from me it doesn't count. I had a full load that night, and a wardrobe.
-her: You had one passenger, and she was asleep! I'll give you the wardrobe.
-bristow: Thursday. Bridge and back. I'll take the wardrobe *off*.
+@if piece/friend-3 = played
+  bristow: You tell her from me it doesn't count. I had a full load that night, and a wardrobe.
+  her: You had one passenger, and it was *me*! I'll give you the wardrobe.
+@else
+  bristow: You tell her from me that she couldn't. Not in front of a tram. Not with a clear road, all the way to the bridge.
+  her: You stop for *dogs*, Juno!
+bristow: Thursday, then. Bridge and back.
 They shake hands on it with you in between them, so that for a moment you're shaking hands as well.
 her: You'll have to hold the watch. You're the only person in the city they both think is honest. I told them you can't count, but they said that's not the same thing.
 
@@ -250,7 +254,7 @@ They're on the backs of your knees. They're like two fish.
   her: Half the pillow. And you've got to stop breathing in like that whenever I move.
 
 # talk/true-love/3 | The one that's left
-There's one bulb left in the crate, in its paper. She won't use it. She's put it on the mantelpiece, next to the clock.
+There's one bulb that never went up, in its paper. It's the one she lent you. She's put it on the mantelpiece, next to the clock.
 her: It's in case.
 You ask her in case of what.
 her: I don't know. In case we ever have a really dark one. I'd like to know there was one in the house, that's all, and I'd like you to know where it is.

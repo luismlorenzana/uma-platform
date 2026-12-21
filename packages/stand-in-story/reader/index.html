@@ -81,7 +81,7 @@ const PRONOUNS = { they: ['they', 'them', 'their'], she: ['she', 'her', 'her'], 
 const keep = (key, value) => { try { localStorage.setItem('stand-in-' + key, value) } catch {} }
 const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } catch { return null } }
 
-const who = { heroine: kept('heroine') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Robin', pronouns: kept('pronouns') ?? 'they' }
+const who = { heroine: kept('heroine') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Ash', pronouns: kept('pronouns') ?? 'they' }
 let game = 'farm', mode = 'play', piece = 'opening-1'
 const state = { played: {}, choices: {}, tier: {} }
 const road = () => data.roads.find((r) => r.game === game)

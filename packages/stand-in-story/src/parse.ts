@@ -108,6 +108,9 @@ function parseSteps(rows: Row[], file: string, cast: ReadonlySet<string>): Step[
       steps.push({ say: who!, line: line!, ...(mood ? { mood: mood as Mood } : {}) })
       continue
     }
+    // A line that lost its line break: "She waits. her: Well?"
+    const glued = /(?:^|[.!?…*] )([a-z][a-z0-9-]*)(?: \[[a-z]+\])?: /.exec(row.text)
+    if (glued && cast.has(glued[1]!)) fail(`"${glued[1]}:" is stuck inside a narration`)
     steps.push({ narrate: row.text })
   }
   return steps

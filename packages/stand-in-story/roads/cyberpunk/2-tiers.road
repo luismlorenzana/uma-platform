@@ -3,27 +3,28 @@
 
 # met | The same voice
 @place channel
-0140. The bridge. One chair, one light. There's a whole ship behind you, and nobody in it.
+0140. The bridge. One chair, one light. There's a whole ship behind you, and you could count who's in it on one hand.
 Click.
-her: Is that you?
+her: Is that the one who sounds like somebody reading out a bus timetable?
 ? me
 - depends | "That depends who's asking."
-  her: It *is* you. Good. I've tried this four nights running, and all I got was a man who sells fish.
+  her: It *is* you! Good. I've tried this four nights running, and all I got was a man who sells fish.
 - timetable | "The next bus is at six."
   Nothing. Then somebody laughs, a long way off, as if she's got a hand over her mouth.
-  her: I shouldn't have said that. About the timetable. I'd had a bad day.
+  her: I meant it nicely. It's a very *good* timetable.
 % he = a man who sells fish
 @if piece/opening-2 = played
   her: You counted for me. In the yard. I never saw who I was saying thank you to, and it's been driving me up the *wall*. I am up the wall, actually. I'm on a roof.
 @else
   her: I heard you on here. You were talking some woman through a pump, and you never raised your voice, and I thought, I wonder who that is. I'm on a roof, I've got time to wonder.
-You can see her, just, on an old mast camera. A chimney, and somebody sitting with her knees up. She's looking at the wrong bit of sky.
+her: There's an old camera up here, on a mast. It's just turned round. Is that *you*? ...All right. You can look. I'm the one with the soup.
+She's got her knees up, against a chimney. She waves a spoon at the wrong bit of sky.
 her: So here's how it works. We get one question each. You don't have to be clever. I'll go first. Are you *safe*, where you are?
 ? safe
 - yes | "Yes. It's quiet here."
   her: Is it? That sounds lovely. That sounds a bit awful, too.
 - think | "I think so. Nobody's ever asked."
-  her: Well, that's my question gone. I'm not wasting it, though. Ask me it tomorrow, and I'll *mind* the answer.
+  her: Well, I'm asking. That's my question gone, and I'm not having it wasted. I'll ask you again tomorrow, and I'll *mind* the answer.
 her: Your go.
 ? question
 - roof | Ask what she does up there.
@@ -85,7 +86,7 @@ her: I don't usually take anyone. On that round. I didn't think that I'd want to
 
 # friend-2 | Lap forty
 @place ring
-The ship got there. It took its time. There were five of them, stood in a door.
+The ship got there. It took its time. There were five of them, stood in a door, and eighty more behind.
 0310. They've been aboard for nine hours, and you haven't gone down yet. You've been picking up a coffee and putting it down again.
 The ring corridor goes all the way round, and there's never anybody in it.
 Feet. Fast. Then you're on the floor, and so's she, and so's the coffee.
@@ -103,17 +104,19 @@ her: Say something boring. Say... do the buses.
   It goes right across her face, like a light being carried through a house.
 - hello | "Hello, {her}."
   Both her ears go up, all the way, and she hasn't been asked.
-her: You're *you*. You're here. You've got a face! It isn't the one I gave you. No. It's better, I'd got the ears wrong.
+her: You're *you*. You're here! You're on the same *floor*. I'd been picturing a chair with a hat on it.
 log: Captain on deck.
 her: *Captain?*
 log: Captain on floor.
-her: You said you had a *chair*. All those nights! I asked you what you did, and you said you *answered* things! I called you *Timetable*!
-You say that you'd liked it.
+her: And you never *said*! All those nights, and you never once said *Captain*! I called you *Timetable*!
+You'd liked it.
 her: You're bleeding a bit. Give me that hand. It's only a sleeve, I've got another one on the other side.
 She takes much longer over it than it needs. She's never seen the hands, either.
 her: That was lap forty. I couldn't sleep. It's two hundred and twelve metres, and nobody's told me to stop. So I got some chalk.
 It's by hatch nine. Strokes, in fives, floor to shoulder.
 her: It's how far it is. Back to {place}. I worked it out in laps. It's eleven million. About.
+log: Under *purpose of travel*, she put *return*.
+her: Don't read it *out*, log.
 Neither of you says the next bit.
 her: I know. I did the sum, and I sat there for a bit, and then I did a lap.
 ? lap
@@ -128,6 +131,7 @@ She does one stroke on the wall. She does a very small one next to it.
 her: That's yours. Oh, and here. It's got a bit of coffee on it.
 It's an envelope. It's got your name on.
 her: Not while I'm *stood* here! Same time tomorrow, Captain. Bring a lid.
+You open it by hatch nine. It's one line, and the spelling's dreadful. *Dear Timetable. I don't know where you live. I'd like to.*
 
 # friend-3 | Five
 @place bridge
@@ -142,6 +146,7 @@ ally1: *She was behind us. She said go, so we went. She was holding the door.*
 - call | Call her name on the open channel.
   You do it once a minute. You do it the same way every time, so she can use it to walk along.
 - hold | Hold the hatch open.
+  You read out the hatch number, once a minute, on the open channel, so she'll know which.
   log: Hatch six is open. Regulations allow ten minutes.
   log: That is ten minutes.
   log: The log has not noticed what time it is.
@@ -175,7 +180,7 @@ her: Five. That's what you're waiting for, isn't it? I'm saying it. *Five.*
 0420. You've been to the ring corridor. She isn't in it.
 her: It's open. Mind the step.
 The lights are off. She's on the deck with her back to the bunk. There's a red light, down low, going on and off.
-It's on her ankle.
+It's on her ankle, in a grey steel band. They put one on everybody, in {place}. Green for walking. Red for anything quicker.
 her: It's supposed to be dead. It's been out of range since I came aboard. It did that at midnight, and it won't stop.
 You thought that came off. Everyone aboard thinks that it came off.
 ? light
@@ -230,12 +235,12 @@ Dark. It's like being inside a stone.
 her: Right. I've got ninety seconds. I've practised, it takes eleven, and don't say anything, because I'll lose my place.
 ? dark
 - listen | Tell her that you're listening.
-  her: I know you are. You always are. It's *awful*.
+  her: I know you are. You always are. It's *awful*. Give me your hand. No, that's the *rail*.
 - hand | Find her hand on the rail.
   It turns over, and gets hold of yours.
   her: That's cheating. That was my last line.
 her: I love you. I'd like to be with you. Not aboard, I'm already *aboard*. I mean with.
-It's the first time you've ever heard her out of breath.
+It's the first time you've ever heard her rush.
 her: That's it. That was nine. I left out a joke.
 And the lights come up. There are eleven people on that bridge, every one of them very busy with something.
 log: Jump complete. Seventy-one seconds.
@@ -251,7 +256,7 @@ her: I love the Captain. I'm asking {them} out. You can put it under *navigation
   her: No. It's the opposite of one. Write that down as well.
   She pulls, and she kisses you, there, in front of the navigation. Somebody drops a cup. It goes on after the cup's stopped rolling.
   ally1: Can I breathe?
-  ally4: I had them down for *spring*. I've lost a week's pudding.
+  ally4: I had them down for *Signal*. I've lost a week's pudding.
   ally2: I had them down for the rail.
   log: Entry closed.
   her: Leave it open.
@@ -277,7 +282,7 @@ her: I want to do a lap with you. One. Then I'm going to ask you something, and 
 ? lap
 - run | Run it with her.
   her: Lift your *knees*. You're not posting them.
-  ally4: It's still only got *elements*.
+  ally4: Is that a run? It's got *elements* of one.
 - slow | Tell her you'll go at your own pace.
   her: What pace is that? Is that it? Is that you going?
   She falls in next to you, with her hands in her pockets. Sixty people inspect the ceiling.

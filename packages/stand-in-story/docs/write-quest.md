@@ -38,7 +38,7 @@ teller, but it should have one: somebody who was there, who's biased, and who'd 
 | **courtship** | She makes it a contest and then loses on purpose |
 | **true-love** | An oath with her hand on the Empty Crown. The one time it behaves |
 | **Her asking** | She says exactly what she wants and enjoys watching you hear it |
-| **Every night** | The storyteller leaves. Each time, she's got a different excuse |
+| **Every night** | The storyteller leaves, with a different excuse each time. **The Heroine shuts the door,** never the storyteller |
 | **ending** | Her town's attacked again, and this time look who comes |
 
 ## The scene to beat

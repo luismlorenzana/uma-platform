@@ -20,7 +20,7 @@ her: You could look *now*, though. If you'd got a minute.
 
 # talk/met/3 | Interviews
 her: So what do you *do*? She fights, she fights, I fight. You've got a box.
-You explain about the Crown, and the law, and the fifty thrones. It takes some time.
+You explain about the Crown, and the law, and the fifty thrones, properly this time.
 her: So you're in charge.
 ? charge
 - no | Tell her nobody's in charge.
@@ -66,7 +66,7 @@ You're awake. She's been asking since midnight.
 her: What do you think bats *talk* about?
 ? bats
 - each-other | "Each other, mostly."
-  her: That's awful. That's just like home.
+  her: That's awful. That's just like *us*.
 - upside | "How odd we look, all upside down."
   She doesn't say anything for ages. You think she's dropped off.
   her [laughing]: *All that blood in our feet*, they're saying. *She'll go off like a cork.*
@@ -83,8 +83,8 @@ her: You needn't *use* it. I just thought, if anybody comes at you, you could be
   thrupp: One floorboard!
 
 # talk/friend/3 | Hair
-her: Can you do plaits? She does them too tight, and *she* does them crooked, and if I do it myself I look like a rope.
-She sits down on the floor between your feet without waiting for you to say. You make a start. It's a lot of hair, and there are twigs.
+her: Can you do plaits? It's for the tail. {ally1} does them too tight, and {ally2} does them crooked, and I can't *reach*.
+She sits down on the floor in front of you without waiting for you to say. You make a start. It's a lot of tail, and there are twigs.
 her: You're good at this. You're *really* good. What are you doing, is that a fishtail? Don't stop.
 You've finished. You did finish a while ago. Neither one of you is about to bring it up.
 her: Have you done the back? Do the back *again*.
@@ -112,8 +112,12 @@ She turns over the page. She's got a bit of pie on her sleeve.
 # talk/friend/6 | The captain writes
 gall: "Dearest {her}. I've burned down a mill and I thought of you."
 Captain Gall reads out her own post. She doesn't trust the mail.
-gall: "It's lonely at the front of an army. How's your little friend with the box? Has {name} said anything yet?"
-her [shy]: Said anything about *what*?
+@if piece/friend-2 = played
+  gall: "It's lonely at the front of an army. How's your friend with the box? Has {name} named the day yet?"
+  her [shy]: Named *what* day?
+@else
+  gall: "It's lonely at the front of an army. How's your friend with the box? Has {name} said anything yet?"
+  her [shy]: Said anything about *what*?
 gall: "P.S. Nothing. Forget I said it. Burn this."
 She rips it up. She eats it, to be sure, and salutes, and goes.
 
@@ -153,9 +157,9 @@ her: Ooh. Ooh, you're *strong*. Oh, no.
 her: People always ask me how I got this. I say a griffin.
 It's on her thumb, about as long as a bean.
 her: Do you want to know what it is? It's a cheese grater. I'll kill you if you tell.
-You explain about yours. It was a drawer.
+You tell her the one about the drawer. Everybody's got one about a drawer.
 her [laughing]: That's *worse*! Oh, that's so much worse! That's in the ballad, when they write yours. *And lo, a drawer.*
-She kisses it better, before she's thought. She looks up at you with her mouth still there.
+She kisses your thumb better, before she's thought. She looks up at you with her mouth still there.
 her: So! *Cheese!* It's all in the wrist!
 
 # talk/trusted/5 | Practising being rude
@@ -196,7 +200,7 @@ her: It had more on it.
   her: It's yours! I just gave it to you!
   thrupp: One orchard, part.
 She's got mud to the elbows.
-her: Did I do it right? I've never courted anyone. I asked Gall, and she said to bring a *goat*.
+her: Did I do it right? I asked Gall how you court a person, and she said to bring a *goat*.
 You tell her she's done it right.
 
 # talk/dating/3 | What she likes
@@ -234,7 +238,8 @@ her: Oh, the *humming*. Is it always the same one? Nobody's to say anything. We'
 her: Kiss for luck.
 You give her a kiss for luck. She gets as far as the door.
 her: I think that one went wrong. I felt it go. Do it again, and lean on it.
-You lean on it. ally1: Is she *coming*? They've started the war!
+You lean on it.
+ally1: Is she *coming*? They've started the war!
 her: One more. It's a big war.
 
 # talk/true-love/1 | Titles
@@ -256,7 +261,7 @@ her: That was *wolves*.
 - evidence | Call in the wolves as witnesses.
   thrupp: I've got it down as a *siege*.
 
-# talk/true-love/3 | The nineteenth verse
+# talk/true-love/3 | The twentieth verse
 landlady: There's a new verse, my loves! It's you two, and the *cow*!
 The tavern sings it at you with its hand on its heart, and it gets every single thing wrong.
 her: We should tell them that's not how it went.

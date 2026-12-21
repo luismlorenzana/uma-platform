@@ -92,6 +92,9 @@ her: Is it food?
 # gift/4 | Off the record
 her: Hold out your hand. Don't look. You're *looking*.
 It's cold, and about as big as a coin. It's a disc of grey steel, polished up, with a hole through it.
-her: It's from the thing. The band. I cut out the bit where the light was.
-You don't know what to say.
-her: You needn't say anything. I was going to chuck it out of the airlock. And I thought, no. I had to carry it for all that time, and it never did a thing for me. It can work for *you*. Put your keys on it.
+@if piece/trusted = played
+  her: It's from the band. I cut out the bit where the light was.
+  her: You needn't say anything. I was going to chuck it out of the airlock. And I thought, no. I had to carry it for all that time, and it never did a thing for me. It can work for *you*. Put your keys on it.
+@else
+  her: It's a washer. It's off the first thing I ever mended aboard. Everything else in there had gone, and that hadn't.
+  her: You needn't say anything. I was going to sling it. And I thought, no. It hung on. I know somebody like that. Put your keys on it.

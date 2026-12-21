@@ -14,7 +14,7 @@ her: Crown up, sweetheart. Next to me. Let's go and ruin somebody's afternoon.
 
 # ending | The gate, again
 They've got a new gate, in {place}. It's been up for a week.
-You'll remember where you were. You'd got your feet in the hot spring. {her} had just said that she could smell pie. And then that horn went, up on the hill, and I saw her put down her glass.
+You'll remember where you were. You'd got your feet in the water. {her} had just said that she could smell pie. And then that horn went, up on the hill, and I saw her put down her glass.
 reeve: There's three *thousand* of them!
 gall: Well, don't look at *me*! I'm in a towel!
 It's a duke. He's got a real army, with maps. He's come for the castles, and the Crown, and he's starting at the beginning.
@@ -28,7 +28,7 @@ They're shaking. They work. She could have gone.
 She stays where she is. And she does what she did before. She looks round, to see who's coming.
 ? gap
 - next | Go and stand next to her.
-  Not behind. You'd promised.
+  Not behind, this time. Next to.
   her [tender]: There you are.
 - turnip | Get out the turnip.
   You've always got a turnip. She laughs, out loud, with her head back, just the way it goes in verse eleven.
@@ -36,10 +36,14 @@ She stays where she is. And she does what she did before. She looks round, to se
 reeve: Budge up. I've brought my rake.
 harpy: Excuse me. Mind the feathers. I've got four ladies here in the full *Fortress*, and we can't turn round.
 landlady: Evening, my loves. That's all thirty-one of us. We've brought our rolling pins.
-player-queen: *And lo!* I've got the horse!
+@if piece/date/4 = played
+  player-queen: *And lo!* I've got the horse!
 gall: Two hundred! *Fall in!* I don't *care* what you're wearing!
-And at the back, over the top of the hill, there's another hill. It's got a goat on it.
-hill: Is it a *party*?
+@if piece/date/7 = played
+  And at the back, over the top of the hill, there's another hill. It's got a goat on it.
+  hill: Is it a *party*?
+@else
+  And at the back, there's a goose, with a hat on.
 {her}'s stopped looking round. She's got her hand over her mouth. She was only ever looking to see if there was somebody next to her, and it's everyone. It's everyone she ever met.
 Down in the road, it's gone quiet. The duke gets out his paper. He's lost his place.
 gall: May I? Can I do it? *Please*, can I do it?
@@ -58,7 +62,7 @@ her: You were there for all of it, weren't you? Every bit. You should tell someb
 thrupp: Oh, I've got it written down.
 And I have. It's all on there. Every chair. How did you think I knew?
 So I tell it, now. I've told it in forty taverns, and it gets a bit bigger. And tonight you've come in out of the rain, the pair of you, with that box on your back, and asked if anyone was sitting here.
-her: It *should* have been a swan. I've always said.
+her: It was a *swan*, that goose. I've always said.
 She's got her head on your shoulder, and her boots up on my satchel. And you've let me get the whole way through to the end, and you haven't put me right once.
 *Ting.*
 thrupp: Well, that's me told. Landlady! The usual, for my friends!

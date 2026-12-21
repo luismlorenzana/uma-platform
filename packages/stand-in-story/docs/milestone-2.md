@@ -50,7 +50,8 @@ condition, `@if temperament = cool`. The pack grows by about a third.
 | `party/<n>/won` | The home they came from, given back | One |
 | `banter/<n>` | Two lines each on the way in, on the way out, and when someone goes down | 40 |
 
-Four of the five have no temperament of their own yet, so this gets much better after step 1.
+Four of the five have no temperament of their own yet: an outside reader could swap most of their lines, all but the hungry one's.
+So this gets much better after step 1.
 
 ## 3. Foes
 

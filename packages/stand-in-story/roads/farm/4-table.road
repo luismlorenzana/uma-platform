@@ -20,13 +20,13 @@ her: Who's everybody? You're going to ask me who's everybody.
   her: Mrs. Ockley. Once. She was being evicted from her own kitchen at the time, and she'd have said anything.
 - fork | Take a forkful, bravely.
   The fork stands up on its own. You both look at it.
-You have chips in the end, out of the paper, on the back step with the door propped open. The pie's outside too. In the morning it's still there, and Geoffrey's gone.
+You have chips in the end, out of the paper, on the back step with the door propped open. The pie's outside too. In the morning it's still there, and the pigeon's gone.
 
 # meal/3 | Company
 Juno Bristow's cooking tonight. When an orc asks you to supper, you go hungry the day before.
 bristow: That's just the bread. Don't fill up. Is she always that thin?
 her: I'm *here*, Juno, I'm sitting next to you.
-bristow: She ran my tram into the ground on a cheese roll. Imagine it with potatoes!
+bristow: She runs like that on a *cheese roll*! Imagine it with potatoes!
 A dish goes past that needs two people. You're given a spoon of your own, and it's a serious spoon.
 ? spoon
 - more | Ask for seconds.

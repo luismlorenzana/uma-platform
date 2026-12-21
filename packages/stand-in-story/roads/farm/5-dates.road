@@ -12,19 +12,19 @@ You lose the washing-up. You lose the bins. By nine o'clock you've lost the whol
   You look at her. She looks at you. Very slowly, the seven of cups slides out of her cuff and lands in the buttons.
   her [laughing]: That's been in there since *March*! I'd forgotten I had it!
 - cheat | Say nothing, and start cheating back.
-  It's the best game of cards either of you has ever had. By ten there are six queens on the table.
   her: Tram ticket. Picture of a horse. I think you'll find that's a run.
+It's the best game of cards either of you has ever had. By ten there are six queens on the table.
 The window's open. Somebody down the road is practising the trombone, and not getting anywhere. She's got her feet in your lap, and she's counting up her buttons as though they were money.
 her: That's the bins, and Thursday, and you've got to say something nice about my pie.
 her: I haven't had such a good evening since I don't know when, and we haven't even been out.
 
 # date/1/invite | One more hand
 She shuffles. She does it for a long time, for somebody who was in such a hurry to deal.
-her: One more. I'll tell you the stakes first, so it's fair.
-She deals you five cards, and puts her own five down on the table, face up. There's nothing there. There isn't a pair. It's the worst hand you've ever seen.
-her [shy]: Stay tonight. That's what I'm playing for. I'm not bluffing, look, I've got nothing. I just want you to.
+her: One more. We're not playing for anything, this one. I only want you to see what I've got.
+She puts her five down on the table, face up. There isn't even a pair. It's the worst hand you've ever seen.
+her [shy]: That's me. That's all of it. I'm no good at bluffing, not about this. I'd love you to stay tonight.
 ? hand
-- stay | Put your cards down. She wins.
+- stay | Put your cards down, face up. Stay.
   She doesn't even look to see what you had.
 - not-tonight | Tell her not tonight, and keep the cards.
   her: That's fair. I did only have a six.
@@ -86,11 +86,11 @@ She runs, of course. She runs the whole way up the road with you on the end of h
 Her door sticks as well.
 her: Oh, not *now*. Kick it. Kick, then lift!
 Then you're inside with your back against it, and she isn't laughing any more.
-her: I've been good all day. I've been *so* good. There were people in.
+her: I've done twelve things today. I did them all in *order*. I'm finished with order.
 She smells of {work}, and she's still got a pencil behind one ear. You take it out. You run your thumb up the ear itself, slowly, all the way to the tip, and her knees go. They really do. You've got to catch her.
-her [tender]: That's not fair. Do it again.
+her [tender]: Oh, you've found the *off* switch.
 You get as far as the bed by a sort of agreement. She pulls you down after her by your sleeves, and wraps a leg round yours in case you'd thought of leaving. The keys are still in her hand. She throws them, without looking, and they miss the hook, and the table, and go off somewhere under everything.
-her: Leave them. Leave them! We're shut.
+her: Leave them. Leave them! Get the door. Kick, then lift. *There.* We're shut.
 
 # date/2/morning | Lost property
 It's ten to eight, and she's on her hands and knees in a shirt that isn't hers, looking under the bed for the keys.
@@ -98,7 +98,7 @@ her: They can't have gone *through* the floor.
 There's a queue outside {work}. You can hear it from here.
 ockley: It's not like her! She's never late! Shall I send somebody up?
 her: *No!*
-You find the keys in the end. They're in the bed. They've been in there the whole time, and you've each got the print of one.
+You find the keys in the end. They're in the bed. They've been in there the whole time, and she's got the print of one right across her shoulder.
 
 # date/2/not-tonight | Twelve
 She locks up, and tries the door, and tries it once more for luck.
@@ -115,7 +115,7 @@ bristow: I've got a twelve-minute break and a flask. Don't touch anything.
 She goes behind the shed. {her} looks at the cab. You can see her not touching it, with every muscle she's got.
 ? cab
 - bell | Tell her nobody said anything about the bell.
-  She rings it. She rings it eleven more times. Down in the city a dog starts up, and then all of them.
+  She rings it. She rings it eleven more times. On the twelfth, the whole apple tree lets go, and most of it's on the tram.
   her [happy]: I'm going to be told off! I'm going to be told off by an *orc*!
 - drive | Ask if it's hard to drive.
   her: It's one handle. How hard could it be with one handle?
@@ -138,7 +138,7 @@ her: I'm not going to say we'll have to wait for it to stop. It'll stop in ten m
 
 # date/3/night | The tram company's hut
 There's one bunk, and one blanket, and it says *PROPERTY OF THE TRAMS* on both. The stove ticks. You're soaked, the two of you, and laughing about it, and you hang things up on the signal levers until there's a kind of washing line.
-Her hair's come down. She wrings it out over the bucket and catches you watching, and she doesn't do the next bit quickly.
+She wrings out her tail over the bucket and catches you watching, and she doesn't do the next bit quickly.
 her: You could help. I'm all buttons, back there.
 You help. There are nine. You find out that if you go slowly enough down the back of her dress, her tail starts to keep time. By the last one she's turned round, and she's got both arms about your neck, and the dress is only staying up on one side out of politeness.
 her [tender]: I'm warm now. Feel. I'm warm all the way through.
@@ -170,7 +170,7 @@ bristow: Well, *somebody's* got to do it.
 - villain | Push {her} forward. She'd make a wonderful villain.
   She fights you for about a second. Then somebody hands her a cloak, and she laughs, and it goes right along the back of the wall. Four people hiss. She's in heaven.
 - horse | Volunteer to be the horse.
-  You're a very good horse. {her} is the highwayman, and she rides to the rescue holding on to your shoulders, and shouts *faster* a good deal more than it says in the picture.
+  You're a very good horse. {her} is the highwayman, in somebody's good cloak, and she rides to the rescue holding on to your shoulders, and shouts *faster* a good deal more than it says in the picture.
 crake: I know the countess. I've done her for years. In my kitchen. If it would *help*.
 She gets up on a crate.
 crake: Then I shall *jump*, sir! And the sea may have me!
@@ -195,10 +195,10 @@ She's got a plan, and it involves the rug. It's a good plan. You're down on it i
 her: This is the bit they never show.
 She unties the cloak at her throat, and it goes. What she had on underneath it follows as far as her elbow and gets stuck, and she lets you see to that. You put your mouth where the strap was. She says your name, only the once, in quite a different voice. It isn't the highwayman's.
 her: Come on. Up. That's a *hard* floor, and I've got a perfectly good bed.
-She walks backwards to it without looking behind her once, as though she's been over the ground. She falls on it, and you fall on her. The fire can see to itself. So can the door, and it does, with a click.
+She walks backwards to it without looking behind her once, as though she's been over the ground. She falls on it, and you fall on her. The fire can see to itself. She puts out a foot for the door, and misses, and gets it the second time.
 
 # date/4/morning | Second showing
-There's a tapping on the wall by your head. It's Mrs. Ockley's side.
+There's a tapping on the wall by your head. Next door's got Mrs. Ockley round for breakfast.
 ockley: Did they get there all right, dear?
 {her} puts the pillow over her face. The whole of what you can see of her goes scarlet.
 ? wall
@@ -245,7 +245,7 @@ her: I could be polite and say we'd better get dressed. I don't want to get dres
 # date/5/night | Salt
 It's all stripes in there, where the sun gets in between the boards. They go across the cushions, and over the wall, and over her.
 You do as you were asked. You start at the shoulder. She tastes of the sea, and she's hot from the day and cool from the water, both, in patches.
-her: Warm. Cold. Warm. Ooh, that's, no, go back. You missed a bit. You missed *several*.
+her: Warm. Cold. Warm. No, go back, you missed a bit. You missed *several*.
 She peels one strap down herself, since you're being slow about it. It leaves a pale line on her skin and you follow that with your mouth. Her tail's still wet. It wraps round your leg, and you both yell, because it's freezing.
 her [laughing]: Sorry! It's got a mind of its own. It *likes* you.
 Then you're down in the cushions in a heap, laughing, with her on top, and all the stripes have moved round on to her back. You can feel them with your hand. Warm, cool, warm. She stops laughing, and looks at you as if you'd said something, and kisses you as though you're going to be examined on it.
@@ -305,7 +305,7 @@ She never gets to three. The back of her knees finds the edge of the bed and she
 Somewhere below, the street door swings to. That's everybody in, then.
 
 # date/6/morning | Bruises
-You've both got bruises on your shins. You lie in the sun, comparing.
+She's got bruises all up her shins. She lies in the sun, going through them.
 her: That one was the piano. That was Mrs. Lomax. That one, I think, was you *enjoying* yourself. And I've got no idea at all what that one was.
 She's got a very fair idea. You can tell by the ears.
 Then she puts a cool foot on top of yours, under the blankets, and moves it: one, two, three.

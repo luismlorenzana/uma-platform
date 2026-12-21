@@ -86,7 +86,9 @@ The seven, so a week never repeats:
 
 1. **Set things up early and use them late.** The hatbox, the turnip, the brass hook, the lid. The player should get there
    half a second before you do.
-2. **Every scene works alone.** Everyday pieces come in any order. If a line leans on another scene, put it behind `@if`.
+2. **Every scene works alone, down every branch.** Everyday pieces come in any order, and the player only saw one of your
+   options. An outside reader found 45 problems in the first draft, and about 20 were a line that assumed the other answer or a
+   skipped scene. Play each option once, and if a line leans on another scene, put it behind `@if`.
 3. **Give the other people wants, too.** The moth's owner, the raider captain, the cook. They're why it feels lived in.
 4. **Nobody's jealous, and nobody's the only one** (UC63). They compare notes about you.
 5. **The best choice has no right answer.** Two ways to be kind, or two ways to be silly, each with its own reply.

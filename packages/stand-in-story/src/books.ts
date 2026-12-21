@@ -48,7 +48,7 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'dance-hall', name: 'The dance hall' },
       { id: 'fernbrook', name: 'Fernbrook' },
     ],
-    silent: { her: 'Marigold', name: 'Robin', work: 'the workshop', home: 'willowmere', allies: ALLY_NAMES },
+    silent: { her: 'Marigold', name: 'Ash', work: 'the workshop', home: 'willowmere', allies: ALLY_NAMES },
     dates: ['contest', 'hands', 'walk', 'night-out', 'contest', 'dance', 'walk'],
   },
   quest: {
@@ -74,7 +74,7 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'riverbank', name: 'The riverbank' },
       { id: 'castle-ball', name: 'A castle, uninvited' },
     ],
-    silent: { her: 'Marigold', name: 'Robin', work: 'the mill', home: 'muddlebrook', allies: ALLY_NAMES },
+    silent: { her: 'Marigold', name: 'Ash', work: 'the mill', home: 'muddlebrook', allies: ALLY_NAMES },
     dates: ['table', 'hands', 'walk', 'night-out', 'quiet', 'dance', 'walk'],
   },
   cyberpunk: {
@@ -104,7 +104,7 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'her-cabin', name: 'Her cabin' },
       { id: 'lark', name: 'Lark' },
     ],
-    silent: { her: 'Marigold', name: 'Robin', work: 'the pump room', home: 'lowgate', allies: ALLY_NAMES },
+    silent: { her: 'Marigold', name: 'Ash', work: 'the pump room', home: 'lowgate', allies: ALLY_NAMES },
     refrains: ['thank you for walking'],
     dates: ['table', 'hands', 'quiet', 'night-out', 'quiet', 'dance', 'walk'],
   },

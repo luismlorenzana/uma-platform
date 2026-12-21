@@ -6,7 +6,7 @@ her: One evening. *One.* We go in, we sit down, we eat, we go home, and nothing 
 landlady: Best table! There's a cloth! Oh, it's *you*. I'll take the cloth.
 Over in the corner a very striking bailiff's got her pencil out, just in case.
 her: Look at me. I'm sitting. I'm using a *napkin*.
-A big woman comes past and knocks her beer in her lap.
+A big woman comes past and tips a whole beer into {her}'s lap.
 her: That's quite all right.
 gall: Is she *ill*?
 {her} smiles. There's a vein in her neck I could've played a tune on.
@@ -14,8 +14,8 @@ gall: Hey! That woman called you a *turnip-puller*!
 her: I expect she's had a hard day, Captain.
 ? help
 - hand | Take her hand under the table.
-  her: Keep hold of that. If it goes up, *pull*.
-- distract | Ask her about the cow and the tower.
+  her: Keep hold of that. If it goes up, *pull*. I'm going to think about cows.
+- distract | Ask her how she'd get a cow up a tower.
   her: Right, so, you'd want ropes, and you'd want a very calm *cow*. Did that woman just spit in my soup?
 Then a drunk picks up the fiddle player and throws her at the bar.
 Every head in the room turns round to {her}. She's gone purple. And very slowly she picks up her spoon.
@@ -29,7 +29,7 @@ thrupp: *Ha!* I mean, one chair.
 landlady: There's the good room. It's got a door that locks, and a bed that's been in the family since the war.
 {her}'s already got the key. She's got it round her finger, and she's swinging it.
 her: I've been good all evening. I've been *so* good. I've got a whole evening's worth left over, and I want to spend it on you.
-her: Come upstairs. I'm asking nicely, because I'd like to see your ears go. *There* they go.
+her: Come upstairs. I'm asking nicely, because I like it when you forget what you were saying. *There* it goes.
 ? key
 - stay | Take the hand with the key in it.
   her: *Goodnight, everybody!*
@@ -39,15 +39,15 @@ her: Come upstairs. I'm asking nicely, because I'd like to see your ears go. *Th
 # date/1/night | A bed that's survived worse
 There are fourteen stairs, and she kissed you on nine.
 her: Mind your head. Mind your *head*. That was the lamp. We'll pay for the lamp.
-She's got you through the door backwards. She stops there, with her hands on the wall either side of you, and she looks. She's got all the time in the world, and she's never had that before.
+She's got you through the door backwards. She stops there, with her hands on the wall either side of you, and she looks.
 her: I'm going to do this *slowly*. I've never done a thing slowly in my life, so you'll have to tell me if I'm doing it wrong.
 She isn't doing it wrong.
 her: Now me. No, I'll do it. I want to watch you *watch*.
 She shrugs the one shoulder, and lets the whole business slide down her arm and hang there off her elbow, and grins at you. Her tail's going like a flag. You catch it, and run it through your hand, right down to the tip, and all the boasting goes out of her in one breath.
 her [tender]: Oh, that's cheating. That's *cheating*, do it again.
 She takes a run at the bed. She's got you by both hands, so you go too, and it goes *crack*, and it holds. There's a foot hooked round the back of your knee.
-her: See? It's been through a *war*. It can put up with us.
-That's when I noticed the time. I'd got chairs to count. I pulled that door to, and I counted them twice.
+her: See? It's been through a *war*. It can put up with us. Hang on. The door!
+She got it with a boot, from there, first go. I was only on the stairs. I'd got chairs to count, and I went down and counted them twice.
 
 # date/1/morning | The other leg
 At Dawnbell the bed gives up. It does it quite gently, one leg at a time, like a cow lying down.
@@ -74,7 +74,7 @@ her: No, everybody says that. There's always a handle, and nobody knows what it'
 ? handle
 - why | Ask what'd happen if you did.
   her: I don't know! I've lain awake!
-  You both look at it. It's red. It's a very *smooth* handle.
+  You both look at it. It's red. It's a very *smooth* handle. To this day, you each say that it was the other one.
 - lean | Lean on something else. Anything else.
   You lean on a shelf. There's a string on the shelf. It goes round a wheel and over a beam, and it comes down on the handle.
 reeve: What was that? Was that the *handle*? Who touched the *handle*?
@@ -85,7 +85,7 @@ her: We've got a *spa*! What does that do to the Bill?
 thrupp: I'll have to turn it over and start on the *back*.
 
 # date/2/invite | Overtime
-You're the pair of you soaked to the skin and boiled pink. It's getting dark. There's a loft over {work}, with a ladder. She's wringing out her shirt. She's still in it.
+You're soaked to the skin, the pair of you, and boiled pink. It's getting dark. There's a loft over {work}, with a ladder. She's wringing out her shirt. She's still in it.
 her: I should send you home. You've done your day. You've done about a hundred *years*.
 her: There's a stove up there, and a lot of clean sacks, and nobody comes till Dawnbell. I've been watching you lift things since *breakfast*, and I'd like to put in for some overtime.
 ? loft
@@ -102,10 +102,10 @@ her: There. That's us shut. Now help me with this, it's stuck, it's stuck to *ev
 The shirt has to be peeled, that's the only word for it, up off her back an inch at a time, and she stands there with her arms up and steams. You put your palm flat on the small of her back, under the wet.
 her: *Freezing!* Don't you dare move it. I'll warm it up.
 She does, too. She walks you backwards into the sacks till your legs give, and comes down on top with a knee either side.
-her: I've been thinking about this since you put that apron on. I had it all worked out. I'd got as far as the *bow*.
+her: It was the apron that did it. I was *fine* until the apron. I'd got as far as thinking about the bow.
 Her ears are brushing the beam. There's straw coming down, and steam going by outside the window, all gold.
 her: Come here. I'm off the clock.
-There's a trapdoor. I was just underneath it, with a lantern, wanting a word about the shelf. I heard somebody laugh. I thought, the shelf'll keep.
+I was down in the yard, with a lantern, wanting a word about the shelf. I heard somebody laugh. I thought, the shelf'll keep.
 
 # date/2/morning | Clocking on
 Six women come in to start work at Dawnbell. They look at the ladder hole. There isn't any ladder in it.
@@ -162,7 +162,7 @@ her: My legs are still going. I can't make them stop. Feel that!
 You feel that. There's a hum in her, like a struck bell. You kneel down and take her boots off, one, then the other, and roll down a stocking, and she stops humming.
 her: You're not to rush. *Everybody* does fast. I want to be done like the long way round.
 So you take the hedge out a leaf at a time. You find the place just behind her ear where the fur's like a mole's.
-her: That's nothing. That's just where I'm, that's, *oh*. Has that always been there?
+her: That's nothing. That's just my *ear*. Has that always been there?
 It turns out that you can fold up a hero of the realm with one finger. She goes down on that bed as if you'd cut the string, and she takes a good handful of you with her, and crosses her heels behind you.
 her [tender]: *Stay.* Stay there. There. Hello.
 That's you posted. The boar's bell went, down in the yard, and I had to run for it.
@@ -179,7 +179,7 @@ You had to run. She carried you for some of it.
 The boar does breathe on you.
 her: Better? You've gone a nicer colour. She *likes* you!
 She sits there on the edge of the hay cart till you've got both your legs back, swinging hers.
-her: Here. Half of it's yours. I'm keeping the half with the ribbon, because I'm the one that *caught* it.
+her: Here. Half the bouquet's yours. I'm keeping the half with the ribbon, because I'm the one that *caught* it.
 
 # date/4 | The Tragedy of the Ham
 @place mirrorgate
@@ -211,7 +211,7 @@ You're behind the painted sea, and she's got greasepaint on and somebody else's 
 her: They want us again tomorrow! They want us to do a *week*!
 She's got you by the front. She notices, and she doesn't let go, she takes a better grip.
 her: She's lent me her dressing room. It's got a couch in it like a dead whale, and a *lock*.
-her: You came up on that stage. You great soft thing. I want to shut a door and thank you till you can't stand up.
+her: You came up on that stage. You great soft thing. I want to shut a door, and kiss you till you can't stand up.
 ? couch
 - stay | Say that the critics can wait.
   her: The critics can *watch the horse*.
@@ -220,6 +220,7 @@ her: You came up on that stage. You great soft thing. I want to shut a door and 
 
 # date/4/night | Behind the painted sea
 There's one candle, and forty mirrors. There are forty of her taking off the wrong ears.
+She turns the key on the lot of them.
 her: Which of us d'you want? Careful. That one *bites*.
 You go to the right one. She shuts her eyes for a second.
 her: You didn't even look. How did you know? I'd have had to *count*.
@@ -231,7 +232,7 @@ You kiss her instead, all the way along her collarbone.
 her: Or that. That's good, too. I'd come back for that. I'd buy a *season ticket*.
 She tips over backwards, with a good deal of drama, and drags you down along the couch after her.
 her: *And lo.*
-Then somebody blew out the candle. I was only there to return a wooden bosom. I hung it on the handle and went home.
+Then the light went out, under the door. I'd only come to return a wooden bosom. I hung it on the handle and went home.
 
 # date/4/morning | Notices
 There's a review pushed under the door.
@@ -301,7 +302,7 @@ gall: I'll do the north side first.
 
 # date/5/not-tonight | A walnut
 She does dry your back. She does it like somebody rubbing down a horse, and hums.
-her: You've got a freckle there. Did you know that? No, how would you? I'm not telling you where. I found it, it's *mine*. You can have it in a year, if you're good.
+her: You hum as well, did you know that? When somebody's drying your back. It's a tiny little tune. I'm not telling you which. I found it, it's *mine*. You can have it in a year, if you're good.
 
 # date/6 | Uninvited
 @place castle-ball
@@ -352,7 +353,7 @@ her: That's all that's keeping it up. I've been thinking about it *all night*. I
 You pull. She turns with it, once round, like the last dance, and it slides down off her shoulders, and she steps out over the top of it as pleased as a cat on a shelf.
 her: Now you go *that* way.
 She pushes you with one finger. The bed's behind you. She made sure of that. She comes down after you with her tail up, and draws the curtains, the left, then the right, and puts her face out in the middle.
-her: *Goodnight*, Bailiff.
+her: *Goodnight*, whoever's on the stairs.
 I'd only come up to see about the window.
 
 # date/6/morning | A small matter of a flag
@@ -374,7 +375,7 @@ her: That was better. That was *nearly* better. Where's my shoe? A dog's got my 
 In the morning there's a parcel on your step from the castle, with a shoe in it, and a very nice letter from a dog.
 
 # date/7 | A hill with a view
-her: I've found the *perfect* hill.
+her: I've found the *perfect* hill for a picnic.
 It's a lovely hill. It's round. It's got a little wood on top.
 her: You see? It's quiet, there's no bandits, and there's no *lever*. It's only a hill. What could go wrong with a hill?
 The hill breathes in.
@@ -395,7 +396,7 @@ hill: What's far?
 Well, there's nothing else you can do. You have your lunch, with your feet hanging over the edge of the world.
 her: Wave! There's one waving back! *We're on a hill! It's fine!*
 By teatime you've got snow, and by supper you've got the sea.
-her: I've never been anywhere without *running*. It's all always been going the other way.
+her: I've never been anywhere without *running*. It's always just been a blur, with a hedge in it.
 She's got her cheek on your shoulder. There's a goat up there as well.
 her: Has it been here the whole *time*?
 hill: That's Kevin.
@@ -438,4 +439,4 @@ her: Tell her there's no hurry. Tell her we'll have the *scenic*.
 
 # date/7/not-tonight | Constellations
 her: Greater Ham. Lesser Ham. That's the Goose, look, *Rampant*. And that one, low down, with the nice ears, that's the Bailiff. She'll be worried about us, you know.
-I was. I was worried *sick*.
+Somebody was. Somebody was worried *sick*, I happen to know.

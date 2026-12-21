@@ -19,8 +19,7 @@ her: What can you see? From where you are?
   her: That's not a view, that's a *cupboard*. Hang on. I'll do mine. There's the water tower. There's Mrs. Anders's washing, she's left it out, she'll be sorry. There's one star.
   her: You can have the star. I'm not using it.
 - her | Tell her: a woman on a roof.
-  Hiss.
-  her: You *can't*. Can you? Which arm am I waving? ...Oh, that's horrible. How long have I had soup on my chin?
+  her: That thing still *works*? All right, then. Which arm am I waving? ...Oh, that's horrible. How long have I had soup on my chin?
 
 # talk/met/3 | What do you do?
 @place channel
@@ -71,12 +70,12 @@ her: It's an open channel. Nobody's *got* to hang up. I'll put it down here next
 # talk/met/7 | Channel check
 her: Bridge, this is {work}. Is this thing on?
 You tell her it's on.
-her: Good. There's a noise. It goes *tick*. Then it waits until you've stopped worrying, and it goes *tick*.
-? tick
-- bad | Ask if that's bad.
-  her: It's fine. It's the ones that *don't* tick.
-- since | Ask how long it's been doing it.
-  her: Since you came on. It might be you. Hold your breath. No. It's not you. Carry on.
+her: Only I've got a list here of what everything does, and there's one switch that just says *no*.
+? switch
+- leave | Tell her to leave it alone.
+  her: I am. I'm looking at it. I've put a cup over it. It's making the *cup* look guilty.
+- press | Ask if she's pressed it.
+  her: What do you take me for? ...Twice. Nothing happened. I think somebody, somewhere, got told.
 
 # talk/met/8 | Heads
 You're checking the bunks. There's one that isn't in hers.
@@ -266,8 +265,8 @@ her: I keep going to look at it, to see what colour I am.
   her: Where did you find an orange one?
   She doesn't take it off for a week.
 - colour | Tell her what colour she is.
-  You look. You take your time. You tell her she's sort of a warm brown, with grease on.
-  her: Huh. All right. I'll go with that.
+  You take your time. You tell her she's about the colour of somebody who's all right. With grease on.
+  her: Huh. I'll go with that.
 
 # talk/trusted/2 | You first
 her: How are you?

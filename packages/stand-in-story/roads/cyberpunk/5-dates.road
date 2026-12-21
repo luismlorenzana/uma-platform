@@ -7,7 +7,7 @@ cook: Dinner for two. Nobody's going to bother you. I've told them.
 ally1: *Captain, sorry. Quick one.*
 ally3: *It's only a signature. It's two signatures. Have you got a pen?*
 ally2: *Is that a candle? Are we allowed candles?*
-her: I'm going to kill them. I'm going to do it in order of *height*.
+her: I'm going to kill them. I'm going to do it *alphabetically*.
 ? crate
 - order | Order everybody off the deck.
   ally4: *Aye, Captain. Where to? It's a ship.*
@@ -303,7 +303,7 @@ Her swimsuit's in two pieces, and they've hardly met. She takes her time hanging
 her: You're staring at the *wall*, Captain. Is it a good wall?
 ? tank
 - look | Stop staring at the wall.
-  her: There. That wasn't hard. You've gone the colour of the *board*.
+  her: There. That wasn't hard. You can breathe out.
 - in | Get in the water. Quickly.
   her: That's cheating! I had a whole thing about the *hook*!
 She drops in next to you, and floats.
@@ -345,18 +345,20 @@ You follow a drop with one finger. Collarbone. Strap. It stops at the strap.
 her: Well, don't stop *there*.
 It's wet, and it takes some doing. You kiss the back of her neck, and go on down, and she puts both hands flat on the warm pipe.
 her: You're going to have to, no, I'm fine, I'm just telling the *pipe*.
-her: Sorry about the tail. It does what it likes. Down here, it's softer. Bring that towel. Bring *all* the towels.
+her: Sorry about the tail. It's been in a *tank*. Down here, it's softer. Bring that towel. Bring *all* the towels.
 She winds herself round you, arms and legs, and her heart's going twice as fast as the pumps are.
 her [tender]: There. *That's* what I was going to say.
 There's a plate that slides across the gap. She gets two fingers to it. It shuts.
 
-# date/5/morning | Everybody's tea
-cook: *Tea's up. It tastes of* swimsuit*.*
+# date/5/morning | Late tea
+cook: *Tea's late. Somebody's moved my whole tank three inches to the left.*
 her: They can't tell. They can't possibly tell.
-ally3: *Can I just say something? There's a hair in mine.*
-ally2: *What* sort *of a hair? Is it a long one? Is it off a tail?*
+ally3: *My bunk's wet. I'm on deck* nine*.*
+ally2: *I've got a jacket here that's come down a pipe. It's got a* name *in it.*
 You're under a heap of towels. She pulls one over her face.
-her: How long before that's gone right through the ship? Four days? So for four days, everybody aboard's going to be *drinking* that?
+her: How long before anybody works it out?
+cook: *Whoever it was, there's two cups outside the pumps. They were hot an hour ago.*
+her: ...Oh.
 It's the best laugh you've had since the war started.
 
 # date/5/not-tonight | An apology
@@ -434,7 +436,7 @@ They're next to yours. They've moved in the night. They've ended up with the toe
   her: I might. I've got the chalk. I've not got anything *else* to put up there, just now.
 
 # date/6/not-tonight | On
-At your hatch she turns herself off, comes down slowly, and lands on her toes in front of you.
+At your hatch she turns her magnets off, comes down slowly, and lands on her toes in front of you.
 her: That was a good lesson. I don't know who was *giving* it.
 ally2: *FLOOR!*
 It comes on, everywhere, and all down the ship you can hear soup.

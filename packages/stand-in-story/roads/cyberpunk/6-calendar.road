@@ -44,28 +44,28 @@ She plays it again. She plays it eleven times. Then she goes and gets a bowl.
 # season/3 | Longlight · Bridge versus Galley
 @place ring
 {season}. The ship's in close to a star, and there's light to spare, so they have the games.
-ally1: Rules! Four a side, one lap each. The baton's a *ladle*, and if you drop it, Cook drops you.
-cook: Bridge has got two pilots with a cold, and a gap. Who's your fourth?
+ally1: Rules! Four a side, once round the ring each. The baton's a *ladle*, and if you drop it, Cook drops you.
+cook: Bridge has got {her} for the last lap, two pilots with a cold, and a gap. Who's your third?
 One after another, everybody looks at you.
 her: No. That's not fair on the ladle.
-? fourth
+? third
 - run | Say you'll run.
-  ally2: I've got four on the sick! Any takers?
+  ally2: I've got four on the Captain being *sick*! Any takers?
 - time | Say you'll only keep the time.
   log: Time is being kept. The Captain has been available since 1900.
-ally1: And there goes the Captain! That's not a run. What would you call that?
+ally1: And there goes the Captain! Is that a run? What would you call that?
 ally4: It's got *elements*.
 ally2: Who's leaning on that switch? *That's the gravity!*
-Ninety people come off the floor. So does the cat. {her}'s at the line, upside down.
-her: Give it! *Throw* it! You've got four seconds!
+Ninety people come off the floor. {her}'s waiting at the line, upside down, with one hand out.
+her: Give me the ladle! *Throw* it! You've got four seconds!
 ? ladle
 - throw | Throw it.
   It turns over, twice, very slowly. She takes it as if you'd passed her the salt.
 - carry | Swim for it.
   her: You *idiot*. Let go. No, let *go*!
 The floor comes back. She lands running.
-cook: That's a foul! There was no *down*!
-log: Bridge. By a ladle.
+cook: That's a foul! You can't win a race when there's no *down*!
+log: Bridge wins. By a ladle.
 her: That was the worst lap I've ever seen. I've watched it twice.
 
 # season/4 | Farwake · lights at a quarter
@@ -103,16 +103,16 @@ her: It isn't anything! Bridge, get off this channel! It's just a day I'm *older
 - order | Order the ship not to make a fuss.
   ally3: *Aye, Captain. Define fuss.*
 - happy | Say happy birthday, on the open channel.
-  There's a pause. It's one click, and then it's another. You go down.
+  There's a pause, and then two clicks. Two means *come and get me*. You go down.
 By Free watch, there's a thing on the table in the mess. It's got a candle in it. It's a flare.
 cook: It's cake. It's made of what there was. Don't ask it any questions.
 her: Everybody's *looking*.
 ally1: That's how you can tell.
 There's a parcel, with nine different sorts of tape on.
 her: It's socks. It's *orange* socks.
-her: She got them *out*. How did she get, who's got orange wool, on that *ramp*? She'll have had to. She must have.
+her: That's *Dace*. Who's got orange wool, on that *ramp*? She'll have had to... She's unpicked her *own*.
 She's having to look at the flare.
-ally3: Put them on, then. We've *all* been trying not to say.
+ally3: Put them on, then, before the flare goes out.
 @if tier = dating
   Later, she's got the socks on, and that's most of it. She's sitting up in your bunk with a plate.
   her: There's a bit left. It's got a *screw* in it. Don't tell Cook, but it's the best one I ever had. You can have the screw.
@@ -143,8 +143,8 @@ her: There's a space there. I've been looking at it since the soup. If I put it 
   her: That's the Captain's one. It's got a *crest*. All right. Hold the table still.
 - yours | Show her where yours is.
   her: That's tiny. That's the smallest one on here. You did that so that nobody'd *look*. Shove up, then, I'll go next to it.
-She does it in capitals, with her tongue out. Then she does another one, smaller, next to it.
-ally3: Who's that?
+She does it in capitals, with her tongue out. Then she does two more, smaller, next to it.
+ally3: Who are those?
 her: That's Noor. And that's Dace. I know that they're not *aboard*. I'm saving them a seat.
 log: The Charter does not provide for that.
 ? log

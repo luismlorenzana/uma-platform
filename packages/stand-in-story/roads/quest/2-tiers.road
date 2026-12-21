@@ -35,13 +35,13 @@ her: How do you do? I'm {her}. I'm usually wearing more than this. Not a *lot* m
   There's a pause. Then she throws back her head and *roars*, and the goose joins in.
   her: Oh, I'm keeping you! I'm keeping you, and I'm eating the goose.
 - turn | Turn round so she can dress.
-  her: And {they} said it with a straight face! Look at that. There's manners.
-  her: Tell me when your ears stop glowing. I've got all day, my shirt's wet.
+  her: Look at that, goose. That's *manners*. You could learn something.
+  her: Tell {them} to say when {they}'d like to turn back round. I've got all day. My shirt's wet.
 The Crown's rolled up against your foot. *Ting.*
-her: Does it always do that?
-It does. She picks it up. She tries it on.
+her: Does it *never* stop?
+It doesn't. She picks it up. She tries it on.
 Now, nobody can wear that Crown. It bit an archbishop. It sits there on her wet hair, good as gold.
-her: How do I look? No, don't tell me, I can see. Look at that. You've gone *red*.
+her: How do I look? No, don't tell me, I can see. Look at that. You've gone all *quiet*.
 She takes it off again. She weighs it in her hand.
 her: It's *heavy*. You carry this about on your own?
 @earn tier/met
@@ -81,7 +81,7 @@ her [tender]: Oh. Is that me?
 harpy: Two hundred crowns.
 her: I've got eleven coppers and a goose.
 harpy: What sort of goose?
-The goose runs the till in there now. She walked you home the long way, so that everybody could see her.
+The goose runs the till in there now. {her} walks you home the long way, so that everybody can see the breastplate.
 her: Look, there's the baker. *Morning!* Does it clank? I want it to clank. When I'm rich I'm having a horse, just to run next to. I'm calling it *Slow*.
 At your door she stops. She knocks on her own chest, *bonk, bonk.*
 her: I'd normally do all that by myself, you know. I'd have said I was fine. I'd have bought the earring.
@@ -265,7 +265,7 @@ You can always hear that Crown. It rang straight through a funeral. You take off
 her: I've got nothing written. You know me. I'll get it wrong, and I'll make a joke, and I'll have to start again.
 ? oath
 - ready | Put your hand on the Crown and wait for her.
-  She looks at your hand. She puts hers on top of it. Hers is warm, and there's a scar on it from a pie dish.
+  She looks at your hand. She puts hers on top of it. Hers is warm, and there's a scar on the thumb. She'll tell you that was a griffin.
   her: I'll hold it. That's you. I'll hold *you*.
   her: I'll come when you call. I'll come if you don't. I'll get there first, I always do, and I'll be there when you get there.
   You can hear the rain coming in on the straw.

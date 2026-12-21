@@ -38,6 +38,7 @@ describe('the format', () => {
   it('says where a mistake is', () => {
     expect(() => parse('# met | A title\nnobody: Hello.')).toThrow('test.road:2 "nobody" isn\'t in this book\'s cast')
     expect(() => parse('# met | A title\nher [cross]: Hello.')).toThrow('no mood called "cross"')
+    expect(() => parse('# met | A title\nShe waits. her: Well?')).toThrow('"her:" is stuck inside a narration')
     expect(() => parse('# met | A title\nIt rains.\n    Too deep.')).toThrow('indented under nothing')
   })
 })

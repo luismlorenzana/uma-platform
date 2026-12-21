@@ -13,7 +13,7 @@ her: I thought it meant the ugly kind! It was cheaper!
 bristow: A gross is a hundred and forty-four, love.
 Every window on the street has somebody in it.
 ockley: I've brought my tea, dear, so you take as long as you like.
-her: You. You're the mayor. Tell her she can't leave a hundred and forty-four light bulbs in a public road.
+her: Mayor! Tell her she can't leave a hundred and forty-four light bulbs in a public road.
 ? bulbs
 - law | Tell her she's right. There's a form for it.
   her: Is there really a form?
@@ -24,7 +24,7 @@ her: You. You're the mayor. Tell her she can't leave a hundred and forty-four li
 It takes a quarter of an hour, and it won't go through the door frontways.
 her: Left a bit. No, *my* left. Now up. Now, how did they get it in the van? Did they build the van round it?
 It won't go sideways, either. You end up on the step with your knees touching, one on each side of it, getting your breath back.
-her: Eleven letters, and I'd got you all worked out. I had a speech. It was for somebody awful.
+her: Eleven letters, and I'd got you all worked out before I ever saw you. I had a speech. It was for somebody awful.
 She hears herself. She puts one hand over her eyes.
 her [shy]: It doesn't work on you at all. It needs somebody with a moustache. I'm going to stop now.
 ockley: Don't stop, dear, it's going ever so well!
@@ -41,7 +41,7 @@ She goes in. The door sticks, and she has to kick it, and that rather spoils the
 @earn tier/met
 
 # friend-1 | The rush
-Thursday, five to twelve. You bring back the bulb. {her} takes it, looks past you at the queue, and puts an apron over your head.
+Thursday, five to twelve. You bring back the bulb. {her} puts it up on a shelf, all by itself, looks past you at the queue, and puts an apron over your head.
 her: Can you count?
 You can, as it happens.
 her: Can you be shouted at?
@@ -69,7 +69,7 @@ her: They'll be back at two. You don't have to be.
 - stay | Ask where she keeps the clean aprons.
   She stares at you. Then she points, and she goes on looking at you after you've found them.
 - coffee | Say you'll fetch the coffee first.
-  her [happy]: Two sugars. And if she asks, it isn't for me, it's for the mayor. I've got a reputation.
+  her [happy]: Two sugars. And if the coffee woman asks, it isn't for me, it's for the mayor. I've got a reputation.
 At five to two there are already six people outside, and one of them is a leek short. {her} ties your apron for you at the back. She does it with a proper bow, and she takes her time, and it's a good thing you're both facing the door.
 her: Right then, Thursday. Let's have them.
 @earn tier/friend
@@ -167,7 +167,7 @@ her: I like it here. I like being shouted at through a window. I'm happy, and it
 ? answer
 - small | Tell her it isn't small.
   her: Isn't it?
-  You tell her about the noon rush, and the four dogs, and a woman on the top step who couldn't move. It takes a while. She cries a bit, crossly, and uses the good cloth.
+  You tell her about the noon rush, and the four dogs, and eleven letters, all so that somebody else shouldn't trip. It takes a while. She cries a bit, crossly, and uses the good cloth.
 - choose | Tell her she could go, and that you'd carry the crate.
   It isn't what you'd like, and she can hear that. She looks at you for a long time.
   her [tender]: You'd hate it.
@@ -233,6 +233,7 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
 ? marry
 - yes | Say yes.
   You say yes. You have to say it again, because Juno Bristow has started ringing the bell.
+  By breakfast the whole street knows. By ten they're all outside {work}, organising.
   tibbett: You'll want the street closed. There's a form. I've had it filled in since the bunting, I hope that isn't forward.
   bristow: What about the light, though? You'll be dancing till all hours, and you've only the one lamp.
   Then {her} goes very quiet, and goes indoors, and comes out backwards, dragging a crate.
@@ -256,7 +257,10 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
     You look at Miss Tibbett. Miss Tibbett, after a struggle, says that an exception can be made.
   You kiss her. It isn't a short one. The lantern goes up like a bonfire, and every bulb on that street comes on, all hundred and forty-two of them, and nobody's touched the switch.
   Mrs. Ockley leans out over her cushion with a whole bag of rice.
-  ockley: I *said* it was never the electrician! Didn't I say? I said it the minute I saw that light come up the road!
+  @if piece/opening-1 = played
+    ockley: I *said* it was never the electrician! Didn't I say? I said it the minute I saw that light come up the road!
+  @else
+    ockley: I've had this rice in since the bunting, dears! I *knew*! I've been so good about it!
   @earn tier/true-love
 - not-yet | Tell her you're not ready, and hold on to her hand.
   She looks at you hard. She's got a good eye for when a thing's broken and when it's only not finished.
