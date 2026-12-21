@@ -145,9 +145,9 @@ request.
 | **2. The engine** | [Contracts](contracts.md) version 1 out as uma-engine 0.1.0 | 0.2.0: scenes, packs, art, saves and sound; then `/next` in each game | The owner: read access to the package for the three games |
 | **3. Stand-in story** | Working | One road per game | Nothing |
 | **4. Stand-in art** | Working | The slot list, battle figures, then sound | Nothing |
-| **5. Relationships and calendar** | Working | The definition | Nothing |
-| **6. The Farm's RPG** | Working | The definition | Nothing |
-| **7. Quest's RPG** | Working | The definition | Nothing |
+| **5. Relationships and calendar** | The definition written, and uma-life 0.1.0 in review | Its report to the owner | The owner's reaction |
+| **6. The Farm's RPG** | [The definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) is in (HR1–HR34) | Holding before the slice | The owner: the glass, the look, how hard |
+| **7. Quest's RPG** | [The definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) is in (QR1–QR34), with a first fight you can play | Holding before the slice | The owner: what a flirt may cost, one level for all, when the joking stops |
 | **8. Cyberpunk's RPG** | Working | The definition | Nothing |
 
 ## What happens to the work in flight
