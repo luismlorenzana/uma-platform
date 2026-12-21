@@ -1,6 +1,6 @@
 
 import { existsSync } from 'node:fs'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -11,7 +11,6 @@ const source = resolve(process.argv[2] ?? root)
 const apiRoot = join(root, 'apps/api')
 const webRoot = join(root, 'apps/web')
 const rankerDir = join(source, 'content/authoring/ranker')
-const baselinePath = join(rankerDir, 'plan.json')
 const port = Number(process.env.RANKER_PREVIEW_PORT ?? '5205')
 const previewOrigins = new Set([`http://127.0.0.1:${port}`, `http://localhost:${port}`])
 const stagedArt = join(root, 'content/ranker-preview/art')
@@ -48,17 +47,16 @@ const api = await NestFactory.create(AppModule, { logger: ['error', 'warn'] })
 api.setGlobalPrefix('api')
 const previewRoutes = (req, res, next) => {
   const path = new URL(req.url, 'http://127.0.0.1').pathname
-  if (req.method === 'PUT' && ['/api/ranker/casts/quest', '/api/ranker/canon'].includes(path)) return next()
+  if (req.method === 'PUT' && path === '/api/ranker/canon') return next()
   const isRead = req.method === 'GET' || req.method === 'HEAD'
-  if (path === '/api/ranker/parties/cyberpunk' || /^\/api\/ranker\/enemy-ranks\/(quest|cyberpunk)$/.test(path)) {
+  if (path === '/api/ranker/parties/cyberpunk') {
     if (isRead || (req.method === 'PUT' && previewOrigins.has(req.headers.origin) &&
         req.headers['content-type']?.startsWith('application/json'))) return next()
     res.writeHead(403).end()
     return
   }
-  // The legacy plan export rewrites the source file. Serve the saved snapshot through Vite below.
   if (!isRead || !['/api/ranker', '/api/art/universes', '/api/enemy-art/games', '/api/health'].includes(path) &&
-      !['/api/ranker/content/assets/enemies/', '/api/ranker/content/quest-portraits/', '/api/ranker/content/farm-spring-portraits/', '/api/ranker/content/portraits/',
+      !['/api/ranker/content/assets/cast/', '/api/ranker/content/quest-portraits/', '/api/ranker/content/farm-spring-portraits/', '/api/ranker/content/portraits/',
         '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
         .some((prefix) => path.startsWith(prefix))) {
     res.statusCode = 404
@@ -70,9 +68,12 @@ const previewRoutes = (req, res, next) => {
 api.use(previewRoutes)
 
 try {
-  await readFile(baselinePath)
-  const seedRelease = masterDir === baseMasterDir ? '' :
-    JSON.parse(await readFile(join(baseMasterDir, 'manifest.json'), 'utf8')).version
+  // The preview edits its own copy of the published boards, so nothing here reaches the live Ranker.
+  const boards = join(process.env.RANKER_PREVIEW_QUEST_DIR, 'canon.json')
+  if (!existsSync(boards)) {
+    await mkdir(dirname(boards), { recursive: true })
+    await copyFile(join(rankerDir, 'canon.json'), boards)
+  }
   const worker = await readFile(new URL('./preview-portrait-worker.js', import.meta.url))
   await api.listen(0, '127.0.0.1')
   process.chdir(webRoot)
@@ -80,37 +81,10 @@ try {
     root: webRoot,
     define: {
       'import.meta.env.VITE_RANKER_PREVIEW': JSON.stringify('1'),
-      'import.meta.env.VITE_RANKER_PREVIEW_SEED_RELEASE': JSON.stringify(seedRelease),
     },
     plugins: [{
       name: 'ranker-local-snapshot',
       configureServer(server) {
-        server.middlewares.use('/api/ranker/preview/capture', async (req, res) => {
-          if (req.method !== 'POST' || req.headers.origin !== `http://${req.headers.host}` ||
-              !req.headers['content-type']?.startsWith('application/json')) {
-            res.writeHead(403).end()
-            return
-          }
-          try {
-            const chunks = []
-            let bytes = 0
-            for await (const chunk of req) {
-              bytes += chunk.length
-              if (bytes > 2 * 1024 * 1024) throw new Error('Snapshot is too large')
-              chunks.push(chunk)
-            }
-            const snapshot = JSON.parse(Buffer.concat(chunks).toString('utf8'))
-            if (typeof snapshot.seedKey !== 'string' || !Array.isArray(snapshot.edits) || !Array.isArray(snapshot.batches) ||
-                !snapshot.state?.slots || !snapshot.state?.excluded || !Array.isArray(snapshot.state?.links)) throw new Error('Invalid snapshot')
-            const dir = join(root, 'content/ranker-preview/captures')
-            const file = `canon-${new Date().toISOString().replace(/[:.]/g, '-')}.json`
-            await mkdir(dir, { recursive: true })
-            await writeFile(join(dir, file), JSON.stringify(snapshot, null, 2), { flag: 'wx' })
-            res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify({ file }))
-          } catch {
-            res.writeHead(400).end()
-          }
-        })
         server.middlewares.use(PORTRAIT_ROUTE, previewPortraits({
           cacheDir: join(root, 'content/ranker-preview/portraits/v1'),
           masterDirs: [join(masterDir, 'art'), stagedMaster],
@@ -134,21 +108,6 @@ try {
           } catch (error) {
             if (error.code === 'ENOENT') return next()
             next(error)
-          }
-        })
-        server.middlewares.use('/api/ranker/preview/baseline', async (req, res) => {
-          if (req.method !== 'GET' || (req.url !== '' && req.url !== '/')) {
-            res.statusCode = 404
-            res.end()
-            return
-          }
-          res.setHeader('Cache-Control', 'no-store')
-          res.setHeader('Content-Type', 'application/json; charset=utf-8')
-          try {
-            res.end((await readFile(baselinePath, 'utf8')).replace(/^\uFEFF/, ''))
-          } catch {
-            res.statusCode = 503
-            res.end(JSON.stringify({ error: 'The local Ranker plan is unavailable.' }))
           }
         })
       },

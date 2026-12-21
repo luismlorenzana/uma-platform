@@ -1,10 +1,10 @@
 import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { CANON_PATH, CYBERPUNK_PARTIES_PATH, ENEMY_AUTHORING_PATH, UMA_TIERS, enemyRosterFromStory, emptyCyberpunkParties, emptyBoard, emptyCast, emptyEnemyRankBoard, emptyProfiles, emptyQuest, emptyQuestParty, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
+import { CANON_PATH, CYBERPUNK_PARTIES_PATH, ENEMY_AUTHORING_PATH, UMA_TIERS, enemyRosterFromStory, emptyCyberpunkParties, emptyBoard, emptyProfiles, type TierCatalog, type UmaCharacter } from '@uma-platform/tiers'
 import { afterAll, describe, expect, it } from 'vitest'
 import { ABSENT, DirectoryBlobStore } from '../../store/blob-store'
-import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
+import { boardPath, RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
 
 // Invented records only.
 const look = (id: number) => ({ id, title: `Look ${id}`, original: id % 100 === 1, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'B', end: 'C' }, face: null, portrait: null, before: null })
@@ -96,9 +96,6 @@ describe('the Ranker store', () => {
     await expect(store.saveCyberpunkParties(cleaned, catalog)).resolves.toMatchObject({ revision: 3 })
     const after = await store.writePlan(catalog)
     expect(after.partyCasts.cyberpunk.parties[0]?.seats.gen).toBeNull()
-    expect(after.partyCasts.quest).toEqual(before.partyCasts.quest)
-    expect(after.enemyCasts).toEqual(before.enemyCasts)
-    expect(after.enemyRanks).toEqual(before.enemyRanks)
   })
 
   it('reads the mirrored canon for the local party preview and only writes to its preview directory', async () => {
@@ -151,7 +148,6 @@ describe('the Ranker store', () => {
 
   it('checks canon revisions and exports authored slots alongside the original art batches', async () => {
     const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'T1', note: '' }] }, catalog)
     const baseLanes = { uma: {}, human: {}, 'elf-a': {}, 'elf-b': {}, 'elf-c': {}, enemies: {} }
     const state = {
       slots: { ...baseLanes, uma: { 'T1:1': '70201', 'T1:2': null, 'T6:1': '70101' }, 'elf-a': { 'T1:1': 'al-a' } },
@@ -169,10 +165,7 @@ describe('the Ranker store', () => {
     const plan = await store.writePlan(catalog)
     expect(plan.batches[0]?.outfits).toEqual([70101])
     expect(plan.boards[0]?.order.map(({ id, tier }) => [id, tier])).toEqual([['70201', 'T1'], ['70101', 'T6']])
-    expect(plan.rankerCanon?.lanes.find(({ id }) => id === 'uma')).toMatchObject({
-      tiers: expect.arrayContaining([{ tier: 'T1', label: 'Tier 1', kind: 'tier', slots: [{ spot: 1, pick: expect.objectContaining({ id: '70201' }) }, { spot: 2, pick: null }] }]),
-      shortlist: [expect.objectContaining({ id: '70102' })],
-    })
+    expect(plan.rankerCanon).not.toHaveProperty('lanes')
     expect(plan.rankerCanon?.rankBands.map(({ label }) => label)).toEqual([
       'Tier 1', 'Tier 2', 'Tier 3', 'Tier 4', 'DLC 1', 'DLC 2', 'DLC 3', 'DLC 4',
     ])
@@ -188,7 +181,6 @@ describe('the Ranker store', () => {
     await store.saveCanon({ revision: 2, state: { ...state, franchiseRankings } }, catalog)
     await expect(store.saveCanon({ revision: 3, state }, catalog)).resolves.toMatchObject({ state: { franchiseRankings } })
     const updated = await store.writePlan(catalog)
-    expect(updated.rankerCanon?.lanes).toEqual(plan.rankerCanon?.lanes)
     expect(updated.rankerCanon?.franchiseRankings[1]?.tiers[0]?.slots.map(({ spot, pick }) => [spot, pick.id])).toEqual([[5, 'gi-1']])
     for (const ranking of updated.rankerCanon?.franchiseRankings ?? []) {
       expect(ranking.shortlist.flatMap(({ candidates }) => candidates.map(({ id }) => id))).not.toContain('al-a')
@@ -200,7 +192,6 @@ describe('the Ranker store', () => {
     await store.saveCanon({ revision: 4, state: { ...state, franchiseRankings: { gen: { 'T1:5': 'gi-1' } }, franchiseExcluded } }, catalog)
     await expect(store.saveCanon({ revision: 5, state }, catalog)).resolves.toMatchObject({ state: { franchiseExcluded } })
     const excluded = await store.writePlan(catalog)
-    expect(excluded.rankerCanon?.lanes).toEqual(plan.rankerCanon?.lanes)
     for (const ranking of excluded.rankerCanon?.franchiseRankings ?? []) {
       expect(ranking.notUsing.map(({ id }) => id)).toContain('al-a')
       expect(ranking.shortlist.flatMap(({ candidates }) => candidates.map(({ id }) => id))).not.toContain('al-a')
@@ -217,76 +208,6 @@ describe('the Ranker store', () => {
       expect(ranking.shortlist.flatMap(({ candidates }) => candidates.map(({ id }) => id))).toContain('al-a')
     }
   })
-  it('keeps Quest revisions and the exported plan independent of Cyberpunk and rejects unknown picks', async () => {
-    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    const cyber = await store.saveCast('cyberpunk', { ...emptyCast('cyberpunk'),
-      umas: [{ uma: '701', faction: 'f1', boss: 'al-a', subBosses: [null, null, null] }] }, catalog)
-    await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'T1', note: '' }] }, catalog)
-    const party = emptyQuestParty('701')
-    party.members.human = { id: 'al-a', board: 'azurlane-bosses', tier: null }
-    party.antagonists.uma = { id: 'gi-1', board: 'genshin-bosses', tier: null }
-    const draft = { ...emptyQuest(), categories: { 'al-a': 'human', 'gi-1': 'vampires' }, parties: [party] }
-    await expect(store.saveQuest({ ...draft, categories: { ...draft.categories, 'unknown-unit': 'elf' } }, catalog)).rejects.toBeInstanceOf(RankerInvalid)
-    const [first, second] = await Promise.allSettled([store.saveQuest(draft, catalog), store.saveQuest(draft, catalog)])
-    const outcomes = [first, second]
-    expect(outcomes.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
-    expect(outcomes).toContainEqual({ status: 'rejected', reason: expect.any(RankerConflict) })
-    expect((await store.quest()).cast).toMatchObject({ kind: 'party-cast', revision: 1 })
-    expect((await store.cast('cyberpunk')).cast).toEqual(cyber)
-    expect((await store.writePlan(catalog)).partyCasts.quest.tiers[0]?.parties[0]).toMatchObject({
-      id: '701', antagonist: { id: 'gi-1', outsideKingdom: true },
-      members: { human: { pick: { id: 'al-a', category: 'human' } } },
-    })
-  })
-  it('publishes independent enemy ranks with the existing casts and protects authored revisions', async () => {
-    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    const cyber = await store.saveCast('cyberpunk', { ...emptyCast('cyberpunk'),
-      umas: [{ uma: '701', faction: 'f1', boss: 'al-a', subBosses: [null, null, null] }] }, catalog)
-    const quest = await store.saveQuest({ ...emptyQuest(), categories: { 'al-a': 'human', 'gi-1': 'vampires' } }, catalog)
-    const before = await store.writePlan(catalog)
-    const draft = emptyEnemyRankBoard('quest')
-    expect((await store.enemyRankData('quest', catalog)).board).toEqual(draft)
-    draft.slots['orc-amazons/01'] = { id: 'al-a' }
-    await expect(store.saveEnemyRanks('quest', draft, catalog)).rejects.toBeInstanceOf(RankerInvalid)
-    draft.slots['orc-amazons/01'] = { id: 'unknown-foe' }
-    await expect(store.saveEnemyRanks('quest', draft, catalog)).rejects.toBeInstanceOf(RankerInvalid)
-    draft.slots['orc-amazons/01'] = { id: 'gi-1' }
-    const attempts = await Promise.allSettled([store.saveEnemyRanks('quest', draft, catalog), store.saveEnemyRanks('quest', draft, catalog)])
-    expect(attempts.filter(({ status }) => status === 'fulfilled')).toHaveLength(1)
-    expect(attempts).toContainEqual({ status: 'rejected', reason: expect.any(RankerConflict) })
-    expect((await store.enemyRankData('quest', catalog)).board).toEqual({ ...draft, revision: 1 })
-    expect((await store.enemyRankData('cyberpunk', catalog)).board).toEqual(emptyEnemyRankBoard('cyberpunk'))
-
-    const after = await store.writePlan(catalog)
-    expect(after.enemyRanks.quest).toMatchObject({ target: 130, revision: 1 })
-    expect(after.enemyRanks.quest.kingdoms[0]?.powers[0]?.ranks[0]).toMatchObject({
-      filled: 1, open: 0, slots: [{ key: 'orc-amazons/01', pick: { id: 'gi-1', name: 'Foe gi-1', franchise: 'genshin' } }],
-    })
-    expect(after.partyCasts).toEqual(before.partyCasts)
-    expect(after.enemyCasts).toEqual(before.enemyCasts)
-    expect((await store.quest()).cast).toEqual(quest)
-    expect((await store.cast('cyberpunk')).cast).toEqual(cyber)
-  })
-
-  it('starts every board empty, saves from a revision, and refuses a stale one', async () => {
-    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    const empty = (await store.board('umas')).state
-    expect(empty).toEqual(emptyBoard('umas'))
-    const saved = await store.saveBoard('umas', { ...empty, entries: [{ id: '70102', tier: 'T1', note: 'first' }] }, catalog)
-    expect(saved).toMatchObject({ revision: 1, updatedAt: at.toISOString(), entries: [{ id: '70102', tier: 'T1', note: 'first' }] })
-    await expect(store.saveBoard('umas', { ...empty, entries: [] }, catalog)).rejects.toBeInstanceOf(RankerConflict)
-    await expect(store.saveBoard('umas', { ...empty, entries: [] }, catalog)).rejects.toMatchObject({ current: { revision: 1 } })
-    expect((await store.saveBoard('umas', { ...saved, entries: [] }, catalog)).revision).toBe(2)
-  })
-  it('refuses what a board doesn’t rank, and a malformed board', async () => {
-    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    await expect(store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '99901', tier: 'T1', note: '' }] }, catalog)).rejects.toBeInstanceOf(RankerInvalid)
-    await expect(store.saveBoard('npcs', { ...emptyBoard('npcs'), entries: [{ id: '70101', tier: 'S', note: '' }] }, catalog)).rejects.toBeInstanceOf(RankerInvalid)
-    await expect(store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'SS', note: '' }] }, catalog)).rejects.toThrow(/T1 to T10/)
-    await expect(store.saveBoard('azurlane-bosses', { ...emptyBoard('azurlane-bosses'), out: ['gi-1'] }, catalog)).rejects.toThrow(/own units/)
-    await expect(store.saveBoard('genshin-bosses', { ...emptyBoard('genshin-bosses'), out: ['al-a'] }, catalog)).rejects.toThrow(/own units/)
-    expect((await store.saveBoard('genshin-bosses', { ...emptyBoard('genshin-bosses'), out: ['gi-1'] }, catalog)).out).toEqual(['gi-1'])
-  })
   it('saves profiles from a revision, checks them against the catalog, and writes the plan', async () => {
     const { dir, blobs } = await fresh(), store = new RankerStore(blobs, () => at)
     const sisters = [{ outfitId: 70102, characterId: 701, name: 'Sister 701', relation: 'twin', age: 'an invented age', profile: 'Invented.' }]
@@ -294,7 +215,7 @@ describe('the Ranker store', () => {
     const profiles = await store.saveProfiles({ ...emptyProfiles(), sisters }, catalog)
     expect(profiles.revision).toBe(1)
     await expect(store.saveProfiles({ ...emptyProfiles(), sisters }, catalog)).rejects.toBeInstanceOf(RankerConflict)
-    await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70102', tier: 'T2', note: '' }] }, catalog)
+    await blobs.write(boardPath('umas'), new TextEncoder().encode(JSON.stringify({ ...emptyBoard('umas'), entries: [{ id: '70102', tier: 'T2', note: '' }] })), ABSENT)
     const plan = await store.writePlan(catalog)
     expect(plan.identities[0]).toMatchObject({ id: 's70102', name: 'Sister 701', batch: 2 })
     const written = JSON.parse(await readFile(join(dir, 'plan.json'), 'utf8')) as { schemaVersion: number; batches: { outfits: number[] }[] }
@@ -302,25 +223,5 @@ describe('the Ranker store', () => {
     expect(written.batches[1]!.outfits).toEqual([70102])
     // A second plan overwrites the first.
     expect((await store.writePlan(catalog)).generatedAt).toBe(at.toISOString())
-  })
-  it('reads an enemy board saved before P192 on SS, S and F, its A and B unranked', async () => {
-    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    const old = { ...emptyBoard('azurlane-bosses'), revision: 4, members: ['al-a'], entries: [{ id: 'al-a', tier: 'A', note: 'kept' }, { id: 'gi-1', tier: 'B', note: '' }] }
-    await blobs.write('boards/azurlane-bosses.json', new TextEncoder().encode(JSON.stringify(old)), ABSENT)
-    expect((await store.board('azurlane-bosses')).state).toEqual({ ...emptyBoard('azurlane-bosses'), revision: 4, entries: [{ id: 'al-a', tier: null, note: 'kept' }] })
-  })
-  it('saves Uma Cyberpunk’s casting from a revision, refuses an unknown enemy or one cast twice, and puts it in the plan (P193)', async () => {
-    const { blobs } = await fresh(), store = new RankerStore(blobs, () => at)
-    const empty = (await store.cast('cyberpunk')).cast
-    expect(empty).toEqual(emptyCast('cyberpunk'))
-    const entry = { uma: '701', faction: 'f1', boss: 'al-a', subBosses: ['gi-1', null, null] }
-    await expect(store.saveCast('cyberpunk', { ...empty, umas: [{ ...entry, boss: 'zz-9' }] }, catalog)).rejects.toThrow(/catalog/)
-    await expect(store.saveCast('cyberpunk', { ...empty, umas: [{ ...entry, boss: 'gi-1' }] }, catalog)).rejects.toThrow(/cast once/)
-    const saved = await store.saveCast('cyberpunk', { ...empty, umas: [entry] }, catalog)
-    expect(saved).toMatchObject({ revision: 1, updatedAt: at.toISOString(), umas: [entry] })
-    await expect(store.saveCast('cyberpunk', { ...empty, umas: [] }, catalog)).rejects.toBeInstanceOf(RankerConflict)
-    await store.saveBoard('umas', { ...emptyBoard('umas'), entries: [{ id: '70101', tier: 'T1', note: '' }] }, catalog)
-    const plan = await store.writePlan(catalog)
-    expect(plan.enemyCasts.cyberpunk.tiers[0]).toMatchObject({ tier: 'T1', umas: [{ uma: '701', faction: 'f1', boss: { id: 'al-a', fits: false }, subBosses: [{ id: 'gi-1' }, null, null] }] })
   })
 })

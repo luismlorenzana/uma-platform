@@ -12,7 +12,7 @@ const local = (path: string) => resolve(mirror, path)
 const has = (remote: string) => gcloud(['ls', remote], { allowFail: true }).trim() !== ''
 const put = (path: string, args: string[] = []) => { gcloud(['cp', ...args, local(path), `${REMOTE}/${path}`]); console.log(`  ${path}`) }
 
-if (!existsSync(local('boards'))) throw new Error(`Nothing to push: run pnpm ranker:seed first (${mirror}).`)
+if (!existsSync(local('boards'))) throw new Error(`Nothing to push: run pnpm ranker:pull first (${mirror}).`)
 console.log(`Pushing ${mirror} → ${REMOTE}`)
 for (const b of BOARDS) {
   const path = `boards/${b.id}.json`
@@ -34,11 +34,11 @@ else put('profiles.json', ['--if-generation-match=0'])
 for (const path of ['legacy.json', 'catalog/enemies.json', 'catalog/removed.json', ...IMPORTED.map((f) => `imports/${f}.json`)]) if (existsSync(local(path))) put(path)
 // Pictures: only the ones the private catalog and today's imports name (a removed franchise's never go up), new files only.
 const named = new Set([local('catalog/enemies.json'), ...IMPORTED.map((f) => local(`imports/${f}.json`))].filter((p) => existsSync(p))
-  .flatMap((p) => (JSON.parse(readFileSync(p, 'utf8')) as { units: { images: Record<string, string> }[] }).units.flatMap((u) => Object.values(u.images))))
-const assets = existsSync(local('assets/enemies')) ? readdirSync(local('assets/enemies')).filter((f) => named.has(`assets/enemies/${f}`)) : []
+  .flatMap((p) => (JSON.parse(readFileSync(p, 'utf8')) as { units: { images: Record<string, string> }[] }).units.flatMap((u) => Object.values(u.images).map((p) => p.slice(p.lastIndexOf('/') + 1)))))
+const assets = existsSync(local('assets/cast')) ? readdirSync(local('assets/cast')).filter((f) => named.has(f)) : []
 if (assets.length) {
-  gcloud(['cp', '--no-clobber', '--read-paths-from-stdin', `${REMOTE}/assets/enemies/`], { input: assets.map((f) => local(`assets/enemies/${f}`)).join('\n') })
-  console.log(`  assets/enemies/ (${assets.length} files, new ones only)`)
+  gcloud(['cp', '--no-clobber', '--read-paths-from-stdin', `${REMOTE}/assets/cast/`], { input: assets.map((f) => local(`assets/cast/${f}`)).join('\n') })
+  console.log(`  assets/cast/ (${assets.length} files, new ones only)`)
 }
 if (existsSync(local('archive'))) { gcloud(['cp', '--recursive', '--no-clobber', local('archive'), `${REMOTE}/`]); console.log('  archive/ (new files only)') }
 console.log('Done. The Ranker rebuilds its catalog on its next start, or from its Reload button.')

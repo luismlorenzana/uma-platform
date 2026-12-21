@@ -12,7 +12,7 @@ const MAX_HOT_IMAGES = 400
 export function previewPortraits({ cacheDir, masterDirs, rankerDir, artDir, enemyArtDir }) {
   const sources = [
     [/^\/api\/master\/files\/art\/((?:outfit-faces|outfit-busts|outfit-portraits|character-faces)\/[a-z0-9-]+\.[a-f0-9]{16}\.webp)$/, masterDirs],
-    [/^\/api\/ranker\/content\/(assets\/enemies\/[a-z0-9-]+\.[a-f0-9]{8}\.webp)$/, [rankerDir]],
+    [/^\/api\/ranker\/content\/(assets\/cast\/[a-z0-9-]+\.[a-f0-9]{8}\.webp)$/, [rankerDir]],
     [/^\/api\/art\/content\/(universes\/[a-z0-9-]+\/(?:images\/[a-z0-9-]+\.[a-f0-9]{16}\.png|profiles\/[a-z0-9-]+\.[a-f0-9]{16}\.webp))$/, [artDir]],
     [/^\/api\/enemy-art\/content\/(cyberpunk\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.png)$/, [enemyArtDir]],
   ]

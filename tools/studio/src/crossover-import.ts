@@ -72,7 +72,7 @@ async function run(franchise: CrossoverImport, ranker: string, sourceFile: strin
       eligible.some(unit => !safe.test(unit.key) || unit.key.length > 85 || !unit.name?.trim() ||
        !unit.title?.trim() || !unit.evidence?.trim() || !Array.isArray(unit.face) || !Array.isArray(unit.art) ||
        !unit.art.length)) throw new Error('Each verified woman needs a unique stable ID, title and source art.')
-  const target = resolve(root, 'assets/enemies')
+  const target = resolve(root, 'assets/cast')
   const imports = resolve(root, 'imports')
   for (const folder of [target, imports]) {
     if (relative(folder, await realpath(folder)) || !(await stat(folder)).isDirectory()) throw new Error('Unexpected Ranker mirror directory.')
@@ -114,7 +114,7 @@ async function run(franchise: CrossoverImport, ranker: string, sourceFile: strin
             if ((error as NodeJS.ErrnoException).code !== 'EEXIST' ||
                 digest(await readFile(resolve(target, name))) !== digest(output)) throw error
           }
-          images[kind] = 'assets/enemies/' + name
+          images[kind] = 'assets/cast/' + name
         }
         units.push({ id, name: unit.name, category: 'playable', details: [unit.title, ...(unit.details ?? [])].slice(0, 4), images })
         originals.push({ id, evidence: unit.evidence, art: art.source, face: portrait.source, ...(splash ? { splash: splash.source } : {}) })

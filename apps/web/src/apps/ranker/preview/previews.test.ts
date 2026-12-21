@@ -55,7 +55,7 @@ it('prefers canonical published bases over older feeds and leaves the original s
 
 it('puts published Farm profiles first in both crossover pools regardless of the portrait switcher', () => {
   const candidate = (id: string, name: string, source: Entry['source']): Entry => ({
-    ...entry, id, identity: id, name, subtitle: '', source, face: 'assets/enemies/test-face.01234567.webp',
+    ...entry, id, identity: id, name, subtitle: '', source, face: 'assets/cast/test-face.01234567.webp',
   })
   const azl = [candidate('azl-a', 'Aster', 'azurlane'), candidate('azl-z', 'Zinnia', 'azurlane'),
     candidate('azl-v', 'Violet', 'azurlane')]

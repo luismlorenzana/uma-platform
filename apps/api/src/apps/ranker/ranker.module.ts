@@ -1,5 +1,5 @@
-// Uma Ranker's API (RK1): its routes, its store and catalog, and its enemy art served from its own store as a private
-// pack (`/api/ranker/content/assets/enemies/…`, hash-named files only).
+// Uma Ranker's API (RK1): its routes, its store and catalog, and the cast's source pictures served from its own store as a
+// private pack (`/api/ranker/content/assets/cast/…`, hash-named files only).
 import { resolve } from 'node:path'
 import { DirectoryFileSource, DirectoryReleaseSource, fileSource, PrivatePackModule, type FileSource } from '@luismlorenzana/uma-server/content'
 import { Module } from '@nestjs/common'
@@ -43,7 +43,7 @@ const pack: FileSource = { read: (path) => {
 
 @Module({
   imports: [PrivatePackModule.forRoot({ route: 'ranker/content', source: pack, allow: [
-    /assets\/enemies\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, BASE_ART_PORTRAITS, PORTRAIT_PACK_ALLOW,
+    /assets\/cast\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, BASE_ART_PORTRAITS, PORTRAIT_PACK_ALLOW,
     'quest-portraits/index.json', FARM_SPRING_IMAGE, /quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp/,
   ] })],
   controllers: [RankerController],

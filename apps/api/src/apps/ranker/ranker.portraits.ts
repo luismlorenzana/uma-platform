@@ -5,7 +5,7 @@ export const PORTRAIT_PACK_ALLOW = /portraits\/v1\/(?:face|square)\/(?:master|ra
 
 const sources = {
   master: /^art\/(?:outfit-faces|outfit-busts|outfit-portraits|character-faces)\/[a-z0-9-]+\.[a-f0-9]{16}$/,
-  ranker: /^assets\/enemies\/[a-z0-9-]+-(?:face|art|splash)\.[a-f0-9]{8}$/,
+  ranker: /^assets\/cast\/[a-z0-9-]+-(?:face|art|splash)\.[a-f0-9]{8}$/,
   art: /^universes\/(?:cyberpunk|high-fantasy|farm-life)\/(?:images|profiles|portraits\/bases)\/[a-z0-9-]+\.[a-f0-9]{16}$/,
   'enemy-art': /^cyberpunk\/images\/[a-z0-9-]+\.[a-f0-9]{16}$/,
   'character-art': /^(uma-(?:cyberpunk|quest|farm)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9][a-z0-9-]*)-(png|webp)(\.[a-f0-9]{16})$/,
