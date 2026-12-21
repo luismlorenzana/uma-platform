@@ -1,7 +1,7 @@
 {
   "name": "@luismlorenzana/uma-stand-in-art",
-  "version": "0.1.0",
-  "description": "Stand-in pictures for the three Uma games, drawn by code: battle and walking sprite sets, foes, portraits, places, maps, icons and effects (uma-platform P260). Original, anonymous, and replaced slot by slot by the real art.",
+  "version": "0.2.0",
+  "description": "Stand-in pictures for the three Uma games, drawn by code: battle and walking sprite sets, foes, portraits, places, maps, icons, effects, music and sounds (uma-platform P260). Original, anonymous, and replaced slot by slot by the real art.",
   "license": "UNLICENSED",
   "type": "module",
   "repository": {
@@ -14,6 +14,14 @@
   },
   "sideEffects": false,
   "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./slots": {
+      "types": "./dist/slots.d.ts",
+      "default": "./dist/slots.js"
+    },
     "./sprites": {
       "types": "./dist/sprites/index.d.ts",
       "default": "./dist/sprites/index.js"
@@ -21,6 +29,10 @@
     "./foes": {
       "types": "./dist/foes.d.ts",
       "default": "./dist/foes.js"
+    },
+    "./sound": {
+      "types": "./dist/sound/index.d.ts",
+      "default": "./dist/sound/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -36,13 +48,18 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json",
     "prepack": "node ../../scripts/prepack.mjs",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "review": "node review/build.mjs",
+    "review:serve": "vite review --port 6500 --strictPort",
+    "queue": "tsx scripts/queue.ts"
   },
   "devDependencies": {
     "@luismlorenzana/uma-data": "workspace:*",
+    "@luismlorenzana/uma-engine": "workspace:*",
     "@types/node": "^22.20.5",
     "tsx": "^4.23.15",
     "typescript": "~5.9.3",
+    "vite": "^7.3.7",
     "vitest": "^3.2.7"
   }
 }

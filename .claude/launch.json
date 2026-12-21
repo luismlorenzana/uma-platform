@@ -151,6 +151,16 @@
         "demo"
       ],
       "port": 6300
+    },
+    {
+      "name": "stand-in-art",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@luismlorenzana/uma-stand-in-art",
+        "review:serve"
+      ],
+      "port": 6500
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import * as engine from '../../engine/src/index.js'
+import * as engine from '@luismlorenzana/uma-engine'
 import { ART_KINDS, GAMES, LOOKS, MOODS } from '../src/ids.js'
 
 it('uses the engine’s own names for games, kinds, looks and moods', () => {
