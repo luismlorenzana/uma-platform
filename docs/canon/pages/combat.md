@@ -1,9 +1,10 @@
 # Combat · three battle systems
 
-> **Status: UC11, UC22, UC23, UC31, UC34, 18 December 2026.** Quest's and Cyberpunk's columns are the games as built,
-> read from their docs (uma-quest `docs/technical/fights.md`, engine v21, as of 13 November; uma-cyberpunk
-> `docs/game/battle.md`, rules version 3). The Farm's column is the owner's note: Persona-style, turn-based, built on
-> elemental weakness. The Farm game has no battle format yet, so its terms are drafts. Combat rules are each game's to
+> **Status: UC11, UC22, UC23, UC31, UC34, 18 December 2026; the Farm's and Quest's columns corrected from their code on
+> 21 December.** Every column is the game as built. The Farm's is Lanternwell's Hollow engine (uma-farm
+> `packages/domain/src/lanternwell/hollow.ts`). Quest's is Elarion (uma-quest `packages/domain/src/elarion/battle.ts` and
+> `docs/technical/elarion.md`); Concord, its older game, keeps its own engine (`docs/technical/fights.md`), named here
+> where it differs. Cyberpunk's is uma-cyberpunk `docs/game/battle.md`, rules version 3. Combat rules are each game's to
 > build. This page says what the stories need and where the three stay apart.
 
 ## The short answer
@@ -18,12 +19,12 @@
   sent home; only the true dark ends, and it comes apart into light.
 
 <div class="trio">
-<div class="office farm"><div class="kicker">Uma Farm · to build</div><div class="engine">Elements</div><div class="loop"><span>Pick a target</span><i>→</i><span>Strike her weakness</span><i>→</i><span>She's Dazzled</span><i>→</i><span>Kindle: act again, or pass the light</span><i>→</i><span>All Dazzled: Full Bloom</span></div><p>Five Umas against the Hollow's foes. Each Uma blooms in one element; each foe has a weakness. You're on the field with the lantern and never fight. A beaten Hollowed woman's pact breaks.</p></div>
-<div class="office quest"><div class="kicker">Uma Quest · built</div><div class="engine">Breaks</div><div class="loop"><span>Foes show intent</span><i>→</i><span>Each Uma acts once</span><i>→</i><span>Hit a weakness</span><i>→</i><span>Shield breaks</span><i>→</i><span>Foes move</span></div><p>Five Umas against up to eight foes in up to three waves. Attack, Guard, a Skill for MP, or a Limit Break at full charge. A foe at zero shield is Broken and loses two moves.</p></div>
+<div class="office farm"><div class="kicker">Uma Farm · built</div><div class="engine">Elements</div><div class="loop"><span>Light the lantern</span><i>→</i><span>Strike her weakness</span><i>→</i><span>She's Dazzled</span><i>→</i><span>Kindle: act again, or pass the light</span><i>→</i><span>All Dazzled: Full Bloom</span></div><p>One to five Umas against one to five of the Hollow's foes. Each Uma blooms in one element; each foe has a weakness. You're on the field with the lantern and never fight. A beaten Hollowed woman's pact breaks.</p></div>
+<div class="office quest"><div class="kicker">Uma Quest · built</div><div class="engine">Breaks</div><div class="loop"><span>Foes show intent</span><i>→</i><span>Each Uma acts once</span><i>→</i><span>Hit a weakness: earn Focus</span><i>→</i><span>Shield breaks</span><i>→</i><span>Foes move</span></div><p>Up to five Umas against up to eight foes. Strike, Guard, her Gift, or a Technique for one Focus. A foe at zero shield is Broken: she misses her move and takes more damage. Some fights are won by holding a place or a convoy.</p></div>
 <div class="office cyber"><div class="kicker">Uma Cyberpunk · built</div><div class="engine">Rigs</div><div class="loop"><span>Her clock fills</span><i>→</i><span>Move</span><i>→</i><span>Act</span><i>→</i><span>Face</span><i>→</i><span>Charge: counter, Crossfire, Cover</span></div><p>A tactical grid. Each unit acts when her clock fills. The rig takes the damage in four parts; a broken Core is a Rig Break: she kneels and extracts, never dies.</p></div>
 </div>
 
-## The Farm's elements (UC31, drafts)
+## The Farm's elements (UC31)
 
 Ten elements in five opposed pairs. Each element is the weakness of its opposite. Each Uma blooms in one element (her
 colour), and her weakness is its opposite. Each Hollowed coven has one element, and so does every hollowborn.
@@ -44,41 +45,43 @@ colour), and her weakness is its opposite. Each Hollowed coven has one element, 
 Silverbank and Harbourlight are mirror cities: each one's covens are the other's weaknesses. So are Amberdune and
 Whitepeak. Fernbrook's two covens are each other's weakness, so they feud.
 
-| The Farm's battle words (drafts) | What happens |
+| The Farm's battle words | What happens |
 |---|---|
+| **Light the lantern** | Your one act: it opens the fight and adds one Focus |
+| **Focus** | The team's shared pool, three at most, one more each round. A technique costs one |
 | **Dazzled** | A foe hit on her weakness is knocked down and loses her next move |
-| **Kindle** | The Uma who Dazzled her acts again, once per turn |
-| **Pass the light** | She hands that extra move to a friend instead: a bond perk (UC34) |
-| **Full Bloom** | Every foe Dazzled: the five strike together, a team finisher |
-| **Duo Bloom** | At the top bond rank, her finisher with the player's lantern |
-| **Guttered** | An Uma at zero: her colour gutters and she's out of the fight, never dead; carried home after |
+| **Kindle** | The first Uma to Dazzle a foe in a round acts again, once a round |
+| **Pass the light** | She hands that extra move to a friend who has already acted. Any two can do it today; UC34's bond perk isn't what opens it |
+| **Full Bloom** | Every standing foe Dazzled: the team strikes them all together, for two Focus, once a fight. It needs two Umas standing |
+| **Duo Bloom** | At the top bond rank, her finisher with the player's lantern: two Focus, once a fight for each Uma, and only if she paid her Spark to enter |
+| **Guttered** | An Uma at zero: her colour gutters and she's out of the fight, never dead. A standing friend can rekindle her, at half health, for one Focus |
 | **A party's elements** | The five in a team bloom in five different elements, so every team can find a weakness |
 
 ## Side by side
 
-| | Uma Farm (to build) | Uma Quest (built) | Uma Cyberpunk (built) |
+| | Uma Farm (Lanternwell) | Uma Quest (Elarion) | Uma Cyberpunk |
 |---|---|---|---|
 | **Kind** | Turn-based, Persona-style: menus, elements, weaknesses | Turn-based party battle, HD-2D, menus | Tactical grid: position, height, facing |
-| **Where** | Only in the Hollow, or in a breach (a real place gone grey, time stopped) | Dungeons (five floors), roads and castles | Missions on maps with terrain, props and terminals |
-| **Side size** | Five Umas against up to five foes; a bigger battle has two fronts | Five Umas against up to eight foes, up to three waves | Party sorties; Act III expeditions of ten |
-| **Turn order** | By speed, one move each; a Kindle adds one | A round: foes show intents, each standing Uma acts once, then the foes | Each unit's clock fills by Speed; move, act, face |
-| **The signature mechanic** | Weakness: one hit Dazzles her, and the striker acts again | Shields and Breaks: hit a weakness (weapon kind or element) enough times to break her shield | Charge: spend it on your turn, or hold it to counter, join a Crossfire or Cover a friend |
-| **The big move** | Full Bloom (all five), Duo Bloom (with the player) | Limit Break at full charge | Resonance: at bond rank 10, the Captain calls her name |
-| **Roles** | None fixed: her element and her part come from who she is (W117) | The game's five Ways: Warrior, Spellblade, Mage, Summoner, Healer (QN7 left open; one healer a party) | Five roles with Back units: Bulwark, Thruster, Launcher, Deck, Med |
-| **Magic** | The Bloom: each Uma in her element | Skills by class and Way | Tech: the Deck hacks heroines, hardware and terminals |
-| **Bonds in battle** | Rank perks (follow-ups, cover, pass the light, Duo Bloom); Spark lights them | Rank perks (to add); Vow lights them | Rapport, partners as pairs, Resonance; Morale lights them (CN32's edge, made a bar) |
-| **The player** | On the field, lantern raised, never fighting; foes go for the lantern | Not on the field; the Crownbearer travels with them (draft) | On the bridge, giving orders |
-| **Defeat** | Guttered; a wiped team is carried out of the Hollow | 0 HP: down; a wiped party goes back to its last waystone | Rig Break: she kneels and extracts |
+| **Where** | Only in the Hollow, or in a breach (a real place gone grey, time stopped) | District roads, a castle to claim and then defend, an assault on the camp behind the attack, and a front two sister districts share. Concord has the five-floor dungeons | Missions on maps with terrain, props and terminals |
+| **Side size** | One to five Umas against one to five foes; a bigger battle has two fronts | Up to five Umas, the seats a mission names, against up to eight foes in one wave. Concord fights up to three waves | Party sorties; Act III expeditions of ten |
+| **Turn order** | A round: each standing Uma acts once, in any order, and a Kindle or a passed light adds one move; then the foes, whose targets show | A round: foes show intents, each standing Uma acts once, then the foes | Each unit's clock fills by Speed; move, act, face |
+| **The signature mechanic** | Weakness: one hit Dazzles her, and the striker acts again | Shields and Breaks: hit her weak weapon kind (blade, bow or rite) enough times to break her shield; a broken shield comes back after the foes move | Charge: spend it on your turn, or hold it to counter, join a Crossfire or Cover a friend |
+| **The big move** | Full Bloom (the team together), Duo Bloom (with the player) | A Technique, for one of up to three shared Focus; each round's first weakness hit earns one. The Limit Break is Concord's | Resonance: at bond rank 10, the Captain calls her name |
+| **Roles** | None fixed: her element and her part come from who she is (W117) | No class: her weapon, a technique and a fixed Gift. Concord has the five Ways: Warrior, Spellblade, Mage, Summoner, Healer (QN7 left open) | Five roles with Back units: Bulwark, Thruster, Launcher, Deck, Med |
+| **Magic** | The Bloom: each Uma in her element | The rite, one of the three weapon kinds, and some Gifts and techniques. Concord has skills by class and Way | Tech: the Deck hacks heroines, hardware and terminals |
+| **Bonds in battle** | 25 Spark at the door buys an Uma her bond bonus, from the middle rank up; the top rank adds Duo Bloom. Empty Spark leaves her at her base | Four rank perks, one lit for each 25 Vow: more cover, more damage on a Broken foe, stronger hits, stronger techniques | Rapport, partners as pairs, Resonance; Morale lights them (CN32's edge, made a bar) |
+| **The player** | On the field, lantern raised, never fighting; foes go for the lantern | Not on the field, and never drawn; the Crownbearer travels with them | On the bridge, giving orders |
+| **Defeat** | Guttered. When every Uma is, or the lantern goes out, or eight rounds pass, the team falls back and can try again | 0 HP: down. A lost fight starts again as it began; a lost castle defense can also be accepted, and the story goes on | Rig Break: she kneels and extracts |
 | **Foes beaten** | Freed: the pact breaks | Defeated; the story decides their fate | Seraine end into light; the Collared are freed by breaking the Collar |
-| **Foe kinds** | The hollowborn and the covens' pact forms, one element each | Striker, caster, guard, skirmisher, captain, champion (uma-rpg's builder) | The Chorus, the Mutes, the Seraine ranks |
-| **Engine** | None yet | uma-rpg's engine, copied at v21; replays to a hash | `@cyber/battle`; a frozen input plus actions |
+| **Foe kinds** | The hollowborn and the covens' pact forms, one element each | Each foe has a weak weapon kind, a shield, a power and the targets she goes for. Concord's are striker, caster, guard, skirmisher, captain, champion | The Chorus, the Mutes, the Seraine ranks |
+| **Engine** | Its own, `hollow.ts`: a frozen input plus actions, replayed for the Journal | Elarion's own, `battle.ts`: a frozen input plus actions. Concord keeps uma-rpg's engine, copied at v21 | `@cyber/battle`; a frozen input plus actions |
 
 ## What the stories write into battles
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **Steps** | `battle`, `bloom` and `charm` steps in the book's chapter format; each foe names her element | The re-sync decides (the library has quests and set pieces, no step format yet) | Battle steps in the game's chapter format, with objectives |
-| **Each woman's sheet** | Her element and her weakness | Her Way (the game's) | Her role (the game's) |
+| **Steps** | `battle`, `bloom` and `charm` steps in the book's chapter format; each foe names her element | Encounters in the campaign format: the foes, their weaknesses, and a defeat or a hold objective | Battle steps in the game's chapter format, with objectives |
+| **Each woman's sheet** | Her element and her weakness | Her Way; in Elarion, her weapon, Gift and technique (the game's) | Her role (the game's) |
 | **Rank perks** | One line each, in her voice, when a perk unlocks | The same | The same |
 | **Who fights a lead foe** | The team, against its Lieutenant; five Leaders at a city's op | Her five, against its Lieutenant | The party, against its Lieutenant |
 
@@ -87,8 +90,12 @@ Whitepeak. Fernbrook's two covens are each other's weakness, so they feud.
 | Keep this… | …only in |
 |---|---|
 | One element per Uma, one weakness each, Dazzle and Kindle, pass the light, Full Bloom | Uma Farm |
-| Shields that break after several hits, foe intents, waves of eight, Limit Breaks, dungeon floors | Uma Quest |
+| Shields that break after several hits, up to eight foes, hold objectives; in Concord, waves, Limit Breaks and dungeon floors | Uma Quest |
 | A grid, facing, rig parts, Charge, Tech, Holds and Collars | Uma Cyberpunk |
+
+**Alike today:** in both the Farm and Quest, each Uma acts once a round in any order, the foes show their targets, and the
+team shares a pool of up to three Focus. The hearts still differ: the Farm's weakness gives another move, Quest's breaks a
+shield.
 
 ## Levers to iterate (my default first)
 

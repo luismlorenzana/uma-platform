@@ -67,7 +67,7 @@
 | **The foes (90 slots)** | Ten Hollowed covens, one per element | Ten fantasy-race powers | The Seraine: ten animal-kin peoples |
 | **Their engine** | Masks | Conquest | Occupation |
 | **Power** | The Bloom: transform in her element | Arms and arts on the five Ways | Rigs, Tech, Charge, Resonance |
-| **Combat** | Persona-style: elements, weaknesses, act again, Full Bloom | Turn-based, five against eight, shields and Breaks, Limit Breaks | Tactical grid, clocks, rig parts, Holds |
+| **Combat** | Persona-style: elements, weaknesses, act again, Full Bloom | Turn-based, up to five against eight, shields, Breaks and shared Focus | Tactical grid, clocks, rig parts, Holds |
 | **Tone** | Warm, flirty, cosy by day, sparkling by night | Chaotic, sexy, comic | Sharper stakes, steamy aboard |
 | **Heat** | Ember: fan-service first, at the notch | Ember: fan-service first, at the notch | Ember: fan-service first, at the notch |
 | **Her opening** | The Hollow breaks in; she blooms | Her town is attacked; she answers the call | Her home under occupation; her Errand |

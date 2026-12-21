@@ -63,7 +63,7 @@
 | **Act II** | **The road:** five cities (arrive, streets, op, base), evenings at the bases, her reckoning (200), the reveal | **The academy:** training, the board's quests, each arc uncovered; graduation | **The ship:** the full game: the Quarters, romance, the five capitals, the reveal |
 | **Act III** | **The pairs:** each pair's crossing, free and homecoming | **Graduation:** each woman's arc against her antagonist; the five take back their castle and are crowned | **Split:** each sister pair goes home as ten and ends one Herald |
 | **Act IV** | **The Court:** five city nodes, the Pale Court, the ending | **The queens:** the Gloaming breaks through; the bound queens return as its champions; the Veil sealed | **The Queens:** the five nodes, the Concord, the Hush, Lark |
-| **Size** | About 693 chapters plus 200 home lives | Its re-sync decides (the library has 250 dossiers, 75 openings, 150 set pieces) | About 1,420 chapters plus the 980-chapter relationship lane |
+| **Size** | About 693 chapters plus 200 home lives | Its re-sync decides (the library has 250 dossiers, 75 openings, 150 set pieces) | 1,140 chapters for its 40 parties, plus a relationship lane of 1,000 activities and 600 dates |
 
 ## Rhymes: which to keep, which to break
 

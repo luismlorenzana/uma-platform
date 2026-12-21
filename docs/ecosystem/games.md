@@ -73,7 +73,7 @@ on separate clocks. Ground battles use rigs, Tech and Charge; sorties are fought
 | **Its saves** | One canonical profile per Captain, pinned to its book, on the device and in the cloud |
 | **Packages it pins** | uma-art 2.29.0, uma-data 1.12.0, uma-kit 0.19.0, uma-stage 0.10.0 |
 | **Rules reference** | [The manual](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/game/README.md), [calendar, dates and Morale](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-calendar-morale.md) |
-| **Design** | [The Campaign Edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), [its roadmap](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/edition-implementation-roadmap.md) (both written for 50 parties; the game plays 40) |
+| **Design** | [The Campaign Edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), [its roadmap](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/edition-implementation-roadmap.md), with the live 40-party counts |
 | **Release and saves** | [Release boundary](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-release-boundary.md), [art publishing](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/campaign-art-publishing.md), [infrastructure](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/infrastructure.md) |
 | **Queue** | [handoff](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/README.md), [canonical entry](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/tasks/canonical-campaign-entry.md) |
 
