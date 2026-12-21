@@ -1,0 +1,87 @@
+import type { ArtSlot, Look, Mood } from './art.js'
+import type { CastId, FoeSlot, HeroineId, PlaceId } from './ids.js'
+
+/** Where someone stands in the frame. `away` leaves it. */
+export type Spot = 'left' | 'center' | 'right' | 'away'
+
+/** What a scene gives when it ends: a tier, a perk line, her ending, or a fact other scenes can ask about. */
+export type Earned = `tier/${Tier}` | `perk/${PerkName}` | 'ending' | `fact/${string}`
+
+export type Step =
+  /** `say` is a cast id, or `her` for the scene's Heroine. */
+  | { say: CastId | 'her'; line: string; mood?: Mood; thought?: true }
+  | { narrate: string }
+  /** The player answers. `choice` names it, so a later `when` can ask. */
+  | { choice: string; prompt?: string; options: Option[] }
+  /** `when` is a choice in this scene, or `<piece id>#<choice>` in one already played, or a `fact/<id>`. */
+  | { when: string; is?: string; then: Step[]; else?: Step[] }
+  /** A full picture over the place, until the next `show` or `place`. Null takes it down. */
+  | { show: ArtSlot | null }
+  | { move: CastId | 'her'; to: Spot; look?: Look }
+  /** The scene goes on somewhere else. */
+  | { place: PlaceId; time?: string }
+  /** Hands over to the game's battle and waits for its report. */
+  | { battle: string; won?: Step[]; lost?: Step[] }
+  /** Counted when the scene ends, and only if this step was reached. */
+  | { earn: Earned }
+
+export interface Option { id: string; label: string; then?: Step[]; tone?: 'warm' | 'steady' | 'wry' }
+
+export interface Scene {
+  /** A short title for the Journal. */
+  title: string
+  place: PlaceId | 'here'
+  /** Day by default. Any `look` the game's places have. */
+  time?: string
+  cast: CastId[]
+  /** What she wears, when the scene decides. Otherwise the game's season does. */
+  look?: Look
+  steps: Step[]
+}
+
+/** One line in her voice: a perk, a greeting, a battle cry. */
+export interface Line { say: CastId | 'her'; line: string; mood?: Mood }
+
+/** Names live here and nowhere else in a game. */
+export interface Person {
+  name: string
+  /** What she's called in passing, when it isn't her name. */
+  short?: string
+  /** Her work, for `{work}` and her page. */
+  work?: string
+  home?: PlaceId
+  party?: number
+  /** A CSS colour: her name plate and her stand-in pictures. */
+  colour?: string
+}
+export interface Place { name: string; area?: PlaceId; text?: string }
+export interface Foe { slot: FoeSlot; name: string; title?: string; text?: string }
+
+/**
+ * A date's card: what the calendar offers. Its scenes are pieces of their own beside it: `date/<n>/invite`, `/night`,
+ * `/morning` and `/not-tonight`.
+ */
+export interface DateCard {
+  title: string
+  place: PlaceId | 'here'
+  /** Fits any day and any place. Every Heroine has at least one (UC57). */
+  anyDay?: true
+  seasons?: number[]
+  /** A date at her work. */
+  work?: true
+}
+
+export const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love'] as const
+export type Tier = (typeof TIERS)[number]
+/** The four perks and the tier that earns each. */
+export const PERKS = { friend: 'friend', trusted: 'trusted', dating: 'dating', trueLove: 'true-love' } as const satisfies Record<string, Tier>
+export type PerkName = keyof typeof PERKS
+
+/** The pieces a complete road has. A checker counts these; a stand-in covers them all. */
+export const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship',
+  'true-love', 'birthday', 'ending'] as const
+/** The scene whose end earns each tier. */
+export const TIER_SCENE = { met: 'met', friend: 'friend-1', trusted: 'trusted', dating: 'courtship', 'true-love': 'true-love' } as const satisfies Record<Tier, string>
+
+/** What the scene is about, filled in by the screen that opens it. */
+export interface SceneContext { heroine?: HeroineId; season?: string; place?: PlaceId }
