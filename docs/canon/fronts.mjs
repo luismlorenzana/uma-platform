@@ -84,6 +84,7 @@ const sync = {
     ['UC56', 'Spouse 5 stops being the endings\' gate: Team 1\'s receipt is reissued with the wedding and the move-in, and Team 2\'s is issued that way. No line changes'],
     ['UC57', 'Replaces W129-3\'s weekly rule. a-night-in is the date that fits any day; date-crafting and the other work dates start in her shift'],
     ['UC58', 'Teams 1 and 2 first: ten openings, ten endings, and the pair\'s story past Act I once the owner settles whether a pair stands on its own'],
+    ['UC61', 'The neighbour\'s voice (voice.md) for all new and revised text, NB2 included: its column, its model passage and its numbers go in the next packet. Check the bibles against it and report where they differ. Fewer shared phrases on date nights. Accepted text stays locked'],
   ],
   quest: [
     ['UC4', 'Re-cut from the 50 (revision 428) to the Ranker\'s 40: 40 castles crowned, 10 held as the powers\' strongholds'],
@@ -105,6 +106,7 @@ const sync = {
     ['UC56', 'True Love opens her ending; her town defended is its one story beat'],
     ['UC57', 'Replaces QN26\'s rest-day rule and updates registers/crownwheel.json\'s weekly note. The sixth day stays the rest day. Every Heroine has a Mirrorgate date that fits any day'],
     ['UC58', 'Tuskbridge and Ribbonlock first: ten openings, both towns held, ten endings'],
+    ['UC61', 'The tavern storyteller\'s voice (voice.md), the furthest from today\'s text. Read the two-party handback against it before its receipt, and say what must change now and what can wait. Its column, model passage and numbers go in every packet. Check the style bible against it and report where they differ'],
   ],
   cyberpunk: [
     ['UC29', 'Generals become Heralds, in the registers, the bibles and the delivered text (a rename pass; the game renames its label)'],
@@ -124,6 +126,7 @@ const sync = {
     ['UC56', 'True Love opens her ending; Lark is its one story beat until the owner settles whether a pair stands on its own'],
     ['UC57', 'Replaces CN43\'s weekly rule. Each Heroine needs one date aboard that fits any day, wherever the ship is: dates 1 to 3 all need a port'],
     ['UC58', 'The Awning Line and the Landings first: ten openings, the pair\'s story, ten endings'],
+    ['UC61', 'The open channel\'s voice (voice.md) for all new and revised text: short lines, and the 160-character limit is a ceiling, never a target. Its column, model passage and numbers go in the next packet. Check the edition direction against it and report where they differ. Accepted text stays locked'],
   ],
 }
 // UC51: what each game's code carries from the canon (read by the game's sessions through content/story-authoring/)
@@ -250,7 +253,7 @@ ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + 
 
 > **Read before any new packet.** The three story books share one canon. Its home is \`uma-platform/docs/canon/\` (UC59),
 > linked here as \`content/canon/\`; a copy is in this folder's \`canon/\`, or read it at http://127.0.0.1:4327.
-> 18–21 December 2026: UC1–UC59 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
+> 18–21 December 2026: UC1–UC61 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
 
 ## Shared by every book
 
@@ -259,7 +262,7 @@ truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35);
 Herald, Lieutenant (UC28, UC29); two halves, with the calendar only on the bond half (UC32, UC33); romance powering
 battle through the romance bar (UC34); one hub and five homes (UC44); fan-service first at one ceiling, the Farm's notch (UC45);
 a date every day, each ending in a night (UC46, UC57), every one an Ember night she starts (UC48); her own opening, one
-ladder from Met to True Love, and her ending (UC54–UC56); two parties first (UC58); the canon's home (UC59); the Heroines (UC47); our own stories, the lines, and nobody playable dies (UC9–UC11); no names across
+ladder from Met to True Love, and her ending (UC54–UC56); two parties first (UC58); the canon's home (UC59); one roster in five groups (UC60); three voices (UC61); the Heroines (UC47); our own stories, the lines, and nobody playable dies (UC9–UC11); no names across
 worlds (UC13); one authoring layout and one publishing path (UC39, UC40), one tree with archives (UC49), and four sessions: the
 Canon session keeps this canon and the structure, and each book's session writes its own packets and reviews (UC50).
 

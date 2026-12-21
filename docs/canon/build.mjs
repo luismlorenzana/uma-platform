@@ -12,7 +12,7 @@ import { findContent, here } from './content.mjs'
 export const PAGES = [
   ['index', 'Overview'], ['homes', 'Hub and homes'], ['soul', 'The Prism'], ['player', 'The player'], ['duality', 'Two halves'],
   ['bonds', 'Her road'], ['release', 'First release'],
-  ['structure', 'Shared and separate'], ['flavor', 'Flavor'], ['antagonists', 'Antagonists'], ['peoples', 'Peoples'],
+  ['structure', 'Shared and separate'], ['flavor', 'Flavor'], ['voice', 'Voices'], ['antagonists', 'Antagonists'], ['peoples', 'Peoples'],
   ['combat', 'Combat'], ['names', 'Names'], ['authoring', 'Authoring'], ['sessions', 'Sessions and paths'],
   ['calls', 'All calls'],
 ]

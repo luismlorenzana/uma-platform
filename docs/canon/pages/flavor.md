@@ -3,7 +3,7 @@
 > **Status: UC19, UC45, UC48, 18 December 2026.** The owner's notes: every game is very fan-service-y and pushes as far
 > as the lines go, like the Farm's notch; and all three games are at Ember, with the heroines as the initiators. Each book's direction in one place, from the Farm's foundation (W116–W126),
 > Quest's new direction and style bible (ND1–ND27, QN1–QN12) and Cyberpunk's edition direction (CN1–CN35). This is the
-> page to push on when the pillars feel too alike.
+> page to push on when the pillars feel too alike; [voices](voice.md) turns it into how the prose sounds (UC61).
 
 ## The short answer
 
