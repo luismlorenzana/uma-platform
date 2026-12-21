@@ -7,8 +7,10 @@ const roles = ['uma', 'human', 'elf', 'devil', 'angel']
 const mainCategories = ['base-art', 'expressions', 'splash-art', 'sprites']
 const args = process.argv.slice(2)
 const requested = args.filter(arg => !arg.startsWith('--'))
-if (requested.some(world => !worlds.includes(world)) || args.some(arg => arg.startsWith('--') && arg !== '--dry-run')) {
-  throw new Error('Use publish-franchise-art [uma-farm|uma-cyberpunk|uma-quest] [--dry-run].')
+const baseOnly = args.includes('--base-art-only')
+if (requested.some(world => !worlds.includes(world)) ||
+    args.some(arg => arg.startsWith('--') && !['--dry-run', '--base-art-only'].includes(arg))) {
+  throw new Error('Use publish-franchise-art [uma-farm|uma-cyberpunk|uma-quest] [--base-art-only] [--dry-run].')
 }
 const dryRun = args.includes('--dry-run')
 const selected = requested.length ? [...new Set(requested)] : worlds
@@ -51,10 +53,10 @@ function parseSource(index) {
 const ranker = await read('ranker/plan.json')
 if (!ranker.bytes) throw new Error('The published Ranker export is missing.')
 const view = readArtFranchiseBoards(json(ranker))
-const jobs = selected.flatMap(world => [
+const jobs = selected.flatMap(world => (baseOnly ? ['base-art'] : [
   ...mainCategories,
   ...(world === 'uma-quest' ? [] : ['duos']),
-].map(category => ({ world, category })))
+]).map(category => ({ world, category })))
 const inputs = [{ key: ranker.key, generation: ranker.generation }]
 const results = await mapLimit(jobs, 5, async ({ world, category }) => {
   const source = await Promise.all(roles.map(role => read(`character-art/${world}/${role}/${category}/index.json`)))
@@ -62,7 +64,7 @@ const results = await mapLimit(jobs, 5, async ({ world, category }) => {
   const assets = source.flatMap(parseSource)
   const catalogs = view.boards.map(board => {
     const key = `character-art/${world}/${board.id}/${category}/board-index.json`
-    const actors = world === 'uma-quest' ? board.actors : board.actors.filter(actor => /^T[1-4]$/.test(actor.tier))
+    const actors = board.actors.filter(actor => /^T[1-4]$/.test(actor.tier))
     const assetsForBoard = boardArtAssets(actors, assets)
     return { key, data: { schemaVersion: 1, kind: 'uma-franchise-art-catalog', world, board: board.id,
       category, rankerRevision: view.revision, assets: assetsForBoard } }

@@ -6,10 +6,10 @@
 
 | Consumer | Entry point |
 |---|---|
-| Art Authoring | `content/<universe>/roster/cast/ranker-handoff/current.json` for Farm, Cyberpunk and Quest |
+| Art Authoring | `content/<universe>/roster/ranker/handoff/current.json` for Farm, Cyberpunk and Quest |
 | Story Authoring | `content/ranker-handoff/current.json` |
 | Other consumers | `uma-platform/content/authoring/ranker/plan.json` |
 
 Each installed Art index keeps a single source album for an actor. The new handoff's `boards/<board>/tier-<number>.json` links to that album under the universe's `roster/` directory. The Cyberpunk and Story handoffs also have `parties/wave-01/party-01.json` through Wave 4, with party members joined to the roster by stable actor ID. This gives the board, wave, and party views a common reference to the same art and story identities.
 
-From the shared Platform checkout, pull the current plan with `pnpm ranker:pull`. Run `pnpm ranker:authoring` in Platform to refresh the franchise boards in the installed Art album indexes and write both handoffs. The refresh uses each universe's existing source albums and carries their recorded folder and key into the current board and tier. Legacy role albums keep their own records. Pass `--workspace` if the repositories are elsewhere. The command supports `--dry-run` and `--plan` for checking a specific export. Files with real names, ranks and art references belong under ignored content.
+From the shared Platform checkout, pull the current plan with `pnpm ranker:pull`. Refresh the stable-ID albums and checklists in Art Authoring when the installed Ranker revision has changed. Run `pnpm ranker:authoring` in Platform to validate the installed placements and write both handoffs. The handoff links to each actor's existing `roster/actors/<actor-id>/` folder. Pass `--workspace` if the repositories are elsewhere. The command supports `--dry-run` and `--plan` for checking a specific export. Files with real names, ranks and art references belong under ignored content.
