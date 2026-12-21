@@ -50,6 +50,15 @@
       "port": 4401
     },
     {
+      "name": "atlas",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "tools/atlas/serve.mjs",
+        "4402"
+      ],
+      "port": 4402
+    },
+    {
       "name": "art-gallery",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
