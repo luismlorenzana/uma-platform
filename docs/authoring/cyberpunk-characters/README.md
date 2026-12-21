@@ -1,5 +1,21 @@
 # Uma Cyberpunk character authoring
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> The current Cyberpunk workflow is in the art repo, and it wins wherever this packet differs: start at
+> [Uma Cyberpunk](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md), then
+> [Face emotes](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/face-emotes.md) for faces and
+> [splash art](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-character-splash-art.md).
+> In a sibling checkout, they are under `../uma-art-authoring/docs/`.
+>
+> | | This packet | Now |
+> | --- | --- | --- |
+> | Wardrobe | Five looks | Eleven slots, in the order all three games share |
+> | First look | Street, from her original reference | Spring, from her approved Farm Spring |
+> | Rendering | Hardline Anime, strong angular shadows | The Farm's: soft shading, clean linework |
+> | Canvas | 1024 × 1536 | 1086 × 1448 |
+> | Expressions | A later packet | One set of 11 faces, framed from her approved Spring |
+> | Her folder | `cyberpunk/characters/<key>/` | `content/uma-cyberpunk/roster/actors/<actor-id>/` in the art repo |
+
 Use this packet to author an Uma for Uma Cyberpunk, from identity references to an approved wardrobe in the local album,
 ready for the owner to have it published. It follows the same shape as the
 [Farm Life character packet](../farm-life-characters/README.md) but is a separate initiative: its own look, its own

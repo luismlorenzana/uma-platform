@@ -1,5 +1,9 @@
 # Uma Cyberpunk character authoring: the workflow
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Use the art repo's [Uma Cyberpunk](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md),
+> which wins wherever this page differs. What changed is in the [packet's note](README.md).
+
 The steps for one character, in order. The [README](README.md) has the scope, the paths and the approval cycle.
 
 ## 1. Brief and references
