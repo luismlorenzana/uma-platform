@@ -89,12 +89,14 @@ const sources = new Map(await mapLimit(scopeInputs, 8, async name => {
 }))
 const official = officialCharacterArtActors(JSON.parse(Buffer.from(sources.get('ranker'))))
 if (plan.moves.some(move => !official.has(move.actorId))) throw new Error('The inventory includes local-only roster art')
+const retirements = new Map()
 await Promise.all([...worlds].map(async ([world, moves]) => {
   const data = await cloud(media(ART_RETIREMENTS[world].path), { binary: true }).catch(error => {
     if (error.status === 404) return null
     throw error
   })
   const retired = parseArtRetirements(data, world)
+  retirements.set(world, retired)
   if (moves.some(move => isRetiredArt(retired, move.to.split('/')[3], move.sha256, move.from))) {
     throw new Error('The inventory includes unpublished art. Refresh the inventory before publishing.')
   }
@@ -217,22 +219,50 @@ if (action === '--check') {
       throw new Error('The incremental proof no longer matches the live source layout')
     }
   }
-  const emptyKeys = new Set(partialBaseArt ? [] : [...oldPaths.values()].map(move => move.to.split('/').slice(0, -2).join('/') + '/index.json')
+  const legacyKeys = partialBaseArt ? [] : [...oldPaths.values()].map(move => move.to.split('/').slice(0, -2).join('/') + '/index.json')
+  const baseRoles = ['uma', 'human', 'elf', 'devil', 'angel']
+  const directBaseKeys = [...worlds.keys()].flatMap(world =>
+    baseRoles.map(role => 'character-art/' + world + '/' + role + '/base-art/index.json'))
+  const currentOnly = new Set([...legacyKeys, ...directBaseKeys]
     .filter(key => !candidates.has(key) && (!baseArtWorld || baseArtAlbum(key))))
   const emptyAlbum = Buffer.from(JSON.stringify({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [] }) + '\n')
-  const emptied = await mapLimit([...emptyKeys].map(key => [key, emptyAlbum]), 8, readCurrent)
-  const catalogs = [...active.filter(item => !item.key.endsWith('/source-layout.json')), ...emptied]
-  if (partialBaseArt) for (const item of catalogs) {
-    if (!item.previous) continue
+  const priorOnly = await mapLimit([...currentOnly].map(key => [key, emptyAlbum]), 8, readCurrent)
+  const catalogs = [...active.filter(item => !item.key.endsWith('/source-layout.json')), ...priorOnly.filter(item => item.previous)]
+  const directFiles = []
+  for (const item of catalogs) {
+    const world = item.key.split('/')[1]
+    if (!item.previous || !item.key.endsWith('/base-art/index.json') || !retirements.has(world)) continue
     const before = JSON.parse(Buffer.from(item.previous)), after = JSON.parse(item.bytes)
     if (before.schemaVersion !== 1 || before.kind !== 'uma-art-catalog' || !Array.isArray(before.assets)) {
       throw new Error('The existing Base Art album is invalid')
     }
-    const identity = asset => asset.actorId + '/' + asset.path.split('/').at(-1).replace(/\.[a-f0-9]{16}\.png$/, '')
+    const identity = asset => asset.actorId + '/' + asset.path.split('/').at(-1).replace(/\.[a-f0-9]{16}\.(?:png|webp)$/, '')
     const updated = new Set(after.assets.map(identity))
-    after.assets = [...before.assets.filter(asset => !updated.has(identity(asset))), ...after.assets]
+    const prefix = item.key.slice(0, -'index.json'.length) + 'images/'
+    const carried = before.assets.filter(asset => {
+      const key = 'character-art/' + asset.path
+      if (!official.has(asset.actorId) || isRetiredArt(retirements.get(world), 'base-art', asset.sha256, key) ||
+          updated.has(identity(asset))) return false
+      const pin = asset.directApproval
+      if (!pin) return partialBaseArt
+      const name = key.startsWith(prefix) ? key.slice(prefix.length) : ''
+      if (!/^[a-z0-9-]+\.[a-f0-9]{16}\.png$/.test(name) || !/^[a-f0-9]{64}$/.test(asset.sha256) ||
+          name.split('.')[1] !== asset.sha256.slice(0, 16) || !/^\d+$/.test(pin.generation) ||
+          !/^[a-zA-Z0-9+/]{22}==$/.test(pin.md5Hash) || !Number.isSafeInteger(asset.bytes) || asset.bytes < 1) {
+        throw new Error('A direct official Base Art approval has an invalid canonical pin')
+      }
+      directFiles.push({ key, asset, pin })
+      return true
+    })
+    after.assets = [...carried, ...after.assets]
     item.bytes = Buffer.from(JSON.stringify(after) + '\n')
   }
+  await mapLimit(directFiles, 18, async ({ key, asset, pin }) => {
+    const live = await cloud(query(objectURL(key), { fields: 'generation,md5Hash,size' }))
+    if (live.generation !== pin.generation || live.md5Hash !== pin.md5Hash || Number(live.size) !== asset.bytes) {
+      throw new Error('A directly approved official Base Art object no longer matches its pin')
+    }
+  })
   for (const item of [...layouts, ...catalogs]) {
     if (!item.previous || hash(item.previous) !== hash(item.bytes)) {
       item.generation = await writeCandidate(item.key, item.bytes, item.generation) ?? item.generation
