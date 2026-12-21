@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-stage
 
+## 0.10.0
+
+### Minor Changes
+
+- ec6aad4: Add a full-frame dialogue portrait resolver and presenter for release-pinned native players.
+
 ## 0.9.0
 
 ### Minor Changes
