@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { once } from 'node:events'
 import { request } from 'node:http'
 import { join } from 'node:path'
@@ -7,8 +8,12 @@ import { brokenLinks, register, registerProblems, stale } from './check.mjs'
 import { pathsPage, root } from './build.mjs'
 import { page, render } from './render.mjs'
 import { docsServer } from './serve.mjs'
+import { outputs as lifePages } from '../../docs/life/build.mjs'
 
 test('every built page matches its source', () => assert.deepEqual(stale(), []))
+test('the Life definition\'s pages match their source', () => {
+  for (const [name, text] of lifePages()) assert.equal(readFileSync(join(root, 'docs/life/site', name), 'utf8').replace(/\r\n/g, '\n'), text, `${name}: run node docs/life/build.mjs`)
+})
 test('every relative link and heading resolves', () => assert.deepEqual(brokenLinks(), []))
 test('the path register is sound', () => assert.deepEqual(registerProblems(register()), []))
 
