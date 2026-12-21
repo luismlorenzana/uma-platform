@@ -12,7 +12,7 @@ import { Relationships } from './Relationships'
 import { applyEdit, automaticDraft, bandLabel, isExclusionEdit, isRelationshipEdit, reviewFranchiseMove, seedRoster,
   type BandSet, type Edit, type FranchiseEdit, type PreviewState, type Roster } from './model'
 import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPortraitIndex, type PortraitCatalog, type PortraitMode,
-  type PublishedEnemyGame, type PublishedWorld, type QuestPortraitIndex } from './previews'
+  type PublishedWorld, type QuestPortraitIndex } from './previews'
 import './preview.css'
 
 type View = `franchise-${FranchiseRanking}` | 'relationships' | 'cyberpunk-parties'
@@ -289,14 +289,13 @@ export default function RankerPreview({ preview = false }: { preview?: boolean }
   const [worlds, setWorlds] = useState<PublishedWorld[]>([])
   const [questPortraits, setQuestPortraits] = useState<QuestPortraitIndex | null>(null)
   const [baseArt, setBaseArt] = useState<BaseArtPortraitIndex | null>(null)
-  const [enemyGames, setEnemyGames] = useState<PublishedEnemyGame[]>([])
   const [portraitMode, setPortraitMode] = useState<PortraitMode>(() => {
     try {
       const saved = localStorage.getItem('uma-ranker-portrait-source')
       return PORTRAIT_MODES.find(({ id }) => id === saved)?.id ?? DEFAULT_PORTRAIT_MODE
     } catch { return DEFAULT_PORTRAIT_MODE }
   })
-  const portraits = useMemo(() => portraitCatalog(worlds, enemyGames, questPortraits, portraitMode, baseArt), [worlds, enemyGames, questPortraits, portraitMode, baseArt])
+  const portraits = useMemo(() => portraitCatalog(worlds, questPortraits, portraitMode, baseArt), [worlds, questPortraits, portraitMode, baseArt])
   const [error, setError] = useState<string | null>(null)
   const choosePortraits = (mode: PortraitMode) => {
     setPortraitMode(mode)
@@ -324,9 +323,6 @@ export default function RankerPreview({ preview = false }: { preview?: boolean }
       .catch(() => undefined)
     void request<BaseArtPortraitIndex>('/api/ranker/content/portraits/base-art.json', { ...options, cache: 'no-cache' })
       .then((index) => { if (!controller.signal.aborted) setBaseArt(index) })
-      .catch(() => undefined)
-    void request<PublishedEnemyGame[]>('/api/enemy-art/games', options)
-      .then((games) => { if (!controller.signal.aborted) setEnemyGames(games) })
       .catch(() => undefined)
     return () => controller.abort()
   }, [preview])

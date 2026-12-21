@@ -15,13 +15,13 @@ it('uses the published Farm base by default and switches to the Cyberpunk pilot'
   const path = (world: string, outfit: string) => [
     { url: `/api/ranker/content/portraits/v1/face/art/universes/${world}/images/test-${outfit}.0123456789abcdef.webp` },
   ]
-  const profiles = portraitCatalog(worlds, [])
+  const profiles = portraitCatalog(worlds)
   expect(profiles(entry)).toEqual(path('farm-life', 'farm-work'))
   expect(profiles(entry, 'cyberpunk')).toEqual(path('cyberpunk', 'pilot'))
   const spring = 'farm-spring-portraits/images/spring.' + 'a'.repeat(64) + '.webp'
   const base: BaseArtPortraitIndex = { schemaVersion: 1, portraits: [{ identity: entry.identity, world: 'uma-farm', path: spring }] }
-  expect(portraitCatalog(worlds, [], null, 'farm-life', base)(entry)[0]).toEqual({ url: '/api/ranker/content/' + spring })
-  expect(portraitCatalog(worlds, [], null, 'original')(entry)).toEqual([])
+  expect(portraitCatalog(worlds, null, 'farm-life', base)(entry)[0]).toEqual({ url: '/api/ranker/content/' + spring })
+  expect(portraitCatalog(worlds, null, 'original')(entry)).toEqual([])
   expect(profiles({ ...entry, sisterOutfit: 10102 })).toEqual([])
 })
 
@@ -32,11 +32,11 @@ it('matches the current Quest base by identity for Umas and imported allies', ()
     { identity: '101', path: file('a') }, { identity: 'friend', path: file('b') },
   ] }
   const legacy = [{ id: 'high-fantasy', looks: [look('high-fantasy', 'villager')] }]
-  const profiles = portraitCatalog(legacy, [], quest, 'high-fantasy')
+  const profiles = portraitCatalog(legacy, quest, 'high-fantasy')
   expect(profiles(entry)).toEqual([{ url: `/api/ranker/content/${file('a')}` }])
   expect(profiles(ally)).toEqual([{ url: `/api/ranker/content/${file('b')}` }])
   expect(profiles({ ...entry, identity: 's10102' })).toEqual([])
-  expect(portraitCatalog(legacy, [], null, 'high-fantasy')(entry)).toEqual([])
+  expect(portraitCatalog(legacy, null, 'high-fantasy')(entry)).toEqual([])
 })
 
 it('prefers canonical published bases over older feeds and leaves the original source available', () => {
@@ -45,7 +45,7 @@ it('prefers canonical published bases over older feeds and leaves the original s
     { identity: '101', world: 'uma-cyberpunk', path },
   ] }
   const worlds = [{ id: 'cyberpunk', looks: [look('cyberpunk', 'pilot')] }]
-  const profiles = portraitCatalog(worlds, [], null, 'cyberpunk', base)
+  const profiles = portraitCatalog(worlds, null, 'cyberpunk', base)
   expect(profiles(entry)[0]).toEqual({
     url: '/api/ranker/content/portraits/v1/face/character-art/uma-cyberpunk/uma/base-art/images/test-pilot-png.0123456789abcdef.webp',
   })
@@ -66,7 +66,7 @@ it('puts published Farm profiles first in both crossover pools regardless of the
     farm('azl-z'), farm('azl-v'), farm('hi3-z'), farm('gen-z'),
     { identity: 'hi3-a', world: 'uma-quest', path: 'uma-quest/human/base-art/images/hi3-a.0123456789abcdef.webp' },
   ] }
-  const profiles = portraitCatalog([], [], null, 'original', base)
+  const profiles = portraitCatalog([], null, 'original', base)
   expect(sortFranchiseCandidates(azl, profiles).map(({ id }) => id)).toEqual(['azl-v', 'azl-z', 'azl-a'])
   expect(sortFranchiseCandidates(hi3, profiles).map(({ id }) => id)).toEqual(['hi3-z', 'hi3-a'])
   expect(sortFranchiseCandidates(main, profiles)).toEqual(main)

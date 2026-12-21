@@ -24,7 +24,7 @@ const previewBlobs = process.env.RANKER_PREVIEW_ROOT && !process.env.CONTENT_BUC
 const assets: FileSource = { read: async (path) => (await blobs.read(path))?.bytes ?? null }
 const release = (): FileSource =>
   fileSource({ bucket: process.env.MASTER_BUCKET, dir: resolve(process.cwd(), process.env.MASTER_DIR ?? '../../content/release') }, (dir) => new DirectoryReleaseSource(dir))
-const portraitFiles = (prefix: 'art' | 'enemy-art' | 'character-art', dir: string): FileSource =>
+const portraitFiles = (prefix: 'art' | 'character-art', dir: string): FileSource =>
   publishedArtMedia(prefix, new DirectoryFileSource(resolve(process.cwd(), dir)))
 const master = release()
 const characterArt = portraitFiles('character-art', process.env.CHARACTER_ART_DIR ?? '../../../uma-art-authoring/content/published/character-art')
@@ -33,7 +33,6 @@ const portraits = new RankerPortraits({
   master: { read: (path) => master.read(`files/${path}`) },
   ranker: assets,
   art: portraitFiles('art', process.env.ART_DIR ?? '../../../uma-art-authoring/content/published/art'),
-  'enemy-art': portraitFiles('enemy-art', process.env.ENEMY_ART_DIR ?? '../../../uma-art-authoring/content/published/enemy-art'),
   'character-art': characterArt,
 })
 const pack: FileSource = { read: (path) => {

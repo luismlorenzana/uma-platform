@@ -27,16 +27,6 @@ export interface BaseArtPortraitIndex {
   schemaVersion: 1
   portraits: { identity: string; world: string; path: string }[]
 }
-interface PublishedEnemyLook {
-  unitId: string | null
-  look: string
-  kind: string
-  path: string
-}
-export interface PublishedEnemyGame {
-  id: string
-  factions: { looks: PublishedEnemyLook[] }[]
-}
 interface Picture {
   url: string
 }
@@ -58,7 +48,7 @@ function portraitUrl(source: string, closeUp: boolean): string {
   const path = source.replace(/^\/api\/(master)\/files\//, '$1/').replace(/^\/api\/([^/]+)\/content\//, '$1/')
   return `/api/ranker/content/portraits/v1/${kind}/${path.replace(/\.png$/, '.webp')}`
 }
-const packs = ['ranker', 'art', 'enemy-art'].map((name) => ({
+const packs = ['ranker', 'art'].map((name) => ({
   prefix: `/api/${name}/content/`,
   client: createContentClient({ base: `/api/${name}`, token: () => idToken(FIREBASE), cacheName: `platform-${name}` }),
 }))
@@ -82,7 +72,7 @@ const protectedArt: ArtSource = {
   },
 }
 
-export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyGame[], quest: QuestPortraitIndex | null = null,
+export function portraitCatalog(worlds: PublishedWorld[], quest: QuestPortraitIndex | null = null,
   mode: PortraitMode = DEFAULT_PORTRAIT_MODE, baseArt: BaseArtPortraitIndex | null = null) {
   const albums = new Map<string, Map<string, { face?: Picture; square?: Picture }>>()
   for (const world of worlds) {
@@ -105,13 +95,6 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
     world.profiles?.pieces.filter(eligible).sort(priority).forEach((picture) => add(picture, 'square'))
   }
 
-  const enemies = new Map<string, Picture>()
-  const looks = games.find((game) => game.id === 'cyberpunk')?.factions.flatMap((faction) => faction.looks) ?? []
-  for (const look of looks.filter((look) => look.kind === 'base' || /pilot|combat-station/.test(look.look))) {
-    if (look.unitId && !enemies.has(look.unitId)) {
-      enemies.set(look.unitId, { url: portraitUrl(`/api/enemy-art/content/${look.path}`, true) })
-    }
-  }
   const questPortraits = new Map(quest?.kind === 'quest-ranker-portraits' && quest.schemaVersion === 1
     ? quest.portraits.filter(({ path }) => /^quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp$/.test(path))
       .map(({ identity, path }) => [identity, { url: `/api/ranker/content/${path}` }] as const)
@@ -121,7 +104,7 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
       return [[world + '/' + identity, { url: '/api/ranker/content/' + path }] as const]
     }
     if (!path.startsWith(world + '/') ||
-        !/^uma-(?:cyberpunk|farm|quest)\/(?:uma|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path)) return []
+        !/^uma-(?:cyberpunk|farm|quest)\/(?:uma|gen|hsr|wuwa|zzz|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path)) return []
     const crop = path.replace(/\.([a-f0-9]{16})\.(png|webp)$/, '-$2.$1.webp')
     return [[world + '/' + identity, { url: '/api/ranker/content/portraits/v1/face/character-art/' + crop }] as const]
   }) : [])
@@ -134,10 +117,7 @@ export function portraitCatalog(worlds: PublishedWorld[], games: PublishedEnemyG
       const portrait = questPortraits.get(entry.identity)
       return portrait ? [...approved, portrait] : approved
     }
-    if (entry.source !== 'uma') {
-      const enemy = world === 'cyberpunk' ? enemies.get(entry.id) : undefined
-      return enemy ? [...approved, enemy] : approved
-    }
+    if (entry.source !== 'uma') return approved
     const album = albums.get(world)
     if (!album || entry.characterId === undefined) return approved
     const images = album.get(umaKey(entry.characterId, entry.sisterOutfit))

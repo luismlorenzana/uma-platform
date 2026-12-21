@@ -55,9 +55,9 @@ const previewRoutes = (req, res, next) => {
     res.writeHead(403).end()
     return
   }
-  if (!isRead || !['/api/ranker', '/api/art/universes', '/api/enemy-art/games', '/api/health'].includes(path) &&
+  if (!isRead || !['/api/ranker', '/api/art/universes', '/api/health'].includes(path) &&
       !['/api/ranker/content/assets/cast/', '/api/ranker/content/quest-portraits/', '/api/ranker/content/farm-spring-portraits/', '/api/ranker/content/portraits/',
-        '/api/master/files/', '/api/art/content/universes/', '/api/enemy-art/content/cyberpunk/images/']
+        '/api/master/files/', '/api/art/content/universes/']
         .some((prefix) => path.startsWith(prefix))) {
     res.statusCode = 404
     res.end()
@@ -88,7 +88,7 @@ try {
         server.middlewares.use(PORTRAIT_ROUTE, previewPortraits({
           cacheDir: join(root, 'content/ranker-preview/portraits/v1'),
           masterDirs: [join(masterDir, 'art'), stagedMaster],
-          rankerDir, artDir, enemyArtDir,
+          rankerDir, artDir,
         }))
         server.middlewares.use('/ranker/preview-portrait-worker.js', (req, res, next) => {
           if (req.method !== 'GET' || (req.url !== '' && req.url !== '/')) return next()

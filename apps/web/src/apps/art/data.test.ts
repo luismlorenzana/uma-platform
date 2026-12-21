@@ -30,8 +30,6 @@ describe('Character Art (CA1)', () => {
     expect(looksOf([world], 9001)[0]!.splash).toHaveLength(1)
     expect(looksOf([world], 9001, 900102)[0]!.splash).toHaveLength(1)
     expect(looksOf([world], 9001, 900103)).toEqual([])
-    shared.duo!.members[1] = { castId: 'ally-one', character: 'Ally One', characterId: 9002, role: 'boss-ally' }
-    expect(looksOf([{ ...world, id: 'cyberpunk' }], 9002)).toEqual([])
   })
   it('lists every picture master data has for her, in order, and skips what it lacks', () => {
     expect(picturesOf(art, entry(900101)).map((p) => p.label)).toEqual(['Portrait', 'Face', 'Chibi A', 'Chibi B', 'Character face', 'Summer dress'])

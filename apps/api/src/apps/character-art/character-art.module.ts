@@ -1,7 +1,7 @@
 import { Controller, Get, Header, Module, NotFoundException, Param, Query } from '@nestjs/common'
 import { PrivatePackModule } from '@luismlorenzana/uma-server/content'
 import { resolve } from 'node:path'
-import { ART_CATEGORIES, ART_ROLES, ART_UNIVERSES, boardArtAssets, readArtFranchiseBoards } from '@uma-platform/tiers'
+import { ART_CATEGORIES, ART_FOLDERS, ART_GROUPS, ART_UNIVERSES, boardArtAssets, readArtFranchiseBoards } from '@uma-platform/tiers'
 import { blobStore, type BlobStore } from '../../store/blob-store'
 import { publishedArtMedia } from '../../store/art-media'
 import { CatalogCache } from '../../store/catalog-cache'
@@ -13,9 +13,9 @@ const idPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 const categoryIds = new Set<string>([...ART_CATEGORIES.map(category => category.id), 'weapons'])
 const universeIds = new Set<string>(ART_UNIVERSES.map(universe => universe.id))
 const enemyUniverse = (id: string) => id === 'uma-cyberpunk' || id === 'uma-quest'
-const roleIds = new Set<string>(ART_ROLES.map(role => role.id))
+const groupIds = new Set<string>(ART_GROUPS.map(group => group.id))
 const imageFile = /^[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/
-const rolesPattern = ART_ROLES.map(role => role.id).join('|')
+const foldersPattern = ART_FOLDERS.join('|')
 const universePattern = ART_UNIVERSES.map(universe => universe.id).join('|')
 const categoryPattern = [...categoryIds].join('|')
 const filePattern = '[a-z0-9][a-z0-9-]*\\.[a-f0-9]{16}\\.(?:png|webp)'
@@ -29,7 +29,7 @@ const enemies = defineStore('enemy-art', 'ENEMY_ART_DIR')
 const ranker = blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'ranker/',
   dir: resolve(process.cwd(), process.env.RANKER_DIR ?? '../../content/authoring/ranker') })
 const artBoards = new CatalogCache<ReturnType<typeof readArtFranchiseBoards>>()
-const roleAlbums = new Map<string, CatalogCache<Awaited<ReturnType<typeof readAlbum>>>>()
+const categoryAlbums = new Map<string, CatalogCache<Awaited<ReturnType<typeof readAlbum>>>>()
 
 /** Only validated, published media can be served through the owner-authenticated pack routes. */
 const imageRoute = (store: BlobStore) => ({ read: async (path: string) => (await store.read(path))?.bytes ?? null })
@@ -149,20 +149,29 @@ async function publishedBoardCatalog(world: string, board: string, category: str
   return catalog.assets.map(raw => {
     const asset = row(raw)
     const path = typeof asset.path === 'string' ? asset.path : ''
-    const role = ART_ROLES.find(candidate => path.startsWith(`${world}/${candidate.id}/${category}/images/`))
-    if (!role) throw new Error('A Character Art board references media outside its category.')
-    const [entry] = parseAlbum({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [asset] }, `${world}/${role.id}/${category}`)
+    const folder = ART_FOLDERS.find(candidate => path.startsWith(`${world}/${candidate}/${category}/images/`))
+    if (!folder) throw new Error('A Character Art board references media outside its category.')
+    const [entry] = parseAlbum({ schemaVersion: 1, kind: 'uma-art-catalog', assets: [asset] }, `${world}/${folder}/${category}`)
     const { file: source, ...info } = entry!
     return { ...info, url: '/api/character-art/media/' + source }
   })
 }
 
+/** One entry a picture: a copy still listed in a retired role folder gives way to the one in her group. */
+export function currentArt<T extends { actorId: string; title: string; sha256: string }>(albums: T[][]): T[] {
+  const seen = new Set<string>()
+  return albums.flat().filter(({ actorId, title, sha256 }) => {
+    const key = [actorId, title, sha256].join('/')
+    return !seen.has(key) && seen.add(key)
+  })
+}
+
 function publishedByCategory(world: string, category: string) {
   const key = world + '/' + category
-  let cache = roleAlbums.get(key)
-  if (!cache) roleAlbums.set(key, cache = new CatalogCache())
-  return cache.get(async () =>
-    (await Promise.all(ART_ROLES.map(role => readAlbum(characters, 'character-art', [world, role.id, category])))).flat())
+  let cache = categoryAlbums.get(key)
+  if (!cache) categoryAlbums.set(key, cache = new CatalogCache())
+  return cache.get(async () => currentArt(await Promise.all(ART_FOLDERS.map(folder =>
+    readAlbum(characters, 'character-art', [world, folder, category])))))
 }
 
 @Controller('character-art')
@@ -185,22 +194,22 @@ class CharacterArtController {
     return boardArtAssets(actors, assets)
   }
 
-  @Get(':world/:role/expressions/recipe')
+  @Get(':world/:group/expressions/recipe')
   @Header('Cache-Control', 'private, no-cache')
-  async expressionRecipe(@Param('world') world: string, @Param('role') role: string) {
-    if (!universeIds.has(world) || !roleIds.has(role)) throw new NotFoundException()
-    const folder = `${world}/${role}/expressions`
+  async expressionRecipe(@Param('world') world: string, @Param('group') group: string) {
+    if (!universeIds.has(world) || !groupIds.has(group)) throw new NotFoundException()
+    const folder = `${world}/${group}/expressions`
     const file = await characters.read(folder + '/index.json')
     const recipe = file && parseExpressionRecipe(JSON.parse(new TextDecoder().decode(file.bytes)), folder)
     if (!recipe) throw new NotFoundException()
     return recipe
   }
 
-  @Get(':world/:role/:category')
+  @Get(':world/:group/:category')
   @Header('Cache-Control', 'private, no-cache')
-  album(@Param('world') world: string, @Param('role') role: string, @Param('category') category: string) {
-    if (!universeIds.has(world) || !roleIds.has(role) || !categoryIds.has(category)) throw new NotFoundException()
-    return readAlbum(characters, 'character-art', [world, role, category])
+  album(@Param('world') world: string, @Param('group') group: string, @Param('category') category: string) {
+    if (!universeIds.has(world) || !groupIds.has(group) || !categoryIds.has(category)) throw new NotFoundException()
+    return readAlbum(characters, 'character-art', [world, group, category])
   }
 }
 
@@ -218,8 +227,8 @@ class RankedEnemyArtController {
   imports: [
     PrivatePackModule.forRoot({ route: 'character-art/media', source: publishedArtMedia('character-art', imageRoute(characters)),
       allow: [
-        new RegExp(`(?:${universePattern})/(?:${rolesPattern})/(?:${categoryPattern})/images/${filePattern}`),
-        new RegExp(`uma-cyberpunk/(?:${rolesPattern})/splash-art/images/[a-f0-9]{64}\\.png`),
+        new RegExp(`(?:${universePattern})/(?:${foldersPattern})/(?:${categoryPattern})/images/${filePattern}`),
+        new RegExp(`uma-cyberpunk/(?:${foldersPattern})/splash-art/images/[a-f0-9]{64}\\.png`),
       ] }),
     PrivatePackModule.forRoot({ route: 'enemy-art/media', source: imageRoute(enemies),
       allow: [new RegExp(`(?:uma-cyberpunk|uma-quest)/(?:${categoryPattern})/images/${filePattern}`)] }),

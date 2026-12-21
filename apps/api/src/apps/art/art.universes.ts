@@ -19,7 +19,7 @@ const identityOf = (name: string, resolve: CharacterResolver): { characterId: nu
 export interface UniverseLook {
   category?: 'character-sprites' | 'pajama-outfits' | 'wedding-anniversary-outfits' | 'pajama-splash' | 'wedding-anniversary-splash' | 'weapons' | 'combat-sprites' | 'duo-splash'
   /** One shared image, visible on each participating character's own identity. */
-  duo?: { id: string; members: { castId: string; character: string; role: 'character' | 'boss-ally'; characterId: number | null; outfitId?: number }[] }
+  duo?: { id: string; members: { castId: string; character: string; role: 'character'; characterId: number | null; outfitId?: number }[] }
   id: string
   /** A full-body look, or a splash illustration (P175). */
   kind: 'look' | 'splash'
@@ -106,7 +106,7 @@ function duoOf(universe: string, raw: unknown, characterOf: CharacterResolver): 
   if (!object(raw) || !text(raw.id) || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(raw.id as string) || !Array.isArray(raw.members) || raw.members.length !== 2) return null
   const members: NonNullable<UniverseLook['duo']>['members'] = []
   for (const member of raw.members) {
-    if (!object(member) || !text(member.id) || !text(member.name) || (member.role !== 'character' && member.role !== 'boss-ally')) return null
+    if (!object(member) || !text(member.id) || !text(member.name) || member.role !== 'character') return null
     members.push({ castId: member.id as string, character: member.name as string, role: member.role,
       ...(member.role === 'character' ? identityOf(member.name as string, characterOf) : { characterId: null }) })
   }

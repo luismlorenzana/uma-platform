@@ -7,13 +7,12 @@ export const ART_UNIVERSES = [
   { id: 'uma-quest', label: 'Uma Quest', legacy: 'high-fantasy', enemyBoard: 'quest' },
 ] as const
 
-export const ART_ROLES = [
-  { id: 'uma', label: 'Uma', ranker: 'uma' },
-  { id: 'human', label: 'Human', ranker: 'human' },
-  { id: 'elf', label: 'Elf', ranker: 'elf' },
-  { id: 'devil', label: 'Devil', ranker: 'tiefling' },
-  { id: 'angel', label: 'Angel', ranker: 'aasimar' },
-] as const
+/** Published art is filed by the Ranker's five groups (UC60, P259): `character-art/<world>/<group>/<category>/`. */
+export const ART_GROUPS = ART_FRANCHISE_BOARDS
+/** The old role folders. Nothing is written there; earlier copies stay readable until the owner clears them. */
+export const RETIRED_ART_FOLDERS = ['human', 'elf', 'devil', 'angel'] as const
+/** Every folder a published picture can be read from, the groups first. */
+export const ART_FOLDERS: readonly string[] = [...ART_GROUPS.map(group => group.id), ...RETIRED_ART_FOLDERS]
 
 export const ART_CATEGORIES = [
   { id: 'base-art', label: 'Base Art' },
@@ -30,13 +29,10 @@ export const ART_TAXONOMY = {
   universes: ART_UNIVERSES,
   characterGrouping: 'franchise-board',
   boards: ART_FRANCHISE_BOARDS,
-  roles: ART_ROLES,
   categories: ART_CATEGORIES,
 } as const
 
-export type ArtRole = typeof ART_ROLES[number]['id']
 export type ArtUniverse = typeof ART_UNIVERSES[number]['id']
 export type ArtCategory = typeof ART_CATEGORIES[number]['id']
 
-export const artRoleOf = (id: string) => ART_ROLES.find(role => role.id === id || role.ranker === id)
 export const artUniverseOf = (id: string) => ART_UNIVERSES.find(universe => universe.id === id || universe.legacy === id)

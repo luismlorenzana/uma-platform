@@ -57,8 +57,8 @@ describe('the universe looks (CA4)', () => {
     expect(farm.looks[0]!.category).toBe('duo-splash')
     expect(farm.looks[0]!.duo?.members.map(member => [member.characterId, member.outfitId])).toEqual([[9001, undefined], [9001, 900102]])
     objects.set('universes/cyberpunk/index.json', index('cyberpunk', [{ ...shared, duo: { id: 'cyberpunk-shared', members: [members[0], { ...members[1], role: 'boss-ally' }] } }]))
-    const cyberpunk = (await universes(store(objects), identity)).find(universe => universe.id === 'cyberpunk')!
-    expect(cyberpunk.looks[0]!.duo?.members[1]!.characterId).toBeNull()
+    // Every member of a duo is a character: a retired role is refused (UC60).
+    expect((await universes(store(objects), identity)).find(universe => universe.id === 'cyberpunk')).toBeUndefined()
     objects.set('universes/farm-life/index.json', index('farm-life', [{ ...shared, duo: { id: 'invalid', members: [members[0]] } }]))
     expect((await universes(store(objects), identity)).find(universe => universe.id === 'farm-life')).toBeUndefined()
   })
