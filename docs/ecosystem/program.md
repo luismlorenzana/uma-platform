@@ -1,0 +1,143 @@
+# The rebuild · tracks and board
+
+> **Status: 21 December 2026, just started (P260).** The owner asked for parallel tracks: one technical base for the three
+> games, stand-in story and art so everything is playable now, top-tier relationships and calendar, and a real RPG in each
+> game. This page is the plan and the live board. **Only the program session (the main one) edits it.** The technical
+> rules every track shares are in [contracts](contracts.md).
+
+## The short answer
+
+- **One engine, three games.** The games already share a language and libraries, and almost nothing above them. Saves,
+  story players, art loaders and calendars were built three times. They become shared packages in this repo.
+- **Rebuilt beside what's live.** New work is reachable at `/next` in each game. The live editions keep running, untouched,
+  until the new one is better and the owner says switch.
+- **Playable on day one.** Every Heroine has a full stand-in story and stand-in art, in each game's own voice. Her page says
+  so. Her real story and art replace them piece by piece, and nothing she's earned is lost.
+- **Romance and battle are two halves of one game** (UC32, UC34). The relationships track owns what a bond gives; each
+  RPG track decides what that does in its battles.
+- **Nobody's word is the evidence.** The [atlas](#how-we-know-whats-built) shows what's built by running it.
+
+## What we found
+
+Measured on 21 December, in each repo's `main`:
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **Language and libraries** | TypeScript 5.9, React 19, Vite 7, NestJS 11, Three 0.187, Tailwind 4 | The same | The same |
+| **The new edition's web code** | 3,800 lines (`lanternwell/`) | 2,800 (`elarion/`) | 4,600 (`edition/`) |
+| **Its largest older web folder** | 15,900 lines (`loop/`) | 1,200 (`fight/`) | 11,800 (`campaign/`) |
+| **How it saves** | A journal of commands, replayed. Dexie, plus the cloud | A snapshot with receipts. Dexie, plus the cloud | A progress object in localStorage, plus the cloud |
+| **Its story player** | Its own | Its own, with the shared dialogue screen | Its own |
+| **Its art loader** | Its own | Its own | Its own, with two more for retired art |
+| **Places and people on screen** | Cards and painted maps; no HD-2D stage in Lanternwell | Cards and maps; the stage in some views | Boards on the stage; decks as menus |
+| **Shared packages** | uma-kit 0.20, uma-stage 0.10 | uma-kit 0.18, uma-stage 0.3 and 0.10 | uma-kit 0.19, uma-stage 0.10 |
+
+So the base is sound and the layer above it isn't shared. That's where the rebuild starts.
+
+## The tracks
+
+| Track | Session | Owns (writes only here) | First milestone |
+|---|---|---|---|
+| **1. The atlas** | Uma Atlas | `tools/atlas`, `docs/atlas` | Every screen and feature of all three games captured, graded and ranked by gap |
+| **2. The engine** | Uma Engine | `packages/engine`, each game's `/next` shell, save, content and API routes; [contracts](contracts.md) | The packages, and one Heroine's first scene playing at `/next` in all three games from one codebase |
+| **3. Stand-in story** | Uma Stand-in Story | `packages/stand-in-story` | One complete road per game, start to ending, in its own voice, for any Heroine |
+| **4. Stand-in art** | Uma Stand-in Art | `packages/stand-in-art` | A stand-in for every art slot in all three games, clearly marked and good-looking |
+| **5. Relationships and calendar** | Uma Life | `packages/life` | The definition, then the rules and screens for one full week in each game |
+| **6. The Farm's RPG** | Uma Farm RPG | uma-farm `packages/domain/src/rpg`, `apps/web/src/rpg`, `docs/rpg` | The definition, and a playable Hollow at `/next/rpg` |
+| **7. Quest's RPG** | Uma Quest RPG | uma-quest `packages/domain/src/battle`, `apps/web/src/rpg`, `docs/rpg` | The definition, and a playable road, town and battle at `/next/rpg` |
+| **8. Cyberpunk's RPG** | Uma Cyberpunk RPG | uma-cyberpunk `packages/rpg` (started from `packages/battle`, which the live game keeps), `apps/web/src/rpg`, `docs/rpg` | The definition, and a playable mission at `/next/rpg` |
+| **The program** | The main session | This page, the canon, the order of merges | The board, kept true |
+
+What each RPG aims at, from the [canon](../canon/pages/combat.md) and [flavor](../canon/pages/flavor.md):
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **The feel** | Persona-style: hit a weakness and go again, pass the turn, all strike together, friends who power it | Octopath-style: shields and Breaks, points saved for one big turn, jobs, roads and towns in HD-2D | Front Mission and Triangle Strategy: rigs that break part by part, on a grid with height and facing |
+| **Where you play it** | The Hollow: a city's grey mirror, explored by night | Roads, towns, dungeons and castles | Missions on the ground, and the ship's bridge |
+
+## The order
+
+```text
+now        ATLAS ───────────► ranked gaps ───────────────────────────► re-run after every merge
+           ENGINE  contracts ► packages ► /next shell in 3 games ────► migrate ► switch over
+           STORY   one road per game ► every Heroine ────────────────► parties, foes, festivals
+           ART     every slot has a stand-in ────────────────────────► replaced as art lands
+           LIFE    definition ► rules ► one week's screens ──────────► plugs into /next
+           RPG x3  definition ► playable slice on stand-ins ─────────► plugs into /next
+later                                                                  the owner plays, we iterate
+```
+
+Nobody waits. Until the engine's packages land, each track builds against the shapes in [contracts](contracts.md), inside
+its own folder.
+
+## How we know what's built
+
+**The atlas** (`docs/atlas`, once its first run lands). It runs each game on this machine, walks every
+route and action at phone size, and records what it finds. A feature's grade comes from a run, never from a plan or a pull
+request.
+
+| Grade | Means | Needs |
+|---|---|---|
+| **0 · Missing** | Only in a document | Nothing in the code |
+| **1 · Rules** | The logic exists | A test that passes |
+| **2 · On screen** | A player can reach it from the title | A capture and the steps to get there |
+| **3 · Playable** | It works from start to finish, and survives a reload | A recorded run |
+| **4 · Full** | Every Heroine, place or foe it should cover | The count, against the canon |
+| **5 · Polished** | Feels like a finished game | The owner's yes |
+
+- **What you look at:** a page per game with every screen, its grade and what's missing, and one ranked list of gaps across
+  all three.
+- **Where it lives:** the words and grades in git. Captures show private art, so they stay on this machine, in
+  `content/atlas/`, and open from the launch configuration `atlas`.
+
+## Rules for every track
+
+1. **Read first:** this page, [contracts](contracts.md), and the canon pages your brief names. Your own folder is yours;
+   anything else belongs to its track. Need a change there? Message that session, or the main one.
+2. **Work in your worktree, on a branch, through a pull request.** Merge your own once CI is green. Keep them small and
+   whole.
+3. **Never break what's live.** A push to a game's `main` deploys it. New code is loaded on demand under `/next`, isn't
+   linked from the live game, and never touches a live save. The first load stays under 180 KB.
+4. **Private stays private.** uma-farm and uma-cyberpunk are public repos: no names, story lines, art or captures in them.
+   Owner-private art is off limits to every agent, always.
+5. **The lines hold in stand-ins too** (UC10, UC48): every woman an adult, nothing explicit, her own yes.
+6. **Free minutes are shared.** uma-platform and uma-quest are private, so their CI runs on a monthly allowance. Check
+   locally, then push finished work, not every commit.
+7. **Eight sessions share this Mac.** Run the tests for what you changed, one full suite before a pull request, and stop
+   every server you start.
+8. **Decide and log it.** The owner prefers a decision with a reason over a question. Ask only for what needs their eye.
+9. **Report at each milestone:** what works, how to see it, what doesn't yet, and what you need from another track.
+
+### On this Mac
+
+| Need | How |
+|---|---|
+| **Node 22** | `export PATH=$HOME/.local/opt/node-v22.24.0/bin:$PATH` (the default here is 25, which breaks some tests) |
+| **Installing** | `NODE_AUTH_TOKEN=$(gh auth token) pnpm install --frozen-lockfile` |
+| **Temporary files in tests** | Set `TMPDIR` to a folder under `node_modules/`; macOS's own path trips the privacy guards |
+| **Live stories and art** | In the main checkouts' git-ignored `content/`. In a worktree, make a real `content/` folder and link what you need inside it |
+| **Master data** | `~/workspace/uma-platform/content/release` (`MASTER_DIR`) |
+| **Ports** | A game's RPG session uses that game's own ports. Others use their block: Atlas 6100, Engine 6200, Life 6300, Story 6400, Art 6500 |
+| **Never** | The iOS Simulator (P60), `gcloud config set`, or another session's uncommitted files |
+
+## The board
+
+| Track | State | Now | Waits on |
+|---|---|---|---|
+| **1. The atlas** | Starting | First run | Nothing |
+| **2. The engine** | Starting | Contracts v1, then the packages | Nothing |
+| **3. Stand-in story** | Starting | One road per game | Nothing |
+| **4. Stand-in art** | Starting | The list of slots | Nothing |
+| **5. Relationships and calendar** | Starting | The definition | Nothing |
+| **6. The Farm's RPG** | Starting | The definition | Nothing |
+| **7. Quest's RPG** | Starting | The definition | Nothing |
+| **8. Cyberpunk's RPG** | Starting | The definition | Nothing |
+
+## What happens to the work in flight
+
+| Work | What changes |
+|---|---|
+| **The two-party release** (UC58) | Its stories keep going. They become the first real stories to replace a stand-in. No new features go into the old editions' code |
+| **ChatGPT** | Keeps writing the books and drawing the characters. Recommended: it stops writing game code, so nobody builds the same screen twice. The owner tells it |
+| **The live editions** | Stay up. Fixes only |
+| **Old editions** (the Valley, Concord, the ranked campaign) | Read-only references for features worth keeping. The atlas lists them |

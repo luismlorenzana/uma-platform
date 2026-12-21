@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contracts · what the three games share · Uma Ecosystem</title>
+<link rel="stylesheet" href="canon.css">
+</head>
+<body>
+<header class="top"><div class="brand"><a href="index.html">Uma Ecosystem</a><span class="sub">repos · story · art · sessions</span><span class="legend"><i class="farm">Uma Farm</i><i class="quest">Uma Quest</i><i class="cyber">Uma Cyberpunk</i></span></div><nav><a href="index.html">Overview</a><a href="games.html">Games</a><a href="initiatives.html">Initiatives</a><a href="program.html">The rebuild</a><a href="contracts.html" class="on">Contracts</a><a href="story-authoring.html">Story authoring</a><a href="art-authoring.html">Art authoring</a><a href="delivery.html">Releases</a><a href="sessions.html">Sessions</a><a href="paths.html">Paths</a></nav></header>
+<div class="wrap"><aside class="toc"><div class="tt">On this page</div><a href="#the-decisions">The decisions</a><a href="#ids">Ids</a><a href="#content-packs">Content packs</a><a href="#art">Art</a><a href="#saves">Saves</a><a href="#the-bond-half-and-the-battle-half">The bond half and the battle half</a><a href="#where-code-goes">Where code goes</a></aside>
+<main>
+<h1 id="contracts-what-the-three-games-share">Contracts · what the three games share</h1>
+<blockquote><p><strong>Status: version 0, 21 December 2026 (P260).</strong> The shapes every track of <a href="program.html">the rebuild</a> builds against, so eight sessions can start at once. <strong>The Uma Engine session owns this page</strong> and turns it into <code>packages/engine</code>; from version 1 the code is the truth and this page explains it. Want a change? Message that session with the reason. Shapes here are TypeScript-like sketches: names are fixed, details can grow.</p></blockquote>
+<h2 id="the-decisions">The decisions</h2>
+<div class="tw"><table><thead><tr><th></th><th>All three games</th><th>Why</th></tr></thead><tbody><tr><td><strong>Language</strong></td><td>TypeScript, strict, everywhere: client, API, tools</td><td>Already true</td></tr><tr><td><strong>Client</strong></td><td>React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme</td><td>Already true; the versions move together from one shared list</td></tr><tr><td><strong>Rules</strong></td><td>Pure functions with no input or output: <code>(state, command) → state</code>. Seeded randomness only</td><td>Tests, replays and undo come free</td></tr><tr><td><strong>Screens</strong></td><td>Menus in React. Places, dungeons and battles on <code>uma-stage</code> (HD-2D, Three.js), one version in all three</td><td>One look, one set of fixes. No more card-only places</td></tr><tr><td><strong>Dialogue</strong></td><td>One player and one full-frame presenter for every scene in every game</td><td>Three players became three sets of bugs</td></tr><tr><td><strong>Saves</strong></td><td>One model: a journal of commands with checkpoints, in Dexie, synced by revision. Never localStorage</td><td>Resume anywhere, replay, and safe updates</td></tr><tr><td><strong>Content</strong></td><td>One pack format for story, foes, dates and places, checked when it loads</td><td>One importer, one publisher, one set of tools</td></tr><tr><td><strong>Art</strong></td><td>One resolver: ask for a slot, get the best picture there is</td><td>A missing picture is never a broken screen</td></tr><tr><td><strong>API</strong></td><td>One set of routes on uma-server: content, art, saves, health</td><td>Three copies drift</td></tr><tr><td><strong>What stays apart</strong></td><td>Each game's worlds, rules, balance, combat and look</td><td>They must feel like three games (UC18, UC23)</td></tr></tbody></table></div>
+<h2 id="ids">Ids</h2>
+<pre class="flow">type Game = 'farm' | 'quest' | 'cyberpunk'
+type HeroineId = string   // her stable actor id from the Ranker: the same in every game
+type PlaceId = string; type FoeSlot = string   // the canon's 90 slots, e.g. "arclight.outer.queen"
+type Source = 'stand-in' | 'authored'          // carried by every piece of story and art</pre>
+<p>An id never changes meaning and never holds a name. A save keeps ids only, so words and pictures can be replaced freely.</p>
+<h2 id="content-packs">Content packs</h2>
+<pre class="flow">interface Pack { schema: 1; game: Game; release: string; previous?: string
+  parts: Record&lt;string, { path: string; sha256: string; bytes: number }&gt; }
+
+interface Piece&lt;T&gt; { id: string; source: Source; heroine?: HeroineId; data: T }</pre>
+<ul><li><strong>Two layers.</strong> The stand-in pack covers everything. The authored pack covers what's written. The loader takes the authored piece when there is one, piece by piece, and the stand-in otherwise.</li><li><strong>The same piece ids in both layers.</strong> <code>heroine/&lt;id&gt;/friend-1</code> is that scene, whoever wrote it. That's what makes the swap safe.</li><li><strong>A swap never takes anything away</strong> (UC55): tiers, perks, dates and endings stay earned. The Journal replays the version that was played.</li><li><strong>Her page shows it:</strong> a small "Stand-in story" mark while any of her road is a stand-in, gone when it isn't.</li></ul>
+<h3 id="the-pieces-of-a-heroine-s-road">The pieces of a Heroine's road</h3>
+<div class="tw"><table><thead><tr><th>Piece</th><th>How many</th><th>Canon</th></tr></thead><tbody><tr><td><code>opening-1</code>, <code>opening-2</code>, <code>gathering</code></td><td>Her solo chapters, then her five</td><td>UC54</td></tr><tr><td><code>met</code>, <code>friend-1..3</code>, <code>trusted</code>, <code>courtship</code>, <code>true-love</code></td><td>The scenes that earn each tier</td><td>UC55</td></tr><tr><td><code>talk/&lt;tier&gt;/&lt;n&gt;</code>, <code>meal/&lt;n&gt;</code>, <code>gift/&lt;n&gt;</code></td><td>Everyday scenes, at least 6 talks a tier</td><td>UC32</td></tr><tr><td><code>date/&lt;n&gt;</code> with <code>invite</code>, <code>night</code>, <code>morning</code>, <code>not-tonight</code></td><td>7 at least, one that fits any day and place</td><td>UC46, UC48, UC57</td></tr><tr><td><code>season/&lt;n&gt;</code>, <code>birthday</code>, <code>festival/&lt;id&gt;</code></td><td>The calendar's moments</td><td>UC33</td></tr><tr><td><code>perk/&lt;tier&gt;</code></td><td>One line in her voice, four in all</td><td>UC34</td></tr><tr><td><code>ending</code>, <code>after/&lt;n&gt;</code></td><td>Her ending, and life after it</td><td>UC56</td></tr></tbody></table></div>
+<p>Party pieces (<code>party/&lt;n&gt;/strike</code>, <code>lost</code>, <code>lieutenant</code>, <code>crossing</code>…) and foes (<code>foe/&lt;slot&gt;</code>) follow the same rule.</p>
+<h3 id="scenes">Scenes</h3>
+<pre class="flow">interface Scene { id: string; place: PlaceId | 'here'; cast: string[]; steps: Step[] }
+type Step =
+  | { say: string; line: string; mood?: Mood }         // say: a cast id, "her", or a townsperson
+  | { narrate: string }
+  | { choice: string; options: { id: string; label: string; then?: Step[] }[] }
+  | { when: string; is: string; then: Step[]; else?: Step[] }
+  | { show: ArtSlot } | { move: string; to: string } | { battle: string } | { earn: string }</pre>
+<p>Tokens: <code>{name}</code>, <code>{they}</code>, <code>{them}</code>, <code>{their}</code> for the player (UC35); <code>{her}</code> for the Heroine's name, <code>{place}</code>, <code>{season}</code> and <code>{work}</code> for stand-ins. The player never speaks except through choices.</p>
+<h2 id="art">Art</h2>
+<pre class="flow">interface ArtSlot { kind: 'portrait' | 'expression' | 'splash' | 'place' | 'map' | 'sprite' | 'battle' | 'foe' | 'icon' | 'fx'
+  subject: string; look?: string; mood?: Mood }
+interface Art { url: string; source: Source; width: number; height: number; focus?: [number, number] }
+resolve(slot): Art   // authored exact → authored near (her neutral, the place's day view) → stand-in. Never throws</pre>
+<ul><li>Every screen asks for a slot and never for a file.</li><li>A stand-in is a designed picture, sized and framed like the real one, so a layout never moves when art lands.</li><li>The resolver keeps a list of the stand-ins it served. That list is the art queue.</li></ul>
+<h2 id="saves">Saves</h2>
+<pre class="flow">interface Save { game: Game; version: number; owner: string; player: { name: string; pronouns: 'they'|'she'|'he' }
+  packs: { standIn: string; authored?: string }; checkpoint: State; journal: Command[]; revision: number }</pre>
+<ul><li>A command that can't apply is refused, never half-applied. Two tabs or two phones can't both win.</li><li>A running scene or battle finishes on the pack it started with.</li><li>New saves have their own family name (<code>&lt;game&gt;-next</code>). Live saves are never read, moved or written by <code>/next</code>.</li></ul>
+<h2 id="the-bond-half-and-the-battle-half">The bond half and the battle half</h2>
+<p>The Life track owns the left side. Each RPG owns the right. They meet here and nowhere else:</p>
+<pre class="flow">interface BondView { heroine: HeroineId; tier: 'met'|'friend'|'trusted'|'dating'|'true-love'
+  bar: number          // 0–100: Spark, Vow or Morale
+  perks: { friend: boolean; trusted: boolean; dating: boolean; trueLove: boolean } }   // earned, and lit by the bar
+
+interface Battle&lt;Setup, Result&gt; {
+  prepare(input: { party: HeroineId[]; bonds: BondView[]; encounter: string; seed: number }): Setup
+  step(state: Setup, command: unknown): Setup
+  result(state: Setup): Result | null }
+
+interface BattleReport { won: boolean; fought: HeroineId[]; barSpent: Record&lt;HeroineId, number&gt;; moments: string[] }</pre>
+<ul><li><code>moments</code> are things worth talking about later ("she covered Danjin"). Life turns them into scenes. No battle writes a bond.</li><li>Perks have one meaning everywhere (UC34): <strong>friend</strong> follows up or covers, <strong>trusted</strong> hands on a turn, <strong>dating</strong> lifts her while the bar is full, <strong>true love</strong> is a finisher with the player. Each RPG names and tunes its own.</li><li>Battles never cost a day, and the calendar never blocks one (UC32).</li></ul>
+<h3 id="her-page">Her page</h3>
+<p>One Heroine profile in all three games, from the Life track, with a slot each RPG fills:</p>
+<div class="tw"><table><thead><tr><th>Tab</th><th>Owner</th></tr></thead><tbody><tr><td><strong>Her</strong> (portrait, tier, bar, what's next with her, stand-in mark) · <strong>Road</strong> · <strong>Dates</strong> · <strong>Journal</strong></td><td>Life</td></tr><tr><td><strong>Battle</strong> (her role, loadout, skills, perks as they work in this game)</td><td>That game's RPG</td></tr><tr><td><strong>Wardrobe</strong> · <strong>Ties</strong> (her party, sisters and picks)</td><td>Life</td></tr></tbody></table></div>
+<h2 id="where-code-goes">Where code goes</h2>
+<pre class="flow">uma-platform/packages/engine          ids, packs, scenes, saves, art resolver, /next shell      (Uma Engine)
+uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page              (Uma Life)
+uma-platform/packages/stand-in-story  the stand-in packs' source and compiler                   (Uma Stand-in Story)
+uma-platform/packages/stand-in-art    the stand-in pictures' generator                          (Uma Stand-in Art)
+&lt;game&gt;/apps/web/src/next              the new game: its screens, worlds and settings            (Uma Engine sets it up)
+&lt;game&gt;/apps/web/src/rpg, packages/…   its RPG                                                   (that game's RPG session)</pre>
+<p>Until <code>packages/engine</code> ships, copy the shapes you need from this page into your own <code>contracts.ts</code>, and swap the import when it lands.</p>
+<footer>Source: <code>uma-platform/docs/ecosystem/contracts.md</code> · private repo: never a public URL</footer>
+</main></div>
+</body>
+</html>

@@ -9,10 +9,11 @@
 
 | Initiative | State | Carried by | Waits on |
 |---|---|---|---|
+| **0. The rebuild** ([tracks and board](program.md)) | Started 21 December: one engine, stand-in story and art, relationships, and an RPG in each game | Eight Claude sessions, tracked by the main one | Nothing |
 | **1. The two-party release** | Every game has the code live; the story candidates are being checked | The three game sessions, with the three book sessions | Story receipts and Standard Art approval |
 | **2. The canon cutovers** | Every title opens the new edition; old save uploads are off or being switched off | The three game sessions | A signed-in check on the installed app |
 | **3. The three books** | Cyberpunk's sync is accepted; the Farm's and Quest's whole-book runs are open | ChatGPT writes; the book sessions review | Their open packets |
-| **4. The story canon** | UC1–UC61; seven items wait on the owner | Uma Story Canon | The owner |
+| **4. The story canon** | UC1–UC62; seven items wait on the owner | Uma Story Canon | The owner |
 | **5. Base art for the 200** | Quest and Cyberpunk complete; the Farm's albums complete, not all in the game | ChatGPT and the owner | Each game's release binding |
 | **6. Facial expressions** | Tiers 3 and 4 in progress | ChatGPT | The owner's approval, picture by picture |
 | **7. Enemies** | One ranking for all three games is open to the owner | The owner, in the Ranker | The 90 picks |

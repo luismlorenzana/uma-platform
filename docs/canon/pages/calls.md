@@ -1,6 +1,6 @@
-# All calls · UC1–UC61
+# All calls · UC1–UC62
 
-> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), and how each book sounds (UC61).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
+> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), and stand-in stories (UC62).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
 > player, the Prism, no friend-only women, and one authoring layout for every book. A replaced call stays listed with
 > what replaced it. Every call is decided and open to change; each story session carries it in its next packet. "UC" is
@@ -164,6 +164,15 @@ sound, and the live books read more alike than they should. They asked for the p
 | Call | What it says |
 |---|---|
 | **UC61** | **Three voices, one page** ([voices](voice.md)). The Farm is told by a fond, nosy neighbour and teases. Quest is told by a tavern storyteller and gets into trouble. Cyberpunk is a camera and an open channel, and its jokes are dry. Each has its own pace, dialogue, foes' manner and way of asking you to stay; the heat and the lines are the same (UC10, UC48). A Heroine keeps her temperament in every world, and the book changes only the telling (UC36). Lines come in every length, people want things and disagree, things get named, and one object a scene is enough. The page has a model passage for each book, starting numbers a gate can warn on, and three tests for the reader. **It's for new and revised text.** A handback waiting for review is read against it, and the book's session decides what must change before it ships; Quest's two parties are the first. Accepted text stays locked (UC52), and the owner decides whether any live scene is rewritten. Each book's session checks its own style bible against the page and reports where they differ. The numbers and the passages are drafts |
+
+## Playable before it's written (21 December)
+
+The owner: real stories land at different times, which keeps them from playing. They asked for a full story in each book's
+own voice that any Heroine can use, marked on her page, and replaced when hers lands.
+
+| Call | What it says |
+|---|---|
+| **UC62** | **Every Heroine has a stand-in story until hers is written.** Each game has one complete road, from her opening to her ending, in its own voice (UC61), with her dates, nights, talks, perks and calendar moments, plus stand-ins for party chapters and foes. It keeps every line (UC10, UC48) and the player rule (UC35). It says nothing only she would say: no history, family, job or tie that isn't in her data. Her page marks it as a stand-in. An accepted piece of her own replaces the matching piece, and nothing already earned is taken away (UC55). A stand-in is never accepted story: it needs no receipt, counts toward no book, and the owner may play it, judge it and use it as a model for the real one. Stand-ins are original text with no names from any franchise, so they may live in this repo's git |
 
 ## Next to settle with the owner
 

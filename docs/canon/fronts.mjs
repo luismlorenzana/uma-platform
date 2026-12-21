@@ -253,7 +253,7 @@ ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + 
 
 > **Read before any new packet.** The three story books share one canon. Its home is \`uma-platform/docs/canon/\` (UC59),
 > linked here as \`content/canon/\`; a copy is in this folder's \`canon/\`, or read it at http://127.0.0.1:4327.
-> 18–21 December 2026: UC1–UC61 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
+> 18–21 December 2026: UC1–UC62 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
 
 ## Shared by every book
 

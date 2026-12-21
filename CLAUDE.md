@@ -27,7 +27,10 @@
 The live list, with states and packets, is [docs/ecosystem/initiatives.md](docs/ecosystem/initiatives.md). What this repo
 holds for it:
 
-- **The story canon (UC1–UC61):** [docs/canon](docs/canon/README.md) is its home, in git, since 21 December 2026 (UC59, P255).
+- **The rebuild (P260):** eight parallel sessions put the three games on one engine, with stand-in story and art.
+  [The board](docs/ecosystem/program.md) says who owns what; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
+  Read both before touching a game, and write only in your track's folders.
+- **The story canon (UC1–UC62):** [docs/canon](docs/canon/README.md) is its home, in git, since 21 December 2026 (UC59, P255).
   The Uma Story Canon session changes it: the call, the pages, `node docs/canon/build.mjs`, `names-check.mjs`,
   `fronts.mjs`, commit, push, tell the books. The books themselves stay in `../uma-story-authoring/content/`, never in git.
 - **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps

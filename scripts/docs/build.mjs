@@ -15,6 +15,7 @@ const read = (p) => lf(readFileSync(p, 'utf8'))
 /** [source, page name, nav label]; a README becomes the set's index. */
 export const PAGES = [
   ['README', 'index', 'Overview'], ['games', 'games', 'Games'], ['initiatives', 'initiatives', 'Initiatives'],
+  ['program', 'program', 'The rebuild'], ['contracts', 'contracts', 'Contracts'],
   ['story-authoring', 'story-authoring', 'Story authoring'], ['art-authoring', 'art-authoring', 'Art authoring'],
   ['delivery', 'delivery', 'Releases'], ['sessions', 'sessions', 'Sessions'], ['paths', 'paths', 'Paths'],
 ]

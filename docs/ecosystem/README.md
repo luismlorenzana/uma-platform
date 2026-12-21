@@ -64,6 +64,8 @@
 | Page | What it answers |
 |---|---|
 | [Games](games.md) | What each game is today, how it plays, what is live, its docs, its cloud pieces |
+| [The rebuild](program.md) | The eight parallel tracks, the rules they share, and the live board |
+| [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
 | [Initiatives](initiatives.md) | What is being worked on now, by whom, and what each one waits on |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |
 | [Art authoring](art-authoring.md) | The art repo, albums, outfit slots, expressions, approval and publishing |
