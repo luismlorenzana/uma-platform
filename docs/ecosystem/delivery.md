@@ -47,6 +47,8 @@ and only if it names the save's release as its predecessor. An open scene, date 
 | **uma-cyberpunk** | A pull request through protected CI | Deploys `cyber-api` and the site |
 | **uma-story-authoring**, **uma-art-authoring** | Their default branch, `feat/initial-preview` | Runs CI. Nothing deploys |
 
+- **A docs-only merge deploys no game.** All three deploy workflows skip `docs/**` and `*.md`, so a live build can be older
+  than the newest commit on `main`.
 - **Each deploy signs in for its own repo's `main` only,** and each app has its own service account.
 - **CI refuses private content** (`check-private-content` or `check-private`), so a book, a pack or a picture can't be
   committed by accident.
