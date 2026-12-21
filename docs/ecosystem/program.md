@@ -141,14 +141,25 @@ request.
 
 | Track | State | Now | Waits on |
 |---|---|---|---|
-| **1. The atlas** | First pass in: ten ranked gaps | Dates, the ship, Quest's castle, then the capture tool and pages | Nothing |
-| **2. The engine** | [Contracts](contracts.md) version 1 out as uma-engine 0.1.0 | 0.2.0: scenes, packs, art, saves and sound; then `/next` in each game | The owner: read access to the package for the three games |
-| **3. Stand-in story** | Working | One road per game | Nothing |
-| **4. Stand-in art** | Working | The slot list, battle figures, then sound | Nothing |
-| **5. Relationships and calendar** | The definition written, and uma-life 0.1.0 in review | Its report to the owner | The owner's reaction |
-| **6. The Farm's RPG** | [The definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) is in (HR1–HR34) | Holding before the slice | The owner: the glass, the look, how hard |
-| **7. Quest's RPG** | [The definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) is in (QR1–QR34), with a first fight you can play | Holding before the slice | The owner: what a flirt may cost, one level for all, when the joking stops |
-| **8. Cyberpunk's RPG** | Working | The definition | Nothing |
+| **1. The atlas** | First pass in: ten ranked gaps. Its pages are in [pull request 181](https://github.com/luismlorenzana/uma-platform/pull/181) | Merging, then a run after every merge | CI |
+| **2. The engine** | [Contracts](contracts.md) version 1 out as uma-engine 0.1.0, readable by the three games | 0.2.0 in [pull request 182](https://github.com/luismlorenzana/uma-platform/pull/182), then `/next` in each game | CI |
+| **3. Stand-in story** | Working | One road per game, with the canon's new calls (UC63–UC66) | Nothing |
+| **4. Stand-in art** | Battle and walking figures merged | Its first release, then the slots and sound | The owner: read access for the games, once it's published |
+| **5. Relationships and calendar** | The definition stands (LF1–LF31), with uma-life 0.1.0, in [pull request 180](https://github.com/luismlorenzana/uma-platform/pull/180) | One full week in each game | The owner: the same access, once it's published |
+| **6. The Farm's RPG** | [The definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) stands (HR1–HR34) | Building the first playable night | Nothing |
+| **7. Quest's RPG** | [The definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) stands (QR1–QR34), with a first fight you can play on its page | Building the first road, town and battle | Nothing |
+| **8. Cyberpunk's RPG** | The definition stands (RG1–RG27), in [pull request 183](https://github.com/luismlorenzana/uma-cyberpunk/pull/183) | Building the first mission | Nothing |
+
+**Picks to judge by playing.** On 21 December the owner said "keep working through everything", so the tracks build with their
+own picks (P265). None has the owner's own yes yet, and each is kept in one place so it's cheap to change:
+
+| Track | The picks |
+|---|---|
+| **The Farm's RPG** | The coloured lantern · the stained-glass look · a boss beaten about three times in four |
+| **Quest's RPG** | A flirt can take a Heroine out of the fight · one shared level for all 200 · the joking stops only for crownings and the Dimmed |
+| **Cyberpunk's RPG** | No dice · Act III's ten as two fives · one fixed view · one crew level |
+| **Relationships and calendar** | Loving more than one, openly · four visits and an evening a day · dates you play · a mood you read · a rite for each world |
+| **Where they met** | In Cyberpunk you're a voice on her channel until the ship arrives (UC66) |
 
 ## What happens to the work in flight
 

@@ -58,10 +58,10 @@
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **Her opening** ([UC54](bonds.md#her-opening-uc54)) | The Hollow breaks in where she is, and she blooms for the first time | Her town is attacked; she defends it and answers the call | Home and Errand, two solo chapters; then the five reunite. No tactics combat |
+| **Her opening** ([UC54](bonds.md#her-opening-uc54)) | The Hollow breaks in where she is, and she blooms for the first time | Her town is attacked; she defends it and answers the call | Home and Errand, two solo chapters; then the five reunite. No tactics combat inside the chapters; in the new edition her Errand ends in one short rig fight (UC66) |
 | **Act I** | **Home:** her bloom with you (200); the team's gathering, strike, lost and lieutenant | **Villagers:** the five meet on the road and reach the academy's gates | **The five:** the party's own local fight; one lieutenant driven off; the sister pair boards |
 | **Act II** | **The road:** five cities (arrive, streets, op, base), evenings at the bases, her reckoning (200), the reveal | **The academy:** training, the board's quests, each arc uncovered; graduation | **The ship:** the full game: the Quarters, romance, the five capitals, the reveal |
-| **Act III** | **The pairs:** each pair's crossing, free and homecoming | **Graduation:** each woman's arc against her antagonist; the five take back their castle and are crowned | **Split:** each sister pair goes home as ten and ends one Herald |
+| **Act III** | **The pairs:** each pair's crossing, free and homecoming | **Graduation:** each woman's arc against her antagonist; the five take back their castle and are crowned | **Split:** each sister pair goes home as ten and ends one Herald. The new edition plays the ten as two fives on two linked boards (UC67) |
 | **Act IV** | **The Court:** five city nodes, the Pale Court, the ending | **The queens:** the Gloaming breaks through; the bound queens return as its champions; the Veil sealed | **The Queens:** the five nodes, the Concord, the Hush, Lark |
 | **Size** | About 693 chapters plus 200 home lives | Its re-sync decides (the library has 250 dossiers, 75 openings, 150 set pieces) | 1,140 chapters for its 40 parties, plus a relationship lane of 1,000 activities and 600 dates |
 

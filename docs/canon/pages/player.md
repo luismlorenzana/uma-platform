@@ -1,6 +1,6 @@
 # The player · one rule, three offices
 
-> **Status: shared canon (UC8, UC35) and Quest's draft (UC24), 18 December 2026.** The owner's note streamlined the
+> **Status: shared canon (UC8, UC35) and Quest's draft (UC24), 18 December 2026; the perks and Cyberpunk's channel updated for the new editions (UC66, UC67), 21 December.** The owner's note streamlined the
 > pronouns: one rule now holds in every book. The Farm's Mayor and Lamplighter (W126) and Cyberpunk's Captain (TC55, CY13)
 > are written and live in their books. Quest never had a player character; the Crownbearer is a draft for its re-sync.
 
@@ -46,7 +46,7 @@
 | **Their days (the bond half)** | Runs the city: the council at Willowmere Assembly, office at the Kitchen Table, festivals, ribbons, permits, budget lines | Travels the roads, seats at the Hub, visits the academies, presides at each crowning | The crew's life aboard: talks, meals, the Quarters, shore leave |
 | **Their nights or missions (the battle half)** | The Hollow, lantern raised, never fighting. Foes go for the lantern | At the five's back with the Crown, never fighting. Foes go for the Crown (draft) | On the bridge, giving orders in Operations |
 | **Their power** | Every Bloom is lit from the lantern. Her Spark is her bond with you | The Crown swears a five to its castle. Her Vow is her bond with you (draft) | Command; at True Love, the Captain calls her name for Resonance. Her Morale is her bond with you |
-| **Why the women come** | Her project needs a mayor's door opened; she can't bloom without the lantern | Her five needs the Crown to be crowned; the road needs a guide (draft) | She's aboard the ship, and her home system needs freeing |
+| **Why the women come** | Her project needs a mayor's door opened; she can't bloom without the lantern | Her five needs the Crown to be crowned; the road needs a guide (draft) | You answered when she called, before she knew there was a ship (UC66); then she's aboard, and her home system needs freeing |
 | **Romance** | 200 routes from her first scene; a date any day from the calendar, every one an Ember night she starts (UC46, UC48); marriage and married nights | By her own yes; fan-service courtship; a date any day from the Crownwheel, every one an Ember night she starts (UC46, UC48) (draft) | Deep Trust, Romance and True Love; a date any day on a Free watch or shore leave, every one an Ember night she starts (UC46, UC48); the Quarters, door closed; a Friends-only setting for the player who wants it |
 | **What it must never be** | A farmer; a favour of office traded for affection | A ruler who owns the queens; a prize she owes | A commander whose orders reach her bed |
 | **The mystery** | What happened to Ilda on the Hollow Night, and why the lantern woke for you | Why the Empty Crown chose a stranger (draft) | The book's own |
@@ -56,7 +56,7 @@
 | Tier (UC55) | What it gives in battle (a shape; each game names and tunes its own) |
 |---|---|
 | **Friend** (early) | She follows up on a friend's hit, or covers someone about to fall |
-| **Trusted** (middle) | She takes a passed turn (the Farm), a Crossfire (Cyberpunk) or a shared Break (Quest) |
+| **Trusted** (middle) | She makes a turn go further: a light passed to or from her counts twice (the Farm), her Break sends a friend next (Quest), she picks who goes after her (Cyberpunk) |
 | **Dating** (romance) | A stat lift while her romance bar is full |
 | **True Love** (top) | A finisher with the player: the Farm's duo Bloom, Quest's crowned strike, Cyberpunk's Resonance |
 

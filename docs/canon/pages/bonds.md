@@ -1,6 +1,6 @@
 # Her road · opening, bond, ending
 
-> **Status: UC54–UC57, 21 December 2026.** The owner's notes to the games: streamline how you meet and court a Heroine,
+> **Status: UC54–UC57, 21 December 2026, with UC63–UC66 the same day.** The owner's notes to the games: streamline how you meet and court a Heroine,
 > open dates every day, and match the relationship tiers and the way to an ending across all three. Uma Cyberpunk's
 > solo chapters are the model for the openings. The games keep their own numbers and saves; this page fixes what the
 > player sees and what each step means.
@@ -12,7 +12,8 @@
 - **One ladder, the same five names and meanings** (UC55): **Met, Friend, Trusted, Dating, True Love.** A scene with her
   moves you up, never a number.
 - **A date is open every day** once she's dating you (UC57). If she's working, it's a work date.
-- **True Love opens her ending** (UC56). There's no second count to fill after it.
+- **True Love opens her ending** (UC56). There's no second count to fill after it, and life goes on once it's played (UC65).
+- **You can love more than one, openly** (UC63). Everyone knows, and nobody is second.
 
 <div class="road">
 <div class="step"><div class="sk">Opening</div><div class="sn">Her story starts</div><p>Her home, the trouble, what she does about it</p></div>
@@ -36,7 +37,7 @@ the same shape with their own trouble.
 | **The trouble** | **The Hollow breaks in** where she lives or works | **Her town is attacked** | The occupation takes something of hers |
 | **What she does** | **She awakens:** her charm lights from your lantern, and she blooms for the first time | **She defends her town** with what she has | Her Errand: one solo job that plants her stake |
 | **The call** | The Lantern House, and four friends who bloom too | The Crownbearer's road, and the four she'll ride with | The five reunite and choose to act |
-| **Where you are** | With her: her first Bloom always happens with you | You arrive with the Crown, and she answers the call | Not there yet: the Captain meets her aboard |
+| **Where you are** | With her: her first Bloom always happens with you | You arrive with the Crown, and she answers the call | On her channel: a voice, from the last minutes of her Errand. You stand in the same room when she comes aboard ([UC66](#before-the-ship-arrives-uc66)) |
 | **Then** | Her team's gathering | Her five set out | Her party's first strike |
 
 | The rule | Every game |
@@ -45,6 +46,23 @@ the same shape with their own trouble.
 | **Where the player finds it** | **Chapters → Party → Heroine**, and her page under **Heroines**. Both open the same chapter |
 | **Free to start** | Any released Heroine's opening can be your first. None waits on another Heroine's |
 | **Never a courtship** | Playing her opening doesn't start a romance, and courting her never enlists her or gates a battle |
+
+### Before the ship arrives (UC66)
+
+The Homestretch reaches a party's home at the end of its Act I. Until then the Captain isn't there, and the ship is dark and
+nearly empty. What they share is an old frequency the occupation forgot.
+
+| When | What happens | What it earns |
+|---|---|---|
+| **The end of her Errand** | It goes wrong, she calls for anyone, and you're the one listening. One short rig fight, with your voice on the line. Somebody from her home port drives the second rig | Nothing yet: she knows a voice |
+| **That night** | She calls back to find out who you were | **Met** |
+| **The nights after** | Talk, supper on the line, walking her roofs with you in her ear | **Friend**, and her early perk |
+| **The ship arrives** | She comes aboard, and knows you a beat early (UC8), because she knows your voice | "Meet the Captain", as friends |
+| **Aboard** | The rest of the ladder | **Trusted** onward |
+
+- **Her five find each other at the Reunion,** so two of them are never on the line together, or in that first fight, before it.
+- **No accepted chapter changes.** The fight and the calls sit between them. A chapter that says the Captain is unknown to her
+  is read by the book's session when her party ships.
 
 ## One ladder (UC55)
 
@@ -58,11 +76,11 @@ the same shape with their own trouble.
 
 | Tier | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **Met** | Her arrival at Home | Her opening | Aboard, or found in the Crew Book |
-| **Friend** | Her first friendship scene | Her friendly scene | Her first bond with the Captain |
+| **Met** | Her arrival at Home | Her opening | Her first call back, or aboard |
+| **Friend** | Her first friendship scene | Her friendly scene | A scene on the channel, or her first bond aboard |
 | **Trusted** | Her third friendship scene | Her trust scene | Deep Trust |
 | **Dating** | Her confession, your yes | Her courtship, your yes | Her Romance |
-| **True Love** | **The wedding** | **Her commitment scene** | **Her True Love scene** |
+| **True Love** (UC64) | **The wedding** | **Her oath on the Empty Crown** | **Her vow aboard** |
 
 - **The names are the same in every menu.** A game's older words (Deep Trust, Partners, rank 4, Spouse 5) can stay
   inside its data, never on her page.
@@ -73,6 +91,15 @@ the same shape with their own trouble.
 - **Three things never give a tier:** her combat rank, being in your party, and her romance bar.
 - **A "not yet" costs nothing.** The tier she has stays, and she can be asked again another day.
 - **Nothing earned is taken away.** A save from before the ladder keeps every tier its scenes already earned.
+
+### Loving more than one (UC63)
+
+| The rule | Every game |
+|---|---|
+| **Everyone knows** | It's never a secret, and never a scene about being found out |
+| **Nobody is second** | Each romance is its own yes, with its own road and its own ending. No line ranks them |
+| **No jealousy** | They tease you and each other, compare notes, and look out for one another. Nobody sulks, competes or waits by a window |
+| **Her evening is hers** | On a date, it's the two of you. Another Heroine comes up only the way a friend would |
 
 ## A date every day (UC57)
 
@@ -89,6 +116,7 @@ the same shape with their own trouble.
 | **One date that fits any day** | Every Heroine has at least one date with no place, port, season or weekday attached. The others add variety |
 | **A work date is a date** | It starts at her work and ends like any other: she makes the move (UC48) |
 | **She never keeps score** | A day without a date, or a week, costs nothing and changes nothing she says |
+| **"Not tonight" counts too** | A date moves the two of you along the same, whichever answer you give. A new edition never counts only the nights you stayed |
 | **What's already booked stays** | A date booked under the weekly rule plays as it was booked |
 
 UC48 doesn't change: you pick the date, she makes the move, every date night is Ember, and "not tonight" is taken
@@ -102,6 +130,7 @@ lightly. The bars stay balanced on their own, because one night a day fills one 
 | **One story beat at most** | If her ending takes place after something in the campaign, the game may hold it for that one beat, and her page names it |
 | **Hers alone** | It's about her life and yours, in her own place. It never needs another Heroine's romance |
 | **It keeps** | It replays from the Journal, and putting it off never loses it |
+| **Life goes on** (UC65) | She stays. Dates stay open, and no ending says goodbye, closes the save or shuts another Heroine's road |
 
 | | Today | Under UC56 |
 |---|---|---|
@@ -118,5 +147,6 @@ her ending changes.
 |---|---|---|
 | How long an opening is | One or two solo chapters, then the five | One solo chapter each; or a whole solo act (200 of them is a lot of book) |
 | Dates per day | One, with whoever you choose | One per Heroine per day (it would fill every bar daily and make them meaningless) |
-| What True Love is | Each world's own promise: a wedding, an oath, a vow aboard | A wedding in all three |
+| What True Love is | Each world's own promise: a wedding, an oath on the Crown, a vow aboard (UC64) | A wedding in all three |
+| Before the ship arrives | A voice on her channel (UC66) | The ship waits in port from the start (it breaks twenty accepted boardings); or her calendar opens only when she boards |
 | Pacing inside a tier | Each game's own | One shared count of date nights between Dating and True Love |
