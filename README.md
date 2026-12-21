@@ -32,6 +32,7 @@ order of work is the [roadmap](docs/roadmap.md).
 | `uma-server` | 0.2.0 | The NestJS guard and content proxy (P54) |
 | `uma-work` | 0.1.0 | The work engine (P53) |
 | `uma-engine` | 0.1.0 | The rebuild's shared engine: contracts first, then packs, scenes, saves and art (P260, P261) |
+| `uma-life` | 0.1.0 | Relationships and the calendar in all three games: the first rules, with the screens to come (P260, P264) |
 
 ## Layout
 
@@ -47,6 +48,7 @@ order of work is the [roadmap](docs/roadmap.md).
 | `packages/work` | `@luismlorenzana/uma-work`: the work engine both games run, jobs, queues, tickets and building levels ([README](packages/work/README.md)) |
 | `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
+| `packages/life` | `@luismlorenzana/uma-life`: the day, the bond and its four lights ([README](packages/life/README.md), [definition](docs/life/definition.md)) |
 | `scripts/data` | GameTora importer and the release publisher ([README](scripts/data/README.md)) |
 | `scripts/authored-art` | Original full-colour props: committed masters → deterministic held/emote atlases (`pnpm art:props`) |
 | `apps/web`, `apps/api` | **The Uma Platform app** at https://uma-platform.web.app: one signed-in site with a tile for each sub-app ([design](docs/platform-app/README.md), [infrastructure](docs/platform-app/infrastructure.md), P127) |

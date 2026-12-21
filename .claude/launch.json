@@ -121,6 +121,16 @@
         "4327"
       ],
       "port": 4327
+    },
+    {
+      "name": "life",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "scripts/docs/serve.mjs",
+        "docs",
+        "6300"
+      ],
+      "port": 6300
     }
   ]
 }
