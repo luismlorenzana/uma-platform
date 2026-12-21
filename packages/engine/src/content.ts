@@ -1,0 +1,216 @@
+import type { ArtIndex } from './art.js'
+import { isGame, isPieceId, personPiece, placePiece, SOURCES, type CastId, type Game, type PieceId, type PlaceId, type Source } from './ids.js'
+import { partOf, type Pack, type PackRef, type PartFile, type Piece, type PieceKind } from './pack.js'
+import { checkScene, type Problem } from './read.js'
+import { unknownTokens } from './player.js'
+import type { Person, Place } from './scene.js'
+import type { SoundIndex } from './sound.js'
+
+/** Reads a file by its path. The device's reads through the signed-in API and keeps what it read. */
+export type ReadFile = (path: string) => Promise<Uint8Array>
+
+/** What a layer's pointer says: the release it's on now. */
+export interface Pointer { schema: 1; pack: PackRef }
+
+export class ContentTrouble extends Error {
+  constructor(message: string, readonly kind: 'missing' | 'damaged' | 'offline' = 'damaged') {
+    super(message)
+    this.name = 'ContentTrouble'
+  }
+}
+
+const HEX = /^[a-f0-9]{64}$/
+const RELEASE = /^[a-z0-9]+(?:[.-][a-z0-9]+)*$/
+const PATH = /^files\/[a-z0-9]+(?:[._-][a-z0-9]+)*\.[a-f0-9]{64}\.(?:json|webp|png|avif|svg|mp3|ogg)$/
+const damaged = (what: string): never => { throw new ContentTrouble(`${what} can't be read.`) }
+
+export const packPath = (ref: PackRef): string => `packs/${ref.release}.${ref.sha256}.json`
+export const pointerPath = (source: Source): string => `${source}.json`
+
+export function parseRef(value: unknown): PackRef {
+  const row = value as Partial<PackRef> | null
+  if (typeof row?.release !== 'string' || row.release.length > 64 || !RELEASE.test(row.release) || typeof row.sha256 !== 'string' || !HEX.test(row.sha256)) return damaged('This release')
+  return { release: row.release, sha256: row.sha256 }
+}
+export function parsePointer(value: unknown): Pointer {
+  const row = value as Partial<Pointer> | null
+  if (row?.schema !== 1) return damaged('The content pointer')
+  return { schema: 1, pack: parseRef(row.pack) }
+}
+export function parsePack(value: unknown): Pack {
+  const row = value as Partial<Pack> | null
+  if (row?.schema !== 1 || !isGame(row.game) || !SOURCES.includes(row.source as Source) || typeof row.release !== 'string' || !RELEASE.test(row.release) ||
+    !row.parts || typeof row.parts !== 'object') return damaged('This pack')
+  for (const [name, part] of Object.entries(row.parts)) {
+    if (!isPieceId(name) || !part || !PATH.test(part.path) || !HEX.test(part.sha256) || !part.path.includes(part.sha256) ||
+      !Number.isSafeInteger(part.bytes) || part.bytes < 0 || !Number.isSafeInteger(part.pieces) || part.pieces < 0) return damaged(`This pack's "${name}" part`)
+  }
+  return { ...row, ...(row.previous && { previous: parseRef(row.previous) }) } as Pack
+}
+export function parsePart(value: unknown, source: Source): Piece[] {
+  const row = value as Partial<PartFile> | null
+  if (row?.schema !== 1 || !Array.isArray(row.pieces)) return damaged('A part of this pack')
+  for (const piece of row.pieces) {
+    if (!piece || !isPieceId(piece.id) || typeof piece.kind !== 'string' || piece.source !== source || !piece.data || typeof piece.data !== 'object') return damaged('A piece of this pack')
+  }
+  return row.pieces
+}
+
+const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes)
+const json = (bytes: Uint8Array): unknown => { try { return JSON.parse(text(bytes)) } catch { return damaged('A content file') } }
+export async function sha256(bytes: Uint8Array): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** One immutable release, opened. Parts are read when a piece in them is first wanted. */
+export interface Layer {
+  source: Source
+  ref: PackRef
+  pack: Pack
+  part(name: string): Promise<ReadonlyMap<PieceId, Piece>>
+  find(id: PieceId): Promise<Piece | undefined>
+  art(): Promise<ArtIndex | undefined>
+  sound(): Promise<SoundIndex | undefined>
+}
+/** Parts that are indexes of files, not pieces. */
+const INDEXES = ['art', 'sound']
+
+export async function openLayer(ref: PackRef, read: ReadFile, game: Game): Promise<Layer> {
+  const checked = async (path: string, hash: string) => {
+    const bytes = await read(path)
+    if (await sha256(bytes) !== hash) return damaged('A content file')
+    return bytes
+  }
+  const pack = parsePack(json(await checked(packPath(ref), ref.sha256)))
+  if (pack.game !== game || pack.release !== ref.release) damaged('This pack')
+  const open = new Map<string, Promise<ReadonlyMap<PieceId, Piece>>>()
+  const part = (name: string) => {
+    const known = open.get(name)
+    if (known) return known
+    const file = Object.hasOwn(pack.parts, name) ? pack.parts[name] : undefined
+    const loading = file
+      ? checked(file.path, file.sha256).then((bytes) => new Map(parsePart(json(bytes), pack.source).map((p) => [p.id, p])))
+      : Promise.resolve(new Map<PieceId, Piece>())
+    open.set(name, loading)
+    // A failed read is tried again next time.
+    loading.catch(() => { if (open.get(name) === loading) open.delete(name) })
+    return loading
+  }
+  async function index<T extends ArtIndex | SoundIndex>(name: string): Promise<T | undefined> {
+    const file = pack.parts[name]
+    if (!file) return undefined
+    const found = json(await checked(file.path, file.sha256)) as T
+    return found?.schema === 1 && found.source === pack.source && found.files && typeof found.files === 'object' ? found : damaged("This pack's files")
+  }
+  return {
+    source: pack.source, ref, pack, part,
+    find: async (id) => { const name = partOf(id, pack.parts); return name && !INDEXES.includes(name) ? (await part(name)).get(id) : undefined },
+    art: () => index<ArtIndex>('art'),
+    sound: () => index<SoundIndex>('sound'),
+  }
+}
+
+/** The content a game plays on: the authored piece when there is one, else the stand-in. */
+export interface Library {
+  layers: readonly Layer[]
+  find<K extends PieceKind>(id: PieceId, kind: K): Promise<Piece<K> | undefined>
+  /** Every id under a name, such as `heroine/<id>`, with who made the piece that answers. */
+  list(prefix: string): Promise<{ id: PieceId; kind: PieceKind; source: Source }[]>
+  person(id: CastId): Promise<Person | undefined>
+  place(id: PlaceId): Promise<Place | undefined>
+}
+
+export function openLibrary(standIn: Layer | undefined, authored: Layer | undefined): Library {
+  const layers = [authored, standIn].filter((l): l is Layer => !!l)
+  const find = async <K extends PieceKind>(id: PieceId, kind: K) => {
+    let trouble: unknown
+    for (const layer of layers) {
+      try {
+        const piece = await layer.find(id)
+        if (piece?.kind === kind) return piece as Piece<K>
+      } catch (error) { trouble ??= error } // An authored part that won't open still leaves her stand-in.
+    }
+    if (trouble) throw trouble
+    return undefined
+  }
+  return {
+    layers, find,
+    list: async (prefix) => {
+      const rows = new Map<PieceId, { id: PieceId; kind: PieceKind; source: Source }>()
+      for (const layer of layers) {
+        const names = Object.keys(layer.pack.parts).filter((n) => !INDEXES.includes(n) && (n === prefix || n.startsWith(`${prefix}/`)))
+        const above = partOf(prefix, layer.pack.parts)
+        if (above && !INDEXES.includes(above) && !names.includes(above)) names.push(above)
+        for (const name of names) for (const piece of (await layer.part(name)).values()) {
+          if ((piece.id === prefix || piece.id.startsWith(`${prefix}/`)) && !rows.has(piece.id)) rows.set(piece.id, { id: piece.id, kind: piece.kind, source: piece.source })
+        }
+      }
+      return [...rows.values()]
+    },
+    person: async (id) => (await find(personPiece(id), 'person'))?.data,
+    place: async (id) => (await find(placePiece(id), 'place'))?.data,
+  }
+}
+
+/** Everything wrong with a pack's pieces, in words its author can act on. */
+export function checkPieces(pieces: readonly Piece[], others: readonly Piece[] = []): Problem[] {
+  const found: Problem[] = []
+  const all = new Map([...others, ...pieces].map((p) => [p.id, p]))
+  if (new Set(pieces.map((p) => p.id)).size !== pieces.length) {
+    const seen = new Set<string>()
+    for (const p of pieces) { if (seen.has(p.id)) found.push({ piece: p.id, at: 'id', says: 'is used twice' }); seen.add(p.id) }
+  }
+  const known = { cast: (id: CastId) => all.has(personPiece(id)), place: (id: PlaceId) => all.has(placePiece(id)) }
+  for (const piece of pieces) {
+    if (!isPieceId(piece.id)) found.push({ piece: String(piece.id), at: 'id', says: 'is not a piece id' })
+    if (piece.kind === 'scene') found.push(...checkScene(piece.id, (piece as Piece<'scene'>).data, known))
+    if (piece.kind === 'line') for (const token of unknownTokens((piece as Piece<'line'>).data.line ?? '')) found.push({ piece: piece.id, at: 'line', says: `nothing fills {${token}}` })
+    if ((piece.kind === 'person' || piece.kind === 'place') && !(piece as Piece<'person'>).data.name?.trim()) found.push({ piece: piece.id, at: 'name', says: 'is missing' })
+  }
+  return found
+}
+
+/** Packs pieces into the files a game serves. The same input always gives the same bytes. */
+export async function buildPack(input: { game: Game; source: Source; release: string; previous?: PackRef; pieces: readonly Piece[]; art?: ArtIndex; sound?: SoundIndex }): Promise<{ ref: PackRef; files: Map<string, Uint8Array> }> {
+  const files = new Map<string, Uint8Array>()
+  const parts: Pack['parts'] = {}
+  const bytes = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value)}\n`)
+  const add = async (name: string, value: unknown, pieces: number) => {
+    const body = bytes(value)
+    const hash = await sha256(body)
+    const path = `files/${name.replaceAll('/', '-')}.${hash}.json`
+    files.set(path, body)
+    parts[name] = { path, sha256: hash, bytes: body.byteLength, pieces }
+  }
+  const groups = new Map<string, Piece[]>()
+  for (const piece of [...input.pieces].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
+    if (piece.source !== input.source) throw new Error(`${piece.id} is ${piece.source}, and this pack is ${input.source}`)
+    const [first, second] = piece.id.split('/')
+    const name = (first === 'heroine' || first === 'party') && second ? `${first}/${second}` : first!
+    groups.set(name, [...(groups.get(name) ?? []), piece])
+  }
+  for (const name of INDEXES) if (groups.has(name)) throw new Error(`"${name}" is an index of files, not a piece`)
+  for (const [name, pieces] of groups) await add(name, { schema: 1, pieces } satisfies PartFile, pieces.length)
+  if (input.art) await add('art', input.art, Object.keys(input.art.files).length)
+  if (input.sound) await add('sound', input.sound, Object.keys(input.sound.files).length)
+  const pack: Pack = { schema: 1, game: input.game, source: input.source, release: input.release, ...(input.previous && { previous: input.previous }), parts }
+  const manifest = bytes(parsePack(pack))
+  const ref = { release: input.release, sha256: await sha256(manifest) }
+  files.set(packPath(ref), manifest)
+  files.set(pointerPath(input.source), bytes({ schema: 1, pack: ref } satisfies Pointer))
+  return { ref, files }
+}
+
+/** Reads from files in memory: tests, and the invented pack every game carries. */
+export const memoryFiles = (...sets: ReadonlyMap<string, Uint8Array>[]): ReadFile => async (path) => {
+  for (const files of sets) { const bytes = files.get(path); if (bytes) return bytes }
+  throw new ContentTrouble(`${path} isn't here.`, 'missing')
+}
+
+export async function readPointer(read: ReadFile, source: Source): Promise<PackRef | undefined> {
+  try { return parsePointer(json(await read(pointerPath(source)))).pack } catch (error) {
+    if (error instanceof ContentTrouble && error.kind === 'missing') return undefined
+    throw error
+  }
+}

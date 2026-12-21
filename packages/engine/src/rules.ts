@@ -20,7 +20,10 @@ export function refuse(message: string, code?: string): never {
 
 /** What happened, for the other modules. Declare this interface again to add your own. */
 export interface GameEvents {
-  /** A scene ended. `earned` is what its reached `earn` steps gave. */
+  /**
+   * A scene ended. `earned` is what its reached `earn` steps gave. `again` means it has given all of this before, so a
+   * "not yet" that becomes a yes another day still counts.
+   */
   'story/done': { scene: PieceId; heroine?: HeroineId; source: Source; earned: Earned[]; again: boolean }
   /** A battle ended. Life turns `moments` into talk; no battle writes a bond. */
   'battle/done': { report: BattleReport }
@@ -58,4 +61,6 @@ export interface Module<S = unknown, C extends Command = Command> {
   upgrade?(state: unknown, from: number): S
   /** Two commands in a row that one can stand for, such as moving on a line. Null keeps both. */
   squash?(last: C, next: C): C | null
+  /** A few words for the save's card, such as `Spring 12`. Shown on Continue, and when two devices differ. */
+  tell?(state: S): string | undefined
 }

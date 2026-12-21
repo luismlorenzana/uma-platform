@@ -1,0 +1,14 @@
+/* Uma Cyberpunk: an open channel. Cut corners, thin light, nothing decorative that isn't a readout. */
+@font-face { font-family: 'Uma Chakra'; src: url('@fontsource/chakra-petch/files/chakra-petch-latin-500-normal.woff2') format('woff2'); font-weight: 400 599; font-display: swap; }
+@font-face { font-family: 'Uma Chakra'; src: url('@fontsource/chakra-petch/files/chakra-petch-latin-700-normal.woff2') format('woff2'); font-weight: 600 900; font-display: swap; }
+.ue-frame[data-game='cyberpunk'] {
+  --ue-night: #080d17; --ue-ink: #eafaff; --ue-soft: #a5c0cc; --ue-accent: #3fdbe2; --ue-on-accent: #04191c;
+  --ue-panel: rgb(8 16 28 / .9); --ue-panel-edge: rgb(63 219 226 / .42); --ue-plate: rgb(8 16 28 / .78);
+  --ue-display: 'Uma Chakra', ui-sans-serif, system-ui, sans-serif; --ue-body: 'Uma Chakra', ui-sans-serif, system-ui, sans-serif; --ue-round: 0em;
+  --ue-cut: polygon(0 0, calc(100% - .9em) 0, 100% .9em, 100% 100%, .9em 100%, 0 calc(100% - .9em));
+  --ue-air-colour: rgb(120 235 255 / .55); --ue-air-size: .14em; --ue-air-fall: 40cqh;
+}
+.ue-frame[data-game='cyberpunk'] .ue-box { clip-path: none; border-left: .22em solid var(--ue-her, var(--ue-accent)); }
+.ue-frame[data-game='cyberpunk'] .ue-box[data-kind='narrate'] { border-left-color: transparent; }
+.ue-frame[data-game='cyberpunk'] .ue-name { left: -.22em; translate: 0 -100%; clip-path: polygon(0 0, calc(100% - .7em) 0, 100% 100%, 0 100%); padding-right: 1.5em; box-shadow: none; }
+.ue-frame[data-game='cyberpunk'] .ue-shade { background: linear-gradient(to top, rgb(0 0 0 / .74), rgb(0 0 0 / .26) 36%, transparent 60%), repeating-linear-gradient(to bottom, rgb(120 235 255 / .035) 0 1px, transparent 1px 3px); }

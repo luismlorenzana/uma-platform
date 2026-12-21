@@ -1,0 +1,57 @@
+/**
+ * Plays a game's `/next` the way a player does, for each game's own test: a new game, her first scene, a reload in the
+ * middle of it, and the end. The game mounts its real route; this only presses what's on the screen.
+ */
+export interface Stage {
+  /** Renders the game at `/next`, fresh, as a reload does. */
+  open(): Promise<void>
+  /** Lets effects and storage finish. React's `act` around a short wait. */
+  settle(ms?: number): Promise<void>
+  /** React's `act`. */
+  act(work: () => void): Promise<void>
+}
+export interface Playthrough { title: string; leftAt: number; cameBackAt: number; end: string; home: string }
+
+export async function playFirstScene({ open, settle, act }: Stage, name = 'Rook'): Promise<Playthrough> {
+  const all = <T extends Element>(css: string) => [...document.querySelectorAll<T>(css)]
+  const labelOf = (b: Element) => b.getAttribute('aria-label') ?? b.textContent ?? ''
+  const find = (label: string) => all<HTMLButtonElement>('button').find((b) => labelOf(b).includes(label))
+  async function wait<T>(what: string, look: () => T | undefined | null | false): Promise<T> {
+    for (let i = 0; i < 100; i++) { const found = look(); if (found) return found; await settle(20) }
+    throw new Error(`${what} never came. On screen: ${document.body.textContent?.slice(0, 300)}`)
+  }
+  const press = async (label: string) => { const b = await wait(`"${label}"`, () => find(label)); await act(() => b.click()); await settle() }
+  const scene = () => document.querySelector('.ue-scene')
+  const at = () => Number(document.querySelector<HTMLElement>('[data-at]')?.dataset.at)
+  /** One line on, whether or not its words have all appeared. */
+  const on = async () => { const now = at(); for (let i = 0; i < 4 && scene() && at() === now; i++) { const b = find('Next') ?? find('Show the whole'); if (!b) return; await act(() => b.click()); await settle() } }
+
+  await open()
+  await press('New game')
+  const input = await wait('The name', () => document.querySelector('input'))
+  await act(() => {
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, name)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await press('That’s me')
+  const card = await wait('A Heroine', () => document.querySelector<HTMLButtonElement>('.ue-card'))
+  await act(() => card.click())
+  const title = (await wait('Her first scene', scene)).getAttribute('aria-label') ?? ''
+  await on(); await on()
+  const leftAt = at()
+  await settle(60)
+
+  await open()
+  await press('Continue')
+  await wait('The same scene', scene)
+  const cameBackAt = at()
+  for (let i = 0; i < 80 && scene(); i++) {
+    const answer = document.querySelector<HTMLButtonElement>('.ue-choices button')
+    if (answer) { await settle(340); await act(() => answer.click()); await settle(300) } else await on()
+  }
+  const end = await wait('What it gave', () => document.querySelector<HTMLButtonElement>('.ue-earned'))
+  const given = end.querySelector('b')?.textContent ?? ''
+  await act(() => end.click())
+  const home = await wait('The main screen', () => document.querySelector('.ue-home')?.textContent)
+  return { title, leftAt, cameBackAt, end: given, home }
+}
