@@ -35,7 +35,7 @@ She puts her hand in her pocket and brings out something small, done up in paper
 - sure | Ask her if she's sure.
   her: It's no good to anyone on a *mantelpiece*.
 - lantern | Say nothing, and lift the lantern so she can see.
-  her [soft]: There you are. That's the way.
+  her [tender]: There you are. That's the way.
 She does something to the fitting with a hairpin that isn't in any of the forms.
 her: Stand back a bit. No, more than that.
 There's a bang. And then Lamp Twenty-Two comes on, warm, about the colour of toast, and you can see the whole corner: the step, the wet cobbles, a cat, and a woman in one slipper with her hand on her heart.
@@ -51,7 +51,7 @@ The lantern. You stand there in the hall with it as you've stood in every hall i
 @else
   There's a hook by the door. It's brass, and it's new, and she's been waiting for you to see it since Tuesday. She takes the lantern out of your hand, and hangs it up.
 It fits. It swings once and stops.
-her [soft]: There. That's where it goes.
+her [tender]: There. That's where it goes.
 
 # after/1 | A bird in the house
 Geoffrey's moved in. Nobody asked him. He was on the step, and then he was in the hall, and now he's got a shelf.

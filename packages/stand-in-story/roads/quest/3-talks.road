@@ -69,7 +69,7 @@ her: What do you think bats *talk* about?
   her: That's awful. That's just like home.
 - upside | "How odd we look, all upside down."
   She doesn't say anything for ages. You think she's dropped off.
-  her [laugh]: *All that blood in our feet*, they're saying. *She'll go off like a cork.*
+  her [laughing]: *All that blood in our feet*, they're saying. *She'll go off like a cork.*
 
 # talk/friend/2 | A present for you
 her: I got you a sword!
@@ -154,7 +154,7 @@ her: People always ask me how I got this. I say a griffin.
 It's on her thumb, about as long as a bean.
 her: Do you want to know what it is? It's a cheese grater. I'll kill you if you tell.
 You explain about yours. It was a drawer.
-her [laugh]: That's *worse*! Oh, that's so much worse! That's in the ballad, when they write yours. *And lo, a drawer.*
+her [laughing]: That's *worse*! Oh, that's so much worse! That's in the ballad, when they write yours. *And lo, a drawer.*
 She kisses it better, before she's thought. She looks up at you with her mouth still there.
 her: So! *Cheese!* It's all in the wrist!
 
@@ -218,16 +218,17 @@ her: Mm. I'd support that.
 - calm | Carry on as if nothing's happening.
   gall: Is it warm in here? Are *you* two warm? You've gone a very funny colour.
 
-# talk/dating/5 | Jealous
-her: That mermaid winked at you.
-She winks at everybody. She's got something in her eye.
-her: She's got everything in her eye. She's got you in her eye. I'm not jealous, I just think she'd look nice on a *plate*.
-? mermaid
-- wink | Wink at {her}.
-  her: That's not a wink. That's both of them. That's a *blink*.
-  She's forgotten all about the mermaid, though.
-- say | Tell her there's only one woman in the room.
-  She looks round. She actually counts them. Then it gets to her, and she slides down in her chair till you can only see the ears.
+# talk/dating/5 | Comparing notes
+You come in, and it goes quiet. {her}'s there, and {ally1}, and {ally2}, and somebody's drawn a *chart*.
+ally1: Does {name} do the thing with the spoons?
+her: *Every* morning! Lines them up! I thought it was just me that saw!
+ally2: I like the humming.
+her: Oh, the *humming*. Is it always the same one? Nobody's to say anything. We'll lose it.
+? chart
+- see | Ask to see the chart.
+  her: No. It's got your *knees* on it.
+- hum | Hum.
+  Three women clutch each other. You'd think you had juggled.
 
 # talk/dating/6 | Kiss for luck
 her: Kiss for luck.
@@ -292,7 +293,7 @@ landlady: One pie, two forks, the good room, and I'm to move the chairs. My sist
 ? usual
 - crust | Give {her} the crust.
   She looks at it. She looks at you. It's always been *her* that did that.
-  her [soft]: Well, now I don't know what to do with my hands.
+  her [tender]: Well, now I don't know what to do with my hands.
 - owl | Ask if there's anything for the owl.
   landlady: Is it paying?
   her: It's with {name}. It's all on the *Bill*.

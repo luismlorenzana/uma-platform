@@ -71,7 +71,7 @@ At your hatch, she straightens your collar, as if it mattered.
 her: Sleep. I'll sort out the signatures. I do a very good *you*.
 
 # date/2 | Night shift
-0100. The {work}. It's her watch. You've brought soup.
+0100. {Work}. It's her watch. You've brought soup.
 her: You're not on till six. You were just passing? Nobody *passes* here. There's nothing after here. It's here, and then it's space.
 You sit on the stool. The board's all green.
 her: It's boring. I'm warning you. I watch that. If it goes yellow, I hit it. If it goes red, I hit it and swear.
@@ -101,7 +101,7 @@ her: Nothing to report.
 ally3: No. I can *see* that.
 Out in the corridor it's left for you and right for her. She's stopped in the middle.
 her: I'm wide awake. Are you wide awake?
-her: I've got heat, in my cabin. I ran a line off the {work}. It's not allowed. You'd have to come and *inspect* it.
+her: I've got heat, in my cabin. I ran a line off {work}. It's not allowed. You'd have to come and *inspect* it.
 ? inspect
 - stay | Say you take that sort of thing very seriously.
   her: I was counting on it. Mind the ladder. No, I'm not letting go. We'll manage.
@@ -115,7 +115,7 @@ You tell her. In her ear, since there's a log. She has to sit down.
 her: That's not in the *regulations*.
 her: Boots. I'll do yours. You do mine. If anyone calls, we're comparing *boots*.
 There's a stripe on her left ankle, paler than the rest of her. You put your mouth there. She goes absolutely still.
-her [soft]: Nobody's ever.
+her [tender]: Nobody's ever.
 her: No, go on. I just wanted to hear that I could *say* it.
 Your hands go in under the hem of her shirt, up her back.
 her: That's the pumps. That one's the boat. That's you, that's from waiting up. Oh. That's not anything, that's just *nice*.
@@ -138,7 +138,7 @@ They're by the pipe. They've been by the pipe all night. They're so hot that you
 
 # date/2/not-tonight | Two hours
 A knock at ten to six. There's nobody there. There's a pair of boots, and they're *warm*.
-her: *Bridge, this is the {work}. Somebody's left some boots about. Tell them I expect them back tomorrow, with the Captain in.*
+her: *Bridge, this is {work}. Somebody's left some boots about. Tell them I expect them back tomorrow, with the Captain in.*
 
 # date/3 | Hull inspection
 @place dock
@@ -192,7 +192,7 @@ Her jacket's over by the window, by itself, with its arms out. Her shirt's comin
 her: Your hands are warm. Leave them there. Leave them there for about a *year*.
 her: I've lost track. Which way up am I?
 You say this way.
-her [soft]: Okay. That way, then.
+her [tender]: Okay. That way, then.
 Her legs go round you, and lock. When you breathe out by her ear, it folds, like a hand closing. The star comes in, and goes over, and goes.
 her: *Log*, if you can hear this, you can't.
 She puts out one bare foot, and pushes down the shutter.
@@ -241,7 +241,7 @@ her: No. No. I do *not* know the words.
 ally4: *There's only two of them.*
 her: I'm busy! I'm holding the Captain's noodles, and it's a very *full* bowl!
 noodles: I'll hold the noodles.
-She's flat. She's got her eyes shut and one fist going, and by the second time round two hundred people under a bridge are shouting it back at her.
+She's flat. She's got her eyes shut, and by the second time round two hundred people under a bridge are shouting it back at her.
 her: *Still here! Still here! Still here!*
 It's not a complicated song. You find you can't see the stage very well.
 
@@ -269,7 +269,7 @@ her: Help. *Help*. I'm being killed by a vest.
 You rescue her. It takes your hands down the whole of her back, to be sure. Dark. When it comes up pink again, she isn't joking.
 her: Don't be careful with me. Not tonight. I've been careful for *years*.
 She gets you down on to the one spring that works, with a knee on either side. Every time the light goes off, she's nearer.
-her [soft]: Still here?
+her [tender]: Still here?
 ? here
 - here | "Still here."
   her: Good. Me too.
@@ -295,8 +295,7 @@ She's got your arm in both of hers. She's walking on her toes.
 her: That's one. Go round the block again.
 
 # date/5 | The tank
-her: Can you swim? Good. Forget all that.
-It's the big water tank, midships. It's warm. It's what you drink, so nobody's allowed in it.
+her: Can you swim? Good. Forget all that. This is the big tank. It's lovely and warm, and it's what we *drink*, so nobody's allowed in it, so come on.
 cook: *Is somebody in my water?*
 her: *It's maintenance.*
 cook: *You'd better be* clean*.*
@@ -348,7 +347,7 @@ It's wet, and it takes some doing. You kiss the back of her neck, and go on down
 her: You're going to have to, no, I'm fine, I'm just telling the *pipe*.
 her: Sorry about the tail. It does what it likes. Down here, it's softer. Bring that towel. Bring *all* the towels.
 She winds herself round you, arms and legs, and her heart's going twice as fast as the pumps are.
-her [soft]: There. *That's* what I was going to say.
+her [tender]: There. *That's* what I was going to say.
 There's a plate that slides across the gap. She gets two fingers to it. It shuts.
 
 # date/5/morning | Everybody's tea
@@ -379,7 +378,7 @@ her: That's *off*. You did off. You want a bit of *on*, after.
   her: Heel. Off. Reach. That's somebody's lamp. Let go of the lamp. Better! You only broke *one* thing.
 - dance | Turn one magnet off and hold out your hand.
   her: What's that? A waltz? Is it for *fighting*?
-Then there's a mistake. You swing right out on the end of her arm, and over the top, and you come down on the ceiling, *click*, and you pull, and *she* comes up.
+Then there's a mistake. You swing right out on the end of her arm, and you come down on the ceiling, *click*, and you pull, and *she* comes up.
 her: What was that?
 her: No, what *was* that? Do it again. Heel, off, *swing*—
 Click. Click. Floor, and wall, and ceiling, and wall.
@@ -490,9 +489,9 @@ The strap's at the back. You do that by touch. The shirt comes down off her shou
 her: There's *dockers*, either side. They'll hear us laughing.
 ? quiet
 - quiet | Say you can be very quiet.
-  her [soft]: You can. I've never *tried* it.
+  her [tender]: You can. I've never *tried* it.
 - rain | Say there's the rain.
-  her [soft]: There is, isn't there? Good old rain.
+  her [tender]: There is, isn't there? Good old rain.
 There's nowhere in there that isn't her. Her knee's over your hip. Her heel's on the ceiling.
 She turns the little wheel on the door. It goes round, and round, and clunks.
 her: There. *My* key.

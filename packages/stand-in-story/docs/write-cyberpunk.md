@@ -1,7 +1,7 @@
 # How to write her real story · Uma Cyberpunk
 
 > For whoever writes a Heroine's own road. One page, read with [the beat sheet](beat-sheet.md) and the canon's page on
-> [voices](../../../docs/canon/pages/voice.md). Her road uses the same 97 piece ids, so each finished piece replaces its
+> [voices](../../../docs/canon/pages/voice.md). Her road uses the same piece ids, so each finished piece replaces its
 > stand-in by itself.
 
 ## Whose voice it is
@@ -23,15 +23,17 @@ no opinions, and the best scenes are nearly a radio play.
    absurd on paper and unbearable by the third page.
 2. **Her Errand.** One job, one rule she can't break while she's doing it, and a clock. Then let her break it.
 3. **What did she bring aboard without telling anyone?** That's `trusted`. The player finds it, or she lets them.
-4. **What does she do at three in the morning?** That's `met`.
+4. **What does she do at three in the morning?** On her roof before the ship arrives, and aboard after. That's `met` and `friend-2`.
 5. **Her crew's running joke about her.** The log's in on it.
 
 ## Piece by piece
 
 | Piece | In this book |
 |---|---|
-| **opening-1 and 2** | The Captain isn't there. The player chooses what **she** does |
-| **gathering** | They grew up on the same stairs. The argument is about who stays |
+| **opening-1 and 2** | The Captain isn't there, so the player chooses what **she** does. In the last minute of her Errand it goes wrong, she calls for anyone, and you answer (UC66) |
+| **gathering** | They grew up on the same stairs. The argument is about who stays. You're a voice on a handset |
+| **met and friend-1** | On the channel, at night. She can't see you. Let the player hear a roof, a pencil, a held breath |
+| **friend-2** | She's aboard, and she knows your voice before your face |
 | **friend-3** | The count. You're on the channel, and you don't change your voice |
 | **courtship** | Aboard, nothing's private. Use it |
 | **true-love** | A vow aboard, in the log. The only paragraph she ever says |

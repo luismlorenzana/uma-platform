@@ -5,10 +5,20 @@
 
 ## The short answer
 
-- **First, temperaments.** One voice is thin across 200 women. The road holds up, and *she* is the part that repeats.
+- **First, the small pieces the other tracks asked for today,** because their first playable slices wait on them.
+- **Then temperaments.** One voice is thin across 200 women. The road holds up, and *she* is the part that repeats.
 - **Then the party's chapters and their foes,** because each RPG needs words around its battles.
 - **Then townspeople and festivals,** which make a calendar feel like a place.
 - **And a friends' road** for the ten Heroines this one isn't served to.
+
+## 0. What the other tracks already need
+
+| Asked by | Pieces a game |
+|---|---|
+| **Life** | `tell/<mood>` (12), `out/<n>` (3 evenings before you're dating), `news/<n>` (40 short), `late-birthday`, and which `way` each talk's answer is |
+| **The Farm's RPG** | Four moods of asking with three answers each, boss offers, and a hint after a loss |
+| **Quest's RPG** | About 20 barks, a losing scene for each power, and 8 to 12 town people |
+| **Cyberpunk's RPG** | Six radio lines inside the first fight, and a line each for a break, a kneel, a cover and a win |
 
 ## 1. Temperaments: the same road, five ways to say it
 
@@ -64,6 +74,7 @@ pieces a game. If the program would rather keep them out of the bond half, this 
 
 | Step | Pieces a game | Words a game |
 |---|---|---|
+| **0. What's been asked for** | about 90, mostly one line | 3,000 |
 | **1. Temperaments** | 0 new, about 360 lines again | 5,000 |
 | **2. Party chapters** | 45 | 5,000 |
 | **3. Foes** | 60 | 4,000 |

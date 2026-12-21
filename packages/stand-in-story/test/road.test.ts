@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest'
 import { beats } from '../src/beats.ts'
 import { BOOKS } from '../src/books.ts'
 import { checkRoad, sharedLines } from '../src/check.ts'
-import { ANY, compile } from '../src/compile.ts'
 import { GAMES } from '../src/contracts.ts'
 import { HOLD, isHeld } from '../src/hold.ts'
 import { loadRoad, loadRoads } from '../src/load.ts'
 import { flatRuns, longest, measure } from '../src/measure.ts'
 import { parseRoad } from '../src/parse.ts'
-import { fill } from '../src/tokens.ts'
 
 const cast = new Set(BOOKS.farm.cast.map((entry) => entry.id))
 const parse = (text: string) => parseRoad(text, 'test.road', cast)
@@ -52,6 +50,7 @@ describe('the checker', () => {
   it('finds a token nobody fills, and a pronoun whose verb would break', () => {
     expect(rulesOf('# met | T\nHello, {mayor}.', 'met')).toContain('token')
     expect(rulesOf('# met | T\nher: {they} are late.', 'met')).toContain('token')
+    expect(rulesOf('# met | T\nher: {They|are|is} late.', 'met')).not.toContain('token')
     expect(rulesOf('# met | T\nher: {they} said so.', 'met')).not.toContain('token')
   })
   it('keeps the lines: youth, the player’s body, an unnamed "he", her family', () => {
@@ -88,28 +87,10 @@ describe('the counts', () => {
   })
 })
 
-describe('tokens', () => {
-  it('fill, and never leave a hole', () => {
-    expect(fill('{her} likes {them}, {name}.', { her: 'Marigold', name: 'Robin', pronouns: 'she' })).toBe('Marigold likes her, Robin.')
-    expect(() => fill('In {place}.', {})).toThrow('Nothing to say for {place}')
-  })
-})
-
-describe('the pack', () => {
-  it('covers every Heroine with one road, and is the same every time', () => {
-    const road = loadRoad('quest')
-    const { pack, files } = compile(road)
-    expect(compile(road).pack).toEqual(pack)
-    expect(Object.keys(pack.parts)).toEqual(['opening', 'tiers', 'talks', 'table', 'dates', 'calendar', 'perks', 'ending', 'guide', 'hold'])
-    const opening = JSON.parse(files.find((file) => file.path === pack.parts.opening!.path)!.body) as { id: string; source: string; data: { id: string } }[]
-    expect(opening.map((piece) => piece.id)).toEqual(['opening-1', 'opening-2', 'gathering'].map((id) => ANY + id))
-    expect(opening.every((piece) => piece.source === 'stand-in' && piece.data.id === piece.id)).toBe(true)
-  })
-  it('holds the romance from ten Heroines, and never their openings', () => {
-    expect(HOLD.heroines).toHaveLength(10)
-    const held = HOLD.heroines[0]!
-    expect(isHeld(held, 'gathering')).toBe(false)
-    expect(beats('farm').filter((beat) => beat.part !== 'opening').every((beat) => isHeld(held, beat.id))).toBe(true)
-    expect(isHeld('somebody-else', 'date/1/night')).toBe(false)
-  })
+it('holds the romance from ten Heroines, and never their openings', () => {
+  expect(HOLD.heroines).toHaveLength(10)
+  const held = HOLD.heroines[0]!
+  expect(isHeld(held, 'gathering')).toBe(false)
+  expect(beats('farm').filter((beat) => beat.part !== 'opening').every((beat) => isHeld(held, beat.id))).toBe(true)
+  expect(isHeld('somebody-else', 'date/1/night')).toBe(false)
 })

@@ -44,7 +44,7 @@ her: I'm going to do this *slowly*. I've never done a thing slowly in my life, s
 She isn't doing it wrong.
 her: Now me. No, I'll do it. I want to watch you *watch*.
 She shrugs the one shoulder, and lets the whole business slide down her arm and hang there off her elbow, and grins at you. Her tail's going like a flag. You catch it, and run it through your hand, right down to the tip, and all the boasting goes out of her in one breath.
-her [soft]: Oh, that's cheating. That's *cheating*, do it again.
+her [tender]: Oh, that's cheating. That's *cheating*, do it again.
 She takes a run at the bed. She's got you by both hands, so you go too, and it goes *crack*, and it holds. There's a foot hooked round the back of your knee.
 her: See? It's been through a *war*. It can put up with us.
 That's when I noticed the time. I'd got chairs to count. I pulled that door to, and I counted them twice.
@@ -59,16 +59,14 @@ her: *Yes, thank you! Very comfortable!*
 thrupp: Is that one bed, or shall I put *bed, historic*?
 
 # date/1/not-tonight | Full of soup
-She sees you to your door with a candle.
 her: I'll have the good room all to myself, then. I'll sleep *sideways*. I'll have both the pillows, and I'll think about you with your soup.
 She gets to the corner. She comes back, and kisses you on the nose.
 her: Tomorrow I'm ordering you something *light*.
 
 # date/2 | The handle
-@place her-town
-Item twenty-six on the Bill's a day's work at the {work}. She's got to do it in person. She's brought you.
+Item twenty-six on the Bill's a day's work at {work}. She's got to do it in person. She's brought you.
 her: It's easy! You do the big thing, then you do the small thing, and then you do it all again until you die. Take an end.
-You take an end. It's hotter than it looks, and it's a good deal heavier, and she's *singing*.
+You take an end. It's hotter than it looks, and she's *singing*.
 reeve: Is that the Crownbearer? In an *apron*?
 her: Suits you, doesn't it? Don't touch that handle!
 You weren't going to touch the handle.
@@ -87,7 +85,7 @@ her: We've got a *spa*! What does that do to the Bill?
 thrupp: I'll have to turn it over and start on the *back*.
 
 # date/2/invite | Overtime
-You're the pair of you soaked to the skin and boiled pink. It's getting dark. There's a loft over the {work}, with a ladder. She's wringing out her shirt. She's still in it.
+You're the pair of you soaked to the skin and boiled pink. It's getting dark. There's a loft over {work}, with a ladder. She's wringing out her shirt. She's still in it.
 her: I should send you home. You've done your day. You've done about a hundred *years*.
 her: There's a stove up there, and a lot of clean sacks, and nobody comes till Dawnbell. I've been watching you lift things since *breakfast*, and I'd like to put in for some overtime.
 ? loft
@@ -140,7 +138,7 @@ her: This is what it's like for *you lot*! Being carried! It's *brilliant*! Why 
 You go through three villages and a wedding.
 her: Congratulations! You look *lovely*! I've got your *flowers*, sorry!
 And then there's a long straight bit, up on top of the downs, with the moon on it, and it goes smooth.
-her [soft]: Oh, *look*.
+her [tender]: Oh, *look*.
 You can see the whole realm. There's a light in every one of those valleys.
 her: They're all just in there, aren't they? Having their *supper*.
 She leans back on you. She sticks the bouquet in the harness, so as to have her hands free to hold on to yours.
@@ -166,7 +164,7 @@ her: You're not to rush. *Everybody* does fast. I want to be done like the long 
 So you take the hedge out a leaf at a time. You find the place just behind her ear where the fur's like a mole's.
 her: That's nothing. That's just where I'm, that's, *oh*. Has that always been there?
 It turns out that you can fold up a hero of the realm with one finger. She goes down on that bed as if you'd cut the string, and she takes a good handful of you with her, and crosses her heels behind you.
-her [soft]: *Stay.* Stay there. There. Hello.
+her [tender]: *Stay.* Stay there. There. Hello.
 That's you posted. The boar's bell went, down in the yard, and I had to run for it.
 
 # date/3/morning | A letter for Mrs. Pottle
@@ -206,7 +204,7 @@ And right in the middle of it, {her}'s got the ham up on her shoulder, and she l
 You're there. You've gone and got up on the stage, with the hatbox.
 She forgets her line.
 player-queen: *"And lo,"* dear. It's *"and lo"*.
-her [soft]: And lo.
+her [tender]: And lo.
 
 # date/4/invite | The dressing room
 You're behind the painted sea, and she's got greasepaint on and somebody else's cloak.
@@ -289,7 +287,7 @@ her: I could stop here for good. They'd have to bring the Crown in on a tray. Th
 You do her shoulders. She's got a knot there as big as a plum.
 her: That's the ham. Left a bit. *There.* No one's ever found that one!
 Her head drops forward on your neck, and you feel her ears go, one, two, soft wet slaps against your cheek.
-her [soft]: Listen. I'm going to say this once, while I'm no use for anything. I'm so happy I don't know where to *put* it.
+her [tender]: Listen. I'm going to say this once, while I'm no use for anything. I'm so happy I don't know where to *put* it.
 She kisses you, and she tastes of hot water. There's a couch by the wall, and dry sheets, and it's her that stands up first, all steam, and holds down her hand.
 her: Come on. Before I turn into *soup*.
 You'll have to imagine the rest. *I* had to. My spectacles had gone.
@@ -324,7 +322,7 @@ You go round that floor like a wardrobe on castors. Nobody minds. They think it'
 gall: *Psst.* It's me. I'm the *bear*.
 her: Everyone knows that you're the bear, Captain.
 And then the band plays the slow one, and there's no way to do a slow one behind a swan. You've got to stand so near that there's no telling who's holding who. Her eyelashes are on your cheek.
-her [soft]: I'm not leading. Are you? I'm not doing anything at *all*.
+her [tender]: I'm not leading. Are you? I'm not doing anything at *all*.
 It's just going round. Then somebody lifts off the mask, and there you are, nose to nose in front of six hundred people, with your eyes shut.
 gall: That's my *friends*!
 They *applauded*. Well, I did. I started it.
@@ -423,7 +421,7 @@ her: That comes down. That's what it's for. And I want you to go on looking at m
 You push the sleeve down. She's got goose bumps, and then she hasn't. Her tail slides over the back of your legs like another blanket.
 her: You always look as if I'd already won. Did you know that? I could be flat on my back in a *pit*.
 She lies down on her back. She pulls you on to her with both her arms, till there's no moon between you.
-her [soft]: See? Just like that.
+her [tender]: See? Just like that.
 I don't know any more about it. I was forty miles off, with a lamp in the window, wondering where you'd both got to.
 
 # date/7/morning | Subsidence

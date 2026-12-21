@@ -6,7 +6,7 @@
 
 ## The short answer
 
-- **97 pieces make a road.** Three open it, seven earn the tiers, and the rest is everyday life: talks, meals, gifts,
+- **97 pieces make a road** (108 in Uma Cyberpunk, which also needs a channel). Three open it, seven earn the tiers, and the rest is everyday life: talks, meals, gifts,
   dates, seasons, one birthday, one festival, her ending and life after it.
 - **One idea runs from her first scene to her last.** It starts as something small and funny, it costs her something in the
   middle, and the ending turns it over. Without it, 97 pieces are only a list.
@@ -33,7 +33,7 @@ These ten carry the story. A player who plays nothing else should still have a w
 | **gathering** | Five women who disagree, and leave together | Someone wants to go, someone wants to wait, someone's distracted, someone says what the others won't | 340–620 |
 | **met** | You two meet. She wants something small, and you're in the way of it | Works whether or not her opening's been played. A reason to come back tomorrow. Earns Met | 250–480 |
 | **friend-1** | She lets you into her day | You're bad at her job, and you stay. Earns Friend | 250–500 |
-| **friend-2** | You two against something silly | The funniest scene on the road | 250–500 |
+| **friend-2** | You two against something silly. In Cyberpunk, she comes aboard and knows your voice before your face (UC66) | The funniest scene on the road | 250–560 |
 | **friend-3** | The night it stops being only friendly | Nobody says so | 250–500 |
 | **trusted** | She tells you what she tells nobody | The book's jokes stop. Small, true, and hard to say. Earns Trusted | 280–540 |
 | **courtship** | One asks, the other answers, in plain words | An audience, and it goes wrong first. Two real answers. Earns Dating only on yes | 280–560 |
@@ -43,10 +43,10 @@ These ten carry the story. A player who plays nothing else should still have a w
 
 | Piece | How many | Its job | Words |
 |---|---|---|---|
-| **talk/&lt;tier&gt;/&lt;n&gt;** | 6 a tier, 30 in all | A minute with her. Somebody wants something, and it turns once. By tier: teasing; habits; the truth in small doses; can't keep her hands to herself; silly about being happy | 40–150 |
-| **meal/1–4** | 4 | The first one together · one that goes wrong · somebody else feeds you both · late, tired, only you two | 60–190 |
+| **talk/&lt;tier&gt;/&lt;n&gt;** | 6 a tier, 30 in all. Cyberpunk has 12 at Met and 10 at Friend, some on her channel | A minute with her. Somebody wants something, and it turns once. By tier: teasing; habits; the truth in small doses; can't keep her hands to herself; silly about being happy | 40–170 |
+| **meal/1–4** | 4 (5 in Cyberpunk) | The first one together · one that goes wrong · somebody else feeds you both · late, tired, only you two | 60–190 |
 | **gift/1–4** | 4 | One she loves · one she likes · one that misses · the one she gives you | 35–140 |
-| **season/1–4** | 4 | A small scene that could only happen then. A crowd, usually | 60–200 |
+| **season/1–4** | 4 | A small scene that could only happen then. A crowd, usually | 60–220 |
 | **birthday** | 1 | What she does about people noticing | 100–300 |
 | **festival/&lt;id&gt;** | 1 | The year's biggest day, from beside her | 150–400 |
 | **perk/&lt;tier&gt;** | 4 | One line each, in her voice. Covers you · hands on a turn · fights like someone who's loved · the two of you | 4–22 |
@@ -88,5 +88,6 @@ The seven, so a week never repeats:
    half a second before you do.
 2. **Every scene works alone.** Everyday pieces come in any order. If a line leans on another scene, put it behind `@if`.
 3. **Give the other people wants, too.** The moth's owner, the raider captain, the cook. They're why it feels lived in.
-4. **The best choice has no right answer.** Two ways to be kind, or two ways to be silly, each with its own reply.
-5. **Stop one line earlier than you want to.**
+4. **Nobody's jealous, and nobody's the only one** (UC63). They compare notes about you.
+5. **The best choice has no right answer.** Two ways to be kind, or two ways to be silly, each with its own reply.
+6. **Stop one line earlier than you want to.**

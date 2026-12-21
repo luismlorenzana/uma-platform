@@ -13,7 +13,6 @@ her: Did you see that? Did you *see*? I've got somebody watching, I'm being *mar
 her: Crown up, sweetheart. Next to me. Let's go and ruin somebody's afternoon.
 
 # ending | The gate, again
-@place her-town
 They've got a new gate, in {place}. It's been up for a week.
 You'll remember where you were. You'd got your feet in the hot spring. {her} had just said that she could smell pie. And then that horn went, up on the hill, and I saw her put down her glass.
 reeve: There's three *thousand* of them!
@@ -30,10 +29,10 @@ She stays where she is. And she does what she did before. She looks round, to se
 ? gap
 - next | Go and stand next to her.
   Not behind. You'd promised.
-  her [soft]: There you are.
+  her [tender]: There you are.
 - turnip | Get out the turnip.
   You've always got a turnip. She laughs, out loud, with her head back, just the way it goes in verse eleven.
-  her [soft]: There you are. I was hoping it'd be you.
+  her [tender]: There you are. I was hoping it'd be you.
 reeve: Budge up. I've brought my rake.
 harpy: Excuse me. Mind the feathers. I've got four ladies here in the full *Fortress*, and we can't turn round.
 landlady: Evening, my loves. That's all thirty-one of us. We've brought our rolling pins.

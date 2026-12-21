@@ -20,7 +20,7 @@ It's a very good wall. She says a great deal more about it.
 
 # talk/met/3 | Geoffrey
 % he = Geoffrey the pigeon
-There's a pigeon on the step of the {work}. It looks at you as though you owe it money.
+There's a pigeon on the step of {work}. It looks at you as though you owe it money.
 her: That's Geoffrey. He comes on Tuesdays. Don't make eye contact, he takes it as an offer.
 ? pigeon
 - bow | Bow to Geoffrey.
@@ -31,7 +31,7 @@ her: That's Geoffrey. He comes on Tuesdays. Don't make eye contact, he takes it 
   her: I did say. I said it in words.
 
 # talk/met/4 | A request
-The radio's on in the window of the {work}. Somebody has asked for a slow one, for the new mayor, from an admirer in {place}.
+The radio's on in the window of {work}. Somebody has asked for a slow one, for the new mayor, from an admirer in {place}.
 her: Well, don't look at me!
 You hadn't been. You are now.
 her: It's a big quarter. There could be any number of people in it who like a trombone. I think it's very forward of her, whoever she is.
@@ -44,7 +44,7 @@ The handle's a duck's head. The duck looks surprised to be there.
 - remark | Make one remark.
   her: That's one. You've had it. I hope it was worth it, because she bites.
 - thank | Thank the duck.
-  her [laugh]: Oh, she'll be unbearable now.
+  her [laughing]: Oh, she'll be unbearable now.
 You're halfway up the hill before you notice she's standing in her doorway to watch how you get on, and that it's raining on her.
 
 # talk/met/6 | What people are saying
@@ -59,7 +59,7 @@ her: Only the woman at the tram stop says you had it by the horns, in your pyjam
   her [happy]: By tonight it'll be a *herd*, Mayor. You're going to get on very well here.
 
 # talk/friend/1 | Your seat
-There's a bench outside the {work}. There's one free place on it, and a woman you've never met is guarding it with a string bag.
+There's a bench outside {work}. There's one free place on it, and a woman you've never met is guarding it with a string bag.
 her: Tell her it's you, or she'll hit you.
 ? seat
 - who | Ask since when you've had a seat.
@@ -110,7 +110,7 @@ her: It's either *see you at six* or *sell your axe*. I need to know by six.
 - six | Tell her it said see you at six.
   her: Oh, good. I haven't got an axe. I'd started ringing round.
 - axe | Ask what she'd want for the axe.
-  her [laugh]: For you? I'd throw in the goat.
+  her [laughing]: For you? I'd throw in the goat.
 
 # talk/trusted/1 | No, properly
 her: Ask me how I am.
@@ -174,7 +174,7 @@ bristow: Two more stops, is it? Or shall I go round again?
 There's a crease down her cheek from your sleeve. She has no idea, and nobody on that tram's going to tell her.
 
 # talk/dating/1 | Stocktaking
-There's a sign up at the {work} that says *Closed Ten Minutes For Stocktaking*. You're the stock.
+There's a sign up at {work} that says *Closed Ten Minutes For Stocktaking*. You're the stock.
 her: Quick. I've got nine minutes, and I've been thinking about it since the post came.
 She's got you against the shelves with a hand on each side of you and her mouth just by your ear, and she's a good deal better at this than she is at stocktaking.
 From above there's a cough. It's the kind with a cushion under it.
@@ -190,7 +190,7 @@ It's in the glass next to hers. It's your colour. She's written your name on the
   Her ears go up. She rearranges some soap.
   her: It can stop there, then. If it's not in your way. It's certainly not in mine.
 - count | Ask where the other hundred and forty-two are.
-  her [laugh]: You're not funny. You're *not*. Come here.
+  her [laughing]: You're not funny. You're *not*. Come here.
 
 # talk/dating/3 | The bun
 The baker's named a bun after the two of you. It's round, it's rather sticky, and it says *The Mayor's Business*.
@@ -221,7 +221,7 @@ That's your jumper. She's had it since Sunday. She's got the sleeves pulled down
 - back | Ask for your jumper back.
   her: Certainly. You'll have to come and get it, though, I'm all settled.
 - keep | Tell her it looks better on her.
-  her [tease]: It does, doesn't it? I thought so, about a dozen times, in the mirror. I nearly wrote to you.
+  her [happy]: It does, doesn't it? I thought so, about a dozen times, in the mirror. I nearly wrote to you.
 
 # talk/dating/6 | How to hold hands
 her: You're doing it wrong. No, you're on the kerb side, so I should have your left, and then who's got the shopping?
@@ -262,7 +262,7 @@ her: It was forty years in a cupboard, waiting for somebody to love it, and {nam
 ? teapot
 - sorry | Say sorry to the teapot.
   You say it to the spout. {her} holds out for almost four seconds.
-  her [laugh]: She forgives you. She's got no choice, she's full of holes.
+  her [laughing]: She forgives you. She's got no choice, she's full of holes.
 - drip | Water the geraniums with it.
   It's perfect. It gets right in under the leaves. {her} watches with her arms folded for a long time, looking for something wrong with it.
 

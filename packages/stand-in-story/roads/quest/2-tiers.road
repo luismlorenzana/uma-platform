@@ -40,7 +40,7 @@ her: How do you do? I'm {her}. I'm usually wearing more than this. Not a *lot* m
 The Crown's rolled up against your foot. *Ting.*
 her: Does it always do that?
 It does. She picks it up. She tries it on.
-Now, nobody can wear that Crown. It bit an archbishop. It sits there on her wet hair, a bit on one side, good as gold.
+Now, nobody can wear that Crown. It bit an archbishop. It sits there on her wet hair, good as gold.
 her: How do I look? No, don't tell me, I can see. Look at that. You've gone *red*.
 She takes it off again. She weighs it in her hand.
 her: It's *heavy*. You carry this about on your own?
@@ -72,12 +72,12 @@ her: There's a hole in it.
 harpy: Yes, well. That's why she only wore it the once.
 It fits, though. She goes quiet in front of the mirror, and stands up straight.
 harpy: You see, darling, that's what I call a *shoulder*.
-her [soft]: Oh. Is that me?
+her [tender]: Oh. Is that me?
 ? mirror
 - queen | Tell her she looks like a queen.
   her: Don't. I'll cry on the merchandise.
 - you | Tell her she looks like herself, but shinier.
-  her [laugh]: *That's* what I'm getting carved on my castle.
+  her [laughing]: *That's* what I'm getting carved on my castle.
 harpy: Two hundred crowns.
 her: I've got eleven coppers and a goose.
 harpy: What sort of goose?
@@ -147,7 +147,7 @@ Hour three, you're playing I-spy.
   her: Wall.
   her: It's wall again, isn't it? It was wall *last* time.
 - skeleton | Do the voice of the skeleton.
-  her [laugh]: What's she say? What's she saying?
+  her [laughing]: What's she say? What's she saying?
   She says that the sandwich isn't worth it. {her} laughs till she's got to lie down.
 Hour four, it's cold. She doesn't ask. She lifts up your arm and gets in under it, and puts it down again on top of herself, like a woman shutting a trunk.
 her: This is for warmth.
@@ -161,7 +161,7 @@ It's not much of a light, down there. It's enough. There's about as much room be
 - wait | Stay exactly where you are.
   She stays there, too. She's never kept still for that long in her life.
 - name | Say her name.
-  her [soft]: Yes? What? Yes?
+  her [tender]: Yes? What? Yes?
 thrupp: Is there anybody in the pit?
 If she'd only stopped to do up her shoe. But there she was, up at the top, with a ladder and her pencil out, and to be fair to the woman she did go scarlet.
 thrupp: I can come *back*.
@@ -171,7 +171,7 @@ thrupp: One pit.
 # trusted | The other version
 landlady: One more time, my loves! *The Ham of* {place}! All nineteen verses!
 The whole tavern's got its arms round itself. {her}'s chair is empty.
-You find her up on the roof with her knees under her chin. You can hear them down there, banging the tables.
+You find her up on the roof with her knees under her chin. You can hear them, banging the tables.
 her: They've put a bit in where I laugh.
 You sit down.
 her: Verse eleven. The gate comes down, and I stand there, and I *laugh*. I've never even, who'd laugh? There were two hundred of them.
@@ -185,7 +185,7 @@ her: Can I tell you something? You can't put it on the Bill.
 her: I ran.
 her: I did. In my head, I'd gone. I looked round and there was nobody there, and I thought, right, that's that, off you go. And I told my legs to go. And they wouldn't.
 her: That's it. That's the whole of the Ham of whatever. I wasn't brave. I was *stuck*.
-They've got to the chorus, down there. Somebody's doing the harmony.
+landlady: *All together, now! And she LAUGHED, and she laughed, and she laughed!*
 her [sad]: And now they all want me to do it again. Every town. They come out with their hands together, and they look at me like that, and I say something funny. And I think, next time, my legs are going to work.
 ? legs
 - scared | Tell her you're scared every single time.
@@ -199,7 +199,7 @@ She puts her head down on her arms. You don't say anything, and she doesn't eith
 her: I've never told anybody that.
 her: If I do run, one day. If they do work. Would you come and find me?
 You say you'd bring the hatbox.
-her [soft]: And a turnip.
+her [tender]: And a turnip.
 She wipes her nose on her wrist. She pulls you up after her, and she holds on to your hand a good bit longer than the pulling takes.
 her: Right. Verse eleven. Let's go down there and I'll show them how I *laugh*.
 @earn tier/trusted
@@ -217,7 +217,7 @@ There's a cloth over the stump. She whips it off. There are two wooden swords, a
   her: Ha! I hoped you would! I've been wanting to hit you for *weeks*.
 - jam | Take the jam.
   her: That isn't, no, that's for after! Put it back! Take a *sword*!
-You fight. I'd call it that. *Tock*, on the arm. *Tock*, on the hatbox.
+You fight. *Tock*, on the arm. *Tock*, on the hatbox.
 her: That's one to me! Guard up! That's two! Now that was your *own foot*. You know I'm going to win, don't you?
 You know that she's going to win.
 her: Loser has to tell the truth. That's the rules. I should've said. I should've said that *first*.
@@ -274,7 +274,7 @@ her: I've got nothing written. You know me. I'll get it wrong, and I'll make a j
   That's the longest I ever knew her go without a joke.
   ? swear
   - come | Swear that you'll always come and find her.
-    her [soft]: With the turnip?
+    her [tender]: With the turnip?
     With the turnip.
   - stay | Swear that you'll be standing behind her.
     her: No. Not behind. *Next* to. Say it again with next to.

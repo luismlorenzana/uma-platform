@@ -11,33 +11,35 @@ node packages/stand-in-story/scripts/read.ts
 ```
 
 Then open http://127.0.0.1:6400. **Play** steps through a scene the way a game would. **Read** shows a whole road with every
-branch. Pick a Heroine, her work, the season and your pronouns at the top. The list of real names comes from the Farm's live
-book on this Mac, if it's there; it's never in git.
+branch. Pick a Heroine, her work, the season and your pronouns at the top. The real names come from the Farm's live book on
+this Mac, if it's there; they're never in git.
 
 ## What's here
 
 | Path | What it is |
 |---|---|
 | `roads/<game>/*.road` | The stories, in plain text |
-| `docs/beat-sheet.md` | The 97 pieces, what each must do, and its length |
-| `docs/write-farm.md`, `write-quest.md`, `write-cyberpunk.md` | One page each: how to write her real story |
-| `docs/milestone-2.md` | What to write next |
+| [docs/beat-sheet.md](docs/beat-sheet.md) | Every piece of a road, what it must do, and its length |
+| [Farm](docs/write-farm.md) · [Quest](docs/write-quest.md) · [Cyberpunk](docs/write-cyberpunk.md) | One page each: how to write her real story |
+| [docs/milestone-2.md](docs/milestone-2.md) | What to write next |
 | `src/` | The format, the checker and the compiler |
 | `reader/` | The reading page |
 
 | Command | What it does |
 |---|---|
-| `pnpm --filter @uma-platform/stand-in-story check` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and `voice.md`'s numbers are met |
-| `… build` | Checks, then writes `dist/<game>/pack.json` and its parts. `--out <folder>` writes somewhere else |
+| `node scripts/check.ts [game]` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met |
+| `node scripts/build.ts` | Checks, then writes one pack a game into `dist/<game>/`, in the layout [contracts version 1](../../docs/ecosystem/contracts.md) serves |
+| `… --roster` | Also makes a road out to each of the 200, with her four friends' names. **Private: it holds the real names.** Never commit it |
+| `… --out <folder>` | Writes somewhere else. Copy `<folder>/<game>` into a game's git-ignored `content/next/` to play it there |
 | `node scripts/shares.ts <game>` | Which scenes carry the most narration |
 
 ## The format
 
 ```text
 # met | A gross of bulbs            a piece and its title
-@place lantern-house                where it happens; "here" if left out
+@place lantern-house                where it happens; "here" (her own place) if left out
 Narration, one paragraph a line.
-her [shy]: A spoken line, with a mood if it needs one.
+her [shy]: A spoken line, with one of the engine's moods if it needs one.
 ? loan                              a choice, then its options, their replies indented by two
 - when | Ask when she wants it back.
   her: Thursday.
@@ -48,59 +50,43 @@ her [shy]: A spoken line, with a mood if it needs one.
 % he = Geoffrey the pigeon          who a "he" in this piece is, so nobody thinks it's the player
 ```
 
-Also `@show splash her bloom`, `@move <who> <place>` and `@battle opening`.
+Also `@show splash her bloom` and `@battle opening`. There are three conditions: `piece/<id> = played`, `tier = <tier>` (true at
+that tier or past it), and `choice/<piece>/<choice> = <option>`.
 
-## Tokens
+**Tokens** are the engine's: `{name}`, `{they}`, `{them}`, `{their}`, `{her}`, `{place}`, `{season}`, `{work}`, with `{They}` to
+start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with its article: "the clinic". A road adds
+`{ally1}` to `{ally4}`, the four she gathers with; the compiler turns them into names.
 
-| Token | Reads as | When her data is silent |
-|---|---|---|
-| `{her}` | Her name | |
-| `{place}` | Her quarter, town or home port, after "in" | Willowmere · Muddlebrook · Lowgate |
-| `{work}` | One or two words after "the": clinic, print works. Aboard, her station | workshop · mill · pump room |
-| `{season}` | The season's name | |
-| `{name}`, `{they}`, `{them}`, `{their}` | The player. `{they}` only takes a verb that never changes: "{they} said", "{they} can" | Robin, they |
-| `{ally1}`–`{ally4}` | The four she gathers with: her party's other seats, in order | Maren, Isolde, Tamsin, Bryony |
+## What the pack holds
 
-## What the engine must support
-
-These go beyond version 0 of [the contracts](../../docs/ecosystem/contracts.md). `src/contracts.ts` marks them "asked".
-
-| Ask | Why |
+| Piece | Notes |
 |---|---|
-| **`heroine/*/<piece>` ids** in a stand-in pack. The loader looks for `heroine/<id>/<piece>` in the authored pack, then for `heroine/*/<piece>` here | One road for everyone, instead of 200 copies of it |
-| **`choice` is an id**, unique in its piece, and never shown. The option's label is what the player reads | Conditions and the Journal need something stable |
-| **Three conditions:** `piece/<id> = played`, `choice/<piece>/<choice> = <option>`, `season = 1–4`, and **`tier = <tier>`**, true at that tier or past it | Scenes come in any order |
-| **`{ally1}`–`{ally4}`** as tokens and as speakers | Gatherings, and Cyberpunk's crew |
-| **`title` on a scene** | Chapter lists and the Journal |
-| **`*word*` is emphasis** in a line | The jokes lean on it |
-| **A `guide` part:** the cast's names, the places' names, and each token's fallback | To label a speaker the engine has never heard of |
-| **A `hold` part,** below | Who the road isn't served to |
-| **`battle: opening`** | A short solo fight in her opening. The scene goes on after it, win or lose |
+| `person/<id>`, `place/<id>` | This pack's own people and places, plus `person/anyone` and `person/ally1` to `ally4`, with invented names |
+| `heroine/anyone/<piece>` | The road, made out to nobody |
+| `heroine/<id>/<piece>` | The same road made out to her, with `--roster` |
+| `…/date/<n>` | The calendar's card. `…/date/<n>/invite` plays the whole day and then her asking |
+| `hold/stand-in` | Who the road isn't served to |
 
-## What the Life track must support
-
-- **A date is five pieces:** `date/n`, then `date/n/invite`. Its option `stay` leads to `night` and `morning`; its option
-  `not-tonight` leads to `not-tonight`. Both count as a date. Only the night fills the bar.
-- **A tier is earned inside a scene,** by `earn: tier/<tier>`. In `courtship` and `true-love` only one answer earns it.
-  Option `not-yet` ends the scene with nothing lost, and the scene can be asked again another day.
-- **The order of the spine:** met, friend-1, friend-2, friend-3, trusted, courtship, true-love, ending. `friend-1` earns
-  Friend; the other two are steps inside it.
-- **`gift/1–4`** mean loves, likes, misses, and the one she gives you. The game says which kind a gift is.
-- **`season/n`** plays once in that season. `festival/<id>` is `lantern-night`, `tourney-of-five` and `charter-day`.
-- **`perk/<tier>`** is one spoken line, to show when the tier is earned.
+What I've asked the Engine and Life tracks for is in the group's shared notes, `stand-in-story-how-to.md`. The three that matter:
+fall back to `heroine/anyone`, honour the hold, and answer `tier/<tier>` as a condition.
 
 ## Who gets the road
 
-**190 of the 200.** The road flirts from the first scene, and every date ends in a night. Ten Heroines are drawn as children
-in the games they come from. They're the ten the Farm's book once kept as friends (W122), before UC37 made every woman a
-route. Calling a character an adult doesn't change who she's drawn as, so this pack doesn't put them in it.
+**190 of the 200.** The road flirts from her first scene, and every date ends in a night. The other ten are drawn as girls in the
+games they come from. The Farm's book once kept them as friends for that reason (W122), before UC37 made every woman a route.
+Writing "every woman is an adult" doesn't change who the picture shows, so this pack doesn't put them in a romance.
 
-- `src/hold.ts` lists them by id. The compiler writes the list into every pack.
-- They still get `opening-1`, `opening-2` and `gathering`, which carry no romance, so all 200 are playable in battle.
-- Everything after that is held. [Milestone 2](docs/milestone-2.md) proposes a friends' road for them.
-- **The loader must honour it:** if `hold.heroines` has her and `hold.serves` doesn't have the piece, there's no stand-in.
+- `src/hold.ts` lists them by id: the ten the live Cyberpunk book moved from friends to routes. The compiler leaves their road out.
+- They still get `opening-1`, `opening-2` and `gathering`, which carry no romance, so they can start a story and fight.
+- [Milestone 2](docs/milestone-2.md) proposes a friends' road for them, with no flirting in it.
+
+## Uma Cyberpunk before the ship arrives
+
+It follows UC66. You're a voice in `opening-2` and `gathering`, `met` is the night she calls back, and `friend-1` is a night on her
+roofs. In `friend-2` she comes aboard and knows your voice. A piece whose place is `channel` can play before that: `talk/met/1–6`,
+`talk/friend/1–3` and `meal/1`. That's why this road has 108 pieces and the others 97.
 
 ## Where it's thin
 
-She's quick, proud, funny and direct, for everyone. The scenes hold up across 200 women. Her voice doesn't, and it fits
-worst on the reserved, the gentle and the grand. Temperaments are the first step of milestone 2.
+She's quick, proud, funny and direct, for everyone. The scenes hold up across 190 women. Her voice doesn't, and it fits worst on the
+reserved, the gentle and the grand. Temperaments are the first step of milestone 2.

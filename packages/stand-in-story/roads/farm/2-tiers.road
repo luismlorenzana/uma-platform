@@ -5,7 +5,7 @@
   You've seen her save a street in an unreasonable bow. You've never seen her sign for a parcel. It's a different sort of nerve.
 @else
   You've got eleven letters about Lamp Nine, and they're all from the same woman. This morning you've come to meet the handwriting.
-The van's parked across the front of the {work} with its doors open. {her} is standing in the road with her arms folded, between the driver and a crate as big as a wardrobe.
+The van's parked across the front of {work} with its doors open. {her} is standing in the road with her arms folded, between the driver and a crate as big as a wardrobe.
 her: I ordered *one*.
 bristow: Says here a gross.
 Juno Bristow drives the last tram at night and the parts van in the mornings. She's an orc, so when she reads out a delivery note, they hear it in the next quarter.
@@ -34,9 +34,9 @@ Then she puts the bulb in your hand and closes your fingers over it, one at a ti
 her: That's a loan. Bring it back, and don't you dare break it.
 ? loan
 - when | Ask when she wants it back.
-  her [tease]: I'll be here Thursday. I'm always here Thursday. Wear something you can get dusty.
+  her [happy]: I'll be here Thursday. I'm always here Thursday. Wear something you can get dusty.
 - why | Ask what you're supposed to do with one bulb.
-  her [tease]: Worry about it. That way I know you'll come back.
+  her [happy]: Worry about it. That way I know you'll come back.
 She goes in. The door sticks, and she has to kick it, and that rather spoils the exit. Above you, Mrs. Ockley writes something down.
 @earn tier/met
 
@@ -45,7 +45,7 @@ Thursday, five to twelve. You bring back the bulb. {her} takes it, looks past yo
 her: Can you count?
 You can, as it happens.
 her: Can you be shouted at?
-The noon rush at the {work} lasts forty minutes. Nobody warned you, because nobody's ever been found afterwards to do the warning. The bell goes, and doesn't stop. Everyone wants the thing that's just run out. A woman with four dogs wants change for the tram, and so do the dogs.
+The noon rush at {work} lasts forty minutes. Nobody warned you, because nobody's ever been found afterwards to do the warning. The bell goes, and doesn't stop. Everyone wants the thing that's just run out. A woman with four dogs wants change for the tram, and so do the dogs.
 her: Morning, Bea, it's on the end. Yes, I know. No, I *know*. Mr. Lomax, that's not yours, put it down, that's the vicar's.
 She's wonderful at it. She steers you about by the elbows, out of the way, into the way, out again, without looking.
 her: Left. Other left! Now smile at the hat, she's had a dreadful week and it's her birthday.
@@ -87,7 +87,7 @@ tibbett: I've got two maps, you see, and they don't agree. On this one it's the 
 crake: I must speak for the dark.
 Councillor Crake breeds moths. She's brought one. She says it's the only properly dark corner left in the quarter, and that Duchess has been very happy there.
 her: You've got a moth called Duchess?
-crake [soft]: She comes when she's called. One is not *meant* to have a favourite.
+crake [tender]: She comes when she's called. One is not *meant* to have a favourite.
 ? table-choice
 - order | Hit the table and ask {her} for the cake.
   You ask the lady to tell the Assembly about last month's wedding cake. She does it with her hands. By the third tier, two councillors are holding each other.
@@ -104,7 +104,7 @@ Outside, on the steps, {her} walks in a small circle with her fists in the air. 
 her: You didn't help me.
 ? help
 - proud | Tell her you wanted to. Twice.
-  her [soft]: I know. I saw you sit on your hands. That's why I'm not cross.
+  her [tender]: I know. I saw you sit on your hands. That's why I'm not cross.
 - percival | Tell her you were waiting to hear from Percival.
   She laughs so suddenly that she has to hold on to you. She doesn't let go straight after, either.
 her: There'll be a form now, won't there? And then a man, and then there'll have to be a form about the man. I don't care. Come on, Mayor, I'm buying you a chip.
@@ -139,13 +139,13 @@ her: I don't usually do that with people there. Run, I mean. Not like that. They
 - glad | Tell her you're glad you were.
   She nods. She goes on nodding for rather longer than the remark needs.
 - shoes | Say somebody had to hold the shoes.
-  her [soft]: Yes. That's what I mean, though.
+  her [tender]: Yes. That's what I mean, though.
 Lamp Seven goes by, then Lamp Eight. Then there's the dark bit.
 It's only four seconds long. In the middle of it, she puts her head down on your shoulder, as quick as a dare, and takes it off again before the light.
 bristow: Still not looking!
 
 # trusted | The letter from Silverbank
-The {work} is shut. The water's off for the whole street, there's a sign on the door, and it's eleven in the morning on a sunny day. {her} ought to be delighted.
+{Work} is shut. The water's off for the whole street, there's a sign on the door, and it's eleven in the morning on a sunny day. {her} ought to be delighted.
 You find her inside with the blinds down. She's counting bulbs.
 her: A hundred and forty-three. I keep thinking there'll be a different number.
 her: I've done the shelves. I've done the thing you do the shelves with. What do people *do*?
@@ -170,7 +170,7 @@ her: I like it here. I like being shouted at through a window. I'm happy, and it
   You tell her about the noon rush, and the four dogs, and a woman on the top step who couldn't move. It takes a while. She cries a bit, crossly, and uses the good cloth.
 - choose | Tell her she could go, and that you'd carry the crate.
   It isn't what you'd like, and she can hear that. She looks at you for a long time.
-  her [soft]: You'd hate it.
+  her [tender]: You'd hate it.
   her: You'd hate it, and you'd still carry the crate. All right. That's what I wanted to know.
 She takes the letter back, and folds it once more, small, then smaller. Then she gets up, crosses to the counter that wobbles, and puts it under the short leg.
 She leans on the counter. It doesn't wobble.
@@ -209,7 +209,7 @@ her: I don't want anything from the mayor. I've got my lamp. I'd like to go out 
 - yes | Tell her yes. You love her too.
   You say it at the ordinary size, but you're standing by the round part.
   The cheer goes up the street like a kite. Windows bang open that weren't even on this side. She comes down off the box through the bunting, and she's wearing some of it when she reaches you, and she takes hold of you by both hands.
-  her [laugh]: You said that into the microphone.
+  her [laughing]: You said that into the microphone.
   Then she kisses you. It starts out careful. It doesn't stay careful. One of her heels finds the switch.
   Lamp Nine comes on.
   It's a good light, warm, about the colour of toast. It gets as far as the kerb and the step and the two of you, and it doesn't look as though it means to stop.
@@ -218,7 +218,7 @@ her: I don't want anything from the mayor. I've got my lamp. I'd like to go out 
 - not-yet | Tell her not yet, and mean the "yet".
   You go up to her to say it, close to, so it's only hers.
   She listens to all of it. She nods. Then she lets out a breath as though she's been holding it since the first draft.
-  her [soft]: That's all right. I got to say it. I thought I'd be sick on the bunting.
+  her [tender]: That's all right. I got to say it. I thought I'd be sick on the bunting.
   her: Ask me again when you like. I'm not going anywhere. I've got a counter that doesn't wobble.
   She reaches past you and throws the switch, and Lamp Nine comes on, warm, about the colour of toast. When the cheer goes up she bows, twice, and it's only you who can see that her ears are still pink.
 
@@ -233,10 +233,7 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
 ? marry
 - yes | Say yes.
   You say yes. You have to say it again, because Juno Bristow has started ringing the bell.
-  @if season = 4
-    ockley: A winter wedding! I'll have to knit something for the lamp post.
-  @else
-    tibbett: You'll want the street closed. There's a form. I've had it filled in since the bunting, I hope that isn't forward.
+  tibbett: You'll want the street closed. There's a form. I've had it filled in since the bunting, I hope that isn't forward.
   bristow: What about the light, though? You'll be dancing till all hours, and you've only the one lamp.
   Then {her} goes very quiet, and goes indoors, and comes out backwards, dragging a crate.
   her: I've got some *bulbs*.
@@ -245,7 +242,7 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
   bristow: A hundred and forty-two!
   At dusk you wait underneath them with the lantern in your hand.
   tibbett: Left a bit, dear. No, that was right. No, where you were.
-  Then the door of the {work} sticks. You all hear it. There's a kick, and a lift, and there she is on the top step with the dress in both fists and confetti in her ears, before anyone's thrown any.
+  Then the door of {work} sticks. You all hear it. There's a kick, and a lift, and there she is on the top step with the dress in both fists and confetti in her ears, before anyone's thrown any.
   She ought to walk. There's a woman playing a trumpet, a very small one, and it's quite a slow tune. {her} looks down the street at you, under all those bulbs, and you see her decide.
   She runs.
   She gets to you well ahead of the music. She's out of breath, and laughing, and she's lost a shoe, and it's the shoe you end up holding while Miss Tibbett finds the page.
@@ -253,9 +250,9 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
   her: I promise to come home. I'll always be late and I'll always have run.
   ? vow
   - shoes | Promise that you'll always hold the shoes.
-    her [soft]: That's the one I wanted. How did you know that was the one I wanted?
+    her [tender]: That's the one I wanted. How did you know that was the one I wanted?
   - letters | Promise to answer every letter.
-    her [laugh]: Within ten working days?
+    her [laughing]: Within ten working days?
     You look at Miss Tibbett. Miss Tibbett, after a struggle, says that an exception can be made.
   You kiss her. It isn't a short one. The lantern goes up like a bonfire, and every bulb on that street comes on, all hundred and forty-two of them, and nobody's touched the switch.
   Mrs. Ockley leans out over her cushion with a whole bag of rice.
@@ -265,6 +262,6 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
   She looks at you hard. She's got a good eye for when a thing's broken and when it's only not finished.
   her: Not no?
   You tell her it isn't no.
-  her [soft]: Then I'll ask you on some other tram. There's one every night.
+  her [tender]: Then I'll ask you on some other tram. There's one every night.
   She turns round, and sits down properly, and puts her head on your shoulder. She doesn't take it off again when the light comes.
   bristow: Can I go now? There's a man at the bridge.

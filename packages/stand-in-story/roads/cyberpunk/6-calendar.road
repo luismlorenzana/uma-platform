@@ -38,27 +38,35 @@ her: It's Noor. It's had to go through about nine people. She could've been arre
 There's a hiss. There's a burner going. Somebody's calling an order.
 noor: *Eat something.*
 Hiss.
-her [laugh]: That's *it*! That's all of it! Nine people risked their necks for that!
+her [laughing]: That's *it*! That's all of it! Nine people risked their necks for that!
 She plays it again. She plays it eleven times. Then she goes and gets a bowl.
 
-# season/3 | Longlight · deck chairs
-@place observation
-{season}. The ship's gone in close to a star. For three days there's light on the observation deck that nobody's paying for.
-cook: Chairs, two a go. Shade's extra. That's *my* shade you're sitting in.
-ally4: I've gone brown! Look! No, it's grease.
-Everybody's off duty at once. Nobody's got very much on.
-her: Don't talk to me. I'm lying down. I'm a *plant*.
-@if tier = dating
-  her: You're in my sun. No. Stay there. I've changed my mind, I like the *shape*.
-  her: You could do my back. It's only so as I don't burn. I don't burn. You could do it anyway.
-@else
-  her: You can have that bit, next to me. I saved it. I told {ally1} that it had a leak.
-? sun
-- report | Tell her you've got a report to read.
-  her: Read it to me. In that voice. The boring one. Oh, that's *lovely*.
-- sleep | Lie down next to her.
-  You're both asleep in a minute. Somebody's drawn a moustache on somebody. It's you.
-  ally2: It was like that when I got here.
+# season/3 | Longlight · Bridge versus Galley
+@place ring
+{season}. The ship's in close to a star, and there's light to spare, so they have the games.
+ally1: Rules! Four a side, one lap each. The baton's a *ladle*, and if you drop it, Cook drops you.
+cook: Bridge has got two pilots with a cold, and a gap. Who's your fourth?
+One after another, everybody looks at you.
+her: No. That's not fair on the ladle.
+? fourth
+- run | Say you'll run.
+  ally2: I've got four on the sick! Any takers?
+- time | Say you'll only keep the time.
+  log: Time is being kept. The Captain has been available since 1900.
+ally1: And there goes the Captain! That's not a run. What would you call that?
+ally4: It's got *elements*.
+ally2: Who's leaning on that switch? *That's the gravity!*
+Ninety people come off the floor. So does the cat. {her}'s at the line, upside down.
+her: Give it! *Throw* it! You've got four seconds!
+? ladle
+- throw | Throw it.
+  It turns over, twice, very slowly. She takes it as if you'd passed her the salt.
+- carry | Swim for it.
+  her: You *idiot*. Let go. No, let *go*!
+The floor comes back. She lands running.
+cook: That's a foul! There was no *down*!
+log: Bridge. By a ladle.
+her: That was the worst lap I've ever seen. I've watched it twice.
 
 # season/4 | Farwake · lights at a quarter
 @place mess
@@ -109,7 +117,7 @@ ally3: Put them on, then. We've *all* been trying not to say.
   Later, she's got the socks on, and that's most of it. She's sitting up in your bunk with a plate.
   her: There's a bit left. It's got a *screw* in it. Don't tell Cook, but it's the best one I ever had. You can have the screw.
 @else
-  Later, she's on the floor of the {work} with her feet up on your stool, so she can see them.
+  Later, she's on the floor of {work} with her feet up on your stool, so she can see them.
   her: You can tell people. If they ask. I don't mind it being a day.
 
 # festival/charter-day | The long table

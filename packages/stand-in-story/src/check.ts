@@ -1,7 +1,7 @@
 // The checker: every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine
 // can see, and voice.md's numbers are met. A person still reads it: see docs/reading.md.
 import { readFileSync } from 'node:fs'
-import { GAMES, type ArtSlot, type Game, type Step } from './contracts.ts'
+import { GAMES, type Game, type Step } from './contracts.ts'
 import { beats, TIERS, type Beat } from './beats.ts'
 import type { Book } from './books.ts'
 import { flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
@@ -20,8 +20,6 @@ export const TARGETS: Record<Game, { narration: [number, number]; line: [number,
 export const MOST_I_CAN = 0.02
 export const MOST_REPEATS = 5   // voice.md allows ten across a wave. One road is smaller than a wave
 
-const ART: readonly ArtSlot['kind'][] = ['portrait', 'expression', 'splash', 'place', 'map', 'sprite', 'battle', 'foe', 'icon', 'fx']
-
 // UC48's "never" list and voice.md's habits, as words a machine can find. Each has a reason a writer can act on.
 const NEVER: [RegExp, string][] = [
   [/\b(girls?|girlish|kids?|child|children|childhood|teen\w*|young|younger|youth\w*|schoolgirl|little one|innocent)\b/i, 'a youth word (UC10, UC48)'],
@@ -29,6 +27,7 @@ const NEVER: [RegExp, string][] = [
   [/\b(naked|nude|nudity|breasts?|nipples?|thighs?|groin|moan\w*|climax\w*|orgasm\w*|sex|sexy|panting)\b/i, 'anatomy, nudity or an act (UC48)'],
   [/\b(handcuff\w*|tied up|tie me|tie you|blindfold\w*)\b/i, 'restraint (UC48)'],
   [/\byour (hair|beard|chest|height|build|skin|coat|shirt|boots|dress)\b/i, "the player's body or clothes (UC35)"],
+  [/\b(jealous\w*|my rival|the only one for)\b/i, 'a jealous line (UC63)'],
   [/\b(canon|franchise|stand-in|bar is full|romance bar)\b/i, "the writers' or the game's words (UC9, UC34)"],
 ]
 const HE = /\b(he|him|his|himself)\b/i
@@ -70,7 +69,7 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
   if (measures.line < target.line[0] || measures.line > target.line[1]) add('the road', 'voice', `the average spoken line is ${measures.line.toFixed(1)} words, not ${target.line.join('–')}`)
   if (measures.short < target.short) add('the road', 'voice', `${percent(measures.short)} of spoken lines are eight words or fewer, not ${percent(target.short)}`)
   if (measures.iCan > MOST_I_CAN) add('the road', 'voice', `${percent(measures.iCan)} of lines open "I can"`)
-  const repeated = repeats(scenes, MOST_REPEATS)
+  const repeated = repeats(scenes, MOST_REPEATS).filter(({ phrase, count }) => count > 10 || !book.refrains?.includes(phrase))
   for (const { phrase, count } of repeated) add('the road', 'voice', `"${phrase}" is said ${count} times`)
   return { findings, measures, repeated }
 }
@@ -81,6 +80,8 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
   const count = longest(steps)
   if (count < beat.words[0] || count > beat.words[1]) add(piece.id, 'length', `${count} words, not ${beat.words.join('–')}`)
   if (place !== 'here' && !book.places.some((entry) => entry.id === place)) add(piece.id, 'place', `no place called ${place}`)
+
+  if (beat.battle && !all.some((step) => 'battle' in step)) add(piece.id, 'battle', 'the first fight is missing')
 
   // Choices: every option is a different thing to do, and every one is answered.
   const choices = all.filter((step) => 'choice' in step)
@@ -113,18 +114,20 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
 
   // What it earns, and nothing else.
   const earned = all.flatMap((step) => ('earn' in step ? [step.earn] : []))
-  const expected = beat.earns ? `tier/${beat.earns}` : undefined
+  const expected = beat.earns ? (`tier/${beat.earns}` as const) : undefined
   if (expected && !earned.includes(expected)) add(piece.id, 'earn', `never earns ${expected}`)
   for (const value of earned) if (value !== expected) add(piece.id, 'earn', `earns ${value}, which isn't its beat`)
 
   for (const step of all) {
     for (const text of textsOf(step)) {
       for (const token of tokensIn(text)) {
-        if (!(TOKENS as readonly string[]).includes(token)) add(piece.id, 'token', `{${token}} isn't a token`)
+        const [word, ...verbs] = token.split('|')
+        const plain = word!.charAt(0).toLowerCase() + word!.slice(1)
+        if (!(TOKENS as readonly string[]).includes(plain) || (verbs.length && (plain !== 'they' || verbs.length !== 2))) add(piece.id, 'token', `{${token}} isn't a token`)
       }
       if (/[{}]/.test(text.replace(/\{[^{}]*\}/g, ''))) add(piece.id, 'token', `an open bracket in "${text}"`)
-      // {they} takes a verb that reads the same for they, she and he.
-      const verb = /\{they\} (are|were|have|do|don't|is|was|has|does|like|look|want|need|know|think|make|say|get|go)\b/.exec(text) ?? /\{they\}'(re|s|ve)\b/.exec(text)
+      // A bare {they} takes a verb that reads the same for they, she and he. Otherwise it's {they|walk|walks}.
+      const verb = /\{they\} (are|were|have|do|don't|is|was|has|does|like|look|want|need|know|think|make|say|get|go)\b/i.exec(text) ?? /\{they\}'(re|s|ve)\b/i.exec(text)
       if (verb) add(piece.id, 'token', `"${verb[0]}" breaks for some pronouns`)
       for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(piece.id, 'lines', `"${hit[0]}": ${why}`) }
       const he = HE.exec(text)
@@ -132,8 +135,7 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
       const claim = CLAIMS('say' in step && step.say === 'her').exec(text)
       if (claim) add(piece.id, 'claims', `"${claim[0]}" says something only her own story may say (UC62)`)
     }
-    if ('move' in step && step.to !== 'here' && !book.places.some((entry) => entry.id === step.to)) add(piece.id, 'place', `no place called ${step.to}`)
-    if ('show' in step && !ART.includes(step.show.kind)) add(piece.id, 'art', `no art called ${step.show.kind}`)
+    if ('show' in step && step.show?.kind !== 'splash') add(piece.id, 'art', 'a road only asks for a full picture of her')
     if ('when' in step) checkWhen(piece, step, byId, add)
   }
   for (const run of flatRuns(steps)) add(piece.id, 'rhythm', `three lines the same length: ${run}`)
@@ -141,8 +143,7 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
 
 function checkWhen(piece: ParsedPiece, step: Extract<Step, { when: string }>, byId: Map<string, ParsedPiece>, add: (piece: string, rule: string, detail: string) => void) {
   const [kind, ...rest] = step.when.split('/')
-  if (step.when === 'season') { if (!/^[1-4]$/.test(step.is)) add(piece.id, 'when', `season ${step.is}`); return }
-  if (step.when === 'tier') { if (!(TIERS as readonly string[]).includes(step.is)) add(piece.id, 'when', `tier ${step.is}`); return }
+  if (step.when === 'tier') { if (!(TIERS as readonly string[]).includes(step.is ?? '')) add(piece.id, 'when', `tier ${step.is}`); return }
   if (kind === 'piece') {
     if (!byId.has(rest.join('/')) || step.is !== 'played') add(piece.id, 'when', `${step.when} = ${step.is} can never be true`)
     return

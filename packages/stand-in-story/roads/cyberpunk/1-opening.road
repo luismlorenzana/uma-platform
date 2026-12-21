@@ -2,7 +2,6 @@
 % The occupation doesn't shout. It has one rule: nobody moves above walking pace.
 
 # opening-1 | Walking pace
-@place home-port
 0600. {place}, the lower ramp. Nine hundred people, and nobody's running.
 desk: Movement above walking pace is prohibited. Thank you for walking.
 There's a grey band on {her}'s left ankle, with a light in it. Green.
@@ -54,107 +53,94 @@ noor: {her}. Why are you asking me that?
 her: I don't know how often she waters it.
 
 # opening-2 | Four hundred metres
-@place home-port
 1540. Level four. The front door.
 desk: State your business.
-her: Post.
-desk: The post has been delivered.
-her: That's what the last one said, and look where she is. I've got one here for Bay Three, and it needs a signature. I can wait. I've got all day, I'm not allowed to *hurry*.
+her: Post. I've got one here for Bay Three, and it needs a signature. I can wait. I've got all day, I'm not allowed to *hurry*.
 It's a machine with a form in it. She's found the one box it can't leave empty.
 desk: Bay Three. Four minutes. Thank you for walking.
 Bay Three. A bench, a drain, a pair of orange socks.
 dace: You came in the *front*?
-her: It was open.
-dace: Did you water my—
-her: Get up. They count this room in four minutes. It's four hundred metres to the ramp, and we're walking it.
-dace: Four hundred. Course it is.
-A white corridor. A Mute every fifty metres. Two green lights, side by side.
+her: It was open. Get up. It's four hundred metres to the ramp, and we're walking it.
+Two green lights, ankle height, side by side.
 dace: How fast is walking?
 her: Six. At six and a half it blinks, and at seven the doors shut. You're *bouncing*.
 dace: That's my natural gait!
-her: Then have a different one. That's three hundred.
 desk: Bay Three. Count.
 dace: That was never four minutes.
 ? pace
 - hold | Hold the pace.
   her: Eyes front. Talk to me about the plant.
-  dace: It's a fern. It's called Admiral. It doesn't like draughts, and it doesn't like Tuesdays, and I think it's lonely.
+  dace: It's a fern. It's called Admiral. It doesn't like draughts, and I think it's lonely.
 - slow | Slow down.
-  her: Slower.
-  dace: *Slower?*
-  her: Nobody who's escaping stops to read a notice. Read the notice.
+  her: Slower. Nobody who's escaping stops to read a notice. Read the notice.
   dace: It's the one about skipping.
-desk: Bay Three. Recount.
-her: Two hundred. Don't look round. You're doing really well, you're walking like somebody's *gran*.
-dace: There's two of them on the gate.
-@battle opening
-There aren't two of them on the gate.
-desk: Please walk. All citizens. Please walk.
-her: Give me your foot. Hold still. Noor's snips. They're only meant for tin.
+desk: Bay Three. Recount. Please walk. All citizens. Please walk.
+her: Give me your foot. Hold still. These are Noor's snips, they're only meant for tin.
 It's good steel. The band goes. So do the snips.
-dace: That's mine. What about yours?
-her: It's only a light.
-dace: They can see it from *orbit*!
-her: Then they'll be looking at me, won't they? Drain's on your left, and Noor's holding it open. How are the legs?
-dace: Rested.
-her: Go on, then. *Run.*
+dace: What about yours?
+her: It's only a light. They'll be looking at me, won't they? Drain's on your left, and Noor's holding it open. Go on. *Run.*
 Dace goes one way. {her} goes the other. Her ankle goes red, and thirty grey heads turn to look.
 Over the fence. Lane one.
 desk: Citizen. You are not walking.
-Nine hundred people have stopped walking.
 She runs.
-The clock starts. Nobody ever told it not to. They cut her off on the second bend, and she goes round them. She comes up the straight as if there's somebody standing at the end of it.
-The clock stops at *23.6*.
-desk: Please walk. Please walk. Please walk.
-noor: I've got bad knees.
-desk: Thank you for walking.
-noor: I've got bad knees, and a pan on. And I'm going up that ramp to see what the *time* is.
-She goes a little bit too fast. Her light turns red. Then the next one. Then nine hundred.
+The clock starts. Nobody ever told it not to. She comes up the straight as if there's somebody standing at the end of it.
+*23.6.*
+Then the far fence, and the loader yard, and a wall.
+her: Who puts a *wall* there?
+dace: You went *left*!
+her: You were meant to be down the drain!
+dace: It's full of Mutes! What's that? Does that work?
+It's a handset, on a hook, on the side of an old rig.
+her: Hello? *Hello?* Oh, please, somebody be on this. Anyone at all. I'm not fussy.
+Hiss. And a long way off, in the dark, a chair, a light on a board, and you.
+? answer
+- here | "I'm here. Go ahead."
+  her: You sound very calm. Is that because you're calm, or because you're a long way *off*?
+- who | "Who is this?"
+  her: I'm the one with eleven Mutes in front of her. Who's *this*? You sound like somebody reading out a bus timetable.
+her: I've got two rigs, and a courier who's never driven one. Can you count? Then count for us. Dace! Get in the other one! It's got a *horn*!
+@battle opening
+Eleven. Then none.
+dace: Did we win? Is that what it's like? Why's my leg doing that?
+her: Hello? Are you still there? Whoever you were. Thanks.
+Hiss. Then one click.
 
-# gathering | Berth Six
-@place berth
-2215. Berth Six, behind the crates. {her}, with an orange sock pulled up over her ankle. It's red underneath.
+# gathering | Behind the tank
+2215. There's a space behind the water tank. {her}'s in it, with an orange sock pulled up over her ankle. It's red underneath.
 ally1: Twenty-three six.
 her: Hello to you, too.
 ally1: You went wide on the second bend.
 her: There was a *Mute* on the second bend.
 ally1: I'm only saying what I saw. It's up there in lights. They can't find the switch.
-ally3: Noor says eat this. She's fine. They took nine hundred names, and every one of them said that it was *her* with the pan.
+ally3: Noor says eat this. She went up the ramp to see the time, and she went a bit too fast, and so did everyone. Nine hundred lights. They ran out of *forms*.
 ally2: That's four of us. Where's—
 ally4: Here. I've been here for an hour. There are eleven of them at the top of the ramp, by the way. I'm only mentioning it.
 So that's five. They grew up on the same stairs. Nobody says how long it's been.
-ally1: You can come to mine. There's a space behind the tank. We've had people in it for a month.
-ally2: With *that* on her leg? They'd have your door off. She's got to go up, and off, and out.
+ally2: You've got to go. With *that* on your leg? Up, and off, and out. Tonight.
 ally3: And who's here, then? If everyone who can run goes?
 ally2: I didn't say *everyone*.
 ally3: You were about to. I know your face. You had that face when you were going to tell me about the cat.
 Nobody shouts. {ally3} takes the lid off the soup, and doesn't give it to anyone.
-ally4: There's a ship.
-ally1: There's always a ship.
-ally4: It's that one. It's behind you. It says *Homestretch*. She's on the board: *Captain hiring*.
-ally2: Hiring what?
-ally4: It doesn't say. It just says *yes*.
-? board
-- soup | Take the soup. Drink it. Pass it on.
-  ally1: Is there carrot in that? Who had the carrot?
-  ally4: I had the carrot.
-  ally2: You *always* have the carrot.
-- stand | Stand up.
-  ally1: Where are you going?
-  her: To ask what kind of yes.
+her: There's a voice.
+ally1: There's a what?
+her: On the old frequency. I called for anyone, and somebody was *there*. Dace heard it. Don't look at me like that. Give me that handset.
+Hiss.
+her: It's me. From the yard. I've got four people here who think I've had a bang on the head.
+? voice
+- hello | "Hello, all five of you."
+  ally4: It can *count*.
+  ally1: That's what you'd say if you were a trap.
+- ship | "I've got a ship. I'm coming."
+  ally2: A *ship*. How big? How far? Is it a *good* ship?
+  her: How far off are you? ...Oh. That's quite far.
+ally3: So we wait. We sit behind a tank and wait for a *voice*.
+her: No.
 You can see the counter from here. The burner's still lit.
-her: I'm not leaving. I want that understood. I'm going to go and get something big enough to come back with.
-It's the longest thing that anybody's said all night.
-ally3: I'll need my good boots.
-A hatch, with a speaker next to it.
-log: State number of persons.
-her: Five.
-log: State skills.
-ally1: How long *is* this form?
-ally4: Put *carrots*.
-log: State purpose of travel.
-Up on the ramp somebody's being told to walk. {her} puts her hand on the hull. It's warm.
-her: Put *return*.
-log: Return of what?
-her: Just put return.
-The hatch opens.
+her: I'm not leaving, and I'm not waiting. I want that understood. When that ship gets here, I want there to be a door open, and I want us to be stood in it.
+It's the longest thing that anybody's said all night. {ally3} hands round the soup.
+ally1: Is there carrot in that? Who had the carrot?
+ally2: What have we *got*, though? To open a door with?
+ally4: There are rigs in that yard. *Five.* I had a look, while you were all shouting, and three of them start.
+They go out the way they came, five of them, side by side, down the middle of the lower ramp. Four green lights and an orange sock.
+desk: Thank you for walking.
+ally1: Oh, you're *welcome*.

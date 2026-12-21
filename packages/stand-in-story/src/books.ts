@@ -1,24 +1,27 @@
 // What's particular to each book: who and where its stand-ins may name, and what a token says when her data is silent.
-import type { Game, Guide } from './contracts.ts'
+import type { DateKind, Game } from './contracts.ts'
+import { ALLIES, type Ally } from './tokens.ts'
 
-export interface Book extends Guide {
+export interface Book {
   game: Game
   name: string
   narrator: string
   player: string
   seasons: [string, string, string, string]
+  /** Everyone who speaks. `her` and `ally1`–`ally4` are Heroines; the rest are this pack's own people. */
+  cast: { id: string; name: string; who: string }[]
+  places: { id: string; name: string }[]
+  /** Read when her data has nothing. Her work comes with its article: "the clinic". */
+  silent: { her: string; name: string; work: string; home: string; allies: Record<Ally, string> }
+  /** A line that's meant to come back. It may be said up to ten times, voice.md's own ceiling. */
+  refrains?: string[]
+  /** The kind of each of the seven dates, for the calendar (Life's seven kinds). */
+  dates: DateKind[]
 }
 
-const allies = [1, 2, 3, 4].map((n) => ({ id: `ally${n}`, name: `{ally${n}}`, who: 'One of the four she gathers with, from the Ranker’s party list' }))
+const ALLY_NAMES: Record<Ally, string> = { ally1: 'Maren', ally2: 'Isolde', ally3: 'Tamsin', ally4: 'Bryony' }
 const her = { id: 'her', name: '{her}', who: 'The Heroine' }
-const shared = {
-  name: { means: 'The player’s name', fallback: 'Robin' },
-  they: { means: 'The player’s pronoun, with a verb that never changes: “{they} said”, “{they} can”', fallback: 'they' },
-  them: { means: 'The player’s pronoun', fallback: 'them' },
-  their: { means: 'The player’s pronoun', fallback: 'their' },
-  her: { means: 'The Heroine’s name', fallback: 'the Heroine' },
-}
-const ally = (names: string[]) => Object.fromEntries(names.map((name, i) => [`ally${i + 1}`, { means: `One of her four: the party’s seats in order, without her`, fallback: name }]))
+const allies = ALLIES.map((id) => ({ id, name: `{${id}}`, who: 'One of the four she gathers with, from the Ranker’s party list' }))
 
 export const BOOKS: Record<Game, Book> = {
   farm: {
@@ -28,7 +31,7 @@ export const BOOKS: Record<Game, Book> = {
       her,
       { id: 'ockley', name: 'Mrs. Ockley', who: 'Lives in the window over Lamp Nine. An elf, so she remembers everything' },
       { id: 'tibbett', name: 'Miss Tibbett', who: 'The council’s forms. A dryad: the office plants lean towards her' },
-      { id: 'crake', name: 'Councillor Crake', who: 'Dark elf, moth collector, friend of the dark' },
+      { id: 'crake', name: 'Councillor Crake', who: 'Dark elf, moth breeder, friend of the dark' },
       { id: 'bristow', name: 'Juno Bristow', who: 'Drives the last tram. An orc, with a voice that carries' },
       { id: 'teacher', name: 'The teacher', who: 'Teaches dancing. A siren, all in black, with a stick' },
       { id: 'steward', name: 'The woman with the rosette', who: 'Runs the Fernbrook garden show, just' },
@@ -36,22 +39,17 @@ export const BOOKS: Record<Game, Book> = {
       ...allies,
     ],
     places: [
+      { id: 'willowmere', name: 'Willowmere' }, { id: 'rookhaven', name: 'Rookhaven' }, { id: 'heronsford', name: 'Heronsford' },
+      { id: 'emberwick', name: 'Emberwick' }, { id: 'larkcliff', name: 'Larkcliff' },
       { id: 'lantern-house', name: 'The Lantern House' },
       { id: 'assembly', name: 'Willowmere Assembly' },
       { id: 'last-tram', name: 'The last tram' },
       { id: 'larkcliff-beach', name: 'Larkcliff beach' },
       { id: 'dance-hall', name: 'The dance hall' },
       { id: 'fernbrook', name: 'Fernbrook' },
-      { id: 'her-door', name: 'Her door' },
-      { id: 'her-room', name: 'Her room' },
     ],
-    tokens: {
-      ...shared,
-      place: { means: 'Her quarter: reads after “in”', fallback: 'Willowmere' },
-      season: { means: 'The season’s name: reads after “in”', fallback: 'spring' },
-      work: { means: 'Where she works, as one or two words that read after “the”: clinic, archive, print works', fallback: 'workshop' },
-      ...ally(['Maren', 'Isolde', 'Tamsin', 'Bryony']),
-    },
+    silent: { her: 'Marigold', name: 'Robin', work: 'the workshop', home: 'willowmere', allies: ALLY_NAMES },
+    dates: ['contest', 'hands', 'walk', 'night-out', 'contest', 'dance', 'walk'],
   },
   quest: {
     game: 'quest', name: 'Uma Quest', narrator: 'A shameless tavern storyteller', player: 'the Crownbearer',
@@ -68,22 +66,16 @@ export const BOOKS: Record<Game, Book> = {
       ...allies,
     ],
     places: [
+      { id: 'muddlebrook', name: 'Muddlebrook' },
       { id: 'the-goose', name: 'The Sulking Goose' },
       { id: 'the-road', name: 'The road' },
       { id: 'mirrorgate', name: 'Mirrorgate' },
-      { id: 'inn-room', name: 'The good room' },
       { id: 'bath-house', name: 'The bath-house' },
       { id: 'riverbank', name: 'The riverbank' },
       { id: 'castle-ball', name: 'A castle, uninvited' },
-      { id: 'her-town', name: 'Her town' },
     ],
-    tokens: {
-      ...shared,
-      place: { means: 'Her village or town: reads after “in”', fallback: 'Muddlebrook' },
-      season: { means: 'The season’s name: reads after “in”', fallback: 'Greenwake' },
-      work: { means: 'Where she works at home, as one or two words that read after “the”: mill, forge, toll gate', fallback: 'mill' },
-      ...ally(['Maren', 'Isolde', 'Tamsin', 'Bryony']),
-    },
+    silent: { her: 'Marigold', name: 'Robin', work: 'the mill', home: 'muddlebrook', allies: ALLY_NAMES },
+    dates: ['table', 'hands', 'walk', 'night-out', 'quiet', 'dance', 'walk'],
   },
   cyberpunk: {
     game: 'cyberpunk', name: 'Uma Cyberpunk', narrator: 'A camera and an open channel', player: 'the Captain',
@@ -101,8 +93,8 @@ export const BOOKS: Record<Game, Book> = {
       ...allies,
     ],
     places: [
-      { id: 'home-port', name: 'Her home port' },
-      { id: 'berth', name: 'Berth Six' },
+      { id: 'lowgate', name: 'Lowgate' },
+      { id: 'channel', name: 'The night channel' },
       { id: 'ring', name: 'The ring corridor' },
       { id: 'mess', name: 'The mess' },
       { id: 'bridge', name: 'The bridge' },
@@ -112,12 +104,8 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'her-cabin', name: 'Her cabin' },
       { id: 'lark', name: 'Lark' },
     ],
-    tokens: {
-      ...shared,
-      place: { means: 'Her home port: reads after “in”', fallback: 'Lowgate' },
-      season: { means: 'The season’s name: reads after “in”', fallback: 'Keel' },
-      work: { means: 'Her station aboard, as one or two words that read after “the”: med bay, signals desk', fallback: 'pump room' },
-      ...ally(['Maren', 'Isolde', 'Tamsin', 'Bryony']),
-    },
+    silent: { her: 'Marigold', name: 'Robin', work: 'the pump room', home: 'lowgate', allies: ALLY_NAMES },
+    refrains: ['thank you for walking'],
+    dates: ['table', 'hands', 'quiet', 'night-out', 'quiet', 'dance', 'walk'],
   },
 }

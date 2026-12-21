@@ -20,7 +20,7 @@ landlady: It's holding the *spoon*, love.
 ? stew
 - eat | Eat it. All of it. Looking at her.
   You eat it. It fights you to the last inch. When you put the bowl down there's a cheer.
-  her [soft]: Nobody's ever *finished* it.
+  her [tender]: Nobody's ever *finished* it.
 - toast | Propose a toast, and pour yours in the fire.
   The fire goes out.
   her: That was my best *yet*!
@@ -36,7 +36,7 @@ gall: Now, tell me, {name}, as a friend, and I'll only ask you once. Is she eati
   gall: I *knew* it. What does she say? Don't tell me. Tell me.
   her: I say you've got *lovely manners*. Pass the hat.
 - honest | Tell her that {her} mostly talks about ham.
-  gall [soft]: Our ham?
+  gall [tender]: Our ham?
   And the captain rubs her chin, just there, where it still clicks, and gets a faraway look.
 
 # meal/4 | Scraps

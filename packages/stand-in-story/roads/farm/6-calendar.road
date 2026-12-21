@@ -21,7 +21,7 @@ her: Everybody looks different lying down, have you noticed? Look at Councillor 
 crake: It's a *cushion* with a *face*.
 @if tier = dating
   {her} has got a bit of ice from somewhere. She puts it in the hollow of her own neck and lies there with her eyes shut, and lets you watch it melt.
-  her [tease]: You're supposed to be looking at the stars.
+  her [happy]: You're supposed to be looking at the stars.
 @else
   {her} rolls over until her mattress is touching yours. She says it's the slope.
   her: Tell me something boring. Tell me about the drains, and I'll be off in a minute.
@@ -72,16 +72,16 @@ You've been told to keep her out until six. It's ten to. You've already looked a
 - crack | Tell her you can't lie to her.
   her: I knew it! I *knew* it. Right. Don't tell me. I'm going to be so surprised. Watch this.
   She practises on a dustbin. It's quite frightening.
-The tram bell goes for six. She opens the door of the {work}, and it's dark, and it's full of people breathing.
+The tram bell goes for six. She opens the door of {work}, and it's dark, and it's full of people breathing.
 Somebody sneezes.
 ockley: Oh, for goodness' sake. *Surprise*, dear.
 The lights go on. It's three tiers, and it's got her name on. It took the baker four days. {her} puts both hands across her mouth, and she doesn't have to pretend.
 @if tier = dating
   Much later, there's only the two of you, and a good deal of ribbon. She's sitting on the counter in a paper crown. She pulls you in between her knees, and rests her forehead on yours.
-  her [soft]: I lied. I love fuss. Do it every year.
+  her [tender]: I lied. I love fuss. Do it every year.
 @else
   Much later you're both on the kerb with the last of the cake. She's in a paper crown, and it's slipped.
-  her [soft]: I lied, you know. I love fuss. You won't tell them, will you?
+  her [tender]: I lied, you know. I love fuss. You won't tell them, will you?
   You tell her that you think they've guessed.
 
 # festival/lantern-night | One minute
@@ -97,7 +97,7 @@ Then the clock goes, and Lanternwell goes dark.
 It's ten thousand people breathing, and not one of them saying anything. You can see the stars come out, all at the same moment, like something being unrolled.
 Nobody can see the mayor. You're shaking so much that the lantern's rattling.
 A hand comes and gets hold of yours. You know it. It's got a burn from a pie on the thumb.
-her [soft]: It's only a lamp. I'll tell you what I tell everyone. If it won't light, you hit it with a spoon.
+her [tender]: It's only a lamp. I'll tell you what I tell everyone. If it won't light, you hit it with a spoon.
 ? lamp
 - laugh | Laugh, in the dark, in front of everybody.
   It goes right across the square. You hear people start to grin.
