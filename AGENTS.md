@@ -1,17 +1,23 @@
 # AGENTS.md — guide for AI coding agents
 
-uma-platform is the shared foundation for the owner's personal Uma games. Read this before changing anything.
+uma-platform is the shared foundation for the owner's personal Uma games, and the home of the story canon they share
+(`docs/canon`). **It is a private repo and stays private while the canon is in it** (P255). Read this before changing
+anything.
 
 ## Read first
 
-1. `docs/architecture.md`: how the repos fit together. **The docs are the source of truth.** Code follows docs.
-2. `docs/roadmap.md`: which phase is active and its exit check.
-3. `docs/decisions.md`: what's decided (append-only).
-4. **The current work:** `docs/new-apps/README.md` (what uma-quest and uma-farm need) and the handoff's queue in
-   `docs/handoff/README.md`. Commands are in `README.md`.
+1. `docs/ecosystem/README.md`: how the games, the story, the art and the sessions fit together, with every path. Then the
+   page for your job: `games.md`, `story-authoring.md`, `art-authoring.md`, `delivery.md`, `sessions.md` or `paths.md`.
+2. `docs/architecture.md`: how shared code and master data work. **The docs are the source of truth.** Code follows docs.
+3. `docs/ecosystem/initiatives.md` and `docs/roadmap.md`: what is being worked on, and the order of work.
+4. `docs/decisions.md`: what's decided (append-only).
+5. **Story-facing work:** `docs/canon/README.md`. Commands are in `README.md`; the packet queue is `docs/handoff/README.md`.
 
 ## Hard rules
 
+- **The one exception to "private content stays out of git" is `docs/canon`** (UC59, P255): the canon the owner wrote for
+  the three stories. Books, drafts, packets, receipts, cast data and art stay in the git-ignored `content/` folders.
+  Only the Uma Story Canon session changes `docs/canon`. Never copy its text into a public repo.
 - **Original-game content never goes in git.** Extracted data, images, generated packs and caches live only in the
   gitignored `/content/` and `*/.cache/` folders. **Test fixtures are small and synthetic**: invented values in the right
   shape, never copied from real datasets.
@@ -25,6 +31,10 @@ uma-platform is the shared foundation for the owner's personal Uma games. Read t
 - **Don't touch infrastructure** (`.github/workflows/`, `infra/`, buckets, GCP settings) unless your task says so.
 - **Never commit secrets.**
 - Append new decision rows; never edit old ones.
+- **Owner-private art is off limits:** never open, search or describe it. The full rule is in uma-art-authoring's
+  `AGENTS.md`.
+- **Docs stay true in the same change.** A moved path, port, bucket or command goes in `docs/ecosystem/paths.json`; after an
+  edit in `docs/ecosystem` or `docs/canon`, run `pnpm docs:build` and commit the built pages. CI runs `pnpm docs:check`.
 
 ## Conventions
 

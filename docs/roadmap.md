@@ -1,22 +1,45 @@
 # Uma Games — Roadmap
 
 The order of work across all the repos (P16). Each phase lists its exit check. Architecture is in
-[architecture.md](architecture.md); decisions are in [decisions.md](decisions.md).
+[architecture.md](architecture.md); decisions are in [decisions.md](decisions.md); how everything fits together is in
+[ecosystem](ecosystem/README.md).
+
+## Now (21 December 2026)
+
+Three games are live on one canon and one cast, and they're all working on the same release: **Parties 1 and 2, from
+first meeting to ending** (UC58). The detail is in [initiatives](ecosystem/initiatives.md); the evidence is in the games'
+shared [ledger](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-ledger.md).
+
+| Order | What | Exit |
+|---|---|---|
+| **1** | Uma Quest's two parties go live | Ten openings, both town defenses, a date every day and ten endings on the installed app |
+| **2** | Uma Farm's two parties, side by side with Cyberpunk's | The same, with the Road's closing chapters and Silverbank |
+| **2** | Uma Cyberpunk's two parties | The same, through the Act III homecoming |
+| **3** | The old editions retire | Each game's old saves inventoried, then removed only on the owner's yes |
+| **4** | The next parties | The owner picks them ([the canon's open questions](canon/pages/calls.md#next-to-settle-with-the-owner)) |
+
+## The phases
 
 | Phase | Repo | Goal | Can overlap with | Status |
 |---|---|---|---|---|
 | 0 | uma-platform | Master data pipeline, first release, `uma-data` package | Phase 1 design spec | Done (2026-10-10) |
 | 1 | uma-rpg | Design spec, then slice S1: foundation and the four-page Hub on master data | Phase 0 | Done (deployed, 2026-10-10) |
-| 2 | uma-rpg | Slices S2–S8: collection, battles, passive layer, Learning District, cooking, equipment, Tier Finale | | In progress (S2–S7 deployed; S8 waits on the owner, 2026-10-12) |
-| 3 | uma-racer, uma-platform | Switch to platform data, extract shared kit, strip RPG and puzzles, rework the game | | In progress (racer phase 1 done 2026-10-14; the rework's rules next; racer D321–D339) |
-| 4 | uma-puzzle | Design spec, scaffold from the kit, puzzle core ported | | Not started |
-| 5 | uma-quest | The repo, the cloud in uma-rpg's project and a hello app (Q1, Q2, Q14); then the engine, the slice and the design ([plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/plan.md), P88, P90) | Phase 6 | Live 2026-11-08 (Q1, Q2); the [first slice](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/first-slice.md) planned: Q14, Q3 and Q8 ready |
-| 6 | uma-farm | The repo, the cloud and a hello app (F1, F2, F3); then the Wilds copied, the Forge, and parcels with `uma-post` ([plan](https://github.com/luismlorenzana/uma-farm/blob/70071ac/docs/design/plan.md), P88, P89) | Phase 5 | Live 2026-11-08 (F1, F2); the [first playable farm](https://github.com/luismlorenzana/uma-farm/blob/70071ac/docs/design/first-playable.md) planned: F3 and F4 ready |
-| 7 | uma-platform | Uma sprites: the format, the pipeline and the release family, then batches of five travelers to 100, townsfolk and rivals as uma-quest needs them ([pipeline](sprites/pipeline.md), P91) | Phases 5 and 6 | In progress: batch 1 published 2026-11-08 (release `4757517816a0`, UA5, P100); UA1–UA8 complete (props in uma-art 2.22.0); UA10 and UA12 approved and published in `7c34dbe2c8de` (P108, three 45-frame townsfolk and five 130-frame travelers); Q7 forest and Q15 town kits approved in uma-art 2.23.0/2.24.0 (P110/P111); uma-quest's Q16 part A (the enemy-key format, the `enemies` set and `enemy-keys` family, uma-data 1.6.0, P152) done 2026-11-12; next art: Q16 part B, the forest's baseline cast |
+| 2 | uma-rpg | Slices S2–S8: collection, battles, passive layer, Learning District, cooking, equipment, Tier Finale | | Dormant since November 2026 (S2–S7 deployed). Its cloud project hosts every live app |
+| 3 | uma-racer, uma-platform | Switch to platform data, extract shared kit, strip RPG and puzzles, rework the game | | Dormant since November 2026; the shared kit, work and server packages came out of it |
+| 4 | uma-puzzle | Design spec, scaffold from the kit, puzzle core ported | | Not started; dormant |
+| 5 | uma-quest | Uma Quest. First the travelers RPG, Concord (P88, P90); now **Elarion**, the canon's second pillar: five kingdoms, sister districts, the Crownwheel ([Elarion](https://github.com/luismlorenzana/uma-quest/blob/main/docs/technical/elarion.md), UC1, UC42) | Phases 6, 10, 12 | Live: Mirrorgate and Aldenmark, on the canon entry (Q99). Next: the first two parties ([Q100](https://github.com/luismlorenzana/uma-quest/blob/main/docs/tasks/Q100-elarion-first-two-parties.md)) |
+| 6 | uma-farm | Uma Farm. First the Valley, a five-town farm life sim ([mechanics](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md), P88, P89); now **Lanternwell**, the canon's first pillar: the Mayor's city, the Road and the Hollow ([build plan](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-build.md)) | Phases 5, 10, 12 | Live: Lanternwell's first release, ten teams (W134). Next: the first two parties ([packet](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/lanternwell-two-party-release.md)) |
+| 7 | uma-platform | Uma sprites: the format, the pipeline and the release family, then batches as a game asks ([pipeline](sprites/pipeline.md), P91) | Phases 5 and 6 | Format, pipeline and first batches published (UA1–UA8, UA10, UA12; P100, P108, P110, P111, P152). No batch is open here; the Farm's and Cyberpunk's sprites are made in uma-art-authoring |
 | 8 | uma-platform | Tier authoring: one local Studio with eleven boards on one scale (Umas per character in plain tier rows, with SSS on top, NPCs, seven boss boards, Key and Regular enemies), then the sprite queue, uma-quest's careers and Q39 read its plan ([tiers](authoring/tiers.md), [franchises](authoring/franchises.md), P113–P124) | Phases 5 and 7 | Moved online as the Uma Ranker (P131, Phase 9); TA2 reads its plan after RK2; TA3 is uma-quest's |
-| 9 | uma-platform | The Uma Platform app: one signed-in site in the `uma-rpg` project with sub-apps behind tiles, first the Uma Ranker (Phase 8's boards online) and Uma Character Art (uma-quest's Album moved here), later the games' art and publishing ([platform-app](platform-app/README.md), P127–P137) | Phases 7 and 8 | In progress: live 2026-11-11 at https://uma-platform.web.app (SH1, SH2, P130); Uma Ranker live (RK1, P131, P133), with **Uma Cyberpunk's enemy casting** (EC1, P192–P196): five factions, a Boss and three Sub-bosses an Uma from the boss boards' SS and S; Uma Character Art live, laid out by the Ranker, with sprites, support cards, source-art records and each outfit's full-body render (CA1–CA3, P135–P137); **Uma Enemy Art live** (EA1, P183): the enemies' approved looks by game and faction, Uma Cyberpunk's first; RK2 after the owner's ranking; **Uma Story live** (US1, P149, [story.md](platform-app/story.md)): one Story App for uma-quest's and uma-farm's stories, three books on one shared cast, both games' drafts pushed; **parked there, local first** (P150): the owner authors and reviews in the games' local Story Sandboxes |
-| 10 | uma-cyberpunk | The repo and its concept; then the workspace, the cloud in uma-rpg's project and a hello app (CY1–CY3); then the battle prototype on `uma-stage` ([concept](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/concept.md), P144) | Phases 5–9 | Started 2026-11-12: the repo (private) and the concept, TC1–TC16; CY1 ready |
+| 9 | uma-platform | The Uma Platform app: one signed-in site in the `uma-rpg` project with sub-apps behind tiles ([platform-app](platform-app/README.md), P127–P137) | Phases 7 and 8 | Live at https://uma-platform.web.app: the Uma Ranker with four official and four DLC tiers (P251), the 40 parties (P252) and one enemy ranking for all three games (P253, P254); Uma Character Art and Uma Enemy Art by franchise board (P248); the daily storage report; Uma Story, parked (P150). Next: the owner's 90 enemy picks |
+| 10 | uma-cyberpunk | Uma Cyberpunk, the canon's third pillar: the Homestretch, tactics on the ground and from the bridge ([the edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), P144) | Phases 5, 6, 12 | Live: the synced Campaign Edition, 40 parties (UC43). The four-act ranked campaign stays playable. Next: the first two parties ([canonical entry](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/tasks/canonical-campaign-entry.md)) |
 | 11 | uma-platform, then each game | The look: AAA HD-2D quality. Research ([hd2d-quality](look/hd2d-quality.md), P157), then the target (LK0), a measured look slice (LK1), the pipeline (LK2) and each game's opt-in roll-out (LK3) | Phases 5, 6 and 10 | Research done; LK0 done (P158, P159); **LK1's look accepted (P166, 2026-11-14), the phone run pending; LK2 started** ([review](look/previews/lk1-slice.html)) |
+| 12 | uma-platform, uma-story-authoring, the three games | One story canon and three books on one cast ([canon](canon/README.md), UC1–UC59; [story authoring](ecosystem/story-authoring.md)) | Phases 5, 6 and 10 | The canon is in git here since 21 December (UC59, P255). Cyberpunk's sync accepted; the Farm's and Quest's whole-book runs open; seven questions wait on the owner |
+| 13 | uma-art-authoring, then each game | One art roster: the official 200 in every game's shared outfit slots, then faces, splashes and sprites ([art authoring](ecosystem/art-authoring.md), P248, P251) | Phase 12 | Base art complete in all three albums. Expressions in progress (Tiers 3 and 4). Each game binds what it uses |
+
+## Earlier phases, for the record
+
+Everything below is history: how the shared foundation, uma-rpg and uma-racer got here.
 
 **Before Phases 5 and 6 create any cloud piece, uma-rpg's H169 hardens the shared project** (its D308, the
 [cloud plan](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/cloud/plan.md)). uma-rpg freezes, bug fixes only, when uma-quest's engine work (its Phase 2) starts.

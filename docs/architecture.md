@@ -1,6 +1,7 @@
 # Uma Games — Architecture
 
-How the Uma games fit together. **This doc is the source of truth for anything shared between repos.** Each game repo
+How the Uma games share code and data. **This doc is the source of truth for anything shared between repos.** For the
+whole picture today (the games, the story, the art, the sessions, every path), start at [ecosystem](ecosystem/README.md). Each game repo
 owns its own design docs for everything else. Decisions referenced as `P#` are in [decisions.md](decisions.md); the
 order of work is in [roadmap.md](roadmap.md).
 
@@ -8,17 +9,20 @@ order of work is in [roadmap.md](roadmap.md).
 
 | Repo | Role | Owns |
 |---|---|---|
-| `uma-platform` | Shared foundation | Master data pipeline and releases, shared packages, original art, this cross-game plan |
-| `uma-racer` | Game | Racing, training, cards, collection, Farm |
-| `uma-rpg` | Game | Party battles and chapter maps, its own farm, loop and goals |
-| `uma-puzzle` | Game | Puzzle battles (design to come) |
-| `uma-quest` | Game | An HD-2D travelers RPG in three.js: stories, towns, dungeons, one climb to Lv 50 ([plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/plan.md), P88, P90) |
-| `uma-farm` | App | The farm: gather, process, make, and the Forge, sending one-way parcels to the games ([plan](https://github.com/luismlorenzana/uma-farm/blob/70071ac/docs/design/plan.md), P88, P89) |
-| `uma-cyberpunk` | Game | A sci-fi tactics RPG on HD-2D grid maps, with guest heroines from the franchise boards ([concept](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/concept.md), P144) |
+| `uma-platform` | Shared foundation | Master data pipeline and releases, shared packages, original art, the story canon ([canon](canon/README.md)), the Uma Platform app, this cross-game plan |
+| `uma-racer` | Game, dormant | Racing, training, cards, collection, Farm |
+| `uma-rpg` | Game, dormant | Party battles and chapter maps, its own farm, loop and goals |
+| `uma-puzzle` | Game, dormant | Puzzle battles (never started) |
+| `uma-quest` | Game | Uma Quest: Elarion, a sword-and-sorcery party RPG ([game](https://github.com/luismlorenzana/uma-quest/blob/main/docs/game.md), P88, P90) |
+| `uma-farm` | Game | Uma Farm: Lanternwell, a city life sim with magical-girl battles ([mechanics](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md), P88, P89) |
+| `uma-cyberpunk` | Game | Uma Cyberpunk: the Homestretch, ship life and tactical battles ([edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), P144) |
+| `uma-story-authoring` | Authoring | The Story Sandbox, and the three private books in its git-ignored `content/` ([guide](ecosystem/story-authoring.md)) |
+| `uma-art-authoring` | Authoring | The Art Gallery and publisher, and the private art in its git-ignored `content/` ([guide](ecosystem/art-authoring.md)) |
 
-All are under `github.com/luismlorenzana`. uma-platform, uma-racer and uma-rpg are public, with no original-game content
-in git; uma-quest, uma-farm and uma-cyberpunk are private until the owner's word; uma-puzzle is private. Everything is personal and never
-distributed (P1).
+All are under `github.com/luismlorenzana`. uma-farm, uma-cyberpunk, uma-story-authoring and
+uma-art-authoring are public, with no original-game content, story text or character art in git. uma-platform, uma-quest,
+uma-rpg, uma-racer and uma-puzzle are private; uma-platform holds the story canon and stays private (P255). Everything is
+personal and never distributed (P1).
 
 **Each game stands alone** (P2, P3): its own save format, game rules, game-only content, docs, decisions and release
 cycle, and its own GCP/Firebase project, except that uma-quest and uma-farm share uma-rpg's project with every piece
@@ -31,7 +35,7 @@ platform's own tools, in uma-rpg's project with every piece its own, like the ga
 games publish, and writes only to its own bucket.
 
 Character Art uses `character-art/<universe>/<board>/<actor>/<category>`. The five Ranker franchise boards supply
-membership and order for tiers 1–5. Publication writes `character-art/<universe>/<board>/<category>/board-index.json`
+membership and order for the official Tiers 1–4 and DLC 1–4 (P251). Publication writes `character-art/<universe>/<board>/<category>/board-index.json`
 with checksum-pinned references to the existing media. The lower-level art sources and game release recipes keep stable
 object names. Enemy Art follows `enemy-art/<universe>/<category>` and its own Ranker boards.
 
@@ -76,7 +80,8 @@ approved sprite revisions ─── pnpm sprites:pack ─▶ outfit-sprites (P91
 enemy boards + approved keys ─ pnpm enemies:pack ▶ enemies, enemy-keys  ─┘
 ```
 
-- **Original-game content never goes in git or on a public host** (P6). Packs, images and caches live only in the
+- **Original-game content never goes in git or on a public host** (P6; the owner-written story canon in `docs/canon` is not
+  original-game content, P255). Packs, images and caches live only in the
   gitignored `/content/` folder locally and in the private bucket in production. Test fixtures are small and synthetic.
 - A release is a **content-addressed manifest**, as in uma-racer today: every file is named by its hash, the manifest
   lists them, files upload before the manifest, and old files are kept.

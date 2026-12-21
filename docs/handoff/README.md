@@ -1,4 +1,19 @@
-# Sibling apps: the packet queue
+# The packet queue
+
+> **Current work, 21 December 2026.** The live games keep their own queues, and this repo has no open packet of its own:
+>
+> | Repo | Queue |
+> |---|---|
+> | uma-farm | [docs/handoff](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/README.md) |
+> | uma-quest | [docs/tasks](https://github.com/luismlorenzana/uma-quest/blob/main/docs/tasks/README.md) |
+> | uma-cyberpunk | [docs/handoff](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/README.md) |
+> | The story books | Each book's `packets/` ([story authoring](../ecosystem/story-authoring.md)) |
+> | Art | Each game's checklists ([art authoring](../ecosystem/art-authoring.md)) |
+>
+> What is being worked on across all of them is in [initiatives](../ecosystem/initiatives.md). Below is this repo's record:
+> the sibling-app packets from October and November, kept for how they ran and what they shipped.
+
+## Sibling apps
 
 > The program view of every packet for the [sibling apps plan](../sibling/README.md), phases B to E
 > ([phases.md](../sibling/phases.md)), across the three repos. Written 2026-10-16 after Phase A shipped (uma-kit

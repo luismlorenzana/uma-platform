@@ -1,0 +1,96 @@
+# The Uma ecosystem
+
+> **Status: 21 December 2026.** How the three Uma games, their shared canon, their stories and their art fit together:
+> every repo, folder, session and release route. The dated facts here are a snapshot; each page names the file that
+> stays current. Read it as pages at http://127.0.0.1:4401/ecosystem/site/ (the launch configuration `docs`), or open
+> [site/index.html](site/index.html).
+
+<div class="pillars">
+<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">Lanternwell</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>content/farm/book</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Live build 1e96589</div></div>
+<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>content/quest/book</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Live build 3c47cb4</div></div>
+<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>content/cyberpunk/book</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Live build 474b8fb</div></div>
+</div>
+
+## The short answer
+
+- **Three games, one cast.** The same 200 heroines, the same 40 parties, the same relationships and the same 90 enemy
+  slots in every game. The owner picks them once, in the [Ranker](https://uma-platform.web.app/ranker).
+- **One canon.** What all three stories share lives in [docs/canon](../canon/README.md), here, in git (UC59).
+- **Three books.** Each game's story is its own book in the private story tree, with its own session, gate and receipts
+  ([story authoring](story-authoring.md)).
+- **One art checkout.** Every look, face, splash and sprite is made and approved in `uma-art-authoring`, then published
+  to the private Platform storage the games read ([art authoring](art-authoring.md)).
+- **Four things ship separately:** code, story, art and master data. A game's story goes live only with an accepted
+  story receipt and a separate art approval ([releases](delivery.md)).
+- **One target now:** Parties 1 and 2, the same ten women, from first meeting to ending in all three games
+  ([initiatives](initiatives.md)).
+
+## How it flows
+
+```text
+  THE OWNER                 picks the cast, tiers, parties and enemies; approves art; plays
+      │
+      ▼
+  THE RANKER ───────────────► ranker plan ──► pnpm ranker:authoring ──┬──► story tree   content/ranker-handoff/
+  uma-platform.web.app                                                └──► art checkout content/<game>/roster/ranker/
+
+  THE CANON                 what all three stories share: UC calls, roster, names
+  uma-platform/docs/canon ──► each game's CANON.md: what its book and its code still carry
+
+  STORY   book session plans and packets ─► ChatGPT writes ─► gate ─► receipt ─► the game's importer ─► game bucket
+  ART     brief ─► ChatGPT draws ─► the owner approves the exact picture ─► publisher ─► platform bucket / master data
+  DATA    importer ─► candidate ─► read-back ─► latest ─► every game
+  CODE    branch or main ─► CI ─► a push to main deploys that game
+
+  THE GAMES   uma-farm · uma-quest · uma-cyberpunk   each reads its story release, its art and master data
+              through its own signed-in API, and pins what a save started with
+```
+
+## Who owns what
+
+| Thing | Its one home | Who changes it |
+|---|---|---|
+| **The cast, tiers, parties, relationships, enemy picks** | The Ranker; mirrored at `uma-platform/content/authoring/ranker/plan.json` | The owner |
+| **The shared story canon** | [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
+| **A game's story** | `uma-story-authoring/content/<game>/book/` | That game's story session plans and accepts; ChatGPT writes |
+| **A game's rules, screens and saves** | That game's repo | That game's sessions |
+| **Character art** | `uma-art-authoring/content/<game>/roster/` | ChatGPT draws; the owner approves |
+| **Pixel art, HD-2D kits, the shared app, master data** | uma-platform's packages | The uma-platform session |
+| **Where the three games stand** | `docs/three-game-ledger.md`, the same file in all three game repos | Whichever game session ships |
+| **Every path and command** | [paths.json](paths.json) | Whoever moves something, in the same commit |
+
+## The pages
+
+| Page | What it answers |
+|---|---|
+| [Games](games.md) | What each game is today, how it plays, what is live, its docs, its cloud pieces |
+| [Initiatives](initiatives.md) | What is being worked on now, by whom, and what each one waits on |
+| [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |
+| [Art authoring](art-authoring.md) | The art repo, albums, outfit slots, expressions, approval and publishing |
+| [Releases](delivery.md) | How code, story, art, data and packages each go live, and how to go back |
+| [Sessions](sessions.md) | Every Claude and ChatGPT session: what it owns, where it works, what it hands over |
+| [Paths](paths.md) | Every repo, folder, link, site, port, bucket, package and command |
+| [The canon](../canon/pages/index.md) | The story canon itself |
+
+## Rules that hold everywhere
+
+- **Private content never goes in git**, with one exception: the owner-written canon in `docs/canon`, because this repo is
+  private (UC59, P255). Books, drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
+- **uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code, paths and call ids:
+  never a story line, a character's name or a picture.
+- **Every character is an adult.** The lines are in the canon ([flavor](../canon/pages/flavor.md)).
+- **Owner-private art is off limits to every agent.** Never open, search or describe it; the rule is in both authoring
+  repos' `AGENTS.md`.
+- **Never change the active Google Cloud account.** Scope each command, as [CLAUDE.md](../../CLAUDE.md) says.
+- **Uncommitted work belongs to someone.** Several sessions share these checkouts. Never discard, stash or commit a change
+  you did not make.
+
+## Keeping this true
+
+| When | Do |
+|---|---|
+| A path, port, bucket or command changes | Edit [paths.json](paths.json) in the same change, then `pnpm docs:build` |
+| A game ships or a phase moves | Update [games](games.md) and [initiatives](initiatives.md), and the [roadmap](../roadmap.md) |
+| A session starts, ends or changes its job | Update [sessions](sessions.md) |
+| Any page here or in the canon is edited | `pnpm docs:build`, and commit the pages with it. CI fails when one is behind or a link is broken |
+| You want to check the siblings too | `pnpm docs:check --local`: every folder, link and cross-repo doc on this machine |

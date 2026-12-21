@@ -1,0 +1,165 @@
+{
+  "id": "2026-12-18-uc43",
+  "why": "UC43, UC49 (Uma Cyberpunk Story, CN36): the game reported GH6 phase B and GH7 imported and live on 18 December (uma-cyberpunk docs/handoff/edition-story-debrief.md, PR 131). The edition becomes cyberpunk/book; its finished packets go to book/archives/packets; the four-pillars handoff and the four-act book go to cyberpunk/archives. Junctions stay where an outside reader still looks. Split on 18 December: the four-pillars rename hit EPERM (held by a running process), so its three moves and two links went to 2026-12-18-uc43-archive.json; this plan holds the edition and its packets, and the edition junction (made by hand with the mover's own call, recorded below).",
+  "moves": [
+    {
+      "from": "cyberpunk-edition/packets",
+      "to": "cyberpunk-edition/archives/packets",
+      "each": true
+    },
+    {
+      "from": "cyberpunk-edition",
+      "to": "cyberpunk/book"
+    }
+  ],
+  "links": [
+    {
+      "path": "cyberpunk-edition",
+      "target": "cyberpunk/book",
+      "reader": "uma-cyberpunk's scripts/story/edition.ts (its --dir default, UMA_CYBER_EDITION) and the finished GH prompts"
+    }
+  ],
+  "done": [
+    {
+      "from": "cyberpunk-edition/packets/GAME.md",
+      "to": "cyberpunk-edition/archives/packets/GAME.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/GH1-asks.md",
+      "to": "cyberpunk-edition/archives/packets/GH1-asks.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE-FINAL-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE-FINAL-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE-FINAL-progress.md",
+      "to": "cyberpunk-edition/archives/packets/NE-FINAL-progress.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE-FINAL-self-review.md",
+      "to": "cyberpunk-edition/archives/packets/NE-FINAL-self-review.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE-FINAL.md",
+      "to": "cyberpunk-edition/archives/packets/NE-FINAL.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE1-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE1-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE1-R-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE1-R-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE1-R.md",
+      "to": "cyberpunk-edition/archives/packets/NE1-R.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE1-R2-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE1-R2-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE1-R2.md",
+      "to": "cyberpunk-edition/archives/packets/NE1-R2.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE1.md",
+      "to": "cyberpunk-edition/archives/packets/NE1.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE2-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE2-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE2-R-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE2-R-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE2-R.md",
+      "to": "cyberpunk-edition/archives/packets/NE2-R.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE2.md",
+      "to": "cyberpunk-edition/archives/packets/NE2.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE3-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE3-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE3-R-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/NE3-R-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE3-R.md",
+      "to": "cyberpunk-edition/archives/packets/NE3-R.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE3.md",
+      "to": "cyberpunk-edition/archives/packets/NE3.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE4.md",
+      "to": "cyberpunk-edition/archives/packets/NE4.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/NE5.md",
+      "to": "cyberpunk-edition/archives/packets/NE5.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/prompts",
+      "to": "cyberpunk-edition/archives/packets/prompts"
+    },
+    {
+      "from": "cyberpunk-edition/packets/proposals",
+      "to": "cyberpunk-edition/archives/packets/proposals"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RC1-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/RC1-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RC1-progress.md",
+      "to": "cyberpunk-edition/archives/packets/RC1-progress.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RC1-self-review.md",
+      "to": "cyberpunk-edition/archives/packets/RC1-self-review.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RC1-worklist.md",
+      "to": "cyberpunk-edition/archives/packets/RC1-worklist.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RC1.md",
+      "to": "cyberpunk-edition/archives/packets/RC1.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RL1-delivery.md",
+      "to": "cyberpunk-edition/archives/packets/RL1-delivery.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RL1-progress.md",
+      "to": "cyberpunk-edition/archives/packets/RL1-progress.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RL1-self-review.md",
+      "to": "cyberpunk-edition/archives/packets/RL1-self-review.md"
+    },
+    {
+      "from": "cyberpunk-edition/packets/RL1.md",
+      "to": "cyberpunk-edition/archives/packets/RL1.md"
+    },
+    {
+      "from": "cyberpunk-edition",
+      "to": "cyberpunk/book"
+    },
+    {
+      "link": "cyberpunk-edition",
+      "target": "cyberpunk/book"
+    }
+  ],
+  "ran": "2026-12-18T23:40:01.748Z"
+}

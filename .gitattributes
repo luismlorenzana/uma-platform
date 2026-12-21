@@ -1,0 +1,4 @@
+# Text files whose exact bytes matter: the docs' pages are compared with their sources, and the story tree reads the canon.
+docs/canon/** text eol=lf
+docs/ecosystem/** text eol=lf
+scripts/docs/** text eol=lf

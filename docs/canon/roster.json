@@ -1,0 +1,1496 @@
+{
+  "about": "The single enemy roster (UC28): 5 courts (one per Ranker system) x 2 peoples (outer, inner) x (1 Queen, 3 Heralds, 5 Lieutenants) = 90 slots. Assignments are Uma Cyberpunk's accepted edition (its \"General\" is the Herald). 80 slots face the 40 parties; 10 wait for the DLC waves. Each book casts its own woman into every slot; flesh names here are writers' labels only.",
+  "built": "2026-12-18",
+  "source": "content/cyberpunk-edition/registers/enemies.json (read only)",
+  "counts": {
+    "slots": 90,
+    "queens": 10,
+    "heralds": 30,
+    "lieutenants": 50,
+    "reserved": 15
+  },
+  "courts": [
+    {
+      "system": "arclight",
+      "colour": "cyan",
+      "home": {
+        "cyber": "ombrai court",
+        "quest": "Aldenmark",
+        "farm": "Silverbank"
+      }
+    },
+    {
+      "system": "nacre",
+      "colour": "violet",
+      "home": {
+        "cyber": "nocthra court",
+        "quest": "Corvenna",
+        "farm": "Harbourlight"
+      }
+    },
+    {
+      "system": "cindervale",
+      "colour": "tangerine",
+      "home": {
+        "cyber": "vexari court",
+        "quest": "Sunreach",
+        "farm": "Amberdune"
+      }
+    },
+    {
+      "system": "far-meridian",
+      "colour": "gold",
+      "home": {
+        "cyber": "solenne court",
+        "quest": "the Northmarch",
+        "farm": "Whitepeak"
+      }
+    },
+    {
+      "system": "virelai",
+      "colour": "magenta",
+      "home": {
+        "cyber": "rhodane court",
+        "quest": "Sylvane",
+        "farm": "Fernbrook"
+      }
+    }
+  ],
+  "slots": [
+    {
+      "id": "arclight.outer.queen",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.herald-1",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "arclight-1",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.herald-2",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "herald",
+      "n": 2,
+      "act": "III",
+      "pair": "arclight-2",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.herald-3",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "herald",
+      "n": 3,
+      "act": "III",
+      "pair": "arclight-3",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.lieutenant-1",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 1,
+      "alsoAct": "III",
+      "alsoPair": "arclight-1",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.lieutenant-2",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 11,
+      "alsoAct": "III",
+      "alsoPair": "arclight-2",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.lieutenant-3",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 21,
+      "alsoAct": "III",
+      "alsoPair": "arclight-3",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.lieutenant-4",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 31,
+      "alsoAct": "III",
+      "alsoPair": "arclight-4",
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.outer.lieutenant-5",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 41,
+      "flesh": {
+        "cyber": "pantherkin (panther)",
+        "quest": "Orc amazons (the Iron Horde)",
+        "farm": "Storm coven"
+      }
+    },
+    {
+      "id": "arclight.inner.queen",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.herald-1",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "arclight-4",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.herald-2",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "herald",
+      "n": 2,
+      "act": null,
+      "reserved": "dlc",
+      "was": "arclight-5",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.herald-3",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "herald",
+      "n": 3,
+      "act": "II",
+      "capital": "the home's capital",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.lieutenant-1",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 2,
+      "alsoAct": "III",
+      "alsoPair": "arclight-1",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.lieutenant-2",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 12,
+      "alsoAct": "III",
+      "alsoPair": "arclight-2",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.lieutenant-3",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 22,
+      "alsoAct": "III",
+      "alsoPair": "arclight-3",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.lieutenant-4",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 32,
+      "alsoAct": "III",
+      "alsoPair": "arclight-4",
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "arclight.inner.lieutenant-5",
+      "system": "arclight",
+      "colour": "cyan",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 42,
+      "flesh": {
+        "cyber": "cobrakin (cobra)",
+        "quest": "Succubi (the Brass Covenant)",
+        "farm": "Steel coven"
+      }
+    },
+    {
+      "id": "nacre.outer.queen",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.herald-1",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "nacre-1",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.herald-2",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "herald",
+      "n": 2,
+      "act": "III",
+      "pair": "nacre-2",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.herald-3",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "herald",
+      "n": 3,
+      "act": "III",
+      "pair": "nacre-3",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.lieutenant-1",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 3,
+      "alsoAct": "III",
+      "alsoPair": "nacre-1",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.lieutenant-2",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 13,
+      "alsoAct": "III",
+      "alsoPair": "nacre-2",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.lieutenant-3",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 23,
+      "alsoAct": "III",
+      "alsoPair": "nacre-3",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.lieutenant-4",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 33,
+      "alsoAct": "III",
+      "alsoPair": "nacre-4",
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.outer.lieutenant-5",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 43,
+      "flesh": {
+        "cyber": "wolfkin (wolf)",
+        "quest": "Lamia and sirens (the Coral Dominion)",
+        "farm": "Tide coven"
+      }
+    },
+    {
+      "id": "nacre.inner.queen",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.herald-1",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "nacre-4",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.herald-2",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "herald",
+      "n": 2,
+      "act": null,
+      "reserved": "dlc",
+      "was": "nacre-5",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.herald-3",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "herald",
+      "n": 3,
+      "act": "II",
+      "capital": "the home's capital",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.lieutenant-1",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 4,
+      "alsoAct": "III",
+      "alsoPair": "nacre-1",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.lieutenant-2",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 14,
+      "alsoAct": "III",
+      "alsoPair": "nacre-2",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.lieutenant-3",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 24,
+      "alsoAct": "III",
+      "alsoPair": "nacre-3",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.lieutenant-4",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 34,
+      "alsoAct": "III",
+      "alsoPair": "nacre-4",
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "nacre.inner.lieutenant-5",
+      "system": "nacre",
+      "colour": "violet",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 44,
+      "flesh": {
+        "cyber": "sealkin (seal)",
+        "quest": "Kitsune (the Gilded Tails)",
+        "farm": "Dream coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.queen",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.herald-1",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "cindervale-1",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.herald-2",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "herald",
+      "n": 2,
+      "act": "III",
+      "pair": "cindervale-2",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.herald-3",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "herald",
+      "n": 3,
+      "act": "III",
+      "pair": "cindervale-3",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.lieutenant-1",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 5,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-1",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.lieutenant-2",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 15,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-2",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.lieutenant-3",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 25,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-3",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.lieutenant-4",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 35,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-4",
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.outer.lieutenant-5",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 45,
+      "flesh": {
+        "cyber": "foxkin (fox)",
+        "quest": "Dragon girls (the Ember Throne)",
+        "farm": "Flame coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.queen",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.herald-1",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "cindervale-4",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.herald-2",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "herald",
+      "n": 2,
+      "act": null,
+      "reserved": "dlc",
+      "was": "cindervale-5",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.herald-3",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "herald",
+      "n": 3,
+      "act": "II",
+      "capital": "the home's capital",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.lieutenant-1",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 6,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-1",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.lieutenant-2",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 16,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-2",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.lieutenant-3",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 26,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-3",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.lieutenant-4",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 36,
+      "alsoAct": "III",
+      "alsoPair": "cindervale-4",
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "cindervale.inner.lieutenant-5",
+      "system": "cindervale",
+      "colour": "tangerine",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 46,
+      "flesh": {
+        "cyber": "salamanderkin (salamander)",
+        "quest": "Vampires (the Velvet Houses)",
+        "farm": "Radiance coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.queen",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.herald-1",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "far-meridian-1",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.herald-2",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "herald",
+      "n": 2,
+      "act": "III",
+      "pair": "far-meridian-2",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.herald-3",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "herald",
+      "n": 3,
+      "act": "III",
+      "pair": "far-meridian-3",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.lieutenant-1",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 7,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-1",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.lieutenant-2",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 17,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-2",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.lieutenant-3",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 27,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-3",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.lieutenant-4",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 37,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-4",
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.outer.lieutenant-5",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 47,
+      "flesh": {
+        "cyber": "lionkin (lion)",
+        "quest": "Dark elves (the Umbral Court)",
+        "farm": "Shade coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.queen",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.herald-1",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "far-meridian-4",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.herald-2",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "herald",
+      "n": 2,
+      "act": null,
+      "reserved": "dlc",
+      "was": "far-meridian-5",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.herald-3",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "herald",
+      "n": 3,
+      "act": "II",
+      "capital": "the home's capital",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.lieutenant-1",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 8,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-1",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.lieutenant-2",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 18,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-2",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.lieutenant-3",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 28,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-3",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.lieutenant-4",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 38,
+      "alsoAct": "III",
+      "alsoPair": "far-meridian-4",
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "far-meridian.inner.lieutenant-5",
+      "system": "far-meridian",
+      "colour": "gold",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 48,
+      "flesh": {
+        "cyber": "ramkin (horned herbivore)",
+        "quest": "Frost brides (the Rime Court)",
+        "farm": "Frost coven"
+      }
+    },
+    {
+      "id": "virelai.outer.queen",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.herald-1",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "virelai-1",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.herald-2",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "herald",
+      "n": 2,
+      "act": "III",
+      "pair": "virelai-2",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.herald-3",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "herald",
+      "n": 3,
+      "act": "III",
+      "pair": "virelai-3",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.lieutenant-1",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 9,
+      "alsoAct": "III",
+      "alsoPair": "virelai-1",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.lieutenant-2",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 19,
+      "alsoAct": "III",
+      "alsoPair": "virelai-2",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.lieutenant-3",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 29,
+      "alsoAct": "III",
+      "alsoPair": "virelai-3",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.lieutenant-4",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 39,
+      "alsoAct": "III",
+      "alsoPair": "virelai-4",
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.outer.lieutenant-5",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "outer",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 49,
+      "flesh": {
+        "cyber": "tigerkin (tiger)",
+        "quest": "Beastgirls (the Fang Thrones)",
+        "farm": "Gale coven"
+      }
+    },
+    {
+      "id": "virelai.inner.queen",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "queen",
+      "n": 1,
+      "act": "IV",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.herald-1",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "herald",
+      "n": 1,
+      "act": "III",
+      "pair": "virelai-4",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.herald-2",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "herald",
+      "n": 2,
+      "act": null,
+      "reserved": "dlc",
+      "was": "virelai-5",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.herald-3",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "herald",
+      "n": 3,
+      "act": "II",
+      "capital": "the home's capital",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.lieutenant-1",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 1,
+      "act": "I",
+      "party": 10,
+      "alsoAct": "III",
+      "alsoPair": "virelai-1",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.lieutenant-2",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 2,
+      "act": "I",
+      "party": 20,
+      "alsoAct": "III",
+      "alsoPair": "virelai-2",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.lieutenant-3",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 3,
+      "act": "I",
+      "party": 30,
+      "alsoAct": "III",
+      "alsoPair": "virelai-3",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.lieutenant-4",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 4,
+      "act": "I",
+      "party": 40,
+      "alsoAct": "III",
+      "alsoPair": "virelai-4",
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    },
+    {
+      "id": "virelai.inner.lieutenant-5",
+      "system": "virelai",
+      "colour": "magenta",
+      "position": "inner",
+      "rank": "lieutenant",
+      "n": 5,
+      "act": null,
+      "reserved": "dlc",
+      "was": 50,
+      "flesh": {
+        "cyber": "chameleonkin (chameleon)",
+        "quest": "Dryads and fairy queens (the Thorn Court)",
+        "farm": "Thorn coven"
+      }
+    }
+  ]
+}

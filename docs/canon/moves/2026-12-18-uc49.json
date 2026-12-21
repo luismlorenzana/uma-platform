@@ -1,0 +1,489 @@
+{
+  "id": "2026-12-18-uc49",
+  "why": "UC49: one tree for every book. Earlier passes go to each game's archives/; Quest's library becomes quest/book (quest/stories stays as a link for the readers that look there). The Cyberpunk edition and its four-pillars handoff wait for the game's GH6/GH7 import report (UC43).",
+  "moves": [
+    {
+      "from": "farm/candidates",
+      "to": "farm/archives/old-book/candidates",
+      "each": true,
+      "except": [
+        "night-preview"
+      ]
+    },
+    {
+      "from": "farm/packets",
+      "to": "farm/archives/old-book/packets"
+    },
+    {
+      "from": "farm/plans",
+      "to": "farm/archives/old-book/plans"
+    },
+    {
+      "from": "farm/duo-reviews",
+      "to": "farm/archives/old-book/duo-reviews"
+    },
+    {
+      "from": "farm/session-start.md",
+      "to": "farm/archives/old-book/session-start.md"
+    },
+    {
+      "from": "farm/sandbox-valley.env",
+      "to": "farm/archives/old-book/sandbox-valley.env"
+    },
+    {
+      "from": "farm/archives/2026-12-18-pre-repin.tgz",
+      "to": "farm/book/archives/2026-12-18-pre-repin.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-uc44-uc47.tgz",
+      "to": "farm/book/archives/2026-12-18-uc44-uc47.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-uc48-ember.tgz",
+      "to": "farm/book/archives/2026-12-18-uc48-ember.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-uc48-you-pick.tgz",
+      "to": "farm/book/archives/2026-12-18-uc48-you-pick.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-w128-canon-second-pass.tgz",
+      "to": "farm/book/archives/2026-12-18-w128-canon-second-pass.tgz"
+    },
+    {
+      "from": "farm/archives",
+      "to": "farm/archives/old-book/snapshots",
+      "each": true,
+      "except": [
+        "old-book",
+        "2026-12-18-pre-repin.tgz",
+        "2026-12-18-uc44-uc47.tgz",
+        "2026-12-18-uc48-ember.tgz",
+        "2026-12-18-uc48-you-pick.tgz",
+        "2026-12-18-w128-canon-second-pass.tgz"
+      ]
+    },
+    {
+      "from": "farm/book/packets/NB1",
+      "to": "farm/book/archives/packets/NB1"
+    },
+    {
+      "from": "farm/book/packets/NB1-R",
+      "to": "farm/book/archives/packets/NB1-R"
+    },
+    {
+      "from": "farm/book/packets/NB1-R2",
+      "to": "farm/book/archives/packets/NB1-R2"
+    },
+    {
+      "from": "quest/stories",
+      "to": "quest/book"
+    },
+    {
+      "from": "cyberpunk-edition-428",
+      "to": "cyberpunk/archives/edition-428"
+    },
+    {
+      "from": "cyberpunk/restructure-kit",
+      "to": "cyberpunk/archives/restructure-kit"
+    }
+  ],
+  "links": [
+    {
+      "path": "quest/stories",
+      "target": "quest/book",
+      "reader": "uma-quest tools/story-delivery, the Quest Story Sandbox (quest/server.mjs), uma-farm scripts/story/import-pack, uma-cyberpunk scripts/story/import-cast, uma-platform's story module"
+    }
+  ],
+  "done": [
+    {
+      "from": "farm/candidates/adventure",
+      "to": "farm/archives/old-book/candidates/adventure"
+    },
+    {
+      "from": "farm/candidates/cast-refresh",
+      "to": "farm/archives/old-book/candidates/cast-refresh"
+    },
+    {
+      "from": "farm/candidates/fx",
+      "to": "farm/archives/old-book/candidates/fx"
+    },
+    {
+      "from": "farm/candidates/recut",
+      "to": "farm/archives/old-book/candidates/recut"
+    },
+    {
+      "from": "farm/candidates/tier-1",
+      "to": "farm/archives/old-book/candidates/tier-1"
+    },
+    {
+      "from": "farm/candidates/tier-2",
+      "to": "farm/archives/old-book/candidates/tier-2"
+    },
+    {
+      "from": "farm/candidates/tier-3",
+      "to": "farm/archives/old-book/candidates/tier-3"
+    },
+    {
+      "from": "farm/candidates/tier-4",
+      "to": "farm/archives/old-book/candidates/tier-4"
+    },
+    {
+      "from": "farm/candidates/tier-5",
+      "to": "farm/archives/old-book/candidates/tier-5"
+    },
+    {
+      "from": "farm/packets",
+      "to": "farm/archives/old-book/packets"
+    },
+    {
+      "from": "farm/plans",
+      "to": "farm/archives/old-book/plans"
+    },
+    {
+      "from": "farm/duo-reviews",
+      "to": "farm/archives/old-book/duo-reviews"
+    },
+    {
+      "from": "farm/session-start.md",
+      "to": "farm/archives/old-book/session-start.md"
+    },
+    {
+      "from": "farm/sandbox-valley.env",
+      "to": "farm/archives/old-book/sandbox-valley.env"
+    },
+    {
+      "from": "farm/archives/2026-12-18-pre-repin.tgz",
+      "to": "farm/book/archives/2026-12-18-pre-repin.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-uc44-uc47.tgz",
+      "to": "farm/book/archives/2026-12-18-uc44-uc47.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-uc48-ember.tgz",
+      "to": "farm/book/archives/2026-12-18-uc48-ember.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-uc48-you-pick.tgz",
+      "to": "farm/book/archives/2026-12-18-uc48-you-pick.tgz"
+    },
+    {
+      "from": "farm/archives/2026-12-18-w128-canon-second-pass.tgz",
+      "to": "farm/book/archives/2026-12-18-w128-canon-second-pass.tgz"
+    },
+    {
+      "from": "farm/archives/2026-11-10",
+      "to": "farm/archives/old-book/snapshots/2026-11-10"
+    },
+    {
+      "from": "farm/archives/2026-11-12",
+      "to": "farm/archives/old-book/snapshots/2026-11-12"
+    },
+    {
+      "from": "farm/archives/2026-11-13",
+      "to": "farm/archives/old-book/snapshots/2026-11-13"
+    },
+    {
+      "from": "farm/archives/2026-11-13-hundred",
+      "to": "farm/archives/old-book/snapshots/2026-11-13-hundred"
+    },
+    {
+      "from": "farm/archives/2026-11-13-launch",
+      "to": "farm/archives/old-book/snapshots/2026-11-13-launch"
+    },
+    {
+      "from": "farm/archives/2026-11-13-outfits",
+      "to": "farm/archives/old-book/snapshots/2026-11-13-outfits"
+    },
+    {
+      "from": "farm/archives/2026-11-13-pairs-evenings",
+      "to": "farm/archives/old-book/snapshots/2026-11-13-pairs-evenings"
+    },
+    {
+      "from": "farm/archives/2026-11-14-outfits-added",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-outfits-added"
+    },
+    {
+      "from": "farm/archives/2026-11-14-pre-reference",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-pre-reference"
+    },
+    {
+      "from": "farm/archives/2026-11-14-pre-ship",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-pre-ship"
+    },
+    {
+      "from": "farm/archives/2026-11-14-release-1",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-release-1"
+    },
+    {
+      "from": "farm/archives/2026-11-14-release-2",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-release-2"
+    },
+    {
+      "from": "farm/archives/2026-11-14-roadmap",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-roadmap"
+    },
+    {
+      "from": "farm/archives/2026-11-14-wave-1",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-wave-1"
+    },
+    {
+      "from": "farm/archives/2026-11-14-world-pass",
+      "to": "farm/archives/old-book/snapshots/2026-11-14-world-pass"
+    },
+    {
+      "from": "farm/archives/2026-11-15-w39-tiers",
+      "to": "farm/archives/old-book/snapshots/2026-11-15-w39-tiers"
+    },
+    {
+      "from": "farm/archives/2026-11-15-w40-polish",
+      "to": "farm/archives/old-book/snapshots/2026-11-15-w40-polish"
+    },
+    {
+      "from": "farm/archives/2026-11-15-w41-birthdays",
+      "to": "farm/archives/old-book/snapshots/2026-11-15-w41-birthdays"
+    },
+    {
+      "from": "farm/archives/2026-11-15-wave-2",
+      "to": "farm/archives/old-book/snapshots/2026-11-15-wave-2"
+    },
+    {
+      "from": "farm/archives/2026-11-15-wave-3",
+      "to": "farm/archives/old-book/snapshots/2026-11-15-wave-3"
+    },
+    {
+      "from": "farm/archives/2026-11-15-wave-4",
+      "to": "farm/archives/old-book/snapshots/2026-11-15-wave-4"
+    },
+    {
+      "from": "farm/archives/2026-11-16-resync-w46",
+      "to": "farm/archives/old-book/snapshots/2026-11-16-resync-w46"
+    },
+    {
+      "from": "farm/archives/2026-11-16-wave-5",
+      "to": "farm/archives/old-book/snapshots/2026-11-16-wave-5"
+    },
+    {
+      "from": "farm/archives/2026-11-16-wave-6",
+      "to": "farm/archives/old-book/snapshots/2026-11-16-wave-6"
+    },
+    {
+      "from": "farm/archives/2026-11-17-pre-w47",
+      "to": "farm/archives/old-book/snapshots/2026-11-17-pre-w47"
+    },
+    {
+      "from": "farm/archives/2026-11-18-pre-w48",
+      "to": "farm/archives/old-book/snapshots/2026-11-18-pre-w48"
+    },
+    {
+      "from": "farm/archives/2026-11-18-w48",
+      "to": "farm/archives/old-book/snapshots/2026-11-18-w48"
+    },
+    {
+      "from": "farm/archives/2026-11-19-focus-pairs",
+      "to": "farm/archives/old-book/snapshots/2026-11-19-focus-pairs"
+    },
+    {
+      "from": "farm/archives/2026-11-19-wave-10",
+      "to": "farm/archives/old-book/snapshots/2026-11-19-wave-10"
+    },
+    {
+      "from": "farm/archives/2026-11-19-wave-7",
+      "to": "farm/archives/old-book/snapshots/2026-11-19-wave-7"
+    },
+    {
+      "from": "farm/archives/2026-11-19-wave-8",
+      "to": "farm/archives/old-book/snapshots/2026-11-19-wave-8"
+    },
+    {
+      "from": "farm/archives/2026-11-19-wave-9",
+      "to": "farm/archives/old-book/snapshots/2026-11-19-wave-9"
+    },
+    {
+      "from": "farm/archives/2026-11-22-before-review-fixes",
+      "to": "farm/archives/old-book/snapshots/2026-11-22-before-review-fixes"
+    },
+    {
+      "from": "farm/archives/2026-11-22-w54-review-fixes",
+      "to": "farm/archives/old-book/snapshots/2026-11-22-w54-review-fixes"
+    },
+    {
+      "from": "farm/archives/2026-11-28-outgoing-seven",
+      "to": "farm/archives/old-book/snapshots/2026-11-28-outgoing-seven"
+    },
+    {
+      "from": "farm/archives/2026-11-28-pre-cr1",
+      "to": "farm/archives/old-book/snapshots/2026-11-28-pre-cr1"
+    },
+    {
+      "from": "farm/archives/2026-11-29-cr1-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-11-29-cr1-accepted"
+    },
+    {
+      "from": "farm/archives/2026-11-29-cr1-voice",
+      "to": "farm/archives/old-book/snapshots/2026-11-29-cr1-voice"
+    },
+    {
+      "from": "farm/archives/2026-11-29-fx-start",
+      "to": "farm/archives/old-book/snapshots/2026-11-29-fx-start"
+    },
+    {
+      "from": "farm/archives/2026-11-29-modules-retired",
+      "to": "farm/archives/old-book/snapshots/2026-11-29-modules-retired"
+    },
+    {
+      "from": "farm/archives/2026-11-30-fx1-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-11-30-fx1-accepted"
+    },
+    {
+      "from": "farm/archives/2026-11-30-fx1-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-11-30-fx1-delivered"
+    },
+    {
+      "from": "farm/archives/2026-11-30-fx2-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-11-30-fx2-accepted"
+    },
+    {
+      "from": "farm/archives/2026-11-30-fx3-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-11-30-fx3-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-02-fx4-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-02-fx4-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-03-fx4r-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-03-fx4r-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-03-fx5-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-03-fx5-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-03-tr1-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-03-tr1-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-03-tr1-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-03-tr1-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-03-tr2-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-03-tr2-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-04-tr2-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-04-tr2-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-04-tr3-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-04-tr3-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-04-tr3-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-04-tr3-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-04-tr4-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-04-tr4-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-04-tr4-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-04-tr4-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-04-tr5-delivered",
+      "to": "farm/archives/old-book/snapshots/2026-12-04-tr5-delivered"
+    },
+    {
+      "from": "farm/archives/2026-12-05-rc1-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-05-rc1-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-05-tr5-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-05-tr5-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-10-nv1-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-10-nv1-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-10-nv2-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-10-nv2-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-10-nv3-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-10-nv3-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-10-nv4-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-10-nv4-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-10-nv5-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-10-nv5-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-10-nv6-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-10-nv6-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-11-nv7-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-11-nv7-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-11-nv8-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-11-nv8-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-11-nv9-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-11-nv9-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-12-nv10-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-12-nv10-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-12-nv11-accepted",
+      "to": "farm/archives/old-book/snapshots/2026-12-12-nv11-accepted"
+    },
+    {
+      "from": "farm/archives/2026-12-16-pre-ot1",
+      "to": "farm/archives/old-book/snapshots/2026-12-16-pre-ot1"
+    },
+    {
+      "from": "farm/archives/f107-before-morning-outings",
+      "to": "farm/archives/old-book/snapshots/f107-before-morning-outings"
+    },
+    {
+      "from": "farm/book/packets/NB1",
+      "to": "farm/book/archives/packets/NB1"
+    },
+    {
+      "from": "farm/book/packets/NB1-R",
+      "to": "farm/book/archives/packets/NB1-R"
+    },
+    {
+      "from": "farm/book/packets/NB1-R2",
+      "to": "farm/book/archives/packets/NB1-R2"
+    },
+    {
+      "from": "quest/stories",
+      "to": "quest/book"
+    },
+    {
+      "from": "cyberpunk-edition-428",
+      "to": "cyberpunk/archives/edition-428"
+    },
+    {
+      "from": "cyberpunk/restructure-kit",
+      "to": "cyberpunk/archives/restructure-kit"
+    },
+    {
+      "link": "quest/stories",
+      "target": "quest/book"
+    }
+  ],
+  "ran": "2026-12-18T20:05:31.522Z"
+}

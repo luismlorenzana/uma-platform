@@ -108,20 +108,6 @@
       "port": 4326
     },
     {
-      "name": "art-reviews",
-      "runtimeExecutable": "python3",
-      "runtimeArgs": [
-        "-m",
-        "http.server",
-        "4330",
-        "--bind",
-        "127.0.0.1",
-        "--directory",
-        "../uma-art-authoring/content/reviews"
-      ],
-      "port": 4330
-    },
-    {
       "name": "story-canon",
       "runtimeExecutable": "python",
       "runtimeArgs": [
@@ -131,7 +117,7 @@
         "--bind",
         "127.0.0.1",
         "--directory",
-        "../uma-story-authoring/content/canon/site"
+        "docs/canon/site"
       ],
       "port": 4327
     }
