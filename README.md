@@ -45,6 +45,7 @@ order of work is the [roadmap](docs/roadmap.md).
 | `packages/kit` | `@luismlorenzana/uma-kit`: the shared app, theme, shell, Hub map, sign-in and place frames ([README](packages/kit/README.md), [sibling plan](docs/sibling/README.md)) |
 | `packages/server` | `@luismlorenzana/uma-server`: the NestJS pieces both game APIs share, starting with the auth guard ([README](packages/server/README.md)) |
 | `packages/work` | `@luismlorenzana/uma-work`: the work engine both games run, jobs, queues, tickets and building levels ([README](packages/work/README.md)) |
+| `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
 | `scripts/data` | GameTora importer and the release publisher ([README](scripts/data/README.md)) |
 | `scripts/authored-art` | Original full-colour props: committed masters → deterministic held/emote atlases (`pnpm art:props`) |
