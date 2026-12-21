@@ -60,7 +60,35 @@ function within(root, path) {
   return suffix !== '..' && !suffix.startsWith('../') && !suffix.startsWith('..\\') && !isAbsolute(suffix)
 }
 
+function verifiedStableAlbums(root, data, file) {
+  const previous = readFileSync(file, 'utf8')
+  const index = JSON.parse(previous.replace(/^\uFEFF/, ''))
+  if (index.kind !== 'ranker-albums' || index.actorLayout !== 'stable-id' ||
+      index.franchiseRevision !== data.source.rankerRevision || !Array.isArray(index.officialBoards)) {
+    throw new Error('Refresh the installed stable-ID albums in Art Authoring before exporting the Ranker handoff.')
+  }
+  const folders = new Map()
+  const roster = realpathSync(root)
+  for (const board of index.officialBoards) for (const member of board.members) {
+    const actor = data.actors.get(member.identity)
+    const folder = 'actors/' + member.identity
+    if (!actor || actor.board !== board.id || actor.tier !== member.tier || actor.spot !== member.spot ||
+        member.folder !== folder || folders.has(member.identity)) {
+      throw new Error('The installed official Art Authoring placements differ from Ranker.')
+    }
+    const actorDir = realpathSync(join(roster, folder))
+    if (!within(roster, actorDir) || forbidden.test(actorDir.replaceAll('\\', '/'))) {
+      throw new Error('An official Art Authoring album leaves the installed roster.')
+    }
+    folders.set(member.identity, folder)
+  }
+  if (folders.size !== data.actors.size) throw new Error('The stable-ID index is missing official albums.')
+  return { file, previous, next: previous, folders, handoff: join(root, 'ranker/handoff') }
+}
+
 function projectAlbums(root, data) {
+  const stable = join(root, 'ranker/character-index.json')
+  if (existsSync(stable)) return verifiedStableAlbums(root, data, stable)
   const file = join(root, 'cast/ranker-albums.json')
   const previous = readFileSync(file, 'utf8')
   const index = JSON.parse(previous.replace(/^\uFEFF/, ''))
@@ -93,7 +121,8 @@ function projectAlbums(root, data) {
     })),
   }))
   if ([...data.actors.keys()].some(identity => !folders.has(identity))) throw new Error('An official actor is missing its local Art Authoring album.')
-  return { file, previous, next: json({ ...index, franchiseRevision: data.source.rankerRevision, franchiseBoards }), folders }
+  return { file, previous, next: json({ ...index, franchiseRevision: data.source.rankerRevision, franchiseBoards }), folders,
+    handoff: join(root, 'cast/ranker-handoff') }
 }
 
 function replaceCurrent(file, previous, next) {
@@ -167,8 +196,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   const indexes = worlds.map(world => [world, projectAlbums(root(world), data)])
   if (!values['dry-run']) for (const [, { file, previous, next }] of indexes) replaceCurrent(file, previous, next)
   const folders = Object.fromEntries(indexes.map(([world, index]) => [world, index.folders]))
-  const result = Object.fromEntries(worlds.map(world => [world, publish(
-    join(root(world), 'cast/ranker-handoff'), data, { [world]: folders[world] }, world === 'uma-cyberpunk', values['dry-run'],
+  const result = Object.fromEntries(indexes.map(([world, index]) => [world, publish(
+    index.handoff, data, { [world]: folders[world] }, world === 'uma-cyberpunk', values['dry-run'],
   )]))
   result.story = publish(join(workspace, 'uma-story-authoring/content/ranker-handoff'), data, folders, true, values['dry-run'])
   console.log(json({ ...data.source, dryRun: Boolean(values['dry-run']), ...result }).trim())

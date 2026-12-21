@@ -48,7 +48,7 @@ if (hasLayout.every(value => !value)) {
   await rm(verifiedStage, { recursive: true })
   const boards = spawnSync(process.execPath, ['--experimental-strip-types', '--disable-warning=ExperimentalWarning',
     fileURLToPath(new URL('./publish-franchise-art.mjs', import.meta.url)),
-    ...(baseArtWorld ? [baseArtWorld] : ['uma-farm', 'uma-cyberpunk']),
+    ...(baseArtWorld ? [baseArtWorld, '--base-art-only'] : ['uma-farm', 'uma-cyberpunk']),
     ...(args.includes('--dry-run') ? ['--dry-run'] : [])], { stdio: 'inherit' })
   if (boards.status !== 0) throw new Error('The franchise board catalog refresh failed. Retry the publishing command.')
 }
