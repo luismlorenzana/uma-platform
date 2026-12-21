@@ -1,5 +1,10 @@
 # Author ten Farm outfit-date splashes
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Use the art repo's [Uma Farm](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-farm.md) and
+> [splash art](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-character-authoring.md#shared-farm-art-after-the-base) steps, which win wherever this page
+> differs. For publishing, follow the [Farm publishing runbook](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-life-publishing.md).
+
 1. Resolve the character and use her selected fresh approved full-body base for the slot in [scene-set.json](scene-set.json). Mark the exact approved base manifest row with `wardrobeRevision: "farm-outfit-dates-v1"`. Use her expression reference to guide acting.
 2. Agree on the date variant, activity, venue, time and story cue. Compose one 16:9 landscape painting across the scene's key beats. For the Kimono confession, stage the question and Yes around the same image. Reference scenes can supply composition ideas. Use fresh generation with the exact selected base.
 3. Save the original PNG, exact prompt and generation record under `<slot>/<vNNN>/` using `image.png`, `prompt.txt` and `generation.json`. The record names the output SHA-256 and actual reference paths and hashes. Give the matching fresh full-body PNG the role `fresh-outfit-base`. Use paths under standard `content/`.

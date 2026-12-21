@@ -1,5 +1,17 @@
 # Farm Life character authoring
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> The current Farm workflow is in the art repo, and it wins wherever this packet differs: start at [Uma Farm](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-farm.md),
+> then [Farm character authoring](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-character-authoring.md) and [Face emotes](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/face-emotes.md).
+> In a sibling checkout, they are under `../uma-art-authoring/docs/`.
+>
+> | | This packet | Now |
+> | --- | --- | --- |
+> | Expressions | 106 outfit portraits, plus 40 for the numbered looks | One set of 11 faces per character, from her approved Spring |
+> | Wardrobe | Kimono and Dinner in the ten regular looks | Magical Girl and Magical Girl Awakened took their slots |
+> | Night looks | Numbered Pajamas and Anniversary Night sets | One shared pajama style; the numbered sets are retired |
+> | Finished work | `approved/` and dialogue pieces | Her own album, `roster/actors/<actor-id>/` |
+
 Use this packet to author a new adult Uma for the Farm Life Adventure, from identity references to a complete local wardrobe and reusable dialogue expressions. It records the method that produced the owner-approved pilot collection. A new session should be able to work from this packet and the local artifacts without the original chat.
 
 The target is **the same quality and shared rendering style, with a distinct person and wardrobe**. Match the project's linework, shading, staging and asset behavior. Preserve the new character's own facial design, hair, markings, proportions, accessories and manner of expressing emotion. An existing character is a style reference, never a replacement identity.

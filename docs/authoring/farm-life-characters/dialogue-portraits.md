@@ -1,5 +1,10 @@
 # Reusable dialogue portraits
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Expressions are now one set of 11 square faces per character and game, made from her approved Spring: follow
+> [Face emotes](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/face-emotes.md). Portraits per outfit, face layers and
+> masks are the earlier method.
+
 [Packet entry point](README.md) · [Workflow](workflow.md) · [Prompt kit](prompt-kit.md)
 
 ## Author the pieces; verify the compositions

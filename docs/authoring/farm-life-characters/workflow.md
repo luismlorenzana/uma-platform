@@ -1,5 +1,9 @@
 # From identity reference to a complete character
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Use the art repo's [Uma Farm](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-farm.md) and [Farm character authoring](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-character-authoring.md), which win wherever this page differs.
+> What changed is in the [packet's note](README.md).
+
 [Packet entry point](README.md) · [Prompt kit](prompt-kit.md) · [Dialogue implementation](dialogue-portraits.md)
 
 ## 1. Establish the character before designing clothes

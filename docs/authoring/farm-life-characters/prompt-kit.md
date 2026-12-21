@@ -1,5 +1,9 @@
 # Prompt kit
 
+> **Kept as a record since 21 December 2026. Don't start new work from this page.**
+> Use the art repo's [Farm character authoring](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-character-authoring.md), its guide for each outfit, and
+> [Face emotes](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/face-emotes.md) for faces.
+
 [Packet entry point](README.md) · [Workflow](workflow.md) · [Dialogue recipe](dialogue-portraits.md)
 
 These are structured starting prompts. Replace every placeholder from the completed private character brief, remove irrelevant reference roles, and save the **exact submitted text** with each output. Do not reuse a pilot's name, palette, hair, silhouette or anatomy in the new character's prompt by accident.
