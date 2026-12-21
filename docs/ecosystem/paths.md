@@ -138,6 +138,7 @@ All published to GitHub Packages from uma-platform, except the last.
 | `@luismlorenzana/uma-stage` | [packages/stage](../../packages/stage) | The HD-2D stage and the full-frame dialogue |
 | `@luismlorenzana/uma-server` | [packages/server](../../packages/server) | The NestJS auth guard and content proxy |
 | `@luismlorenzana/uma-work` | [packages/work](../../packages/work) | The work engine: jobs, queues, tickets |
+| `@luismlorenzana/uma-engine` | [packages/engine](../../packages/engine) | The rebuild's shared engine: contracts, packs, scenes, saves, art |
 | `@uma-platform/tiers` | [packages/tiers](../../packages/tiers) | The Ranker's model; private to this repo |
 
 ## Commands

@@ -99,6 +99,7 @@
     { "name": "@luismlorenzana/uma-stage", "path": "uma-platform/packages/stage", "what": "The HD-2D stage and the full-frame dialogue" },
     { "name": "@luismlorenzana/uma-server", "path": "uma-platform/packages/server", "what": "The NestJS auth guard and content proxy" },
     { "name": "@luismlorenzana/uma-work", "path": "uma-platform/packages/work", "what": "The work engine: jobs, queues, tickets" },
+    { "name": "@luismlorenzana/uma-engine", "path": "uma-platform/packages/engine", "what": "The rebuild's shared engine: contracts, packs, scenes, saves, art" },
     { "name": "@uma-platform/tiers", "path": "uma-platform/packages/tiers", "what": "The Ranker's model; private to this repo" }
   ],
   "commands": [
