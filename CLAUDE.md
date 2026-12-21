@@ -39,6 +39,9 @@ holds for it:
   ([party casting](docs/platform-app/party-casting.md), P252), and one enemy ranking for all three games
   ([enemy authoring](docs/platform-app/enemy-authoring.md), P253, P254). `pnpm ranker:pull`, then `pnpm ranker:authoring`, writes
   the handoff the story tree and the art albums read.
+- **One roster (UC60, P258):** the 200 Heroines are the Ranker's five groups, UMA, GEN, HSR, WUWA and ZZZ, filed by stable
+  actor id. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel. Any folder, album or flag that still says so
+  is a leftover being removed: never add to it or describe it as current.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the

@@ -1,6 +1,6 @@
-# All calls · UC1–UC59
+# All calls · UC1–UC60
 
-> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), and the canon's home (UC59).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
+> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), and one roster in five groups (UC60).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
 > player, the Prism, no friend-only women, and one authoring layout for every book. A replaced call stays listed with
 > what replaced it. Every call is decided and open to change; each story session carries it in its next packet. "UC" is
@@ -154,6 +154,7 @@ The owner asked for the true canon docs to live in uma-platform, committed and p
 | Call | What it says |
 |---|---|
 | **UC59** | **The canon lives in uma-platform, in git.** Its home is `uma-platform/docs/canon/`: the pages, the visual site, the roster, the names register, the tools, the move plans and the handovers. uma-platform became a private repo first, the same day, on the owner's word. It replaces UC2's place and lifts "never in git" for this canon only. The books stay as they were: their text, bibles, registers, kits, packets and receipts are in `uma-story-authoring/content/`, never in git, snapshotted by UC40. `content/canon` in the story tree is now a link to the new home, so every gate, packet and pointer that names `content/canon/…` still works, and the read-only copies in `content/<game>/canon/` still rebuild with `build.mjs`. **A change to the canon is a commit:** the call, the pages, `build.mjs`, `names-check.mjs`, `fronts.mjs`, then commit and push. The public repos still get paths and call ids only. uma-platform stays private while the canon is in it. The map of every repo, path, session and release route is beside it, in `uma-platform/docs/ecosystem/` |
+| **UC60** | **One roster in five groups, and no Heroine is a boss.** The 200 Heroines (UC3) are the Ranker's five groups: **UMA, GEN, HSR, WUWA and ZZZ**, 40 each, ten to a tier. A woman from another franchise who holds a slot belongs to that slot's group. Every one is an Uma and an equal, so these words are retired for all of them, in story, art, folders, albums, links and code: **boss, sub-boss, Boss Ally, lieutenant and guest cast**, and the old people labels Human, Elf, Devil (Tiefling) and Angel (Aasimar). The former sub-bosses and lieutenants became the groups. A Heroine is filed by her group and her stable actor id, and no path that says boss or lieutenant may hold her. The foes' ladder is untouched: Queen, Herald, Lieutenant (UC29) names only the 90 foes, who are never one of the 200. The owner's direction, 21 December |
 
 ## Next to settle with the owner
 

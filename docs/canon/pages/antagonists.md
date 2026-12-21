@@ -10,6 +10,7 @@
 - **One roster in every book: 90 slots** (UC28). There are five courts, one per Ranker system. Each court has two
   peoples: the **outer** one raids, the **inner** one holds the capital. Each people has **1 Queen, 3 Heralds and
   5 Lieutenants**.
+- **None of the 200 Heroines is on this roster** (UC60). These ranks name foes only.
 - **One ladder: Queen, Herald, Lieutenant** (UC29). Cyberpunk's Generals become Heralds. The Farm's 130 and Quest's 250
   re-cut to the 90.
 - **The same slots face the same parties in the same acts,** in every book. Only the flesh changes.

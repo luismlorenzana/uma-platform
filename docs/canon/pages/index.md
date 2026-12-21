@@ -22,6 +22,8 @@
 - **One cast, one party list, one web (UC3–UC5).** The same 200 **Heroines** (UC47; Uma is their people), the same 40
   parties, the same relationship picks and sisters in every book. **Every woman is a romance route,** by her own yes,
   and every one is an adult (UC37).
+- **One roster in five groups (UC60).** The 200 are the Ranker's **UMA, GEN, HSR, WUWA and ZZZ**, 40 each. No Heroine is a
+  boss, a lieutenant or a "guest" anywhere: not in story, art, folders, albums or code. Those words name only foes.
 - **One map (UC44):** a hub and five homes in every game. Lanternwell and five cities; the Hub and five kingdoms; the
   Homestretch and five systems. Each home is where eight parties grew up, and one court of foes holds it.
 - **One heat: Ember (UC45, UC46, UC48). Fan-service first, as far as the lines go,** in every game, at the Farm's notch
