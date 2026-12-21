@@ -102,7 +102,7 @@ dark can put out what the other two still hold.
 | **Her echo** | `story.echo` on her sheet: the one thing that carries for her, read as a quirk | The same field, in the re-sync | `story.echo`, 10–40 words (CN31) |
 | **How often** | A few times per woman in the whole book | Two per woman at most | Two per woman in the run at most; one in the relationship lane, only in a True Love or night-watch talk (CN31, CN35) |
 | **Prism beats** | Four (two per side) and one true ending | The same | The same |
-| **The player** | The women know the player a beat early | The same | Recognised a beat early when a party first comes aboard, and one oblique beat at Lark |
+| **The player** | The women know the player a beat early | The same | Recognised a beat early when a party first comes aboard (from UC66, she also knows the voice), and one oblique beat at Lark |
 | **Gate** | The Farm's gate (the echo field, the beats) | Quest's re-sync gate | E9 and R7: no other book's names |
 
 ## Levers to iterate (my default first)

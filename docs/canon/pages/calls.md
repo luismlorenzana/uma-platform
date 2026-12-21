@@ -1,6 +1,6 @@
-# All calls · UC1–UC62
+# All calls · UC1–UC67
 
-> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), and stand-in stories (UC62).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
+> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), and what the rebuild needed settled (UC63–UC67).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
 > player, the Prism, no friend-only women, and one authoring layout for every book. A replaced call stays listed with
 > what replaced it. Every call is decided and open to change; each story session carries it in its next packet. "UC" is
@@ -174,6 +174,22 @@ own voice that any Heroine can use, marked on her page, and replaced when hers l
 |---|---|
 | **UC62** | **Every Heroine has a stand-in story until hers is written.** Each game has one complete road, from her opening to her ending, in its own voice (UC61), with her dates, nights, talks, perks and calendar moments, plus stand-ins for party chapters and foes. It keeps every line (UC10, UC48) and the player rule (UC35). It says nothing only she would say: no history, family, job or tie that isn't in her data. Her page marks it as a stand-in. An accepted piece of her own replaces the matching piece, and nothing already earned is taken away (UC55). A stand-in is never accepted story: it needs no receipt, counts toward no book, and the owner may play it, judge it and use it as a model for the real one. Stand-ins are original text with no names from any franchise, so they may live in this repo's git |
 
+## What the rebuild needed settled (21 December)
+
+The new editions' designs came in: a separate RPG for each game, and one design for relationships and the calendar. Three of
+them rest on choices this page still listed as open, and two of them met the same Cyberpunk Heroine in different ways. The
+owner said "keep working through everything", so these take this page's own recommendations and the designs' picks. **The owner
+hasn't ruled on them one by one:** each is theirs to change once they've played it. They hold for new and stand-in text;
+accepted text stays locked (UC52).
+
+| Call | What it says |
+|---|---|
+| **UC63** | **You can love more than one, openly.** Every Heroine knows, nobody is jealous, nobody is second. Each romance is its own yes, and they may tease you and each other about it. No line says or implies she's the only one, and none makes another Heroine a rival for you ([her road](bonds.md#loving-more-than-one-uc63)) |
+| **UC64** | **True Love has its own rite in each world.** The Farm has the wedding, Quest has an oath on the Empty Crown, and Cyberpunk has a vow aboard. The tier means the same in all three (UC55); only the promise looks different. Neither Quest nor Cyberpunk calls it a wedding |
+| **UC65** | **Life goes on after her ending.** She stays, dates stay open every day, and what you two have made a habit of carries on. No ending closes the save, says goodbye, or shuts another Heroine's road |
+| **UC66** | **In Cyberpunk you're a voice on her channel before you're a face** ([before the ship arrives](bonds.md#before-the-ship-arrives-uc66)). The ship reaches a party's home at the end of its Act I, and nobody comes aboard sooner. Until then: her Errand ends in one short rig fight with the Captain on the line, and that night she calls back to find out who it was. That call is **Met**. **Friend** can be earned on the channel, and **Trusted** waits until she's aboard. Two women of the same five are never on the line, or in that first fight, together before their Reunion. It changes UC54's "not there yet" and UC55's Met and Friend for Cyberpunk. No accepted chapter changes: the fight and the calls sit between them |
+| **UC67** | **The new editions fight by their own definitions** ([the new editions](combat.md#the-new-editions-uc67)). Each game's `docs/rpg/definition.md` holds its rules, and the combat page keeps what the stories need and where the three stay apart. The Farm gives each Heroine her own Breath, lets her pass the light to anyone standing, and goes on one mixed turn line. Quest gives each Heroine her own Focus and has ten kinds of hit. Cyberpunk has no dice, so Tech isn't a roll; you always play five, so Act III's ten fight as two fives on two linked boards; and Trusted hands on a turn. The live editions keep their rules until the owner switches over |
+
 ## Next to settle with the owner
 
 What the games' progress raises that no call covers yet. Each has my recommendation; none is decided.
@@ -181,9 +197,6 @@ What the games' progress raises that no call covers yet. Each has my recommendat
 | What to settle | Why now | My recommendation |
 |---|---|---|
 | **Does a pair's story stand on its own?** | In the Farm and Cyberpunk, one pair's Act III waits on all 40 parties. Cyberpunk's personal endings wait on 700 chapters ([what stands in the way](release.md#what-stands-in-the-way)) | Yes. A shared chapter waits only on the parties a release includes, and each pair has its own conclusion. The Farm needs its Silverbank and Act III chapters written for the pair. Cyberpunk's ten endings move from Lark to the pair's homecoming |
-| **Can you love more than one?** | Ten endings and a date a day in one save, and no page says what the women know | Yes, openly. Every Heroine knows, nobody is jealous, nobody is second. Each romance is its own yes, and they may tease each other about it |
-| **What is True Love in Quest and Cyberpunk?** | Only the Farm has a wedding, so the same tier lands with a different weight | Each world has its own rite: the Farm's wedding, an oath on the Empty Crown in Quest, a vow aboard in Cyberpunk |
-| **What happens after her ending?** | Endings are live, and no page says what comes next | Life goes on. She stays, dates stay open, and no ending closes the save or another Heroine's road |
 | **How many dates are enough for every day?** | The Farm has 19 each, Quest 2 or 3, Cyberpunk 3 | Seven each for the ten, so a week never repeats; then the same floor for each new party |
 | **Which parties come next?** | Drafts already point three ways: another kingdom in Quest, the same system in Cyberpunk, Teams 11 to 13 in the Farm | Finish the first home in all three: Parties 11, 12, 21, 22, 31 and 32. That makes 40 women, and it opens the home's own chapters |
 | **Who approves story?** | UC53 lets any independent agent approve. Most acceptances since 19 December came from the side that also writes | The book's own session reads anything new before players see it; receipts for unchanged text go on as they do now |

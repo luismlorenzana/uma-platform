@@ -1,6 +1,6 @@
 # The rebuild · tracks and board
 
-> **Status: 21 December 2026, just started (P260).** The owner asked for parallel tracks: one technical base for the three
+> **Status: 21 December 2026, under way (P260).** The owner asked for parallel tracks: one technical base for the three
 > games, stand-in story and art so everything is playable now, top-tier relationships and calendar, and a real RPG in each
 > game. This page is the plan and the live board. **Only the program session (the main one) edits it.** The technical
 > rules every track shares are in [contracts](contracts.md).
@@ -29,7 +29,7 @@ Measured on 21 December, in each repo's `main`:
 | **How it saves** | A journal of commands, replayed. Dexie, plus the cloud | A snapshot with receipts. Dexie, plus the cloud | A progress object in localStorage, plus the cloud |
 | **Its story player** | Its own | Its own, with the shared dialogue screen | Its own |
 | **Its art loader** | Its own | Its own | Its own, with two more for retired art |
-| **Places and people on screen** | Cards and painted maps; no HD-2D stage in Lanternwell | Cards and maps; the stage in some views | Boards on the stage; decks as menus |
+| **Places and people on screen** | Cards and painted maps; one HD-2D view, people at Home | Cards and maps; the stage in some views | Boards on the stage; decks as menus |
 | **Shared packages** | uma-kit 0.20, uma-stage 0.10 | uma-kit 0.18, uma-stage 0.3 and 0.10 | uma-kit 0.19, uma-stage 0.10 |
 
 So the base is sound and the layer above it isn't shared. That's where the rebuild starts.
@@ -55,6 +55,24 @@ What each RPG aims at, from the [canon](../canon/pages/combat.md) and [flavor](.
 | **The feel** | Persona-style: hit a weakness and go again, pass the turn, all strike together, friends who power it | Octopath-style: shields and Breaks, points saved for one big turn, jobs, roads and towns in HD-2D | Front Mission and Triangle Strategy: rigs that break part by part, on a grid with height and facing |
 | **Where you play it** | The Hollow: a city's grey mirror, explored by night | Roads, towns, dungeons and castles | Missions on the ground, and the ship's bridge |
 
+## The first ten minutes
+
+The atlas's first pass (21 December) found that all three games read as web forms, the first fights win themselves, and
+the calendar and the Heroines are locked or empty for a long while. So every new edition is held to this, from the title,
+with a new save:
+
+| By minute | The player has | Track |
+|---|---|---|
+| **2** | Played a full-screen scene with a face, a place and a choice that got its own answer | Engine, Stand-in Story, Stand-in Art |
+| **5** | Won a fight they could have lost, against a foe they can see, using the game's own trick | That game's RPG |
+| **8** | Met a Heroine, seen her page, and found something to do with her today on the calendar | Life |
+| **10** | Heard music and hits, and never met a word nobody explained | All of them |
+
+- **Sound:** no game has any today. The engine owns playing it (a slot, like art, with volume and mute). Stand-in Art makes
+  the stand-in music and effects, after its battle figures. Each track names the moments that need a sound.
+- **Teaching:** each track teaches its own system, in play, the first time it matters.
+- **Words:** no internal or leftover word on a player's screen.
+
 ## The order
 
 ```text
@@ -67,8 +85,7 @@ now        ATLAS ───────────► ranked gaps ────�
 later                                                                  the owner plays, we iterate
 ```
 
-Nobody waits. Until the engine's packages land, each track builds against the shapes in [contracts](contracts.md), inside
-its own folder.
+Nobody waits. Each track builds against `@luismlorenzana/uma-engine` ([contracts](contracts.md)), inside its own folder.
 
 ## How we know what's built
 
@@ -124,14 +141,25 @@ request.
 
 | Track | State | Now | Waits on |
 |---|---|---|---|
-| **1. The atlas** | Starting | First run | Nothing |
-| **2. The engine** | Starting | Contracts v1, then the packages | Nothing |
-| **3. Stand-in story** | Starting | One road per game | Nothing |
-| **4. Stand-in art** | Starting | The list of slots | Nothing |
-| **5. Relationships and calendar** | Starting | The definition | Nothing |
-| **6. The Farm's RPG** | Starting | The definition | Nothing |
-| **7. Quest's RPG** | Starting | The definition | Nothing |
-| **8. Cyberpunk's RPG** | Starting | The definition | Nothing |
+| **1. The atlas** | First pass in: ten ranked gaps. Its pages are in [pull request 181](https://github.com/luismlorenzana/uma-platform/pull/181) | Merging, then a run after every merge | CI |
+| **2. The engine** | [Contracts](contracts.md) version 1 out as uma-engine 0.1.0, readable by the three games | 0.2.0 in [pull request 182](https://github.com/luismlorenzana/uma-platform/pull/182), then `/next` in each game | CI |
+| **3. Stand-in story** | Working | One road per game, with the canon's new calls (UC63–UC66) | Nothing |
+| **4. Stand-in art** | Battle and walking figures merged | Its first release, then the slots and sound | The owner: read access for the games, once it's published |
+| **5. Relationships and calendar** | The definition stands (LF1–LF31), with uma-life 0.1.0, in [pull request 180](https://github.com/luismlorenzana/uma-platform/pull/180) | One full week in each game | The owner: the same access, once it's published |
+| **6. The Farm's RPG** | [The definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) stands (HR1–HR34) | Building the first playable night | Nothing |
+| **7. Quest's RPG** | [The definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) stands (QR1–QR34), with a first fight you can play on its page | Building the first road, town and battle | Nothing |
+| **8. Cyberpunk's RPG** | The definition stands (RG1–RG27), in [pull request 183](https://github.com/luismlorenzana/uma-cyberpunk/pull/183) | Building the first mission | Nothing |
+
+**Picks to judge by playing.** On 21 December the owner said "keep working through everything", so the tracks build with their
+own picks (P265). None has the owner's own yes yet, and each is kept in one place so it's cheap to change:
+
+| Track | The picks |
+|---|---|
+| **The Farm's RPG** | The coloured lantern · the stained-glass look · a boss beaten about three times in four |
+| **Quest's RPG** | A flirt can take a Heroine out of the fight · one shared level for all 200 · the joking stops only for crownings and the Dimmed |
+| **Cyberpunk's RPG** | No dice · Act III's ten as two fives · one fixed view · one crew level |
+| **Relationships and calendar** | Loving more than one, openly · four visits and an evening a day · dates you play · a mood you read · a rite for each world |
+| **Where they met** | In Cyberpunk you're a voice on her channel until the ship arrives (UC66) |
 
 ## What happens to the work in flight
 

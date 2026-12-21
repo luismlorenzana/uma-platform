@@ -1,0 +1,48 @@
+{
+  "name": "@luismlorenzana/uma-stand-in-art",
+  "version": "0.1.0",
+  "description": "Stand-in pictures for the three Uma games, drawn by code: battle and walking sprite sets, foes, portraits, places, maps, icons and effects (uma-platform P260). Original, anonymous, and replaced slot by slot by the real art.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luismlorenzana/uma-platform.git",
+    "directory": "packages/stand-in-art"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "sideEffects": false,
+  "exports": {
+    "./sprites": {
+      "types": "./dist/sprites/index.d.ts",
+      "default": "./dist/sprites/index.js"
+    },
+    "./foes": {
+      "types": "./dist/foes.d.ts",
+      "default": "./dist/foes.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "node ../../scripts/prepack.mjs",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@luismlorenzana/uma-data": "workspace:*",
+    "@types/node": "^22.20.5",
+    "tsx": "^4.23.15",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

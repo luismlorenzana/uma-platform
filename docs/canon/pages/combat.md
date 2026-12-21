@@ -1,7 +1,7 @@
 # Combat · three battle systems
 
 > **Status: UC11, UC22, UC23, UC31, UC34, 18 December 2026; the Farm's and Quest's columns corrected from their code on
-> 21 December.** Every column is the game as built. The Farm's is Lanternwell's Hollow engine (uma-farm
+> 21 December.** Every column is the game as built and live; [the new editions](#the-new-editions-uc67) have their own section. The Farm's is Lanternwell's Hollow engine (uma-farm
 > `packages/domain/src/lanternwell/hollow.ts`). Quest's is Elarion (uma-quest `packages/domain/src/elarion/battle.ts` and
 > `docs/technical/elarion.md`); Concord, its older game, keeps its own engine (`docs/technical/fights.md`), named here
 > where it differs. Cyberpunk's is uma-cyberpunk `docs/game/battle.md`, rules version 3. Combat rules are each game's to
@@ -75,6 +75,31 @@ Whitepeak. Fernbrook's two covens are each other's weakness, so they feud.
 | **Foes beaten** | Freed: the pact breaks | Defeated; the story decides their fate | Seraine end into light; the Collared are freed by breaking the Collar |
 | **Foe kinds** | The hollowborn and the covens' pact forms, one element each | Each foe has a weak weapon kind, a shield, a power and the targets she goes for. Concord's are striker, caster, guard, skirmisher, captain, champion | The Chorus, the Mutes, the Seraine ranks |
 | **Engine** | Its own, `hollow.ts`: a frozen input plus actions, replayed for the Journal | Elarion's own, `battle.ts`: a frozen input plus actions. Concord keeps uma-rpg's engine, copied at v21 | `@cyber/battle`; a frozen input plus actions |
+
+## The new editions (UC67)
+
+Each game's new edition (P260) has its own RPG, written up in that game's `docs/rpg/definition.md`. The definition holds the
+rules; this table holds what makes the three different. The columns above stay true until the owner switches a game over, and
+then this section replaces them.
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **In one line** | Hit her weakness and go again; pass the light down the chain until they're all Dazzled | Save up, break her shield, then spend it all in one big turn | Where you stand is the part you hit |
+| **Turn order** | One mixed line, yours and theirs | A turn order you can see | One at a time by Speed, on a strip |
+| **What she spends** | **Breath**, her own, for skills | **Focus**, her own, saved up to five and spent up to three at once | **Charge**, her own: spend it, or hold it to answer on their turn |
+| **What a foe is weak to** | One element: her opposite | Some of ten kinds of hit: five arms and five arts | The side she isn't guarding |
+| **The moment it turns** | Every foe Dazzled: Full Bloom, free | A Broken foe loses her turn | A broken part spills her Charge and cancels its big attack |
+| **Chance** | Nothing misses, and damage hardly varies | In the towns most of all: a cheeky try can fail, and the odds show first | None: the forecast is what happens. Tech isn't a roll |
+| **Your part** | You hold the lantern, talk foes down and rekindle your own | The Crown gives them Focus | Two Orders a mission |
+| **How many** | Five | Five at a time | Five on the board, always. Act III's ten are two fives on two linked boards |
+| **What tires a bond** | 2 Spark a fight, 10 a boss, 20 a Duo Bloom | 2 Vow a fight, 4 a hard one, 8 a boss | 10, 15 or 25 Morale a mission, and 20 for Resonance |
+
+**The same in all three:** her four perks light at the same levels of her bar (Friend above 0, Trusted above 25, Dating above 50,
+True Love above 75), so a player learns it once. The first fight comes within five minutes, and it can be lost.
+
+**Two words to keep apart.** Focus is Quest's alone in the new editions, so the Farm's shared Focus goes. Passing the light,
+friend to friend, turn after turn, is the Farm's signature. Quest's Shared Break and Cyberpunk's Orders move a turn now and
+then, and never make a chain of it.
 
 ## What the stories write into battles
 
