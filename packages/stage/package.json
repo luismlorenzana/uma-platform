@@ -36,7 +36,11 @@
       "types": "./dist/esm/look/index.d.ts",
       "default": "./dist/esm/look/index.js"
     },
-    "./package.json": "./package.json"
+    "./package.json": "./package.json",
+    "./dialogue": {
+      "types": "./dist/esm/dialogue/index.d.ts",
+      "default": "./dist/esm/dialogue/index.js"
+    }
   },
   "typesVersions": {
     "*": {
@@ -48,6 +52,9 @@
       ],
       "look": [
         "./dist/esm/look/index.d.ts"
+      ],
+      "dialogue": [
+        "./dist/esm/dialogue/index.d.ts"
       ]
     }
   },
