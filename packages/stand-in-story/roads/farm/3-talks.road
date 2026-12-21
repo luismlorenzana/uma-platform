@@ -82,7 +82,7 @@ She takes a bite out of the evidence, and won't be drawn on the subject of crust
 # talk/friend/3 | A point of honour
 @if piece/friend-3 = played
   bristow: You tell her from me it doesn't count. I had a full load that night, and a wardrobe.
-  her: You had one passenger, and it was *me*! I'll give you the wardrobe.
+  her: You had one passenger, and she was *asleep*! I'll give you the wardrobe.
 @else
   bristow: You tell her from me that she couldn't. Not in front of a tram. Not with a clear road, all the way to the bridge.
   her: You stop for *dogs*, Juno!
