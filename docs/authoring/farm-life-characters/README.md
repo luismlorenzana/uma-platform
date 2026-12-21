@@ -17,7 +17,7 @@ The swimsuit date uses her current swimsuit base and chosen scene venue. Histori
 5. Follow [dialogue-portraits.md](dialogue-portraits.md) for cropping, masks, composition, integration and exact-pixel verification.
 6. Keep a [handoff.md](templates/handoff.md) with paths, decisions, exact approval scope and the next action so another session can resume.
 
-The generic method and blank templates belong in git. Reference images, character-specific descriptions from private sources, exact filled prompts, generated assets, reviews and approvals belong under `content/authoring/character-universes/`. Do not put private art or extracted master data into this documentation.
+The generic method and blank templates belong in git. Reference images, character-specific descriptions from private sources, exact filled prompts, generated assets, reviews and approvals belong under the ignored `content/uma-farm/roster/` and `content/uma-farm/work/` folders in Uma Art Authoring. Do not put private art or extracted master data into this documentation.
 
 ## Standard scope
 
@@ -35,26 +35,26 @@ The twelve-base pilot is historical. New work follows the wardrobe and approval 
 | Expressions | Ten core and six romance states, including Neutral; see the [expression table](prompt-kit.md#expression-directions) |
 | Excluded | Original `pajamas` look is retired. Crying, Teasing, Smug, Embarrassed, Startled and Dreamy are **won't do** because they do not fit the game's direction |
 
-The ten regular looks require **106 approved outfit-expression combinations**, including ten Neutral crops. The numbered looks add **40**. Follow the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/main/docs/farm-life-expressions.md) and the per-Uma exceptions. Review the exact composition before reusing a face tile on another outfit.
+The ten regular looks require **106 approved outfit-expression combinations**, including ten Neutral crops. The numbered looks add **40**. Follow the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-life-expressions.md) and the per-Uma exceptions. Review the exact composition before reusing a face tile on another outfit.
 
 ## Local source of truth
 
-Paths below are relative to the repository root. These files are private and absent from a fresh clone; inspect them on the owner's machine before authoring. Read current manifests before historical studies.
+Paths below are relative to `content/uma-farm/` in the sibling Uma Art Authoring checkout. These files are private and absent from a fresh clone; inspect them on the owner's machine before authoring. Read current manifests before historical studies.
 
-| Local path under `content/authoring/character-universes/` | Use |
+| Path under `content/uma-farm/` | Use |
 | --- | --- |
-| `brief.md` | Owner's current universe directions and publishing coordination |
-| `farm-life/approved/manifest.json` and `style-guide.md` | Active full-body assets, exact hashes, approvals and shared visual direction |
-| `farm-life/approved/review.html` | Current wardrobe and Dialogue Portraits gallery |
-| `farm-life/dialogue-portraits/manifest.json` and `approval.json` | Current crop, face, mask, placement and approved-state records |
-| `farm-life/dialogue-portraits/README.md` and `verification.json` | Current collection layout and verification claims |
-| `farm-life/characters/<key>/active-study.json` and its referenced study | Latest character selection, partial or complete local approvals, and handoff; may be newer than the shared collection |
-| `farm-life/optional-expressions-status.json` | Closed optional-expression scope; do not requeue it |
-| `farm-life/v006/setup.mjs` and `prompts/` | Successful outfit prompts with explicit identity, body and occasion reference roles |
-| `farm-life/face-reuse-v001/active-export.json` and `patches/v004/` | Corrected pilot masks after the doubled-eyebrow failure |
-| `farm-life/core-expressions-v001/` | Seven additional core faces per pilot character |
-| `farm-life/romance-expressions-v001/` | Five additional romance faces per pilot character, with blush/tear guards |
-| `farm-life/dialogue-portraits/build.mjs`, `viewer.mjs` and `verify.mjs` | Working composition, browser and verification implementations to study and adapt |
+| `roster/README.md` | Current Farm roster workflow and handoff links |
+| `roster/approved/manifest.json` and `style-guide.md` | Active full-body assets, exact hashes, approvals and shared visual direction |
+| `roster/approved/review.html` | Current wardrobe and Dialogue Portraits gallery |
+| `roster/dialogue-portraits/manifest.json` and `approval.json` | Current crop, face, mask, placement and approved-state records |
+| `roster/dialogue-portraits/README.md` and `verification.json` | Current collection layout and verification claims |
+| `roster/actors/<actor-id>/active-study.json` and its referenced study | Latest character selection, partial or complete local approvals, and handoff; may be newer than the shared collection |
+| `archive/roster/optional-expressions-status.json` | Closed optional-expression scope; do not requeue it |
+| `archive/roster/v006/setup.mjs` and `prompts/` | Successful outfit prompts with explicit identity, body and occasion reference roles |
+| `archive/roster/face-reuse-v001/active-export.json` and `export-v004.json` | Corrected pilot masks after the doubled-eyebrow failure |
+| `archive/roster/core-expressions-v001/` | Seven additional core faces per pilot character |
+| `archive/roster/romance-expressions-v001/` | Five additional romance faces per pilot character, with blush/tear guards |
+| `roster/dialogue-portraits/build.mjs`, `viewer.mjs` and `verify.mjs` | Working composition, browser and verification implementations to study and adapt |
 
 Historical `dialogue-v001`–`v003`, old mask versions, retired pajamas and superseded galleries are **not current design references**. Some are retained as provenance; some historical entry points redirect. The rejected optional study was deleted. Do not recreate it to complete an older checklist.
 
@@ -96,7 +96,7 @@ the splash art's own pages, and a character's own album) are built by code in gi
   hash-verified source PNG bytes for local viewing, including from
   disk, and decodes straight alpha without Canvas premultiplication. No library of 180 saved previews is required.
 - **Changing a page's behaviour or layout** is a code change: edit the module, keep it generic, and run
-  `pnpm --filter @uma-platform/character-art-scripts test`. A rebuilt page keeps the publication block at its end.
+  `pnpm -C ../uma-art-authoring test`. A rebuilt page keeps the publication block at its end.
 
 ## Starter request for another ChatGPT session
 

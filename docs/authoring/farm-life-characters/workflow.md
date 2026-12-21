@@ -129,7 +129,7 @@ Compare nearby expressions together. Start on Spring for shared faces and review
 
 Prepare a literal Neutral crop for each regular full-body look and for each numbered look in the requested scope. Bind every approved face to its exact outfit and placement. Keep decoded-pixel checks and approval hashes in the recipe.
 
-Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/main/docs/farm-life-expressions.md) for the 106 regular and 40 numbered reviews. The per-Uma exception report adds the states her scenes require. Keep representative proofs and failures.
+Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-life-expressions.md) for the 106 regular and 40 numbered reviews. The per-Uma exception report adds the states her scenes require. Keep representative proofs and failures.
 
 When an outfit is revised, prepare its new literal crop and check the planned face bindings on it. Inspect representative expressions around changed garment or hair edges, saving a preview only when useful. Reuse accepted faces without regeneration and reference unchanged outfits in place. See [the dialogue revision guidance](dialogue-portraits.md#revise-one-outfit-after-face-approval).
 

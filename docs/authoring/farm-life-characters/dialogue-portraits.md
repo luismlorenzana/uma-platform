@@ -8,7 +8,7 @@ The game-facing assets are **one Neutral waist-up base per outfit, approved tran
 
 This is the existing CA5 direction, not a proposed replacement pipeline. See [P169](../../decisions.md), [AP85–AP90](../../platform-app/README.md) and the implementation in `scripts/character-art/src/portraits.ts`. The publisher carries the pieces and the recipe; local flattened composites remain review and verification evidence. Do not deliver an opaque generated face square as an alpha layer, or assume the game should store all flattened outfit/expression permutations.
 
-Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/main/docs/farm-life-expressions.md) and per-Uma exceptions for the 106 regular and 40 numbered reviews. Record the exact source and crop hashes, face and placement.
+Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-life-expressions.md) and per-Uma exceptions for the 106 regular and 40 numbered reviews. Record the exact source and crop hashes, face and placement.
 
 ## Compact expression workflow
 
@@ -25,8 +25,8 @@ These steps replace the former mandatory 180-file preview export. They change lo
 Use a fresh versioned study beneath the private universe folder, for example:
 
 ```text
-content/authoring/character-universes/farm-life/
-  characters/<character-key>/v001/
+content/uma-farm/roster/
+  actors/<actor-id>/v001/
     character-brief.md
     handoff.md
     references/             # identity and style inputs, with role metadata
