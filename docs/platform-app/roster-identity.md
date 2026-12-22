@@ -27,22 +27,10 @@ identities, with zero unmatched, ambiguous or repeated legacy references in thos
 The original characterizations use short temperament cues for shared story authoring. Existing books retain their
 authored scenes, cast assignments and world-specific characterization.
 
-## Private registry installation
+## Retired private crosswalk
 
-The registry is `gs://uma-platform-content/ranker-private/identity-registry/v1.json`. This prefix sits outside the app's
-`ranker/` storage and mirror. The owner requires an agent to get advance, explicit approval for the specific scope of
-any existing registry row read. This is an agent conduct rule. The bucket uses the existing IAM policy. Metadata-only
-existence, generation and checksum checks are allowed.
-
-`scripts/ranker/install-initial-roster.mjs` reads the pinned legacy plan and the original authoring registers in memory.
-Preflight reports counts. The first install resolves outfit aliases, generates the stable IDs, stages a neutral recovery
-file and performs a create-only upload with `ifGenerationMatch=0`. A repeated attempt stops if registry metadata is already
-present. A competing write receives `412`. Generation, byte length and checksum metadata verify the write without
-downloading registry rows. A publication interruption can be investigated using the staged neutral recovery file and
-registry checksum metadata. [Cloud Storage request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
-
-The ordinary Ranker API, plan, downstream feeds, mirrors and backups exclude the registry. Checkout files and logs from
-the first install contain only aggregate counts, neutral data or cloud metadata.
+The first-install crosswalk was retired after the neutral roster was published. Existing neutral soul IDs,
+placements and release bindings are the records used by downstream readers.
 
 ## Installed releases
 
@@ -52,7 +40,7 @@ The private `ranker/neutral-roster/editions-v2.json` object holds the verified r
 
 Run `node scripts/ranker/neutral-cutover.mjs --story-content <content> --out <ignored-path>` to verify and stage the initial snapshot. Add `--publish` to create the private Platform and game bindings. Each destination verifies the stored checksum and refuses to overwrite a different object. Downstream sessions can read the signed-in feed at `/api/character-art/canon-roster`.
 
-Character Art lists the five canon groups and serves their approved art using canon soul IDs. Its same-origin media route streams the already approved bytes. The transitional binding requires the original Ranker placement revision. Archived links and historical release data have independent retention. Story Authoring's Canon Roster view and JSON endpoint use the neutral roster's game-specific party lists. The exact count of present actors in a released story can differ from the full 200-soul editorial roster.
+Character Art lists the five canon groups and serves their approved art using canon soul IDs. Its same-origin media route streams the already approved bytes. The gallery uses the neutral roster and its published soul-keyed art indexes. Source-keyed album links are retired. Story Authoring's Canon Roster view and JSON endpoint use the neutral roster's game-specific party lists. The exact count of present actors in a released story can differ from the full 200-soul editorial roster.
 
 ## Source cleanup and local game releases
 
@@ -83,7 +71,7 @@ relationships.
 |---|---|
 | Ranker local mirrors and authoring feeds | The private Ranker mirror supports source catalog work. Story and Art Authoring use `pnpm ranker:pull --neutral` for roster and release bindings. `scripts/art-groups.mjs` still reads legacy placement keys to resolve existing approved media. |
 | Story Authoring and stand-in story builds | Named stand-in builds support the neutral feed through `UMA_NEUTRAL_ROSTER` and take each game's cast from it. The installed book handoff and legacy preview input still need their reader switches. Preserve accepted scenes and receipts. |
-| Authoring and art publication tools | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the board index publishers and Platform's Character Art board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
+| Authoring and art publication tools | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the and board index publishers to approved neutral group and soul keys. Platform Character Art already uses those keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
 | Uma Farm | Change `scripts/roster/snapshot.mjs`, `scripts/story/official-valley.mjs` and `scripts/story/umas.mjs`. |
 | Uma Quest | Change `tools/story-delivery/import-ranker.mjs`, its model and `tools/story-delivery/stage-concord-art.mjs`. |
 | Uma Cyberpunk | Change `scripts/story/import-cast.mjs` and the art readers that depend on the legacy board or actor keys. |
@@ -93,7 +81,7 @@ Verify old saves, accepted cast membership and approved art bindings against eac
 
 ## Canon Character Art storage
 
-The canon gallery resolves placements directly from the neutral roster. Its content is indexed at
+The canon gallery reads `neutral-roster/v2.json` for placements. Its content is indexed at
 `character-art/<game>/<group>/<category>/board-index.json`, and images use
 `character-art/<game>/<group>/<soul-id>/<category>/<sha256>.<ext>`. The authenticated media route
 checks the selected group's catalog and the soul's exact media pin before serving it.
