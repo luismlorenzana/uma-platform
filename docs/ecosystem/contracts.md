@@ -88,6 +88,8 @@ with a `person/<id>` piece and a `party` can then be met.
 - **It's lent to nobody unless the pack says who it isn't for.** The `hold/stand-in` piece lists those Heroines and the few pieces they
   still get. With no such piece, or one that can't be read, nobody borrows. A layer that draws asks `about.friendsOnly(id)`, so their
   stand-in pictures hold the same line.
+- **They stay friends whoever wrote the scene** (UC68). For a held Heroine the library never finds a courtship, a date or anything past
+  Trusted, in either layer, and no scene can give her those tiers or perks.
 
 | Kind | Shape | Ids |
 |---|---|---|

@@ -91,6 +91,10 @@ export const perkPiece = (heroine: HeroineId, perk: PerkName): PieceId => `heroi
  * `serves` names a piece, or a folder of them: `battle/*`. The tracks that write and read it add `hold` to `PieceKinds`.
  */
 export interface Hold { heroines: HeroineId[]; serves: string[]; why?: string }
+/** A piece of a road that's courting or past it. A Heroine who's a friend and never more has none, whoever wrote it (UC68). */
+export const isRomance = (name: string): boolean => /^(?:courtship$|true-love$|date\/|[a-z-]+\/(?:dating|true-love)(?:\/|$))/.test(name)
+/** What a scene may give a friend. */
+export const asFriends = (earned: readonly Earned[]): Earned[] => earned.filter((e) => !/^(?:tier|perk)\/(?:dating|true-love)$/.test(e))
 export const isHeld = (hold: Hold, heroine: HeroineId, name: string): boolean =>
   hold.heroines.includes(heroine) && !hold.serves.some((s) => s === name || (s.endsWith('/*') && name.startsWith(s.slice(0, -1))))
 

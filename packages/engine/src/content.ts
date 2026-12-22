@@ -3,7 +3,7 @@ import { ANYONE, isGame, isPieceId, personPiece, placePiece, SOURCES, type CastI
 import { partOf, type Pack, type PackRef, type PartFile, type Piece, type PieceKind } from './pack.js'
 import { checkScene, type Problem } from './read.js'
 import { unknownTokens } from './player.js'
-import { isHeld, type Hold, type Person, type Place } from './scene.js'
+import { isHeld, isRomance, type Hold, type Person, type Place } from './scene.js'
 import type { SoundIndex } from './sound.js'
 
 /** Reads a file by its path. The device's reads through the signed-in API and keeps what it read. */
@@ -158,6 +158,16 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
     const data = piece?.kind === 'hold' ? piece.data as Partial<Hold> : undefined
     return Array.isArray(data?.heroines) && Array.isArray(data.serves) ? data as Hold : undefined
   }
+  /** Who is held, read once. Undefined when it can't be, and then it's tried again next time. */
+  let reading: Promise<ReadonlySet<HeroineId> | undefined> | undefined
+  const keeps = () => (reading ??= hold().then((rule) => new Set(rule?.heroines ?? []), () => { reading = undefined; return undefined }))
+  /** Nothing past friendship is ever found for a held Heroine, in either layer (UC68). Not knowing who is held keeps it from all. */
+  async function kept(id: PieceId): Promise<boolean> {
+    const her = split(id)
+    if (!her || !isRomance(her.name)) return false
+    const held = await keeps()
+    return !held || held.has(her.who)
+  }
   async function borrowed(id: PieceId): Promise<Piece | undefined> {
     const her = split(id)
     const rule = her && lends && await hold()
@@ -168,6 +178,7 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
   const sources = (id: PieceId) => [...layers.map((l) => () => l.find(id)), () => borrowed(id)]
 
   const find = async <K extends PieceKind>(id: PieceId, kind: K) => {
+    if (await kept(id)) return undefined
     let trouble: unknown
     for (const look of sources(id)) {
       try {
@@ -192,25 +203,25 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
     if (her && rule) for (const piece of (await standIn!.part(`heroine/${ANYONE}`)).values()) {
       if (!isHeld(rule, her.who, piece.id.slice(9 + ANYONE.length))) add({ ...piece, id: `heroine/${her.who}/${piece.id.slice(9 + ANYONE.length)}` })
     }
-    return [...rows.values()]
+    const free = await Promise.all([...rows.keys()].map(kept))
+    return [...rows.values()].filter((_, i) => !free[i])
   }
 
   const withRoads = new Set(layers.flatMap((l) => Object.keys(l.pack.parts).flatMap((n) => split(n)?.who ?? [])))
   let met: readonly HeroineId[] = [...withRoads].sort()
-  /** Undefined until the hold has been read, and for good if it can't be. */
+  /** Undefined until the hold has been read, and while it can't be. */
   let held: ReadonlySet<HeroineId> | undefined
   return {
     layers, find, list,
-    versions: async (id) => (await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
+    versions: async (id) => (await kept(id) ? [] : await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
     person: async (id) => (await find(personPiece(id), 'person'))?.data,
     place: async (id) => (await find(placePiece(id), 'place'))?.data,
     heroines: () => met,
     friendsOnly: (heroine) => !held || held.has(heroine),
     meet: async () => {
       const all = new Set(withRoads)
-      const rule = await hold().catch(() => null)
-      held = rule === null ? undefined : new Set(rule?.heroines ?? [])
-      if (lends && rule) {
+      held = await keeps()
+      if (lends && await hold().catch(() => undefined)) {
         for (const { id, kind } of await list('person').catch(() => [])) {
           const who = id.slice(7)
           if (kind === 'person' && who !== ANYONE && (await find(id, 'person').catch(() => undefined))?.data.party !== undefined) all.add(who)

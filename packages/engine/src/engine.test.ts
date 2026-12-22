@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ANYONE, artResolver, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, memoryFiles,
+import { ANYONE, artResolver, asFriends, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, memoryFiles,
   lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
   type ArtIndex, type CloudSave, type Hold, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
@@ -171,6 +171,17 @@ describe('the road anyone can borrow', () => {
     // Nobody can say who is held, so everybody is.
     expect(library.friendsOnly('mara')).toBe(true)
     expect(without.friendsOnly('mara')).toBe(false)
+  })
+  it('keeps a held Heroine a friend whoever wrote the scene, and says so to everything that asks', async () => {
+    const written = ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love', 'trusted', 'ending'].flatMap((n) => ['ines', 'mara'].map((who_) => piece(`heroine/${who_}/${n}`, 'authored')))
+    const library = await open([...people, hold, ...names.map(road)], written)
+    for (const n of ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love']) {
+      expect(await library.find(`heroine/ines/${n}`, 'scene'), n).toBeUndefined()
+      expect(await library.versions(`heroine/ines/${n}`), n).toEqual([])
+      expect(await library.find(`heroine/mara/${n}`, 'scene'), n).toMatchObject({ source: 'authored' })
+    }
+    expect((await library.list('heroine/ines')).map((r) => r.id.slice(13)).sort()).toEqual(['battle/cry', 'ending', 'opening-1', 'trusted'])
+    expect(asFriends(['tier/trusted', 'tier/dating', 'perk/true-love', 'fact/x'])).toEqual(['tier/trusted', 'fact/x'])
   })
   it('steps aside piece by piece as hers is written', async () => {
     const library = await open([...people, hold, ...names.map(road)], [piece('heroine/mara/met', 'authored', 'Real')])
