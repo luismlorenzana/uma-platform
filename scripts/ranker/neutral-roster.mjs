@@ -1,4 +1,4 @@
-import { readFileSync, realpathSync } from 'node:fs'
+import { existsSync, readFileSync, realpathSync } from 'node:fs'
 import { parseArgs } from 'node:util'
 import { pathToFileURL } from 'node:url'
 
@@ -15,7 +15,7 @@ const exactFields = (value, fields) => value && typeof value === 'object' && !Ar
 class InvalidNeutralRoster extends Error {}
 const reject = message => { throw new InvalidNeutralRoster(message) }
 
-function validateRoster(roster) {
+export function validateRoster(roster) {
   if (!exactFields(roster, ['schemaVersion', 'revision', 'souls']) || roster.schemaVersion !== 1 ||
       !revision(roster.revision) || !Array.isArray(roster.souls)) reject('Invalid neutral roster header or fields.')
 
@@ -80,7 +80,7 @@ export function neutralRosterExport(roster, placement, previousRoster) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
+if (process.argv[1] && existsSync(process.argv[1]) && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const { positionals, values } = parseArgs({ allowPositionals: true, options: { previous: { type: 'string' }, check: { type: 'boolean' } } })
     if (positionals.length !== 2) reject('Provide the neutral roster and placement JSON files.')

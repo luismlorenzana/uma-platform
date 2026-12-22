@@ -1,6 +1,8 @@
 # Heroine identities
 
-UC73 establishes the shared roster for Uma Farm, Uma Quest and Uma Cyberpunk. Installation of the first edition is pending.
+UC73 establishes the shared roster for Uma Farm, Uma Quest and Uma Cyberpunk. [Edition 1](../heroines.json) covers all 200
+active souls. Seven existing in-world names carry forward and 193 names are newly authored. The three cast registers agree
+on the roster's identity coverage.
 
 ## Who belongs in the first roster
 
@@ -21,11 +23,11 @@ relationships and setting details. Original biographies, dialogue and story belo
 
 ## First edition and downstream data
 
-The first canon roster will be `docs/canon/heroines.json`. It uses `schemaVersion`, `revision` and `souls`. Each soul row
+The canon roster is `docs/canon/heroines.json`. It uses `schemaVersion`, `revision` and `souls`. Each soul row
 has `id`, `displayName` and `keywords`. Keep the roster ordered by soul ID. The separate placement document holds the roster
 revision and the soul's group, tier and slot. Its five groups appear as Group 1 through Group 5. The export checks the two
 documents together before handing their data to a reader.
 
-The source reference crosswalk belongs in dedicated cloud storage within Ranker. Agent reads require an owner-controlled
-approval boundary. The current project principal has project-owner access, so the first install is held. The
+The crosswalk is stored in private Ranker cloud storage outside the mirrored prefix. An agent needs advance, explicit,
+scope-specific owner approval to read its rows. This is an agent conduct rule. The
 [cutover runbook](../../platform-app/roster-identity.md) records the audit and the active consumers.

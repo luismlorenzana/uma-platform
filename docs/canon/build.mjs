@@ -50,7 +50,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
       mkdirSync(join(to, 'pages'), { recursive: true })
       for (const [name, text] of files) writeFileSync(join(to, name), text)
       for (const [name] of PAGES) writeFileSync(join(to, 'pages', `${name}.md`), lf(readFileSync(join(here, 'pages', `${name}.md`), 'utf8')))
-      for (const f of ['roster.json', 'names.json']) if (existsSync(join(here, f))) copyFileSync(join(here, f), join(to, f))
+      for (const f of ['roster.json', 'heroines.json', 'names.json']) if (existsSync(join(here, f))) copyFileSync(join(here, f), join(to, f))
       writeFileSync(join(to, 'README.md'), note)
     }
     console.log(`copied to farm/canon, quest/canon and cyberpunk/canon in ${content}`)

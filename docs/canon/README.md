@@ -14,7 +14,7 @@ and call ids only, never a line from these pages.
 | [pages/](pages/index.md) | The canon, one page per topic. **The source of truth.** Edit here |
 | [site/](site/index.html) | The visual pages, built from `pages/`. Never edit; `scripts/docs/docs.test.mjs` fails when one is behind |
 | [roster.json](roster.json) | The 90 enemy slots every book fills (UC28), built by `roster.mjs` |
-| [Heroine identities](pages/heroines.md) | The shared roster contract and the status of its first edition (UC73) |
+| [heroines.json](heroines.json) | The shared original identities of the 200 playable Heroines (UC73) |
 | [names.json](names.json) | The names register (UC13): each proper name's owner book, the renames, the free words |
 | [moves/](moves) | Every folder move in the story tree, with its steps, so it can be undone |
 | [handovers/](handovers) | Handovers to ChatGPT's main session, dated |

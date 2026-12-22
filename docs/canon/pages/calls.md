@@ -212,7 +212,7 @@ QN26, W129-3 and CN43 ([what the handbacks asked](release.md#what-the-handbacks-
 
 | Call | What it says |
 |---|---|
-| **UC73** | **One original in-world identity per Heroine.** The [shared roster](heroines.md) gives each soul an opaque ID, a display name and a few original personality keywords. The ID follows her through all three games and all her outfits. Ranker placements keep tier and slot separately and use Group 1 through Group 5 downstream. The canon roster is pending the private registry's approval boundary and the review of unresolved identities. |
+| **UC73** | **One original in-world identity per Heroine.** The [shared roster](heroines.md) gives each soul an opaque ID, a display name and a few original personality keywords. The ID follows her through all three games and all her outfits. Ranker placements keep tier and slot separately and use Group 1 through Group 5 downstream. Edition 1 covers the 200 Tier 1–4 souls. |
 
 ## Next to settle with the owner
 
