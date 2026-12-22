@@ -1,12 +1,11 @@
-// Ten Heroines have no romance (canon, UC68): they're drawn as girls in the games they come from. They fight, talk, and have
-// friendships and endings of their own. Nothing here draws one on a date, at a wedding, in swimwear or in sleepwear, or asks an
-// artist to, whoever calls and whatever they pass. The story's `src/hold.ts` is the list; these are its ids, hashed, because this
-// code is sent to browsers. `friends.test.ts` keeps the two equal.
+// Applies the current authored-portrayal eligibility to artwork (UC10, UC68). Protected portraits and moments stay
+// appropriate to the relationship route, including in the art queue. The stand-in story holds the eligibility list.
+// Its identifiers are hashed here for the browser build, and friends.test.ts keeps the lists in sync.
 import { hash, isLook, lookOf, moodOf, type ArtSlot, type Look, type Mood } from './ids.js'
 
-const TEN: ReadonlySet<number> = new Set([102360470, 306023544, 1999028098, 2065584572, 2343387944, 2359758011, 3373378958, 3653796924, 3774520051, 4082599658])
-export const HELD_COUNT = TEN.size
-export const isFriend = (id: string): boolean => TEN.has(hash('friend/' + id.trim().toLowerCase()))
+const HELD_IDS: ReadonlySet<number> = new Set([102360470, 306023544, 1999028098, 2065584572, 2343387944, 2359758011, 3373378958, 3653796924, 3774520051, 4082599658])
+export const HELD_COUNT = HELD_IDS.size
+export const isFriend = (id: string): boolean => HELD_IDS.has(hash('friend/' + id.trim().toLowerCase()))
 
 const APART: readonly Look[] = ['swimwear', 'pajamas', 'wedding'], COURTING: readonly Mood[] = ['loving', 'flustered']
 export const friendLook = (look: Look): Look => (APART.includes(look) ? 'spring' : look)

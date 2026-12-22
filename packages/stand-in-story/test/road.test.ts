@@ -114,7 +114,7 @@ describe('the small lines', () => {
   })
 })
 
-it('holds the romance from ten Heroines, and never their openings', () => {
+it('honours the current relationship eligibility list and serves openings', () => {
   expect(HOLD.heroines).toHaveLength(10)
   const held = HOLD.heroines[0]!
   expect(isHeld(held, 'gathering')).toBe(false)

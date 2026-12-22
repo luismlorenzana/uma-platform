@@ -6,7 +6,7 @@ import { artQueue, createStandIns, GAMES, LOOKS, MOMENTS, needs, standIn, type A
 import { castSet } from '../src/sprites/index.js'
 import { print } from './sound.js'
 
-/** Invented ids: any id can be made a friend, and the ten are checked against the story's own list below. */
+/** Invented ids: any id can be made a friend, and the registered eligibility list is checked against the story’s list below. */
 const known = (id: string) => (id === 'friend' ? { friendsOnly: true } : undefined)
 const ask = (slot: Partial<ArtSlot> & Pick<ArtSlot, 'kind'>, o: Partial<StandInOptions> = { known }): string => standIn({ game: 'farm', subject: 'friend', ...slot, ...o }).url
 const ROMANCE = ['date-1', 'date-7', 'date-3/night', 'date-1/morning', 'date-2/invite', 'visit', 'venue', 'night', 'night-in', 'invitation', 'courtship', 'confession', 'confession-yes', 'true-love', 'oath', 'vow', 'wedding', 'wedding-night', 'honeymoon', 'kiss', 'beach', 'companion', 'after-1', 'birthday-night', 'gathering-night', 'pajamas-bedroom-recline', 'date-look-swimsuit', 'something-nobody-thought-of', '']
@@ -26,11 +26,11 @@ describe('a Heroine without a romance', () => {
   })
 })
 
-describe('the canon’s ten (UC68)', () => {
+describe('the current eligibility list (UC68)', () => {
   const list = fileURLToPath(new URL('../../stand-in-story/src/hold.ts', import.meta.url))
-  it('is a list of ten that catches nobody else', () => { expect(HELD_COUNT).toBe(10); expect(Array.from({ length: 5000 }, (_, i) => `pc-${100000 + i * 7}x`).filter(isFriend)).toEqual([]) })
+  it('matches the expected size and catches nobody else', () => { expect(HELD_COUNT).toBe(10); expect(Array.from({ length: 5000 }, (_, i) => `pc-${100000 + i * 7}x`).filter(isFriend)).toEqual([]) })
   // The story's package holds the list. Until it's on main there's nothing to compare with.
-  it.skipIf(!existsSync(list))('are the story’s ten, held whoever asks and whatever they pass', async () => {
+  it.skipIf(!existsSync(list))('honours the story’s eligibility list for every caller', async () => {
     const { HOLD } = await import(/* @vite-ignore */ list) as { HOLD: { heroines: string[] } }
     expect(HOLD.heroines).toHaveLength(HELD_COUNT)
     for (const subject of HOLD.heroines) {

@@ -31,7 +31,7 @@ export interface Known {
   people?: SpriteRequest['people']
   /**
    * No romance for her. She's never drawn on a date, at a wedding, in swimwear or in sleepwear, whatever a screen asks: she
-   * gets her day clothes, and a moment among friends. The canon's ten (UC68) are built in and can't be switched off.
+   * gets her day clothes, and a moment among friends. Current content eligibility (UC68) is enforced in this layer.
    */
   friendsOnly?: boolean
 }
@@ -69,7 +69,7 @@ const PARTY_ARMS: Readonly<Record<Game, readonly Weapon[]>> = { farm: ['wand', '
 /** The weapon a party member holds when nobody says. */
 export const usualWeapon = (game: Game, id: string): Weapon => chooser('arms/' + id).pick(PARTY_ARMS[game])
 
-/** The slot she's drawn for. The ten are friends whatever a caller says; a game may add others. */
+/** The slot she's drawn for. The layer honours the eligibility list together with the game’s own restrictions. */
 const kept = (slot: ArtSlot, o: StandInOptions): ArtSlot => (isFriend(slot.subject) || o.friendsOnly || o.known?.(slot.subject)?.friendsOnly ? friendly(slot) : slot)
 /** The stand-in story's townsfolk, by id. A game's own `known` comes first. */
 const TOWN: Readonly<Record<string, SpriteRequest['people']>> = { ockley: 'elf', tibbett: 'dryad', crake: 'elf', bristow: 'orc', teacher: 'siren', steward: 'human', chandler: 'human', thrupp: 'rabbit', gall: 'orc', landlady: 'human', reeve: 'human', harpy: 'harpy', 'player-queen': 'human', hill: 'dragon', dace: 'human', noor: 'human', cook: 'human', constable: 'human', noodles: 'human', docker: 'human' }

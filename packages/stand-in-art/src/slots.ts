@@ -73,7 +73,7 @@ export const EFFECTS: Readonly<Record<Game, readonly string[]>> = {
 }
 
 export interface Need { readonly slot: ArtSlot; readonly artist: Artist; readonly frame: { readonly width: number; readonly height: number } }
-export interface Roster { readonly heroines: readonly string[]; readonly places?: readonly string[]; readonly maps?: readonly string[]; readonly foes?: readonly string[]; readonly icons?: readonly string[]; /** Others without a romance, beside the canon's ten: no picture of one is ever asked for. */ readonly friendsOnly?: readonly string[] }
+export interface Roster { readonly heroines: readonly string[]; readonly places?: readonly string[]; readonly maps?: readonly string[]; readonly foes?: readonly string[]; readonly icons?: readonly string[]; /** Additional character portrayals with restricted relationship artwork: no picture of one is ever asked for. */ readonly friendsOnly?: readonly string[] }
 /** Every picture a game needs for a roster, in the order it matters: faces first, then her looks, the foes, the moments. */
 export function* needs(game: Game, roster: Roster): Generator<Need> {
   const of = (slot: ArtSlot): Need => { const k = slotKind(slot.kind); return { slot, artist: k.artist, frame: k.frame } }, moods = MOODS, looks = WARDROBE[game], friends = new Set(roster.friendsOnly ?? []), asked = (slot: ArtSlot): boolean => !(isFriend(slot.subject) || friends.has(slot.subject)) || suitsFriend(slot)

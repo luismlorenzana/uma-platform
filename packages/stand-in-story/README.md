@@ -92,14 +92,12 @@ Somebody else always says the word, once, and never with a number. She never cou
 
 ## Who gets the road
 
-**190 of the 200.** The road flirts from her first scene, and every date ends in a night. The other ten are drawn as girls in the
-games they come from, and writing "every woman is an adult" doesn't change who the picture shows. So no new edition puts them in a
-romance (UC68). This file is the one place the list is kept; everyone else reads it.
+The stand-in courtship route follows the canon’s adult portrayal and consent standard (UC10, UC68). Content eligibility
+applies to the character as authored and depicted in the game.
 
-- `src/hold.ts` lists them by id: the ten the live Cyberpunk book moved from friends to routes. The compiler leaves their road out.
-- They still get `opening-1`, `opening-2`, `gathering` and the `battle/` lines, which carry no romance, so they can start a story and
-  fight.
-- A friendship road of their own is next: they meet, become friends, she trusts you, and it ends well.
+- `src/hold.ts` records current stand-in eligibility. The compiler honours it.
+- `opening-1`, `opening-2`, `gathering` and the `battle/` lines remain available, so every Heroine can start her story and fight.
+- A complete age-appropriate bond route with its own ending is planned for portrayals whose courtship content is unavailable.
 
 ## Uma Cyberpunk before the ship arrives
 
@@ -110,5 +108,5 @@ fight and a fourth evening out, that makes 123 pieces. The Farm has 104 and Ques
 
 ## Where it's thin
 
-She's quick, proud, funny and direct, for everyone. The scenes hold up across 190 women. Her voice doesn't, and it fits worst on the
+She's quick, proud, funny and direct, for everyone. The shared scenes serve many Heroines. Her voice varies least and fits worst on the
 reserved, the gentle and the grand. Temperaments are the first step of milestone 2.

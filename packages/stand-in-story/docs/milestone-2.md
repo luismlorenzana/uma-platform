@@ -9,7 +9,7 @@
 - **Then temperaments.** One voice is thin across 200 women. The road holds up, and *she* is the part that repeats.
 - **Then the party's chapters and their foes,** because each RPG needs words around its battles.
 - **Then townspeople and festivals,** which make a calendar feel like a place.
-- **And a friends' road** for the ten Heroines this one isn't served to.
+- **And complete bond routes** for Heroines whose stand-in courtship content is unavailable.
 
 ## 0. What the other tracks already need
 
@@ -67,9 +67,7 @@ people's set, and a Queen gets a scene of her own.
 
 ## 5. A friends' road
 
-Ten Heroines get their opening from this pack and nothing after it ([why](../README.md#who-gets-the-road)). They need Met,
-Friend and Trusted with no flirting at all, talks, meals, seasons, a birthday and an ending about friendship. About 45
-pieces a game. If the program would rather keep them out of the bond half, this isn't needed.
+The stand-in pack currently serves opening and battle pieces where courtship content is unavailable ([eligibility](../README.md#who-gets-the-road)). A complete friendship route includes Met, Friend and Trusted, talks, meals, seasons, a birthday and her own ending. About 45 pieces a game.
 
 ## Size
 
