@@ -1,4 +1,5 @@
 // The art queue: every slot a game needs, minus the pictures that exist. For the people who draw the real thing.
+import { isFriend, suitsFriend } from './friends.js'
 import { ART_KINDS, type ArtSlot, type Game, type Mood } from './ids.js'
 import { needs, slotKind, type Artist, type Roster } from './slots.js'
 
@@ -24,7 +25,7 @@ export function artQueue(game: Game, roster: Roster, have: Iterable<string> = []
   }
   // What players met that the list didn't foresee is wanted most of all.
   const listed = new Set(rows.map((r) => r.key))
-  for (const [k, count] of counts) { const slot = done.has(k) || listed.has(k) ? null : slotOf(k); if (slot) { const s = slotKind(slot.kind); rows.push({ key: k, slot, artist: s.artist, width: s.frame.width, height: s.frame.height, seen: count }); total++ } }
+  for (const [k, count] of counts) { const slot = done.has(k) || listed.has(k) ? null : slotOf(k), friend = !!slot && (isFriend(slot.subject) || (roster.friendsOnly ?? []).includes(slot.subject)); if (slot && (!friend || suitsFriend(slot))) { const s = slotKind(slot.kind); rows.push({ key: k, slot, artist: s.artist, width: s.frame.width, height: s.frame.height, seen: count }); total++ } }
   return { rows: rows.sort((a, b) => b.seen - a.seen), done: made, total }
 }
 /** The queue as a page: what each artist still has to make, by kind, and the first few of each. */
