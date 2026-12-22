@@ -74,8 +74,11 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   return out
 }
 
-/** Every piece of one game's stand-in pack: its people, its places, the road, and a road each when there's a roster. */
-export function packPieces(road: Road, roster: readonly RosterEntry[] = []): Piece[] {
+/**
+ * Every piece of one game's stand-in pack: its people, its places and the road. With a roster, everyone's name too, and with
+ * `each` a road made out to each of them. Without `each`, the engine (0.3.0) makes `heroine/anyone` out to whoever has none.
+ */
+export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
   const { book } = road
   const source = 'stand-in' as const
   const people: Piece[] = [
@@ -86,15 +89,15 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = []): Pie
   ]
   const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
   const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
-  const roads = roster.map((her) => {
+  const roads = (each ? roster : []).map((her) => {
     const four = roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4)
     return roadFor(road, { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) })
   })
   return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
 }
 
-export async function compile(road: Road, roster: readonly RosterEntry[] = []) {
-  const pieces = packPieces(road, roster)
+export async function compile(road: Road, roster: readonly RosterEntry[] = [], each = true) {
+  const pieces = packPieces(road, roster, each)
   const release = `stand-in-${road.game}-${createHash('sha256').update(JSON.stringify(pieces)).digest('hex').slice(0, 12)}`
   return buildPack({ game: road.game, source: 'stand-in', release, pieces })
 }

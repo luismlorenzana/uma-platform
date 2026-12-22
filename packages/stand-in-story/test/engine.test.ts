@@ -57,6 +57,11 @@ describe.each(GAMES)('%s', (game) => {
     expect(JSON.stringify(gathering)).not.toMatch(/ally\d/)
     expect(JSON.stringify(pieces.filter((piece) => piece.id.startsWith('heroine/actor-0/')))).not.toContain('fact/anyone')
   })
+  it('can carry everyone’s name and one road between them', () => {
+    const shared = packPieces(road, roster, false)
+    expect(shared.filter((piece) => piece.kind === 'person' && 'party' in piece.data)).toHaveLength(roster.length)
+    expect(new Set(shared.filter((piece) => piece.id.startsWith('heroine/')).map((piece) => piece.id.split('/')[1]))).toEqual(new Set(['anyone']))
+  })
   it('gives a held Heroine her opening and nothing after', () => {
     expect(roadFor(road, { id: held }).map((piece) => piece.id.split('/').slice(2).join('/')).filter((id) => !id.startsWith('battle/'))).toEqual(HOLD.serves.filter((id) => !id.endsWith('*')))
     expect(roadFor(road)).toHaveLength(beats(game).length + 7 + DAY_MOODS.length)   // each date is a card and an evening

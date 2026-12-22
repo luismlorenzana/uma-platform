@@ -30,7 +30,8 @@ this Mac, if it's there; they're never in git.
 |---|---|
 | `node scripts/check.ts [game]` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met |
 | `node scripts/build.ts` | Checks, then writes one pack a game into `dist/<game>/`, in the layout [contracts version 1](../../docs/ecosystem/contracts.md) serves |
-| `… --roster` | Also makes a road out to each of the 200, with her four friends' names. **Private: it holds the real names.** Never commit it |
+| `… --names` | Adds the 200 names, so a game can offer them, and they share one road: about 180 KB a game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
+| `… --roster` | Makes a road out to each of them instead, with her four friends' real names: about 25 MB a game. Works on 0.2.0. **Private too** |
 | `… --out <folder>` | Writes somewhere else. Copy `<folder>/<game>` into a game's git-ignored `content/next/` to play it there |
 | `node scripts/shares.ts <game>` | Which scenes carry the most narration |
 
