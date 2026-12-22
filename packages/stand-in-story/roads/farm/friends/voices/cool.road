@@ -7,13 +7,13 @@
   You saved a street together, and she thanked you for it in a complete sentence, and that was the last you heard.
 There's a poster on Lamp Nine. It says *CLUB*, and under that it says *THURSDAYS*, in letters that somebody's ruled lines for. There's one patch of glitter, in the corner. It looks as if it had been a decision.
 {her}'s behind it with a spirit level.
-her: Don't move, please. You're my horizon.
+her: Stand still, please. The street isn't level, and you nearly are.
 You don't move. She taps in the last pin, stands back, and gives it one short nod, and the poster comes off the lamp and lands on her head.
 She stays exactly where she is, underneath it.
 her: That is not where I put it.
 ? about
 - what | Ask what the club's for.
-  her: Nothing. I looked into it. There's a club in this town for every purpose, and a waiting list for the marrows. I found that there wasn't one for having none.
+  her: Nothing. I looked into it. There's a club in this town for every purpose, and a waiting list for the marrows. There wasn't one for having no purpose. It seemed an oversight.
 - who | Ask who else is in it.
   her: At present? It's under review.
 ockley: It's two to a club, dear! It's in the bylaws!
@@ -29,13 +29,14 @@ her: You read to the end. Most people stop at *club*. The coal man stopped at th
 You sign. She blots it. There's a book, with columns, and she writes the figure *2* at the bottom of one of them, and rules it off, and then she goes on holding the ruler for some time.
 her: That's quorate.
 She shakes your hand, once, up and down. She's gone six steps up the road before she turns round and comes back, at the same speed.
-her: Seven o'clock. I should have said. There are biscuits.
+her: Seven o'clock. There are biscuits. And this is yours.
+It's a badge. It's wrapped, and it's labelled *badge*.
 @earn tier/met
 
 # friend-1 | The first Thursday
 @place assembly
 @sound music/kitchen
-You're five minutes early. So's she. There are twelve chairs in a circle, and you could check it with a compass, and from the look of the floor somebody has.
+You're five minutes early. She's earlier than that, and she'd rather you didn't ask by how much. There's an urn, with its handle squared to the wall. There are twelve chairs in a circle, and you could check it with a compass, and somebody has.
 her: You're punctual. Good. The others may be held up.
 Seven o'clock goes by. She doesn't look at the door. She doesn't look at it about once a minute.
 ? wait
@@ -51,7 +52,7 @@ her: What are you looking for?
 Gum. There's gum on it. She has a look, and then, without a word, she goes and turns over the next one.
 her: Seven out of twelve. It's a *majority*. I'd no idea the furniture had a view.
 After that there's no stopping it. There's a race with the tea trolley, there and back, with a proper start. You each give a talk, on a subject out of a hat. Hers is *Spoons*. She does eleven minutes, without a note, and she's got her eyes shut for the part about ladles.
-Miss Tibbett puts her head in. She's the one with the keys.
+Miss Tibbett, who has the keys, puts her head in.
 tibbett: Time, please! ...Who's been riding on the trolley? There's a wheel in the *corridor*.
 her: I have.
 She puts the chairs away in order. She stops at the last one, with her hand on the back of it.
@@ -63,7 +64,7 @@ her: I'd prepared topics. In the event of silence.
 - next | Ask what's on next week.
   her: Next...
   her: I hadn't planned that far. I'll plan that far.
-She locks up. She tries the handle twice. All the way down the road she's perfectly composed, and at the corner, when she thinks you've turned off, she does a very small skip.
+Miss Tibbett locks up. {her} tries the handle after her, twice. All the way down the road she's perfectly composed, and at the corner, when she thinks you've turned off, she stops by a lamp and gives it one short nod.
 @earn tier/friend
 
 # talk/met/1 | The badge
@@ -71,20 +72,20 @@ her: You've got it on straight. I'd allowed for it being crooked.
 It's a milk bottle top with a pin through it. It says *2*. She's filed the edge down, so it won't catch.
 ? badge
 - proud | Tell her the whole council wants one.
-  her: They'd have to come. That's how it's done. I've cut forty, but that was the size of the sheet.
+  her: They'd have to come. That's how it's done. I've made forty. It was a good deal of milk.
 - salute | Ask if there's a salute.
   her: No.
-  She walks on for a bit. Then she touches two fingers to her own badge, about an inch, and looks straight ahead.
+  She walks on for a bit. Then she lifts one hand, about an inch, and puts it back, and looks straight ahead.
   her: That could be one.
 
 # talk/met/2 | Rule four
-her: I've drafted a fourth rule. I'd value an opinion. *Members may leave when they like, and no one shall remark on it.*
+her: I've drafted rule four. The third's about biscuits, and it isn't ready. I'd value an opinion. *Members may leave when they like, and no one shall remark on it.*
 You say that's a good rule.
 her: People will say, *so soon?* It isn't meant unkindly. It makes one stay away.
 ? rule
 - five | Offer her a rule five.
-  Yours is about not having to dance. She takes out a pencil, there in the street, and enters it.
-  her: Carried. I'd been worried about that myself.
+  Yours is that nobody has to bring anything back. She takes out a pencil, there in the street, and enters it.
+  her: Thank you. I've still got a dish of Mrs. Lomax's. I think about it at night.
 - test | Test it. Go home.
   You say well, that's you off. She opens her mouth. You can see the remark, right there, with its coat on. She shuts it again.
   her: *Good.* Yes. Thursday.
@@ -98,17 +99,16 @@ her: Is there anything you do well? It isn't for the club. I keep a note.
 - maps | Tell her you're good at folding maps.
   Out comes a map. She's got a watch in her other hand. You do it in one go, on the pavement, in a wind.
   her: Again, please. I wasn't ready.
-Then she asks whether you do an owl. Everybody, she says, turns out to do an owl. You do one. It's a very good one. A window opens.
+Then she asks whether you do an owl. Everybody, she says, turns out to do an owl. You do one. A window opens. Something answers, up by the baths.
 her: Noted.
 
 # talk/met/4 | Four pigeons
-her: The end one's yours. It has your way of standing. As though there were something on the stove.
-There are four pigeons on the wire, and she's labelled them. You've known her for some time before you find out that she does this sort of thing at all.
+her: The end one's yours. It stands as though it had been asked to vote.
+There are four pigeons on the wire, and half a bun on the pavement, and she's labelled all of it.
 her: It's called Alderman. It doesn't answer to it.
 ? pigeon
 - hers | Ask which one's her.
   her: None of them. I'm the bun.
-  You think about that for a good while.
 - name | Ask why it's called Alderman.
   her: It gives everything its full attention, and it's no use in a wind.
 
@@ -122,7 +122,7 @@ her: Geoffrey. He's here on Mondays. I'd put the sandwich away.
   her: I've had three words out of that bird, and none of them was civil. What did you *do*?
 - look | Look Geoffrey right in the eye.
   It's over very quickly. You've got a crust, and he's got a sandwich, and she's got a feather on her hat.
-  her: I did advise you.
+  her: He had my hat, once. I didn't report it.
 
 # talk/met/6 | What people are saying
 her: I'm told that you arrested a goat.
@@ -133,5 +133,5 @@ her: I was given a time. Two in the morning. I was given its last words.
   her: Then I'll correct it. I'll need to see eleven people and a tram.
   She does it, too. She does it all in one afternoon, on foot.
 - grow | Tell her it was two goats.
-  She looks at you for a long moment. Nothing on her face moves at all.
+  She doesn't answer at once. Nothing on her face moves at all.
   her: Two. I'll see that it gets about.

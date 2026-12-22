@@ -5,7 +5,7 @@
 @sound music/street
 @if piece/opening-2 = played
   You saved a street together. She told everyone that it was you, and she told you it was the gas board.
-There's a poster on Lamp Nine, very high up, and a little bit crooked. It says *CLUB*. It says *THURSDAYS*. There's a spot of glitter after it, just where you'd put a full stop, or a wink.
+There's a poster on Lamp Nine, very high up, and a little bit crooked. It says *CLUB*. It says *THURSDAYS*. There's a spot of glitter after it, just where you'd put a full stop, if you meant it.
 You go up close to read it. It comes off the lamp and lands on somebody behind it.
 her: Ow. That's not how I'd planned that. I was going to say *boo*.
 It's {her}. She's sitting on the kerb, on the far side of the lamp, with a poster on her head and a bag of pins in her lap. She's been there for some time, by the look of the toffee papers.
@@ -25,21 +25,21 @@ It's a trick, waiting. It works on hardly anybody. But the hand comes down after
 her: Forty-one people walked past that. I've been counting. You're the first who stopped to see what it said.
 ? join
 - join | Ask where you sign.
-  her: Don't you want to know what you're getting into?
-  You say no.
-  her: ...Well, that's no fun. That's *lovely*, but it's no fun.
+  her: Just like that? I'd got a whole *patter*.
+  You say you'd still like to sign.
+  her: ...Well, that's no fun. It's very decent of you, but it's no fun.
 - rules | Ask to hear the rules first.
   her: One, you can come. Two, you needn't be any good. Three's a secret. I'll tell you three when I've thought of it.
-You sign. The book's got a false cover on. It says *Drains, volume six*. There's one name in it, and hers isn't even the right way up, and she watches you write yours the same way without asking.
+You sign. The book's got a false cover on. It says *Drains, volume six*. There's one name in it. It's hers, and it's upside down. You write yours to match, and she watches you do it.
 her: Oh, you'll *do*.
-She's gone when you look round. There's a badge in your pocket. You never saw her get anywhere near it.
+She's gone when you look round. There's a badge under the cap of the pen. You'd had hold of that pen the whole time.
 @earn tier/met
 
 # friend-1 | The first Thursday
 @place assembly
 @sound music/kitchen
-There's a hall, and an urn as big as a boiler, and twelve chairs in a circle with nobody in them. You're about to go home. Then one of the curtains sneezes.
-her: You were supposed to *look* for me.
+There's a hall, and an urn as big as a boiler, and twelve chairs in a circle with nobody in them. You're wondering if you've got the right Thursday. Then one of the curtains sneezes.
+her: You were supposed to think the hall was *haunted*. I'd borrowed a chain.
 Seven o'clock goes by. She deals out a pack of cards to all twelve chairs, face down, and then she goes round and plays every hand.
 her: That one's cheating. Watch her. She's got a face like a *wardrobe*.
 ? wait
@@ -48,16 +48,16 @@ her: That one's cheating. Watch her. She's got a face like a *wardrobe*.
   You look behind the other curtain. She'd put a hat there, so you wouldn't be disappointed.
 - urn | Ask how you work the urn.
   her: I know how. But I'd like to see you do it.
-  She doesn't know how. It comes out later, when the thing's screaming and you're both under the table.
+  She doesn't know how. It comes out later, when the thing's screaming and you're both out in the corridor.
 her: Now what? You choose. I always choose, and then I know what's coming.
 You can't think of anything. You turn a chair over, as if you'd meant to, and look wisely at the bottom. There's gum.
 her: Is there gum on mine? Don't tell me. I bet you a toffee there's gum on mine.
-It costs you seven toffees. You win them back on the tea trolley, there and back, and she says that you were pushed, and you were, she pushed you. You each do a talk, on a subject out of a hat. She's written all of the subjects, and they're all *Spoons*, and you get the last laugh, because she's got to go second. She does eleven minutes. You'd never have thought that there was a *twist*.
-Miss Tibbett puts her head in. She's the one with the keys.
+It costs you seven toffees. You win them back on the tea trolley, there and back, and she says that you were pushed, and you were, she pushed you. You each do a talk, on a subject out of a hat. She's written all of the subjects, and they're all *Spoons*, and it's a very good joke until she finds that she's got to go second. She does eleven minutes. You'd never have thought that there was a *twist*.
+Miss Tibbett puts her head in, and then her keys.
 tibbett: Time, please! ...Where's the front of my trolley?
 her: What trolley?
 She does the chairs. She does a trick with the last one, where it folds up by itself. You ask her how it's done, and she says a magician never tells, and then she stands there with a hand on it.
-her: I'd got a list, you know. Things to talk about. In case you turned out to be hard work.
+her: I came armed, you know. There's a whole list. In case you turned out to be hard work.
 ? list
 - see | Ask to see the list.
   She gets it out of the urn. *Weather. Hats. What's it like, being mayor? (Really ask.)* She'd forgotten about the last bit. You can tell, because she takes the list back.
@@ -69,22 +69,22 @@ her: I'd got a list, you know. Things to talk about. In case you turned out to b
 
 # talk/met/1 | The badge
 her: Where did you get that? Is that a *badge*? Who gave you that?
-It's a milk bottle top with a pin through it. It says *2*. She's wearing the other one, inside her collar, where nobody'd see it.
+It's a milk bottle top with a pin through it. It says *2*. She's wearing the other one herself, upside down, as if that'd fool anybody.
 ? badge
 - proud | Tell her the whole council wants one.
-  her: I know. I started that. I've got forty in a biscuit tin.
+  her: I know. I've told them all there's only one left. I've got forty.
 - salute | Ask if there's a salute.
   her: You've been doing it.
-  You haven't been doing anything. You scratch your nose. She scratches hers, very solemnly, and walks on.
+  You haven't been doing anything. You stand there, not doing it. She does it back, very solemnly, and walks on.
 
 # talk/met/2 | Rule four
-her: Do you know what I can't bear? You're just off, you've got as far as the door, and somebody says *are you going?* What do they think it is, a *door exhibition*?
-She's made it a rule. Nobody's to say it.
+her: Do you know what I can't bear? You're just off, you've got as far as the door, and somebody says *are you going?* What do they think I'm doing, *pricing the door*?
+She's made it rule four. Nobody's to say it.
 ? rule
 - five | Offer her a rule five.
-  Yours is about not having to dance. She writes it on the side of a tram, in chalk, so that people will know.
+  Yours is that there's never to be a quiz. She writes it on the side of a tram, in chalk, so that people will know.
 - test | Test it. Go home.
-  You say well, you're off. She says nothing at all. She says nothing in such a meaning sort of way that you come back to see what it was.
+  You say well, you're off. She says nothing at all. She says nothing in such a meaning sort of way that you can still hear it at the corner.
   her: I didn't *speak*!
 
 # talk/met/3 | What you're good at
@@ -92,16 +92,16 @@ her: I bet I can guess what you're good at. Don't help. Is it soup?
 ? good
 - nothing | Tell her you can't think of anything.
   her: That's what you'd say if it was something *really* good.
-  She keeps an eye on you all week. She's got it down to three.
+  She keeps an eye on you after that. She's got it down to three.
 - maps | Tell her you're good at folding maps.
   her: You've got to let me shuffle it first.
   She gives it you in a ball. You give it back to her in a square. She turns it over and over, looking for how it's done.
-She'll swap you, she says, for an owl. She'll show you hers if you do yours. Yours is a very good owl. Hers is a duck. She says that you never asked what sort.
+An owl for an owl, she says, and you're to go first. Yours fools a cat. Hers is a duck. She says that you never asked what sort.
 
 # talk/met/4 | Four pigeons
 her: See the one on the end? That's you. Don't stare, you'll put it off.
 There are four pigeons on the wire. They've got a whole story going. Mrs. Ockley's just found out about the bun, and there's going to be a scene.
-her: You're Alderman. You've left something on the stove, and you're wondering whether to mention it.
+her: You're Alderman. You saw the whole thing, and you're wondering whether to mention it.
 ? pigeon
 - hers | Ask which one's her.
   her: Ah. Now, who d'you think took the *bun*?
@@ -117,7 +117,7 @@ her: Have you met Geoffrey? He's very shy. I should hold your sandwich out where
   Geoffrey bows back. She drops the broom.
   her: That's not what he *does*! That's not what he does to *anybody*! I had a penny on this!
 - look | Look Geoffrey right in the eye.
-  He has your sandwich, and your bootlace, and he gets a good way up the hill with the bag. She has to hold on to the door.
+  He has your sandwich, and the paper it came in, and he gets a good way up the hill with the pickle. She has to hold on to the door.
   her: I'm sorry. I'm so sorry. I do it to everyone. Here, I'd got you another one all along.
 
 # talk/met/6 | What people are saying
@@ -128,5 +128,5 @@ her: No, I know. You had it by the horns, at two in the morning, in your chain. 
 - deny | Tell her there wasn't any goat.
   her: Of course there wasn't. I made it up on Friday. I only wanted to see how long it'd take to get back to me.
 - grow | Tell her it was two goats.
-  She stops. She looks at you in quite a new way, like somebody who's been playing against herself for years, and has just heard a chair being pulled out.
+  She stops. It's how somebody'd stop who'd been playing chess against herself for years, and had just heard a chair being pulled out.
   her: *Was* it, now?

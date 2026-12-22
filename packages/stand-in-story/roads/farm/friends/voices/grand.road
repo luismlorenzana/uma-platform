@@ -6,14 +6,14 @@
 @if piece/opening-2 = played
   You saved a street together. She took a bow for it, and then she took one for you, since you were slow about yours.
 There's a poster on Lamp Nine. It says *CLUB*. Under that it says *THURSDAYS*, and round the edge there's glitter, applied by somebody who doesn't believe that there's such a thing as enough.
-{her}'s in front of it with her arm out, and there are two women and a dog waiting for the tram, so it'll have to do.
+{her}'s in front of it with her arm out, and there are two women and a dog waiting for the tram, so that'll have to do for a crowd.
 her: I declare this poster *open*!
 The poster comes down on her head.
 There's a silence. She lifts up one corner, and looks out at the street from underneath.
 her: It wished to be nearer the people.
 ? about
 - what | Ask what the club's for.
-  her: For! Is the sunset *for* something? It's a club, my dear Mayor. One attends it.
+  her: For! Is the sunset *for* something? It's a club, Mayor. One *attends* it.
 - who | Ask who else is in it.
   her: The membership's extremely exclusive.
   You ask how exclusive.
@@ -29,14 +29,14 @@ her: They were overcome. It takes people that way. You, I notice, are still here
   her: Rule the first! *All may come.* Rule the second! *None need be good at anything.* I'm rather proud of the second. I had to rise above myself.
 You sign. It's an enormous book, with gold on the corners. Her own name takes up most of a page. She looks at yours, underneath, and for once in her life she can't seem to find the next thing to say.
 her: That's... Yes. That looks very well there.
-Then she sweeps off up the road, waving to people who hadn't waved. She sweeps back again. She's got your badge, and it's on a small cushion.
-her: Seven o'clock! Do be *prompt*! There'll be a crush!
+She presents you with a badge. It comes on a small cushion, and she wants the cushion back. Then she sweeps off up the road, waving to people who hadn't waved.
+her: Seven o'clock! Do be *prompt*! There'll be a *stampede*!
 @earn tier/met
 
 # friend-1 | The first Thursday
 @place assembly
 @sound music/kitchen
-There are twelve chairs in a circle, and a thirteenth, with arms, at what she calls the head of it. You've never seen a circle with a head before. She's standing next to it, with a hand on the back, as if she's having her portrait done.
+There's a hall, and an urn that she's hung a sash on. There are twelve chairs in a circle, and a thirteenth, with arms, at what she calls the head of it. You've never seen a circle with a head before. She's standing next to it, with a hand on the back, as if she's having her portrait done.
 her: Welcome! Welcome, all!
 You look behind you.
 Seven o'clock goes by. She stays in position. At ten past, she changes hands.
@@ -46,13 +46,13 @@ her: The great are always *late*.
   her: Quite right. One mustn't reward them. I hereby... Would you mind sitting a bit further round? You'll look like more.
 - urn | Ask how you work the urn.
   her: One simply commands it.
-  She commands it. It screams. She's behind you before you've turned round, and she says afterwards that somebody has to guard the retreat.
+  She commands it. It screams. She's behind the big chair before you've turned round, and she says afterwards that somebody has to guard the retreat.
 her: And now, the *programme*!
 There isn't a programme. You can see her look for it, all round the ceiling. So you turn over your chair, to see where it was made. There's gum on it.
 her: On *mine*? Never. I chose that chair myself.
-There's gum on hers. There are two sorts. She's appalled, and then she's fascinated, and then she's on her knees with her sleeves shoved up, doing the lot of them, and announcing the scores.
+There's gum on hers. There are two sorts. She's appalled, and then she's fascinated, and then she's got all thirteen upside down in a row, and she's going along it like a general, announcing the scores.
 After that it's the tea trolley. She rides, and you push, and she takes the salute from all twelve chairs. You each give a talk, on a subject out of a hat, and she draws *Spoons*. She doesn't care for it. She's going to put it back. Then she does eleven minutes, and there's a death in it, and by the end you'd both follow a spoon anywhere.
-Miss Tibbett puts her head in. She's the one with the keys.
+A bunch of keys comes in, with Miss Tibbett behind it.
 tibbett: Time, please! ...Is that my trolley, with a *flag* on it?
 her: It was, madam. It's *history's* now.
 She puts the chairs away herself. She won't be helped, and then she will. At the last one she stops being anybody in particular.
@@ -73,7 +73,7 @@ It's a milk bottle top with a pin through it. It says *2*. She's given it a ribb
 - proud | Tell her the whole council wants one.
   her: Naturally they do. I've struck forty. They may queue.
 - salute | Ask if there's a salute.
-  There are four. There's one for mornings. She does you the whole set, on the corner, and a tram driver does the third one back by mistake.
+  There are four. There's one for mornings. She goes through the whole set, on the corner, and a tram driver does the third one back by mistake.
   her: You see? It *spreads*.
 
 # talk/met/2 | Rule four
@@ -85,7 +85,7 @@ her: I've left some very fine parties by the window.
   Yours is about not having to dance. She's shocked. She dances beautifully. She thinks it over for the length of the street.
   her: It's a *noble* rule. It's not for me. I'll sign it for the others.
 - test | Test it. Go home.
-  You say well, you're off. She draws herself up. She draws a very big breath, and holds it, and goes slowly pink.
+  You say well, you're off. She draws herself up, and raises one finger, and keeps it raised. A tram goes by. It's costing her a great deal.
   her: I am remarking on *nothing*!
 
 # talk/met/3 | What you're good at
@@ -94,13 +94,13 @@ her: Every member has a gift. I've got several. What's yours?
 - nothing | Tell her you can't think of anything.
   her: Then it's a *large* one. The little ones show straight away.
 - maps | Tell her you're good at folding maps.
-  She sends for a map. She gathers a crowd, and it's three people and a pram. You fold it, and she leads the applause, and it's a while before anybody's allowed to stop.
-She then informs you that you do an owl. You say that you don't. It's not really up to you, by this time, with the pram looking. It turns out that you do a very good owl.
+  She sends for a map. She gathers a crowd, and it's the coal man, twice. You fold it, and she leads the applause, and it's a while before anybody's allowed to stop.
+She then informs you that you do an owl. You say that you don't. It's not really up to you. She's already told the tram stop. It's as well that it turns out to be a triumph.
 
 # talk/met/4 | Four pigeons
 her: Behold the council!
-There are four pigeons on the wire. She's given them all offices. There's Mrs. Ockley, who's the Treasury, with her chest out.
-her: And you're the end one. Alderman. He governs with his whole heart, and he's left something on the stove.
+There are four pigeons on the wire. She's given them all offices. There's Mrs. Ockley, who's the Treasury, and won't move along.
+her: And you're the end one. Alderman. He governs with his whole heart, and nobody's told him what.
 % he = the pigeon called Alderman
 ? pigeon
 - hers | Ask which one's her.

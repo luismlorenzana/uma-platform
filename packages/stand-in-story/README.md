@@ -22,6 +22,7 @@ this Mac, if it's there; they're never in git.
 | `roads/<game>/*.road` | The stories, in plain text |
 | `roads/<game>/9-days.lines` | The small lines: her six moods, and forty four-day stories |
 | `roads/<game>/friends/` | The friendship road and its six moods. `# talk/met/3 = talk/met/1` takes a piece of the main road that has no romance in it |
+| `roads/<game>/friends/voices/<temper>.road` | The same friendship scenes told by another temperament: cool, gentle, grand or sly. The road itself is bold. Farm so far: `met`, its six talks and `friend-1` |
 | [docs/beat-sheet.md](docs/beat-sheet.md) | Every piece of a road, what it must do, and its length |
 | [Farm](docs/write-farm.md) · [Quest](docs/write-quest.md) · [Cyberpunk](docs/write-cyberpunk.md) | One page each: how to write her real story |
 | [docs/milestone-2.md](docs/milestone-2.md) | What to write next |

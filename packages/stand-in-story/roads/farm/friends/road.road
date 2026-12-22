@@ -7,20 +7,19 @@
 @if piece/opening-2 = played
   You saved a street together, and you never did find out what she does with the rest of her week.
 There's a poster on Lamp Nine, with glitter on. It says *CLUB*, and under that it says *THURSDAYS*, and there isn't an under that. You've stopped to read it.
-{her}'s on tiptoe behind it, with four pins in her mouth.
+{her}'s up a borrowed stepladder behind it, with four pins in her mouth.
 her: Ih ih *hraight*?
 She takes them out, to try that again, and the poster falls on her head.
-her: It's a club! I've just started it. I'm the president.
+her: It's a club! I'm the president!
 ? about
 - what | Ask what the club's for.
-  her: It isn't *for* anything. That's the whole point of it. There's a gardening one and a chess one and a one for people who are cross about the trams. There isn't one for if you've just got a Thursday.
+  her: It isn't *for* anything. That's the whole point of it. There's a gardening one and a chess one and one for people who are cross about the trams. There isn't one for if you've just got a Thursday.
 - who | Ask who else is in it.
-  her: At the moment it's quite *select*.
-  She means it's her.
-ockley: It's two to a club, dear! It's in the bylaws! You can't have the hall with one!
+  her: Me! I'm the president, and I'm also the others.
+ockley: It's two to a club, dear! It's in the bylaws!
 her: I know, Mrs. Ockley. I was getting to that.
 She looks at you. She's got glitter on one ear. She's trying to look like somebody who's got a great many other people to ask.
-her: I'm not saying it because you're the mayor. I'd ask anyone. I asked the coal man. It's only that you stopped to read it. Nobody stops. And it's Wednesday.
+her: I'm going to ask you something, and it's not because you're the mayor. I'd ask anyone. I asked the coal man. It's only that you stopped to read it. Nobody stops. And it's Wednesday.
 ? join
 - join | Ask where you sign.
   her: Really? You haven't even heard the rules! There are going to be nine! I've made a badge! I've paid for the hall!
@@ -29,30 +28,30 @@ her: I'm not saying it because you're the mayor. I'd ask anyone. I asked the coa
 You sign. She's got a book for it, with a ribbon in. There's one name on the first page, very neat, and now there are two.
 She looks at that for quite a long time.
 her: That's a *club*, that is. That's legally a club. Seven o'clock! I'll bring the good biscuits!
-Then she runs all the way to the corner, and comes all the way back, because she's forgotten to give you your badge.
+Then she's off to tell the coal man, and she gets as far as the corner before she remembers that she's got a badge for you.
 @earn tier/met
 
 # friend-1 | The first Thursday
 @place assembly
 @sound music/kitchen
-It's five to seven. There's a hall, and an urn as big as a boiler. There are twelve chairs in a circle, and {her}'s moving one of them an inch to the left.
+It's five to seven. There's a hall, and an urn as big as a boiler. There are twelve chairs in a circle, and {her}'s trying them all, so that she can tell people which is the good one.
 her: You came! You're early! I'm not nervous. I came straight from {work}.
 Seven o'clock goes by. So does ten past. She keeps looking at the door as if it might be stuck.
-her: It's a new club. People like to see how it settles. I expect they're all being *polite*.
+her: They'll all be at the end of the road, telling each other to go in first!
 ? wait
 - open | Say you'd better open the meeting.
   her: We can't open it, there's only... Can we? Is it a meeting if it's two?
   You move that it's a meeting. She seconds it. It's carried.
 - urn | Ask how you work the urn.
   Nobody knows how you work the urn. It takes you both. It screams, and then it makes nineteen gallons of tea.
-her: Right. Item one. What shall we do?
+her: Right! What do clubs *do*?
 Neither of you has got the least idea. You look at her, and she looks at you, and in the end you turn over one of the chairs to see where it was made, and that's what does it.
 her: This one's got *gum* on. Has yours got gum on? Let's do them all!
 By nine you've had a race with the tea trolley, there and back. You've each done a talk, without any notes, on a subject out of a hat. Hers was *Spoons*. She did eleven minutes. She laughed so much at yours that she had to go and stand by the window.
 Miss Tibbett puts her head in. She's the one with the keys.
 tibbett: Time, please! I'm locking up! ...What on earth have you *done* to the trolley?
 her: It's a *club*, Miss Tibbett!
-She puts the chairs back. She does all twelve, and she pats the last one.
+She puts the chairs back. She does eleven of them at top speed, and she carries the last one.
 her: It was better than I thought it'd be. I'd got a list, you know, in case it went quiet. I never even looked at it.
 ? list
 - see | Ask what was on the list.
@@ -125,7 +124,7 @@ You've got there early, for once. The door's open. {her}'s standing in the middl
 There are nine in the club, now. There's a rota for the urn. But she's put out twelve, the way she always does, and she's looking at them.
 her: Can I tell you something about the poster?
 You sit down. You take the one with the gum on.
-her: You know I said I'd just started it? That Wednesday? I hadn't.
+her: You thought it was the first one. That Wednesday. When it fell on my head. It wasn't.
 She sits down too. She's holding on to the seat.
 her: It was the sixth poster. I'd been doing it for five weeks. I'd paid for the hall. I'd got the key off Miss Tibbett, and I told her there were lots of us. I put the chairs out. I put the biscuits out. And I sat here till nine, and then I put them away again, and I told her it'd been ever so good.
 her [sad]: I did that five times.
@@ -181,7 +180,7 @@ She's got a pencil. She signs you both up. Then she does {ally1}, and the counci
 # talk/met/1 | The badge
 her: You're wearing it! You're wearing the badge!
 It's a milk bottle top with a pin through it. It says *2*.
-her: I'm one. I did think about giving you one, but I'd already done mine.
+her: Mine says *1*. I nearly swapped them, and then I thought, no, I'm the president.
 ? badge
 - proud | Tell her that the whole council wants one.
   her: Do they? They can have three, and four. I've done them up to forty. I got carried away.
@@ -194,32 +193,52 @@ You say that's a good rule.
 her: It's my favourite. I can't stand that. You've had a lovely time, and you're nearly out of the door, and then you've got to be sorry.
 ? rule
 - five | Offer her a rule five.
-  Yours is about not having to dance. She writes it down at once, and underlines it.
+  Yours is that nobody ever has to go first. She writes it down at once, and then she can't think who's going to read it out.
 - test | Test it. Go home.
-  You say well, I'm off. She claps both hands over her mouth. You get as far as the corner before you hear it.
+  You say well, I'm off. You can hear her not saying it. You get as far as the corner before she cracks.
   her: *SEE YOU THURSDAY!*
 
 # talk/met/3 | What you're good at
-her: What are you good at? I'm not asking for the club. I only like to know.
+her: What are you good at? Everybody's got one! The coal man can do the whole tide table!
 ? good
 - nothing | Tell her you can't think of anything.
   her: That's what everyone says! And then it turns out they can whistle through their nose!
 - maps | Tell her you're good at folding maps.
   her: You're *not*. Nobody is! Show me!
   It takes nine goes and most of the pavement. She holds the finished one up for the street to see.
-Then she makes you do an owl. She says everybody's got to do an owl. It turns out you've got a very good owl.
+Then it's owls. She says everybody's got an owl. It turns out you've got a very good one.
 
 # talk/met/4 | Four pigeons
 her: That one's you. The one on the end, looking as if it's left something on the stove. It's called Alderman.
-There are four pigeons on the wire, and she's done them all. There's Mrs. Ockley, with her chest out. There's Miss Tibbett, counting. The fat one's the number nine.
+There are four pigeons on the wire, and she's done them all. There's Mrs. Ockley, all puffed up. There's Miss Tibbett from the hall, counting. The wide one's the number nine tram.
 ? pigeon
 - hers | Ask which one's her.
   her: I'm not up there. I'm the one who gave them the bun.
 - name | Ask why it's called Alderman.
-  her: Because it's very thoughtful, and it's no good in the wind.
+  her: Because it *tries* so hard! It came down for the bun on Friday, and it missed the pavement!
 
-# talk/met/5 = talk/met/3
-# talk/met/6 = talk/met/6
+# talk/met/5 | Geoffrey
+% he = Geoffrey the pigeon
+There's a pigeon on the step of {work}, just past {her}'s broom. It's looking at your sandwich as though you owe it money.
+her: That's Geoffrey. He comes on Mondays. Don't look at him, he'll think it's lunch.
+? pigeon
+- bow | Bow to Geoffrey.
+  Geoffrey bows back. {her} drops the broom.
+  her: I've fed that bird for *ever*, and I've never had so much as a nod!
+- look | Look Geoffrey right in the eye.
+  It takes both of you and the broom to get your sandwich back, and you only get the sandwich's coat.
+  her: I did say. I said it in words.
+
+# talk/met/6 | What people are saying
+her: Is it true you arrested a goat?
+It isn't true.
+her: Only the woman at the tram stop says you had it by the horns, in your mayor's chain, at two in the morning, and it wept.
+? goat
+- deny | Tell her there wasn't any goat.
+  her: That's just what the woman said you'd say! She said you were ever so loyal to it.
+- grow | Tell her it was two goats.
+  She's already looking past you, for somebody to tell.
+  her: *Two!* Don't tell me any more! I want to get it wrong on my own!
 
 # talk/friend/1 | A good stick
 She's found a stick. It's straight, and it's got a sort of a handle.

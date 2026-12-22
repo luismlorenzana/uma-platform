@@ -33,7 +33,7 @@ const NEVER: [RegExp, string][] = [
   [/\b(canon|franchise|stand-in|bar is full|romance bar)\b/i, "the writers' or the game's words (UC9, UC34)"],
 ]
 /** Nothing in the friendship road may be read as romance. A reader checks the rest. */
-const ROMANCE = /\b(kiss\w*|lips|in love|love you|my love|darling|sweetheart|blush\w*|flirt\w*|courting|court you|romance|romantic|bedroom|undress\w*|swimsuit|swimwear|bare shoulder|strap|beautiful|gorgeous|handsome|cuddl\w*|marry|on a date|our date|heartbeat|breathless|holds? your hand|hand in hand|pyjamas|nightdress|nightclothes|(your|her) bed|bedtime|walk(ed|s)? (me|you) home|goodnight at (her|your|the) door|at her door)\b/i
+const ROMANCE = /\b(kiss\w*|lips|in love|love you|my love|darling|sweetheart|blush\w*|flirt\w*|courting|court you|romance|romantic|bedroom|undress\w*|swimsuit|swimwear|bare shoulder|strap|beautiful|gorgeous|handsome|cuddl\w*|marry|on a date|our date|heartbeat|breathless|holds? your hand|hand in hand|pyjamas|nightdress|nightclothes|(your|her) bed|bedtime|walk(ed|s)? (me|you) home|goodnight at (her|your|the) door|at her door|giving you one|on (her|your) knees|what you're getting into|(show|shows|showing) (you|me) (hers|mine|yours)|long moment)\b/i
 /** Faces that read as courting. */
 const COURTING = ['tender', 'loving', 'flustered', 'shy']
 const HE = /\b(he|him|his|himself)\b/i

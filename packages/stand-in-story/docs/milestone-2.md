@@ -6,7 +6,7 @@
 ## The short answer
 
 - **First, the small pieces the other tracks asked for today,** because their first playable slices wait on them.
-- **Then temperaments.** One voice is thin across 200 women. The road holds up, and *she* is the part that repeats.
+- **Then temperaments,** begun with Uma Farm's first friendship scenes. The road holds up, and *she* is the part that repeats.
 - **Then the party's chapters and their foes,** because each RPG needs words around its battles.
 - **Then townspeople and festivals,** which make a calendar feel like a place.
 - **The friends' road** for the Heroines this one isn't served to is written (UC68).
@@ -20,24 +20,27 @@
 | **Quest's RPG** | About 20 barks, a losing scene for each power, and 8 to 12 town people |
 | **Cyberpunk's RPG** | Written: the radio lines, and a line for a break, a kneel, a cover and a win |
 
-## 1. Temperaments: the same road, five ways to say it
+## 1. Temperaments: the same scene, five ways to be in it
 
-The Heroine in these roads is quick, proud, funny and direct. That suits perhaps a third of the 200. It fits worst on the
-reserved, the formal, the gentle and the grand.
+132 women share the friendship road, so that's where one voice repeats most. **Written for Uma Farm:** `met`, the six talks at Met, and
+`friend-1`, in four voices beside the first. Next: the same eight in Quest and Cyberpunk, then `friend-2`, `trusted` and `ending`.
 
-**What I'd do:** keep every scene and choice, and write her lines again in four more temperaments. Only *her* lines change,
-and only where she'd really say it differently: about 90 lines a road, chosen from the spine, the invitations and the talks.
-
-| Temperament | How she'd ask you to stay | Suits |
+| Temperament | When the poster falls on her head | What she can't say |
 |---|---|---|
-| **Bold** (written) | "I'm asking, by the way. That was me asking" | The quick, proud, funny ones |
-| **Cool** | "You may stay. ...I should like it if you stayed" | The reserved and the formal |
-| **Gentle** | "Would you? Only if you're not tired. I'd be glad" | The kind, the shy, the careful |
-| **Grand** | "I've decided. You'll find that I'm rarely wrong about furniture" | Queens, stars and generals |
-| **Sly** | "It's a pity about the last tram. I did so hope you'd miss it" | Schemers, flirts and scholars |
+| **Bold** (the road's own) | Tries the line again, louder | That nobody came |
+| **Cool** | "That is not where I put it" | That she was hoping. It comes out as a measurement |
+| **Gentle** | "Oh, sorry! Sorry. Were you trying to get past?" | What she'd like. You have to ask twice |
+| **Grand** | "It wished to be nearer the people" | That it's a small crowd |
+| **Sly** | "I was going to say *boo*" | Anything plain, until you wait |
 
-**What it needs:** `temperament` on each Heroine, from the Ranker's data or a first pass by the program session, and one new
-condition, `@if temperament = cool`. The pack grows by about a third.
+- **The choices and what they lead to are the same in all five,** so nothing that asks about a scene later can tell them apart. The
+  checker holds each to that, to the no-romance rule, and to having no line of hers that another voice says.
+- **Give each her own small facts.** Her own rule five, her own owl, her own reason the pigeon's called Alderman. A blind reader told the
+  five women apart at once, and still spotted every joke that had been copied across.
+- **Read it once for the second meaning.** She also found four lines that were innocent in my head and weren't on the page.
+
+**Who has which isn't settled.** Our data gives a temperament for 31 of the 200, and sorting the rest from the live books didn't work:
+five readers matched the ones we do have 23 times in 79. A person has to choose. Until then everyone is bold.
 
 ## 2. The party's chapters
 
