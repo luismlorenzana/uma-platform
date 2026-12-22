@@ -26,6 +26,7 @@ export default function Home() {
     })().catch(() => { if (live) setTrouble('Her story can’t be read right now. Check your connection.') })
     return () => { live = false }
   }, [library, heroine, story])
+  useEffect(() => { sound.music('music/day'); return () => sound.music(undefined) }, [sound])
   useEffect(() => { if (view.ready && !save) go('') }, [view.ready, save, go])
   if (!save || !heroine) return null
   if (story?.run) return (

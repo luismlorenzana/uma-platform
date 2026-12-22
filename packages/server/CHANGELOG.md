@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-server
 
+## 0.3.1
+
+### Patch Changes
+
+- A private pack also serves a file named by nothing but its whole SHA-256, such as `art/<64 hex>.png`, when its allowlist names it. Uma Cyberpunk's live book names its pictures that way, and all 186 were answered 404.
+
 ## 0.3.0
 
 ### Minor Changes

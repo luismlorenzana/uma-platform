@@ -1,12 +1,12 @@
 import type { ArtSlot, Look, Mood } from './art.js'
-import type { CastId, FoeSlot, HeroineId, PlaceId } from './ids.js'
+import type { CastId, FoeSlot, HeroineId, PieceId, PlaceId } from './ids.js'
 import type { SoundSlot } from './sound.js'
 
 /** Where someone stands in the frame. `away` leaves it. */
 export type Spot = 'left' | 'center' | 'right' | 'away'
 
 /** What a scene gives when it ends: a tier, a perk line, her ending, or a fact other scenes can ask about. */
-export type Earned = `tier/${Tier}` | `perk/${PerkName}` | 'ending' | `fact/${string}`
+export type Earned = `tier/${Tier}` | `perk/${(typeof PERKS)[PerkName]}` | 'ending' | `fact/${string}`
 
 export type Step =
   /** `say` is a cast id, or `her` for the scene's Heroine. */
@@ -14,7 +14,10 @@ export type Step =
   | { narrate: string }
   /** The player answers. `choice` names it, so a later `when` can ask. */
   | { choice: string; prompt?: string; options: Option[] }
-  /** `when` is a choice in this scene, or `<piece id>#<choice>` in one already played, or a `fact/<id>`. */
+  /**
+   * `when` is a choice in this scene, `<piece id>#<choice>` in one already played, `fact/<id>`, or `tier/<tier>`: whether
+   * the scene's Heroine is that close to you, or closer.
+   */
   | { when: string; is?: string; then: Step[]; else?: Step[] }
   /** A full picture over the place, until the next `show` or `place`. Null takes it down. */
   | { show: ArtSlot | null }
@@ -50,9 +53,10 @@ export interface Person {
   name: string
   /** What she's called in passing, when it isn't her name. */
   short?: string
-  /** Her work, for `{work}` and her page. */
+  /** Her work, for `{work}` and her page, with its article: `the tram depot`. */
   work?: string
   home?: PlaceId
+  /** Her party's number. Someone with one is a Heroine, and can be met. */
   party?: number
   /** A CSS colour: her name plate and her stand-in pictures. */
   colour?: string
@@ -79,6 +83,20 @@ export type Tier = (typeof TIERS)[number]
 /** The four perks and the tier that earns each. */
 export const PERKS = { friend: 'friend', trusted: 'trusted', dating: 'dating', trueLove: 'true-love' } as const satisfies Record<string, Tier>
 export type PerkName = keyof typeof PERKS
+/** Her line for a perk: `heroine/<id>/perk/true-love`. Named by the tier that earns it, since an id has no capitals. */
+export const perkPiece = (heroine: HeroineId, perk: PerkName): PieceId => `heroine/${heroine}/perk/${PERKS[perk]}`
+
+/**
+ * Who the borrowed road isn't for, and the few pieces of it they still get. Without this piece in a pack, nobody borrows.
+ * `serves` names a piece, or a folder of them: `battle/*`. The tracks that write and read it add `hold` to `PieceKinds`.
+ */
+export interface Hold { heroines: HeroineId[]; serves: string[]; why?: string }
+/** A piece of a road that's courting or past it. A Heroine who's a friend and never more has none, whoever wrote it (UC68). */
+export const isRomance = (name: string): boolean => /^(?:courtship$|true-love$|date\/|[a-z-]+\/(?:dating|true-love)(?:\/|$))/.test(name)
+/** What a scene may give a friend. */
+export const asFriends = (earned: readonly Earned[]): Earned[] => earned.filter((e) => !/^(?:tier|perk)\/(?:dating|true-love)$/.test(e))
+export const isHeld = (hold: Hold, heroine: HeroineId, name: string): boolean =>
+  hold.heroines.includes(heroine) && !hold.serves.some((s) => s === name || (s.endsWith('/*') && name.startsWith(s.slice(0, -1))))
 
 /** The pieces a complete road has. A checker counts these; a stand-in covers them all. */
 export const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship',

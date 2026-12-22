@@ -31,8 +31,11 @@ export function safeReleasePath(raw: string): string | null {
 export const releaseCacheControl = (path: string): string =>
   path.startsWith('files/') ? 'private, max-age=31536000, immutable' : 'private, no-cache'
 
-/** A name carrying its content hash: `<stem>.<8 or more hex>.<ext>`. */
-export const isHashNamed = (path: string): boolean => /\.[a-f0-9]{8,64}\.[a-z0-9]+$/.test(path)
+/**
+ * A name carrying its content hash: `<stem>.<8 or more hex>.<ext>`, or nothing but a whole SHA-256, `<64 hex>.<ext>`. A
+ * shorter name on its own could be anything, such as an id (`10070301.webp`), so it isn't one.
+ */
+export const isHashNamed = (path: string): boolean => /(?:\.[a-f0-9]{8,64}|(?:^|\/)[a-f0-9]{64})\.[a-z0-9]+$/.test(path)
 
 /**
  * A private pack's allowlist. A string allows that exact file: an index such as `enemies.json`, revalidated on every

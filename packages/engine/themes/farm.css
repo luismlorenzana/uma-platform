@@ -9,3 +9,5 @@
 }
 .ue-frame[data-game='farm'] .ue-box:not([data-kind='narrate']) { border-width: 1.5px; box-shadow: 0 .6em 2.4em rgb(0 0 0 / .4), inset 0 0 2.4em rgb(246 185 91 / .09); }
 .ue-frame[data-game='farm'] .ue-name { border-radius: 99em; }
+/* The Hollow keeps its own sound button in the corner, so the menu stands beside it. */
+.ue-frame[data-game='farm'] .ue-scene[data-fighting] .ue-tools { right: calc(var(--edge-x) + 52px); }

@@ -10,6 +10,7 @@ export interface Stage {
   /** React's `act`. */
   act(work: () => void): Promise<void>
 }
+/** `home` is all the words on the main screen it came back to. */
 export interface Playthrough { title: string; leftAt: number; cameBackAt: number; end: string; home: string }
 
 export async function playFirstScene({ open, settle, act }: Stage, name = 'Rook'): Promise<Playthrough> {
@@ -52,6 +53,7 @@ export async function playFirstScene({ open, settle, act }: Stage, name = 'Rook'
   const end = await wait('What it gave', () => document.querySelector<HTMLButtonElement>('.ue-earned'))
   const given = end.querySelector('b')?.textContent ?? ''
   await act(() => end.click())
-  const home = await wait('The main screen', () => document.querySelector('.ue-home')?.textContent)
+  // Whichever track's main screen it is: something to read, once the card is gone and nothing is loading.
+  const home = await wait('The main screen', () => !document.querySelector('.ue-earned, .ue-scene, .ue-wait') && document.querySelector('.ue-root')?.textContent?.trim())
   return { title, leftAt, cameBackAt, end: given, home }
 }
