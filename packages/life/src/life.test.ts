@@ -2,7 +2,7 @@ import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type
 import { describe, expect, it } from 'vitest'
 import {
   bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
-  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, TUNINGS, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState,
+  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
 
@@ -336,24 +336,19 @@ describe('her road', () => {
       // And she's still good company.
       expect(go({ ...base, part: 'evening' }, { type: 'life/evening', as: 'supper', with: [her] }, which).evening!.as).toBe('supper')
     })
-    it.each(GAMES)('%s: can be trusted, once those scenes are written', (which) => {
+    it.each(GAMES)('%s: stops authored progression at Trusted when courtship is unavailable', (which) => {
       const her = restricted[0]!, g = game(which, { [her]: bond({ tier: 'friend', steps: 4, together: 4, aboard: true }) })
       g.send({ type: 'life/cast', cast: { ...cast, [her]: { held: true, upTo: 'trusted' } } })
       expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'trusted', ready: true })
       g.scene(her, 'trusted', ['tier/trusted'])
-      expect(bondOf(g.state(), her).tier).toBe('trusted')
-      // Then an ending of her own, some time later, and it's the end of the scenes but not of her.
-      expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'ending', done: 0, of: TUNINGS[which].friendEnding.together, ready: false })
-      const later = { ...g.state(), bonds: { ...g.state().bonds, [her]: { ...g.state().bonds[her]!, together: 5 } } }
-      expect(nextWith(later, which, her)).toMatchObject({ step: 'ending', ready: true })
+      const settled = g.state().bonds[her]!
+      expect(settled).toMatchObject({ tier: 'trusted', steps: 5 })
+      const later = { ...g.state(), bonds: { ...g.state().bonds, [her]: { ...settled, together: 5 } } }
+      expect(nextWith(later, which, her)).toBeUndefined()
       g.scene(her, 'ending', ['ending'])
-      expect(g.state().bonds[her]).toMatchObject({ tier: 'trusted', steps: STEPS.length }); expect(nextWith(g.state(), which, her)).toBeUndefined()
-      g.send({ type: 'life/cast', cast: g.state().cast })
-      expect(nextWith(g.state(), which, her)).toBeUndefined()
-      // Without knowing that her road stops at Trusted, no ending is offered: it might be a romance's.
-      expect(nextWith({ ...later, cast: { ...cast, [her]: { held: true } } }, which, her)).toBeUndefined()
+      expect(g.state().bonds[her]).toEqual(settled)
     })
-    it.each(GAMES)('%s: ninety days of spending time together reach the ending', (which) => {
+    it.each(GAMES)('%s: ninety days of spending time together stop at Trusted', (which) => {
       const all = madeCast(40), one = restricted[0]!, { ['actor-0']: first, ...others } = all
       const { told, state } = simulate(which, 'devoted', 7, 90, { [one]: { ...first, held: true, upTo: 'trusted', party: first!.party! }, ...others }, one)
       expect(state.bonds[one]!.tier).toBe('trusted'); expect(told.nights).toBe(0); expect(told.stuck).toEqual([])

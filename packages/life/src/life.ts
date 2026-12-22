@@ -132,8 +132,9 @@ export const habitOf = (heroine: HeroineId, what: string, where: string): string
 export const TIERS_BY_STEP: Partial<Record<RoadStep, Tier>> = { met: 'met', 'friend-1': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
 /** Scenes that keep the tier they're in still belong to it, so a road that stops at Friend stops before `trusted`. */
 const NEEDS: Record<RoadStep, Tier> = { met: 'met', 'friend-1': 'friend', 'friend-2': 'friend', 'friend-3': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love', ending: 'true-love' }
-/** What a step asks for. A friend and no more has no courtship on her road, and her ending asks only for her trust (UC68). */
-const needs = (step: RoadStep, held: boolean): Tier | undefined => (!held ? NEEDS[step] : step === 'courtship' || step === 'true-love' ? undefined : step === 'ending' ? HELD_TIER : NEEDS[step])
+/** Only steps through Trusted are available when courtship content is unavailable. */
+const needs = (step: RoadStep, held: boolean): Tier | undefined =>
+  !held || hasTier(HELD_TIER, NEEDS[step]) ? NEEDS[step] : undefined
 
 const ABOARD = STEPS.indexOf('friend-2'), COURTSHIP = STEPS.indexOf('courtship')
 
@@ -149,12 +150,10 @@ export interface NextWithHer {
 /** What's next on her road. Nothing when it's all behind you, or when nothing more is written for her. */
 export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], heroine: HeroineId): NextWithHer | undefined {
   const bond = bondOf(state, heroine), entry = state.cast[heroine], held = isHeld(state.cast, heroine), step = STEPS.find((s, i) => i >= bond.steps && needs(s, held) && !entry?.missing?.includes(s))
-  // A road that goes past Trusted was written as a romance from its first scene, so none of it is hers. And her ending has to be
-  // an ending earned after Trusted when courtship content is unavailable.
+  // A road that goes past Trusted is a courtship route from its first scene.
   if (held && entry?.upTo && !hasTier(HELD_TIER, entry.upTo)) return undefined
-  if (held && step === 'ending' && entry?.upTo !== HELD_TIER) return undefined
   if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, needs(step, held)!))) return undefined
-  const pace = held && step === 'ending' ? TUNINGS[game].friendEnding : TUNINGS[game].pace[step]
+  const pace = TUNINGS[game].pace[step]
   const [have, of] = pace.dates ? [bond.dates, pace.dates] : [bond.together, pace.together]
   const done = Math.min(have, of)
   // In Uma Cyberpunk `friend-2` is when she comes aboard (UC66). Everything after it happens on the ship.

@@ -26,8 +26,6 @@ export interface Tuning {
   moods: readonly DayMood[]
   waysOffered: number
   pace: Readonly<Record<RoadStep, Pace>>
-  /** Together time needed after Trusted when courtship content is unavailable (LF35). */
-  friendEnding: Pace
 
   /** Her bar's points for each thing you do together. */
   bar: { talk: number; hand: number; eat: number; outing: number; introduce: number; road: number; lands: number; supper: number; out: number; festival: number; birthday: number; notTonight: number }
@@ -51,7 +49,6 @@ const TUNING: Tuning = {
     // True Love opens her ending, with nothing more to fill (UC56).
     ending: { together: 0 },
   },
-  friendEnding: { together: 5 },
   bar: { talk: 10, hand: 15, eat: 20, outing: 25, introduce: 10, road: 10, lands: 5, supper: 25, out: 25, festival: 25, birthday: 25, notTonight: 10 },
   threads: 4,
   newFaces: 2,
