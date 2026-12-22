@@ -88,9 +88,9 @@ export const perkPiece = (heroine: HeroineId, perk: PerkName): PieceId => `heroi
 
 /**
  * Who the borrowed road isn't for, and the few pieces of it they still get. Without this piece in a pack, nobody borrows.
- * `serves` names a piece, or a folder of them: `battle/*`.
+ * `serves` names a piece, or a folder of them: `battle/*`. The tracks that write and read it add `hold` to `PieceKinds`.
  */
-export interface Hold { heroines: HeroineId[]; serves: string[]; why: string }
+export interface Hold { heroines: HeroineId[]; serves: string[]; why?: string }
 export const isHeld = (hold: Hold, heroine: HeroineId, name: string): boolean =>
   hold.heroines.includes(heroine) && !hold.serves.some((s) => s === name || (s.endsWith('/*') && name.startsWith(s.slice(0, -1))))
 

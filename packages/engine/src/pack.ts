@@ -1,5 +1,5 @@
 import type { Game, HeroineId, PieceId, Source } from './ids.js'
-import type { DateCard, Foe, Hold, Line, Person, Place, Scene } from './scene.js'
+import type { DateCard, Foe, Line, Person, Place, Scene } from './scene.js'
 
 /** Points at one immutable release, by name and by the hash of its manifest. A save keeps these, never content. */
 export interface PackRef { release: string; sha256: string }
@@ -28,7 +28,6 @@ export interface PieceKinds {
   place: Place
   foe: Foe
   date: DateCard
-  hold: Hold
 }
 export type PieceKind = keyof PieceKinds & string
 

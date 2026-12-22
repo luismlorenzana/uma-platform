@@ -152,9 +152,9 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
   /** The hold, or undefined when this pack has no road to borrow. A pack that doesn't say who it's not for lends to nobody. */
   async function hold(): Promise<Hold | undefined> {
     if (!lends) return undefined
-    const piece = await standIn!.find(HOLD)
-    const data = piece?.kind === 'hold' ? (piece as Piece<'hold'>).data : undefined
-    return Array.isArray(data?.heroines) && Array.isArray(data.serves) ? data : undefined
+    const piece = await standIn!.find(HOLD) as { kind: string; data: unknown } | undefined
+    const data = piece?.kind === 'hold' ? piece.data as Partial<Hold> : undefined
+    return Array.isArray(data?.heroines) && Array.isArray(data.serves) ? data as Hold : undefined
   }
   async function borrowed(id: PieceId): Promise<Piece | undefined> {
     const her = split(id)

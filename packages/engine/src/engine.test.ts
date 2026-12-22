@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ANYONE, artResolver, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, memoryFiles,
   lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
-  type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
+  type ArtIndex, type CloudSave, type Hold, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
 const REF = { release: 'r1', sha256: 'a'.repeat(64) }
 const player = { name: 'Rook', pronouns: 'they' } as const
@@ -22,6 +22,11 @@ const bridge: Scene = {
     { say: 'her', line: 'Home.' },
     { earn: 'fact/walked-home' },
   ],
+}
+
+// As the tracks that use it do.
+declare module './index.js' {
+  interface PieceKinds { hold: Hold }
 }
 
 describe('reading a scene', () => {
