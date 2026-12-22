@@ -1,7 +1,7 @@
 # Ranker roster identity cutover
 
-UC73 and P278 define the first shared original Heroine roster. [Edition 1](../canon/heroines.json) covers 200 souls.
-The private crosswalk and the neutral version 1 feed were installed from the same reviewed inputs.
+UC73 and P278 established the shared Heroine roster. [Roster revision 2](../canon/heroines.json) covers 200 souls.
+UC74 and P279 replace seven display names inherited from working cast registers with original Uma names.
 
 ## Coverage
 
@@ -19,8 +19,8 @@ identities, with zero unmatched, ambiguous or repeated legacy references in thos
 | Excluded identities | 708, including 702 outside the official roster |
 | Additional outfits of currently placed souls | 9 |
 | Shared enemy slots and populated picks | 90 and 1 |
-| Existing in-world names retained | 7 |
-| New original names | 193 |
+| Original display names in the current roster | 200 |
+| Display names revised by UC74 | 7 |
 | Disputed identities or names in the approved cast check | 0 |
 | Directed relationships carried into the neutral feed | 480 |
 
@@ -54,9 +54,10 @@ for games, story and art. Use `--check` for counts and `--previous <roster>` for
 and traits against approved original writing before passing the documents to this tool. It checks the field contract and
 coverage. It has no access to source records. Export revision pins identify the roster and placement documents separately.
 
-The installed feed is `gs://uma-platform-content/ranker/neutral-roster/v1.json`. It includes independent placement and
-roster revisions, party membership for Ranker and each of the three books, and directed relationship edges. `ranker:pull`
-mirrors it at `content/authoring/ranker/neutral-roster/v1.json`.
+The current feed is `gs://uma-platform-content/ranker/neutral-roster/v2.json`. `ranker:pull` mirrors it at
+`content/authoring/ranker/neutral-roster/v2.json`. Use roster revision 2 and placement revision 1. The correction changed
+seven display names from the prior neutral feed and carried forward the IDs, placements, party memberships, and directed
+relationships.
 
 | Active reader | Switch still pending |
 |---|---|

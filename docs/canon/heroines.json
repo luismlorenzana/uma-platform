@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "revision": 1,
+  "revision": 2,
   "souls": [
     {
       "id": "soul-02d9705a-1ea7-453b-950e-c1bed10b1a04",
@@ -463,7 +463,7 @@
     },
     {
       "id": "soul-385b44d2-693b-40b7-a4c8-9c9172fa8854",
-      "displayName": "Quicksand",
+      "displayName": "Nesta Wickmarsh",
       "keywords": [
         "dry-witted",
         "unfussy",
@@ -562,7 +562,7 @@
     },
     {
       "id": "soul-461a9418-1d2f-4477-a05e-5e9cf33cd8d2",
-      "displayName": "Fu Hua",
+      "displayName": "Rima Fernward",
       "keywords": [
         "outspoken",
         "reflective",
@@ -697,7 +697,7 @@
     },
     {
       "id": "soul-531d91f0-8b7a-430b-a271-0475df450c05",
-      "displayName": "Nicole Demara",
+      "displayName": "Odelia Flintbriar",
       "keywords": [
         "vigilant",
         "fond",
@@ -769,7 +769,7 @@
     },
     {
       "id": "soul-5a07f974-d389-432a-90c2-f9c4571b0452",
-      "displayName": "Thelema",
+      "displayName": "Eleri Mallowbank",
       "keywords": [
         "scrappy",
         "detail-minded",
@@ -814,7 +814,7 @@
     },
     {
       "id": "soul-64c042f7-eda5-4656-981b-232de6f8a7ce",
-      "displayName": "Orphie",
+      "displayName": "Maelin Driftcombe",
       "keywords": [
         "steadfast",
         "disciplined",
@@ -1075,7 +1075,7 @@
     },
     {
       "id": "soul-8fc6fc3d-ad51-4f6f-9ca4-f409864eb121",
-      "displayName": "Griseo",
+      "displayName": "Roenna Craneholt",
       "keywords": [
         "ambitious",
         "warmhearted",
@@ -1255,7 +1255,7 @@
     },
     {
       "id": "soul-acad821a-facd-4dfe-9cbc-a70dcfff6aa6",
-      "displayName": "Topaz",
+      "displayName": "Tirza Mossweir",
       "keywords": [
         "unassuming",
         "methodical",

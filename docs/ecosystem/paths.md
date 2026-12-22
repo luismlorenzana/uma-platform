@@ -60,7 +60,7 @@
 | Path | What it holds | Who writes it |
 |---|---|---|
 | `uma-platform/content/authoring/ranker/plan.json` | The Ranker's plan: the official roster, the tiers, the parties, the enemy picks | The owner, in the Ranker |
-| `uma-platform/content/authoring/ranker/neutral-roster/v1.json` | The private neutral roster feed mirrored by ranker:pull | Uma Roster Identity Cutover |
+| `uma-platform/content/authoring/ranker/neutral-roster/v2.json` | The private neutral roster feed mirrored by ranker:pull | Uma Roster Identity Cutover |
 | `uma-platform/content/authoring/sprites` | Uma sprite sources and approvals | uma-platform |
 | `uma-platform/content/release` | The local master data release | uma-platform |
 

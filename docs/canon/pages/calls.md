@@ -1,4 +1,4 @@
-# All calls · UC1–UC73
+# All calls · UC1–UC74
 
 > **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), what the rebuild needed settled (UC63–UC68), and what its designs brought in (UC69–UC72).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
@@ -213,6 +213,7 @@ QN26, W129-3 and CN43 ([what the handbacks asked](release.md#what-the-handbacks-
 | Call | What it says |
 |---|---|
 | **UC73** | **One original in-world identity per Heroine.** The [shared roster](heroines.md) gives each soul an opaque ID, a display name and a few original personality keywords. The ID follows her through all three games and all her outfits. Ranker placements keep tier and slot separately and use Group 1 through Group 5 downstream. Edition 1 covers the 200 Tier 1–4 souls. |
+| **UC74** | **Seven display names become original Uma names.** Roster revision 2 replaces names inherited from working cast registers. The same souls retain their IDs, personality keywords, placements, and authored cast memberships. |
 
 ## Next to settle with the owner
 
