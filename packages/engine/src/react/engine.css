@@ -65,6 +65,8 @@
 @keyframes ue-rise { from { opacity: 0; transform: translateY(.8em); } }
 .ue-line { font-size: 1.13em; line-height: 1.48; text-wrap: pretty; }
 .ue-rest { visibility: hidden; }
+.ue-root em { font-style: italic; font-weight: 700; }
+:is(.ue-box[data-kind='narrate'], .ue-box[data-kind='thought'], .ue-log li:not(:has(b))) em { font-style: normal; }
 .ue-name { position: absolute; left: 1.25em; top: 0; translate: 0 -58%; padding: .12em .95em; font: 700 1em/1.55 var(--ue-display); color: var(--ue-on-accent); background: var(--ue-her, var(--ue-accent)); border-radius: calc(var(--ue-round) * .7); box-shadow: 0 .15em .6em rgb(0 0 0 / .4); }
 .ue-name small { font: 500 .78em var(--ue-body); opacity: .8; }
 .ue-box[data-side='right'] .ue-name { left: auto; right: 1.25em; }
@@ -99,7 +101,7 @@
 @keyframes ue-card { 0% { opacity: 0; transform: translateX(-1em); } 14%, 76% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 /* --- sheets, settings, saves --------------------------------------------- */
-.ue-veil { position: absolute; inset: 0; z-index: 20; display: grid; place-items: center; padding: max(.6em, var(--inset-top)) var(--edge-x) max(.6em, var(--inset-bottom)); background: rgb(0 0 0 / .56); animation: ue-in .18s ease both; }
+.ue-veil { position: absolute; inset: 0; z-index: 20; display: grid; grid-template-rows: minmax(0, 1fr); place-items: center; padding: max(.6em, var(--inset-top)) var(--edge-x) max(.6em, var(--inset-bottom)); background: rgb(0 0 0 / .56); animation: ue-in .18s ease both; }
 .ue-sheet { width: min(36em, 100%); max-height: 100%; display: flex; flex-direction: column; background: color-mix(in srgb, var(--ue-night) 94%, var(--ue-accent)); border: 1px solid var(--ue-panel-edge); border-radius: var(--ue-round); box-shadow: 0 1em 3em rgb(0 0 0 / .6); animation: ue-rise .22s ease both; }
 .ue-sheet[data-wide] { width: min(50em, 100%); height: 100%; }
 .ue-sheet > header { display: flex; align-items: center; justify-content: space-between; padding: .2em .4em .2em 1.2em; border-bottom: 1px solid var(--ue-panel-edge); }
@@ -107,7 +109,7 @@
 .ue-close { position: relative; width: 48px; height: 48px; }
 .ue-close::before, .ue-close::after { content: ''; position: absolute; left: 30%; right: 30%; top: 50%; height: 2px; background: currentcolor; rotate: 45deg; }
 .ue-close::after { rotate: -45deg; }
-.ue-sheet-body { padding: .9em 1.2em 1.1em; overflow: auto; overscroll-behavior: contain; display: grid; gap: .8em; align-content: start; }
+.ue-sheet-body { min-height: 0; padding: .9em 1.2em 1.1em; overflow: auto; overscroll-behavior: contain; display: grid; gap: .8em; align-content: start; }
 .ue-log { display: grid; gap: .65em; user-select: text; -webkit-user-select: text; }
 .ue-log li { display: grid; grid-template-columns: 8.5em 1fr; gap: 1em; }
 .ue-log b { text-align: right; color: var(--ue-accent); font-weight: 700; }
@@ -115,6 +117,9 @@
 .ue-settings { display: grid; gap: .55em; }
 .ue-setting { display: grid; grid-template-columns: 9em 1fr; align-items: center; gap: 1em; min-height: 44px; }
 .ue-setting input { width: 100%; height: 44px; accent-color: var(--ue-accent); }
+.ue-loud { grid-template-columns: 9em 1fr 4.6em; }
+.ue-loud button { min-height: 44px; font-size: .9em; font-weight: 600; background: color-mix(in srgb, var(--ue-night) 72%, transparent); border: 1px solid var(--ue-panel-edge); border-radius: calc(var(--ue-round) * .8); }
+.ue-loud button[aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); border-color: transparent; }
 .ue-segments { display: flex; gap: .3em; flex-wrap: wrap; }
 .ue-segments button { flex: 1; min-height: 44px; padding: 0 .8em; font-size: .9em; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--ue-night) 72%, transparent); border: 1px solid var(--ue-panel-edge); border-radius: calc(var(--ue-round) * .8); }
 .ue-segments [aria-pressed='true'] { background: var(--ue-accent); color: var(--ue-on-accent); border-color: transparent; }

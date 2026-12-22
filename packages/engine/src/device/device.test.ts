@@ -124,6 +124,18 @@ describe('a playthrough on one device', () => {
     expect((await later.running())!.piece.source).toBe('authored')
     expect([...tiersEarned(storyOf(later), 'mara')]).toEqual(['met'])
   })
+  it('never takes a held Heroine past friendship, whatever her scene says it gives', async () => {
+    const giving: Piece<'scene'> = { ...met('authored', ''), id: 'heroine/mara/friend-2', data: { title: 'T', place: 'here', cast: ['mara'], steps: [{ say: 'her', line: 'Hi.' }, { earn: 'tier/trusted' }, { earn: 'tier/dating' }] } }
+    const hold = { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: ['mara'], serves: [] } } as unknown as Piece
+    const low = await buildPack({ game: 'farm', source: 'stand-in', release: 's5', pieces: [mara, hold] })
+    const high = await buildPack({ game: 'farm', source: 'authored', release: 'a5', pieces: [giving] })
+    const { library, pins } = await openContent('farm', memoryFiles(low.files, high.files), sample)
+    const { session } = await phone({ library, pins })
+    session.begin(player)
+    await session.play('heroine/mara/friend-2')
+    ;(await session.running())!.next()
+    expect([...tiersEarned(storyOf(session), 'mara')]).toEqual(['trusted'])
+  })
   it('starts a scene again when its words are gone everywhere', async () => {
     const { session, db } = await phone()
     session.begin(player)

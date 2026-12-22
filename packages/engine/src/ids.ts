@@ -26,4 +26,6 @@ export const isGame = (value: unknown): value is Game => (GAMES as readonly unkn
 export const heroinePiece = (heroine: HeroineId, name: string): PieceId => `heroine/${heroine}/${name}`
 export const personPiece = (person: CastId): PieceId => `person/${person}`
 export const placePiece = (place: PlaceId): PieceId => `place/${place}`
+/** The road every Heroine can borrow from while her own isn't written: `heroine/anyone/met`. Never her authored one. */
+export const ANYONE: HeroineId = 'anyone'
 export const foePiece = (slot: FoeSlot): PieceId => `foe/${slot}`

@@ -7,8 +7,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { buildPack, checkPieces, GAMES, memoryFiles, type Game, type Piece, type StoryState } from '../index.js'
 import { NextDatabase, openStore } from '../device/index.js'
 import { samplePack, samplePieces, SAMPLES } from '../sample.js'
-import { frameLayout, NextApp, type Extension, type GameWords } from './index.js'
-import { autoWait, beatsOf } from './typing.js'
+import { frameLayout, NextApp, useNext, type Extension, type GameWords } from './index.js'
+import { autoWait, beatsOf, emphasis, unstarred } from './typing.js'
 
 const words: GameWords = { title: 'Uma Test', tagline: 'A test', office: 'the Mayor', askName: 'What do they call you?', askHeroine: 'Who first?', begin: 'New game',
   tiers: { met: 'You two have met', friend: 'Friends', trusted: 'She trusts you', dating: 'Together', 'true-love': 'True love' } }
@@ -22,14 +22,14 @@ let root: Root | undefined
 afterEach(async () => { await act(async () => { root?.unmount() }); root = undefined; document.body.innerHTML = '' })
 
 let n = 0
-async function open(game: Game, { db = new NextDatabase(game, `app-${n++}`), at = '/next', extensions = [] as Extension[], files = new Map<string, Uint8Array>() } = {}) {
+async function open(game: Game, { db = new NextDatabase(game, `app-${n++}`), at = '/next', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined } = {}) {
   await act(async () => { root?.unmount() })
   const box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   const { ref, read } = await samplePack(game)
   await db.notes.put({ key: 'settings', value: { text: 'whole', still: true } })
   await act(async () => {
-    root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/next/*', element: createElement(NextApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read },
+    root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/next/*', element: createElement(NextApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read }, ...(sound !== undefined && { sound }),
       open: { db, cloud: false, files: { read: memoryFiles(files), picture: async (p) => p } } }) }))))
   })
   await settle()
@@ -141,6 +141,100 @@ describe('the shell', () => {
     await open('farm', { db, extensions: [rpg], at: '/next/rpg' })
     expect(text()).toContain('Into the dark')
   })
+  const hers = (name: string, steps: Piece<'scene'>['data']['steps']): Piece => ({ id: `heroine/mara/${name}`, kind: 'scene', source: 'stand-in', heroine: 'mara', data: { title: name, place: 'here', cast: ['mara'], steps } })
+  const packed = async (...pieces: Piece[]) => (await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces: [{ id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara' } }, ...pieces] })).files
+  const start = async () => { await press('New game'); await type('Rook'); await press('That’s me'); await press('Mara') }
+
+  it('runs her first chapter into her second, and lets a lost fight be tried again', async () => {
+    let fights = 0
+    const names: string[] = []
+    const rpg: Extension = { id: 'rpg', battle: { fights: { opening: 'last-lift' }, load: async () => ({ default: ({ encounter, onDone }) => {
+      const won = fights > 0
+      names.push(encounter)
+      return createElement('button', { onClick: () => { fights++; onDone({ encounter, won, fought: ['mara'], barSpent: {}, moments: [] }) } }, 'Strike')
+    } }) } }
+    const files = await packed(hers('opening-1', [{ say: 'her', line: 'It starts.' }]), hers('opening-2', [{ say: 'her', line: 'Behind me!' }, { battle: 'opening' }, { say: 'her', line: 'We won.' }, { earn: 'tier/met' }]))
+    const db = await open('farm', { files, extensions: [rpg] })
+    await start()
+    expect(line()).toContain('It starts.')
+    await press('Next')
+    expect(line()).toContain('Behind me!')
+    await press('Next')
+    // Only the menu stays while a fight is on.
+    expect([...document.querySelectorAll('.ue-tools button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Menu'])
+    await press('Strike')
+    expect(text()).toContain('Get up and try again')
+    await press('Get up'); await press('Strike')
+    expect(line()).toContain('We won.')
+    // The game's own name for it, there and back.
+    expect(new Set(names)).toEqual(new Set(['last-lift']))
+    await press('Next')
+    expect(text()).toContain('You two have met')
+    await settle(20)
+    expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).played.map((p) => p.answers)).toEqual([{}, { 'battle:opening': 'won' }])
+  })
+  it('is silent until sound is switched on: nothing plays, loads or offers a control', async () => {
+    const made = vi.fn(), asked: string[] = []
+    vi.stubGlobal('AudioContext', class { constructor() { made() } })
+    const files = { 'music/title': { path: 'music/title', sha256: '', bytes: 1, seconds: 1 } }
+    let told: boolean | undefined, muted: boolean | undefined
+    const tunes: Extension = { id: 'tunes', layers: async ({ hasSound }) => { told = hasSound; return { sounds: [{ index: { schema: 1, game: 'farm', source: 'stand-in', release: 'r', files }, read: async (p) => { asked.push(p); return new Uint8Array() } }] } } }
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => {
+      const { sound, settings, set } = useNext()
+      muted = settings.muted
+      return createElement('button', { onClick: () => { set({ muted: false }); sound.play('effect/hit'); void sound.load(['music/title']); onDone({ encounter, won: true, fought: [], barSpent: {}, moments: [] }) } }, 'Strike')
+    } }) } }
+    await open('farm', { files: await packed(hers('met', [{ sound: 'music/title' }, { battle: 'b' }, { say: 'her', line: 'Quiet again.' }])), extensions: [tunes, rpg] })
+    await start(); await press('Strike'); await press('Menu')
+    expect(document.querySelector('.ue-settings')?.textContent).toContain('Words appear')
+    expect(document.querySelector('.ue-settings')?.textContent).not.toMatch(/sound|music|places|effects/i)
+    expect({ told, muted, made: made.mock.calls.length, asked }).toEqual({ told: false, muted: true, made: 0, asked: [] })
+    vi.unstubAllGlobals()
+  })
+  it('plays music on the title, and hands it back after a fight', async () => {
+    const asked: (string | undefined)[] = []
+    class Quiet { state = 'running'; currentTime = 0; destination = {}; createGain() { return { gain: { value: 0, setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} } } createOscillator() { return { frequency: {}, connect() {}, start() {}, stop() {} } }
+      createBufferSource() { return { connect() {}, start() {}, stop() {} } } async decodeAudioData(b: ArrayBuffer) { asked.push(new TextDecoder().decode(b)); return {} } async resume() {} async suspend() {} async close() {} }
+    vi.stubGlobal('AudioContext', Quiet)
+    const files = Object.fromEntries(['music/title', 'music/tender', 'music/fight'].map((slot) => [slot, { path: slot, sha256: '', bytes: 1, seconds: 1 }]))
+    const tunes: Extension = { id: 'tunes', layers: async () => ({ sounds: [{ index: { schema: 1, game: 'farm', source: 'stand-in', release: 'r', files }, read: async (p) => new TextEncoder().encode(p) }] }) }
+    let heard: (slot: string | undefined) => void = () => {}
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => {
+      const { sound } = useNext()
+      heard = (slot) => sound.music(slot as `music/${string}`)
+      return createElement('button', { onClick: () => { sound.music('music/fight'); onDone({ encounter, won: true, fought: [], barSpent: {}, moments: [] }) } }, 'Strike')
+    } }) } }
+    await open('farm', { files: await packed(hers('met', [{ sound: 'music/tender' }, { battle: 'b' }, { say: 'her', line: 'Quiet again.' }])), extensions: [tunes, rpg], sound: true })
+    expect(asked).toEqual(['music/title'])
+    await start(); await press('Strike')
+    expect(line()).toContain('Quiet again.')
+    // The scene never touched the fight's music while it was on, and took its own back at the end.
+    expect(asked).toEqual(['music/title', 'music/fight', 'music/tender'])
+    heard(undefined)
+    vi.unstubAllGlobals()
+  })
+  it('goes on from a lost fight when the scene has words for it', async () => {
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => createElement('button', { onClick: () => onDone({ encounter, won: false, fought: [], barSpent: {}, moments: [] }) }, 'Fall') }) } }
+    await open('farm', { files: await packed(hers('met', [{ battle: 'b', lost: [{ say: 'her', line: 'Up you get.' }] }])), extensions: [rpg] })
+    await start(); await press('Fall')
+    expect(line()).toContain('Up you get.')
+  })
+  it('takes pictures loaded on demand, and lets a track show a new tier its own way', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const drew: string[] = []
+    const art: Extension = { id: 'art', layers: async (about) => ({ art: [{ source: 'stand-in', find: (key, slot) => { drew.push(`${key} ${about.person(slot.subject)?.name ?? ''}`); return slot.kind === 'portrait' ? { url: 'data:,drawn', width: 525, height: 700 } : undefined } }] }) }
+    const broken: Extension = { id: 'broken', layers: async () => { throw new Error('offline') } }
+    const life: Extension = { id: 'life', earned: { load: async () => ({ default: ({ tier, heroine, onDone }) => createElement('button', { onClick: onDone }, `${heroine} is now ${tier}`) }) } }
+    await open('farm', { files: await packed(hers('met', [{ say: 'her', line: 'Not *that* one.' }, { earn: 'tier/met' }])), extensions: [art, broken, life] })
+    await start()
+    expect(document.querySelector('.ue-figure img')?.getAttribute('src')).toBe('data:,drawn')
+    expect(drew.some((d) => d.startsWith('portrait/mara') && d.endsWith('Mara'))).toBe(true)
+    expect(line()).toBe('Mara: Not that one.')
+    expect(document.querySelector('.ue-line em')?.textContent).toBe('that')
+    await press('Next'); await press('mara is now met')
+    expect(document.querySelector('.ue-home')).not.toBeNull()
+    quiet.mockRestore()
+  })
   it('keeps a screen that breaks away from the rest', async () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
     await open('farm', { at: '/next/bad', extensions: [{ id: 'bad', screens: [{ path: 'bad', title: 'Bad', load: async () => ({ default: () => { throw new Error('no') } }) }] }] })
@@ -159,6 +253,10 @@ describe('the frame and the pace', () => {
   it('turns on an upright phone, safe areas included', () => {
     expect(frameLayout(390, 844, { top: 59, right: 0, bottom: 34, left: 0 })).toMatchObject({ turned: true, width: 844, height: 390, insets: { left: 59, right: 34, top: 0, bottom: 0 } })
     expect(frameLayout(844, 390)).toMatchObject({ turned: false, width: 844, height: 390 })
+  })
+  it('leans on a starred word, and leaves a lone star alone', () => {
+    expect(emphasis('*Twice!* he said, 5 * 3 *times*')).toEqual([{ text: 'Twice!', lean: true }, { text: ' he said, 5 * 3 ', lean: false }, { text: 'times', lean: true }])
+    expect(unstarred('a *b* c')).toBe('a b c')
   })
   it('rests after a sentence, and not at the end of the line', () => {
     const at = beatsOf('No. Go.')

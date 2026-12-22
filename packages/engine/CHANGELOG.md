@@ -1,5 +1,20 @@
 # @luismlorenzana/uma-engine
 
+## 0.3.1
+
+### Patch Changes
+
+- Sound is switched off in every game until `SOUND_ON` says otherwise: nothing plays, nothing is downloaded, and no control shows. A screen that makes its own sounds reads `useNext().hasSound`, and an extension's `layers` gets `about.hasSound`.
+- Whatever a screen asks for, no art layer is asked for a picture of a held Heroine on a date, at a wedding, or in swimwear or sleepwear (UC68). `versions.json` names uma-server 0.3.1. A game's battle extension can name its own fight for a story's word (`fights`).
+
+## 0.3.0
+
+### Minor Changes
+
+- A road any Heroine can borrow (`heroine/anyone`), with a hold that says who it isn't for. Sound: a level and a mute for each kind, `load` to read ahead, music in layers on the beat, and a first tap that Safari accepts. `tier/<tier>` as a scene's question, `*word*` in lines, a lost fight that can be tried again, `opening-1` straight into `opening-2`, and extensions that load pictures and sounds on demand or show a new tier themselves.
+
+  Changed: perk pieces and `earn` are `perk/true-love`, not `perk/trueLove`. `createSound` takes layers that bring their own reader. `Library` has `versions`, `heroines` and `meet`. Settings have a level for places and buttons, and `off`.
+
 ## 0.2.0
 
 ### Minor Changes

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { SaveCopies } from './Saves.js'
 import { SettingsRows, Sheet } from '../Presenter.js'
 import { Picture } from '../picture.js'
@@ -12,6 +12,7 @@ export default function Title() {
   const [open, setOpen] = useState<'settings' | 'saves' | 'over'>()
   const scene = state<{ run?: unknown }>('story')?.run
   const tell = save && session.tell()
+  useEffect(() => { sound.music('music/title'); return () => sound.music(undefined) }, [sound])
   const start = () => { sound.play('ui/choose'); go('new') }
   return (
     <section className="ue-title">

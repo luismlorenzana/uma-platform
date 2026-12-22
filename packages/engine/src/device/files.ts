@@ -79,5 +79,7 @@ export async function openContent(game: Game, read: ReadFile, sample: { ref: Pac
   }
   const [published, authored] = await Promise.all([layer('stand-in'), layer('authored')])
   const standIn = published ?? await openLayer(sample.ref, sample.read, game)
-  return { library: openLibrary(standIn, authored), pins: { standIn: standIn.ref, ...(authored && { authored: authored.ref }) }, sample: !published }
+  const library = openLibrary(standIn, authored)
+  await library.meet()
+  return { library, pins: { standIn: standIn.ref, ...(authored && { authored: authored.ref }) }, sample: !published }
 }

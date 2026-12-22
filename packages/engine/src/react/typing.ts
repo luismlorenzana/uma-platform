@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import type { Settings } from './context.js'
 
 const PER_SECOND: Record<Settings['text'], number> = { slow: 28, normal: 52, fast: 110, whole: Infinity }
+/** A line in runs: `*word*` leans on a word. A star on its own is a star. */
+export function emphasis(line: string): { text: string; lean: boolean }[] {
+  return line.split(/(\*[^\s*](?:[^*]*[^\s*])?\*)/).filter(Boolean).map((run) => (/^\*[^*]+\*$/.test(run) ? { text: run.slice(1, -1), lean: true } : { text: run, lean: false }))
+}
+export const unstarred = (line: string): string => emphasis(line).map((run) => run.text).join('')
+
 /** Characters worth of pause after a mark, so a line breathes. */
 const REST: Record<string, number> = { ',': 5, ';': 6, ':': 6, '.': 11, '!': 11, '?': 11, '…': 14, '—': 7 }
 

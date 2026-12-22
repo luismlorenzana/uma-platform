@@ -21,7 +21,8 @@ export type Beat = { /** Played once as this beat arrives. */ sounds?: SoundSlot
   | { kind: 'say'; who: CastId; line: string; mood: Mood; thought: boolean; stage: Stage }
   | { kind: 'narrate'; line: string; stage: Stage }
   | { kind: 'choice'; id: string; prompt?: string; options: Pick<Option, 'id' | 'label' | 'tone'>[]; picked?: string; stage: Stage }
-  | { kind: 'battle'; encounter: string; outcome?: 'won' | 'lost'; stage: Stage })
+  /** `canLose` when the scene has something to say about losing. Otherwise the player tries again. */
+  | { kind: 'battle'; encounter: string; canLose?: true; outcome?: 'won' | 'lost'; stage: Stage })
 
 export interface Reading {
   /** Every beat up to the first unanswered one, which is last. */
@@ -89,7 +90,7 @@ export function readScene(scene: Scene, answers: Answers, her?: CastId, ask: Ask
       } else if ('battle' in step) {
         const outcome = answers[battleAnswer(step.battle)]
         const done = outcome === 'won' || outcome === 'lost' ? outcome : undefined
-        add({ kind: 'battle', encounter: step.battle, ...(done && { outcome: done }), stage })
+        add({ kind: 'battle', encounter: step.battle, ...(step.lost && { canLose: true as const }), ...(done && { outcome: done }), stage })
         if (!done || !walk((done === 'won' ? step.won : step.lost) ?? [])) return false
       } else if ('show' in step) stage = { ...stage, show: step.show && { ...step.show, subject: who(step.show.subject) } }
       else if ('move' in step) { if (step.look) looks.set(who(step.move), step.look); place(who(step.move), step.to) }
@@ -134,7 +135,7 @@ export const say = (line: string, player: Player, words?: Words): string => fill
 export interface Problem { piece: PieceId; at: string; says: string }
 
 const SPOTS = ['left', 'center', 'right', 'away']
-const EARNED = /^(?:tier\/(?:met|friend|trusted|dating|true-love)|perk\/(?:friend|trusted|dating|trueLove)|ending|fact\/[a-z0-9]+(?:[._-][a-z0-9]+)*)$/
+const EARNED = /^(?:tier\/(?:met|friend|trusted|dating|true-love)|perk\/(?:friend|trusted|dating|true-love)|ending|fact\/[a-z0-9]+(?:[._-][a-z0-9]+)*)$/
 /** Checks a scene someone wrote or built. An empty list means the player can reach the end of it. */
 export function checkScene(piece: PieceId, scene: Scene, known?: { cast?: (id: CastId) => boolean; place?: (id: PlaceId) => boolean }): Problem[] {
   const found: Problem[] = []
@@ -173,7 +174,7 @@ export function checkScene(piece: PieceId, scene: Scene, known?: { cast?: (id: C
           step.options.forEach((o, n) => { line(`${at}.options[${n}]`, o.label); if (o.then) walk(o.then, `${at}.options[${n}].then`) })
         }
       } else if ('when' in step) {
-        if (!step.when.includes('#') && !step.when.startsWith('fact/') && !step.when.startsWith('battle:') && !choices.has(step.when)) bad(at, `"${step.when}" has not been asked yet`)
+        if (!step.when.includes('#') && !/^(?:fact\/|battle:|tier\/(?:met|friend|trusted|dating|true-love)$)/.test(step.when) && !choices.has(step.when)) bad(at, `"${step.when}" has not been asked yet`)
         walk(step.then, `${at}.then`)
         if (step.else) walk(step.else, `${at}.else`)
       } else if ('battle' in step) { spoken++; if (step.won) walk(step.won, `${at}.won`); if (step.lost) walk(step.lost, `${at}.lost`) }

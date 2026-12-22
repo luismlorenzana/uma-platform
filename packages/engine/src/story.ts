@@ -2,7 +2,7 @@ import type { HeroineId, PieceId, Source } from './ids.js'
 import type { PackRef } from './pack.js'
 import type { Answers, Ask } from './read.js'
 import { refuse, type Module } from './rules.js'
-import type { Earned, Tier } from './scene.js'
+import { TIERS, type Earned, type Tier } from './scene.js'
 
 /** The scene being played. It stays on the piece it started with, whatever is published meanwhile. */
 export interface Run {
@@ -77,7 +77,11 @@ export const hasPlayed = (state: StoryState | undefined, scene: PieceId): boolea
 export const lastPlayed = (state: StoryState | undefined, scene: PieceId): Played | undefined => state?.played.filter((p) => p.scene === scene).at(-1)
 
 /** Answers a scene's `when` from everything played so far. */
-export const askStory = (state: StoryState | undefined): Ask => (question) => {
+export const askStory = (state: StoryState | undefined, heroine?: HeroineId): Ask => (question) => {
+  if (question.startsWith('tier/')) {
+    const wanted = TIERS.indexOf(question.slice(5) as Tier)
+    return heroine && wanted >= 0 && [...tiersEarned(state, heroine)].some((t) => TIERS.indexOf(t) >= wanted) ? 'yes' : undefined
+  }
   if (question.startsWith('fact/')) return state?.facts[question.slice(5)] ? 'yes' : undefined
   const [scene, choice] = question.split('#')
   return scene && choice ? lastPlayed(state, scene)?.answers[choice] : undefined

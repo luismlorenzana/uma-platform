@@ -39,9 +39,9 @@
   "packages": {
     "@luismlorenzana/uma-art": "2.31.0",
     "@luismlorenzana/uma-data": "1.12.0",
-    "@luismlorenzana/uma-engine": "0.2.0",
+    "@luismlorenzana/uma-engine": "0.3.1",
     "@luismlorenzana/uma-kit": "0.20.0",
-    "@luismlorenzana/uma-server": "0.3.0",
+    "@luismlorenzana/uma-server": "0.3.1",
     "@luismlorenzana/uma-stage": "0.10.0",
     "@luismlorenzana/uma-work": "0.1.0"
   },

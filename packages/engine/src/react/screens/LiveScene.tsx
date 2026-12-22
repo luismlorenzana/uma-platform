@@ -1,9 +1,10 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { BattleReport } from '../../battle.js'
 import type { RunningScene } from '../../device/index.js'
 import type { Words } from '../../player.js'
 import { TIERS, type Tier } from '../../scene.js'
-import { tiersEarned, type Played, type StoryState } from '../../story.js'
+import { hasPlayed, tiersEarned, type Played, type StoryState } from '../../story.js'
+import { heroinePiece } from '../../ids.js'
 import { useNext } from '../context.js'
 import { Picture } from '../picture.js'
 import { Presenter } from '../Presenter.js'
@@ -24,6 +25,7 @@ export default function LiveScene() {
   const run = story?.run
   const [scene, setScene] = useState<RunningScene | null>()
   const [ended, setEnded] = useState<{ played: Played; before: StoryState }>()
+  const leaving = useRef(false)
   const words = useWords(run?.heroine ?? ended?.played.heroine, scene?.piece.data.place)
   const piece = run?.piece
   useEffect(() => {
@@ -40,7 +42,17 @@ export default function LiveScene() {
     const after = session.view().save?.state.story as StoryState | undefined
     if (before?.run && !after?.run) { const played = after?.played.at(-1); if (played) setEnded({ played, before }) }
   }
-  if (ended) return <Earned played={ended.played} before={ended.before} onDone={() => go('home')} />
+  /** Her first chapter runs straight into the second: nobody stops at a menu before the first fight. */
+  const leave = async () => {
+    if (leaving.current) return
+    leaving.current = true
+    const { heroine, scene: was } = ended!.played
+    const next = heroine && was === heroinePiece(heroine, 'opening-1') ? heroinePiece(heroine, 'opening-2') : undefined
+    const now = session.view().save?.state.story as StoryState | undefined
+    if (next && !now?.run && !hasPlayed(now, next) && (await session.play(next, heroine).catch(() => undefined))?.ok) { leaving.current = false; setEnded(undefined); return }
+    go('home')
+  }
+  if (ended) return <Earned played={ended.played} before={ended.before} onDone={() => { void leave() }} />
   const reading = run && scene?.reading()
   if (scene === null) return <Lost />
   if (!run || !scene || !reading) return <div className="ue-wait" role="status"><i /></div>
@@ -48,7 +60,7 @@ export default function LiveScene() {
     <Presenter key={run.piece} reading={reading} at={run.at} title={scene.piece.data.title} heroine={run.heroine} words={words} mode="play"
       onNext={() => settle(scene.next)} onSkip={() => settle(scene.skip)} onBack={() => scene.back()} onAnswer={(o) => settle(() => scene.answer(o))}
       onLeave={() => go('')}
-      battle={(encounter) => <Fight encounter={encounter} heroine={run.heroine} onDone={(report) => settle(() => scene.fought(report))} />} />
+      battle={(encounter, canLose) => <Fight encounter={encounter} canLose={canLose} heroine={run.heroine} onLeave={() => go('home')} onDone={(report) => settle(() => scene.fought(report))} />} />
   )
 }
 
@@ -65,11 +77,19 @@ function Lost() {
   )
 }
 
-function Fight({ encounter, heroine, onDone }: { encounter: string; heroine?: string; onDone: (r: BattleReport) => void }) {
+function Fight({ encounter, canLose, heroine, onDone, onLeave }: { encounter: string; canLose: boolean; heroine?: string; onDone: (r: BattleReport) => void; onLeave: () => void }) {
+  const [lost, setLost] = useState(false)
+  const [round, setRound] = useState(0)
   const { config } = useNext()
   const battle = config.extensions.find((e) => e.battle)?.battle
   const Screen = useMemo(() => battle && lazy(battle.load), [battle])
-  if (Screen) return <div className="ue-fight"><Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Screen encounter={encounter} heroine={heroine} onDone={onDone} /></Suspense></div>
+  // The scene has nothing to say about losing, so the fight waits until it's won.
+  const done = (report: BattleReport) => { if (report.won || canLose) onDone({ ...report, encounter }); else setLost(true) }
+  if (lost) return (
+    <div className="ue-choices"><button type="button" autoFocus onClick={() => { setLost(false); setRound(round + 1) }}><span>Get up and try again</span></button>
+      <button type="button" onClick={onLeave}><span>Come back to it later</span></button></div>
+  )
+  if (Screen) return <div className="ue-fight"><Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Screen key={round} encounter={battle?.fights?.[encounter] ?? encounter} heroine={heroine} onDone={done} /></Suspense></div>
   // Until this game's battles are in, the story goes on as if it was won.
   return <div className="ue-choices"><button type="button" autoFocus onClick={() => onDone({ encounter, won: true, fought: heroine ? [heroine] : [], barSpent: {}, moments: [] })}><span>Hold them off</span></button></div>
 }
@@ -79,9 +99,12 @@ export function Earned({ played, before, onDone }: { played: Played; before: Sto
   const { config, person, sound } = useNext()
   const tier = [...TIERS].reverse().find((t: Tier) => played.earned.includes(`tier/${t}`))
   const show = tier && played.heroine && !tiersEarned(before, played.heroine).has(tier)
-  useEffect(() => { if (show) sound.play('ui/earned'); else onDone() }, [show])  // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
-  if (!show) return null
-  const her = played.heroine && person(played.heroine)
+  const own = config.extensions.find((e) => e.earned)?.earned
+  const Own = useMemo(() => own && lazy(own.load), [own])
+  useEffect(() => { if (!show) onDone(); else if (!own) sound.play('ui/earned') }, [show])  // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
+  if (!show || !tier || !played.heroine) return null
+  if (Own) return <Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Own heroine={played.heroine} tier={tier} played={played} onDone={onDone} /></Suspense>
+  const her = person(played.heroine)
   return (
     <button type="button" className="ue-earned" autoFocus onClick={onDone}>
       {played.heroine && <Picture slot={{ kind: 'portrait', subject: played.heroine, mood: 'happy' }} className="ue-earned-her" />}
