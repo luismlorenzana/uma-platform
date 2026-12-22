@@ -144,20 +144,16 @@ request.
 | Track | State | Now | Waits on |
 |---|---|---|---|
 | **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
-| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)), and 0.3.0 is in [pull request 186](https://github.com/luismlorenzana/uma-platform/pull/186). `/next` passes every test on this Mac in all three games | The ten held Heroines (UC68), sounds, and the picture fix below. Then Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241), Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51) and Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185) | **The owner:** read access to three packages (below) |
+| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)): the shell, scenes, packs, art, saves and sound slots | 0.3: the ten held Heroines (UC68), sounds, and the picture fix below. Then `/next` in Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), with each first fight at `/next/rpg` | Nothing |
 | **3. Stand-in story** | One road per game is written, opening to ending, in [pull request 184](https://github.com/luismlorenzana/uma-platform/pull/184) | Her moods, evenings out, the news, and a friendship road for the ten (UC68) | Nothing |
-| **4. Stand-in art** | uma-stand-in-art 0.1.0 is out. 0.2.0 has merged: a picture for every slot and a sound for every moment | Its release. Nobody has listened to the sounds yet | The same access |
-| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). One full day plays in all three games | The rest of the week | The same access |
-| **6. The Farm's RPG** | **The first fight plays** ([pull request 240](https://github.com/luismlorenzana/uma-farm/pull/240)) | The fight with five Heroines | The owner: a yes to merge |
-| **7. Quest's RPG** | **The first fight plays,** for all five Ways ([pull request 50](https://github.com/luismlorenzana/uma-quest/pull/50)) | The road, and the second and third fights | The owner: a yes to merge |
-| **8. Cyberpunk's RPG** | **The last lift plays** ([pull request 184](https://github.com/luismlorenzana/uma-cyberpunk/pull/184); the definition is [183](https://github.com/luismlorenzana/uma-cyberpunk/pull/183)) | Shift change, then the rest of the slice | The owner: a yes to merge |
+| **4. Stand-in art** | uma-stand-in-art 0.2.0 is out: a picture for every slot and a sound for every moment ([the page](../stand-in-art/index.html)) | 0.2.1, with UC68 built in ([pull request 189](https://github.com/luismlorenzana/uma-platform/pull/189)). Then broken arms by her own left and right | The owner: a listen |
+| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). One full day plays in all three games | The rest of the week | Nothing |
+| **6. The Farm's RPG** | **The first fight is merged** | The fight with five Heroines | Nothing |
+| **7. Quest's RPG** | **The first fight is merged,** for all five Ways | The road, and the second and third fights | Nothing |
+| **8. Cyberpunk's RPG** | **The last lift is merged** | Shift change, then the rest of the slice | Nothing |
 
-**The access the games need.** On 22 December at 00:07 UTC all three games' CI was still refused uma-engine (403). Only the owner
-can grant it, on each package's settings page, under **Manage Actions access** (not Codespaces): add `uma-farm`, `uma-quest` and
-`uma-cyberpunk` with **Read**. The pages: [uma-engine](https://github.com/users/luismlorenzana/packages/npm/uma-engine/settings),
-[uma-stand-in-art](https://github.com/users/luismlorenzana/packages/npm/uma-stand-in-art/settings) and
-[uma-life](https://github.com/users/luismlorenzana/packages/npm/uma-life/settings). It's done when a game's CI installs them,
-not before.
+**The access the games need** is on for uma-engine: at 00:53 UTC on 22 December uma-farm's CI installed it. uma-stand-in-art,
+uma-life and the other two games are proven when the `/next` pull requests run.
 
 **The three first fights, checked by the program session** on 22 December, in Chrome at 844×390. Not checked: a real iPhone, or
 how they sound.

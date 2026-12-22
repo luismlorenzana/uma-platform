@@ -1,5 +1,6 @@
 // The fighters and walkers a game asks for: a Heroine, a foe or a townsperson as a sprite set the stage plays.
 import { hash, isLook, lookOf, type Game, type Look } from '../ids.js'
+import { friendLook, isFriend } from '../friends.js'
 import { personOf, type Theme } from '../person.js'
 import { foeLook } from '../foes.js'
 import { type Outfit, type Shield, type Traits, type Weapon } from './body.js'
@@ -71,7 +72,7 @@ export function heroineTraits(subject: string, theme: Theme | undefined, people:
 
 /** A Heroine or anyone else on the party's side of the stage. */
 export function castSet(r: SpriteRequest): BuiltSet {
-  const look: Look = isLook(r.look) ? lookOf(r.look) : r.actions === 'field' || r.actions === 'townsfolk' ? 'spring' : 'combat', { outfit, wings } = dress(r.game, look), who = heroineTraits(r.subject, r.theme, r.people)
+  const asked: Look = isLook(r.look) ? lookOf(r.look) : r.actions === 'field' || r.actions === 'townsfolk' ? 'spring' : 'combat', look = isFriend(r.subject) ? friendLook(asked) : asked, { outfit, wings } = dress(r.game, look), who = heroineTraits(r.subject, r.theme, r.people)
   const weapon = r.weapon, damaged: Outfit = r.broken?.length ? { ...outfit, broken: r.broken } : outfit
   const colours: Colours = look === 'wedding' ? { ...who.colours, cloth: '#f1ebe4', accent: who.colours.theme } : who.colours
   return buildSet({
