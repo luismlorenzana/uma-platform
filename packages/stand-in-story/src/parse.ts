@@ -22,7 +22,7 @@ export class RoadError extends Error {
 
 interface Row { depth: number; text: string; line: number }
 
-const SAY = /^([a-z][a-z0-9-]*)(?: \[([a-z]+)\])?: (.+)$/
+const SAY = /^([a-z][a-z0-9-]*)(?: \[([a-z-]+)\])?: (.+)$/
 const OPTION = /^- ([a-z0-9-]+) \| (.+)$/
 
 export function parseRoad(text: string, file: string, cast: ReadonlySet<string>): ParsedPiece[] {
@@ -112,7 +112,7 @@ function parseSteps(rows: Row[], file: string, cast: ReadonlySet<string>): Step[
       continue
     }
     // A line that lost its line break: "She waits. her: Well?"
-    const glued = /(?:^|[.!?…*] )([a-z][a-z0-9-]*)(?: \[[a-z]+\])?: /.exec(row.text)
+    const glued = /(?:^|[.!?…*] )([a-z][a-z0-9-]*)(?: \[[a-z-]+\])?: /.exec(row.text)
     if (glued && cast.has(glued[1]!)) fail(`"${glued[1]}:" is stuck inside a narration`)
     steps.push({ narrate: row.text })
   }

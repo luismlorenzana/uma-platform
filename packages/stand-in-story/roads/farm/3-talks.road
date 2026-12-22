@@ -20,12 +20,12 @@ It's a very good wall. She says a great deal more about it.
 
 # talk/met/3 | Geoffrey
 % he = Geoffrey the pigeon
-There's a pigeon on the step of {work}. It looks at you as though you owe it money.
+There's a pigeon on the step of {work}, just past {her}'s broom. It's looking at your sandwich as though you owe it money.
 her: That's Geoffrey. He comes on Tuesdays. Don't make eye contact, he takes it as an offer.
 ? pigeon
 - bow | Bow to Geoffrey.
   Geoffrey bows back. {her} drops the broom.
-  her: Three years! Three *years* I've fed that bird, and I've never had so much as a nod!
+  her: I've fed that bird for *ever*, and I've never had so much as a nod!
 - look | Look Geoffrey right in the eye.
   It takes both of you and the broom to get your sandwich back, and you only get the sandwich's coat.
   her: I did say. I said it in words.
@@ -50,7 +50,7 @@ You're halfway up the hill before you notice she's standing in her doorway to wa
 # talk/met/6 | What people are saying
 her: Is it true you arrested a goat?
 It isn't true.
-her: Only the woman at the tram stop says you had it by the horns, in your pyjamas, at two in the morning, and it wept.
+her: Only the woman at the tram stop says you had it by the horns, in your mayor's chain, at two in the morning, and it wept.
 ? goat
 - deny | Tell her there wasn't any goat.
   her: That's just what the woman said you'd say! She said you were ever so loyal to it.
@@ -114,7 +114,7 @@ her: It's either *see you at six* or *sell your axe*. I need to know by six.
 - six | Tell her it said see you at six.
   her: Oh, good. I haven't got an axe. I'd started ringing round.
 - axe | Ask what she'd want for the axe.
-  her [laughing]: For you? I'd throw in the goat.
+  her [laughing]: For you? I'd throw in a goat.
 
 # talk/trusted/1 | No, properly
 her: Ask me how I am.

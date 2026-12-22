@@ -28,7 +28,6 @@ ally1: Is that an *egg*?
 ally2: Who's leaning on the— *mind the egg!*
 The ship tips. Four people dive. It lands on {her}'s boot.
 her: Nobody breathe. That's *clean*, that boot. Who's got a spoon?
-You've had dinner with admirals. It wasn't close.
 
 # meal/3 | Cook's opinion
 cook: Sit. Both of you. I've got something to say and I want you *chewing*.
@@ -54,7 +53,7 @@ She puts the tin back with a bit of tape on. The tape says *YES, REALLY*.
 # meal/5 | The end seat
 @place mess
 her: Somebody sitting there?
-Nobody ever does. It's the Captain's table.
+Nobody ever is. It's the Captain's table.
 her: It's got a *cloth*. Who's that for? You can't eat a cloth.
 ? table
 - join | Ask her to sit down, then.

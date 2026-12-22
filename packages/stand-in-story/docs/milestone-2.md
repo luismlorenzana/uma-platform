@@ -9,7 +9,7 @@
 - **Then temperaments.** One voice is thin across 200 women. The road holds up, and *she* is the part that repeats.
 - **Then the party's chapters and their foes,** because each RPG needs words around its battles.
 - **Then townspeople and festivals,** which make a calendar feel like a place.
-- **And a friends' road** for the ten Heroines this one isn't served to.
+- **The friends' road** for the ten Heroines this one isn't served to is written (UC68).
 
 ## 0. What the other tracks already need
 
@@ -67,9 +67,8 @@ people's set, and a Queen gets a scene of her own.
 
 ## 5. A friends' road
 
-Ten Heroines get their opening from this pack and nothing after it ([why](../README.md#who-gets-the-road)). They need Met,
-Friend and Trusted with no flirting at all, talks, meals, seasons, a birthday and an ending about friendship. About 45
-pieces a game. If the program would rather keep them out of the bond half, this isn't needed.
+**Written:** 46 pieces a game, for the ten Heroines with no romance ([why](../README.md#who-gets-the-road)). Met, Friend and Trusted
+with no flirting at all, talks, meals, seasons, a birthday, and an ending about the two of them as friends.
 
 ## Size
 
@@ -80,4 +79,4 @@ pieces a game. If the program would rather keep them out of the bond half, this 
 | **2. Party chapters** | 45 | 5,000 |
 | **3. Foes** | 60 | 4,000 |
 | **4. Townspeople and festivals** | 100 short, 6 scenes | 5,000 |
-| **5. A friends' road** | 45 | 5,000 |
+| **5. A friends' road** (written) | 46 | 5,400 |

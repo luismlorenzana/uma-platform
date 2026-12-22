@@ -40,6 +40,8 @@ describe('the format', () => {
     expect(() => parse('# met | A title\nnobody: Hello.')).toThrow('test.road:2 "nobody" isn\'t in this book\'s cast')
     expect(() => parse('# met | A title\nher [cross]: Hello.')).toThrow('no mood called "cross"')
     expect(() => parse('# met | A title\nShe waits. her: Well?')).toThrow('"her:" is stuck inside a narration')
+    expect(parse('# met | A title\nher [tearful-joy]: Oh.')[0]!.scene.steps).toEqual([{ say: 'her', mood: 'tearful-joy', line: 'Oh.' }])
+    expect(() => parse('# met | A title\nShe waits. her [tearful-joy]: Oh.')).toThrow('stuck inside a narration')
     expect(() => parse('# met | A title\nIt rains.\n    Too deep.')).toThrow('indented under nothing')
   })
 })
