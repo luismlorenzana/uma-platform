@@ -159,7 +159,10 @@ describe('the shell', () => {
     expect(line()).toContain('It starts.')
     await press('Next')
     expect(line()).toContain('Behind me!')
-    await press('Next'); await press('Strike')
+    await press('Next')
+    // Only the menu stays while a fight is on.
+    expect([...document.querySelectorAll('.ue-tools button')].map((b) => b.getAttribute('aria-label') ?? b.textContent)).toEqual(['Menu'])
+    await press('Strike')
     expect(text()).toContain('Get up and try again')
     await press('Get up'); await press('Strike')
     expect(line()).toContain('We won.')

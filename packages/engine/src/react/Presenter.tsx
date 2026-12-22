@@ -74,9 +74,10 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   keys.current = (e) => {
     if (e.metaKey || e.ctrlKey || e.altKey) return
     if (e.key === 'Escape') { toggle(open ?? 'menu'); return }
-    if (open || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
+    // A fight has its own keys.
+    if (open || fighting || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
     if (e.key === 'ArrowRight') advance()
-    else if (e.key === 'ArrowLeft' && !fighting) onBack()
+    else if (e.key === 'ArrowLeft') onBack()
     else if (e.key === 'l') toggle('log')
     else if (e.key === 'a') set({ auto: !settings.auto })
     else if (e.key === 's') skip()
@@ -88,7 +89,7 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   const speaker = beat.kind === 'say' ? beat.who : before?.kind === 'say' ? before.who : undefined
   const where = stage.place === 'here' ? words.place : place(stage.place)?.name
   return (
-    <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined}>
+    <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined} data-fighting={fighting || undefined}>
       <Backdrop stage={stage} />
       <Figures stage={stage} speaker={speaker} name={name} />
       {stage.show && <Picture slot={stage.show} className="ue-show" alt={title} />}
@@ -109,16 +110,18 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
 
       <div className="ue-tools" role="toolbar" aria-label="Scene">
         {mode === 'replay' && <span className="ue-mark">Replay</span>}
+        {!fighting && <>
         <button type="button" onClick={() => toggle('log')} aria-expanded={open === 'log'}>Log</button>
         <button type="button" aria-pressed={settings.auto} onClick={() => { sound.play('ui/move'); set({ auto: !settings.auto }) }}>Auto</button>
         <button type="button" onClick={skip} disabled={waiting}>Skip</button>
+        </>}
         <button type="button" onClick={() => toggle('menu')} aria-expanded={open === 'menu'} aria-label="Menu" className="ue-dots"><i /><i /><i /></button>
       </div>
       {open === 'log' && <Log reading={reading} at={at} say={say} name={name} onClose={() => toggle('log')} />}
       {open === 'menu' && (
         <Sheet title="Paused" onClose={() => toggle('menu')}>
           <div className="ue-row">
-            <button type="button" className="ue-button" onClick={() => { setOpen(undefined); onBack() }} disabled={at === 0}>Back one line</button>
+            {!fighting && <button type="button" className="ue-button" onClick={() => { setOpen(undefined); onBack() }} disabled={at === 0}>Back one line</button>}
             <button type="button" className="ue-button" onClick={onLeave}>{mode === 'replay' ? 'Close the replay' : 'Save and go to the title'}</button>
           </div>
           <SettingsRows />
