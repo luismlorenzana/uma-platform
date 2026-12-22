@@ -186,6 +186,13 @@ describe('the road anyone can borrow', () => {
       expect(await library.find(`heroine/${id}/date/1/night`, 'scene')).toBeUndefined()
     }
     expect(await library.find('heroine/mara/date/1/night', 'scene')).toMatchObject({ source: 'authored' })
+    // The road itself, asked for by name, is nobody's until somebody clears `anyone`. Mara still borrows hers from it.
+    expect(library.friendsOnly('anyone')).toBe(true)
+    expect(await library.find('heroine/anyone/courtship', 'scene')).toBeUndefined()
+    expect(await library.versions('heroine/anyone/courtship')).toEqual([])
+    expect((await library.list('heroine/anyone')).map((r) => r.id)).not.toContain('heroine/anyone/courtship')
+    expect(await library.find('heroine/mara/courtship', 'scene')).toMatchObject({ source: 'stand-in', heroine: 'mara' })
+    expect(await (await open([...three, rule({ cleared: ['anyone'] }), ...names.map(road)])).find('heroine/anyone/courtship', 'scene')).toBeDefined()
     // A list that isn't a list clears nobody, and neither does a pack from before there was one.
     for (const cleared of ['everyone', undefined]) {
       const old = await open([...three, rule({ cleared }), ...names.map(road)], theirs)

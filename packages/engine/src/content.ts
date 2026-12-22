@@ -165,10 +165,11 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
   const rules = () => (reading ??= hold().catch(() => { reading = undefined; return undefined }))
   /** Nothing past friendship is ever found for a friend, in either layer (UC68). With no rule to go by, that's everyone. */
   async function kept(id: PieceId): Promise<boolean> {
-    const her = split(id)
-    if (!her || !isRomance(her.name)) return false
+    // `anyone` too: the borrowed road is lent from the pack itself, so nothing needs to find its romance by that name.
+    const [kind, who, ...rest] = id.split('/')
+    if (kind !== 'heroine' || !who || !isRomance(rest.join('/'))) return false
     const rule = await rules()
-    return !rule || isFriendOnly(rule, her.who)
+    return !rule || isFriendOnly(rule, who)
   }
   async function borrowed(id: PieceId): Promise<Piece | undefined> {
     const her = split(id)
