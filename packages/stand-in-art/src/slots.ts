@@ -73,10 +73,10 @@ export const EFFECTS: Readonly<Record<Game, readonly string[]>> = {
 }
 
 export interface Need { readonly slot: ArtSlot; readonly artist: Artist; readonly frame: { readonly width: number; readonly height: number } }
-export interface Roster { readonly heroines: readonly string[]; readonly places?: readonly string[]; readonly maps?: readonly string[]; readonly foes?: readonly string[]; readonly icons?: readonly string[]; /** Character portrayals with restricted relationship artwork: no picture of one is ever asked for. */ readonly friendsOnly?: readonly string[] }
+export interface Roster { readonly heroines: readonly string[]; readonly places?: readonly string[]; readonly maps?: readonly string[]; readonly foes?: readonly string[]; readonly icons?: readonly string[]; /** Character portrayals with restricted relationship artwork: no picture of one is ever asked for. */ readonly courtshipRestricted?: readonly string[] }
 /** Every picture a game needs for a roster, in the order it matters: faces first, then her looks, the foes, the moments. */
 export function* needs(game: Game, roster: Roster): Generator<Need> {
-  const of = (slot: ArtSlot): Need => { const k = slotKind(slot.kind); return { slot, artist: k.artist, frame: k.frame } }, moods = MOODS, looks = WARDROBE[game], friends = new Set(roster.friendsOnly ?? []), asked = (slot: ArtSlot): boolean => !friends.has(slot.subject) || suitsFriend(slot)
+  const of = (slot: ArtSlot): Need => { const k = slotKind(slot.kind); return { slot, artist: k.artist, frame: k.frame } }, moods = MOODS, looks = WARDROBE[game], friends = new Set(roster.courtshipRestricted ?? []), asked = (slot: ArtSlot): boolean => !friends.has(slot.subject) || suitsFriend(slot)
   for (const subject of roster.heroines) { yield of({ kind: 'portrait', subject, look: 'spring' }); for (const mood of moods) { const slot: ArtSlot = { kind: 'expression', subject, look: 'spring', mood }; if (asked(slot)) yield of(slot) } }
   for (const subject of roster.foes ?? [...FOE_SLOTS, ...RANK_AND_FILE[game]]) for (const look of POSES) yield of({ kind: 'foe', subject, look })
   for (const subject of roster.heroines) { for (const look of POSES) yield of({ kind: 'battle', subject, look }); yield of({ kind: 'sprite', subject, look: 'spring' }); for (const look of looks) { const slot: ArtSlot = { kind: 'portrait', subject, look }; if (look !== 'spring' && asked(slot)) yield of(slot) } }

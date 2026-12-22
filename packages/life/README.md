@@ -76,7 +76,7 @@ Life from offering that character’s relationship scenes.
 | `out/<n>` | An evening out before you're together, the longest unheard first |
 | `gift/<n>` | When you give her something |
 | `late-birthday`, `festival/<id>` | From the day after her birthday, up to a week; and a festival's evening, with whoever sits first |
-| `hold/<name>` | Women the pack holds back. Friends at most, whatever else it has (LF32). Without a `met`, she's never offered |
+| `eligibility/stand-in` | Life uses the Engine’s eligibility result. Progression reaches Trusted while review is pending. A first meeting requires a `met` scene (LF32). |
 | `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing: the whole evening may be in it |
 
 Private; personal use only. Published to GitHub Packages: each game needs **Read** access to this package (Package settings →

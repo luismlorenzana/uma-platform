@@ -67,7 +67,8 @@ describe.each(GAMES)('%s', (game) => {
     expect(await library.find('heroine/actor-0/courtship', 'scene')).toBeUndefined()
     expect(await library.find('heroine/unlisted/courtship', 'scene')).toBeUndefined()
     await library.meet()
-    expect(library.friendsOnly('actor-0')).toBe(true)
+    expect(library.restrictsCourtship('actor-0')).toBe(true)
+    expect(library.restrictsCourtship('unlisted')).toBe(true)
   })
   it('asks the engine about her tier, so her real story’s tiers count as well', () => {
     const season = roadFor(road).filter((piece) => piece.kind === 'scene' && JSON.stringify(piece.data).includes('"when":"tier/dating"'))

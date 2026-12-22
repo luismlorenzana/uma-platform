@@ -18,7 +18,7 @@ const tiers = { met: 'Met', friend: 'Friends', trusted: 'She trusts you', dating
 async function shown(game: Game, heroine: string, tier: Tier): Promise<HTMLElement> {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
   const road = JSON.parse(JSON.stringify(demoPieces().filter((p) => p.id.startsWith('heroine/hanne/'))).replaceAll('"hanne"', '"anyone"').replaceAll('heroine/hanne/', 'heroine/anyone/')) as ReturnType<typeof demoPieces>
-  road.push({ id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: ['petra'], serves: [], why: 'Test portrayal policy.' } })
+  road.push(...demoPieces(['petra']).filter(piece => piece.kind === 'eligibility'))
   const { ref, read } = await demoPack(game, road)
   const Only = () => { const [on, setOn] = useState(false); useEffect(() => setOn(true), []); return on ? <TierMoment heroine={heroine} tier={tier} played={{ scene: `heroine/${heroine}/${tier}`, heroine, answers: {}, earned: [`tier/${tier}`] } as never} onDone={() => undefined} /> : null }
   root = createRoot(document.body.appendChild(document.createElement('div')))

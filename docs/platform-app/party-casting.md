@@ -1,6 +1,6 @@
 # Cyberpunk Parties
 
-[Open Cyberpunk Parties](https://uma-platform.web.app/ranker?tab=cyberpunk-parties) in the signed-in Ranker. The tab shows 40 parties in four writing waves. Each party has one seat from UMA, GEN, HSR, WUWA and ZZZ.
+[Open Cyberpunk Parties](https://uma-platform.web.app/ranker?tab=cyberpunk-parties) in the signed-in Ranker. The tab shows 40 parties in four writing waves. Each party has one seat from each of the five roster groups.
 
 ## Authoring
 

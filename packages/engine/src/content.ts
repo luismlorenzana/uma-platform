@@ -1,9 +1,9 @@
 import type { ArtIndex } from './art.js'
-import { ANYONE, isGame, isPieceId, personPiece, placePiece, SOURCES, type CastId, type Game, type HeroineId, type PieceId, type PlaceId, type Source } from './ids.js'
+import { ANYONE, isGame, isId, isPieceId, personPiece, placePiece, SOURCES, type CastId, type Game, type HeroineId, type PieceId, type PlaceId, type Source } from './ids.js'
 import { partOf, type Pack, type PackRef, type PartFile, type Piece, type PieceKind } from './pack.js'
 import { checkScene, type Problem } from './read.js'
 import { unknownTokens } from './player.js'
-import { isHeld, isRomance, type Hold, type Person, type Place } from './scene.js'
+import { canBorrow, COURTSHIP_ELIGIBILITY, requiresCourtship, type CourtshipEligibility, type Person, type Place } from './scene.js'
 import type { SoundIndex } from './sound.js'
 
 /** Reads a file by its path. The device's reads through the signed-in API and keeps what it read. */
@@ -111,7 +111,6 @@ export async function openLayer(ref: PackRef, read: ReadFile, game: Game): Promi
   }
 }
 
-const HOLD = 'hold/stand-in'
 /** Where a piece names whose road it is. Only these change hands; a line that happens to say "anyone" doesn't. */
 const WHOSE = new Set(['say', 'move', 'subject', 'when', 'earn', 'cast'])
 
@@ -141,8 +140,8 @@ export interface Library {
   place(id: PlaceId): Promise<Place | undefined>
   /** Everyone who can be met. Known once {@link Library.meet} has read the names. */
   heroines(): readonly HeroineId[]
-  /** She's a friend and never more: a pack holds her. True for everyone when a hold can't be read. */
-  friendsOnly(heroine: HeroineId): boolean
+  /** Courtship requires a reviewed identity in the current pack. */
+  restrictsCourtship(heroine: HeroineId): boolean
   meet(): Promise<void>
 }
 
@@ -151,34 +150,40 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
   const split = (id: PieceId) => { const [kind, who, ...rest] = id.split('/'); return kind === 'heroine' && who && who !== ANYONE ? { who, name: rest.join('/') } : undefined }
   const lends = !!standIn && Object.hasOwn(standIn.pack.parts, `heroine/${ANYONE}`)
 
-  /** Who the stand-ins are held back from. A pack that doesn't say who its road isn't for lends it to nobody. */
-  async function hold(): Promise<Hold | undefined> {
-    if (!standIn) return undefined
-    const piece = await standIn.find(HOLD) as { kind: string; data: unknown } | undefined
-    const data = piece?.kind === 'hold' ? piece.data as Partial<Hold> : undefined
-    return Array.isArray(data?.heroines) && Array.isArray(data.serves) ? data as Hold : undefined
+  async function readEligibility(): Promise<CourtshipEligibility | undefined> {
+    const piece = await standIn?.find(COURTSHIP_ELIGIBILITY)
+    if (!piece) return undefined
+    const data = piece.kind === 'eligibility' ? piece.data as Partial<CourtshipEligibility> : undefined
+    if (!Array.isArray(data?.approved) || !data.approved.every(isId) || !Array.isArray(data.shared) ||
+      !data.shared.every((name) => typeof name === 'string' && isPieceId(name.endsWith('/*') ? name.slice(0, -2) : name))) {
+      return damaged('The courtship eligibility policy')
+    }
+    return { approved: data.approved, shared: data.shared }
   }
-  /** Who is held, read once. Undefined when it can't be, and then it's tried again next time. */
-  let reading: Promise<ReadonlySet<HeroineId> | undefined> | undefined
-  const keeps = () => (reading ??= hold().then((rule) => new Set(rule?.heroines ?? []), () => { reading = undefined; return undefined }))
-  /** Nothing past friendship is ever found for a held Heroine, in either layer (UC68). Not knowing who is held keeps it from all. */
-  async function kept(id: PieceId): Promise<boolean> {
+  let reading: Promise<CourtshipEligibility | undefined> | undefined
+  const eligibility = () => (reading ??= readEligibility().catch((error) => {
+    reading = undefined
+    throw error
+  }))
+
+  /** Apply the same approval to both content layers. Missing or unreadable policy grants no approval. */
+  async function restricted(id: PieceId): Promise<boolean> {
     const her = split(id)
-    if (!her || !isRomance(her.name)) return false
-    const held = await keeps()
-    return !held || held.has(her.who)
+    if (!her || !requiresCourtship(her.name)) return false
+    const policy = await eligibility().catch(() => undefined)
+    return !policy?.approved.includes(her.who)
   }
   async function borrowed(id: PieceId): Promise<Piece | undefined> {
     const her = split(id)
-    const rule = her && lends && await hold()
-    if (!her || !rule || isHeld(rule, her.who, her.name)) return undefined
+    const policy = her && lends && await eligibility()
+    if (!her || !policy || !canBorrow(policy, her.who, her.name)) return undefined
     const piece = await standIn!.find(`heroine/${ANYONE}/${her.name}`)
     return piece && lend(piece, her.who)
   }
   const sources = (id: PieceId) => [...layers.map((l) => () => l.find(id)), () => borrowed(id)]
 
   const find = async <K extends PieceKind>(id: PieceId, kind: K) => {
-    if (await kept(id)) return undefined
+    if (await restricted(id)) return undefined
     let trouble: unknown
     for (const look of sources(id)) {
       try {
@@ -199,29 +204,29 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
       for (const name of names) for (const piece of (await layer.part(name)).values()) add(piece)
     }
     const her = split(prefix)
-    const rule = her && lends && await hold()
-    if (her && rule) for (const piece of (await standIn!.part(`heroine/${ANYONE}`)).values()) {
-      if (!isHeld(rule, her.who, piece.id.slice(9 + ANYONE.length))) add({ ...piece, id: `heroine/${her.who}/${piece.id.slice(9 + ANYONE.length)}` })
+    const policy = her && lends && await eligibility()
+    if (her && policy) for (const piece of (await standIn!.part(`heroine/${ANYONE}`)).values()) {
+      if (canBorrow(policy, her.who, piece.id.slice(9 + ANYONE.length))) add({ ...piece, id: `heroine/${her.who}/${piece.id.slice(9 + ANYONE.length)}` })
     }
-    const free = await Promise.all([...rows.keys()].map(kept))
+    const free = await Promise.all([...rows.keys()].map(restricted))
     return [...rows.values()].filter((_, i) => !free[i])
   }
 
   const withRoads = new Set(layers.flatMap((l) => Object.keys(l.pack.parts).flatMap((n) => split(n)?.who ?? [])))
   let met: readonly HeroineId[] = [...withRoads].sort()
-  /** Undefined until the hold has been read, and while it can't be. */
-  let held: ReadonlySet<HeroineId> | undefined
+  let approved = new Set<HeroineId>()
   return {
     layers, find, list,
-    versions: async (id) => (await kept(id) ? [] : await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
+    versions: async (id) => (await restricted(id) ? [] : await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
     person: async (id) => (await find(personPiece(id), 'person'))?.data,
     place: async (id) => (await find(placePiece(id), 'place'))?.data,
     heroines: () => met,
-    friendsOnly: (heroine) => !held || held.has(heroine),
+    restrictsCourtship: (heroine) => heroine !== ANYONE && !approved.has(heroine),
     meet: async () => {
       const all = new Set(withRoads)
-      held = await keeps()
-      if (lends && await hold().catch(() => undefined)) {
+      const policy = await eligibility().catch(() => undefined)
+      approved = new Set(policy?.approved)
+      if (lends && policy) {
         for (const { id, kind } of await list('person').catch(() => [])) {
           const who = id.slice(7)
           if (kind === 'person' && who !== ANYONE && (await find(id, 'person').catch(() => undefined))?.data.party !== undefined) all.add(who)

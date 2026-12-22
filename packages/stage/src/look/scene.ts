@@ -3,7 +3,7 @@
 import type { Camera, Group, Mesh, Object3D } from 'three'
 import type { PostSettings } from './post.js'
 
-/** The camera families (P160): Octopath's front view for exploring, Triangle Strategy's diagonal 3/4 for a tactics
+/** The camera families (P160): a front view for exploring, a diagonal three-quarter view for a tactics
  * board, and a high view. One look path; each game picks its family. */
 export type CameraName = 'front' | 'tactics' | 'high'
 export interface CameraPreset {
@@ -16,7 +16,7 @@ export interface CameraPreset {
   readonly distance: number
   readonly fov: number
 }
-export const CAMERA_LABELS: Record<CameraName, string> = { front: 'Octopath: front', tactics: 'Triangle Strategy: 3/4', high: 'High' }
+export const CAMERA_LABELS: Record<CameraName, string> = { front: 'Front', tactics: 'Three-quarter', high: 'High' }
 
 export interface SceneLight {
   /** The key: the sun by day, the moon at night. */

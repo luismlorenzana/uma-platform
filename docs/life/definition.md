@@ -582,7 +582,7 @@ evening's piece with everything taken out but one instrument.
 - **iPhone web apps can't buzz,** so sound and motion do that job.
 - **Reduce motion** turns moves into fades and keeps every sound. Nothing in the bond half is ever timed against you: the
   plays wait.
-- **Settings:** Watch it instead, Friends only (everything but courtship), a softer fade, text size.
+- **Settings:** Watch it instead, a softer fade, and text size. The pack’s eligibility policy gates courtship.
 
 ## The rules that never bend
 
@@ -687,7 +687,7 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF23** | Any woman you haven't met can be on tomorrow's map, if you ask around |
 | **LF24** | One director picks every moment, and repeats nothing while something new fits |
 | **LF25** | Three times makes a tradition |
-| **LF26** | Watch it instead, Friends only, and a softer fade are settings in all three games |
+| **LF26** | Watch it instead and a softer fade are settings in all three games. Courtship follows pack approval |
 | **LF27** | No chapter unlocks the bond half. The calendar, the book and her page are open from the first evening, and the first supper is by minute eight |
 | **LF28** | Life owns the Farm's desk, where the Mayor's daytime work shows up. The Farm's RPG supplies it |
 | **LF29** | In Cyberpunk, you're a voice on her night channel until the ship reaches her. Met and Friend can happen there; Trusted waits for her to come aboard. It needs two rows of the canon changed (below) |

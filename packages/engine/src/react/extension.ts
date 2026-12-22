@@ -36,7 +36,7 @@ export interface About {
   person: (id: CastId) => Person | undefined
   place: (id: PlaceId) => Place | undefined
   /** Draw her as a friend and never more: no courting pictures, nothing for the bedroom or the beach. */
-  friendsOnly: (id: HeroineId) => boolean
+  restrictsCourtship: (id: HeroineId) => boolean
 }
 
 /** What a track adds to the game. A game's RPG exports one as the default of `apps/web/src/rpg/next.tsx`. */

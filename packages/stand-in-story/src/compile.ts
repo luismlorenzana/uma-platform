@@ -1,7 +1,7 @@
 // Turns a road into the pack the games load (contracts.md, "Content packs"). The engine writes the files, so a pack here is
 // a pack there.
 import { createHash } from 'node:crypto'
-import { buildPack } from '@luismlorenzana/uma-engine'
+import { buildPack, COURTSHIP_ELIGIBILITY } from '@luismlorenzana/uma-engine'
 import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
 import { beats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
@@ -92,8 +92,7 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each
   const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
   if (!roster.length) return [...people, ...places, ...news, ...roadFor(road)]
 
-  const serves = [...SHARED_SCENES, 'battle/*']
-  const policy: Piece = { id: 'hold/stand-in', kind: 'hold', source, data: { heroines: roster.map(({ id }) => id), serves } }
+  const policy: Piece = { id: COURTSHIP_ELIGIBILITY, kind: 'eligibility', source, data: { approved: [], shared: [...SHARED_SCENES, 'battle/*'] } }
   const shared = new Set(SHARED_SCENES)
   const roads = roster.flatMap((her) => {
     const allies = each ? roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4) : []

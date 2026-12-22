@@ -32,8 +32,8 @@
   THE OWNER                 picks the cast, tiers, parties and enemies; approves art; plays
       │
       ▼
-  THE RANKER ───────────────► ranker plan ──► pnpm ranker:authoring ──┬──► story tree   content/ranker-handoff/
-  uma-platform.web.app                                                └──► art checkout content/<game>/roster/ranker/
+  THE RANKER ───────────────► neutral roster ──► pnpm ranker:pull --neutral ──► Story and Art Authoring
+  uma-platform.web.app
 
   THE CANON                 what all three stories share: UC calls, roster, names
   uma-platform/docs/canon ──► each game's CANON.md: what its book and its code still carry

@@ -53,7 +53,7 @@ export function lookFigure(sprite: LookSprite, spot: CastSpot, pixelTexels: numb
   const size = set.cell * (FIGURE_HEIGHT / CHARACTER_TEXELS)
   const first = frames[0]!
   const mat = new MeshStandardMaterial({ map: first.map, normalMap: first.normal, alphaTest: 0.5, roughness: 0.85, side: DoubleSide,
-    // A staged key (Octopath's spotlight): a little of their own colour lifts them off the ground.
+    // A staged key: a little of their own colour lifts them off the ground.
     emissive: new Color('#ffffff'), emissiveMap: first.map, emissiveIntensity: 0.14 })
   rimmed(mat)
   // Pivot at the feet, so the stretch grows her upward from the floor.

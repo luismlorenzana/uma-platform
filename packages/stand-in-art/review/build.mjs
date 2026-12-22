@@ -13,5 +13,5 @@ for (const [whole, file] of html.matchAll(/<script type="module" crossorigin src
 for (const [whole, file] of html.matchAll(/<link rel="stylesheet" crossorigin href="\.\/([^"]+)">/g)) { const css = await readFile(resolve(outDir, file), 'utf8'); html = html.replace(whole, () => `<style>${css}</style>`) }
 if (/(?:src|href)="\.\/assets/.test(html)) throw new Error('an asset wasn’t inlined')
 await mkdir(docs, { recursive: true })
-await writeFile(resolve(docs, 'index.html'), html)
+await writeFile(resolve(docs, 'index.html'), html.replace(/\r+\n/g, '\n'))
 console.log(`docs/stand-in-art/index.html: ${(html.length / 1024).toFixed(0)} KB`)

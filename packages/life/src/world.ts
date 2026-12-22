@@ -3,7 +3,7 @@ import type { Bond } from './bond.js'
 import { CALENDARS, dateOf, DAYS_A_YEAR, PARTS, portOn, type DayPart } from './calendar.js'
 import { closeTo, type Cast } from './cast.js'
 import { hash, pick, roll, shuffled } from './dice.js'
-import { isHeld } from './held.js'
+import { isCourtshipRestricted } from './portrayal.js'
 import { areaOf, CHANNEL, MAPS, PORT, SHIP, spotOf, type Spot } from './places.js'
 import { LANDS, TUNINGS, WAYS, type DayMood, type Way } from './tuning.js'
 
@@ -78,8 +78,8 @@ export function whereIs(sky: Sky, heroine: HeroineId, day: number, part: DayPart
 export function moodOf(sky: Sky, heroine: HeroineId, day: number): DayMood {
   const { moods } = TUNINGS[sky.game]
   if (sky.bonds[heroine]?.night === day - 1) return moods.includes('sunny') ? 'sunny' : moods[0]!
-  // A friend's days are a friend's: no "soft" for a held Heroine, and no flirting below.
-  const hers = isHeld(sky.cast, heroine) ? moods.filter((m) => m !== 'soft') : moods
+  // Portrayal eligibility limits the moods and interactions on offer.
+  const hers = isCourtshipRestricted(sky.cast, heroine) ? moods.filter((m) => m !== 'soft') : moods
   const own = shuffled(hers, heroine, 'temper').slice(0, 2)
   const bag: DayMood[] = [...hers, ...own, ...own]
   if (!isOff(sky, heroine, day) && moods.includes('worn-out')) bag.push('worn-out')
@@ -89,7 +89,7 @@ export const lands = (mood: DayMood, way: Way): boolean => LANDS[mood].includes(
 
 /** The ways offered today. One of them always lands, so a good answer is never missing. */
 export function waysFor(sky: Sky, heroine: HeroineId, day: number): Way[] {
-  const mood = moodOf(sky, heroine, day), { waysOffered } = TUNINGS[sky.game], ways: readonly Way[] = isHeld(sky.cast, heroine) ? WAYS.filter((w) => w !== 'flirt') : WAYS
+  const mood = moodOf(sky, heroine, day), { waysOffered } = TUNINGS[sky.game], ways: readonly Way[] = isCourtshipRestricted(sky.cast, heroine) ? WAYS.filter((w) => w !== 'flirt') : WAYS
   const good = pick(LANDS[mood].filter((w) => ways.includes(w)), sky.seed, heroine, day, 'good')
   const rest = shuffled(ways.filter((w) => w !== good), sky.seed, heroine, day, 'ways').slice(0, waysOffered - 1)
   return shuffled([good, ...rest], sky.seed, heroine, day, 'order')

@@ -86,17 +86,18 @@ export type PerkName = keyof typeof PERKS
 /** Her line for a perk: `heroine/<id>/perk/true-love`. Named by the tier that earns it, since an id has no capitals. */
 export const perkPiece = (heroine: HeroineId, perk: PerkName): PieceId => `heroine/${heroine}/perk/${PERKS[perk]}`
 
-/**
- * Who the borrowed road isn't for, and the few pieces of it they still get. Without this piece in a pack, nobody borrows.
- * `serves` names a piece, or a folder of them: `battle/*`. The tracks that write and read it add `hold` to `PieceKinds`.
- */
-export interface Hold { heroines: HeroineId[]; serves: string[]; why?: string }
-/** A piece of a road that's courting or past it. A Heroine who's a friend and never more has none, whoever wrote it (UC68). */
-export const isRomance = (name: string): boolean => /^(?:courtship$|true-love$|date\/|[a-z-]+\/(?:dating|true-love)(?:\/|$))/.test(name)
-/** What a scene may give a friend. */
-export const asFriends = (earned: readonly Earned[]): Earned[] => earned.filter((e) => !/^(?:tier|perk)\/(?:dating|true-love)$/.test(e))
-export const isHeld = (hold: Hold, heroine: HeroineId, name: string): boolean =>
-  hold.heroines.includes(heroine) && !hold.serves.some((s) => s === name || (s.endsWith('/*') && name.startsWith(s.slice(0, -1))))
+export const COURTSHIP_ELIGIBILITY = 'eligibility/stand-in'
+
+/** Reviewed identities and the shared scenes available while review is pending. */
+export interface CourtshipEligibility { approved: HeroineId[]; shared: string[] }
+
+export const requiresCourtship = (name: string): boolean =>
+  /^(?:courtship$|true-love$|ending$|after(?:\/|$)|date\/|[a-z-]+\/(?:dating|true-love)(?:\/|$))/.test(name)
+
+export const eligibleRewards = (earned: readonly Earned[]): Earned[] => earned.filter((e) => e !== 'ending' && !/^(?:tier|perk)\/(?:dating|true-love)$/.test(e))
+
+export const canBorrow = (policy: CourtshipEligibility, heroine: HeroineId, name: string): boolean =>
+  policy.approved.includes(heroine) || policy.shared.some((scene) => scene === name || (scene.endsWith('/*') && name.startsWith(scene.slice(0, -1))))
 
 /** The pieces a complete road has. A checker counts these; a stand-in covers them all. */
 export const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship',

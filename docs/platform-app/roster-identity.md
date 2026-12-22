@@ -81,7 +81,7 @@ relationships.
 
 | Active reader | Switch still pending |
 |---|---|
-| Ranker local mirrors and handoff producer | `scripts/ranker/src/pull.ts` feeds both the legacy mirror and tier plan. `scripts/ranker/authoring-handoff.mjs` and `scripts/art-groups.mjs` consume the legacy rankings. Replace downstream inputs with the neutral export, plus neutral party and relationship data. |
+| Ranker local mirrors and authoring feeds | The private Ranker mirror supports source catalog work. Story and Art Authoring use `pnpm ranker:pull --neutral` for roster and release bindings. `scripts/art-groups.mjs` still reads legacy placement keys to resolve existing approved media. |
 | Story Authoring and stand-in story builds | Named stand-in builds support the neutral feed through `UMA_NEUTRAL_ROSTER` and take each game's cast from it. The installed book handoff and legacy preview input still need their reader switches. Preserve accepted scenes and receipts. |
 | Authoring and art publication tools | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the board index publishers and Platform's Character Art board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
 | Uma Farm | Change `scripts/roster/snapshot.mjs`, `scripts/story/official-valley.mjs` and `scripts/story/umas.mjs`. |

@@ -34,7 +34,7 @@ export function Book({ it }: { it: Life }) {
         return (
           <button key={id} type="button" className="ul-port" data-known={known || undefined} disabled={asked} onClick={() => { if (known || blank) { moment('visit-open'); go(`life/her/${id}`) } else if (act({ type: 'life/ask', heroine: id })) moment('plan-pin') }}>
             <Picture slot={{ kind: 'portrait', subject: id, mood: known ? 'happy' : 'neutral' }} />
-            <span><b>{known || typed || blank ? name(id) : 'Someone'}</b><small>{asked ? 'She’ll be about tomorrow' : blank ? words.held.none : known ? it.tell(id, moodOf(sky, id, state.day)).see[0].replaceAll('*', '') : `Often in ${areaOf(game, at(id).area)?.name}. Ask around`}</small></span>
+            <span><b>{known || typed || blank ? name(id) : 'Someone'}</b><small>{asked ? 'She’ll be about tomorrow' : blank ? words.restricted.none : known ? it.tell(id, moodOf(sky, id, state.day)).see[0].replaceAll('*', '') : `Often in ${areaOf(game, at(id).area)?.name}. Ask around`}</small></span>
           </button>
         )
       })}{!list.length && <p>{typed ? 'Nobody by that name.' : 'Nobody just now. Ask something else.'}</p>}</div>

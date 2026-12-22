@@ -1,7 +1,7 @@
 // The shapes are the engine's (docs/ecosystem/contracts.md, version 1). This file adds only what a road's source needs.
-import type { Earned, Hold, Line, Mood, Scene, Step } from '@luismlorenzana/uma-engine'
+import type { Earned, Line, Mood, Scene, Step } from '@luismlorenzana/uma-engine'
 
-export type { ArtSlot, DateCard, Earned, Game, HeroineId, Hold, Line, Mood, Option, Pack, PackRef, PartFile, Person, Piece, Place, PlaceId, Scene, Source, Step } from '@luismlorenzana/uma-engine'
+export type { ArtSlot, DateCard, Earned, Game, HeroineId, Line, Mood, Option, Pack, PackRef, PartFile, Person, Piece, Place, PlaceId, Scene, Source, Step } from '@luismlorenzana/uma-engine'
 import type { Game } from '@luismlorenzana/uma-engine'
 
 export const GAMES = ['farm', 'quest', 'cyberpunk'] as const satisfies readonly Game[]
@@ -24,7 +24,7 @@ export interface News { title: string; days: string[] }
 
 // The kinds of piece this pack adds.
 declare module '@luismlorenzana/uma-engine' {
-  interface PieceKinds { hold: Hold; tell: Tell; news: News }
+  interface PieceKinds { tell: Tell; news: News }
 }
 
 /** What the Life track calls a date (its definition, "Seven kinds of date"). */
