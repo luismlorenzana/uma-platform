@@ -64,7 +64,7 @@ The panel by the hatch goes from green to blue. That's *occupied*.
 0600. Still blue.
 ally2: *Lift's working.*
 cook: *Lift was always working.*
-She's lying on you like a dropped coat, drawing something on your shoulder with one finger. It might be a circuit.
+She's lying on you like a dropped coat, drawing a circuit on your shoulder.
 her: They all know. I've got to walk out of that hatch, and along that deck, past the whole of the early watch, in last night's jacket.
 her: ...Give me ten minutes. I want to do it *slowly*.
 
@@ -132,7 +132,8 @@ It's open about a hand. She does it with her foot.
 # date/2/morning | Warm
 0555.
 her: You've got five minutes, and no boots.
-They're by the pipe. They've been by the pipe all night. They're so hot that you can't get them on.
+They've been by the pipe all night. They're too hot to put on.
+her: That's my fault. That's a very *good* pipe.
 ? boots
 - socks | Go in your socks.
   ally1: Captain on deck. In... one black, one *orange*.
@@ -336,7 +337,7 @@ ally1: *Was that all right?*
 her: Alive?
 cook: *What was THAT?*
 her: *Maintenance's finished!*
-You're both hanging over the side of the tank like washing. She's looking at the drops on your shoulder, one at a time.
+You're both hanging over the side of the tank like washing.
 her: There's a dry place, behind the pumps. I've got towels on the pipe in there. They've been on it since *lunch*.
 ? plan
 - plan | Ask if she'd been planning that.
@@ -352,7 +353,7 @@ her: Come and get dry. Or come and don't.
 
 # date/5/night | Behind the pumps
 @sound music/tender-night
-There's a corner about as big as a bed, and a heap of towels, and the pumps go like a heart.
+There's a heap of towels, and the pumps go like a heart.
 her: Nobody comes in here. You can't hear a thing from outside. I tested it. I did the whole of that *song*.
 She puts a towel over your head and rubs. When you get out from under it, she's right there.
 her: I was going to say something. It's gone.
