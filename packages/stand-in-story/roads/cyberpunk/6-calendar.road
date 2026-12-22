@@ -28,7 +28,7 @@ log: Four thousand, two hundred messages. Please do not all shout.
 ally2: Mine's from the *bank*!
 ally3: I've got one from me. I sent it to myself. It says *check the oven*.
 log: {her}. One message. Audio. Four seconds.
-She doesn't take it. She looks at it. She walks round the mess with it in her hand, twice.
+She doesn't play it. She looks at it. She walks round the mess with it in her hand, twice.
 her: It's Noor. It's had to go through about nine people. She could've been arrested for that. Four seconds.
 ? post
 - with | Ask if she wants somebody with her.
@@ -52,7 +52,7 @@ her: No. That's not fair on the ladle.
 - run | Say you'll run.
   ally2: I've got four on the Captain being *sick*! Any takers?
 - time | Say you'll only keep the time.
-  log: Time is being kept. The Captain has been available since 1900.
+  log: Time is being kept. The log does not need help. The Captain is available.
 ally1: And there goes the Captain! Is that a run? What would you call that?
 ally4: It's got *elements*.
 ally2: Who's leaning on that switch? *That's the gravity!*
@@ -62,7 +62,7 @@ her: Give me the ladle! *Throw* it! You've got four seconds!
 - throw | Throw it.
   It turns over, twice, very slowly. She takes it as if you'd passed her the salt.
 - carry | Swim for it.
-  her: You *idiot*. Let go. No, let *go*!
+  her: You *idiot*. Let go of the ladle. No, let *go*!
 The floor comes back. She lands running.
 cook: That's a foul! You can't win a race when there's no *down*!
 log: Bridge wins. By a ladle.

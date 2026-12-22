@@ -12,7 +12,7 @@ Mrs. Ockley lives in the window over the lamp. She has a cushion for the sill, a
 her: Of course it's the electrician. Who else comes out at this hour with a light?
 ockley: The mayor does.
 {her} looks down at the lantern. One of her ears goes flat, and a moment later the other one joins it.
-her [shy]: I've just given the mayor my cheese roll.
+her [worried]: I've just given the mayor my cheese roll.
 ? cheese-roll
 - eaten | Tell her it's a very good cheese roll.
   her: It was meant to be both halves of my supper.
@@ -54,8 +54,8 @@ There's a charm on her key ring, the sort you stop noticing. It's burning. She s
 @show splash her bloom
 @sound effect/bloom
 Colour!
-Up her arms like a struck match. Down her back like a dropped bolt of silk. Ribbon, boots, an unreasonable bow. It's nobody's colour but hers.
-ockley: Oh, very nice! Turn round, dear!
+Up her arms like a struck match. Ribbon, boots, an unreasonable bow. It's nobody's colour but hers.
+ockley: Oh, very nice! Is that a *bow*, dear?
 her [surprised]: I'm a bit *busy*, Mrs. Ockley!
 @battle opening
 The small one gives a hop, and folds itself up. The big one comes apart all at once, the way a full wardrobe does. The grey runs down the drain, and the radio finishes its trombone.

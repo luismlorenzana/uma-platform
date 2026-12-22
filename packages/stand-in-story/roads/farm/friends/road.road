@@ -1,0 +1,530 @@
+% Uma Farm · the friendship road, for the ten Heroines the romance isn't served to (src/hold.ts).
+% No flirting, no courting, nothing that could be read as either. Two people become friends, and it changes a town a bit.
+% The idea that runs through: a club for no reason, on Thursdays, with twelve chairs.
+
+# met | A club for no reason
+@sound music/street
+@if piece/opening-2 = played
+  You saved a street together, and you never did find out what she does with the rest of her week.
+There's a poster on Lamp Nine, with glitter on. It says *CLUB*, and under that it says *THURSDAYS*, and there isn't an under that. You've stopped to read it.
+{her}'s on tiptoe behind it, with four pins in her mouth.
+her: Ih ih *hraight*?
+She takes them out, to try that again, and the poster falls on her head.
+her: It's a club! I've just started it. I'm the president.
+? about
+- what | Ask what the club's for.
+  her: It isn't *for* anything. That's the whole point of it. There's a gardening one and a chess one and a one for people who are cross about the trams. There isn't one for if you've just got a Thursday.
+- who | Ask who else is in it.
+  her: At the moment it's quite *select*.
+  She means it's her.
+ockley: It's two to a club, dear! It's in the bylaws! You can't have the hall with one!
+her: I know, Mrs. Ockley. I was getting to that.
+She looks at you. She's got glitter on one ear. She's trying to look like somebody who's got a great many other people to ask.
+her: I'm not saying it because you're the mayor. I'd ask anyone. I asked the coal man. It's only that you stopped to read it. Nobody stops. And it's Wednesday.
+? join
+- join | Ask where you sign.
+  her: Really? You haven't even heard the rules! There are going to be nine! I've made a badge! I've paid for the hall!
+- rules | Ask to hear the rules first.
+  her: Rule one, you can come. Rule two, you needn't be good at anything. Rule three's about biscuits. I'm still doing the others.
+You sign. She's got a book for it, with a ribbon in. There's one name on the first page, very neat, and now there are two.
+She looks at that for quite a long time.
+her: That's a *club*, that is. That's legally a club. Seven o'clock! I'll bring the good biscuits!
+Then she runs all the way to the corner, and comes all the way back, because she's forgotten to give you your badge.
+@earn tier/met
+
+# friend-1 | The first Thursday
+@place assembly
+@sound music/kitchen
+It's five to seven. There's a hall, and an urn as big as a boiler. There are twelve chairs in a circle, and {her}'s moving one of them an inch to the left.
+her: You came! You're early! I'm not nervous. I came straight from {work}.
+Seven o'clock goes by. So does ten past. She keeps looking at the door as if it might be stuck.
+her: It's a new club. People like to see how it settles. I expect they're all being *polite*.
+? wait
+- open | Say you'd better open the meeting.
+  her: We can't open it, there's only... Can we? Is it a meeting if it's two?
+  You move that it's a meeting. She seconds it. It's carried.
+- urn | Ask how you work the urn.
+  Nobody knows how you work the urn. It takes you both. It screams, and then it makes nineteen gallons of tea.
+her: Right. Item one. What shall we do?
+Neither of you has got the least idea. You look at her, and she looks at you, and in the end you turn over one of the chairs to see where it was made, and that's what does it.
+her: This one's got *gum* on. Has yours got gum on? Let's do them all!
+By nine you've had a race with the tea trolley, there and back. You've each done a talk, without any notes, on a subject out of a hat. Hers was *Spoons*. She did eleven minutes. She laughed so much at yours that she had to go and stand by the window.
+Miss Tibbett puts her head in. She's the one with the keys.
+tibbett: Time, please! I'm locking up! ...What on earth have you *done* to the trolley?
+her: It's a *club*, Miss Tibbett!
+She puts the chairs back. She does all twelve, and she pats the last one.
+her: It was better than I thought it'd be. I'd got a list, you know, in case it went quiet. I never even looked at it.
+? list
+- see | Ask what was on the list.
+  her: *Weather. Hats. Ask about being mayor.* Look, there's a whole page. I didn't need *any* of it.
+- next | Ask what's on next week.
+  Her whole face goes up like a blind.
+  her: There's a *next week*! Did you hear that, Miss Tibbett? We've got a next week!
+@earn tier/friend
+
+# friend-2 | The affair of the third member
+@sound music/council
+her: We've got somebody! We've got a third! She's coming at seven!
+It's Councillor Crake. She's in black. She's brought a matchbox.
+crake: I understand that there are no moths in this club. I should like to know why.
+her: You can bring them! That's rule two! You can bring anything!
+So Duchess, who's a moth, goes round the circle in her matchbox, and you all say good evening. It's going awfully well. Then the councillor clears her throat.
+crake: I have a motion. I move that the club should be *for* something.
+You see {her}'s ears go.
+crake: One can't just *sit*.
+? motion
+- against | Vote against. Loudly.
+  her: Against! That's two against!
+  crake: I hadn't finished *moving* it.
+- ask | Ask the councillor what she'd like it to be for.
+  There's a very long pause.
+  crake: I don't know. Nobody's asked me before. I generally just say *moths*, and they go away.
+crake: People will *ask* one, you see. They'll ask what it's for.
+her: You don't have to tell them anything! You say, it's Thursday, I'm going out. That's all. They'll wonder where you've *been*.
+Councillor Crake thinks about it. You can see it go in, a bit at a time, like a big parcel through a small door.
+crake: I'm going *out*.
+her: That's it!
+crake: I've never been out on a Thursday. I've been in since the *trams* were blue.
+She withdraws the motion. She has two biscuits. By the end of the night she's won the trolley race, in her good shoes, and she's asked for it to go in the minutes.
+On the way home {her}'s walking along the kerb with her arms out.
+her: Did you see her *face*? On the last bend? She's been sitting in that house all this time with a face like that, and nobody knew she'd got one!
+? kerb
+- walk | Get up on the kerb behind her.
+  You fall off at Lamp Six. She gets to Lamp Nine, and takes a bow, and falls off that.
+- count | Tell her that's three members.
+  her: *Three!* That's a *quorum* of something!
+
+# friend-3 | Nobody else can come
+@sound place/rain
+It's Thursday, and it's raining so hard that the trams have stopped. The lights have gone. There's nobody in the hall but you two, and Miss Tibbett, who's in the kitchen with a crossword and a lamp, and won't go home till the biscuits are done.
+her: The councillor's got a cold. Mrs. Ockley says she can see us quite well from *there*. So it's just the founders.
+You've pulled two chairs up to the kitchen hatch, where the light comes through. There's not much on. You've done spoons. You've done hats.
+her: What were you like? Before all this? Before anybody gave you a lantern?
+? before
+- lost | Tell her you got lost a lot.
+  her: I still do! I only know where I am because of where the *baker's* is!
+- quiet | Tell her you were quiet.
+  her: Were you? You're still a bit quiet. It's nice. It leaves room for people.
+She tells you something back. It isn't about anything much. There's a snail that she's been moving off the step, the same one, all month, and on Monday it wasn't there, and she keeps thinking about it.
+her: I've never told anybody that. It's not a secret. It's only that people say, is that the end? And it is.
+You say you'd have looked for it.
+her: I know. That's why I told you.
+tibbett: Seven letters! *Won't go home when told!*
+her: *Tibbett!*
+The rain's coming down like gravel. You play a game where you've each got to say a thing you like, and you can't say one that's been had. You get to a hundred and six. Miss Tibbett comes in at thirty with *a sharp pencil*. {her} gets *the noise a drawer makes*. Right near the end, she gets *when somebody saves you a seat*.
+Then the lights come back on, and Miss Tibbett says that she'd liked the floor better without them.
+her: This is my favourite one. Out of all the Thursdays. Don't tell the councillor, she thinks it's the one with the trolley.
+There's a bang on the door. It's Juno Bristow, with an oilskin and a lamp as big as a bucket.
+bristow: I've got the parts van outside, and I'm going up the hill. I thought, I bet those *idiots* are still in there.
+She runs all three of you home, by way of everywhere.
+
+# trusted | Five Thursdays
+@place assembly
+@sound quiet
+You've got there early, for once. The door's open. {her}'s standing in the middle of the hall with her back to you. She's put out the chairs.
+There are nine in the club, now. There's a rota for the urn. But she's put out twelve, the way she always does, and she's looking at them.
+her: Can I tell you something about the poster?
+You sit down. You take the one with the gum on.
+her: You know I said I'd just started it? That Wednesday? I hadn't.
+She sits down too. She's holding on to the seat.
+her: It was the sixth poster. I'd been doing it for five weeks. I'd paid for the hall. I'd got the key off Miss Tibbett, and I told her there were lots of us. I put the chairs out. I put the biscuits out. And I sat here till nine, and then I put them away again, and I told her it'd been ever so good.
+her [sad]: I did that five times.
+her: I couldn't tell {ally1}, or any of them. They'd have come. They'd have come to be kind.
+Outside, the number nine goes by, with all its windows lit.
+her: I used to do both sides of the talking. Quietly. In case Miss Tibbett was listening. And I thought, one more. I'll do one more, and if it's just me, then I'll know, and I'll stop.
+her: And I dropped the poster on my head, and there was you.
+? tell
+- sixth | Tell her you're glad she did the sixth.
+  She nods. She keeps on nodding. She's got her mouth shut very tight.
+  her: So am I. I nearly didn't. I was down to the last of the glitter.
+- chairs | Ask why she still puts out twelve.
+  her: Because somebody might come, and look in, and count. And I don't want there to be anybody who thinks there isn't one for them.
+You don't say anything clever. You get up, and you go and stand in the doorway, and you knock.
+her: What are you doing?
+You ask if this is the club. You say you saw the poster. You say you know it's only the first week.
+She looks at you. Then she gets up, and straightens her badge, and comes across all those empty chairs with her hand out.
+her: Yes! Yes, it is! Come in! You're the first one. Sit anywhere you like.
+You do the whole of it. You do that first week, the way it should have been, and then the second. You've got as far as the fourth when the others start to come in, shaking their umbrellas, and find the two of you racing a trolley and crying with laughter, and it'd take so long to explain that you don't.
+@earn tier/trusted
+
+# ending | No room
+@place assembly
+@sound music/festival
+It's a year to the day. She's made a cake for it. It says *ONE*.
+tibbett: You can't have any more in! There's a limit! It's in the bylaws!
+There are eighty-one people in the hall. They've brought cushions. {ally1} and the others have got the front row, and they've each brought somebody. There's a man who only came to read the meter. The councillor's doing the door, in a hat with a moth on, and she's telling people, very grandly, that it isn't *for* anything.
+% he = the man who reads the meter
+her: Mind your backs! Hot urn! Has everyone got a, sorry, has everybody got a chair?
+They have. They're two to a chair, at the back. {her}'s been up and down that hall since she got out of {work}. She's found one for the postwoman, and she's found one for a dog. She gets to the front, with the cake, and turns round to sit down.
+There isn't one.
+She's put out every chair there is, and there's somebody on every one that she can see. She stands there, holding a cake, looking at eighty-one people who've come out on a Thursday.
+? chair
+- kept | Take your foot off the one you've been keeping.
+  It's the one with the gum on. You've had your foot on it since half past six. You've fought off a colonel.
+- give | Get up, and give her yours.
+  her: And where are you going to sit?
+  You show her. There's a bucket under your chair. It's been there since half past six.
+her: You saved me a seat.
+That's all she says. It was number a hundred and four, on the list, that night in the rain. You'd remembered.
+bristow: Speech!
+She gets up on the chair. It takes her a while. She's got a list, and she looks at it, and she puts it in her pocket.
+her: Hello. It's Thursday.
+There's a cheer that they hear at the end of the tram line.
+her: I haven't got anything to say. I had a page. I just want to look at you all for a minute. ...That's it. That's the speech. Who's for the trolley?
+It goes on until they're all put out, at gone eleven. You do the chairs together, you and her, there are sixty of them. She does the last twelve herself. She puts them in a circle.
+her: That's for next week. In case.
+Then she locks up, and drops the key down her sleeve. She's looking at Lamp Nine. There's a new poster on it. It isn't one of hers. It's a bit crooked, and somebody very small has done the glitter.
+It says *CLUB*. It says *TUESDAYS*.
+her: Oh, look. *Look.* Somebody's got a Tuesday.
+She's got a pencil. She signs you both up. Then she does {ally1}, and the councillor, and the man who reads the meter.
+
+# talk/met/1 | The badge
+her: You're wearing it! You're wearing the badge!
+It's a milk bottle top with a pin through it. It says *2*.
+her: I'm one. I did think about giving you one, but I'd already done mine.
+? badge
+- proud | Tell her that the whole council wants one.
+  her: Do they? They can have three, and four. I've done them up to forty. I got carried away.
+- salute | Ask if there's a salute.
+  There wasn't. There is now. It's got an elbow in it. You both do it to a tram.
+
+# talk/met/2 | Rule four
+her: I've done rule four. *You can go home when you like, and nobody's to say, are you off already.*
+You say that's a good rule.
+her: It's my favourite. I can't stand that. You've had a lovely time, and you're nearly out of the door, and then you've got to be sorry.
+? rule
+- five | Offer her a rule five.
+  Yours is about not having to dance. She writes it down at once, and underlines it.
+- test | Test it. Go home.
+  You say well, I'm off. She claps both hands over her mouth. You get as far as the corner before you hear it.
+  her: *SEE YOU THURSDAY!*
+
+# talk/met/3 | What you're good at
+her: What are you good at? I'm not asking for the club. I only like to know.
+? good
+- nothing | Tell her you can't think of anything.
+  her: That's what everyone says! And then it turns out they can whistle through their nose!
+- maps | Tell her you're good at folding maps.
+  her: You're *not*. Nobody is! Show me!
+  It takes nine goes and most of the pavement. She holds the finished one up for the street to see.
+Then she makes you do an owl. She says everybody's got to do an owl. It turns out you've got a very good owl.
+
+# talk/met/4 | Four pigeons
+her: That one's you. The one on the end, looking as if it's left something on the stove. It's called Alderman.
+There are four pigeons on the wire, and she's done them all. There's Mrs. Ockley, with her chest out. There's Miss Tibbett, counting. The fat one's the number nine.
+? pigeon
+- hers | Ask which one's her.
+  her: I'm not up there. I'm the one who gave them the bun.
+- name | Ask why it's called Alderman.
+  her: Because it's very thoughtful, and it's no good in the wind.
+
+# talk/met/5 = talk/met/3
+# talk/met/6 = talk/met/6
+
+# talk/friend/1 | A good stick
+She's found a stick. It's straight, and it's got a sort of a handle.
+her: It's the best one I've ever had. I don't know what to *do* with it.
+? stick
+- sceptre | Suggest that it's a sceptre.
+  She opens a dustbin with it, on behalf of the city. She says a few words.
+- walk | Suggest you take it for a walk.
+  You go all the way round the park, taking turns. An old man stops you both to say it's a *very* good stick. She's glowing for the rest of the day.
+
+# talk/friend/2 | Telling the truth about the soup
+her: You've got to say if you don't like it. That's what makes it a *friend* soup. If you say it's lovely I'll have to make it again.
+? soup
+- honest | Tell her it tastes of feet.
+  There's a silence. She tries some.
+  her: It *does*! It tastes of feet! Oh, thank goodness, I thought it was me!
+- lovely | Tell her it's lovely.
+  She gives you a long look. She gets down the big pan.
+  her: You did that to yourself.
+
+# talk/friend/3 | The long bench
+You're on the bench outside {work}. There's an end each, and a bag of chips in the middle.
+her: I had a rotten morning.
+You move the bag along a bit.
+her: I'm all right. I don't want to do it all over again by telling you. I just didn't want you to think I was being quiet at *you*.
+? bench
+- chips | Give her the crispy bits.
+  She has them one at a time. By the bottom of the bag she's started on what the woman at {work} said, and by the paper she's doing the voice.
+- owl | Do the owl.
+  It isn't your best owl. A window goes up.
+  ockley: Is that *you*, dear?
+
+# talk/friend/4 | Swapping
+her: I've got your umbrella, and you've got my big pan, and I think Mrs. Lomax has got both our stepladders.
+? swap
+- back | Say you should all swap back.
+  her: I'd miss it, though. It's a very good umbrella. It's got your *dent*.
+- keep | Say you've got used to the pan.
+  her: Keep it! I'll get another, and then there'll be a pan at each end, and nobody'll ever be stuck.
+
+# talk/friend/5 = talk/friend/6
+# talk/friend/6 | The same way
+her: You know when you've said cheerio, and then you're walking the same way?
+You're walking the same way.
+her: Do we say it again at the corner? Or was that it?
+? corner
+- again | Say it again at every lamp.
+  You say cheerio nineteen times. She does the last six in different *accents*.
+- pretend | Pretend you haven't seen her.
+  You both walk along, not having met. She meets you by the baths, and she's ever so surprised.
+
+# talk/trusted/1 | The bad idea
+her: I'm going to tell you an idea, and you've got to tell me if it's a bad one. You're the only one who does.
+? idea
+- hear | Hear it out.
+  It's got a goat in it, and a loan, and a *bandstand*. You listen to it all.
+  her: You've gone very still. It's the goat, isn't it?
+- say | Tell her now, before she starts.
+  her: You don't even know what it is!
+  You know it's got a goat in it.
+She crosses out the goat. She has a look at what's left. It's really very good.
+
+# talk/trusted/2 | Being told off
+She's cross with you. She's come all the way across town to do it.
+her: You said you'd ask if you needed a hand, and you *didn't*, and you carried that sofa by yourself, and I had to hear about it from a fishmonger!
+? sofa
+- sorry | Say sorry. You should have asked.
+  her: Yes. You should. ...Is it a nice sofa?
+- why | Tell her you didn't want to be a bother.
+  She puts down her bag.
+  her: That's what it's *for*, though. That's the only thing it's for! I've been waiting for months for you to be a bother!
+
+# talk/trusted/3 | What if I'm rubbish at it
+her: They've asked me to do a talk. A proper one. In front of people.
+Her ears are right back.
+her: What if I stand up, and I open my mouth, and it's only air?
+? talk
+- there | Tell her you'll sit at the front and nod.
+  her: Will you do the big nods? Like I'm being clever?
+  You do some for her now. She has to hold on to the wall.
+- spoons | Remind her about the spoons.
+  her: That was only you.
+  her: ...I did eleven minutes on spoons.
+
+# talk/trusted/4 | Looking after
+You've got a cold. You said not to come. There's a knock.
+her: I'm not here. I'm just leaving this. It's soup, and it's Mrs. Ockley's, so you're safe, and there's a book, and I've done you a drawing of the pigeons.
+? cold
+- in | Ask her in.
+  her: I'll sit over there. I'll be ever so quiet. Shall I tell you what's been going on? There's a pigeon with a *nest*, and it's got your pen in.
+- thanks | Thank her through the letter box.
+  She sits down on the step, with her back against your door. She does you the whole of the news from there.
+
+# talk/trusted/5 = talk/trusted/4
+# talk/trusted/6 | A person to ring
+There's a form. It's for the library. It says *IN CASE OF EMERGENCY, TELL*.
+her: Do you mind? Only I never know what to put, and the lady tuts.
+? form
+- write | Write your name in it for her.
+  her: That's *that*, then. I hope I break my leg.
+- swap | Get out your own form, and pass it to her.
+  You'd never got round to it. She does it in capitals.
+
+# meal/1 | Half each
+her: They've only got one left. We'll have to have a half.
+It's a bun. She cuts it. She holds up both bits and shuts one eye.
+? half
+- choose | Say she cut, so you choose.
+  her: That's the *law*, that is. That's the best law there is.
+- small | Take the smaller half.
+  She's onto you at once. She swaps them back. It goes on for so long that the bun gets cold.
+You eat it on the step. She does the crumbs for the pigeons, and she makes them go halves.
+
+# meal/2 = meal/2
+# meal/3 | The big table
+bristow: Shove along! There's room! There's *always* room!
+It's Juno Bristow's table. There are fourteen of you round it, and it was built for six. Somebody's got a trombone.
+her: I don't know half of these people.
+? table
+- ask | Ask the one next to you what she had for lunch.
+  It turns out that's all you ever have to do. By the pudding, you've been invited to a christening.
+- together | Say you'll do one end, and she can do the other.
+  You meet in the middle at about nine o'clock, and swap what you've found out. Hers has been to sea.
+her: Everyone's just somebody you haven't had potatoes with. That's going to be rule eleven.
+
+# meal/4 | Not very hungry
+It's teatime. It's been one of those days, and you've both had it. There's bread.
+her: Do you want to talk about yours?
+You don't, much.
+her: Nor me. Shall I do you some toast, and we'll look at the wall?
+It's a good wall. You do two slices each. Somewhere in the second one she starts to hum, and she's got it wrong, and you put her right, and that's wrong as well.
+
+# gift/1 | Just what she wanted
+her: It's a *whistle*.
+She turns it over. She's just about to blow it, and she stops.
+her: You heard me say that. I said it ages ago. I said, I wish I'd got a whistle, for the trolley, and nobody was even listening.
+She blows it. Four dogs arrive.
+
+# gift/2 | That's kind
+her: Oh, that's useful! That's going on the nail by the urn, where everyone'll see it, and I shall say who it's from.
+She's writing a label for it already.
+
+# gift/3 = gift/3
+# gift/4 | Your chair
+her: Shut your eyes. I've borrowed a barrow.
+It's a chair. It's been mended, and sanded, and somebody's painted a small owl on the back.
+her: It isn't for the club. It's for your step. It's for whoever comes by.
+
+# out/1 | The penny arcade
+@sound music/seaside
+her: I've got nine pennies, and I've got a *system*.
+The system lasts four minutes. There's one penny left, and there's a machine with a claw in it, and a small knitted whale.
+her: It's looking at me.
+? whale
+- try | Let her have the last go.
+  She gets it by the tail. She gets it right up to the edge. It drops back in, and it looks at her.
+  her: It *waved*.
+- crowd | Fetch some people to help.
+  You get a sailor, two nuns and a man with a hoop. Everyone's got an opinion. It takes the lot of you.
+So it's a whale, or it's no whale, and there's a bag of vinegar with a chip in it. You walk back up the pier in the sun, with half the town going the other way, and she tells you what she'd have called it. It's *Kevin*.
+her: Well. It's been a *whale* of a time.
+her: I've been saving that since the claw.
+
+# out/2 | Skittles
+@sound music/kitchen
+crake: I should warn you both that I was champion.
+It's the club's night out. There's an alley under the baths. {her} has picked the heaviest ball there is, and now she's going down the lane with it.
+her: I can't let go!
+? skittles
+- after | Go after her.
+  You both go down the lane after the ball. You take out nine between you. The councillor says it isn't in the *rules*, but she's writing down the score.
+- cheer | Cheer.
+  {her} gets a strike. She does it with her shoulder.
+You lose. You lose to a woman with a moth in her pocket, and she's so pleased that she has to go and stand outside.
+You all walk home the same way, in a line across the road, and peel off one at a time. {her}'s the last.
+her: I've been walking down here with my eyes on my *feet*. You miss everything. See you Thursday, two!
+You say see you Thursday, one.
+
+# out/3 | The first tram
+@place last-tram
+@sound music/street-late
+her: Have you ever been on the *first* one? I've been on the last. I want to see where it goes to get up.
+It's ten to five. There's you two, and four bakers, and a woman with a harp.
+bristow: Mind the step. It's not awake yet.
+You go right round. You see all the blinds go up. You see a man in a nightshirt having a word with a hedge.
+% he = the man in the nightshirt
+? seat
+- front | Ask Juno if you can sit up at the front.
+  You can. She even lets {her} do the bell. It's the only time you've ever known {her} do a thing quietly.
+- draw | Draw faces in the steam on the glass.
+  You do the councillor. She does you, and it's a pigeon.
+The sun comes up at the bridge. It goes all down the tram like somebody pouring something. Nobody says a word, and that includes Juno Bristow.
+her: It does this every day. It just gets on with it, and nobody tells it well done.
+She says it, out of the window. *Well done!* She gets off at Lamp Nine, and it's still only six.
+her: Good morning! We've got the whole thing *left*.
+
+# season/1 | Spring · the great clear out
+Everyone in {place} has put what they don't want out in the road, and everyone's gone round and taken it in again.
+her: I've got rid of a lamp, and I've got two lamps.
+? clear
+- help | Help her carry the lamps.
+  They're yours. You'd put them out this morning.
+- swap | Offer her a stuffed pike for them.
+  her: Is that Mrs. Lomax's pike? I gave her that *pike*!
+By four o'clock the pike's been up and down the street three times. You've got it, at present. You both think it's happier for the exercise.
+
+# season/2 | Summer · the hose
+It's too hot to have a meeting. The club's in the yard behind the baths, with its feet in a trough.
+her: I move that we get the hose.
+crake: I second it.
+Everybody stops. They all look at Councillor Crake, in her black.
+? hose
+- on | Turn on the hose.
+  You'd meant to do it gently. The hose has got ideas of its own. It goes round that yard like a snake, and it gets everybody, and the woman next door. There's a dreadful hush, and then {her} comes up from behind the trough, and she's got a bucket.
+- hand | Hand it to the councillor.
+  crake: I have waited forty *years*.
+You all walk home squelching. {her}'s left a trail, and next day there's still a bit of it, going round the corner as if she'd only just left.
+
+# season/3 = season/3
+
+# season/4 | Winter · one candle each
+The snow's got up to the sills. The hall's boiler has died.
+her: We'll cancel. It's all right. We'll do it when it's warm.
+At seven o'clock there's a knock. Then there's another. They've each brought a candle, and a blanket, and a potato.
+? potato
+- fire | Get a fire going in the coal bucket.
+  You do the potatoes in it. They're black, and they're raw, and there's never been a better potato.
+- song | Start a song, to keep warm.
+  You only know the one verse. It turns out everybody knows a *different* one. You do it for an hour.
+{her}'s got her hands round a tin mug, and she isn't saying anything. She's looking at all the little lights, going round in a ring.
+her: They came when it was *horrible*. You can't ask people to do that. They've got to just do it.
+
+# birthday | Rule ten
+her: I've put it in the rules, so nobody's got to feel funny about it. Rule ten. *If it's your birthday you've got to say so, and then you've got to put up with it.*
+There's a pause.
+her: It's my birthday.
+? say
+- song | Start the song. Now. In the street.
+  The coal man takes the low part. A tram joins in with its bell.
+- hat | Put a hat on her.
+  You've got one ready. It's paper. It says *1*. You've had it in your pocket all week.
+They've all been waiting round the corner. There's the councillor, with a cake, holding it as if it might hatch. Mrs. Ockley's lowering something out of the window on a string.
+ockley: Untie it carefully, dear! It's a *trifle*!
+her: I thought I'd have to tell people. I thought I'd have to go round.
+She has to blow the candles out twice. The first time she was laughing. She won't say what she wished for. She says it was only to check whether it still worked, because she'd already had it.
+
+# late-birthday | A slice kept back
+her: You missed it.
+She isn't cross. She's got her hands behind her.
+her: It's all right! I'm not saying it for a reason. There was a cake, and a song, and somebody fell in the fountain. I looked round to see if you'd seen it. That's all.
+She brings out a saucer. There's a slice on it, with a cup turned over the top to keep it fresh.
+her: So I kept you that. It's got the *H* on. I had to fight for that, everybody wants the lettering.
+? slice
+- fork | Ask for another fork.
+  her: I was hoping you'd say that. I've got one up my sleeve. It's been there since the fountain.
+- song | Sing it to her now. All of it.
+  You do it on the step, on your own, quite badly. Two windows open to join in for the last line.
+  her: Oh, now I've had *two*!
+You go halves on the slice. You leave her the *H*. She did fight for it.
+
+# festival/lantern-night | Somebody to stand with
+@place lantern-house
+@sound music/festival
+On lantern night the city puts itself out for one minute, and then the mayor lights the first lamp at the well. After that it goes from hand to hand.
+You've got one job. {her}'s got one as well. She's given it to herself.
+her: I'm going round finding people who are by themselves. There's always some. They stand at the edge and look at their shoes.
+She's got a string of them already, all holding on to one another's sleeves. There's an old man, and a nurse, and somebody who only came for a skewer.
+% he = the old man
+? nerves
+- scared | Tell her you're a bit nervous.
+  her: Of course you are! It'd be funny if you weren't. Listen out. I'll do you an owl.
+- how | Ask how she knows who's on their own.
+  her: You can tell. They laugh a bit late.
+@sound quiet
+The clock goes, and it's dark, all of it at once. There are ten thousand people, and you can hear them breathe.
+Somewhere right at the back, very small, there's an owl. It isn't at all a good one.
+You nearly drop the lantern. The flame comes up as if it had heard a joke, and people have been saying so ever since.
+@sound effect/lamp.on
+She doesn't come and get hers first. She sends the nurse. She sends the old man, and the one who came for a skewer. She's at the very back of the line, with her wick held out, watching it come towards her down all those hands.
+her: There. Now it's got to me from *everybody*.
+
+# perk/friend | Her early perk
+her: Budge up! That one takes two!
+
+# perk/trusted | Her middle perk
+her: It's wobbling! You go! I'll be right here, cheering!
+
+# after/1 | A founder's problem
+crake: I've had a letter. There's a club in Whitepeak. They'd like to know the rules.
+her: How do they know we've got rules?
+It turns out there's one in Fernbrook as well. It turns out there are eleven, and one's on a boat.
+? rules
+- send | Send them the book.
+  her: We can't send them the book. It's got your name in. I'll copy it out.
+  It takes her all night. She does the ribbon as well.
+- one | Say they only need rule one.
+  She writes it on a card. *You can come.* She looks at it, and posts it as it is.
+
+# after/2 | Two chairs
+It's a Friday. It isn't anything. You've got two chairs out on the step, and hers is the one with the gum.
+her: Do you ever think about the sixth one? If I'd stopped at five?
+You say she didn't.
+her: No. I know. I only mean, there's somebody somewhere on a fifth.
+? fifth
+- go | Say you'd better go and find her.
+  You're both halfway up the road before you've finished saying it. You've taken the trolley.
+- light | Say she'll see the light on.
+  She gets up and turns the lamp round, so that it shines more down the road.

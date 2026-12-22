@@ -1,7 +1,7 @@
 % Uma Quest · talks, six a tier. On the road, at a table, up a ladder. Any day and any inn.
 
 # talk/met/1 | The song
-her: Have you heard it? They've put it to a *tune*. There's a verse where I wrestle a bear!
+her: Have you heard the song? They've put the ham to a *tune*. There's a verse where I wrestle a bear!
 You ask whether she's ever wrestled a bear.
 her: No! But it's a really good verse!
 ? bear
@@ -39,7 +39,7 @@ her: I might tell you four when I know you better. It's got you in it.
 
 # talk/met/5 | Bailiff at the window
 thrupp: Don't get up. I'm only counting the chairs.
-her: We haven't *done* anything!
+her: We haven't *broken* anything!
 thrupp: No, no. I'm just getting a figure for before.
 You do have to admire the woman. It's raining, she's up a drainpipe, and there's not a hair out of place.
 ? chairs
@@ -55,7 +55,7 @@ You haven't got an apple on your head.
 her: No, there's a stage before that.
 ? apple
 - brave | Put the apple on your head.
-  *Thunk.* You open one eye. It's gone clean through the core, and the tavern's on its feet.
+  *Thunk.* You open one eye. There's a fork gone clean through the core, and the tavern's on its feet.
   her: I've never done that before! Has anybody got another *apple*?
 - swap | Tell her to wear it, and you'll throw.
   She sizes you up. She backs off slowly, out of the door, still smiling.
@@ -69,7 +69,7 @@ her: What do you think bats *talk* about?
   her: That's awful. That's just like *us*.
 - upside | "How odd we look, all upside down."
   She doesn't say anything for ages. You think she's dropped off.
-  her [laughing]: *All that blood in our feet*, they're saying. *She'll go off like a cork.*
+  her [laughing]: *All that blood in her feet*, they're saying. *She'll go off like a cork.*
 
 # talk/friend/2 | A present for you
 her: I got you a sword!

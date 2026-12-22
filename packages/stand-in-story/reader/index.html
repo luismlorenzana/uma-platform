@@ -55,7 +55,6 @@ nav small { color:var(--soft) }
 .doc { max-width:820px } .doc h1, .doc h2, .doc h3 { font-family:var(--display); line-height:1.2 } .doc h1 { font-size:32px } .doc h2 { font-size:22px; margin-top:34px }
 .scroll { overflow-x:auto } .doc table { border-collapse:collapse; width:100%; margin:12px 0; font-size:14.5px } .doc td, .doc th { border-bottom:1px solid var(--line); padding:7px 10px 7px 0; text-align:left; vertical-align:top } .doc th { color:var(--soft); font-weight:600 }
 .doc blockquote { margin:12px 0; padding:2px 0 2px 16px; border-left:3px solid var(--accent) } .doc code { font-size:.9em; background:color-mix(in srgb, var(--accent) 12%, transparent); padding:1px 5px; border-radius:4px }
-.held { max-width:400px; margin:60px auto; text-align:center }
 @media (max-width:820px) { main { grid-template-columns:1fr } nav { position:static; height:auto; max-height:210px; border-right:0; border-bottom:1px solid var(--line) } header { position:static } .who { margin-left:0 } .phone { height:min(720px,calc(100vh - 40px)) } }
 @media (prefers-reduced-motion:no-preference) { .box { animation:rise .16s ease-out } @keyframes rise { from { transform:translateY(5px); opacity:.4 } } }
 </style>
@@ -81,17 +80,19 @@ const PRONOUNS = { they: ['they', 'them', 'their'], she: ['she', 'her', 'her'], 
 const keep = (key, value) => { try { localStorage.setItem('stand-in-' + key, value) } catch {} }
 const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } catch { return null } }
 
-const who = { heroine: kept('heroine') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Ash', pronouns: kept('pronouns') ?? 'they' }
+const who = { heroine: kept('heroine') ?? '', road: kept('road') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Ash', pronouns: kept('pronouns') ?? 'they' }
 let game = 'farm', mode = 'play', piece = 'opening-1'
 const state = { played: {}, choices: {}, tier: {} }
-const road = () => data.roads.find((r) => r.game === game)
-const gameState = (key) => (state[key][game] ??= key === 'tier' ? 'dating' : {})
+// The ten on data.hold play the friendship road. With nobody picked, the Road box at the top chooses.
+const friends = () => (who.heroine ? data.hold.heroines.includes(who.heroine) : who.road === 'friends')
+const road = () => { const found = data.roads.find((r) => r.game === game); return friends() ? { ...found, ...found.friends } : found }
+const gameState = (key) => (state[key][game + friends()] ??= key === 'tier' ? (friends() ? 'trusted' : 'dating') : {})
 
 // The road as a player would meet it: scenes in order, with everyday pieces between them.
 const range = (id, count) => Array.from({ length: count }, (_, i) => `${id}/${i + 1}`)
 const order = () => {
-  const festival = road().beats.find((b) => b.id.startsWith('festival/')).id
-  const has = (id) => road().pieces[id]
+  const { beats, pieces } = road(), festival = beats.find((b) => b.id.startsWith('festival/')).id
+  const has = (id) => pieces[id]
   const all = (id) => range(id, 12).filter(has)
   const date = (n) => [`date/${n}`, `date/${n}/invite`, `date/${n}/night`, `date/${n}/morning`, `date/${n}/not-tonight`]
   // Uma Cyberpunk: the pieces on her channel come before the ship reaches her, the rest after (UC66).
@@ -100,7 +101,7 @@ const order = () => {
     : ['met', ...all('talk/met'), 'meal/1', 'gift/2', 'friend-1', 'perk/friend', ...all('talk/friend'), 'friend-2']
   return ['opening-1', 'opening-2', 'gathering', ...early, 'meal/2', 'gift/3', 'season/1', 'friend-3',
     'trusted', 'perk/trusted', ...range('talk/trusted', 6), 'season/2', 'gift/1', ...all('out'), 'courtship', 'perk/dating', ...date(1), ...range('talk/dating', 6), ...date(2), ...date(3), 'meal/3', 'season/3', ...date(4), 'birthday', 'late-birthday', ...date(5), 'gift/4', ...date(6), festival, ...date(7), 'season/4',
-    'true-love', 'perk/true-love', ...range('talk/true-love', 6), 'meal/4', 'ending', ...range('after', 3)]
+    'true-love', 'perk/true-love', ...range('talk/true-love', 6), 'meal/4', 'ending', ...range('after', 3)].filter(has)
 }
 
 function values() {
@@ -120,7 +121,6 @@ const fill = (text) => { const v = values(); return text.replace(/\{(\w+)(?:\|([
 const rich = (text) => esc(fill(text)).replace(/\*([^*]+)\*/g, '<em>$1</em>')
 const speaker = (id) => fill(road().book.cast.find((c) => c.id === id)?.name ?? id)
 const placeName = (id) => id === 'here' ? '' : road().book.places.find((p) => p.id === id)?.name ?? id
-const held = (id) => data.hold.heroines.includes(who.heroine) && !data.hold.serves.includes(id)
 
 function truth(step) {
   if (step.when === 'tier') return TIERS.indexOf(gameState('tier')) >= TIERS.indexOf(step.is)
@@ -140,7 +140,7 @@ function advance() {
     if (step.choice) { now = { choice: step }; break }
     if (step.say) { now = { who: speaker(step.say), mood: step.mood, text: step.line }; break }
     if (step.narrate) { now = { text: step.narrate }; break }
-    if (step.earn) { const tier = step.earn.slice(5); state.tier[game] = tier; now = { cue: `${TIER_NAME[tier]}`, sub: 'A scene earned this, not a number' }; break }
+    if (step.earn) { const tier = step.earn.slice(5); state.tier[game + friends()] = tier; now = { cue: `${TIER_NAME[tier]}`, sub: 'A scene earned this, not a number' }; break }
     if (step.battle) { now = { cue: 'A battle goes here', sub: 'The game plays it, then the scene goes on' }; break }
     if (step.show) { now = { cue: 'Her bloom', sub: 'A full-frame picture goes here' }; break }
   }
@@ -160,7 +160,6 @@ function after() {
 }
 
 function play() {
-  if (held(piece)) return el('div', { className: 'held' }, el('p', {}, data.hold.why), el('p', {}, 'She has her opening. The rest of her road waits for a story of her own.'))
   const scene = road().pieces[piece]
   const phone = el('div', { className: 'phone', tabIndex: 0, role: 'group', ariaLabel: 'Scene' })
   phone.append(el('div', { className: 'place' }, placeName(scene.place) || values().place, el('b', {}, scene.title), playing ? el('span', {}, '♪ ' + playing) : null))
@@ -207,7 +206,6 @@ function written(steps) {
 function read() {
   const out = el('div', { className: 'book' })
   for (const id of order()) {
-    if (held(id)) continue
     const scene = road().pieces[id], beat = road().beats.find((b) => b.id === id)
     out.append(el('h2', { id: 'p-' + id, textContent: fill(scene.title) }), el('p', { className: 'meta', textContent: `${id} · ${scene.words} words · ${beat.does}` }), written(scene.steps))
   }
@@ -235,7 +233,7 @@ function days() {
   const { days: { tells, news }, game: at } = road(), v = values()
   const two = (n) => { const list = data.roster.length ? data.roster.map((r) => r.name) : ['Maren', 'Isolde', 'Tamsin', 'Bryony']; return { a: list[(n * 37) % list.length], b: list[(n * 53 + 11) % list.length] } }
   const said = (text, names = {}) => rich(text.replace(/\{([ab])\}/g, (_, key) => names[key]))
-  const out = el('div', { className: 'book' }, el('h2', {}, `How ${v.her} is today`), el('p', { className: 'meta', textContent: 'What you notice at first. Then why, once she trusts you. Then how she tells you herself, once you’re together.' }))
+  const out = el('div', { className: 'book' }, el('h2', {}, `How ${v.her} is today`), el('p', { className: 'meta', textContent: `What you notice at first. Then why, once she trusts you. Then how she tells you herself${friends() ? '' : ', once you’re together'}.` }))
   for (const { id, data: tell } of tells) out.append(el('div', { className: 'opt' }, el('div', { className: 'label', textContent: MOOD_NAME[id.slice(5)] }), ...tell.see.map((text) => el('p', { innerHTML: said(text) })), el('p', { className: 'step', innerHTML: said(tell.why) }), el('p', { className: 'say', innerHTML: `<b>${esc(v.her)}</b> ${said(tell.told)}` })))
   out.append(el('h2', {}, at === 'cyberpunk' ? 'The ship’s log' : at === 'quest' ? 'What they’re saying in the taverns' : 'The street’s news'), el('p', { className: 'meta', textContent: `${news.length} small stories, a line a day for four days. The names are any two Heroines.` }))
   news.forEach(({ data: story }, n) => { const names = two(n + 1); out.append(el('div', { className: 'opt' }, el('div', { className: 'label', textContent: story.title }), ...story.days.map((text) => el('p', { innerHTML: said(text, names) })))) })
@@ -244,7 +242,7 @@ function days() {
 
 function numbers() {
   const percent = (value) => `${Math.round(value * 100)}%`
-  const rows = data.roads.map((r) => `<tr><td><b>${r.book.name}</b></td><td>${r.measures.words.toLocaleString()}</td><td>${percent(r.measures.narration)} <small>of ${percent(r.target.narration[0])}–${percent(r.target.narration[1])}</small></td><td>${r.measures.line.toFixed(1)} <small>of ${r.target.line.join('–')}</small></td><td>${percent(r.measures.short)} <small>of ${percent(r.target.short)}+</small></td><td>${percent(r.measures.iCan)} <small>of 2% at most</small></td></tr>`).join('')
+  const rows = data.roads.flatMap((r) => [r, { ...r, measures: r.friends.measures, which: ' · friendship' }]).map((r) => `<tr><td><b>${r.book.name}</b>${r.which ?? ''}</td><td>${r.measures.words.toLocaleString()}</td><td>${percent(r.measures.narration)} <small>of ${percent(r.target.narration[0])}–${percent(r.target.narration[1])}</small></td><td>${r.measures.line.toFixed(1)} <small>of ${r.target.line.join('–')}</small></td><td>${percent(r.measures.short)} <small>of ${percent(r.target.short)}+</small></td><td>${percent(r.measures.iCan)} <small>of 2% at most</small></td></tr>`).join('')
   const findings = data.roads.flatMap((r) => r.findings).map((f) => `<li>${esc(`${f.game} ${f.piece}: ${f.rule}, ${f.detail}`)}</li>`).join('')
   return el('div', { className: 'doc', innerHTML: `<h1>What the checker counts</h1><p>The targets are the ones in the canon's page on voices. They catch a flat scene. They never prove a good one.</p><div class="scroll"><table><tr><th>Book</th><th>Words</th><th>Narration</th><th>Average spoken line</th><th>Eight words or fewer</th><th>Opens “I can”</th></tr>${rows}</table></div><h2>To fix</h2>${findings ? `<ul>${findings}</ul>` : '<p>Nothing. Every piece is there and every rule holds.</p>'}` })
 }
@@ -270,12 +268,13 @@ function render() {
   if (mode === 'play' && had) $('view').querySelector('.choices button, .phone')?.focus({ preventScroll: true })
 }
 function form() {
-  const field = (key, label, input) => { input.oninput = input.onchange = () => { who[key] = key === 'season' ? Number(input.value) : input.value; keep(key, input.value); if (key === 'heroine') form(); render() }; return el('label', {}, label, input) }
+  const field = (key, label, input) => { input.oninput = input.onchange = () => { who[key] = key === 'season' ? Number(input.value) : input.value; keep(key, input.value); if (key === 'heroine') form(); if (key === 'heroine' || key === 'road') go({}); else render() }; return el('label', {}, label, input) }
   const options = (list, value) => { const select = el('select'); for (const [id, text] of list) select.append(el('option', { value: id, textContent: text, selected: String(id) === String(value) })); return select }
   const { book } = road()
   $('who').replaceChildren(
     data.roster.length ? field('heroine', 'Heroine', options([['', 'Anyone'], ...data.roster.map((r) => [r.id, r.name]).sort((a, b) => a[1].localeCompare(b[1]))], who.heroine)) : null,
     who.heroine ? '' : field('her', 'Her name', el('input', { value: who.her })),
+    who.heroine ? '' : field('road', 'Road', options([['', 'Romance'], ['friends', 'Friendship']], who.road)),
     field('work', 'Her work', el('input', { value: who.work, placeholder: book.silent.work })), field('place', 'Her place', el('input', { value: who.place, placeholder: values().place })),
     field('season', 'Season', options(book.seasons.map((s, i) => [i + 1, s]), who.season)), field('name', 'You', el('input', { value: who.name })), field('pronouns', 'Pronouns', options([['they', 'they'], ['she', 'she'], ['he', 'he']], who.pronouns)))
 }
@@ -285,7 +284,7 @@ function go(next) {
   if (!road().pieces[piece]) piece = 'opening-1'
   history.replaceState(null, '', `#${game}/${mode}/${piece}`)
   if (changed) form()
-  if (mode === 'play' && !held(piece)) start(); else render()
+  if (mode === 'play') start(); else render()
   if (mode === 'read') document.getElementById('p-' + piece)?.scrollIntoView({ block: 'start' }); else scrollTo(0, 0)
 }
 const [g, m, ...p] = decodeURIComponent(location.hash.slice(1)).split('/')

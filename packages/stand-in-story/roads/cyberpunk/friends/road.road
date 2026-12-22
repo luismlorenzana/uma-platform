@@ -1,0 +1,652 @@
+% Uma Cyberpunk · the friendship road, for the ten Heroines the romance isn't served to (src/hold.ts).
+% No flirting, no courting, nothing that could be read as either.
+% The idea that runs through: a radio programme with nobody listening. "If there's anyone there, click."
+
+# met | The Late Programme
+@place channel
+@sound place/channel
+0200. The bridge. One chair, one light. You're turning the dial, to hear if there's anything on it.
+her: *...and that's the weather. It's indoors, and it's staying indoors.*
+@if piece/gathering = played
+  You know that voice. You're on your way to it.
+her: *Now, lost property. One glove. It's a left. It was on the third stair, looking sorry for itself.*
+her: *If it's yours, it's on the rail.*
+her: *This is the Late Programme, and I'm {her}, and that was a glove.*
+There's a rustle.
+her: *Next up, a song. I haven't got a record. I'm going to do it on a comb.*
+She does it on a comb. It's got a chorus.
+her: *Thank you. Thank you, you're very kind.*
+Nobody's clapping.
+her: *I say that every night. You never know, do you? You never do know.*
+Hiss.
+her: *If there's anyone there, click.*
+She doesn't wait. She's already going on to the next thing.
+? click
+- click | Click.
+  her: *So that's all from... What was that?*
+- twice | Click twice, to be sure.
+  her: *Stay tuned for the... Was that the pipe? Do that again, pipe.*
+You do it again.
+There's a crash. That's a chair.
+her: Hello? *Hello?* There's somebody *there*!
+her: Are you real? Click if you're real! No, a pipe'd do that. Click four!
+Click. Click. Click. Click.
+@if piece/gathering = played
+  her: It's you! You're the one with the *ship*! You're still there!
+@else
+  her: Oh, my goodness. I've got a *listener*.
+her: I haven't got a script!
+? voice
+- good | "That was a very good comb."
+  her: You heard the *comb*? Oh, no. Was it all right? I went wrong in the middle.
+- glove | "I'm sorry about the glove."
+  her: I know! It's just sat there! I do it every night, in case somebody's cold!
+desk: *Thank you for walking.*
+That's outside, a long way down. She drops to a whisper.
+her: That's the end of the programme. Same time tomorrow.
+her: It's always the same time. Only tomorrow I'll be saying it to *somebody*.
+@earn tier/met
+
+# friend-1 | And now the weather
+@place channel
+@sound place/channel
+her: *This is the Late Programme, and tonight we've got a guest!*
+her: *They've come all the way from... Where have you come from?*
+You tell her.
+her: *From a chair!*
+her: Is it a nice one? Does it go round?
+It goes round.
+her: *It goes* round*! And they're going to do us the weather. Over to you.*
+You haven't got any weather. You've got a bridge, and a kettle.
+? weather
+- ship | "Bridge, still. Kettle, rising."
+  There's a long noise on the line. It's her, with a cushion over her face.
+- grave | "There will be a night. It will be followed by another one."
+  her: *Oh, that's* bleak*! I love it! Now do the kettle!*
+  *Rising.*
+her: *That was the weather.*
+her: I've never had anyone to say that to. I've always just looked at the pipe. I'm going to say it again.
+her: *That was the* weather*.*
+You do the lost property as well. You've got a spanner.
+her: *Is it a* nice *spanner?*
+her: *It's nice. If it's yours, come and say what you call it.*
+her: *Now, our serial. The Number Nine Bus. You're the conductor.*
+her: *You've got to be. I've only got two voices, and one of them's the bus, and it's got a cold.*
+her: *Will the number nine ever get to the depot? Who took the bell? Find out tomorrow!*
+her: *And if there's anyone there*—
+Click.
+her: *Thank you, bridge.*
+? both
+- hands | "That wasn't me."
+  her: ...What do you mean, it wasn't you?
+- listen | Don't say anything. Listen.
+  her: What? What is it? You did it, didn't you? ...Oh.
+Neither of you breathes. She says it very, very quietly.
+her: *If there's anybody else there. Click.*
+Click.
+It isn't a pipe. It's a bit slow. It's as if somebody's thumb was cold.
+her [tearful-joy]: *Hello. There's... there's two of you. Hello, Number Two. You're very welcome.*
+her: *We've just had the weather. And there's a glove. It's a left.*
+Click.
+@earn tier/friend
+
+# friend-2 | The programme moves house
+@place ring
+@sound place/ship
+The ship got there. She's come up the ramp backwards, pulling a handcart. It's got a radio in it, and a comb, and a glove.
+her: Mind the aerial! Sorry. Is this the way to the... I'm looking for somebody.
+cook: What do they look like?
+her: I don't know. I only know the weather.
+There are ninety people in that corridor. You're at the back.
+? say
+- weather | "Corridor, crowded. Handcart, approaching."
+  Her head comes up.
+  her: *THAT'S THE WEATHER!*
+- kettle | "Kettle, rising."
+  her: That's the kettle! Do it again! Everybody hush!
+She lets go of the handcart. It gets as far as Cook.
+log: Captain on deck.
+her: They never said Captain! They said they'd got a *chair*!
+You find her a cupboard on deck three.
+her: Listen to that. It hums. Oh, that's just right. How many does it take?
+log: Two. Nobody has checked.
+her: I'll *check*. I've brought four friends, and one of them's mostly elbows.
+It's got seven in it by the evening.
+ally1: Can I be a horse?
+ally2: No. It's a bus.
+ally1: There could be a horse on the bus. It could have a *ticket*.
+ally3: I'll do the door. *Creak.*
+ally4: I've brought a coconut. I'm only mentioning it.
+Everybody looks at the coconut.
+her: *This is the Late Programme, from somewhere new! It's got a carpet!*
+her: *And if there's anyone there*—
+It's a long way back, from here. They've all stopped eating.
+ally1: Who's she waiting for?
+ally3: *Shh.*
+? wait
+- wait | Wait.
+  Four seconds. Five. {ally1} has got hold of {ally3}'s sleeve.
+- up | Turn it up as far as it goes.
+  Hiss, like rain on a roof. The whole cupboard leans in.
+Click.
+her: *There you are. I thought we'd lost you.*
+her: *We've got a coconut.*
+
+# friend-3 | Dead air
+@sound quiet
+0140. She's at the bridge hatch, with a headset round her neck.
+her: They've found it. The frequency. They're putting a tone on.
+her: If there's a gap, it gets in. Then it's theirs. We can't stop talking.
+? long
+- till | "Till when?"
+  her: Till it's light on the ramp. They switch it off to save the power.
+- flask | "I'll bring the flask."
+  her: Bring *all* the flasks! It's six hours!
+You're in the cupboard. There's a red needle. When nobody's speaking, it climbs.
+her: *This is the Late Programme, and it's going to be a* long *one. Get a cushion. We'll start with the glove.*
+0310. You've done the weather for every room on the ship.
+her: *{ally1}. She's afraid of moths. {ally2}. She's got a* certificate*. {ally3}. She can... Somebody tell me something about {ally3}!*
+0400. Her voice has gone. She's pointing at you. The needle's coming up.
+? talk
+- manual | Read out the pump manual.
+  *Section nine, common faults.* You do it like the shipping forecast.
+- bus | Do the bus. All of the voices.
+  You don't remember how it goes. It turns left at the baths.
+0450. She's asleep in the chair, with a hand still on the dial. You're doing the bus, to a glove. It's got as far as the seaside.
+0515. You haven't got any more words. The needle comes up, and up.
+cook: *Soup.* Take an onion.
+Cook's in the door, reading it off the back of her hand.
+cook: *Cut it small. Smaller than that.* Well, budge up. There's a queue.
+There is. It's all down the corridor, in blankets, and each of them's got a bit of paper.
+ally2: I've got the fire drill.
+ally1: I've got a poem! It's about a *moth*!
+0740. The needle drops.
+log: Tone, ended. Onion, noted.
+? light
+- wake | Wake her up and tell her.
+  her: Did we stop? Who's got it? Who's talking?
+  ally4: Nobody. It's all right. I did the coconut last. I did the whole *thing*.
+- click | Say the words.
+  You've heard them enough. *If there's anyone there.*
+It's quiet. It's a proper quiet, with nobody in it.
+Click.
+her: I heard the bus. I was only resting my...
+her: You sent it to the *seaside*!
+
+# trusted | Number Two
+@sound quiet
+She's done the glove. She's done the goodnights. There's one more.
+her: *And goodnight, Number Two.*
+Hiss. It's been nine nights, now. There isn't a click.
+She takes off the headset. She puts it down with both hands.
+her: It could be a flat battery.
+? battery
+- could | "It could."
+  her: People go away. They get a new hobby.
+- sit | Don't say anything. Sit down on the floor.
+  her: It isn't much of a floor. ...Thanks.
+her: Can I say something? And don't tell me it's not my fault. Then I'll have to stop.
+It's the hum, and the two of you, and the door propped open.
+her: I told people to click. Every night. It was a *joke*, to begin with.
+her: And it's a radio. I only know one thing about a radio. If you can hear somebody, then somebody can hear you.
+her: I knew that. I went on asking.
+her [sad]: I wanted there to be somebody so much, I asked them to put their hand up. In the dark. With the desk listening.
+her: And now they're not there. I think I got somebody caught.
+She's never said it before, you can tell.
+? answer
+- both | "I clicked, too. I knew it was a risk."
+  her: You were on a ship.
+  You tell her about the chair going over. You'd click again.
+- true | "I don't know. It might be true."
+  She breathes out. It takes a long time.
+  her: Thank you. Everyone would've said it wasn't.
+You ask her what Number Two was like.
+her: Slow. They always waited till I'd finished.
+her: They never clicked for the comb. They only ever clicked for the *glove*.
+She stops. You both look at it. It's on its hook, by the dial. It's a left.
+her: ...They never said it was theirs.
+her: I've had it a year. I did it a label. I never once asked.
+There's a chart. There's a port on it, with a third stair.
+her: You'd turn round a whole ship?
+? ship
+- lost | "It's lost property."
+  her: It *is*, isn't it? It's in the *rules*.
+- already | "I turned it an hour ago."
+  She puts her hand on the wall. You can feel it, when you know. It's leaning.
+her: Right. Do me the weather.
+@earn tier/trusted
+
+# ending | If there's anyone there
+@sound place/channel
+There's no tone on the frequency now. {ally1} and the others have taken the mast. It took all four of them, and most of a night.
+ally1: *It's all yours! It'll go anywhere! It'll go to all five* worlds*!*
+ally4: *There's a big red button. I'm only* mentioning *it.*
+ally2: *She's pressed it.*
+{her}'s got the headset on. There's a hook by the dial with nothing on it.
+her: We put it back on the third stair. We never found anybody. I keep thinking, what if it's still there?
+her: And I don't know how to do it to that many.
+? many
+- one | "Do it to one."
+  her: Which one?
+  You tell her it's never mattered.
+- weather | "Cupboard, warm. Outlook, good. Over to {her}."
+  her: ...That's not fair. That was a really good one.
+her: *This is the Late Programme. Hello. I'm {her}.*
+her: *It's indoors, but I'm told that's going to change.*
+Her voice is only a bit shaky. She does the lost property.
+her: *And the Number Nine got to the depot! It did! The bell was under the* seat*!*
+She does it on the comb. She goes wrong in the middle, and she leaves it in.
+her: *So that's the programme. I used to do this one to a wall.*
+her: *I'd say this next bit, and I'd not wait.*
+her: *I didn't like how it sounded, after. So I'm going to wait, tonight.*
+She counts the crew, with one finger, through the door. Then she shuts her eyes.
+her: *If there's anyone there. Click.*
+Hiss.
+One second. Two.
+Click.
+Click. Click click. *Click.*
+And then it isn't clicks. It's like rain. It starts on one roof, and it comes down on five whole worlds.
+log: Counting. Nine thousand. Eleven thousand. The log has run out of column.
+her [tearful-joy]: *Oh. There's* loads *of you.*
+It goes on for four minutes. Then it's a patter. Then it's stopped.
+And right at the end, when everybody's done, there's one more. It's slow. It's as if somebody's thumb was cold.
+Click.
+? two
+- glove | Point at the hook.
+  her: *Number Two? Is that... Did you get your* glove*?*
+- wait | Let her have it to herself.
+  her: *You waited till I'd finished. You always* do*. Did you get your glove?*
+There's a pause.
+Click. *Click.*
+ally1: *That's two! Was that two? What's two?*
+ally3: *It's a pair.*
+her [tearful-joy]: *That's the end of the lost property. That's all there is.*
+her: *Everybody's got their glove.*
+She does the goodnights. You do the weather.
+
+# talk/met/1 | Requests
+@place channel
+her: I'm doing requests. I've only got the comb. You can have *fast* or *sad*.
+? request
+- fast | Fast.
+  It's very fast. She has to stop for air. There's a tooth in the comb that whistles.
+- sad | Sad.
+  her: That's the same one, but you've got to look out of the window.
+  You look out of the window. She's quite right.
+
+# talk/met/2 | The adverts
+@place channel
+her: Proper programmes have got adverts. I've got to have something to sell.
+? sell
+- soup | Suggest Noor's soup.
+  her: *Are you cold? Are you tired? Is there a hole in you the exact shape of a bowl?* That's good, that. I've made myself hungry.
+- stairs | Suggest the stairs.
+  her: *Stairs! They go up! And, if you act now, they go* down*!*
+
+# talk/met/3 = talk/met/3
+# talk/met/4 = talk/met/4
+
+# talk/met/5 | Reviews
+@place channel
+her: You've got to tell me what you think. Be honest. Do it like the papers.
+? review
+- stars | "Four stars."
+  her: *Four!* What was wrong with it? Was it the *comb*?
+  her: ...Don't tell me. It was the comb.
+- word | "Warm."
+  You can hear her write it down.
+  her: Is that all of it? Is that the *whole paper*? Oh, I'm going to frame that.
+
+# talk/met/6 | A competition
+@place channel
+her: It's a competition! The first person to click wins a prize!
+Click.
+her: And it's *you*! You've won it! That's nine nights running!
+? prize
+- what | "What have I won?"
+  her: It's a spoon. I'm keeping it for you. You've got nine spoons.
+- slow | Leave it a bit, tonight, to see.
+  Three whole seconds. Then you can't stand it.
+  her: I did think the pipe might win. Poor pipe.
+
+# talk/friend/1 = talk/friend/1
+# talk/friend/2 = talk/friend/6
+# talk/friend/3 | Eleven minutes
+ally4: *Captain, it's {her}. She's asleep on a pipe.*
+ally2: *Is it a hot pipe? Is it one of the ones that go off?*
+ally4: *Warm.*
+You go down. She opens one eye.
+her: Eleven minutes. That's all. If anybody asks, I'm *listening* to it.
+? pipe
+- door | Stand guard at the corner.
+  Two people come by with questions. You give them both the wrong answer, quietly.
+  her: Did I miss anything? What did you tell them? That's not even a *deck*.
+- sign | Hang a sign on it.
+  her: *Out of order.* Is that the pipe, or me?
+  her: Leave it up.
+
+# talk/friend/4 = talk/friend/9
+# talk/friend/5 = talk/friend/10
+
+# talk/friend/6 | Fan mail
+her: I've had a letter. I've had an actual *letter*. It's from deck five.
+her: *Please could there be less coconut.*
+? letter
+- frame | "You should frame it."
+  ally4: I've signed it. I only signed it *small*.
+- reply | Help her to write back.
+  You go through six drafts.
+  her: Read me the last one. *"No."* And then there's a drawing. Oh, that's perfect.
+
+# talk/trusted/1 | The quiet bit
+her: I've put a gap in. On purpose. It's two seconds, right after the glove.
+her: It isn't *for* anything. I used to run at them. I'd do the adverts twice.
+her: I just thought I'd stand in one, and see.
+? gap
+- how | "How was it?"
+  her: It was all right. There was a clock in it. Did you know we'd got a *clock*?
+- stand | Stand in one with her now.
+  You do two seconds. You do ten.
+  ally1: Why's nobody talking? What's happened? Is it the bus?
+
+# talk/trusted/2 | You sound funny
+her: What's the matter? You did *Kettle, steady*.
+her: You only do *steady* when it isn't.
+? steady
+- tell | Tell her what it is.
+  It takes a bit. She doesn't say anything clever. She hands you a comb. It's a spare. It's got a label.
+  her: Go on. It buzzes your whole head. You can't worry through it.
+- later | "After the programme."
+  her: *That's all we've got time for! Goodnight!*
+  her: Right. It's after.
+
+# talk/trusted/3 | A bad night
+0300. There's a click. It's from two decks down. The lamp's on in the cupboard.
+her: It's all right. I had the one where I'm talking, and it isn't switched on.
+her: I just wanted to see if it was switched on.
+? on
+- say | "Loud and clear."
+  her: Say it like the log.
+  You say it like the log.
+  her: *Noted.* That's better. Goodnight.
+- stay | Sit in the corridor for a bit.
+  You both listen to the pumps.
+  her: They're flat. Can you hear? That one wants to be a B.
+  She hums it the right note, through the door. One of them changes.
+
+# talk/trusted/4 | Who she does it for
+her: When I do it, I'm always talking to somebody. In my head.
+her: It used to be whoever might be up. I gave her a *hat*.
+? who
+- now | "Who is it these days?"
+  her: It's Cook, with her arms folded. And {ally1}, going *is there a horse*. And you.
+  her: It's got quite crowded. The hat's had to move.
+- hat | "What happened to the one with the hat?"
+  her: She's still there. She sits at the back. I think she's proud.
+
+# talk/trusted/5 | Say it to my face
+her: Was tonight any good? Don't do the *nice* voice.
+? good
+- no | "No. It was all over the place."
+  her: It *was*, wasn't it? I knew it! I felt it go!
+  her: It's horrible. It's lovely, though. Now I can believe you when it's good.
+- middle | "The middle was the best you've ever done."
+  her: And the end? What about the end?
+  You say *the middle*.
+  her: You're a *monster*. Give me back my comb. I'm going to throw it at you.
+
+# talk/trusted/6 | If I'm not there
+her: If I'm ever ill, or stuck, or anything. Would you do it?
+her: You don't have to do the comb.
+? do
+- yes | "At 0200. On the dot."
+  her: And you'd do the glove?
+  You'd do the glove.
+- comb | Get out your own comb.
+  You've been practising, in the boiler room. She listens to all of it with a hand over her eyes.
+  her: That's the worst thing I ever heard. You're hired.
+
+# meal/1 | Supper on the line
+@place channel
+her: What have you got?
+You've got a tin. It hasn't got a label.
+her: I've got soup. It's Noor's, so it's got *everything* in it. Go on, open yours. I'll wait. What is it?
+? tin
+- pears | "It's pears."
+  her: *Pears!* How many? Count them out. I haven't seen a pear since the fence.
+- same | "It's whatever it was yesterday."
+  her: Describe it. No, don't. All right, do.
+You eat. She eats. There's nine hours of nothing between you, and you can hear her spoon.
+her: I don't like eating on my own. I just end up standing. Are you standing? {name}. *Sit down.*
+
+# meal/2 = meal/2
+# meal/3 = meal/5
+# meal/4 | Whatever's left
+0230. The mess. One light. There's half a tin of pears, and a queue for it.
+ally1: She can have it.
+ally3: No, you.
+her: Don't start. I've been up since yesterday. I haven't got the strength to be nice.
+? pears
+- share | "Four ways."
+  her: That's one over. No, leave it. Leave it for whoever's on next.
+- last | "I've eaten."
+  her: You haven't. You had a biscuit. I was there. It was *my* biscuit.
+She puts the tin back with a bit of tape on. The tape says *YES, REALLY*.
+
+# gift/1 | Just what she wanted
+her: It's a record. It's a *real* one. It's got both sides.
+her: Don't breathe on it. I'm not breathing on it. We've got nothing to play it on!
+cook: I'm building one. It was a mixer.
+her: I'm going to have to give the comb the night *off*.
+
+# gift/2 | That's kind
+her: That's for the chair in the cupboard, isn't it? You noticed I've been sitting on a *manual*.
+her: *Good evening.* Listen to that! No squeak! It was the *manual*! It's been squeaking at people for *weeks*!
+
+# gift/3 = gift/3
+# gift/4 | On air
+her: I made you this. It lights up.
+It's a little box with a bulb in it, and two words cut out of a tin. *SOMEBODY'S THERE.*
+her: It comes on when I'm talking. It's for the bridge. So whoever's on, at night, they know there's somebody *up*.
+
+# out/1 | Pictures
+@place channel
+@sound place/channel
+her: Are you on watch? Good. There's a skylight. It's over the old Regal.
+her: They only run the ones with the *notices* in. But it's a screen, and it's forty feet wide.
+her: I'll tell you the picture, and you do the *peanuts*.
+desk: *Walking is good for you.*
+her: That's the first one. It's a man walking. Oh, now there's a woman. They're both walking.
+? who
+- she | "Who's she?"
+  her: She's a spy. She's *got* to be. She's been past that bin three times.
+- where | "Where are they going?"
+  her: Nobody knows. I don't think *they* know. He's got a case. What's in the case?
+% he = the man in the notice
+There isn't a story. It takes the two of you about five minutes to put one in.
+her: So he's got the plans, and she's meant to stop him. Only she's *late*, because of a cat.
+her: And they're not allowed to *run*. It's the slowest chase in the world.
+desk: *Thank you for walking.*
+her: She's got him! She's got him by the case! It's sandwiches! It was sandwiches all *along*!
+You rattle the tin next to the handset.
+her: Shh. There's another one on. It's about drains.
+You do the drains. You do the whole programme, and the one about queues.
+her: That's it. The lights are up. I've got a skylight on my face. You can see it, can't you? It's gone all square.
+Click. That one means she's home.
+
+# out/2 | The long way round
+@place channel
+@sound place/channel
+her: Pick a number. One to nine.
+? number
+- three | "Three."
+  her: Three it is. That's the third chimney along. I've never been past the second.
+- nine | "Nine."
+  her: Nine! That's the other side of the canal! All right. You asked for it. Boots on.
+her: You've got the plan, I've got the feet. You say left or right, and I'm not going to ask you why.
+Left. Left. Right.
+her: There's a garden up here. Did your plan say that? Somebody's got beans. They've got them in a bath.
+Right. Up.
+her: There's a woman asleep in a chair with a cat on. I'm tiptoeing. This is me tiptoeing.
+her: ...The cat's seen me. The cat isn't going to say anything.
+You stop looking at the plan. You just say whatever comes next.
+her: You're making it up, aren't you? You've been making it up since the *beans*.
+You have.
+her: Well, don't stop now. Left or right?
+It's gone two by the time she's back at her own chimney.
+her: I go past it every single night, and I've never seen any of that.
+her: It was all just up there, with its lights on.
+Click.
+
+# out/3 | Outside broadcast
+@place port-market
+@sound place/market
+You've got the battery on your back. She's got a spoon, for people to talk into.
+her: *This is the Late Programme, and we're* outside*! There's a man selling eels!*
+her: *Excuse me! What's the best thing you've got?*
+her: *It's eels. What's it* like*, being an eel?*
+? market
+- hold | Hold the spoon for somebody shy.
+  She sells buttons. She tells the spoon about one of them. It's got a wedding in it, and a flood.
+  her: *...That was the button lady. I'm all right. I've got something in my eye.*
+- eel | Answer for the eel.
+  *It's all right,* says the eel. *You do get a lot of corners.*
+  her: *That was the eel! We've had the* eel*! You won't get that on the* desk*!*
+docker: Is it on? Is it on now? I've got nothing to say.
+her: *That's fine! What's your name?*
+docker: It's a long story, is that.
+It is. It's still going when the battery dies.
+her: They all said it! *I've got nothing to say!* Every single one!
+her: And then you couldn't *stop* them!
+She goes off up the corridor, still holding the spoon.
+her: *And that's goodnight from the* hatch*.*
+
+# season/1 | Keel · new listings
+@sound place/ship
+{season}. It's a new year, so there's a new timetable. It's pinned up outside the cupboard.
+ally2: *Pipes at Six. Coconut Hour.* Who's doing *Coconut Hour*?
+ally4: I'm only mentioning it. For an hour.
+her: They all wanted a go. I couldn't say no. There's a cookery.
+? listings
+- slot | "Is there a slot for the weather?"
+  her: You're on *every* one. You're before everything. I did that first, in pen.
+- cook | "Who's doing the cookery?"
+  cook: *Boil it. That's all from me. Goodnight.*
+ally1: Mine's *Horse of the Week*! It's always the same horse!
+It's eleven people, by the end of the week. She sits outside, on the floor, with a cup.
+her: Shh. This is *Pipes at Six*. There's a good bit coming up. There's a *valve*.
+
+# season/2 = season/2
+# season/3 = season/3
+
+# season/4 | Farwake · out of range
+@place mess
+@sound place/mess
+{season}. The long dark bit. There's nobody in reach for a month.
+her: There's no point in doing it, is there? Not if it doesn't *get* anywhere.
+Nobody says anything. {ally3} gets up. She fetches a chair. She sits down in front of {her}.
+ally3: Well?
+ally1: I can't see! Is it starting?
+It's ninety people, on the floor of the mess, in rows.
+her: What, *here*? With no radio? I can see all your faces!
+? here
+- weather | "Mess, full. Soup, scattered. Company, continuing."
+  her: *That was the* weather*. Oh, it's horrible. You're all* looking*.*
+- click | Click your fingers.
+  Somebody does it back. Then it's everyone. It sounds just the same.
+her: *This is the Late Programme. I've got a spoon. Lost property! Who's lost something?*
+All the hands go up.
+
+# birthday | A very special edition
+0200.
+ally1: *This is the Late Programme, and I'm not {her}.*
+her: *What? Who's that? Get off my cupboard!*
+ally1: *She's been locked out! Somebody told the log when her birthday was, and thought it wouldn't tell!*
+log: *It is a requirement.*
+You're all in there. It was built for two. {her}'s banging on the door.
+? door
+- in | Let her in.
+  She falls in. There are eleven of you, and a cake, and she's got it on her knee.
+- weather | "Corridor, furious. Cake, imminent."
+  her: *I can HEAR you!*
+ally2: *I've got a real advert. It's for* soap*. Ahem. "It floats." That's all it says.*
+ally3: *Creak.*
+ally3: *That was the door. It's a kind one.*
+ally4: *And if there's anyone there, it's her birthday. Pass it on.*
+Click. *Click click click.*
+She's never been on that side of it.
+her: Is that what it's *like*?
+
+# late-birthday = late-birthday
+
+# festival/charter-day | A name on the table
+@place mess
+@sound place/mess
+The first of Keel. Every table on the ship's end to end, and there are names scratched in the top.
+log: The Charter. Every name aboard. New hands will add one.
+They read them out. When it's one that isn't there, somebody says *here* for her.
+her: There's such a lot of them. And they all sat *here*, on the wobbly bench.
+ally2: Have you got the fork?
+her: I've got the fork. I don't know what to put. Everybody knows me as a voice.
+her: I'm not sure it counts, if you were only ever a voice.
+? name
+- voice | "So was I, to you."
+  her: So you *were*. ...Right. Where's that space?
+- yours | Show her yours. It says CHAIR.
+  her: You never put Captain?
+  ally2: I *told* them. It isn't even *regulation*.
+She does it in capitals. She does a glove next to it.
+ally1: It's got six fingers.
+her: It's a *generous* glove.
+log: One glove. Please state whose.
+her: It's Number Two's. They never said their name. They're a very long way off.
+It goes quiet, all down that table. Somebody's got to say it.
+? here
+- here | "Here."
+  ally3: Here.
+  ally1: Here! *Here!*
+  Then it's all of them.
+- click | Click your fingers. Once.
+  It goes right down the table, one after another, and out into the ring, and back.
+log: ...Noted.
+
+# perk/friend | Her early perk
+her: I've got your side! Keep *talking*, so I know where you are!
+
+# perk/trusted | Her middle perk
+her: All yours! Over to *you*, with the weather!
+
+# after/1 | The other side of it
+0200. The bridge. She's got her feet up on the rail, and a cup.
+dace: *...and that's the news. This is, um. This is the Late Programme? I'm new.*
+her: *Listen* to her. She's so quick.
+dace: *Lost property! It's an umbrella. If there's anyone there, click, and that's all from...*
+her: She isn't waiting! I never waited! Quick! Where's the switch?
+? click
+- her | Pass her the switch.
+  You've never seen anybody press a thing so gently.
+- both | Do it together. One each.
+  Click. Click.
+There's a crash. That's a chair.
+dace: *Hello? HELLO?*
+her: There. That's her *whole life* changed.
+her: She hasn't got a *script*, I bet you.
+
+# after/2 | A pair
+@sound place/ramp
+There's a counter. Four stools, one burner. It's raining. It's real rain, they've had the roof open.
+noor: Sit. Eat.
+her: Noor! I've got a *carpet* now! And there's a coconut, and we got the mast, and you never listen. I told you. It's every night. It's 0200.
+Noor puts down a bowl. She waits until {her}'s finished what she's saying.
+noor: I've got pans.
+her: You *always* say you've got pans.
+Noor's hands are cold. You can see it, by how she holds the ladle. She's got gloves on, with the ends cut off. One's a good deal cleaner than the other.
+{her}'s stopped talking.
+? gloves
+- soup | Eat your soup.
+  You eat your soup. You look at the wall for a bit.
+- weather | "Counter, warm."
+  noor: Outlook, good.
+Nobody says anything. It's two seconds. It's ten.
+noor: The battery went. It took me a month to find one.
+noor: I never cared for the comb.
