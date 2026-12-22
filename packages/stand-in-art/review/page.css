@@ -15,4 +15,3 @@ canvas { display: block; width: 100%; height: auto; border-radius: 10px; backgro
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; } th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--line); vertical-align: top; } th { color: var(--soft); font-weight: 600; } td.n { text-align: right; font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .three { grid-template-columns: 1fr; } header { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .fx { animation: none; background-position-x: 42.8%; } }
-.open { display: inline-block; color: var(--bg); background: var(--farm); border-radius: 99px; padding: 9px 22px; font-weight: 600; text-decoration: none; }

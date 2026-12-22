@@ -122,8 +122,6 @@ game's small fry. Ten peoples a game, told apart by silhouette; queens are crown
 
 ## Music and sounds: `/sound`
 
-**Listen to all of it:** [docs/stand-in-art/sounds.html](../../docs/stand-in-art/sounds.html), one file, by game and by moment.
-
 Every moment the three RPGs and the relationships design name, made on the spot: about 100 a game, plus music in layers.
 
 ```ts
