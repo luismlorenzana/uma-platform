@@ -1,0 +1,448 @@
+% Uma Cyberpunk · talks, six a tier. Mostly channel. The camera says where, and gets out of the way.
+
+# talk/met/1 | Is this thing on
+@place channel
+her: Hello? Is this thing on? There's a noise.
+You tell her that it's on.
+her: It goes *tick*. Then it waits until you've stopped worrying, and it goes *tick* again.
+? tick
+- mine | Tell her that it's your end.
+  her: Oh, good. I thought it was my *roof*.
+- keep | Say that you've got used to it.
+  her: Have you? I'll leave it, then. I had a spanner out. I'll put it away, and we can both sit here and be *ticked* at.
+
+# talk/met/2 | What can you see?
+@place channel
+her: What can you see? From where you are?
+? see
+- true | Tell her: a chair, a light, a lot of dark.
+  her: That's not a view, that's a *cupboard*. Hang on. I'll do mine. There's the water tower. There's Mrs. Anders's washing, she's left it out, she'll be sorry. There's one star.
+  her: You can have the star. I'm not using it.
+- her | Tell her: a woman on a roof.
+  her: That thing still *works*? All right, then. Which arm am I waving? ...Oh, that's horrible. How long have I had soup on my chin?
+
+# talk/met/3 | What do you do?
+@place channel
+her: What do you do, when you're not doing this? You must do something. You can't just sit there being a *voice*.
+? do
+- answer | "I answer when people call."
+  her: That's not a job. Is it? No, it is. It's a good one, I just don't know anyone else who's *got* it.
+- drive | "I drive something. It's big."
+  her: Is it a bus? It's a bus, isn't it? I *knew* it. I said to Noor, that's somebody who's driven a *bus*.
+
+# talk/met/4 | How to make soup
+@place channel
+noor: *Is that the voice? Give it here. You. Are you eating?*
+her: I'm so sorry. She's got hold of the thing.
+noor: *Get a pan. Have you got a pan? Have you got an onion?*
+? onion
+- onion | You've got an onion.
+  It takes forty minutes. She makes you hold the pan up to the handset, so she can hear if it's boiling.
+  noor: *Now it wants salt. More. That's not salt, that's a* rumour*.*
+- none | You haven't got an onion.
+  noor: *No onion. Do you hear that, {her}? No* onion*. And it's meant to be coming to save us.*
+
+# talk/met/5 | Clicks
+@place channel
+her: If I can't talk, I'll click. One's *fine*. Two's *come and get me*. I know you can't come and get me. It's only so as there's a two.
+Click.
+her: *That was you. What's the matter? You're fine? Good.*
+? click
+- one | Send one back.
+  her: *Look at us. We're having a* conversation*.*
+- two | Send two, and say you just wanted to see.
+  her: *Don't you DARE. I'd got one leg over the wall!*
+
+# talk/met/6 | Who hangs up
+@place channel
+her: Right. I'm going.
+You say goodnight.
+her: I'm not holding it up. I'm just stood here. You go.
+? go
+- stay | Say nothing.
+  Hiss.
+  her: You're still there. I can hear you being *polite*.
+- count | Count to three.
+  her: ...Three. Well? You didn't go!
+  Nor did she.
+her: It's an open channel. Nobody's *got* to hang up. I'll put it down here next to the bed, and if I snore, you're not to say.
+
+# talk/met/7 | Channel check
+her: Bridge, this is {work}. Is this thing on?
+You tell her it's on.
+her: Only I've got a list here of what everything does, and there's one switch that just says *no*.
+? switch
+- leave | Tell her to leave it alone.
+  her: I am. I'm looking at it. I've put a cup over it. It's making the *cup* look guilty.
+- press | Ask if she's pressed it.
+  her: What do you take me for? ...Twice. Nothing happened. I think somebody, somewhere, got told.
+
+# talk/met/8 | Heads
+You're checking the bunks. There's one that isn't in hers.
+her: Down here. I'm looking at the pipe.
+You ask what's wrong with the pipe.
+her: Nothing. I was in bed, and I thought, I wonder where that goes. It goes *there*. Then it goes up. I've been following it since ten.
+? pipe
+- go | Ask where it goes after that.
+  her: Come on, then. Mind your head. It's got *joints*.
+- bed | Say she might like to sleep.
+  her: I might. I'll tell you what I'd like better. I'd like to know where that comes *out*.
+
+# talk/met/9 | Rank
+her: Do I salute?
+You say she can if she likes.
+her: I'd have to put this down. It's holding up the ceiling.
+? salute
+- waive | Tell her to leave the ceiling where it is.
+  her: Aye, Captain. That's what it's called, is it? *Waiving* it?
+- take | Take hold of the pipe so she can salute.
+  She does it beautifully. Heels and everything.
+  her: That's the only one you get. You can let go now. No, *slowly*.
+
+# talk/met/10 | Crew list
+her: You've got me down as *specialist*. It doesn't say what in.
+You ask her what she'd like it to say.
+her: What's Cook down as?
+You tell her *Cook*.
+her: That's *clean*. I like that. Just put my name, and when somebody says what does she do, you can look at them.
+She shows you the look. It's a very good look.
+
+# talk/met/11 | What's for dinner
+cook: It's the grey one.
+her: Is that the grey one from Tuesday?
+cook: It's *related*.
+her: Captain, is there anything in the regulations about hitting it with a spoon first?
+? grey
+- order | Order her to eat her dinner.
+  her: I want that in the log. When they find me.
+- swap | Offer her your bread.
+  She looks at it as if it's a trick.
+  her: What do you want for it?
+  her: Nothing? Huh. That's how they get you.
+
+# talk/met/12 | Lights out
+2200. The Quarters. Somebody's humming, two bunks along.
+her: You do this every night? Walk round?
+You say it's to check the hatches.
+her: You checked mine twice.
+? hatch
+- sticks | Say it sticks.
+  her: It does stick. I've been meaning to leave it like that.
+- count | Tell her you're counting heads.
+  her: And are we all here?
+  All here.
+  her: Good. Go to bed, Captain. You're making the floor look untidy.
+
+# talk/friend/1 | There was a door
+@place channel
+her: Quick. I'm in the yard behind the baths, and there's somebody coming. What does your plan say?
+You look. There's a door. It says *Ladies' Cloakroom*.
+? door
+- there | "Behind you. On the left."
+  There's a scrape, and a thump. Then a long, long quiet.
+  her: ...It's full of *hats*. {name}. There must be two hundred. They've been in here since before the fence.
+- old | "There used to be a door."
+  her: Used to be? What's it now? It's a *mangle*. All right. I'm behind a mangle.
+Boots go by. They don't hurry.
+her: You can breathe out. I heard you stop.
+
+# talk/friend/2 | The good signal
+@place channel
+her: Is it only me on here? You must have others. All those roofs.
+You tell her there are a few.
+her: What are they like? Is there a funny one? I'd like to think there's a funny one. I'm not *minding*, I only want to know who else is up.
+? others
+- funny | Tell her there's a very funny one.
+  her: Funnier than *me*? Tell her the one about the mangle. No, tell her it was you.
+- wave | Tell her which way to wave.
+  There's a pause. You can see her, on the mast camera, standing on a chimney, waving with both arms at a whole other *planet*.
+  her: Did she wave back?
+  In about four hours, she will have.
+
+# talk/friend/3 | Something heavy
+@place channel
+her: I can't sleep. Read me something. Not a story. Something with no *people* in it.
+? read
+- manual | Read her the manual for a pump.
+  You get to *Section four, seals and washers*. You hear her turn over.
+  her: Go back. What happens to the washer?
+- stars | Read her the names of the stars, in order.
+  her: That's the one I gave you. No, go on. Go *on*.
+You read until your voice goes. There's no click. There's only breathing, and somebody's roof ticking in the cold.
+
+# talk/friend/4 | Hands
+0800. {Work}. Every light on the board is red.
+her: Have you got a minute? Good. Then you're hands. Hold that. Not *that*. If you let go of that, we all find out what it's for.
+It's hot. The whole ship's on the channel.
+cook: Is anybody going to tell me why my oven's *singing*?
+ally2: Is it meant to be raining in here?
+her: It's a feature. Ten minutes.
+ally2: You said ten minutes at seven. I was a *dry* woman at seven.
+One by one, the lights go green.
+her: That's that. That's all the thanks we get. Let go, slowly. Show me. Captain! That's a *burn*. You should've said that it was that hot.
+? hot
+- busy | Say she looked busy.
+  her: I was. I still like to be told when I'm cooking somebody.
+- foot | Ask who usually holds it.
+  her: My *foot*.
+Next watch, there's a stool in {work}. There's tape across the back. It says HANDS.
+
+# talk/friend/5 | A favour
+her: I need you to come and stand somewhere and look important.
+You ask her where.
+her: Stores. She says there's no more tape. There's *always* more tape. You don't have to say anything. Just breathe in.
+? stores
+- breathe | Breathe in.
+  ally2: Oh, *that* tape. How many?
+  her: See that? You could make a living.
+- ask | Ask what she needs the tape for.
+  her: Best not. You'd only have to know it.
+
+# talk/friend/6 | Bad song
+There's a song on in {work}. It's a terrible song.
+her: Don't say anything.
+You haven't.
+her: You were going to. It's got a key change coming. I'm not proud. You can stay or you can go, but you can't *stand* there.
+? song
+- stay | Stay for the key change.
+  She does the hands. She does them without looking at you, with a wrench.
+  her: That doesn't leave this room.
+- sing | Know all the words.
+  her: You *don't*.
+  You do. The channel light's on. It's been on since the start.
+  ally1: *Encore.*
+
+# talk/friend/7 | Eleven minutes
+ally4: *Captain, it's {her}. She's asleep on a pipe.*
+ally2: *Is it a hot pipe? Is it one of the ones that go off?*
+ally4: *Warm.*
+You go down. She opens one eye.
+her: Eleven minutes. That's all. If anybody asks, I'm *listening* to it.
+? pipe
+- guard | Stand in the door until she's done.
+  Two people come by with questions. You give them both the wrong answer, quietly.
+  her: Did I miss anything? What did you tell them? That's not even a *deck*.
+- jacket | Put your jacket under her head.
+  her: That's going to smell of pipe.
+  her: Thanks.
+
+# talk/friend/8 | Your bad side
+her: Left or right?
+You ask her what for.
+her: When there's trouble. Which side do you like people on? You always turn to the left first. So there's nobody watching your right.
+You'd never noticed.
+her: I did. That's where I've been standing. I've been there for about a month. I just thought I'd better say, in case you thought that I was *lurking*.
+
+# talk/friend/9 | Cards
+ally3: That's not a card. That's a *ration slip*.
+her: It's worth more than the card.
+ally1: Captain, tell her.
+? cards
+- allow | Rule that ration slips are legal.
+  her: Thank you. I raise you a *soup*.
+- fold | Fold. Look worried.
+  She doesn't say it until you're both out in the corridor.
+  her: You had four queens. I saw them. You had that hand *won*. Don't do it again. I like beating you, and I want it to have been hard.
+
+# talk/friend/10 | A letter home
+her: How do you start one of these?
+It says *Noor* at the top. There's nothing under it.
+her: She won't be able to write back. It'd have to go by three hands, and somebody'd have to walk it. It's only so as she knows.
+? letter
+- food | "Tell her what you've been eating."
+  her: She'd *come and get me*.
+  She writes that down. That's the first line.
+- fine | "Tell her that you're fine."
+  her: She'd know that's a lie. She'd send soup.
+  She thinks. She writes: *They've got a pipe here you'd like.*
+
+# talk/trusted/1 | Draught
+her: It's still cold. There. Round the ankle. It's stupid.
+her: I keep going to look at it, to see what colour I am.
+? ankle
+- sock | Get her a very thick sock.
+  her: That's *orange*.
+  her: Where did you find an orange one?
+  She doesn't take it off for a week.
+- colour | Tell her what colour she is.
+  You take your time. You tell her she's about the colour of somebody who's all right. With grease on.
+  her: Huh. I'll go with that.
+
+# talk/trusted/2 | You first
+her: How are you?
+You say that you're fine.
+her: No. I did mine. I did a big one, on the floor, at four in the morning. You go.
+? you
+- tired | "I lost the count, last time out."
+  her: What did you do? Did you start again from one? Right. That's what you do, then. And if you lose it again, you look at me, and I'll *hold up fingers*.
+- alone | Tell her the bridge is quiet when they've all gone out.
+  her: Is it? I never thought. We're all out there making a *racket*.
+  Next time, there's a radio on your chair. It's got tape on it. It says COMPANY.
+
+# talk/trusted/3 | Round the corner
+The ring corridor, midday. There are people about.
+her: Watch this.
+She runs. There's somebody coming round the bend with a tray. You see it get to her shoulders.
+She doesn't slow down.
+ally3: *Watch* it!
+her: Sorry! *Sorry!*
+She comes back. She's got custard on her.
+her: Did you see that? Did you *see*? That was a whole tray! I didn't slow down for a whole tray!
+
+# talk/trusted/4 | One, two
+Click.
+her: *That's one. I'm fine. I'm only checking that you remember.*
+They've gone round the whole ship, the clicks. {ally4} does them on the pipes. Cook's got one that means *it's burning*.
+? clicks
+- back | Send one back.
+  her: *Bridge. You're very chatty today.*
+- two | Send two.
+  You hear her boots before you've let go of the switch.
+  her: What is it? What's wrong? *Nothing's* wrong? You just wanted to see if I'd come?
+  her: ...Well. I came. Move over.
+
+# talk/trusted/5 | Practice
+her: Say it at me. I want to see if it still works.
+You ask her if she's sure.
+her: Go on. Do the voice.
+? voice
+- say | "Thank you for walking."
+  Her ears go flat. That's all. She breathes in and out.
+  her: Hm. It's shorter than I remember.
+  her: Do it again. Do it like you've got a *cold*.
+- not | Tell her you won't say that to her.
+  her: It's only words.
+  You say then she won't miss them. She looks at you for some time.
+  her: No. All right. I don't suppose I will.
+
+# talk/trusted/6 | The quiet end
+Night watch. You're both on the floor of the bridge with your backs to the warm bit.
+her: You know when it's bad, and you go *polite*?
+You didn't know that anyone knew that.
+her: *If you'd be so kind.* That's how we can tell. {ally1} started it. She heard you say please to a *missile*.
+ally1: *I can hear you. It was "would you mind".*
+her: I like it. Everybody else gets louder. You sound as if you're asking somebody to pass the bread, and I think, well, it can't be that bad, then. And then I check my *straps*.
+
+# talk/dating/1 | Regulations
+her: Is it allowed?
+You ask her what.
+her: Us. There must be a form. There's a form for *cats*.
+? form
+- none | Tell her that you looked. There isn't one.
+  her: You *looked*?
+  her: When did you look?
+  You looked some time ago. She's got that expression on. She has to go and hit something with a hammer.
+- cats | Tell her you've used the one for cats.
+  her: What did you put for *temperament*?
+
+# talk/dating/2 | Not on the channel
+her: *Bridge, this is {work}.*
+Go ahead.
+her: *I haven't got anything to report.*
+You say that's good.
+her: *No. It's just been two hours since I saw you. That's the report.*
+ally4: *Some of us are trying to sleep on this channel.*
+her: *Well, get a bunk.*
+
+# talk/dating/3 | Off duty
+She's in the door of your cabin. She's got a shirt on that isn't hers. She's got some socks. That's the list.
+her: I came for the wrench. I thought I'd left a wrench. There isn't a wrench, is there? No.
+? wrench
+- look | Say you'd better both look for it.
+  her: It might take all night. I'm very *thorough*.
+- lean | Tell her that she's letting the heat out.
+  her: You want me to shut this?
+  She shuts it. She's still on the inside of it.
+  her: Well. That's that done.
+
+# talk/dating/4 | The bunk
+her: It's sixty centimetres. I measured. It's a bunk for one person who doesn't *move*.
+You tell her that you don't move.
+her: You don't. You lie there like a plank, being considerate. I wake up and I've got fifty-five of it, and you're holding on by one *ear*.
+? bunk
+- pull | Ask her what she suggests.
+  her: I suggest you come *here*. There. Now it's a bunk for one.
+- weld | Say you could have it widened.
+  cook: *Already on it. Friday. Bring a cake.*
+  her: Is this channel *ever* off?
+
+# talk/dating/5 | Handing over
+ally2: *Who's got the Captain for supper?*
+her: *Me. It's on the board.*
+ally2: *Make sure it's hot. I had {them} on Tuesday, and we got talking, and {they} only had a biscuit.*
+her: *A biscuit! Right. I'll sit on {them}.*
+ally3: *{They} said {they}'d fix my lamp.*
+her: *That's Thursday. You're Thursday. I've put you down under* lamp*.*
+? board
+- say | Point out that you're on this channel.
+  her: *We know, love. You're not in* charge *of this bit.*
+- eat | Say you'll eat. You promise.
+  ally2: *That's what {they} said on Tuesday.*
+
+# talk/dating/6 | Four seconds
+There's a place in the ring corridor, between nine and ten, where no camera reaches. It takes four seconds to walk through.
+her: Morning, Captain. Mind that step. There isn't a step. *Come* here.
+It takes eleven minutes.
+log: Captain's location is unknown.
+her: *Captain's fine, log.*
+log: The log did not ask you.
+
+# talk/true-love/1 | Permanent
+her: Read it to me.
+log: Entry. Permanent. Captain, and {her}. Purpose: none given.
+her: Read it again.
+log: It has been read four times this watch.
+? entry
+- again | Order the log to read it again.
+  log: Entry. Permanent.
+  her: That's the bit. You can stop there.
+- purpose | Ask why she didn't give it a purpose.
+  her: Every time I've ever filled in a form there's been a *reason*. I thought we'd have one thing that hadn't.
+
+# talk/true-love/2 | Your turn to cook
+cook: Whose idea was this?
+her: Mine. I wanted to make {them} something.
+cook: You wanted to make {them} *something*. Well, you've made something. Have you got a name for it?
+? dinner
+- eat | Eat it. Ask for the recipe.
+  her: It's a pancake.
+  cook: It's a *gasket*.
+- name | Name it after her.
+  It goes on the board, under *grey one*. People ask for it, now. It's mostly as a dare.
+
+# talk/true-love/3 | Old
+her: When this is done. When the ramp's open and everyone's home, and nobody needs a ship. What do you do?
+You haven't thought about it.
+her: I have. There's a stool at Noor's. It's got a bad leg. I thought that you could sit on that and be *rude* to people.
+? stool
+- leg | Say you'd want the leg fixed.
+  her: I'm not fixing it. I'll hold it up with my foot.
+- you | Ask where she'd be.
+  her: On the next one. Where do you think?
+
+# talk/true-love/4 | Snoring, disputed
+log: Noise complaint. Captain's Quarters. 0300.
+her: That's the pumps.
+log: The pumps are on deck two.
+her: Then they're loud pumps, aren't they? I'll have a look at them in the morning. I've been *meaning* to.
+? pumps
+- cover | Tell the log that it was you.
+  her: You'd lie to the *log* for me?
+  log: The log is aware. The log is touched.
+- hers | Tell the log it's a comfort.
+  log: Noted. Reclassified, from *noise* to *ambient*.
+  her: I'm *ambient*. Did you hear that?
+
+# talk/true-love/5 | Hold this
+There's a stool in {work}. The tape's worn through. She's writing it out again.
+her: I thought I'd put something else, this time. Don't look yet.
+It used to say HANDS. It says HOME, and it's crooked.
+her: It's only so that people know whose it is. Don't make a thing of it. You're making a *thing*. Is that, are you *crying* on my tape?
+
+# talk/true-love/6 | One more
+her: Are you awake?
+You are now.
+her: I had the one where I'm on the ramp. And it says *thank you*. And I look down.
+You ask her what colour.
+her: There wasn't one. There was just a foot.
+her: And I thought, well, that's a very ordinary foot. And I woke up. That's it, that's the dream. I thought you'd want to know.

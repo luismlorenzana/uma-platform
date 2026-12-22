@@ -1,0 +1,277 @@
+% Uma Quest · how she is today, and what they're saying in the taverns. The storyteller tells it, and it gets bigger.
+
+# tell/sunny
+- She's just told a horse that it's got lovely eyes.
+- She's bought a round. It's Dawnbell.
+why: She found a coin in her boot, and then she found another boot.
+told: I'm so happy I could kiss a goat! Come here. You'll do *much* better.
+
+# tell/fired-up
+- She's arm-wrestling the table. The table's losing.
+- She's sharpened everything. She's sharpened the *spoons*.
+why: Somebody at the next inn says that she can lift a cow.
+told: I want to hit something, or climb something, or kiss somebody. I'm open to offers!
+
+# tell/worn-out
+- She's asleep on her feet, and she's still holding the bucket.
+- She's looking at the stairs as if they'd said something.
+why: She carried that cart the last nine miles. The ox was tired.
+told: I'm broken. Everything's broken. Bring pie, and don't make me *chew*.
+
+# tell/elsewhere
+- She's put her boots on the wrong feet. They're not her boots.
+- You've asked her three times. She says *Wednesday*.
+why: She's worked out how old the oldest castle is, and it's upset her.
+told: I've gone all *thinky*. I don't like it. Come and sit on me till it stops.
+
+# tell/restless
+- She's fought the coat stand. It started it.
+- She's halfway out of the window. There's a door.
+why: It's been four days since anybody chased her.
+told: Let's steal something! Let's steal something and give it *back*!
+
+# tell/soft
+- She's given the kitten her hat. She's gone and got it a second hat.
+- She keeps nearly saying something, and then asking about the weather.
+why: She heard the slow verse, the one that nobody sings any more.
+told: I want to hold your hand and not hit *anybody*. I think I might be ill.
+
+# news/1 | The fish
+{a} caught a fish as long as her arm.
+It was as long as {b}.
+{b} says that it *was* {b}. She'd been swimming.
+There's a song about it. {b} gets thrown back in verse four.
+
+# news/2 | The cheese
+{a} and {b} have a cheese between them, and one knife.
+They've cut it in half. Neither half's the *big* half.
+They've cut it in half again. It's now eleven cheeses.
+A mouse has retired on it.
+
+# news/3 | A dragon
+{b} saw a dragon.
+{a} says that it was a hen with the sun behind it.
+{b} says {a} ran.
+They *both* ran. The hen's very proud.
+
+# news/4 | The statue
+Somebody's put up a statue of {a}. It isn't very good.
+{b} did it.
+{a} says that she loves it. She walks to market the other way.
+{b} has done one for the other way.
+
+# news/5 | A duel
+{a} has challenged {b} to a duel, over a pudding.
+They can't agree on the weapons. {b} wants the pudding.
+They've eaten the weapon.
+The duel's on again. It's custard, at Highbell.
+
+# news/6 | The curse
+{b} opened a box. She's cursed. She's turned slightly *green*.
+{a} has tried kissing it better, salt, and hitting it with a broom.
+{a} has gone green.
+It was the soup.
+
+# news/7 | Boots
+{a} has got new boots. They squeak.
+{b} can hear her from the next valley.
+So can the bandits. They've all gone to live somewhere else.
+{a} has been thanked by the mayor. {b} has bought ear plugs.
+
+# news/8 | The race
+{a} bets that she can beat {b} to the top of the hill and back.
+{b} has gone. {a}'s still doing her stretches.
+{b} is back. {a} hasn't noticed that it's over.
+{a} has asked for another go. {b} has had to be woken up.
+
+# news/9 | A pet
+{b} has found an egg as big as her head. She's sitting on it.
+{a} is doing nights.
+It moved. {a} says that it's got her nose.
+It's a rock. They'd like some privacy at this time.
+
+# news/10 | The feast
+{a} has been asked to carve at the feast.
+There's a hole in the table, and one in the floor.
+{b} has been asked to carve at the feast.
+They're having soup.
+
+# news/11 | A prophecy
+A wise woman told {a} that she'd meet a tall, dark stranger.
+{b} has bought a very tall hat.
+It was a tree. It's got the hat now.
+The wise woman says that they still owe her for the hat.
+
+# news/12 | The snorer
+Somebody at the inn snores. {a} says that it's {b}.
+{b} says it's {a}.
+They've both sat up all night, listening.
+It's the landlady. Nobody's going to be the one to tell her.
+
+# news/13 | Disguise
+{b} has gone to the ball disguised as {a}.
+{a} has gone to the ball disguised as {b}.
+They had a lovely chat. They thought each other very well informed.
+Each of them has been banned under the other one's name.
+
+# news/14 | The bear
+{a} has wrestled a bear.
+{b} has met the bear. The bear says that it was a *cuddle*.
+{a} says it was a very hard cuddle.
+They're all three going to the seaside.
+
+# news/15 | A good deed
+{a} rescued a cat from a tree.
+{b} has put it back. It *lives* there.
+The cat has gone up a taller tree, to think.
+{a} is up there as well. {b} has gone for a ladder, and a fish.
+
+# news/16 | The map
+{b} has drawn a map. North's at the bottom, because that's where it felt like.
+{a} followed it. She's in the sea.
+{a} has found an island that nobody's ever seen.
+It's on everybody's maps now. It's called *Oh No*.
+
+# news/17 | The portrait
+{a} is having her portrait done, on a horse.
+The horse won't keep still. {b} is being the horse.
+It's a very noble horse. {a} has come out a bit small.
+{b} has bought the painting.
+
+# news/18 | Spots
+{a} has come out in spots, and she's shut up in the tower.
+{b} is passing her pies through the window, on a spear.
+{b} has come out in *crumbs*.
+It was jam. {a} says that she'd like another day, to be sure.
+
+# news/19 | The bagpipes
+{b} has won a set of bagpipes.
+{a} has offered her a cow for them.
+{a} has offered her nine cows.
+{b} hasn't got the bagpipes any more. {a} hasn't got a *cow*.
+
+# news/20 | A wager
+{a} bets that {b} can't go a day without saying *ham*.
+{b} hasn't said a word since Dawnbell. She's gone purple.
+She said it in her sleep. She said it forty times.
+They've shared the winnings. It was a ham.
+
+# news/21 | The ghost
+{b} has bought a sword from a ghost.
+The ghost would like it back. She's outside.
+{a} is negotiating, through the door.
+The ghost's got the sword, {a}'s got the ghost's sheet, and {b}'s got a cold.
+
+# news/22 | Beards
+{a} and {b} went to the wizards' dinner in false beards.
+{a} was asked to say a few words. She turned a waiter into a *trout*.
+{b} has turned the waiter back. Mostly.
+They've been asked to join. There's a hat.
+
+# news/23 | The bridge
+{a} has built a bridge. It's a good bridge.
+{b} has asked where the river is.
+{a} is digging.
+They've got a river. It's gone through {b}'s kitchen.
+
+# news/24 | The tooth
+{b} has toothache. She's got a string on it, and a door.
+{a} slammed the door. {b} has still got her tooth. The door's come off.
+{a} has tied the string to a cow.
+The tooth's out. {b} has kept it, and {a} has kept the cow.
+
+# news/25 | Heroes
+Somebody's asked {a} for her autograph.
+She signed it {b}, by accident.
+{b} has been signing hers {a}, to be fair.
+Neither one's got any idea which of them slew that troll.
+
+# news/26 | A light supper
+{a} and {b} are on a diet.
+It's going very well. They've had to send for more of it.
+The kitchen's asked if there's a *list*.
+They've finished the diet. They're having pie.
+
+# news/27 | The oracle
+{a} asked the oracle where she'd left her keys.
+The oracle says *beneath the weeping stone, when the moon is cloven*.
+{b} says they're in her other trousers.
+They were in the trousers. The oracle's given {b} a job.
+
+# news/28 | The choir of frogs
+{b} is teaching some frogs to sing.
+They can do *Row, Row*. It's a round. It hasn't stopped.
+{a} is conducting. It's the only way to get to the end.
+They've been booked for a wedding. They want a *dressing room*.
+
+# news/29 | Too much rope
+{a} has bought a mile of rope. It was a bargain.
+{b} would like to know why she's tied to the inn.
+The inn's in the next town.
+The inn likes it there. They've let {a} keep the rope.
+
+# news/30 | A nice surprise
+{a} jumped out on {b}, for a joke.
+They've got her out of the chandelier.
+{b} says that she isn't planning anything. She says it a lot.
+{a} hasn't slept. That was the joke.
+
+# news/31 | Fashion
+{b} went into battle in a curtain. She was late.
+It's caught on. {a} has a curtain.
+There isn't a curtain left in the capital.
+You can see into *everyone's* house. {a} says it's been very educational.
+
+# news/32 | The cow
+{a} says you could get a cow up a tower.
+{b} has a cow.
+There's a cow up the tower. There isn't any way to get her down.
+She's got a view, and a job. She's the bell.
+
+# news/33 | A trade
+{a} has swapped a spoon for a knife, and the knife for a pig.
+She's swapped the pig for a boat.
+She's swapped the boat for a small castle. {b} is keeping count.
+{a} misses the spoon. {b} had kept it for her.
+
+# news/34 | The long stare
+{b} is having a staring match with an owl.
+{a} is holding an umbrella over her.
+The owl fell asleep. It does that with its eyes open.
+{b} won. She's still staring. Somebody ought to tell her.
+
+# news/35 | Good manners
+{a} is learning to curtsey.
+She's put her knee through a harpsichord.
+{b} is teaching her to bow, for safety.
+She's bowed to the duchess. The duchess is expected to recover.
+
+# news/36 | The invisible cloak
+{a} has bought an invisible cloak.
+{b} says that it isn't invisible.
+{a} says that it *is*, she can't find it.
+{b} is wearing it. {b} says that it's a tablecloth, and very warm.
+
+# news/37 | The recipe
+{b} asked a witch for her best recipe.
+It says *stand well back*.
+{a} didn't read that far.
+It was delicious. They'd like to thank whoever's roof that was.
+
+# news/38 | Trumpets
+{a} has hired somebody to blow a trumpet when she comes into a room.
+{b} has hired the same one.
+They came in together. The trumpeter fainted.
+{a} does {b}'s now, and {b} does {a}'s. It's mostly just shouting.
+
+# news/39 | Low ceilings
+{a} has bumped her head on every beam in Mirrorgate.
+{b} is painting them all white, so she'll see.
+{a} has stepped back to admire them.
+There's a beam *behind* her. It isn't white.
+
+# news/40 | A truce
+{a} and {b} have agreed not to play any more tricks on each other.
+They've shaken hands on it.
+{a}'s hand's gone blue.
+So has {b}'s. They'd both had the same idea.

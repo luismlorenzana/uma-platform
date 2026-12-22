@@ -1,0 +1,154 @@
+% Uma Cyberpunk · four perk lines, her ending and life after it. The first page said nobody moves above walking pace. The
+% last one is why that matters.
+
+# perk/friend | Her early perk
+her: On your right. I'm always on your right. Keep walking.
+
+# perk/trusted | Her middle perk
+her: She's open. I'm out. Your shot, don't be polite about it.
+
+# perk/dating | Her romance perk
+her: Somebody's holding a hatch for me. I'm not going to be late.
+
+# perk/true-love | Her top perk
+her: Say my name, Captain. Same voice as always. Now watch this.
+
+# ending | Lark
+@place lark
+@sound place/wind
+0610, local. The ramp goes down, and there's grass.
+log: Lark. Air is good. Gravity is one. There are no regulations.
+ally1: What, *none*?
+log: The log has looked.
+Ninety people at the top of a ramp. No walls. No pipes. Wind.
+ally2: What's that noise?
+cook: That's a *bird*. Look at it. Nobody's told it to do that.
+ally4: It goes on a bit, doesn't it? I keep looking for the other side.
+ally3: Somebody ought to go first.
+They're all looking at {her}.
+her: There's no fence.
+? fence
+- none | "There's no fence."
+  her: I can *see* that. I'm just saying it.
+- go | "Go on."
+  her: Where to? I've never had to pick a *where*.
+There's somebody coming up the slope, a long way off, in the brightest socks you've ever seen.
+dace: *YOU TOOK YOUR TIME!*
+her: That's not. No. That's never. *Dace?*
+dace: We came on the grain boat! They opened the ramp! We *walked out*, there were thousands of us! Noor's got a *stove*! What are you all stood there for?
+her: I'm not standing! I'm just—
+She looks down, quickly, at her left ankle, to see what colour she is.
+It's an ankle. It's got grass on it.
+her: Captain. Hold these.
+It's her boots.
+@sound music/run
+She runs.
+You've never seen it with nothing in front of it. She goes down that hill as if she'd been let go of.
+dace: Oi! *Oi!* I've only just got up here! Wait for me!
+ally1: Well, I'm not standing here. Last one to that tree's on *pots*!
+ally4: I've only got one *boot*!
+And it's all of them, pouring down off that ship with their arms out. Nobody's counting.
+cook: I'll just walk, shall I?
+You sit down on the end of the ramp, with the boots.
+log: Captain. There is no entry for this. The log has been through all of them.
+? entry
+- blank | "Leave it blank."
+  log: The log has never left one blank. It is quite nice.
+- return | "Put *return*."
+  log: Return of what?
+  log: The log withdraws the question.
+She's a dot. She's gone right out to where the hill meets the sky, and there's nothing in the way for a thousand miles.
+@sound place/wind
+You see her turn round.
+She comes back. It takes her a long time. You can't think why, and then she's near enough, and you can.
+She's *walking*. She's got her hands in her pockets. She stops to look at a flower.
+her: Noor says that you've got to eat something.
+She doesn't take the boots. She holds her hand out.
+her: I went right to the edge. It's just more of it. It's all just *more* of it, it doesn't stop.
+her: And I thought, I'll go and get {name}. I'd like to do it again with you. I'd like to do it so we can see where we're *going*.
+You ask her what pace.
+her: Walking pace.
+She listens to it. She's got hold of your hand.
+her: Look at that. It's only a *speed*.
+
+# after/1 | A bad leg
+There's a counter, on Lark. Four stools, one burner. One of them's got a bad leg.
+noor: So that's the Captain. You're sat on the bad one.
+You say that somebody's holding it up with her foot.
+noor: Is she eating?
+her: You could ask *me*, Noor. I'm the one with the mouth.
+noor: I'm not asking you. You'd say yes. {name}. Is she eating?
+? noor
+- truth | Tell Noor the truth.
+  noor: Two breakfasts. Good. And who's cooking? *She's* cooking? Oh, you poor thing. Sit there.
+- loyal | Say she eats like a horse.
+  her: *Captain!*
+  noor: You'll do. I'll fix that leg.
+  her: Don't you touch it. That's my *job*.
+
+# after/2 | 22.9
+They took down the fence. They left the clock up. It still says *23.6*.
+dace: There's somebody on your track. They come most mornings. I sell them *socks*. That one's borrowed her shoes, look, she's got a lace undone.
+her: She'll go wide on the second bend. They all go wide on the second bend.
+She doesn't.
+{her}'s got your arm, tight. The one in the borrowed shoes comes up the straight as if there's somebody standing at the end of it.
+The clock says *22.9*.
+dace: Oh. Oh, *no*. {her}. Don't look.
+? clock
+- look | Look at {her}.
+  She's got both fists in the air, and she's making a noise like a kettle.
+- her | Ask if she wants to go and win it back.
+  her: Win it *back*? Are you mad? Did you *see* that?
+her: HEY! You! Do your *lace* up! And then do it again!
+
+# after/3 | One stroke
+@place ring
+0310. The ring corridor. There's somebody in it.
+You've brought two cups. You've brought two lids.
+her: You're late.
+You say that you walked.
+her: *Ha.*
+The chalk's still there. They've painted round it four times.
+her: I still come up here. I don't count. It's just nice, with nobody on. You can hear them all *sleeping*.
+? lap
+- one | Ask if she wants to do one.
+  her: One. We're not strolling.
+  You stroll.
+- sit | Sit down against the wall.
+  She puts her foot across yours, the left one. She's got odd socks on.
+  her: One of them's yours. I'm not saying *which*.
+log: Captain on deck.
+her: Captain's on the *floor*, log.
+log: The log knows. The log likes to say it.
+
+% The first fight, for Cyberpunk's RPG: the radio, eight words at most.
+
+# battle/first-1 | Side
+her: Get me round her gun side. *There.*
+
+# battle/first-2 | Facing
+her: She's turned her back. That's *rude*.
+
+# battle/first-3 | Hold
+her: I can hold this one. Say when.
+
+# battle/first-4 | Two of them
+her: That's half of it. Dace! Other half!
+
+# battle/first-5 | High ground
+her: I'm going up. Dace, come in *with* me!
+
+# battle/first-6 | Won
+her: It's moving! ...Hello? Who *are* you?
+
+# battle/break | A part comes off
+her: That's her arm. She'd got two.
+
+# battle/kneel | She kneels
+her: That's you done, love. *Stay* there.
+
+# battle/cover | Covering
+her: Behind me. No, *further* behind me.
+
+# battle/win | Won
+her: Is that it? Count us. *Count* us.

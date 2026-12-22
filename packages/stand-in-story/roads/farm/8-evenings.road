@@ -1,0 +1,81 @@
+% Uma Farm · three evenings out before you're dating, and the week after her birthday. They end at her door (LF16).
+
+# out/1 | The queue
+@sound music/street-late
+There's a queue outside the baths. It goes round the corner. {her} joins the end of it, and pulls you in after her.
+her: I don't know what it's for. But look at it! Nobody queues like that for something *horrid*.
+You ask the hat in front. The hat doesn't know either.
+her: I heard *free*. I definitely heard somebody say *free*.
+bristow: I heard it's a man who does your portrait in butter!
+crake: I was told there'd be a lecture.
+% he = whoever's at the front, nobody knows
+? queue
+- stay | Say you've come this far.
+  her: That's the spirit. Save my place, I'll get chips. If it turns out to be teeth, *run*.
+- front | Go and look at the front.
+  There isn't a front. It goes right round the baths, and it's joined on to its own end.
+  her: Don't tell them. Oh, don't. Look how *happy* they are.
+You're in it for an hour and a half. You learn a card trick, and somebody's opinion of the new bench. She leans on you, for the last bit, as if you were a wall that she'd got used to.
+Then it rains, and it's all over, and nobody ever does find out.
+her: That's the best queue I've ever been in.
+She says so again at her door. She's got one hand on the latch.
+her: I'd ask you in, only there's a sink full of plates, and you think I'm tidy. So. Goodnight. *Mind the kerb.*
+She's still at the window when you get to Lamp Nine. She waves as if you'd gone to sea.
+
+# out/2 | One good telescope
+@place rookhaven
+@sound music/tender-night
+The observatory lets people in on Thursdays. There's one good telescope, and a woman who'll tell you when your minute's up.
+her: Right. What am I looking at? It's all *black*. Is it meant to be, oh, I've got my eye shut.
+She opens it.
+her: *Oh.*
+She uses up her minute, and yours. The woman with the watch coughs.
+her: It's got rings on! It's just sitting there with its *rings* on, and nobody told me!
+? minute
+- give | Say she can have your turn.
+  her: No. You've got to see it. Quick, quick, before it goes in. Bend down. There.
+- swap | Buy the couple behind's turn, with a pie.
+  You get five more minutes out of it. She says that it's the best thing the city's ever spent money on.
+Afterwards you sit on the wall outside. You can see the whole town, and it's got a good many lights on, and she's quiet, for her.
+her: Somebody up there's looking at us, d'you think? Through a tube? And there's a woman going, *that's your minute.*
+You walk her down. She's got her arm through yours. It's for the steps, and there haven't been any steps for some time.
+her: This is me.
+You both know that it's her. You've stood here before.
+her: I'm going to go in now. I'm going to go in, and I'm going to be *very* cross with myself about something, for about an hour. Goodnight.
+
+# out/3 | Quiz night
+@sound music/kitchen
+her: There's four rounds, and a ham. I've told them we're very good.
+You've got a table, a pencil, and a name. She picked it. You're *The Kerbs*.
+tibbett: Round one! Bylaws!
+her: You're the *mayor*. This is what you're *for*.
+? bylaws
+- know | Know every single one.
+  You do. You know the one about the geese. A hush goes round the room.
+  her: Oh, I'm never letting go of you. That's nine out of nine! *Sit down*, Mr. Lomax!
+- guess | Write "no geese" for all of them.
+  You get six.
+  her: Six? How is it *six*? How many of them are about *geese*?
+crake: Round two. Moths.
+There's a groan. {her} puts her head down on the table.
+You come second. It comes down to a tie-break, on trams, and nobody was ever going to beat Juno Bristow on trams. You get the runner-up prize, and it's a very small ham.
+her: It's a *hamster's* ham.
+She carries it home in both hands. She stops at every lamp to look at it, and to look at you, and to say *no geese* in your voice.
+her: I haven't laughed like that since I don't know when. My face hurts. Feel that.
+You feel that. It's warm. There's a moment when you should take your hand back, and it goes by, and neither of you mentions it.
+her: Well. Goodnight, *Kerb*.
+
+# late-birthday | A slice kept back
+her: You missed it.
+She isn't cross. She's got her hands behind her.
+her: It's all right! I'm not saying it for a *reason*. There was a cake, and a song, and somebody fell in the fountain. I looked round to see if you'd seen it. That's all.
+She brings out a saucer. There's a slice on it, with a cup turned over the top to keep it fresh.
+her: So I kept you that. It's got the *H* on. I had to fight for that, everybody wants the lettering.
+? slice
+- share | Ask for another fork.
+  her: I was hoping you'd say that. I've got one up my sleeve. It's been there since Tuesday.
+- song | Sing it to her now. All of it.
+  You do it on the step, on your own, quite badly. Two windows open to join in for the last line.
+  her [shy]: Oh, now I've had *two*.
+@sound effect/visit-lands
+She has the first bite and you have the last. She licks the *H* off the saucer when she thinks you're not looking.

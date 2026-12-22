@@ -2,6 +2,14 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "stand-in-story",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "packages/stand-in-story/scripts/read.ts"
+      ],
+      "port": 6400
+    },
+    {
       "name": "platform-api",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [
