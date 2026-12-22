@@ -1,8 +1,8 @@
 # The player · one rule, three offices
 
-> **Status: shared canon (UC8, UC35) and Quest's draft (UC24), 18 December 2026; the perks and Cyberpunk's channel updated for the new editions (UC66, UC67), 21 December.** The owner's note streamlined the
+> **Status: shared canon (UC8, UC35) and Quest's Crownbearer (UC24), 18 December 2026; the perks and Cyberpunk's channel updated for the new editions (UC66, UC67), 21 December.** The owner's note streamlined the
 > pronouns: one rule now holds in every book. The Farm's Mayor and Lamplighter (W126) and Cyberpunk's Captain (TC55, CY13)
-> are written and live in their books. Quest never had a player character; the Crownbearer is a draft for its re-sync.
+> are written and live in their books. So is Quest's Crownbearer (QN22), its first player character.
 
 ## The short answer
 
@@ -19,7 +19,7 @@
 
 <div class="trio">
 <div class="office farm"><div class="kicker">Uma Farm</div><div class="big">The Mayor · the Lamplighter</div><div class="obj">Object of office: <b>the Lantern House's lantern</b></div><p>By charter, Lanternwell's mayor is whoever carries the lit lantern. The chair stood empty for seven years after Ilda went down on the Hollow Night. On your first morning it lights for you.</p></div>
-<div class="office quest"><div class="kicker">Uma Quest (draft)</div><div class="big">The Crownbearer</div><div class="obj">Object of office: <b>the Empty Crown</b></div><p>By the Five-Crowned Law, an empty throne's crown passes to the Crownbearer until five are sworn. After the Silencing, all fifty passed into one crown that nobody could carry. Seven years on, it chose a stranger.</p></div>
+<div class="office quest"><div class="kicker">Uma Quest</div><div class="big">The Crownbearer</div><div class="obj">Object of office: <b>the Empty Crown</b></div><p>By the Five-Crowned Law, an empty throne's crown passes to the Crownbearer until five are sworn. After the Silencing, all fifty passed into one crown that nobody could carry. Seven years on, it chose a stranger.</p></div>
 <div class="office cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Captain</div><div class="obj">Object of office: <b>the Homestretch</b></div><p>The ship and its command. A new game names the Captain and sets their pronouns (they by default). The Captain is never drawn.</p></div>
 </div>
 
@@ -40,16 +40,16 @@
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **Title** | The Mayor of Lanternwell by day, the Lamplighter by night ("the Keeper" in writers' notes only) | The Crownbearer of Elarion (draft) | The Captain of the Homestretch |
+| **Title** | The Mayor of Lanternwell by day, the Lamplighter by night ("the Keeper" in writers' notes only) | The Crownbearer of Elarion | The Captain of the Homestretch |
 | **Kind of office** | Civic | Royal | Military |
-| **Who the player is** | New to Lanternwell, Ilda Marran's heir | A stranger nobody can place, chosen by the Crown; their people is never said, since the realm has no humans (QN8) (draft) | As the player names them |
+| **Who the player is** | New to Lanternwell, Ilda Marran's heir | A stranger nobody can place, chosen by the Crown; their people is never said, since the realm has no humans (QN8) | As the player names them |
 | **Their days (the bond half)** | Runs the city: the council at Willowmere Assembly, office at the Kitchen Table, festivals, ribbons, permits, budget lines | Travels the roads, seats at the Hub, visits the academies, presides at each crowning | The crew's life aboard: talks, meals, the Quarters, shore leave |
-| **Their nights or missions (the battle half)** | The Hollow, lantern raised, never fighting. Foes go for the lantern | At the five's back with the Crown, never fighting. Foes go for the Crown (draft) | On the bridge, giving orders in Operations |
-| **Their power** | Every Bloom is lit from the lantern. Her Spark is her bond with you | The Crown swears a five to its castle. Her Vow is her bond with you (draft) | Command; at True Love, the Captain calls her name for Resonance. Her Morale is her bond with you |
-| **Why the women come** | Her project needs a mayor's door opened; she can't bloom without the lantern | Her five needs the Crown to be crowned; the road needs a guide (draft) | You answered when she called, before she knew there was a ship (UC66); then she's aboard, and her home system needs freeing |
-| **Romance** | Her own route from the first scene; when dating, a date any day from the calendar, every one an Ember night she starts (UC46, UC48); marriage and married nights | By her own yes; fan-service courtship; a date any day from the Crownwheel, every one an Ember night she starts (UC46, UC48) (draft) | Deep Trust, Romance and True Love; a date any day on a Free watch or shore leave, every one an Ember night she starts (UC46, UC48); the Quarters, door closed |
+| **Their nights or missions (the battle half)** | The Hollow, lantern raised, never fighting. Foes go for the lantern | At the five's back with the Crown, never fighting. Foes go for the Crown | On the bridge, giving orders in Operations |
+| **Their power** | Every Bloom is lit from the lantern. Her Spark is her bond with you | The Crown swears a five to its castle. Her Vow is her bond with you | Command; at True Love, the Captain calls her name for Resonance. Her Morale is her bond with you |
+| **Why the women come** | Her project needs a mayor's door opened; she can't bloom without the lantern | Her five needs the Crown to be crowned; the road needs a guide | You answered when she called, before she knew there was a ship (UC66); then she's aboard, and her home system needs freeing |
+| **Romance** | Her own route from the first scene; when dating, a date any day from the calendar, every one an Ember night she starts (UC46, UC48); marriage and married nights | By her own yes; fan-service courtship; a date any day from the Crownwheel, every one an Ember night she starts (UC46, UC48) | Deep Trust, Romance and True Love; a date any day on a Free watch or shore leave, every one an Ember night she starts (UC46, UC48); the Quarters, door closed |
 | **What it must never be** | A farmer; a favour of office traded for affection | A ruler who owns the queens; a prize she owes | A commander whose orders reach her bed |
-| **The mystery** | What happened to Ilda on the Hollow Night, and why the lantern woke for you | Why the Empty Crown chose a stranger (draft) | The book's own |
+| **The mystery** | What happened to Ilda on the Hollow Night, and why the lantern woke for you | Why the Empty Crown chose a stranger | The book's own |
 
 ## Romance and battle
 

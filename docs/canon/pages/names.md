@@ -18,8 +18,7 @@
     those two (the Silencing, the Dimmed), and its Keeper titles.
 - **One more collision:** the Farm's "Hush" (the Pale Court's face) is Cyberpunk's "the Hush", which is live. **The
   Farm renames it to Stillwell** (UC16).
-- **When:** the Farm at its re-pin (done, W131), Quest in its re-sync (UC42). Until then the check lists Quest's as
-  known crossings.
+- **When:** the Farm at its re-pin (W131) and Quest in its re-sync (QN21).
 - **Cyberpunk is clean:** its only hits are its own rule that forbids the other books' names (E9).
 
 ## The scan, 21 December
@@ -38,7 +37,8 @@
 | Uma Cyberpunk | the Hollow | Uma Farm | 0 | 1 |  |
 | Uma Cyberpunk | the Bloom | Uma Farm | 0 | 1 |  |
 
-No name crosses into any book's story text (checked 21 December).
+No name crossed into any book's story text in the 21 December scan. A deep scan on 22 December found no crossings. The checker includes Quest's registers and
+scans its chapters with `--deep`. Cyberpunk checks its relationship files with `kit/rl-check.mjs`.
 
 "Writers' notes" are files where naming another book is the point (the Prism's notes, review files, Cyberpunk's E9
 rule). "the Hollow" doesn't count inside "the Hollow Night" or Cyberpunk's "the Hollow Crown".
@@ -60,7 +60,7 @@ Every new name was checked against all three books' bibles and registers on 18 D
 **When:** in one step at the Farm's re-pin, before NB2 restarts (UC41). Claude renames the registers, bibles and the
 chapters already delivered; NB2's new prompt carries the new names.
 
-## Quest's renames (UC38, drafts)
+## Quest's renames (UC38, in its book since QN21)
 
 | Quest's name now | New name | What it is |
 |---|---|---|

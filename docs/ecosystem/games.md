@@ -80,9 +80,8 @@ on separate clocks. Ground battles use rigs, Tech and Charge; sorties are fought
 
 ## The new editions
 
-The [rebuild](program.md) (P260) is making a second edition of each game beside the live one: one engine, one design for
-relationships, a separate RPG for each. It ships silent for now (P273). The code is merged but not in what players load: each RPG's
-definition says how to open it in development until `/next` lands. The live editions get fixes only, and stay up until the owner switches a game over.
+The [shared-engine rebuild](program.md) (P260) is paused under P276. Its plan calls for one engine, a shared relationship
+model and a separate RPG for each game. See each game's RPG definition for its development entry point.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|

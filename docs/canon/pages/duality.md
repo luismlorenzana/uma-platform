@@ -80,7 +80,7 @@ to stay.
 
 ## The three calendars (UC33)
 
-| | Uma Farm | Uma Quest (draft: the Crownwheel) | Uma Cyberpunk |
+| | Uma Farm | Uma Quest (the Crownwheel) | Uma Cyberpunk |
 |---|---|---|---|
 | **The year** | Four seasons of 30 days | Four seasons of 30 days | Four seasons of 30 days |
 | **Seasons** | Spring, summer, autumn, winter | **Greenwake**, **Highsun**, **Goldfall**, **Deepfrost** | **Keel**, **Signal**, **Longlight**, **Farwake** |

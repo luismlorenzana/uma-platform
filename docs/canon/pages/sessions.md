@@ -30,11 +30,11 @@
 | **Read it at** | http://127.0.0.1:4327 | No Sandbox yet for the new book; the Valley preview (http://127.0.0.1:4325) reads the frozen one | The Story Sandbox hub, http://127.0.0.1:4322 | The edition sandbox, http://127.0.0.1:4326/cyberpunk/ |
 | **The game** | All three, read only | uma-farm | uma-quest | uma-cyberpunk |
 | **Gates** | `names-check.mjs` | `book/kit/nb2-check.mjs` | `book/kit/qs1-check.mjs` | `kit/ne-check.mjs`, `kit/rl-check.mjs`, `kit/uc43-check.mjs` |
-| **Calls** | UC1–UC72 (`canon/pages/calls.md`) | W116–W134 in `farm/book/calls.md` (W1–W115 archived) | QN13–QN51 in `quest/book/calls.md`; ND, R, P, A, QR and QN1–QN12 in the bibles | CN1–CN54 (`edition-direction.md`) |
+| **Calls** | UC1–UC74 (`canon/pages/calls.md`) | W116–W134 in `farm/book/calls.md` (W1–W115 archived) | QN13–QN51 in `quest/book/calls.md`; ND, R, P, A, QR and QN1–QN12 in the bibles | CN1–CN54 (`edition-direction.md`) |
 | **Snapshots** | `authoring/story-canon/` | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
 | **Where it stands** | One road, one release target (UC54–UC58), a home in git (UC59), and what the new editions brought in (UC63–UC72) | Lanternwell's first release accepted (W134); NB2 goes on; the two-party handback waits for review | Five slice receipts (QN40–QN50); the two-party handback waits for review | UC43 accepted on 20 December; the two-party additions wait for review |
 
-**Eight more sessions are rebuilding the games** (P260): an atlas, the engine, stand-in story, stand-in art, relationships, and an
+**Eight more sessions were rebuilding the games** (P260), until the owner paused it on 22 December (P276): an atlas, the engine, stand-in story, stand-in art, relationships, and an
 RPG for each game. They write no book. [The board](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md)
 has them all, and the program session can log a canon call when a track needs one settled (it wrote UC61–UC68).
 
