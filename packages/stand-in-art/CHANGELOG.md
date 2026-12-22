@@ -4,6 +4,7 @@
 
 ### Patch Changes
 
+- Only the 68 cleared Heroines are ever drawn in a romance (UC68). Everyone else is a friend by default, 132 held by name and any id nobody has judged: no date, wedding, swimwear or sleepwear picture, whoever asks, none in the art queue, and nobody held in the background of somebody else's.
 - Eleven places in Uma Cyberpunk's live book get the picture their scenes describe, and half of all places are drawn the other way round, by id, so two harbours no longer share one view.
 
 ## 0.3.0

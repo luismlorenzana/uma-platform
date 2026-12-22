@@ -37,7 +37,7 @@ at once: no waiting, no network, never an error. The frames are the engine's `AR
 |---|---|
 | `mark: false` | Hides the "stand-in" tag in the corner. Figures on nothing and effects never carry it |
 | `known(id)` | Her two colours, which people she is, and `friendsOnly`, asked once for everyone |
-| `friendsOnly` | No romance for her. Whatever a screen asks, she's never drawn on a date, at a wedding, in swimwear or sleepwear: any moment outside a short list of shared ones becomes an evening with everyone, and the art queue never asks for one. **The layer also enforces the current character-portrayal eligibility (UC68).** |
+| `friendsOnly` | Friends' pictures only. Whatever a screen asks, she's never drawn on a date, at a wedding, in swimwear or sleepwear: any moment outside a short list of shared ones becomes an evening with everyone, she's left out of the background of somebody else's romance, and the art queue never asks for one. **This is already so for everyone but the 68 cleared Heroines (UC68), an id nobody has judged included. There's nothing to wire and no way to switch it off;** the option only adds to them |
 | `placeOf(id)` | A place's kind. One of `PLACE_KINDS` decides; a book's own word (`work`, `hollow`) is used when the id says nothing. `saysPlace(id)` tells you which ids don't |
 | `foe: true` | A portrait or face of a named foe who isn't written as one of the 90 |
 | `backdrop` | The layer gives portraits as cut-outs, to stand in a scene. `true` puts her on her game's card; `standIn` alone does that unless told `false` |

@@ -1,6 +1,7 @@
 // Shared: ask for every slot a game has, for a few Heroines, every foe, every place at every hour, and look at each answer.
 import { expect } from 'vitest'
 import { needs, standIn, type Game } from '../src/index.js'
+import { CLEARED, HELD } from './roster.js'
 
 /** A picture's address, checked: a whole SVG with no broken number in it, or a PNG. */
 export function whole(url: string): 'svg' | 'png' {
@@ -15,7 +16,7 @@ export function whole(url: string): 'svg' | 'png' {
 }
 export function askForAll(game: Game, which: 'foes' | 'more foes' | 'the rest'): { asked: number; biggest: number } {
   let asked = 0, biggest = 0
-  for (const need of needs(game, { heroines: ['her-one', 'her-two', 'her-three'] })) {
+  for (const need of needs(game, { heroines: [CLEARED[0], CLEARED[1], HELD[0]] })) {
     // The foes are most of the work, so their five courts are shared between two files.
     const part = need.slot.kind !== 'foe' ? 'the rest' : /^(arclight|nacre|cindervale)/.test(need.slot.subject) ? 'foes' : 'more foes'
     if (part !== which) continue

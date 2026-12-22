@@ -6,6 +6,7 @@ import { momentOf } from '../src/draw/splash.js'
 import { dress } from '../src/sprites/wardrobe.js'
 import { placeKind } from '../src/draw/place.js'
 import { whole } from './every-slot.js'
+import { CLEARED, HELD } from './roster.js'
 
 const url = (slot: ArtSlot & Partial<StandInOptions>): string => standIn({ game: 'farm', ...slot }).url
 
@@ -21,15 +22,15 @@ describe('standIn', () => {
     const { resolve, wanted } = artResolver([createStandIns({ game: 'farm' }), authored])
     // Her real picture wins, even for a look and mood that haven't been drawn yet. Everyone else has a stand-in.
     expect(resolve({ kind: 'portrait', subject: 'her', look: 'winter', mood: 'shy' })).toMatchObject({ ...real, source: 'authored' })
-    const other: ArtSlot = { kind: 'portrait', subject: 'friend', look: 'winter', mood: 'shy' }, art = resolve(other)
+    const other: ArtSlot = { kind: 'portrait', subject: CLEARED[0], look: 'winter', mood: 'shy' }, art = resolve(other)
     expect(art).toMatchObject({ source: 'stand-in', cutout: true, key: artKey(other) }); expect(decodeURIComponent(art.url)).toContain("viewBox='0 0 525 700'")
     // What the engine counts is what the art queue reads.
-    expect(artQueue('farm', { heroines: ['friend'] }, [], wanted()).rows[0]).toMatchObject({ key: artKey(other), slot: other, seen: 1, artist: 'character' })
-    resolve({ kind: 'splash', subject: 'friend', look: 'date-1/night' }); resolve({ kind: 'splash', subject: 'friend', look: 'date-1/night' })
-    expect(artQueue('farm', { heroines: ['friend'] }, [], wanted()).rows[0]).toMatchObject({ key: 'splash/friend/date-1/night/-', seen: 2 })
+    expect(artQueue('farm', { heroines: [CLEARED[0]] }, [], wanted()).rows[0]).toMatchObject({ key: artKey(other), slot: other, seen: 1, artist: 'character' })
+    resolve({ kind: 'splash', subject: CLEARED[0], look: 'date-1/night' }); resolve({ kind: 'splash', subject: CLEARED[0], look: 'date-1/night' })
+    expect(artQueue('farm', { heroines: [CLEARED[0]] }, [], wanted()).rows[0]).toMatchObject({ key: `splash/${CLEARED[0]}/date-1/night/-`, seen: 2 })
   })
   it('shows a different face for every mood, look and Heroine', () => {
-    expect(new Set(MOODS.map((mood) => url({ kind: 'expression', subject: 'someone', mood }))).size).toBe(MOODS.length)
+    expect(new Set(MOODS.map((mood) => url({ kind: 'expression', subject: CLEARED[0], mood }))).size).toBe(MOODS.length)
     expect(new Set(Array.from({ length: 200 }, (_, i) => url({ kind: 'expression', subject: `heroine-${i}`, mark: false }))).size).toBe(200)
   })
   it('uses her own colours, given once for everyone', () => {
@@ -71,7 +72,7 @@ describe('standIn', () => {
     const desk = standIn({ game: 'cyberpunk', kind: 'portrait', subject: 'desk' }); expect([desk.width, desk.height, desk.cutout]).toEqual([525, 700, true]); whole(desk.url)
   })
   it('puts nobody in the picture when the door closes', () => {
-    for (const game of GAMES) { const night = decodeURIComponent(url({ game, kind: 'splash', subject: 'someone', look: 'date-3/night' })); expect(night).toBe(decodeURIComponent(url({ game, kind: 'splash', subject: 'someone', look: 'date-5/invite' }))) }
+    for (const game of GAMES) { const night = decodeURIComponent(url({ game, kind: 'splash', subject: CLEARED[0], look: 'date-3/night' })); expect(night).toBe(decodeURIComponent(url({ game, kind: 'splash', subject: CLEARED[0], look: 'date-5/invite' }))) }
   })
 })
 

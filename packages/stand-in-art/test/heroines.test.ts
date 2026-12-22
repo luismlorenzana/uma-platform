@@ -3,6 +3,7 @@ import { fieldPose } from '../../stage/src/sprites/facing.js'
 import { AtlasPlayer } from '../../stage/src/sprites/player.js'
 import { GAMES, LOOKS } from '../src/ids.js'
 import { ACTION_GROUPS, castSet, foeSet, PEOPLES, RIG_PARTS, WEAPONS } from '../src/sprites/index.js'
+import { CLEARED } from './roster.js'
 import { print, sound } from './sound.js'
 
 describe('a Heroine as a sprite set', () => {
@@ -40,7 +41,7 @@ describe('a Heroine as a sprite set', () => {
   })
   it('dresses every look in every game, each one different', () => {
     for (const game of GAMES) {
-      const seen = LOOKS.map((look) => { const b = castSet({ game, subject: 'someone', look, actions: ['turnaround'] }); sound(b); return print(b, 'turnaround') })
+      const seen = LOOKS.map((look) => { const b = castSet({ game, subject: CLEARED[0], look, actions: ['turnaround'] }); sound(b); return print(b, 'turnaround') })
       expect(new Set(seen).size, game).toBe(LOOKS.length)
     }
   })
