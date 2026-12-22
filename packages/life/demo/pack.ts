@@ -83,7 +83,20 @@ export function demoPieces(): Piece[] {
     ]),
   ]
 }
-export async function demoPack(game: Game) {
-  const { ref, files } = await buildPack({ game, source: 'stand-in', release: 'life-demo', pieces: demoPieces() })
+/** One of the ten is held, as ten are in the real pack: her opening, her fights, and nothing of this half. */
+export const HELD = 'petra'
+/** The same ten women on the stand-in story's own road, written for anyone (roads.mjs). */
+export function roadPieces(road: Piece[]): Piece[] {
+  const own = demoPieces().filter((p) => p.kind === 'person'), serves = ['opening-1', 'opening-2', 'gathering', 'battle/*']
+  const hers = road.filter((p) => p.id.startsWith('heroine/anyone/'))
+  return [
+    ...own, ...road.filter((p) => !p.id.startsWith('heroine/') && p.id !== 'person/anyone'),
+    ...CAST.flatMap(([id]) => (JSON.parse(JSON.stringify(hers).replaceAll('heroine/anyone/', `heroine/${id}/`).replaceAll('fact/anyone.', `fact/${id}.`).replaceAll('"anyone"', `"${id}"`)) as Piece[])
+      .filter((p) => id !== HELD || serves.some((s) => p.id === `heroine/${id}/${s}` || (s.endsWith('*') && p.id.startsWith(`heroine/${id}/${s.slice(0, -1)}`))))),
+    { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: [HELD], serves } } as Piece,
+  ]
+}
+export async function demoPack(game: Game, road?: Piece[]) {
+  const { ref, files } = await buildPack({ game, source: 'stand-in', release: 'life-demo', pieces: road ? roadPieces(road) : demoPieces() })
   return { ref, read: memoryFiles(files) }
 }

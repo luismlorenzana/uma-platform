@@ -2,12 +2,14 @@ import type { Game } from '@luismlorenzana/uma-engine'
 import type { TieLevel } from '../today.js'
 import type { DateKind, DayMood, RoadStep, Way } from '../tuning.js'
 import type { Weather } from '../world.js'
+import { cyberpunk } from './cyberpunk.js'
 import { farm } from './farm.js'
 
 /**
  * The bond half's own small lines, in each book's voice. Stand-ins (UC62): short, invented, and about nobody in
  * particular. `{her}`, `{a}` and `{b}` are names. A pack's own `tell` pieces take over when they land.
  */
+export interface Corner { sees: string; to: readonly [string, string]; good: 0 | 1; yes: string; no: string }
 export interface Words {
   office: string
   bar: string
@@ -24,19 +26,43 @@ export interface Words {
   ways: Record<Way, { name: string; say: readonly [string, string] }>
   landed: Record<DayMood, string>
   fine: Record<Way, string>
+  /** What the longer things leave you with, when there's no way to answer. */
+  did: Record<'eat' | 'hand' | 'outing', string>
   steps: Record<RoadStep, string>
-  threads: Record<'road' | 'plan' | 'festival' | 'birthday' | 'late-birthday' | 'talk-about' | 'asks' | 'off' | 'first' | 'asked' | 'new' | 'new-through', string>
+  /** `aboard` is Uma Cyberpunk's: the ship has reached her. `new-aboard` is a stranger on your own ship. */
+  threads: Record<'road' | 'plan' | 'festival' | 'birthday' | 'late-birthday' | 'talk-about' | 'asks' | 'off' | 'first' | 'asked' | 'new' | 'new-through', string> & { aboard?: string; 'new-aboard'?: string }
+  /** What the buttons say. */
+  acts: Record<'hello' | 'new' | 'there' | 'who' | 'eat' | 'hand' | 'outing' | 'supper' | 'tonight' | 'tomorrow' | 'happy' | 'leave', string>
+  ties: Record<TieLevel, string>
   weather: Record<Weather, string>
   /** Eight small stories, four days each. */
   news: readonly (readonly [string, string, string, string])[]
   table: Record<TieLevel, readonly [string, string]>
   kinds: Record<DateKind, { name: string; line: string }>
-  evening: { ask: string; planned: string; supper: string; out: string; early: string; outDone: string; supperDone: string; earlyDone: string; festivalDone: string; herTurn: string; door: string }
+  evening: Record<'ask' | 'planned' | 'supper' | 'out' | 'early' | 'outDone' | 'supperDone' | 'earlyDone' | 'festivalDone' | 'herTurn' | 'door' | 'waved' | 'date' | 'goOut' | 'many' | 'together' | 'off' | 'skip' | 'goodnight' | 'till' | 'nobody' | 'guest' | 'yours', string>
+  /** The three ways a date plays so far, in this game's places. */
+  plays: { hold: readonly [string, string, string, string]; corners: readonly [Corner, Corner, Corner]; passed: string; last: string; wins: string; loses: string }
+  /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
+  held: { none: string; noneLine: string; friend: string; friendLine: string }
+  /** Uma Cyberpunk's first night, before you've met anyone. */
+  first?: Record<'time' | 'line' | 'ring' | 'go' | 'done', string>
   spark: string
   waits: { evening: string; aboard: string }
+  /** On her channel, before the ship reaches her: these take over. */
+  channel?: OnAir
+  /** Only while you're on the air. */
+  when?: string
+  whenLine?: string
+  you?: readonly [string, string]
 }
+export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | 'table' | 'spark'> & { acts: Partial<Words['acts']>; evening: Partial<Words['evening']>; when: string; whenLine: string; you: readonly [string, string] }
 
-const WORDS: Partial<Record<Game, Words>> = { farm }
-/** Quest's and Cyberpunk's own are next. Until then they borrow the Farm's, so nothing is ever blank. */
+const WORDS: Partial<Record<Game, Words>> = { farm, cyberpunk }
+/** Quest's own are next. Until then it borrows the Farm's, so nothing is ever blank. */
 export const wordsOf = (game: Game): Words => WORDS[game] ?? farm
+/** The same words as they're said down a line. */
+export function onAir(words: Words): Words {
+  const { channel } = words
+  return channel ? { ...words, ...channel, acts: { ...words.acts, ...channel.acts }, evening: { ...words.evening, ...channel.evening } } : words
+}
 export const say = (line: string, names: Record<string, string | undefined> = {}): string => line.replace(/\{(\w+)\}/g, (all, key: string) => names[key] ?? all)

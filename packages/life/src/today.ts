@@ -3,7 +3,7 @@ import { hasTier, lightsOf } from './bond.js'
 import { dateOf, DAYS_A_YEAR, festivalOn, type DayPart, type Festival } from './calendar.js'
 import { closeTo, type DateOffer } from './cast.js'
 import { roll, shuffled } from './dice.js'
-import { bondOf, habitOf, mayTake, nextWith, skyOf, type LifeState, type Plan } from './life.js'
+import { bondOf, habitOf, mayMeet, mayTake, nextWith, skyOf, type LifeState, type Plan } from './life.js'
 import { CHANNEL, MAPS } from './places.js'
 import { TUNINGS, type DayMood } from './tuning.js'
 import { isOff, moodOf, sinceBirthday, whereIs, type Whereabouts } from './world.js'
@@ -26,15 +26,16 @@ const known = (state: LifeState) => Object.keys(state.bonds).filter((id) => stat
 /** Someone you haven't met: whoever you asked for, or a friend of someone you know. */
 export function newFace(state: LifeState, game: Game): { heroine: HeroineId; through?: HeroineId; first?: true; asked?: true } | undefined {
   const met = known(state)
-  const unmet = (id: HeroineId) => state.cast[id] && !bondOf(state, id).tier
+  const unmet = (id: HeroineId) => state.cast[id] && !state.cast[id]!.unwritten && !bondOf(state, id).tier
   if (state.asked && unmet(state.asked)) return { heroine: state.asked, asked: true }
   if (state.first && unmet(state.first)) return { heroine: state.first, first: true }
-  if (!met.length) return undefined
+  // The woman whose opening you played may have no story here yet. Her friends do.
+  const through = met.length || !state.first ? met : [state.first]
   // Half the days bring nobody, until you know a few people.
   if (met.length > 4 && roll(state.seed, state.day, 'new') < 0.5) return undefined
-  for (const through of shuffled(met, state.seed, state.day, 'through')) {
-    const near = closeTo(state.cast, through).filter(unmet)
-    if (near.length) return { heroine: shuffled(near, state.seed, 'near')[0]!, through }
+  for (const friend of shuffled(through, state.seed, state.day, 'through')) {
+    const near = closeTo(state.cast, friend).filter((id) => unmet(id) && mayMeet(state, game, [friend, id]))
+    if (near.length) return { heroine: shuffled(near, state.seed, 'near')[0]!, through: friend }
   }
   const anyone = Object.keys(state.cast).filter(unmet)
   return anyone.length ? { heroine: shuffled(anyone, state.seed, Math.floor(state.day / 3), 'any')[0]! } : undefined
@@ -68,7 +69,7 @@ export function today(state: LifeState, game: Game): Thread[] {
   if (ready[1]) rest.push({ kind: 'road', heroine: ready[1] })
   for (const id of shuffled(free, state.seed, day, 'who')) {
     if (lightsOf(bondOf(state, id).bar) === 4) rest.push({ kind: 'asks', heroine: id })
-    else if (isOff(sky, id, day)) rest.push({ kind: 'off', heroine: id })
+    else if (isOff(sky, id, day) && whereIs(sky, id, day, state.part).area !== CHANNEL) rest.push({ kind: 'off', heroine: id })
     else rest.push({ kind: 'mood', heroine: id, mood: moodOf(sky, id, day) })
   }
   for (const thread of rest) if (out.length < room) add(thread)

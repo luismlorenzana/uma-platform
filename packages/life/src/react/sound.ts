@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useNext } from '@luismlorenzana/uma-engine/react'
 
 /** The bond half's moments (definition, "How it feels in the hand"). A real sound under the same name takes over. */
-export type Moment = 'day-turn' | 'morning' | 'visit-open' | 'visit-lands' | 'visit-fine' | 'light-1' | 'light-2' | 'light-3' | 'light-4' | 'plan-pin' | 'supper-sit' | 'bond-grows' | 'hush' | 'door-close' | 'tier' | 'play-tick' | 'play-good'
+export type Moment = 'day-turn' | 'morning' | 'visit-open' | 'visit-lands' | 'visit-fine' | 'light-1' | 'light-2' | 'light-3' | 'light-4' | 'plan-pin' | 'supper-sit' | 'bond-grows' | 'hush' | 'door-close' | 'tier' | 'play-tick' | 'play-good' | 'call-in' | 'call-open'
 
 interface Note { hz: number; at?: number; for?: number; gain?: number; shape?: OscillatorType; to?: number }
 // Warm and small: a kitchen, a tram bell, a music box. The four lights are one sound at four pitches.
@@ -20,6 +20,9 @@ const NOTES: Record<Moment, Note[]> = {
   hush: [{ hz: 196, for: 2.6, gain: 0.05, shape: 'triangle' }, { hz: 293.7, at: 0.3, for: 2.4, gain: 0.03 }],
   'door-close': [{ hz: 130, to: 70, for: 0.16, gain: 0.2, shape: 'triangle' }, { hz: 1450, at: 0.09, for: 0.03, gain: 0.05, shape: 'square' }],
   tier: [{ hz: 293.7, for: 2.4, gain: 0.07, shape: 'triangle' }, { hz: 440, at: 0.12, for: 2.3, gain: 0.06, shape: 'triangle' }, { hz: 587.3, at: 0.24, for: 2.2, gain: 0.06, shape: 'triangle' }, { hz: 740, at: 0.4, for: 2.2, gain: 0.06, shape: 'triangle' }, { hz: 1174.7, at: 0.62, for: 2, gain: 0.04 }],
+  // An old set: two soft tones and a breath of static, then the click.
+  'call-in': [{ hz: 659.3, for: 0.22, gain: 0.05 }, { hz: 880, at: 0.26, for: 0.3, gain: 0.05 }, { hz: 659.3, at: 1.1, for: 0.22, gain: 0.04 }, { hz: 880, at: 1.36, for: 0.3, gain: 0.04 }],
+  'call-open': [{ hz: 1200, to: 300, for: 0.05, gain: 0.08, shape: 'square' }, { hz: 440, at: 0.08, for: 0.3, gain: 0.03 }],
   'play-tick': [{ hz: 740, for: 0.06, gain: 0.04 }],
   'play-good': [{ hz: 659.3, for: 0.2, gain: 0.06, shape: 'triangle' }, { hz: 880, at: 0.07, for: 0.3, gain: 0.06, shape: 'triangle' }],
 }
