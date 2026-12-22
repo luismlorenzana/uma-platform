@@ -4,9 +4,10 @@ import { festivalOn, PARTS, type DayPart } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
 import { HELD, HELD_TIER, isHeld } from './held.js'
-import { lands, moodOf, sinceBirthday, waysFor, whereIs, type Sky } from './world.js'
-import { MAPS, PORT } from './places.js'
+import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
+import { CHANNEL, MAPS, PORT } from './places.js'
 import { roll } from './dice.js'
+import { placeOf } from './today.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
 
 export type VisitKind = 'meet' | 'road' | 'talk' | 'eat' | 'hand' | 'outing' | 'introduce' | 'birthday'
@@ -221,7 +222,7 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
     mayGo(state, game, to)
     if (who.length !== 1 || !['talk', 'road', 'birthday'].includes(as)) return refuse('You can’t do that on the road.')
   }
-  const sky = skyOf(state, game), here = who.map((id) => whereIs(sky, id, state.day, state.part)), area = to ?? here[0]!.area
+  const sky = skyOf(state, game), here = who.map((id) => placeOf(state, game, id)), area = to ?? here[0]!.area
   if (to === undefined && here.some((h) => h.area !== area)) return refuse('They’re not in the same place.')
   if (!mayMeet(state, game, who)) return refuse('Those two haven’t found each other yet.')
   if (MAPS[game].moves !== 'free' && state.at && state.at !== area) return refuse('She’s across town. You’d have to go there first.')
@@ -245,7 +246,8 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   // Bringing up what happened: hers first.
   const said = as === 'talk' ? next.toTalkAbout.findIndex((m) => m.by === her || m.whom === her) : -1
   if (said >= 0) next = { ...next, toTalkAbout: next.toTalkAbout.filter((_, i) => i !== said) }
-  next = found(next, game, her, as === 'outing' || to !== undefined || area === PORT ? 0.35 : 0.06)
+  // Nothing turns up in your pocket down a radio.
+  next = area === CHANNEL ? next : found(next, game, her, as === 'outing' || to !== undefined || area === PORT ? 0.35 : 0.06)
   // She bets you something on the way, every other walk or so, and somebody ends up owing somebody supper.
   if (to !== undefined && as === 'talk' && !next.owes?.[her] && roll(state.seed, state.day, her, 'wager') < 0.55) {
     const owes = roll(state.seed, state.day, her, 'who wins') < 0.5 ? 'you' as const : 'her' as const
@@ -278,7 +280,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
     const [her] = who
     if (!her || who.length !== 1) return refuse('An evening like that is for two.')
     if (!mayTake(state, her, as)) return refuse(as === 'date' ? 'You two aren’t together. Not yet.' : 'Get to know her a little first.')
-    if (as === 'out') return taken({}, settled(found(habit(together(base, [her], tuning.bar.out, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), game, habitOf(her, 'out', 'evening')), game, 'out', 0.3), [her]))
+    if (as === 'out') return taken({}, settled(found(habit(together(base, [her], tuning.bar.out, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), game, habitOf(her, 'out', 'evening')), game, 'out', game === 'cyberpunk' && !bondOf(state, her).aboard ? 0 : 0.3), [her]))
     if (!state.cast[her]!.dates!.some((d) => d.n === date)) return refuse('She hasn’t got that evening in mind.')
     return taken({ date: date!, stage: 'date', ...(early && { early }) })
   }
@@ -374,6 +376,7 @@ export const life: Module<LifeState, LifeCommand> = {
         const { gift, to, piece } = command, bond = bondOf(state, to), birthday = sinceBirthday(world.game, to, state.day) === 0
         if (!state.pocket.includes(gift)) return refuse('You haven’t got that.')
         if (!bond.tier) return refuse('You haven’t met yet.')
+        if (world.game === 'cyberpunk' && !bond.aboard) return refuse('You can’t pass it down a line. It’ll keep.')
         if (!birthday && bond.gift !== undefined && state.day - bond.gift < TUNINGS[world.game].giftEvery) return refuse('She’s still pleased with the last one.')
         // A gift never fills her bar (UC34). It gets its moment, and then it's hers.
         return { state: { ...state, pocket: without(state.pocket, gift), keepsakes: [...state.keepsakes, { gift, to, day: state.day }], bonds: { ...state.bonds, [to]: { ...bond, gift: state.day } }, ...(piece && { heard: { ...state.heard, [piece]: state.day } }) } }

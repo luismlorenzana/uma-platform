@@ -1,8 +1,7 @@
 # Life · bonds on the calendar, in all three games
 
 > **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** A whole week
-> of the Farm plays from a new game, and Quest's and Cyberpunk's run on the same rules, in
-> [`uma-life`](../../packages/life/README.md) 0.5.0. The tier moment waits for uma-engine 0.3.0. The five picks
+> of each game plays from a new game, in [`uma-life`](../../packages/life/README.md) 0.5.1. The tier moment waits for uma-engine 0.3.0. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
 > The calls are [LF1–LF34](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
@@ -549,6 +548,9 @@ Cyberpunk's watch bill and ports. The Farm's streets change because her own road
 something (UC10).
 
 ## How it feels in the hand
+
+> **Sound is parked** (P273, the owner, 22 December). The new editions ship silent, so every moment here has to read by what
+> you see. The sounds named below stay as a plan.
 
 | Moment | What moves | What you hear | Its name | How long |
 |---|---|---|---|---|

@@ -42,8 +42,11 @@ function ring(notes: Note[], volume: number) {
     }
   } catch { /* No sound on this device. */ }
 }
-/** Drawn in code until the stand-in sounds land, at the player's own volume. Asks the engine too, so a real one plays. */
+/** Sound is parked, on the owner's word (P273). What's built stays, and this is the one line that turns it on again. */
+const SOUND: boolean = false
+const silent = (_: Moment): void => undefined
+/** Drawn in code, at the player's own volume. Asks the engine too, so a real one plays. Silent for now. */
 export function useMoments() {
   const { settings, sound } = useNext()
-  return useMemo(() => (moment: Moment) => { sound.play(`effect/${moment}`); if (!settings.muted && settings.effects > 0) ring(NOTES[moment], settings.effects) }, [settings.muted, settings.effects, sound])
+  return useMemo(() => (SOUND ? (moment: Moment) => { sound.play(`effect/${moment}`); if (!settings.muted && settings.effects > 0) ring(NOTES[moment], settings.effects) } : silent), [settings.muted, settings.effects, sound])
 }

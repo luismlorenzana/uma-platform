@@ -1,7 +1,7 @@
 import { TIERS, type HeroineId, type PieceId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState } from 'react'
-import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
+import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, placeOf, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
 import { Beads, FACES, Lights, Said } from './bits.js'
 import { piecesOf, say, variant, type Life } from './life.js'
 import { Hull, Wave } from './Ship.js'
@@ -14,7 +14,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
   const sky = useMemo(() => skyOf(state, game), [state, game]), { refresh } = it, met = !!bondOf(state, her).tier
   useEffect(() => { if (met) refresh(her) }, [met, refresh, her])
   // Today's mood and ways, fixed as you walk in.
-  const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : whereIs(sky, her, state.day, state.part), bar: bondOf(state, her).bar }))
+  const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : placeOf(state, game, her), bar: bondOf(state, her).bar }))
   // Down a line, you see her and she only hears you (LF29).
   const call_ = now.at.area === CHANNEL, words = it.wordsFor(her), friend = isHeld(state.cast, her), on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
   const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean; gift?: string }>()
@@ -32,8 +32,10 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
     if (as === 'meet') { if (!await play(`heroine/${her}/met`, her)) onDone(); return }
     if (as === 'road') { if (!await play(`heroine/${her}/${next!.step}`, her)) onDone(); return }
     if (as === 'birthday') {
-      const late = sinceBirthday(game, her, state.day) > 0 && await play(`heroine/${her}/late-birthday`, her)
-      if (!late && !await play(`heroine/${her}/birthday`, her)) setDone({ as, first })
+      // Both are set in a room with her in it, so on the channel it's just you, a cake and a click.
+      const names = sinceBirthday(game, her, state.day) > 0 ? ['late-birthday', 'birthday'] : ['birthday']
+      for (const name of names) if ((await piecesOf(library, her, name, on)).includes(`heroine/${her}/${name}`) && await play(`heroine/${her}/${name}`, her)) return
+      setDone({ as, first })
       return
     }
     setDone({ as, first, ...(way && { way }), piece })
@@ -51,7 +53,8 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
   }
 
   // Something in your pocket that's hers by rights, or failing that, anything you'd part with.
-  const wish = wishOf(game, state.seed, her), pocket = tier && !done && (bond.gift === undefined || state.day - bond.gift >= TUNINGS[game].giftEvery || sinceBirthday(game, her, state.day) === 0) ? [...state.pocket].sort((a, b) => Number(b === wish) - Number(a === wish)).slice(0, 1) : []
+  const wish = wishOf(game, state.seed, her), pocket = tier && !done && !call_ && (bond.gift === undefined || state.day - bond.gift >= TUNINGS[game].giftEvery || sinceBirthday(game, her, state.day) === 0) ? state.pocket.filter((gift) => gift === wish || !Object.keys(state.bonds).some((id) => id !== her && bondOf(state, id).tier && state.cast[id] && wishOf(game, state.seed, id) === gift && !state.keepsakes.some((k) => k.to === id && k.gift === gift)))
+    .sort((a, b) => Number(b === wish) - Number(a === wish)).slice(0, 1) : []
   const give = async (gift: string) => {
     const piece = choosePiece(state, await piecesOf(library, her, 'gift', on)), first = bond.bar === 0
     if (!act({ type: 'life/give', gift, to: her, ...(piece && { piece }) })) return
@@ -82,7 +85,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
 
       {done ? (
         <button type="button" className="ul-after" autoFocus onClick={() => { void onward() }}>
-          <p><Said>{say(done.gift ? variant(done.gift === wish ? words.gift.loved : words.gift.liked, her, state.day) : done.as === 'eat' || done.as === 'hand' || done.as === 'outing' ? words.did[done.as] : landed ? words.landed[now.mood] : done.way ? words.fine[done.way] : words.landed.soft, names)}</Said></p>
+          <p><Said>{say(done.gift ? variant(done.gift === wish ? words.gift.loved : words.gift.liked, her, state.day) : done.as === 'eat' || done.as === 'hand' || done.as === 'outing' || done.as === 'birthday' ? words.did[done.as] : variant(landed ? words.landed[now.mood] : words.fine[done.way ?? 'quiet'], her, state.day), names)}</Said></p>
           <Extras it={it} />
           {done.first && !state.taught.includes('bar') && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, names)}</Said></p>}
           <span className="ul-go">Go on</span>

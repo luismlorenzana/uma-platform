@@ -27,10 +27,11 @@ export interface Words {
   /** She tells you herself, once you're together. */
   told: Record<DayMood, string>
   ways: Record<Way, { name: string; say: readonly [string, string] }>
-  landed: Record<DayMood, string>
-  fine: Record<Way, string>
+  /** Two of each, so a week doesn't repeat itself. */
+  landed: Record<DayMood, readonly [string, string]>
+  fine: Record<Way, readonly [string, string]>
   /** What the longer things leave you with, when there's no way to answer. */
-  did: Record<'eat' | 'hand' | 'outing', string>
+  did: Record<'eat' | 'hand' | 'outing' | 'birthday', string>
   steps: Record<RoadStep, string>
   /** `aboard` is Uma Cyberpunk's: the ship has reached her. `new-aboard` is a stranger on your own ship. */
   threads: Record<'road' | 'plan' | 'festival' | 'birthday' | 'late-birthday' | 'talk-about' | 'asks' | 'off' | 'first' | 'asked' | 'new' | 'new-through', string> & { aboard?: string; 'new-aboard'?: string }
@@ -59,7 +60,7 @@ export interface Words {
   /** Uma Cyberpunk's shore leave. */
   ashore?: { title: string; line: string }
   /** For the ten who are friends and no more (UC68): these take over wherever a line could be read another way. */
-  friends: { landed: Partial<Record<DayMood, string>>; spark: string; yours: string; tonight: string }
+  friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   held: { none: string; noneLine: string; friend: string; friendLine: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
@@ -75,15 +76,15 @@ export interface Words {
   whenLine?: string
   you?: readonly [string, string]
 }
-export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | 'table' | 'spark'> & { acts: Partial<Words['acts']>; evening: Partial<Words['evening']>; when: string; whenLine: string; you: readonly [string, string] }
+export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | 'table' | 'spark'> & { acts: Partial<Words['acts']>; threads: Partial<Words['threads']>; evening: Partial<Words['evening']>; when: string; whenLine: string; you: readonly [string, string] }
 
 const WORDS: Record<Game, Words> = { farm, quest, cyberpunk }
 export const wordsOf = (game: Game): Words => WORDS[game]
-/** The same words, for a friend. */
-export const asFriends = (words: Words): Words => ({ ...words, landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark, evening: { ...words.evening, yours: words.friends.yours } })
+/** The same words, for a friend. What's said down a line already suits one, so only what's said in a room changes. */
+export const asFriends = (words: Words, air = false): Words => ({ ...words, ...(!air && { landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark }), evening: { ...words.evening, yours: words.friends.yours } })
 /** The same words as they're said down a line. */
 export function onAir(words: Words): Words {
   const { channel } = words
-  return channel ? { ...words, ...channel, acts: { ...words.acts, ...channel.acts }, evening: { ...words.evening, ...channel.evening } } : words
+  return channel ? { ...words, ...channel, acts: { ...words.acts, ...channel.acts }, threads: { ...words.threads, ...channel.threads }, evening: { ...words.evening, ...channel.evening } } : words
 }
 export const say = (line: string, names: Record<string, string | undefined> = {}): string => line.replace(/\{(\w+)\}/g, (all, key: string) => names[key] ?? all)
