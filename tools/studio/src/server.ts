@@ -81,7 +81,7 @@ async function main() {
     if (path === '/api/farm-duos') { send(response, 200, { ...await farmDuos.read(), storyPort }); return }
     if (path === '/api/prop-art') { send(response, 200, await propArt()); return }
     if (path === '/api/catalog') { send(response, 200, catalog); return }
-    if (path.startsWith('/api/tiers')) { send(response, 410, { error: `The tier boards moved to the Uma Ranker: ${RANKER}; pnpm ranker:pull writes content/authoring/tiers/plan.json` }); return }
+    if (path.startsWith('/api/tiers')) { send(response, 410, { error: `The tier boards moved to the Uma Ranker: ${RANKER}; pnpm ranker:pull keeps the plan in content/authoring/ranker` }); return }
     if (path === '/api/authoring') { send(response, 200, await buildProgress(content, false)); return }
     if (path === '/api/queue') { send(response, 200, await readQueue()); return }
     if (path === '/api/backup') { send(response, 200, backups.status); return }

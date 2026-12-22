@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useParams } from 'react-router'
 import { ART_CATEGORIES, ART_FRANCHISE_BOARDS, ART_UNIVERSES, type RankedArtActor } from '@uma-platform/tiers'
 import { authHeaders, request } from '../api/client'
 import { assetDownloads } from '../content/asset-downloads'
@@ -76,7 +76,7 @@ type World = typeof ART_UNIVERSES[number]
 function BoardLibrary({ world, board, actor, categoryId }: { world: World; board: Board; actor?: string; categoryId?: string }) {
   const toWorld = '/character-art/' + world.id
   const toBoard = toWorld + '/' + board.id
-  const api = `/api/character-art/${world.id}/${board.id.startsWith('group-') ? 'canon' : 'boards'}/${board.id}`
+  const api = `/api/character-art/${world.id}/canon/${board.id}`
   const [roster, setRoster] = useState<RankedArtActor[]>()
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
@@ -131,6 +131,22 @@ function BoardLibrary({ world, board, actor, categoryId }: { world: World; board
   </main>
 }
 
+function LegacyAlbum({ world, board, actor, category }: { world: World; board: string; actor?: string | undefined; category?: string | undefined }) {
+  const [target, setTarget] = useState<string>()
+  const [failed, setFailed] = useState(false)
+  useEffect(() => {
+    let canceled = false
+    const lookup = `/api/character-art/${world.id}/boards/${board}` + (actor ? '?actor=' + encodeURIComponent(actor) : '')
+    void request<{ group: string; actor?: string }>(lookup).then(data => {
+      if (!canceled) setTarget('/character-art/' + [world.id, data.group, data.actor, category].filter(Boolean).join('/'))
+    }).catch(() => { if (!canceled) setFailed(true) })
+    return () => { canceled = true }
+  }, [world.id, board, actor, category])
+  return target ? <Navigate replace to={target} /> : failed
+    ? <main className="p-6"><p role="alert">This album has no canon placement.</p><Link to={'/character-art/' + world.id}>All groups</Link></main>
+    : <p role="status" className="p-6">Opening album…</p>
+}
+
 export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
   const { '*': tail } = useParams()
   const location = useLocation()
@@ -142,8 +158,12 @@ export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
   const board = enemies ? undefined : [...canonGroups, ...ART_FRANCHISE_BOARDS].find(item => item.id === second)
   if (world && board && parts.length <= 4) {
     const wholeBoard = !fourth && ART_CATEGORIES.some(item => item.id === third)
-    return <BoardLibrary key={world.id + '/' + board.id} world={world} board={board}
-      actor={wholeBoard ? undefined : third} categoryId={wholeBoard ? third : fourth} />
+    const actor = wholeBoard ? undefined : third
+    const category = wholeBoard ? third : fourth
+    if (!board.id.startsWith('group-')) {
+      return <LegacyAlbum key={location.pathname} world={world} board={board.id} actor={actor} category={category} />
+    }
+    return <BoardLibrary key={world.id + '/' + board.id} world={world} board={board} {...(actor && { actor })} {...(category && { categoryId: category })} />
   }
   // Characters are only ever shown by group, so an old role link lands here too (UC60).
   const categories = [

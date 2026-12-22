@@ -1,7 +1,7 @@
 // `pnpm enemies:pack` (uma-quest Q16 part A; docs/sprites/enemy-keys.md §7): the owner's enemy boards → master data's
 // `enemies` set, and approved enemy keys → its `enemy-keys` family, both into the local release.
 //
-// - The roster is every unit on the enemy boards of the private tier plan (`content/authoring/tiers/plan.json`), by a
+// - The roster is every unit on the enemy boards of the private tier plan (`content/authoring/ranker/plan.json`), by a
 //   numeric id from the private id ledger beside it (`enemy-ids.json`): a unit keeps her id whatever board or rank she
 //   moves to, and a new unit takes the next one. Her tier is the board group that casts her (SS, S or A), cascading
 //   as the boards do: a boss board, else Key enemies, else Regular enemies.
@@ -19,7 +19,7 @@ import { atomicJson, content, hash, inside, maybeJson, readJson } from './io.js'
 import { gateStatus } from './reviews.js'
 import type { Gate } from './types.js'
 
-export const TIER_PLAN = resolve(content, 'authoring/tiers/plan.json')
+export const TIER_PLAN = resolve(content, 'authoring/ranker/plan.json')
 export const ENEMY_LEDGER = resolve(content, 'authoring/tiers/enemy-ids.json')
 export const ENEMY_KEYS = resolve(content, 'authoring/enemies/keys')
 

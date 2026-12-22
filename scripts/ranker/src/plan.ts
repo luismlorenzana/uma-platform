@@ -11,7 +11,7 @@ import {
   parseEnemyCatalog, parseEnemyImport, parseLegacy, parseProfiles, parseRankerCanon, parseRemoved, tierPlan,
   type BoardId, type BoardState, type BoardStates, type EnemyImport,
 } from '@uma-platform/tiers'
-import { content, gcloud, localRelease, mirror, releaseInputs, REMOTE } from './lib.js'
+import { gcloud, localRelease, mirror, releaseInputs, REMOTE } from './lib.js'
 
 const work = mkdtempSync(join(tmpdir(), 'ranker-plan-'))
 try {
@@ -57,8 +57,6 @@ try {
   const out = resolve(mirror, 'plan.json')
   mkdirSync(mirror, { recursive: true })
   writeFileSync(out, `${JSON.stringify(plan, null, 2)}\n`)
-  mkdirSync(resolve(content, 'authoring/tiers'), { recursive: true })
-  writeFileSync(resolve(content, 'authoring/tiers/plan.json'), `${JSON.stringify(plan, null, 2)}\n`)
   gcloud(['cp', `--if-generation-match=${generation}`, out, `${REMOTE}/plan.json`])
   const umas = plan.identities.filter((i) => !i.notUsed)
   console.log(`Rebuilt the plan from release ${release.release}, profiles revision ${plan.profilesRevision}: ${umas.length} Umas in batches, ${umas.filter((i) => i.sister).length} of them sisters.`)

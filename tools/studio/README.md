@@ -18,7 +18,7 @@ Pages:
 - **Tier boards: moved online (P131).** The boards are the Uma Ranker in the Uma Platform app,
   https://uma-platform.web.app/ranker ([design](../../docs/platform-app/README.md), AP25–AP36). `/tiers/<board>` opens the
   same board there, and `/api/tiers` answers 410. `pnpm ranker:pull` brings the live plan to
-  `content/authoring/tiers/plan.json`; `pnpm tiers:import <franchise>` still runs here, then `pnpm ranker:push` uploads it.
+  `content/authoring/ranker/plan.json`; `pnpm tiers:import <franchise>` still runs here, then `pnpm ranker:push` uploads it.
 - **Queue** (`/queue`, with `/authoring` retained): travelers and townsfolk, tier/Way/stage filters, next batch,
   drag ordering and accessible up/down buttons. Reset clears that profile's override.
 - **Animation desk** (`/sprites/`): stepping, speeds, holds/repeats/revive, face patches, held layers, anchors,
