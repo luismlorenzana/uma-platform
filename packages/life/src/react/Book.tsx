@@ -27,7 +27,7 @@ export function Book({ it }: { it: Life }) {
   return (
     <section className="ul-book">
       <header><button type="button" className="ul-back" onClick={() => go('home')} aria-label="Back to the day">‹</button>
-        {ASKS.map((q, i) => <button key={q} type="button" aria-pressed={ask === i && !typed} onClick={() => { moment('play-tick'); setTyped(''); setAsk(i); if (i === 4) setLuck(luck + 1) }}>{q}</button>)}</header>
+        {ASKS.map((q, i) => <button key={q} type="button" aria-pressed={ask === i && !typed} onClick={() => { moment('play-tick'); setTyped(''); setAsk(i); if (i === 4) setLuck(luck + 1) }}>{q}</button>)}<button type="button" onClick={() => go('journal')}>Journal</button></header>
       <div className="ul-find"><input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or say a name" aria-label="Say a name" autoComplete="off" spellCheck={false} /><span>{met.length} you know · {all.length - met.length} still to meet</span></div>
       <div className="ul-wall">{list.slice(0, 40).map((id) => {
         const known = !!bondOf(state, id).tier, asked = state.asked === id, blank = !known && !!state.cast[id]!.unwritten

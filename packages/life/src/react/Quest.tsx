@@ -58,7 +58,7 @@ export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; 
       })}</div>
       <div className="ul-beside">
         <small>{road.beside}</small>
-        {mate ? <div><Face id={mate} size={3.1} lit={hasTier(bondOf(state, mate).tier, 'dating')} /><p><Said>{hers ? tell(hers) : say(road.lines[hash(state.seed, state.day, mate) % road.lines.length]!, { her: name(mate) })}</Said></p></div> : <p>{road.nobody}</p>}
+        {mate ? <div><Face id={mate} size={3.1} lit={hasTier(bondOf(state, mate).tier, 'dating')} /><p><Said>{hers ? tell(hers) : state.owes?.[mate] ? say(words.wagers![state.owes[mate]], { her: name(mate) }) : say(road.lines[hash(state.seed, state.day, mate) % road.lines.length]!, { her: name(mate) })}</Said></p></div> : <p>{road.nobody}</p>}
         {(others.length > 0 || mate) && <nav>{others.map((id) => <button key={id} type="button" aria-label={name(id)} onClick={() => { moment('play-tick'); setMate(id) }}><Face id={id} size={2.1} /></button>)}{mate && <button type="button" className="ul-alone-go" onClick={() => { moment('play-tick'); setMate(undefined) }}>{road.alone}</button>}</nav>}
       </div>
       <button type="button" className="ul-main ul-set-out" onClick={go}>{road.go}</button>

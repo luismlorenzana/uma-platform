@@ -22,6 +22,8 @@ const s = (id: string, name: string, ...is: ('in' | 'work' | 'table')[]): Spot =
 /** On her channel, until the ship reaches her (LF29). */
 export const CHANNEL = 'channel'
 export const SHIP = 'ship'
+/** Wherever the ship's put in today. */
+export const PORT = 'port'
 
 /** Where people are. The books' own places take over by id when a pack names them. */
 export const MAPS: Readonly<Record<Game, Map>> = {
@@ -48,6 +50,7 @@ export const MAPS: Readonly<Record<Game, Map>> = {
     moves: 'free',
     areas: [
       { id: SHIP, name: 'The Homestretch', spots: [s('mess', 'The mess', 'in', 'table'), s('engine-room', 'Engine room', 'in', 'work'), s('bridge', 'The bridge', 'in', 'work'), s('gym', 'The gym', 'in'), s('observation', 'Observation', 'in'), s('workshop', 'The workshop', 'in', 'work'), s('garden', 'The garden', 'in'), s('medbay', 'Medbay', 'in', 'work')] },
+      { id: PORT, name: 'Ashore', spots: [s('port-market', 'The night market', 'table'), s('dock-bar', 'The dockside bar', 'in', 'table'), s('dock', 'The dock'), s('lookout', 'The lookout')] },
       { id: CHANNEL, name: 'The channel', spots: [s('channel', 'The night channel', 'in', 'table')] },
     ],
   },

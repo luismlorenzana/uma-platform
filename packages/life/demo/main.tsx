@@ -23,13 +23,14 @@ import { demoPack } from './pack.js'
 const asked = new URLSearchParams(location.search), g = asked.get('game')
 if (isGame(g)) sessionStorage.setItem('game', g)
 if (asked.has('at')) sessionStorage.setItem('at', asked.get('at')!)
-const game = (sessionStorage.getItem('game') ?? 'farm') as Game, at = sessionStorage.getItem('at') ?? 'new'
+const STARTS_AT = ['new', 'friends', 'dating', 'festival', 'birthday', 'late']
+const game = (sessionStorage.getItem('game') ?? 'farm') as Game, wanted = sessionStorage.getItem('at') ?? 'new', at = STARTS_AT.includes(wanted) ? wanted : 'new'
 const b = (over: Partial<Bond>): Bond => ({ ...STRANGER, tier: 'met', steps: 1, ...over })
 /** Places to start from, so a date can be looked at without a fortnight of play. */
 const STARTS: Record<string, Partial<LifeState>> = {
   new: {},
   friends: { day: 5, first: 'hanne', taught: ['bar', 'page'], bonds: { hanne: b({ tier: 'friend', steps: 2, together: 3, bar: 45, seen: 4 }), lotte: b({ tier: 'friend', steps: 2, together: 1, bar: 20, seen: 3 }), signe: b({ together: 1, bar: 10, seen: 4 }) } },
-  dating: { day: 6, first: 'hanne', taught: ['bar', 'page'], bonds: { hanne: b({ tier: 'dating', steps: 6, bar: 60, dates: 1, seen: 5 }), odile: b({ tier: 'trusted', steps: 5, together: 5, bar: 35, seen: 4 }), lotte: b({ tier: 'friend', steps: 2, together: 2, bar: 100, seen: 5 }), sunniva: b({ tier: 'friend', steps: 4, bar: 20, seen: 2 }), petra: b({ together: 2, bar: 0, seen: 3 }) } },
+  dating: { day: 6, first: 'hanne', taught: ['bar', 'page'], bonds: { hanne: b({ tier: 'dating', steps: 6, bar: 60, dates: 2, seen: 5 }), odile: b({ tier: 'trusted', steps: 5, together: 5, bar: 35, seen: 4 }), lotte: b({ tier: 'friend', steps: 2, together: 2, bar: 100, seen: 5 }), sunniva: b({ tier: 'friend', steps: 4, bar: 20, seen: 2 }), petra: b({ together: 2, bar: 0, seen: 3 }) } },
 }
 const tiers = { met: 'You’ve met', friend: 'Friends', trusted: 'She trusts you', dating: 'You’re together', 'true-love': 'You promised' }
 const words: Record<Game, GameWords> = {

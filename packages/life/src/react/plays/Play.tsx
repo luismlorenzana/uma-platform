@@ -4,16 +4,16 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import type { DateKind } from '../../index.js'
 import { roll, shuffled } from '../../dice.js'
 import { Said } from '../bits.js'
-import type { Life } from '../life.js'
+import { say, type Life } from '../life.js'
 import { useMoments } from '../sound.js'
 
 interface PlayProps { it: Life; her: HeroineId; kind: DateKind; onDone: () => void }
 
-/** Half a minute in your hands (LF13). Seven kinds, four ways to play so far; none can be failed, and none decides her move. */
+/** Half a minute in your hands (LF13). Seven kinds, and a way to play each; none can be failed, and none decides her move. */
 export function Play(props: PlayProps) {
   const { it, kind, her, onDone } = props, { words, name } = it
   const [on, setOn] = useState(false)
-  const Game = kind === 'quiet' || kind === 'dance' ? Quiet : kind === 'walk' || kind === 'night-out' ? Walk : kind === 'contest' ? Throw : Pass
+  const Game = kind === 'quiet' ? Quiet : kind === 'dance' ? Dance : kind === 'night-out' ? Stalls : kind === 'walk' ? Walk : kind === 'contest' ? Throw : Pass
   return (
     <section className="ul-visit ul-play" data-kind={kind}>
       <Picture slot={{ kind: 'place', subject: `date-${kind}`, look: 'night' }} className="ul-place" /><div className="ul-warm" data-night aria-hidden />
@@ -36,6 +36,44 @@ function Quiet({ it, onDone }: PlayProps) {
       <p className="ul-words" aria-live="polite">{hold[n]}</p>
       <button type="button" className="ul-hold" data-held={held || undefined} autoFocus onPointerDown={() => setHeld(true)} onPointerUp={() => setHeld(false)} onPointerLeave={() => setHeld(false)} onPointerCancel={() => setHeld(false)}
         onKeyDown={(e) => { if (e.key === ' ' || e.key === 'Enter') setHeld(true) }} onKeyUp={() => setHeld(false)}>{n >= 3 ? '…' : 'Hold, and say nothing'}</button>
+    </>
+  )
+}
+
+/** You lead for three steps, then she does. There's no wrong foot: she catches you. */
+function Dance({ it, her, onDone }: PlayProps) {
+  const { dance, last } = it.words.plays, { seed, day } = it.state!, moment = useMoments(), [n, setN] = useState(0), [at, setAt] = useState(1), [off, setOff] = useState(false)
+  const hers = useMemo(() => [0, 1, 2, 3].map((i) => Math.floor(roll(seed, day, her, 'step', i) * 3)), [seed, day, her]), leading = n < 3, over = n >= 7, want = leading || over ? undefined : hers[n - 3]
+  const step = (i: number) => {
+    if (over) return
+    const wrong = want !== undefined && i !== want
+    setAt(want ?? i); setOff(wrong); setN(n + 1); moment(wrong ? 'play-tick' : (`light-${((n % 4) + 1) as 1 | 2 | 3 | 4}`))
+  }
+  useEffect(() => { if (over) moment('visit-lands') }, [over]) // eslint-disable-line react-hooks/exhaustive-deps -- once, at the end
+  return (
+    <>
+      <p className="ul-words" aria-live="polite"><Said>{over ? dance.done : off ? 'Wrong foot. She’s got you. She goes the way you went.' : leading ? dance.lead : dance.follow}</Said></p>
+      <div className="ul-floor" data-at={at} aria-hidden><i /><i /></div>
+      {over ? <button type="button" className="ul-hold" autoFocus onClick={onDone}>{last}</button>
+        : <div className="ul-steps">{dance.steps.map((name, i) => <button key={name} type="button" data-want={want === i || undefined} onClick={() => step(i)}>{name}</button>)}</div>}
+      {!over && <span className="ul-count">{Array.from({ length: 7 }, (_, i) => <i key={i} data-on={i < n || undefined} />)}</span>}
+    </>
+  )
+}
+
+/** Three coins, six stalls, and one picture to take home. */
+function Stalls({ it, her, onDone }: PlayProps) {
+  const { stalls, last } = it.words.plays, { seed, day } = it.state!, moment = useMoments(), order = useMemo(() => shuffled(stalls.list.map((_, i) => `${i}`), seed, day, her, 'stalls').map((i) => stalls.list[Number(i)]!), [stalls, seed, day, her])
+  const [been, setBeen] = useState<number[]>([]), [shot, setShot] = useState<number>(), names = { her: it.name(her) }, spent = been.length >= 3, [framing, setFraming] = useState(false)
+  const line = shot !== undefined ? stalls.shots[shot]![1] : framing ? stalls.picture : been.length ? order[been.at(-1)!]![1] : stalls.ask
+  return (
+    <>
+      <p className="ul-words" aria-live="polite"><Said>{say(line, names)}</Said></p>
+      {shot !== undefined ? <button type="button" className="ul-hold" autoFocus onClick={onDone}>{last}</button>
+        : framing ? <div className="ul-ways">{stalls.shots.map(([name], i) => <button key={name} type="button" onClick={() => { moment('play-good'); setShot(i) }}>{name}</button>)}</div>
+          : spent ? <button type="button" className="ul-hold" autoFocus onClick={() => setFraming(true)}>One more thing</button>
+            : <div className="ul-stalls">{order.map(([name], i) => <button key={name} type="button" disabled={been.includes(i)} onClick={() => { moment('play-good'); setBeen([...been, i]) }}>{name}</button>)}</div>}
+      {!framing && <span className="ul-count">{[0, 1, 2].map((i) => <i key={i} data-on={i >= been.length || undefined} />)}</span>}
     </>
   )
 }

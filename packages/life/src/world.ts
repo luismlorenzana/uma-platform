@@ -1,10 +1,10 @@
 import type { Game, HeroineId, PlaceId } from '@luismlorenzana/uma-engine'
 import type { Bond } from './bond.js'
-import { CALENDARS, dateOf, DAYS_A_YEAR, PARTS, type DayPart } from './calendar.js'
+import { CALENDARS, dateOf, DAYS_A_YEAR, PARTS, portOn, type DayPart } from './calendar.js'
 import { closeTo, type Cast } from './cast.js'
 import { hash, pick, roll, shuffled } from './dice.js'
 import { isHeld } from './held.js'
-import { areaOf, CHANNEL, MAPS, SHIP, spotOf, type Spot } from './places.js'
+import { areaOf, CHANNEL, MAPS, PORT, SHIP, spotOf, type Spot } from './places.js'
 import { LANDS, TUNINGS, WAYS, type DayMood, type Way } from './tuning.js'
 
 /**
@@ -38,13 +38,15 @@ const works = (sky: Sky, heroine: HeroineId, day: number, part: DayPart): boolea
   return part === (sky.game === 'cyberpunk' || hash(heroine, 'shift') % 2 === 0 ? PARTS[0] : PARTS[1])
 }
 
-const homeOf = ({ game, cast }: Sky, heroine: HeroineId) => areaOf(game, cast[heroine]?.area ?? '') ?? pick(MAPS[game].areas.filter((a) => a.id !== CHANNEL), heroine, 'home')
+const homeOf = ({ game, cast }: Sky, heroine: HeroineId) => areaOf(game, cast[heroine]?.area ?? '') ?? pick(MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT), heroine, 'home')
 /** Aboard, or still a voice on the channel. */
 const isAway = ({ game, bonds }: Sky, heroine: HeroineId) => game === 'cyberpunk' && !bonds[heroine]?.aboard
 
 function alone(sky: Sky, heroine: HeroineId, day: number, part: DayPart): Whereabouts {
   const { game, seed, cast } = sky
   if (isAway(sky, heroine)) return { heroine, area: CHANNEL, spot: areaOf(game, CHANNEL)!.spots[0]!.id, doing: 'free' }
+  // Off watch, in port: most of them have gone ashore.
+  if (part === PARTS[1] && portOn(game, day) && roll(seed, heroine, day, 'ashore') < 0.6) return { heroine, area: PORT, spot: pick(areaOf(game, PORT)!.spots, seed, heroine, day, 'ashore at').id, doing: 'free' }
   const home = game === 'cyberpunk' ? areaOf(game, SHIP)! : homeOf(sky, heroine)
   if (works(sky, heroine, day, part)) {
     const spots = home.spots.filter((s) => s.work)
@@ -52,7 +54,7 @@ function alone(sky: Sky, heroine: HeroineId, day: number, part: DayPart): Wherea
     return { heroine, area: home.id, spot: home.spots.find((s) => s.id === job)?.id ?? pick(spots, heroine, 'job').id, doing: 'work' }
   }
   // Two places she's fond of: one near home, one that isn't. Bad weather sends her indoors.
-  const areas = MAPS[game].areas.filter((a) => a.id !== CHANNEL)
+  const areas = MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT)
   const other = pick(areas, heroine, 'other')
   const area = roll(seed, heroine, day, part, 'near') < 0.65 ? home : other
   const wet = weatherOn(sky, day) !== 'fair' && weatherOn(sky, day) !== 'heat'

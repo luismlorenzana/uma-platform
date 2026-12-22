@@ -1,10 +1,11 @@
 # Life · bonds on the calendar, in all three games
 
-> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** All the rules and a
-> full day of each game are built, in [`uma-life`](../../packages/life/README.md) 0.4.0; the rest of the week is next. The five picks
+> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** A whole week
+> of the Farm plays from a new game, and Quest's and Cyberpunk's run on the same rules, in
+> [`uma-life`](../../packages/life/README.md) 0.5.0. The tier moment waits for uma-engine 0.3.0. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
-> The calls are [LF1–LF33](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
+> The calls are [LF1–LF34](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
 > of them can be tapped. Every number is a starting number.
 
@@ -692,6 +693,7 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF31** | Each word of the system is said once by somebody in the world, the first time it does something |
 | **LF32** | The ten Heroines of UC68 are friends, up to Trusted, in Life's own rules and whichever pack is loaded: no courtship, date, evening out, night, outing for two, flirting or soft day, and no line that hints at one. A save that says otherwise is put right. Where her story isn't written, her page and the book say so, and nobody offers to introduce her |
 | **LF33** | Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing |
+| **LF34** | What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore |
 
 ## What the canon took
 

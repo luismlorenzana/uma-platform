@@ -38,12 +38,14 @@ pnpm --filter @luismlorenzana/uma-engine build
 pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/next?game=farm&at=new
 ```
 
-`at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five. Its ten
+`at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five.
+`at=festival`, `at=birthday` and `at=late` (two days after hers) are days that come once a year. Its ten
 women, their lines and their pictures are invented. For Uma Cyberpunk, `friends` has the ship about to reach her, and `dating`
 has the first five aboard.
 
 It plays its own short road unless you give it the stand-in story's (`demo/roads.mjs` says how; git ignores the copy). In the
-browser's console, `await tap(/Go on/)` and `await read()` play it for you.
+browser's console, `await tap(/Go on/)` and `await read()` play it for you, and `await live(1)` lives a day and says what
+happened.
 
 ## Changing how it plays
 
@@ -52,6 +54,11 @@ browser's console, `await tap(/Go on/)` and `await read()` play it for you.
   `standIn` has a day of mine until its book names one. **Places** are in `src/places.ts`.
 - **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
   each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
+
+## The ten who are friends and no more
+
+`HELD` in `src/held.ts` is the canon's list (UC68). Up to Trusted, and no romance of any kind, whatever a pack, a scene or a save
+says. The program keeps the list in the stand-in story's `src/hold.ts`; a test fails if the two differ. **Change both, or neither.**
 
 ## What it reads from a pack
 
@@ -64,6 +71,7 @@ browser's console, `await tap(/Go on/)` and `await read()` play it for you.
 | `tell/<mood>` | How she is: `see` until you're close, `why` from Trusted, `told` once you're together. On Uma Cyberpunk's channel, Life's own lines |
 | `news/<n>` | The street's small stories, a line a day |
 | `out/<n>` | An evening out before you're together, the longest unheard first |
+| `gift/<n>` | When you give her something |
 | `late-birthday`, `festival/<id>` | From the day after her birthday, up to a week; and a festival's evening, with whoever sits first |
 | `hold/<name>` | Women the pack holds back. Friends at most, whatever else it has (LF32). Without a `met`, she's never offered |
 | `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing: the whole evening may be in it |

@@ -80,6 +80,13 @@ export function festivalOn(game: Game, day: number): Festival | undefined {
   const at = dateOf(game, day)
   return CALENDARS[game].festivals.find((f) => f.season === at.season && f.day === at.day)
 }
+/** Uma Cyberpunk puts in twice a week: shore leave in the free watch, and back by morning. Stand-in names. */
+export const PORTS = ['Tidewell', 'Ninepenny', 'Saltlight', 'Farrow Dock', 'Long Quay'] as const
+const PORT_DAYS: readonly number[] = [2, 5]
+export function portOn(game: Game, day: number): string | undefined {
+  const at = dateOf(game, day), n = PORT_DAYS.indexOf(at.weekday)
+  return game !== 'cyberpunk' || n < 0 ? undefined : PORTS[(at.week * PORT_DAYS.length + n) % PORTS.length]
+}
 /** The next one from this day on, and how many days off it is. */
 export function nextFestival(game: Game, day: number): { festival: Festival; inDays: number } {
   for (let n = 0; ; n++) { const festival = festivalOn(game, day + n); if (festival) return { festival, inDays: n } }

@@ -1,7 +1,7 @@
 import { TIERS, type HeroineId, type PieceId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState } from 'react'
-import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, type Plan, type VisitKind, type Way } from '../index.js'
+import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
 import { Beads, FACES, Lights, Said } from './bits.js'
 import { piecesOf, say, variant, type Life } from './life.js'
 import { Hull, Wave } from './Ship.js'
@@ -17,7 +17,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
   const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : whereIs(sky, her, state.day, state.part), bar: bondOf(state, her).bar }))
   // Down a line, you see her and she only hears you (LF29).
   const call_ = now.at.area === CHANNEL, words = it.wordsFor(her), friend = isHeld(state.cast, her), on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
-  const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean }>()
+  const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean; gift?: string }>()
   const [helping, setHelping] = useState(false)
   const bond = bondOf(state, her), next = nextWith(state, game, her), tier = bond.tier, spot = spotOf(game, now.at.spot)
   const sees = it.tell(her, now.mood), names = { her: name(her) }, told = tier && hasTier(tier, 'dating'), landed = !!done && !!state.last?.landed
@@ -50,6 +50,14 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
     if (!done?.piece || !await play(done.piece, her)) onDone()
   }
 
+  // Something in your pocket that's hers by rights, or failing that, anything you'd part with.
+  const wish = wishOf(game, state.seed, her), pocket = tier && !done && (bond.gift === undefined || state.day - bond.gift >= TUNINGS[game].giftEvery || sinceBirthday(game, her, state.day) === 0) ? [...state.pocket].sort((a, b) => Number(b === wish) - Number(a === wish)).slice(0, 1) : []
+  const give = async (gift: string) => {
+    const piece = choosePiece(state, await piecesOf(library, her, 'gift', on)), first = bond.bar === 0
+    if (!act({ type: 'life/give', gift, to: her, ...(piece && { piece }) })) return
+    if (!act({ type: 'life/visit', with: [her], as: 'talk', ...(to && { to }) })) return
+    moment('gift'); setDone({ as: 'talk', piece, first, gift })
+  }
   const back = <Picture slot={{ kind: 'place', subject: now.at.spot, look: call_ || state.part === 'evening' ? 'night' : 'day' }} className="ul-place" />
   if (helping) return <Hand it={it} her={her} back={back} onDone={() => { setHelping(false); void call('hand', now.ways.find((w) => w === 'hand') ?? now.ways[0]) }} onLeave={() => setHelping(false)} />
 
@@ -74,7 +82,8 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
 
       {done ? (
         <button type="button" className="ul-after" autoFocus onClick={() => { void onward() }}>
-          <p><Said>{say(done.as === 'eat' || done.as === 'hand' || done.as === 'outing' ? words.did[done.as] : landed ? words.landed[now.mood] : done.way ? words.fine[done.way] : words.landed.soft, names)}</Said></p>
+          <p><Said>{say(done.gift ? variant(done.gift === wish ? words.gift.loved : words.gift.liked, her, state.day) : done.as === 'eat' || done.as === 'hand' || done.as === 'outing' ? words.did[done.as] : landed ? words.landed[now.mood] : done.way ? words.fine[done.way] : words.landed.soft, names)}</Said></p>
+          <Extras it={it} />
           {done.first && !state.taught.includes('bar') && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, names)}</Said></p>}
           <span className="ul-go">Go on</span>
         </button>
@@ -88,6 +97,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
             {table && <button type="button" onClick={() => { void call('eat', now.ways[0]) }}>{words.acts.eat}{company.length > 0 && <small> with {company.map(name).join(' and ')}</small>}</button>}
             {now.at.doing === 'work' && <button type="button" onClick={() => { moment('play-tick'); setHelping(true) }}>{words.acts.hand}</button>}
             {!to && !friend && state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
+            {pocket.map((gift) => <button key={gift} type="button" className="ul-give" onClick={() => { void give(gift) }}>{say(words.gift.give, { what: words.gifts[gift] })}</button>)}
             {tonight && <button type="button" onClick={() => { if (act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
           </div>
           <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small><Said>{variant(words.ways[way].say, her, state.day, way)}</Said></button>)}</div>
@@ -97,5 +107,20 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
       {!done && next && !next.ready && tier && <p className="ul-next"><Beads done={next.done} of={next.of} />{next.waits ? words.waits[next.waits] : say('then {what}', { what: words.steps[next.step] })}</p>}
       {trouble && !story?.run && <p className="ul-trouble" role="alert">{trouble}</p>}
     </section>
+  )
+}
+
+/** What else came of it: something in your pocket, a wager, a supper paid for. */
+export function Extras({ it }: { it: Life }) {
+  const { words, game } = it, state = it.state!, last = state.last
+  if (!last) return null
+  const wager = last.wager && words.wagers?.list[last.wager.n % words.wagers.list.length], her = last.with[0]!, names = { her: it.name(her) }
+  const after = last.found && Object.keys(state.bonds).find((id) => bondOf(state, id).tier && state.cast[id] && wishOf(game, state.seed, id) === last.found && !state.keepsakes.some((k) => k.to === id && k.gift === last.found))
+  return (
+    <>
+      {wager && <p className="ul-extra"><Said>{say(`${wager.bet} ${wager[last.wager!.owes]}`, names)}</Said></p>}
+      {last.paid && words.wagers && <p className="ul-extra">{words.wagers.paid}</p>}
+      {last.found && <p className="ul-extra" data-found><Said>{say(words.gift.found, { what: words.gifts[last.found] })}</Said>{after && ` ${say(words.gift.wants, { her: it.name(after) })}`}</p>}
+    </>
   )
 }
