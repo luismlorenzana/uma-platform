@@ -103,7 +103,15 @@ export default {
 <h2 id="where-content-is-served">Where content is served</h2>
 <p>The same routes in all three games, signed in, from each game's own private bucket (or a local folder):</p>
 <div class="tw"><table><thead><tr><th>Route</th><th>What</th></tr></thead><tbody><tr><td><code>/api/next/content/&lt;layer&gt;.json</code></td><td>Which release a layer is on. <code>&lt;layer&gt;</code> is <code>stand-in</code> or <code>authored</code></td></tr><tr><td><code>/api/next/content/packs/&lt;release&gt;.&lt;hash&gt;.json</code></td><td>A pack's manifest</td></tr><tr><td><code>/api/next/content/files/&lt;name&gt;.&lt;hash&gt;.&lt;json, webp, png or avif&gt;</code></td><td>A part or a picture</td></tr><tr><td><code>/api/next/save</code></td><td><code>GET</code> and <code>PUT</code>, by revision</td></tr></tbody></table></div>
-<p>The routes are <code>NextModule</code> in uma-server 0.3.0. In a bucket, everything sits under <code>next/</code>. Locally, <code>writePack</code> puts a pack in the game's git-ignored <code>content/next/</code>, and the game plays it on the next reload. With no stand-in published, <code>/next</code> plays a small invented scene.</p>
+<p>The routes are <code>NextModule</code> in uma-server 0.3.0. In a bucket, everything sits under the game's <code>next/</code> folder, below. Locally, <code>writePack</code> puts a pack in the game's git-ignored <code>content/next/</code>, and the game plays it on the next reload. With no stand-in published, <code>/next</code> plays a small invented scene.</p>
+<h3 id="publishing-a-story-to-a-live-game">Publishing a story to a live game</h3>
+<p>One command, on this Mac, from uma-platform:</p>
+<pre class="flow">pnpm next:publish              # builds, checks and says what would change; uploads nothing
+pnpm next:publish --yes        # the same, then uploads
+pnpm next:publish quest --yes  # one game</pre>
+<p>It builds the stand-in stories with the 200 names, refuses a pack where a Heroine has no opening or one of the ten friends (UC68) would be courted, uploads the new files and writes the pointer last. The game plays it on the next reload, with no deploy. Files from before stay, because a save may still be on them. Uma Life's list of the ten and the story's have to agree, or nothing goes up.</p>
+<div class="tw"><table><thead><tr><th>Game</th><th>Where</th></tr></thead><tbody><tr><td><span class="pill farm">Uma Farm</span></td><td><code>gs://uma-farm-content/next/</code></td></tr><tr><td><span class="pill quest">Uma Quest</span></td><td><code>gs://uma-quest-content/next/</code></td></tr><tr><td><span class="pill cyber">Uma Cyberpunk</span></td><td><code>gs://uma-platform-content/campaign/cyberpunk/next/</code>: its account may read only its own folder in the shared bucket</td></tr></tbody></table></div>
+<p>To go back to the release before, publish that release's folder again: <code>pnpm next:publish farm --from &lt;folder&gt; --yes</code>.</p>
 <h2 id="what-the-player-sees-when-two-saves-differ">What the player sees when two saves differ</h2>
 <p>Only one side moved: the newer one is taken, quietly. Both moved: a card for each, with the name, the day, the scenes finished and when it was played. The one not picked is kept under <strong>Saves</strong>, with the save from before every new game and every update.</p>
 <h2 id="where-code-goes">Where code goes</h2>

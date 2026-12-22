@@ -305,9 +305,31 @@ The same routes in all three games, signed in, from each game's own private buck
 | `/api/next/content/files/<name>.<hash>.<json, webp, png or avif>` | A part or a picture |
 | `/api/next/save` | `GET` and `PUT`, by revision |
 
-The routes are `NextModule` in uma-server 0.3.0. In a bucket, everything sits under `next/`. Locally, `writePack` puts a pack in
+The routes are `NextModule` in uma-server 0.3.0. In a bucket, everything sits under the game's `next/` folder, below. Locally, `writePack` puts a pack in
 the game's git-ignored `content/next/`, and the game plays it on the next reload. With no stand-in published, `/next` plays a
 small invented scene.
+
+### Publishing a story to a live game
+
+One command, on this Mac, from uma-platform:
+
+```bash
+pnpm next:publish              # builds, checks and says what would change; uploads nothing
+pnpm next:publish --yes        # the same, then uploads
+pnpm next:publish quest --yes  # one game
+```
+
+It builds the stand-in stories with the 200 names, refuses a pack where a Heroine has no opening or one of the ten friends (UC68)
+would be courted, uploads the new files and writes the pointer last. The game plays it on the next reload, with no deploy. Files
+from before stay, because a save may still be on them. Uma Life's list of the ten and the story's have to agree, or nothing goes up.
+
+| Game | Where |
+|---|---|
+| Uma Farm | `gs://uma-farm-content/next/` |
+| Uma Quest | `gs://uma-quest-content/next/` |
+| Uma Cyberpunk | `gs://uma-platform-content/campaign/cyberpunk/next/`: its account may read only its own folder in the shared bucket |
+
+To go back to the release before, publish that release's folder again: `pnpm next:publish farm --from <folder> --yes`.
 
 ## What the player sees when two saves differ
 
