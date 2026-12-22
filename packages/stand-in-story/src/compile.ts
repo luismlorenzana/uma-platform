@@ -108,7 +108,7 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each
     const four = roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4)
     return roadFor(road, { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) })
   })
-  return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
+  return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: { ...HOLD, cleared: [...HOLD.cleared, ...roster.filter(({ id }) => id.startsWith(TRIAL)).map(({ id }) => id)] } }, ...roadFor(road), ...roads.flat()]
 }
 
 export async function compile(road: Road, roster: readonly RosterEntry[] = [], each = true) {

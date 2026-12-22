@@ -3,7 +3,7 @@ import { checkPieces, memoryFiles, MOODS as ENGINE_MOODS, openLayer, openLibrary
 import { describe, expect, it } from 'vitest'
 import { beats, friendBeats } from '../src/beats.ts'
 import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
-import { GAMES, MOODS, SOUND, type Piece, type Scene } from '../src/contracts.ts'
+import { GAMES, MOODS, SOUND, type Hold, type Piece, type Scene } from '../src/contracts.ts'
 import { DAY_MOODS, NEWS } from '../src/days.ts'
 import { CLEARED, HOLD, isFriend, isRomance } from '../src/hold.ts'
 import { loadRoad } from '../src/load.ts'
@@ -91,7 +91,9 @@ describe.each(GAMES)('%s', (game) => {
     for (const each of [false, true]) {
       const made = packPieces(road, everyone, each), reached = made.filter((piece) => piece.heroine && isFriend(piece.heroine) && isRomance(piece.id.split('/').slice(2).join('/')))
       expect(reached.map((piece) => piece.id)).toEqual([])
-      expect((made.find((piece) => piece.kind === 'hold')!.data as { heroines: string[] }).heroines).toEqual(HOLD.heroines)
+      const hold = made.find((piece) => piece.kind === 'hold')!.data as Hold
+      expect([hold.heroines, hold.cleared]).toEqual([HOLD.heroines, CLEARED])
+      expect(new Set([...hold.heroines, ...hold.cleared]).size).toBe(200)
       // Nor in the background of anybody else's: not by id, and not by name.
       const theirs = JSON.stringify(made.filter((piece) => piece.heroine && isRomance(piece.id.split('/').slice(2).join('/'))))
       expect(HOLD.heroines.filter((id, i) => theirs.includes(`"${id}"`) || new RegExp(`Invented ${i}\\b`).test(theirs))).toEqual([])
@@ -114,6 +116,11 @@ describe.each(GAMES)('%s', (game) => {
       for (const { id } of pieces) expect(asked(hers.get(`heroine/${held}/${id}`))).toEqual(asked(plain.get(`heroine/${held}/${id}`)))
       expect(roadFor(road, { id: CLEARED[0]!, temper: temper as Temper })).toEqual(roadFor(road, { id: CLEARED[0]! }))
     }
+  })
+  it('clears nobody it hasn’t judged, and never the road’s own “anyone”', () => {
+    const { cleared } = packPieces(road).find((piece) => piece.kind === 'hold')!.data as Hold
+    expect(cleared).toEqual(CLEARED)
+    expect(cleared).not.toContain('anyone')
   })
   it('won’t make a pack with somebody nobody has judged', () => {
     expect(() => packPieces(road, [{ id: 'somebody-new', name: 'New', party: 1 }])).toThrow('Nobody has judged somebody-new')

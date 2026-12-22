@@ -15,8 +15,9 @@ export type SourceScene = Scene
 export type SourceStep = Step
 export type { Earned as EarnedWord, Line as SpokenLine }
 
-/** Heroines a road isn't served to, and the pieces they still get. See README, "Who gets the road". */
-export interface Hold { heroines: string[]; serves: string[]; why: string }
+/** Heroines a road isn't served to, and the pieces they still get; and `cleared`, the only ones it may be served to. The engine
+ *  (0.3.2) keeps everyone who isn't in `cleared` a friend. See README, "Who gets the road". */
+export interface Hold { heroines: string[]; cleared: string[]; serves: string[]; why: string }
 
 export const SOUND = /^(?:quiet|(?:music|place|effect|ui)\/[a-z0-9]+(?:[.-][a-z0-9]+)*)$/
 

@@ -58,6 +58,7 @@ export const CLEARED: readonly string[] = [
 
 export const HOLD: Hold = {
   heroines: Object.keys(HELD),
+  cleared: [...CLEARED],
   serves: ['opening-1', 'opening-2', 'gathering', 'battle/*'],
   why: 'A student, a child or a teenager in her source game, or drawn as one, so she is a friend and never more.',
 }
