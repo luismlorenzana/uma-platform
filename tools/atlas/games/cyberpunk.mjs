@@ -1,10 +1,11 @@
 // Uma Cyberpunk, from the title: a prologue, the district and a battle. Then the ship, on a prepared save.
 // Reaching the ship takes 28 chapters, so the walk writes them into the save as finished, boards by itself, and goes on
 // from there. The screens after that are marked `prepared`: they show the ship works, not how long it takes to get there.
+import { SOURCE_BOARD_IDS } from '../../../scripts/ranker/source-plan.mjs'
+
 const nav = (p, tab) => p.click(tab)
 const scenes = (p, max = 40) => p.auto(['Skip', 'Continue', '~'], { inside: 'Log', max })
-const seats = ['uma', 'gen', 'hsr', 'wuwa', 'zzz']
-const actOne = (parties) => parties.flatMap((n) => [...seats.flatMap((s) => [`ne-${n}-${s}-home`, `ne-${n}-${s}-errand`]), ...['reunion', 'strike', 'collared', 'lieutenant'].map((k) => `ne-${n}-${k}`)])
+const actOne = (parties) => parties.flatMap((n) => [...SOURCE_BOARD_IDS.flatMap((s) => [`ne-${n}-${s}-home`, `ne-${n}-${s}-errand`]), ...['reunion', 'strike', 'collared', 'lieutenant'].map((k) => `ne-${n}-${k}`)])
 
 const arclight = ['p01', 'p02', 'p11', 'p12', 'p21', 'p22', 'p31', 'p32']
 

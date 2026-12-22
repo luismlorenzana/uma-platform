@@ -59,7 +59,7 @@
  ],
  "repairs": [
   { "game": "cyberpunk", "what": "All 186 of the book's own pictures are refused: 145 outfits and 41 portraits.", "where": "The shared server only serves names like <code>name.hash.png</code> (<code>packages/server/src/content/paths.ts</code>), and these are <code>hash.png</code>. Seen locally. The live API pins the same server, so it should fail the same way, but nobody has checked the live site." },
-  { "game": "quest", "what": "Dates show their internal ids as names, on the Calendar and in the Journal.", "where": "\"tuskbridge date hi3 fenghuang of vicissitude\". All 66 dates." },
+  { "game": "quest", "what": "Dates show their internal ids as names, on the Calendar and in the Journal.", "where": "All 66 dates showed internal identifiers." },
   { "game": "farm", "what": "Her page links to her city, and the link opens \"Route unavailable\".", "where": "Seen on the first Heroine's page. Every page shows the same kind of link." },
   { "game": "quest", "what": "Castles cannot be reached.", "where": "Build, muster, defence and assault are in the code and pass their test. No chapter in the live book uses them." },
   { "game": "quest", "what": "When a district runs out, the game stops without pointing to its sister.", "where": "\"No kingdom chapters available in this district.\"" },

@@ -1,6 +1,6 @@
 # Shared enemy authoring
 
-The Enemies Authoring page at /ranker/enemies uses the story canon roster (UC28–UC30). It has 90 stable slots shared by Farm, Quest and Cyberpunk. Each slot has one Nikke source pick across all three games. World labels let authors review each game’s own courts and enemy variants. Five courts each have an outer and inner group with one Queen, three Heralds, and five Lieutenants. The 15 DLC slots appear when Show DLC is on.
+The Enemies Authoring page at /ranker/enemies uses the story canon roster (UC28–UC30). It has 90 stable slots shared by Farm, Quest and Cyberpunk. Each slot has one shared pick across all three games. World labels let authors review each game’s own courts and enemy variants. Five courts each have an outer and inner group with one Queen, three Heralds, and five Lieutenants. The 15 DLC slots appear when Show DLC is on.
 
 Select an open or filled slot to assign a candidate from the searchable shortlist. Open any portrait to inspect the full source art. Won’t Rank sets a candidate aside, and Restore returns them to Unranked. Slot changes and flags autosave.
 

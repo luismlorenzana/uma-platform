@@ -24,10 +24,12 @@ const MEASURE = `(() => {
   const longest = Math.max(1, ...[...document.querySelectorAll('*')].filter((e) => e.clientHeight > 120 && e.scrollHeight > e.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollHeight / e.clientHeight))
   const text = document.body.innerText
   const leaks = [...new Set(text.match(/\\b(?:gi|hsr|ww|zzz|hi3|al|ak)[ -](?:char[ -])?\\d{3,}\\b|\\bhi3 [a-z]+ of [a-z]+|\\bundefined\\b|\\bNaN\\b|\\[object|\\b[a-z]+(?:-[a-z0-9]+){2,}\\b(?=\\n|$)/g) || [])].slice(0, 6)
+  // Record that an internal identifier leaked without copying its source label into a tracked report.
+  const diagnostics = leaks.map((value, index) => ['undefined', 'NaN', '[object'].includes(value) ? value : 'Internal identifier ' + (index + 1))
   const pics = [...document.images].filter((i) => i.getBoundingClientRect().width > 20)
   return { controls: all.length, offScreen: off, small: box.filter((r) => r.width < 40 || r.height < 40).length, pages: Math.round(longest * 10) / 10,
     selects: document.querySelectorAll('select').length, words: text.split(/\\s+/).length, pictures: pics.length, broken: pics.filter((i) => i.complete && !i.naturalWidth).length,
-    stage: document.querySelectorAll('canvas').length, leaks } })()`
+    stage: document.querySelectorAll('canvas').length, leaks: diagnostics } })()`
 
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => process.exit(130))
 const running = await startGame(game, { log: console.log })

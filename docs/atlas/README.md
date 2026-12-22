@@ -42,7 +42,7 @@ Found on the way. The rebuild replaces these editions, so each is worth fixing o
 | Game | What | Detail |
 |---|---|---|
 | Uma Cyberpunk | All 186 of the book's own pictures are refused: 145 outfits and 41 portraits. | The shared server only serves names like `name.hash.png` (`packages/server/src/content/paths.ts`), and these are `hash.png`. Seen locally. The live API pins the same server, so it should fail the same way, but nobody has checked the live site. |
-| Uma Quest | Dates show their internal ids as names, on the Calendar and in the Journal. | "tuskbridge date hi3 fenghuang of vicissitude". All 66 dates. |
+| Uma Quest | Dates show their internal ids as names, on the Calendar and in the Journal. | All 66 dates showed internal identifiers. |
 | Uma Farm | Her page links to her city, and the link opens "Route unavailable". | Seen on the first Heroine's page. Every page shows the same kind of link. |
 | Uma Quest | Castles cannot be reached. | Build, muster, defence and assault are in the code and pass their test. No chapter in the live book uses them. |
 | Uma Quest | When a district runs out, the game stops without pointing to its sister. | "No kingdom chapters available in this district." |

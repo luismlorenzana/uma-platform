@@ -126,7 +126,7 @@ The pictures are on the owner's Mac, in the `atlas` launch configuration.
 |---|---|---|---|---|---|---|
 | The Crownwheel | 2 · On screen | Big | Days, seasons, bells and what is on today | A date, a Next rest day button and a list of dates. | No wheel, no month, no days to look at. On the first day it is empty. | Calendar, on the first day, Calendar, with dates |
 | Festivals and birthdays | 0 · Missing | Big | Five Crown Days, the Tourney of Five, the Harvest Oath, Veilnight (UC33) | Nothing. | All of them. | 0 festivals |
-| Date names | 2 · On screen | Small | A name for each date | Every date is listed. | Dates show their internal ids: "tuskbridge date hi3 fenghuang of vicissitude". The Journal does it too. | 66 of 66 dates. Calendar, with dates, Journal |
+| Date names | 2 · On screen | Small | A name for each date | Every date is listed. | Dates show internal identifiers in the Calendar and the Journal. | 66 of 66 dates. Calendar, with dates, Journal |
 
 ### Battles and growth
 

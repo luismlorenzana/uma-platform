@@ -237,7 +237,7 @@
    "grade": 2,
    "gap": 1,
    "now": "Every date is listed.",
-   "missing": "Dates show their internal ids: \"tuskbridge date hi3 fenghuang of vicissitude\". The Journal does it too.",
+   "missing": "Dates show internal identifiers in the Calendar and the Journal.",
    "screens": [
     "calendar-dates",
     "journal"

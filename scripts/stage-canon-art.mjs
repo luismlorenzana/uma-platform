@@ -2,9 +2,9 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { parseArgs } from 'node:util'
 import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
+import { SOURCE_BOARD_IDS } from './ranker/source-plan.mjs'
 
 const worlds = ['uma-farm', 'uma-quest', 'uma-cyberpunk']
-const boards = ['uma', 'gen', 'hsr', 'wuwa', 'zzz']
 const categories = ['base-art', 'expressions', 'splash-art', 'sprites', 'duos', 'weapons']
 const bucket = 'uma-platform-content'
 const hash = /^[a-f0-9]{64}$/
@@ -22,7 +22,7 @@ function fromPlacement(canon, plan) {
   const names = new Map(canon.souls.map(({ id, displayName }) => [id, displayName]))
   const slots = new Map(canon.placements.map(pick => [[pick.group, 'T' + pick.tier, pick.slot].join('/'), pick.soulId]))
   const table = new Map()
-  for (const [index, board] of boards.entries()) {
+  for (const [index, board] of SOURCE_BOARD_IDS.entries()) {
     const group = canon.albums.groups[index]
     const roster = plan.rankerCanon.franchiseRankings.find(row => row.id === board)
     if (!/^group-[1-5]$/.test(group) || !roster || names.size !== 200 || slots.size !== 200) throw new Error('Missing canon placements.')
