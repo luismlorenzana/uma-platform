@@ -83,7 +83,7 @@ const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } c
 const who = { heroine: kept('heroine') ?? '', road: kept('road') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Ash', pronouns: kept('pronouns') ?? 'they' }
 let game = 'farm', mode = 'play', piece = 'opening-1'
 const state = { played: {}, choices: {}, tier: {} }
-// The ten on data.hold play the friendship road. With nobody picked, the Road box at the top chooses.
+// The reader uses data.hold to select the friendship road for the current portrayal. With nobody picked, the Road box at the top chooses.
 const friends = () => (who.heroine ? data.hold.heroines.includes(who.heroine) : who.road === 'friends')
 const road = () => { const found = data.roads.find((r) => r.game === game); return friends() ? { ...found, ...found.friends } : found }
 const gameState = (key) => (state[key][game + friends()] ??= key === 'tier' ? (friends() ? 'trusted' : 'dating') : {})

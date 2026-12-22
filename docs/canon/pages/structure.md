@@ -16,7 +16,7 @@
   the power, the combat, the tone. This is where the pillars must feel different.
 
 <div class="layers">
-<div class="layer l1"><div class="lk">Layer 1 · Shared canon</div><div class="lt">The same in every book</div><div class="chips"><span>200 Heroines</span><span>40 Ranker parties</span><span>Relationship picks</span><span>Sisters</span><span>Every woman a route</span><span>The Prism</span><span>One player rule</span><span>One 90-slot roster</span><span>Two halves · the romance bar</span><span>One heat: Ember</span><span>A date every day · she makes the move</span><span>One ladder: Met to True Love</span><span>Adults · nothing explicit · her yes</span><span>No names across worlds</span><span>Nobody dies who's playable</span></div></div>
+<div class="layer l1"><div class="lk">Layer 1 · Shared canon</div><div class="lt">The same in every book</div><div class="chips"><span>200 Heroines</span><span>40 Ranker parties</span><span>Relationship picks</span><span>Sisters</span><span>Every Heroine a route</span><span>The Prism</span><span>One player rule</span><span>One 90-slot roster</span><span>Two halves · the romance bar</span><span>One heat: Ember</span><span>A date every day · she makes the move</span><span>One ladder: Met to True Love</span><span>Adults · nothing explicit · her yes</span><span>No names across worlds</span><span>Nobody dies who's playable</span></div></div>
 <div class="layer l2"><div class="lk">Layer 2 · Shared skeleton</div><div class="lt">The same shape, each book's own content</div><div class="chips"><span>A hub and five homes</span><span>Parties of five, a Leader star</span><span>Sister pairs (2k−1, 2k)</span><span>Four waves</span><span>Queen · Herald · Lieutenant</span><span>Her own opening, then the five</span><span>A prologue and four acts</span><span>Four 30-day seasons</span><span>A dark night in the past</span><span>A court at the end</span><span>A soft ending</span></div></div>
 <div class="layer l3"><div class="lk">Layer 3 · Each book's flesh</div><div class="cols"><div class="col farm"><b>Uma Farm</b><span>A modern city</span><span>Mayor and Lamplighter</span><span>Masks · ten covens</span><span>Fourteen peoples</span><span>The Bloom</span><span>Elemental turn-based</span><span>Warm romance</span></div><div class="col quest"><b>Uma Quest</b><span>Five kingdoms</span><span>The Crownbearer</span><span>Conquest · ten powers</span><span>An Uma realm</span><span>The five Ways</span><span>Shields and Breaks</span><span>The Crownwheel</span><span>Chaotic fan-service</span></div><div class="col cyber"><b>Uma Cyberpunk</b><span>Five star systems</span><span>The Captain</span><span>Occupation · the Seraine</span><span>Rigs and Tech</span><span>A tactical grid</span><span>Space opera</span></div></div></div>
 </div>
@@ -27,7 +27,7 @@
 |---|---|---|
 | **The cast** | The Ranker's 200 official Umas (Tiers 1–4), the Heroines in every game; all adults, all Umas; the DLC tiers wait | The Ranker handoff, `content/ranker-handoff/current.json` |
 | **The parties** | The Ranker's 40: five equals, one from each franchise board, a Leader star that's never a rank | The Ranker's Cyberpunk Parties tab |
-| **The web** | The owner's picks are the strong threads; sisters are sisters; every woman is a romance route, except ten in the new editions | The Ranker's relationships; UC37, UC68 |
+| **The web** | The owner’s picks are the strong threads. Sisters are sisters. Every Heroine has her own relationship route | The Ranker's relationships; UC37, UC68 |
 | **The soul** | [The Prism](soul.md): one soul, six sides, two per world; all six lit is the true ending | UC7, UC36 |
 | **The player** | [One rule, three offices](player.md): named and pronouned by the player, never drawn | UC8, UC35 |
 | **The foes** | [One roster](antagonists.md): 90 slots, Queen, Herald, Lieutenant, facing the same parties in the same acts | UC28–UC30 |
@@ -35,8 +35,8 @@
 | **The ladder** | [Met, Friend, Trusted, Dating, True Love](bonds.md#one-ladder-uc55), then her ending: the same names and meanings in every game | UC55, UC56 |
 | **The map** | [A hub and five homes](homes.md), one court in each home | UC44 |
 | **The two halves** | [Bonds on the calendar, battles off it](duality.md); romance powers battle through the romance bar | UC32–UC34 |
-| **Our own stories** | The franchises give name, face, colours, temperament, motif and fighting style; the rest is ours | UC9 |
-| **The lines** | Adults; nothing explicit; her present yes; closed doors; affection never a price | UC10 |
+| **Our own stories** | The Ranker supplies identities and inspirations. Each world authors its own adult characters, visual designs and stories | UC9 |
+| **The lines** | Clearly adult portrayals in writing and art. Nothing explicit, her present yes, closed doors and affection freely given | UC10, UC68 |
 | **Nobody playable dies** | Defeat is a break or a kneel; foes are freed or sent home; only the true dark ends, into light | UC11 |
 | **Names** | Each proper name has one owner book | UC13, [the names](names.md) |
 

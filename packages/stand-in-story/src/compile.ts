@@ -78,7 +78,7 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
 /**
  * Every piece of one game's stand-in pack: its people, its places and the road. With a roster, everyone's name too, and with
  * `each` a road made out to each of them. Without `each`, the engine (0.3.0) makes `heroine/anyone` out to whoever has none,
- * and only the ten on the friendship road have one of their own.
+ * and the friendship routes are materialized for the relevant authored portrayals.
  */
 export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
   const { book } = road

@@ -73,7 +73,7 @@ const sync = {
     ['UC34', '**NB2 Part S:** four perk lines per heroine (bible.perks), in her voice; the story never names Spark'],
     ['UC35', '**Carried (W131)** in the notes; **NB2 Part S** and the gate hold "you", never "he", in the text'],
     ['UC36', '**Carried (W131):** the Prism in root-lore.md and secret.md; four Prism beats on the plan. **NB2** writes them and text/world/true-ending.json'],
-    ['UC37', '**Carried (W131):** all 200 are routes. **NB2 Part S** writes the ten\'s romance (Griseo\'s file first)'],
+    ['UC37', '**Carried (W131):** the relationship routes. Apply the authored adult portrayal and consent standard (UC10, UC68) to new work'],
     ['UC39–UC41, UC44', '**Carried (W131):** the move to farm/book/, the five homes and the hub; NB2 restarted'],
     ['UC45, UC46, UC48', '**NB2 Part S:** every date a date night (you pick it; she makes the move; Ember at the notch; "not tonight" taken lightly); married nights at Ember'],
     ['UC47', 'Heroines everywhere (already the Farm\'s word)'],
@@ -92,7 +92,7 @@ const sync = {
     ['UC24, UC35', 'The Crownbearer (a draft) and the player rule'],
     ['UC32–UC34', 'The Crownwheel calendar in registers/crownwheel.json (QN24; world.json stays the first direction\'s live register); Vow and the rank perks; battles off the calendar'],
     ['UC36', 'The Prism: four beats and one true ending'],
-    ['UC37', 'Every woman a romance route (Quest never had a friend-only rule)'],
+    ['UC37', 'Every Heroine has a relationship route under UC10 and UC68'],
     ['UC38', 'The Hollow Night to the Silencing, the Pale Court to the Dimmed, Keeper titles to Mistress; keep the capitals and the ten powers'],
     ['UC7', 'The vanished queens: bound by the Gloaming, never turned'],
     ['UC39, UC40, UC49', '**Done:** moved to quest/book/ (quest/stories is a link), QW1–QW4 archived, the inside sorted by QS1; snapshots with snapshot.mjs to authoring/quest-story/'],
@@ -110,7 +110,7 @@ const sync = {
   ],
   cyberpunk: [
     ['UC29', 'Generals become Heralds, in the registers, the bibles and the delivered text (a rename pass; the game renames its label)'],
-    ['UC37', 'The ten former friends get Captain nights in the relationship lane; CN29 and R6 change'],
+    ['UC37', 'The relationship lane follows UC37 and UC68'],
     ['UC36', 'The Relay becomes the Prism (CN31, CN35): four beats and one true ending'],
     ['UC34', 'Morale over CN32\'s edge; a perk line in her voice per rank'],
     ['UC35', 'The player rule (already the Captain\'s: they by default)'],
@@ -138,7 +138,7 @@ const gameSync = {
     ['UC34', 'Spark, her romance bar: the Hollow draws it down; a talk or a meal refills a little, a date and its night the most; every bond rank unlocks a perk with a line of hers (`bible.perks`: early, middle, romance, top). The story never names the bar'],
     ['UC35', 'The player is "you": the player sets the pronouns; story text has no pronoun token for the player, only `{farmer}` for the name'],
     ['UC36', 'The Prism: four beats inside chapters (`prism` on the plan) and `text/world/true-ending.json`, played after lantern night once all six sides are lit'],
-    ['UC37', 'All 200 heroines are romance routes (the ten former friends included)'],
+    ['UC37', 'The relationship routes follow UC37 and UC68'],
     ['UC44', 'Lanternwell is the hub; five cities are the homes, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day: an evening, a day off, or a work date in her shift; the player picks the date; every date event is a date night with her move, a yes and a "not tonight"; a date night fills Spark to full'],
     ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
@@ -151,7 +151,7 @@ const gameSync = {
     ['UC24, UC35', 'The Crownbearer is "you": the player sets the pronouns, and story text has no pronoun token for the player'],
     ['UC32–UC34', 'The Crownwheel calendar (`registers/crownwheel.json`) on the bond half; Vow, her romance bar, with a perk line per rank; battles off the calendar'],
     ['UC36', 'The Prism: four beats and one true ending'],
-    ['UC37', 'Every woman a romance route'],
+    ['UC37', 'Every Heroine has a relationship route under UC10 and UC68'],
     ['UC44', 'The Hub and five kingdoms, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day: at the Hub or an inn; the player picks the date; every date ends in a night she asks for; Vow full after'],
     ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
@@ -164,7 +164,7 @@ const gameSync = {
     ['UC34', 'Morale, her romance bar, with a perk line per rank; the story never names the bar'],
     ['UC35', 'The Captain is "you" (they by default); story text has no pronoun token for the player'],
     ['UC36', 'The Prism: four beats and one true ending (replacing the Relay)'],
-    ['UC37', 'The ten former friends get Captain nights in the relationship lane'],
+    ['UC37', 'The relationship routes follow UC37 and UC68'],
     ['UC44', 'The Homestretch and five systems, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day, on a Free watch or shore leave on the Captain\'s Calendar; the player picks the date; every date ends in a night she asks for (she keys her hatch open); Morale full after'],
     ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
@@ -253,12 +253,12 @@ ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + 
 
 > **Read before any new packet.** The three story books share one canon. Its home is \`uma-platform/docs/canon/\` (UC59),
 > linked here as \`content/canon/\`; a copy is in this folder's \`canon/\`, or read it at http://127.0.0.1:4327.
-> 18–21 December 2026: UC1–UC68 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
+> 18–22 December 2026: UC1–UC68 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
 
 ## Shared by every book
 
-One cast (UC3), one party list (UC4), one web (UC5) with every woman a romance route (UC37); the Prism (UC36) and the one
-truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35); one enemy roster of 90 slots, Queen,
+One cast (UC3), one party list (UC4), one web (UC5) with a relationship route for every Heroine (UC37) and
+consistent adult portrayals in text and art (UC68); the Prism (UC36) and the one truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35); one enemy roster of 90 slots, Queen,
 Herald, Lieutenant (UC28, UC29); two halves, with the calendar only on the bond half (UC32, UC33); romance powering
 battle through the romance bar (UC34); one hub and five homes (UC44); fan-service first at one ceiling, the Farm's notch (UC45);
 a date every day, each ending in a night (UC46, UC57), every one an Ember night she starts (UC48); her own opening, one

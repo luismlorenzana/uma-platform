@@ -18,7 +18,7 @@ export interface CastEntry {
   /** Smaller scenes her pack doesn't have. Her road goes past them. */
   missing?: RoadStep[]
   dates?: DateOffer[]
-  /** The pack holds her back from any romance (UC68). `HELD` is Life's own list, and either one is enough. */
+  /** The pack and Life’s eligibility list both enforce the current authored portrayal (UC68). */
   held?: true
   /** There's no first scene for her yet, so nobody offers to introduce her. */
   unwritten?: boolean

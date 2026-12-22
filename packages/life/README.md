@@ -55,10 +55,10 @@ happened.
 - **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
   each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
 
-## The ten who are friends and no more
+## Relationship content eligibility
 
-`HELD` in `src/held.ts` is the canon's list (UC68). Up to Trusted, and no romance of any kind, whatever a pack, a scene or a save
-says. The program keeps the list in the stand-in story's `src/hold.ts`; a test fails if the two differ. **Change both, or neither.**
+`HELD` in `src/held.ts` enforces the current content eligibility for authored portrayals (UC68). Friendship progresses through
+Trusted when courtship content is unavailable. The story’s `src/hold.ts` maintains the eligibility list, and a test keeps both lists in sync.
 
 ## What it reads from a pack
 

@@ -291,7 +291,7 @@ describe('her road', () => {
     for (let day = 1; day < 90; day++) { expect(waysFor(skyOf(friend, 'farm'), 'actor-0', day)).not.toContain('flirt'); expect(moodOf(skyOf(friend, 'farm'), 'actor-0', day)).not.toBe('soft') }
     expect(go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'supper', with: ['actor-0'] }).evening!.as).toBe('supper')
   })
-  describe('the ten who are friends and no more (UC68)', () => {
+  describe('current relationship eligibility (UC68)', () => {
     const ten = [...HELD]
     // The program keeps one list, in the stand-in story. If that file's here, it has to be the same ten.
     const theirs = new URL('../../stand-in-story/src/hold.ts', import.meta.url)
@@ -345,7 +345,7 @@ describe('her road', () => {
       expect(state.bonds[one]!.tier).toBe('trusted'); expect(told.nights).toBe(0); expect(told.stuck).toEqual([])
     })
   })
-  it('brings three messages a day at most, and none that asks anything of the ten', () => {
+  it('brings three messages a day at most, and respects relationship eligibility', () => {
     const five = { 'actor-0': { ...DATING, bar: 100 }, 'actor-1': DATING, 'actor-2': bond({ tier: 'friend', steps: 2 }), 'actor-3': bond({ tier: 'friend', steps: 2 }) }, dated: Cast = Object.fromEntries(Object.entries(cast).map(([id, c]) => [id, { ...c, dates: [{ n: 1, kind: 'walk' as const }] }]))
     const kinds = new Set<string>()
     for (let day = 1; day < 120; day++) {

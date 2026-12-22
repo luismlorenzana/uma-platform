@@ -59,7 +59,7 @@ export interface Words {
   wagers?: { list: readonly { bet: string; you: string; her: string }[]; you: string; her: string; paid: string }
   /** Uma Cyberpunk's shore leave. */
   ashore?: { title: string; line: string }
-  /** For the ten who are friends and no more (UC68): these take over wherever a line could be read another way. */
+  /** For portrayals with current relationship content restrictions (UC68). */
   friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   held: { none: string; noneLine: string; friend: string; friendLine: string }

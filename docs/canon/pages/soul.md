@@ -65,7 +65,7 @@ place a world comes near the truth. It's only shown to the player, never stated 
 | **Her party** (the Ranker's 40) | The same five find each other | How they meet: childhood friends from one home system (Cyberpunk); a friend group who grew up in one city and drifted to Lanternwell (the Farm); five strangers on one road to the academy (Quest) |
 | **The owner's picks** (Ranker relationships) | The strong threads: the pull between two women is always there | Its shape: best friends here, rivals there, colleagues somewhere else |
 | **Family** | Sisters are sisters in every world | Nothing |
-| **The player** | One soul, who holds the light in every world. The women know the player a beat before they know why. The player never remembers | Everything they become to each other. Every woman can be a romance (UC37), and it never carries by right: in each world she chooses again, by her own yes |
+| **The player** | One soul, who holds the light in every world. The women know the player a beat before they know why. The player never remembers | Everything they become to each other. Every Heroine has a relationship route (UC37, UC68), and it never carries by right: in each world she chooses again, by her own yes |
 
 ## The one truth: the dark can bind an Uma, never turn her (UC7)
 

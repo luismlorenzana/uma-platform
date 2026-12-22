@@ -10,7 +10,7 @@
 
 ### Patch Changes
 
-- The ten Heroines without a romance (canon, UC68) are built in: no caller can get a picture of one on a date, at a wedding, in swimwear or in sleepwear, from `standIn`, the engine's layer or a sprite set, and the art queue never asks for one. Only a short list of shared moments stays as asked; anything else is an evening with everyone. They keep endings of their own.
+- The art layer enforces the current relationship content eligibility (UC68): callers cannot get a restricted picture on a date, at a wedding, in swimwear or in sleepwear, from `standIn`, the engine's layer or a sprite set, and the art queue never asks for one. Only a short list of shared moments stays as asked; anything else is an evening with everyone. They keep endings of their own.
 
 ## 0.2.0
 
