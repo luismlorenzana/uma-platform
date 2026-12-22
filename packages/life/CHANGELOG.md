@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 1.0.0
+
+### Major Changes
+
+- c0a27b6: Use authored portrayal settings for relationship content and artwork. Remove the built-in character lists and the exports that queried them. Existing pack and save formats still work.
+
 ## 0.6.0
 
 ### Minor Changes
