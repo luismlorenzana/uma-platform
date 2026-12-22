@@ -51,10 +51,10 @@ First six: `day.turn`, `visit.lands`, `light.1`–`light.4`, `hush`, `tier`, `ca
 ## The package (updated 22 December, once 0.6.0 was out)
 
 - Life can read portrayal restrictions from a pack. Check the compatibility of the package versions before restarting the rebuild (P276).
-- Her ending: at once after True Love (UC56); five times together after Trusted for a friend (LF35).
+- True Love unlocks her ending immediately (UC56, LF35).
 
 | Track | What 0.3.0 and 0.4.0 need from you |
 |---|---|
 | **Engine** | Uma Cyberpunk's `/next` also imports `@luismlorenzana/uma-life/cyberpunk.css`, after `life.css`. Quest's imports `/quest.css` (0.4.0) |
-| **Stand-in story** | Nothing blocking. I read `hold/…` as you file it, and keep a held Heroine a friend at most in the rules too (LF32). `friend-2` brings her whole five aboard. A piece placed at `channel` plays only before the ship, and the others only after |
+| **Stand-in story** | Nothing blocking. I read `hold/…` as you file it and enforce portrayal eligibility in Life (LF32). `friend-2` brings her whole five aboard. A piece placed at `channel` plays only before the ship, and the others only after |
 | **Cyberpunk's RPG** | When your chapters bring the ship to a party, earn `fact/aboard`, and Life brings her five aboard. Set `waits: true` on her `CastEntry` (`life/know`), so `friend-2` waits for your chapter instead of coming when you two are ready |

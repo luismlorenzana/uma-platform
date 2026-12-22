@@ -22,7 +22,7 @@ All three live games run the RPG work merged up to the pause, unlinked, so playe
 | Work | Branch | State | Left to do |
 |---|---|---|---|
 | **Stand-in story** | uma-platform `claude/stand-in-story-next` (`a7d6bbe`) | Temperament work for Uma Farm | Temperaments for the rest and review of eligibility before shipping |
-| **Engine 0.3.2** | uma-platform `claude/engine-0.3.2` (`ae84ada`) | Friendship is the default; only a cleared Heroine can be courted. 102 tests pass | Land it with the story branch, then release |
+| **Engine 0.3.2** | uma-platform `claude/engine-0.3.2` (`ae84ada`) | Only a cleared Heroine can be courted. 102 tests pass | Land it with the story branch, then release |
 | **Life 0.6.1** | uma-platform `claude/life-fit` (`e8cf61e`) | Festival dates (UC69) and five layout fixes | Hold by default, read the engine's `friendsOnly`, two small layout slips, then a pull request |
 | **Stand-in art 0.3.1** | uma-platform `claude/stand-in-art-8b2a68`, [pull request 197](https://github.com/luismlorenzana/uma-platform/pull/197) | Restricts artwork for unreviewed portrayals | Merge once `main` builds |
 | **`/next`** | Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241), Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185); newer work on `feat/next-life-and-stand-ins` in each | Played from the title into the first days in all three | Move to the packages above. The owner's yes to go live |
