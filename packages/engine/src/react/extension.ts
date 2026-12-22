@@ -44,8 +44,11 @@ export interface Extension {
   module?: Module<any, any>
   screens?: NextScreen[]
   heroineTabs?: HeroineTab[]
-  /** Plays a scene's `battle` step. */
-  battle?: { load: Load<StoryBattleProps> }
+  /**
+   * Plays a scene's `battle` step. `fights` says which of the game's own fights a story's word means, such as
+   * `{ opening: 'last-lift' }`; a word that isn't there is passed on as it is. The report may use either name.
+   */
+  battle?: { load: Load<StoryBattleProps>; fights?: Readonly<Record<string, string>> }
   /** Shows a new tier, in place of the shell's own card. */
   earned?: { load: Load<EarnedProps> }
   /** Pictures drawn in code, asked before the shell's plain card. */

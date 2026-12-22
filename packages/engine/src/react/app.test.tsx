@@ -147,8 +147,10 @@ describe('the shell', () => {
 
   it('runs her first chapter into her second, and lets a lost fight be tried again', async () => {
     let fights = 0
-    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => {
+    const names: string[] = []
+    const rpg: Extension = { id: 'rpg', battle: { fights: { opening: 'last-lift' }, load: async () => ({ default: ({ encounter, onDone }) => {
       const won = fights > 0
+      names.push(encounter)
       return createElement('button', { onClick: () => { fights++; onDone({ encounter, won, fought: ['mara'], barSpent: {}, moments: [] }) } }, 'Strike')
     } }) } }
     const files = await packed(hers('opening-1', [{ say: 'her', line: 'It starts.' }]), hers('opening-2', [{ say: 'her', line: 'Behind me!' }, { battle: 'opening' }, { say: 'her', line: 'We won.' }, { earn: 'tier/met' }]))
@@ -161,6 +163,8 @@ describe('the shell', () => {
     expect(text()).toContain('Get up and try again')
     await press('Get up'); await press('Strike')
     expect(line()).toContain('We won.')
+    // The game's own name for it, there and back.
+    expect(new Set(names)).toEqual(new Set(['last-lift']))
     await press('Next')
     expect(text()).toContain('You two have met')
     await settle(20)

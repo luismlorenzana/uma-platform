@@ -4,7 +4,7 @@
 
 ### Patch Changes
 
-- Whatever a screen asks for, no art layer is asked for a picture of a held Heroine on a date, at a wedding, or in swimwear or sleepwear (UC68). `versions.json` names uma-server 0.3.1.
+- Whatever a screen asks for, no art layer is asked for a picture of a held Heroine on a date, at a wedding, or in swimwear or sleepwear (UC68). `versions.json` names uma-server 0.3.1. A game's battle extension can name its own fight for a story's word (`fights`).
 
 ## 0.3.0
 

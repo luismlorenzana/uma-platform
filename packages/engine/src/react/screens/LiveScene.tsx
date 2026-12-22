@@ -84,12 +84,12 @@ function Fight({ encounter, canLose, heroine, onDone, onLeave }: { encounter: st
   const battle = config.extensions.find((e) => e.battle)?.battle
   const Screen = useMemo(() => battle && lazy(battle.load), [battle])
   // The scene has nothing to say about losing, so the fight waits until it's won.
-  const done = (report: BattleReport) => { if (report.won || canLose) onDone(report); else setLost(true) }
+  const done = (report: BattleReport) => { if (report.won || canLose) onDone({ ...report, encounter }); else setLost(true) }
   if (lost) return (
     <div className="ue-choices"><button type="button" autoFocus onClick={() => { setLost(false); setRound(round + 1) }}><span>Get up and try again</span></button>
       <button type="button" onClick={onLeave}><span>Come back to it later</span></button></div>
   )
-  if (Screen) return <div className="ue-fight"><Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Screen key={round} encounter={encounter} heroine={heroine} onDone={done} /></Suspense></div>
+  if (Screen) return <div className="ue-fight"><Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Screen key={round} encounter={battle?.fights?.[encounter] ?? encounter} heroine={heroine} onDone={done} /></Suspense></div>
   // Until this game's battles are in, the story goes on as if it was won.
   return <div className="ue-choices"><button type="button" autoFocus onClick={() => onDone({ encounter, won: true, fought: heroine ? [heroine] : [], barSpent: {}, moments: [] })}><span>Hold them off</span></button></div>
 }

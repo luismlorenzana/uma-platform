@@ -271,7 +271,8 @@ export default {
   module: rpg,                                                          // your slice and rules
   screens: [{ path: 'rpg', title: 'The Hollow', load: () => import('./Hollow') }],   // opens at /next/rpg
   heroineTabs: [{ id: 'battle', title: 'Battle', load: () => import('./HeroineBattle') }],
-  battle: { load: () => import('./StoryBattle') },                      // plays a scene's `battle` step
+  battle: { load: () => import('./StoryBattle'),                        // plays a scene's `battle` step
+    fights: { opening: 'last-lift' } },                                 // the story's word for a fight, and yours
   earned: { load: () => import('./Earned') },                           // shows a new tier (Life's)
   layers: async (about) => ({ art: [...], sounds: [...] }),             // pictures and sounds made in code, loaded with /next
 } satisfies Extension
