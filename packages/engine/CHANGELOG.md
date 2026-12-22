@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 0.3.1
+
+### Patch Changes
+
+- Whatever a screen asks for, no art layer is asked for a picture of a held Heroine on a date, at a wedding, or in swimwear or sleepwear (UC68). `versions.json` names uma-server 0.3.1.
+
 ## 0.3.0
 
 ### Minor Changes

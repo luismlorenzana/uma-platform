@@ -67,6 +67,20 @@ describe('private pack paths', () => {
     expect(isHashNamed('a.webp')).toBe(false)
     expect(packCacheControl({ path: 'enemies.json', immutable: false })).toBe('private, no-cache')
   })
+
+  it('serve a file named by nothing but its whole hash, and still nothing its pattern leaves out', () => {
+    const hash = '0123456789abcdef'.repeat(4), allow = [/^art\/[a-f0-9]{64}\.png$/, /loose\/.+/]
+    expect(safePackPath(`art/${hash}.png`, allow)).toEqual({ path: `art/${hash}.png`, immutable: true })
+    expect([`${hash}.webp`, `art/${hash}.png`, `a/b/${hash}.json`].map(isHashNamed)).toEqual([true, true, true])
+    for (const bad of [`art/${hash}.webp`, `art/${hash}`, `art/${hash}.png/x`, `art/../art/${hash}.png`, `art/.${hash}.png`, `other/${hash}.png`, `x/art/${hash}.png`]) {
+      expect(safePackPath(bad, allow), bad).toBeNull()
+    }
+    // A loose pattern can't let in what was refused before: part of a hash, an id, capitals, a word stuck to it, no ending.
+    for (const name of ['deadbeef.png', '10070301.webp', `${hash.slice(1)}.png`, `${hash}0.png`, `${hash.toUpperCase()}.png`, `x${hash}.png`, `x-${hash}.png`, hash, `${hash}.PNG`, `${hash}/list.json`]) {
+      expect(isHashNamed(`loose/${name}`), name).toBe(false)
+      expect(safePackPath(`loose/${name}`, allow), name).toBeNull()
+    }
+  })
 })
 
 describe('sources', () => {
