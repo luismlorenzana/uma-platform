@@ -76,3 +76,9 @@ export function repeats(scenes: readonly (readonly Step[])[], most: number): { p
   }
   return [...counts].filter(([, count]) => count > most).map(([phrase, count]) => ({ phrase, count })).sort((a, b) => b.count - a.count)
 }
+
+/** Words on the longest path before the first step of a kind, or all of them when there is none. */
+export function before(steps: readonly Step[], kind: 'choice' | 'battle'): number {
+  const at = steps.findIndex((step) => kind in step)
+  return longest(at < 0 ? steps : steps.slice(0, at))
+}

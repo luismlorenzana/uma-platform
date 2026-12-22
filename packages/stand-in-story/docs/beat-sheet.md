@@ -6,7 +6,7 @@
 
 ## The short answer
 
-- **97 pieces make a road** (108 in Uma Cyberpunk, which also needs a channel). Three open it, seven earn the tiers, and the rest is everyday life: talks, meals, gifts,
+- **97 pieces make a road** (118 in Uma Cyberpunk, which also needs a channel and a radio). Three open it, seven earn the tiers, and the rest is everyday life: talks, meals, gifts,
   dates, seasons, one birthday, one festival, her ending and life after it.
 - **One idea runs from her first scene to her last.** It starts as something small and funny, it costs her something in the
   middle, and the ending turns it over. Without it, 97 pieces are only a list.
@@ -18,7 +18,7 @@
 |---|---|---|---|
 | **The small thing** | A street lamp that's been dark for seven years, and her letters about it | The Bill for everything she breaks | Nobody may move above walking pace |
 | **What it costs her** | She'd turn down a great job for a door that sticks, and it embarrasses her | She's famous for standing her ground, and she'd meant to run | She still checks what colour the light on her ankle is |
-| **Where it turns** | The twelfth letter isn't about the lamp | Her one oath isn't to a building | She can't think what she was counting to |
+| **Where it turns** | The twelfth letter isn't about the lamp | Her one real oath isn't to a hat | She can't think what she was counting to |
 | **The ending turns it over** | A stranger's letter comes, and she takes the ladder | She looks round, and it's everyone | She has a world to run on, and she walks, with you |
 | **Who's always there** | The neighbour at the window | The bailiff with the pencil, who's been telling you the story | The ship's log |
 
@@ -28,8 +28,8 @@ These ten carry the story. A player who plays nothing else should still have a w
 
 | Piece | Its job | Needs | Words |
 |---|---|---|---|
-| **opening-1** | Her place and the trouble. Make them want to protect this street before anything happens to it | A want in the first ten lines. A choice. Ends on the worst moment | 300–540 |
-| **opening-2** | What she does about it. She acts, and it costs her something | One minute where the jokes stop. A battle | 300–580 |
+| **opening-1** | Her place and the trouble. Make them want to protect this street before anything happens to it | A want in the first ten lines. A choice inside 220 words. Ends on the worst moment | 300–540 |
+| **opening-2** | What she does about it. She acts, and it costs her something | One minute where the jokes stop. The fight, inside 640 words of the title. Then somebody names the book's word: Spark, Vow or Morale | 300–580 |
 | **gathering** | Five women who disagree, and leave together | Someone wants to go, someone wants to wait, someone's distracted, someone says what the others won't | 340–620 |
 | **met** | You two meet. She wants something small, and you're in the way of it | Works whether or not her opening's been played. A reason to come back tomorrow. Earns Met | 250–480 |
 | **friend-1** | She lets you into her day | You're bad at her job, and you stay. Earns Friend | 250–500 |
@@ -49,6 +49,7 @@ These ten carry the story. A player who plays nothing else should still have a w
 | **season/1–4** | 4 | A small scene that could only happen then. A crowd, usually | 60–220 |
 | **birthday** | 1 | What she does about people noticing | 100–300 |
 | **festival/&lt;id&gt;** | 1 | The year's biggest day, from beside her | 150–400 |
+| **battle/&lt;name&gt;** | 3 in the Farm, 10 in Cyberpunk | What she says in a fight, for the RPGs that asked | 2–16 |
 | **perk/&lt;tier&gt;** | 4 | One line each, in her voice. Covers you · hands on a turn · fights like someone who's loved · the two of you | 4–22 |
 
 ## A date

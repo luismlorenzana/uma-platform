@@ -15,6 +15,7 @@ her: Say my name, Captain. Same voice as always. Now watch this.
 
 # ending | Lark
 @place lark
+@sound place/wind
 0610, local. The ramp goes down, and there's grass.
 log: Lark. Air is good. Gravity is one. There are no regulations.
 ally1: What, *none*?
@@ -40,6 +41,7 @@ She looks down, quickly, at her left ankle, to see what colour she is.
 It's an ankle. It's got grass on it.
 her: Captain. Hold these.
 It's her boots.
+@sound music/run
 She runs.
 You've never seen it with nothing in front of it. She goes down that hill as if she'd been let go of.
 dace: Oi! *Oi!* I've only just got up here! Wait for me!
@@ -56,6 +58,7 @@ log: Captain. There is no entry for this. The log has been through all of them.
   log: Return of what?
   log: The log withdraws the question.
 She's a dot. She's gone right out to where the hill meets the sky, and there's nothing in the way for a thousand miles.
+@sound place/wind
 You see her turn round.
 She comes back. It takes her a long time. You can't think why, and then she's near enough, and you can.
 She's *walking*. She's got her hands in her pockets. She stops to look at a flower.
@@ -117,3 +120,35 @@ her: I still come up here. I don't count. It's just nice, with nobody on. You ca
 log: Captain on deck.
 her: Captain's on the *floor*, log.
 log: The log knows. The log likes to say it.
+
+% The first fight, for Cyberpunk's RPG: the radio, eight words at most.
+
+# battle/first-1 | Side
+her: Get me round her gun side. *There.*
+
+# battle/first-2 | Facing
+her: She's turned her back. That's *rude*.
+
+# battle/first-3 | Hold
+her: I can hold this one. Say when.
+
+# battle/first-4 | Two of them
+her: That's half of it. Dace! Other half!
+
+# battle/first-5 | High ground
+her: I'm going up. Dace, come in *with* me!
+
+# battle/first-6 | Won
+her: It's moving! ...Hello? Who *are* you?
+
+# battle/break | A part comes off
+her: That's her arm. She'd got two.
+
+# battle/kneel | She kneels
+her: That's you done, love. *Stay* there.
+
+# battle/cover | Covering
+her: Behind me. No, *further* behind me.
+
+# battle/win | Won
+her: Is that it? Count us. *Count* us.

@@ -2,6 +2,7 @@
 % time the door shuts, and always says so a different way.
 
 # date/1 | One quiet evening
+@sound music/tavern
 her: One evening. *One.* We go in, we sit down, we eat, we go home, and nothing gets broken. I've got money on it.
 landlady: Best table! There's a cloth! Oh, it's *you*. I'll take the cloth.
 Over in the corner a very striking bailiff's got her pencil out, just in case.
@@ -37,6 +38,7 @@ her: Come upstairs. I'm asking nicely, because I like it when you forget what yo
   her: Full of soup! That's the worst one I've ever had! I'm writing that down!
 
 # date/1/night | A bed that's survived worse
+@sound music/tender-night
 There are fourteen stairs, and she kissed you on nine.
 her: Mind your head. Mind your *head*. That was the lamp. We'll pay for the lamp.
 She's got you through the door backwards. She stops there, with her hands on the wall either side of you, and she looks.
@@ -47,6 +49,7 @@ She shrugs the one shoulder, and lets the whole business slide down her arm and 
 her [tender]: Oh, that's cheating. That's *cheating*, do it again.
 She takes a run at the bed. She's got you by both hands, so you go too, and it goes *crack*, and it holds. There's a foot hooked round the back of your knee.
 her: See? It's been through a *war*. It can put up with us. Hang on. The door!
+@sound effect/door.close
 She got it with a boot, from there, first go. I was only on the stairs. I'd got chairs to count, and I went down and counted them twice.
 
 # date/1/morning | The other leg
@@ -64,6 +67,7 @@ She gets to the corner. She comes back, and kisses you on the nose.
 her: Tomorrow I'm ordering you something *light*.
 
 # date/2 | The handle
+@sound music/fair
 Item twenty-six on the Bill's a day's work at {work}. She's got to do it in person. She's brought you.
 her: It's easy! You do the big thing, then you do the small thing, and then you do it all again until you die. Take an end.
 You take an end. It's hotter than it looks, and she's *singing*.
@@ -95,6 +99,7 @@ her: There's a stove up there, and a lot of clean sacks, and nobody comes till D
   her: Where? There? Oh, you poor thing. I'll walk you back, and I'll do those *boots*.
 
 # date/2/night | Clean sacks
+@sound music/tender-night
 She goes up the ladder first. She's well aware of it.
 her: Are you all right down there? You've gone quiet. Are you looking where you're *going*?
 It's dry, and low, and it smells of rope. She pulls the ladder up after you.
@@ -105,6 +110,7 @@ She does, too. She walks you backwards into the sacks till your legs give, and c
 her: It was the apron that did it. I was *fine* until the apron. I'd got as far as thinking about the bow.
 Her ears are brushing the beam. There's straw coming down, and steam going by outside the window, all gold.
 her: Come here. I'm off the clock.
+@sound effect/door.close
 I was down in the yard, with a lantern, wanting a word about the shelf. I heard somebody laugh. I thought, the shelf'll keep.
 
 # date/2/morning | Clocking on
@@ -122,6 +128,7 @@ her: There. *That's* how they go.
 
 # date/3 | The night mail
 @place the-road
+@sound music/chase
 The night mail's a boar.
 her: Two to Mirrorgate, please! Can we go in the *front*?
 There isn't a front. There's a boar, the size of a barn, with a saddle and a bell.
@@ -156,6 +163,7 @@ her: I'm all shook up, and I'm not a bit tired, and I've had you holding on roun
   her: Which one's yours? Oh, dear. That's *mine*. I'll get the boar to breathe on you.
 
 # date/3/night | Express
+@sound music/tender-night
 She's signed the book *The Pottles*. She's written it so big that it goes over on to Thursday.
 She shuts the door with her back, and she stands against it, windblown, bright red, with half a hedge in her hair.
 her: My legs are still going. I can't make them stop. Feel that!
@@ -165,6 +173,7 @@ So you take the hedge out a leaf at a time. You find the place just behind her e
 her: That's nothing. That's just my *ear*. Has that always been there?
 It turns out that you can fold up a hero of the realm with one finger. She goes down on that bed as if you'd cut the string, and she takes a good handful of you with her, and crosses her heels behind you.
 her [tender]: *Stay.* Stay there. There. Hello.
+@sound effect/door.close
 That's you posted. The boar's bell went, down in the yard, and I had to run for it.
 
 # date/3/morning | A letter for Mrs. Pottle
@@ -183,6 +192,7 @@ her: Here. Half the bouquet's yours. I'm keeping the half with the ribbon, becau
 
 # date/4 | The Tragedy of the Ham
 @place mirrorgate
+@sound music/theatre
 her: They've done a *play* about me! It's got a real horse!
 It's called *The Tragedy of the Ham*. The leading lady's got a wooden bosom, and ears on a string.
 player-queen: *Alas!* I am {her}! How *brave* I am! Whither my ham?
@@ -219,6 +229,7 @@ her: You came up on that stage. You great soft thing. I want to shut a door, and
   her: Do I look all right? Is it straight? I'm coming back for you, mind, so hold my *shoe*.
 
 # date/4/night | Behind the painted sea
+@sound music/tender-night
 There's one candle, and forty mirrors. There are forty of her taking off the wrong ears.
 She turns the key on the lot of them.
 her: Which of us d'you want? Careful. That one *bites*.
@@ -232,6 +243,7 @@ You kiss her instead, all the way along her collarbone.
 her: Or that. That's good, too. I'd come back for that. I'd buy a *season ticket*.
 She tips over backwards, with a good deal of drama, and drags you down along the couch after her.
 her: *And lo.*
+@sound effect/door.close
 Then the light went out, under the door. I'd only come to return a wooden bosom. I hung it on the handle and went home.
 
 # date/4/morning | Notices
@@ -248,6 +260,7 @@ She's asleep on your back before you're out of the street.
 
 # date/5 | The truce of the bath-house
 @place bath-house
+@sound place/bath
 There's one law that everyone keeps in this realm, orc or queen or dragon. You don't fight in the bath-house.
 her: You leave your sword at the door, and your *armour*, and any goats, and you get in, and you're civil. It's the only place I've ever seen it.
 There's steam up to the rafters. There are towels, of a sort. {her}'s is doing its best.
@@ -281,6 +294,7 @@ her: I like it out there, it's nice, everyone's nice. But I've been sitting next
   her: Show me. Oh, you have! You're a *walnut*! Come on, I'll dry your back.
 
 # date/5/night | Steam
+@sound music/tender-night
 You can't see a thing in there. You've got to go by hand.
 her: Is that you? What's that? Is that your *knee*? Well, whose is it?
 She comes at you through all that white with her hair floating, and gets both arms round your neck, and there's no weight to her at all. She winds her legs round you and stays there.
@@ -291,6 +305,7 @@ Her head drops forward on your neck, and you feel her ears go, one, two, soft we
 her [tender]: Listen. I'm going to say this once, while I'm no use for anything. I'm so happy I don't know where to *put* it.
 She kisses you, and she tastes of hot water. There's a couch by the wall, and dry sheets, and it's her that stands up first, all steam, and holds down her hand.
 her: Come on. Before I turn into *soup*.
+@sound effect/door.close
 You'll have to imagine the rest. *I* had to. My spectacles had gone.
 
 # date/5/morning | Clean
@@ -306,6 +321,7 @@ her: You hum as well, did you know that? When somebody's drying your back. It's 
 
 # date/6 | Uninvited
 @place castle-ball
+@sound music/waltz
 her: There's a ball. We're not invited. I've got one mask.
 It's a big mask. It's a swan.
 her: It'll do for two, if we're friendly. Put your head *there*. No, that's my nose.
@@ -344,6 +360,7 @@ her: All right. There's a room at the top of the east tower. I had a look, befor
   her: Over the lawn? With the dogs? Oh, *yes*! On three!
 
 # date/6/night | The top of the stairs
+@sound music/tender-night
 There are a hundred and eight stairs, and no light. You can hear her in front of you, barefoot, losing count.
 her: Forty. Forty-something. Who *cares*? Come here.
 You've got a cold wall on one side of you and all of her on the other.
@@ -354,6 +371,7 @@ You pull. She turns with it, once round, like the last dance, and it slides down
 her: Now you go *that* way.
 She pushes you with one finger. The bed's behind you. She made sure of that. She comes down after you with her tail up, and draws the curtains, the left, then the right, and puts her face out in the middle.
 her: *Goodnight*, whoever's on the stairs.
+@sound effect/door.close
 I'd only come up to see about the window.
 
 # date/6/morning | A small matter of a flag
@@ -375,6 +393,7 @@ her: That was better. That was *nearly* better. Where's my shoe? A dog's got my 
 In the morning there's a parcel on your step from the castle, with a shoe in it, and a very nice letter from a dog.
 
 # date/7 | A hill with a view
+@sound music/tender
 her: I've found the *perfect* hill for a picnic.
 It's a lovely hill. It's round. It's got a little wood on top.
 her: You see? It's quiet, there's no bandits, and there's no *lever*. It's only a hill. What could go wrong with a hill?
@@ -413,6 +432,7 @@ her: It's going to be cold later. I'm not going to say that's why. I'm not a bit
   her: Go on, then. Budge up. That one's a ham. That one's a ham as *well*.
 
 # date/7/night | Nobody listening
+@sound music/tender-night
 It's a tablecloth. It's got gravy on. The moon comes through it all blue, and it makes her blue, too, down one side.
 her: You needn't whisper.
 She's whispering. She laughs at herself for that, very low, and it's not a laugh she does for the tavern.
@@ -423,6 +443,7 @@ You push the sleeve down. She's got goose bumps, and then she hasn't. Her tail s
 her: You always look as if I'd already won. Did you know that? I could be flat on my back in a *pit*.
 She lies down on her back. She pulls you on to her with both her arms, till there's no moon between you.
 her [tender]: See? Just like that.
+@sound effect/door.close
 I don't know any more about it. I was forty miles off, with a lamp in the window, wondering where you'd both got to.
 
 # date/7/morning | Subsidence

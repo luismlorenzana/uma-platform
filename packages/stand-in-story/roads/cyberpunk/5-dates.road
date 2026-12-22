@@ -2,6 +2,7 @@
 % The nights are short sentences and very few of them. The hatch closes on every one.
 
 # date/1 | Stuck
+@sound place/lift
 Free watch. There's a cloth on a crate in the corridor, and something lit. It might be a candle.
 cook: Dinner for two. Nobody's going to bother you. I've told them.
 ally1: *Captain, sorry. Quick one.*
@@ -40,6 +41,7 @@ her: I'm not saying it on the channel. I'm saying it here, to you, in a lift. I'
   her: Down it is. You're allowed. I'll ride along, and we'll hold up the *wall*.
 
 # date/1/night | One bulb
+@sound music/tender-night
 Her hatch has a keypad. She does it wrong twice.
 her: Don't say anything. I've done it every day since I came aboard. It's you. You're *standing* there.
 She's still got your hand. She has to reach across you to shut it, and that leaves her very close. So she stays there.
@@ -55,6 +57,7 @@ Her jacket's off one shoulder. She smells of candle. Her tail's come round the b
 her: The light's by you. Leave it. I want to see who it is.
 She goes down on to the bunk and brings you with her, and her leg comes over yours, and stays.
 her: It's sixty centimetres, this. We'll have to be *organised*. Lift's still stuck, if anyone wants to know.
+@sound effect/door.close
 The panel by the hatch goes from green to blue. That's *occupied*.
 
 # date/1/morning | Blue
@@ -71,6 +74,7 @@ At your hatch, she straightens your collar, as if it mattered.
 her: Sleep. I'll sort out the signatures. I do a very good *you*.
 
 # date/2 | Night shift
+@sound place/ship-night
 0100. {Work}. It's her watch. You've brought soup.
 her: You're not on till six. You were just passing? Nobody *passes* here. There's nothing after here. It's here, and then it's space.
 You sit on the stool. The board's all green.
@@ -109,6 +113,7 @@ her: I've got heat, in my cabin. I ran a line off {work}. It's not allowed. You'
   her: Two hours' sleep. Look at you. Go on. That's an order, I'm *borrowing* one.
 
 # date/2/night | Contraband
+@sound music/tender-night
 It *is* warm. There's a pipe along the wall with a blanket on it.
 her: That's it. That's the crime. What do I get?
 You tell her. In her ear, since there's a log. She has to sit down.
@@ -121,6 +126,7 @@ Your hands go in under the hem of her shirt, up her back.
 her: That's the pumps. That one's the boat. That's you, that's from waiting up. Oh. That's not anything, that's just *nice*.
 She lies back, and she takes you with her. The pipe ticks. It's the good tick.
 her: Hatch.
+@sound effect/door.close
 It's open about a hand. She does it with her foot.
 
 # date/2/morning | Warm
@@ -142,6 +148,7 @@ her: *Bridge, this is {work}. Somebody's left some boots about. Tell them I expe
 
 # date/3 | Hull inspection
 @place dock
+@sound quiet
 her: Boat Two. Purpose, hull inspection. Crew, one. *Passenger*, one.
 log: The hull was inspected on Tuesday.
 her: It's a big hull.
@@ -184,6 +191,7 @@ her: There's a heater. There's two blankets. I put them in on Tuesday, when I di
   her: They would, too. All right. You drive. I want to see you *reverse* it.
 
 # date/3/night | Two blankets
+@sound music/tender-night
 You go to put your arms round her, and you both turn over, slowly, and she laughs out loud.
 her: Hold on to something. No! Not the *throttle*.
 You hold on to her.
@@ -195,6 +203,7 @@ You say this way.
 her [tender]: Okay. That way, then.
 Her legs go round you, and lock. When you breathe out by her ear, it folds, like a hand closing. The star comes in, and goes over, and goes.
 her: *Log*, if you can hear this, you can't.
+@sound effect/door.close
 She puts out one bare foot, and pushes down the shutter.
 
 # date/3/morning | Reported missing
@@ -218,6 +227,7 @@ She puts her hand over yours on the throttle, and you bring it in together. She 
 
 # date/4 | The worst band in the system
 @place port-market
+@sound music/band
 Shore leave. A night market, under a bridge. There's {ally4} on a stage made of pallets, holding a drum.
 her: You didn't tell me she was in a *band*.
 You didn't know.
@@ -260,6 +270,7 @@ her: I've got the money, I sold a drumstick. I want to be somewhere loud, with a
   her: Slowly, though. I want to get called *that woman from the band* at least twice.
 
 # date/4/night | Half a sign
+@sound music/tender-night
 A bed, and a window, and the sign right outside it. The room goes pink, then dark. Pink, then dark.
 her: MIND THE. Sorry. Mind the step.
 The band's still going, down there. It comes up through the legs of the bed.
@@ -275,6 +286,7 @@ her [tender]: Still here?
   her: Good. Me too.
 - closer | Pull her closer.
   her: That's what I *thought*.
+@sound effect/door.close
 She reaches up behind her, without looking, and pulls down the blind.
 
 # date/4/morning | Noodles for breakfast
@@ -295,6 +307,7 @@ She's got your arm in both of hers. She's walking on her toes.
 her: That's one. Go round the block again.
 
 # date/5 | The tank
+@sound place/tank
 her: Can you swim? Good. Forget all that. This is the big tank. It's lovely and warm, and it's what we *drink*, so nobody's allowed in it, so come on.
 cook: *Is somebody in my water?*
 her: *It's maintenance.*
@@ -309,6 +322,7 @@ her: You're staring at the *wall*, Captain. Is it a good wall?
 She drops in next to you, and floats.
 her: Put your ears under. You can hear the ship. That's the pumps, that's boots. That's somebody *arguing*. Now, hold your breath. I've got the bridge to do something for me.
 ally1: *Ready? You've got ten seconds, and I never did this.*
+@sound quiet
 The gravity goes off.
 The water stands up. All of it. It comes up out of the tank in one great slow lump, with you in it, and it breaks, and there are a thousand of them, big as *rooms*, turning over in the lamp.
 her: *There.* I've wanted to show somebody that since I thought of it.
@@ -337,6 +351,7 @@ her: Come and get dry. Or come and don't.
   her: Same. I feel like a *bottle*. Come on. Cook's got a stove, and I think we owe her an apology.
 
 # date/5/night | Behind the pumps
+@sound music/tender-night
 There's a corner about as big as a bed, and a heap of towels, and the pumps go like a heart.
 her: Nobody comes in here. You can't hear a thing from outside. I tested it. I did the whole of that *song*.
 She puts a towel over your head and rubs. When you get out from under it, she's right there.
@@ -348,6 +363,7 @@ her: You're going to have to, no, I'm fine, I'm just telling the *pipe*.
 her: Sorry about the tail. It's been in a *tank*. Down here, it's softer. Bring that towel. Bring *all* the towels.
 She winds herself round you, arms and legs, and her heart's going twice as fast as the pumps are.
 her [tender]: There. *That's* what I was going to say.
+@sound effect/door.close
 There's a plate that slides across the gap. She gets two fingers to it. It shuts.
 
 # date/5/morning | Late tea
@@ -370,6 +386,7 @@ cook: Hm. Well. You might give me a shout, next time.
 
 # date/6 | Boots on
 @place ring
+@sound place/ship
 her: Magnets on. Both feet. Now lift your left. That noise is fine. That's a step, that's all walking is. Now we take out the floor.
 Off goes the gravity. Your arms go up by themselves.
 her: I'm going to teach you to *run* in it. It's four things. Heel, off, reach, on. Every pilot can do it. Cook can do it with a tray.
@@ -405,6 +422,7 @@ her: I was hoping *in*.
   her: Ha. All right. That's me *told*. Give them back their floor.
 
 # date/6/night | No floor
+@sound music/tender-night
 ally2: *Floor. Please. It's* everywhere*.*
 her: *Two* minutes.
 She's shut the hatch. You're in the middle of the room, not touching any of it. She turns you with one finger.
@@ -423,6 +441,7 @@ her: *Bridge. You can have it back.*
 ally2: *Oh,* thank *you. There's a carrot in my bunk. I don't know whose it is, but I'm keeping it.*
 The weight comes on, all at once, you and her and the blankets.
 her: *Oof.* Don't you dare move.
+@sound effect/door.close
 The panel by the hatch goes from green to blue.
 
 # date/6/morning | Ceiling
@@ -443,6 +462,7 @@ It comes on, everywhere, and all down the ship you can hear soup.
 
 # date/7 | Loitering
 @place port-market
+@sound place/market
 her: Six hours' leave. I've got a list. One, real coffee. Two, sit on a *wall*.
 You've been on it for four minutes.
 constable: You two. What's your business here?
@@ -481,6 +501,7 @@ her: I could sit on a wall till six. I don't mind a wall. But I've been locked u
   her: Is it dry? Is it better than the last one? Show me this *wall*.
 
 # date/7/night | Sleeps one
+@sound music/tender-night
 It's two metres long. She shuts the door with her tail. There's no other part of her that can reach.
 her: Is that your elbow? It's mine. Right. We've got to work together on this. Lift up. *Up.* Now me.
 There's a stage when you've both got an arm in the one jacket.
@@ -496,6 +517,7 @@ her: There's *dockers*, either side. They'll hear us laughing.
   her [tender]: There is, isn't there? Good old rain.
 There's nowhere in there that isn't her. Her knee's over your hip. Her heel's on the ceiling.
 She turns the little wheel on the door. It goes round, and round, and clunks.
+@sound effect/door.close
 her: There. *My* key.
 
 # date/7/morning | Checkout

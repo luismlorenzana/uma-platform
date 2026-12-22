@@ -3,6 +3,7 @@
 % around yours · down together onto the bed. At least two a night, never written the same way twice.
 
 # date/1 | The usual stakes
+@sound music/kitchen
 There are cards on the table, and a saucer of buttons. It isn't gambling, she says, if it's buttons.
 her: We'll play for the washing-up. Loser does it, winner sits on the draining board and makes remarks.
 You lose the washing-up. You lose the bins. By nine o'clock you've lost the whole of next Thursday, and there's something the matter with the way she's holding her cards.
@@ -30,6 +31,7 @@ her [shy]: That's me. That's all of it. I'm no good at bluffing, not about this.
   her: That's fair. I did only have a six.
 
 # date/1/night | Six queens
+@sound music/tender-night
 She takes you by the hand down a passage that's about four steps long, and it takes a good ten minutes. She keeps stopping. There's a wall, and she likes it.
 her: Mind the coat hook.
 You've found the coat hook. She laughs into your neck, and then she stops laughing.
@@ -39,6 +41,7 @@ There's a queen in her other sleeve, too. It falls out when you slide it down of
 her: That's *seven* queens. No, don't stop, I'm only counting.
 Her skin's very warm. When your hand goes in under the back of her shirt she breathes in, and her tail comes round behind you, as if it had been waiting for somebody to say.
 her: You needn't be so *careful*. I'm not a parcel. I've had that shirt for ages, and it doesn't owe me anything.
+@sound effect/door.close
 She sits down on the bed and pulls you with her, so that you both go over, and a great many buttons go with you. She must've had them in her pocket. She's still laughing when she reaches out one foot and pushes the door shut.
 
 # date/1/morning | Thursday
@@ -54,6 +57,7 @@ She walks you down and kisses you on the doorstep, and it's a proper one, with n
 her: I'll have you know I was going to let you win.
 
 # date/2 | Closing time
+@sound music/street-late
 You've come to {work} at the end of her shift. She's got you a stool, and a job. The job is to stay on the stool.
 her: There are twelve things. You do them in order, or it doesn't count as shut.
 You learn the twelve things. She does look a bit defiant about number five.
@@ -82,6 +86,7 @@ her: I've been thinking that there ought to be a thirteen. I'd come after the do
   her: Twelve's a good number. People have been stopping at twelve for years.
 
 # date/2/night | After the door
+@sound music/tender-night
 She runs, of course. She runs the whole way up the road with you on the end of her arm, and at the top you're good for nothing, and she's hardly pink.
 Her door sticks as well.
 her: Oh, not *now*. Kick it. Kick, then lift!
@@ -90,6 +95,7 @@ her: I've done twelve things today. I did them all in *order*. I'm finished with
 She smells of {work}, and she's still got a pencil behind one ear. You take it out. You run your thumb up the ear itself, slowly, all the way to the tip, and her knees go. They really do. You've got to catch her.
 her [tender]: Oh, you've found the *off* switch.
 You get as far as the bed by a sort of agreement. She pulls you down after her by your sleeves, and wraps a leg round yours in case you'd thought of leaving. The keys are still in her hand. She throws them, without looking, and they miss the hook, and the table, and go off somewhere under everything.
+@sound effect/door.close
 her: Leave them. Leave them! Get the door. Kick, then lift. *There.* We're shut.
 
 # date/2/morning | Lost property
@@ -107,6 +113,7 @@ She holds your hand the whole way there, swinging it, and at her gate she makes 
 
 # date/3 | The end of the line
 @place last-tram
+@sound music/tender
 Nobody goes to the end of the line. You both agree about that at the seventh stop, and you both stay in your seats.
 bristow: Terminus! All change! That means you two, there's only you two.
 There's a shed, and an apple tree, and a turning circle with grass coming up through it.
@@ -137,12 +144,14 @@ her: I'm not going to say we'll have to wait for it to stop. It'll stop in ten m
   her [laughing]: In *that*? Oh, all right. Give me your arm. I'll race you to the first dry thing.
 
 # date/3/night | The tram company's hut
+@sound music/tender-night
 There's one bunk, and one blanket, and it says *PROPERTY OF THE TRAMS* on both. The stove ticks. You're soaked, the two of you, and laughing about it, and you hang things up on the signal levers until there's a kind of washing line.
 She wrings out her tail over the bucket and catches you watching, and she doesn't do the next bit quickly.
 her: You could help. I'm all buttons, back there.
 You help. There are nine. You find out that if you go slowly enough down the back of her dress, her tail starts to keep time. By the last one she's turned round, and she's got both arms about your neck, and the dress is only staying up on one side out of politeness.
 her [tender]: I'm warm now. Feel. I'm warm all the way through.
 The bunk's meant for one tram man. It complains. She hooks her knee over your hip to make room, and it doesn't make room, it does the opposite, and she says *good*. The rain stops, about then. Nobody mentions it.
+@sound effect/door.close
 She leans across you and shuts the stove door, and the light goes down to one red line.
 
 # date/3/morning | Signals
@@ -157,6 +166,7 @@ The first dry thing is Lamp Nine, or near enough. She gets there ahead of you wi
 her: You're *drenched*. You're so slow. That was the best walk I've had in my life.
 
 # date/4 | The picture on the wall
+@sound music/cinema
 They're showing a film on the side of the baths. You bring your own chair. {her} has brought two, and a rug.
 her: Excuse me. Could you take that off? No, the *hat*. It's got a bird on it. I've come to look at a highwayman.
 Everybody's seen this one. They say the lines along with it, half a second early.
@@ -189,12 +199,14 @@ her: I always want to know what happened when they got there. Whether there was 
   her: To be continued, then. They always put that when they've run out of money.
 
 # date/4/night | What happened when they got there
+@sound music/tender-night
 There's a fire lit. She sees you notice it, and pulls the cloak up over her nose.
 her: I was *hoping*. You're allowed to hope. I've had that fire laid since Sunday.
 She's got a plan, and it involves the rug. It's a good plan. You're down on it in the warm with your back against the bed, and she's sitting across your lap with a knee on each side of you and the cloak round you both like a tent. In there it's all firelight, and breath, and her eyes. Her ears are touching the top of it.
 her: This is the bit they never show.
 She unties the cloak at her throat, and it goes. What she had on underneath it follows as far as her elbow and gets stuck, and she lets you see to that. You put your mouth where the strap was. She says your name, only the once, in quite a different voice. It isn't the highwayman's.
 her: Come on. Up. That's a *hard* floor, and I've got a perfectly good bed.
+@sound effect/door.close
 She walks backwards to it without looking behind her once, as though she's been over the ground. She falls on it, and you fall on her. The fire can see to itself. She puts out a foot for the door, and misses, and gets it the second time.
 
 # date/4/morning | Second showing
@@ -215,6 +227,7 @@ She blows you a kiss from the step, and then she comes all the way back to do it
 
 # date/5 | The swan
 @place larkcliff-beach
+@sound music/seaside
 It's the middle of the day, and it's hot, and everybody in Lanternwell has had the same idea. {her} comes out of the beach hut in a swimsuit that's mostly good news.
 her: Well, say something. I've been in there ten minutes finding the nerve.
 ? suit
@@ -243,12 +256,14 @@ her: I could be polite and say we'd better get dressed. I don't want to get dres
   her [laughing]: Worth a try! Throw me that towel. No, the *dry* one.
 
 # date/5/night | Salt
+@sound music/tender-night
 It's all stripes in there, where the sun gets in between the boards. They go across the cushions, and over the wall, and over her.
 You do as you were asked. You start at the shoulder. She tastes of the sea, and she's hot from the day and cool from the water, both, in patches.
 her: Warm. Cold. Warm. No, go back, you missed a bit. You missed *several*.
 She peels one strap down herself, since you're being slow about it. It leaves a pale line on her skin and you follow that with your mouth. Her tail's still wet. It wraps round your leg, and you both yell, because it's freezing.
 her [laughing]: Sorry! It's got a mind of its own. It *likes* you.
 Then you're down in the cushions in a heap, laughing, with her on top, and all the stripes have moved round on to her back. You can feel them with your hand. Warm, cool, warm. She stops laughing, and looks at you as if you'd said something, and kisses you as though you're going to be examined on it.
+@sound effect/door.close
 The door's got a hook. She's too far away from it. She does it with her foot.
 
 # date/5/morning | The deposit
@@ -265,6 +280,7 @@ her: I'll have you know there was a lot of me hoping. But I've had the swan. You
 
 # date/6 | One, two, three
 @place dance-hall
+@sound music/waltz
 her: I've put us down for a lesson. Don't look like that, there's sherry.
 There are nine couples and a piano. The teacher's a siren, all in black, with a stick.
 teacher: The mayor will lead. *One*.
@@ -295,6 +311,7 @@ her: Now, you're supposed to lead. I'm being very good. I'm just standing here.
   her: One dance too many, is it? All right. Mind my feet.
 
 # date/6/night | With her eyes shut
+@sound music/tender-night
 her: There's no music up here. I'll hum. No, I won't, you've heard me hum.
 It doesn't matter. She stands on your feet, in her stockings, and puts her arms round your neck, and you go round her room like that at about a mile an hour.
 her: I like it when I don't know what's coming. I didn't think I would. Don't tell anyone, I've got a name for organising.
@@ -302,6 +319,7 @@ She shuts her eyes again. She does it on purpose, and turns her face up. It's th
 Both of her ears fold down, like somebody sinking into a bath.
 her [tender]: One. Two.
 She never gets to three. The back of her knees finds the edge of the bed and she takes you over with her, eyes shut, laughing, quite sure that it'll be there. She's got both feet wrapped round your ankles. You're still going round, a bit, the pair of you, or the room is.
+@sound effect/door.close
 Somewhere below, the street door swings to. That's everybody in, then.
 
 # date/6/morning | Bruises
@@ -315,6 +333,7 @@ her: Same time next week? She says I've got promise. She said it like a doctor.
 She goes up the road by herself, waltzing. She does it properly, too, with her arms round nobody. At the top she lets nobody lead.
 
 # date/7 | The wrong train
+@sound music/fair
 It was the right platform. You'll both always say that it was the right platform.
 her: That's a cow. There aren't any cows on the way to Harbourlight.
 You're on your way to Fernbrook. It's got a garden show on, and you've got a picnic, a parasol and no ticket. You're hardly off the train before a woman with a rosette has got hold of {her} by the elbow.
@@ -348,12 +367,14 @@ her: I'm asking, by the way. That was me asking. I thought I'd better get the fu
   She's asleep in half a minute, with one arm hanging down across the gap, so that you've got something to hold.
 
 # date/7/night | All glass
+@sound music/tender-night
 There's no ceiling, only panes, and leaves pressed up against them from outside, and a great many stars. You could be at the bottom of a pond.
 her: Nobody knows us here. Do you realise? We could be anyone. We could be *awful*. We could be people who don't return library books.
 She's trying to look like one of those, and there's a smile that she's having no luck with at all.
 You've got pollen on you. So has she, there's a yellow stripe of it down one arm, and you're careful about getting it off. You go up the inside of her wrist, and the crook of her elbow, and where her sleeve's slid down off the round of her shoulder. She's very quiet. She's got her hand spread on the back of your head, just resting, and her tail's moving on the covers like something in a slow river.
 her: I've been in a good mood since the cow.
 She draws you in by the waist, and rolls, and has you underneath her, right on the join between the two beds. It isn't a good join. You start to go down in the middle, both of you, very slowly, holding on to each other, as they slide apart.
+@sound effect/door.close
 You end up on the yard of carpet, in all the blankets there are. She says it's perfect. She reaches up over the edge, feels about, and turns down the lamp.
 
 # date/7/morning | First prize

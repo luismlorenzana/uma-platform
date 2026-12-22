@@ -63,6 +63,7 @@ thrupp: Can I just say, before we begin? There are thirty-one windows. I've coun
 There were four, by the morning. They all slept in one heap, both armies, round what was left of the fire. Somebody'd put a coat on me, and I never did find out who.
 
 # birthday | Again
+@sound music/fair
 her: It's my birthday!
 It was her birthday on Tuesday.
 her: That was my *other* one!
@@ -95,6 +96,7 @@ her: Well, I'd said it so many times. I thought if I said it was *real*, I'd hav
 
 # festival/tourney-of-five | The long carry
 @place mirrorgate
+@sound music/festival
 It's the Tourney of Five, and if you've never been, go.
 reeve: Hot pies! Cold pies! Get your ears painted! See the woman who can swallow a *goat*!
 her: We're *third*! We're third, and there's one event left, and it's the Long Carry, and I need something to carry. How much do you weigh?

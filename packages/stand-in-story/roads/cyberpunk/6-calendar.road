@@ -90,6 +90,7 @@ her: And next to her, there was a door that never shut. Then there was a woman w
 There's only you awake. She lowers her voice, and she goes on.
 
 # birthday | Statutory
+@sound place/mess
 0700.
 log: Crew notice. Today is the statutory birthday of {her}.
 her: *Log!*
@@ -122,6 +123,7 @@ ally3: Put them on, then, before the flare goes out.
 
 # festival/charter-day | The long table
 @place mess
+@sound place/mess
 The first of Keel. Everyone aboard sits down at once, at every table on the ship, end to end, out of the mess and halfway round the ring.
 cook: If anybody says *grey* tonight, she's washing up.
 Under the cloth there are names, scratched in with forks, and one with a drill.

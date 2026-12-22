@@ -9,9 +9,9 @@
 //     her: Thank you.
 //   @if piece/opening-2 = played       a condition, its steps indented; @else if there is one
 //   % he = Geoffrey the pigeon         who a "he" in this piece is; any other % line is a note
-//   @show splash her bloom · @battle opening · @earn tier/friend
+//   @show splash her bloom · @battle opening · @earn tier/friend · @sound music/tender, effect/door.close, quiet
 
-import { MOODS, type ArtSlot, type Mood, type Option, type Scene, type Step } from './contracts.ts'
+import { MOODS, SOUND, soundStep, type ArtSlot, type Mood, type Option, type Scene, type Step } from './contracts.ts'
 
 /** `he` names who a "he" in this piece is, from a "% he = …" note: the checker wants to know it isn't the player. */
 export interface ParsedPiece { id: string; title: string; line: number; file: string; he?: string; scene: Scene & { id: string } }
@@ -94,6 +94,9 @@ function parseSteps(rows: Row[], file: string, cast: ReadonlySet<string>): Step[
         const [kind, subject, look] = rest
         if (!kind || !subject) return fail('@show needs a kind and a subject')
         steps.push({ show: { kind: kind as ArtSlot['kind'], subject, ...(look ? { look } : {}) } })
+      } else if (word === 'sound') {
+        if (!SOUND.test(value)) return fail(`no sound called "${value}": it's music/, place/, effect/ or ui/ and a name, or quiet`)
+        steps.push(soundStep(value))
       } else if (word === 'battle' && value) steps.push({ battle: value })
       else if (word === 'earn' && value) steps.push({ earn: value as Extract<Step, { earn: unknown }>['earn'] })
       else fail(`unknown direction @${word}`)

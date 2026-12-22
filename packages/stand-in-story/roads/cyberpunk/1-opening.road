@@ -2,39 +2,33 @@
 % The occupation doesn't shout. It has one rule: nobody moves above walking pace.
 
 # opening-1 | Walking pace
+@sound place/ramp
 0600. {place}, the lower ramp. Nine hundred people, and nobody's running.
 desk: Movement above walking pace is prohibited. Thank you for walking.
 There's a grey band on {her}'s left ankle, with a light in it. Green.
 noor: You're late.
 her: I *walked*.
-noor: Well, sit down and eat, before they think of a reason why you can't.
-Noor's counter. Four stools, one burner.
-her: What's the count?
-noor: Six since Sunday. Two for running, and three for what they're calling *brisk*.
+noor: Six, they've taken, since Sunday. Two for running. Three for *brisk*.
 her: That's five.
 noor: One of them jumped a puddle.
-Nobody at the counter laughs.
+Four stools, one burner. Nobody laughs.
 dace: Morning, slowcoaches! Who wants post?
-her: Those socks are going to get you arrested. I mean it, Dace. They can see you from the *moon*.
-dace: I looked it up! There's nothing about socks. There's four whole pages on *skipping*, but you can wear what you like while you're not doing it.
-noor: Have some soup.
-dace: Can't. Sixty drops, and it takes me till midnight now. I used to be done by lunch. I used to go round by the old track and do a lap, just to spoil my dinner.
-her: Don't look at it.
-dace: I'm not looking at it. The clock still works, though, did you know that? It's been on zero since they put the fence up. Somebody ought to tell it.
+her: Those socks are going to get you arrested. I mean it, Dace. They can see you from *orbit*.
+dace: I looked it up! There's nothing about socks. There's four whole pages on *skipping*. And that clock on the old track's still going. All zeros. Somebody ought to tell it.
+@sound effect/drum.loose
 Two levels up, something gives.
-noor: What was that?
-her: Cable drum. It's off its cradle. It's coming down the ramp. *Hey!* You with the trolley! Behind you!
+her: Cable drum. It's off its cradle. *Hey!* You with the trolley! Behind you!
 noor: She can't hear you.
 her: Dace—
 Dace *runs*.
-Eleven strides. She takes the woman round the waist and over the rail. The drum goes by, into the wall.
-dace: Are you all right, love? Anything broken? No? Good. Worth it.
+She takes the woman round the waist and over the rail. The drum goes by, into the wall.
+dace: Are you all right, love? Good. Worth it.
 On her ankle, the light's gone red.
 desk: Citizen. You have exceeded walking pace. Please remain where you are.
 dace: What did I do?
 desk: Thirty-one point four kilometres an hour.
 dace [happy]: *Thirty-one?* From a standing start? {her}! Did you hear that?
-Two Mutes come off the wall. No faces. They don't hurry. They've never had to.
+Two Mutes come off the wall. No faces. They don't hurry.
 ? rail
 - go | Go to her.
   noor: Not now. {her}. Not with nine hundred people on this ramp and nowhere to put them.
@@ -44,68 +38,72 @@ Two Mutes come off the wall. No faces. They don't hurry. They've never had to.
   her: Two here. Two on the stair. One at the top, and it's looking this way.
   noor: Then don't point.
 dace: It's fine! It's a form, it's always a form! {her}, water my plant! It's the green one!
-They walk her up the ramp, at walking pace. You can see the socks for a long time.
+They walk her up the ramp. You can see the socks for ages.
 desk: Thank you for walking.
 her: Where do they take them?
-noor: Intake. Level four. There's one door, and they leave it open, because who'd go in?
-Nothing.
-noor: {her}. Why are you asking me that?
+noor: Intake. Level four. There's one door, and they leave it open, because who'd go in? ...{her}. Why are you asking me that?
 her: I don't know how often she waters it.
 
 # opening-2 | Four hundred metres
 1540. Level four. The front door.
 desk: State your business.
-her: Post. I've got one here for Bay Three, and it needs a signature. I can wait. I've got all day, I'm not allowed to *hurry*.
-It's a machine with a form in it. She's found the one box it can't leave empty.
+her: Post. It's for Bay Three, and it needs a signature. I can wait. I'm not allowed to *hurry*.
 desk: Bay Three. Four minutes. Thank you for walking.
-Bay Three. A bench, a drain, a pair of orange socks.
+A bench, a drain, a pair of orange socks.
 dace: You came in the *front*?
 her: It was open. Get up. It's four hundred metres to the ramp, and we're walking it.
-Two green lights, ankle height, side by side.
-dace: How fast is walking?
-her: Six. At six and a half it blinks, and at seven the doors shut. You're *bouncing*.
+her: At six and a half it blinks, and at seven the doors shut. You're *bouncing*.
 dace: That's my natural gait!
 desk: Bay Three. Count.
-dace: That was never four minutes.
 ? pace
 - hold | Hold the pace.
   her: Eyes front. Talk to me about the plant.
-  dace: It's a fern. It's called Admiral. It doesn't like draughts, and I think it's lonely.
+  dace: It's a fern. It's called Admiral. I think it's lonely.
 - slow | Slow down.
   her: Slower. Nobody who's escaping stops to read a notice. Read the notice.
   dace: It's the one about skipping.
-desk: Bay Three. Recount. Please walk. All citizens. Please walk.
-her: Give me your foot. Hold still. These are Noor's snips, they're only meant for tin.
-It's good steel. The band goes. So do the snips.
+desk: Bay Three. Recount. All citizens. Please walk.
+her: Give me your foot. These are Noor's snips, they're only meant for tin.
+The band goes. So do the snips.
 dace: What about yours?
-her: It's only a light. They'll be looking at me, won't they? Drain's on your left, and Noor's holding it open. Go on. *Run.*
-Dace goes one way. {her} goes the other. Her ankle goes red, and thirty grey heads turn to look.
-Over the fence. Lane one.
+her: It's only a light. Drain's on your left. Go on. *Run.*
+Over the fence. Lane one. Her ankle goes red.
 desk: Citizen. You are not walking.
+@sound music/run
 She runs.
-The clock starts. Nobody ever told it not to. She comes up the straight as if there's somebody standing at the end of it.
+The clock starts. Nobody ever told it not to. She comes up the straight as if somebody's standing at the end of it.
 *23.6.*
-Then the far fence, and the loader yard, and a wall.
-her: Who puts a *wall* there?
-dace: You went *left*!
-her: You were meant to be down the drain!
-dace: It's full of Mutes! What's that? Does that work?
-It's a handset, on a hook, on the side of an old rig.
-her: Hello? *Hello?* Oh, please, somebody be on this. Anyone at all. I'm not fussy.
+@sound quiet
+Then the far fence, and the loading yard. There's a freight lift, stuck halfway up the wall. There are hands at the bars.
+dace: They've put them in the *lift*! Everybody who stopped to look!
+dace: What's that machine doing?
+It's got a cannon for an arm, and it's pointing at the lift.
+There's a handset on the side of an old rig.
+her: Hello? *Hello?* Oh, please, somebody be on this. I'm not fussy.
+@sound effect/radio.open
 Hiss. And a long way off, in the dark, a chair, a light on a board, and you.
+log: Unknown station. One speaker. Morale, low.
 ? answer
 - here | "I'm here. Go ahead."
+  log: Morale, rising.
   her: You sound very calm. Is that because you're calm, or because you're a long way *off*?
 - who | "Who is this?"
-  her: I'm the one with eleven Mutes in front of her. Who's *this*? You sound like somebody reading out a bus timetable.
-her: I've got two rigs, and a courier who's never driven one. Can you count? Then count for us. Dace! Get in the other one! It's got a *horn*!
+  her: I'm the one looking at a cannon! Who's *this*? You sound like somebody reading out a bus timetable.
+  log: Morale, rising.
+her: I've got two rigs, and Dace, who's driven the crane.
+dace: *Twice!*
+her: You can see more than me. Tell me where to stand.
 @battle opening
-Eleven. Then none.
-dace: Did we win? Is that what it's like? Why's my leg doing that?
-her: Hello? Are you still there? Whoever you were. Thanks.
+The lift starts to move.
+dace: Did we do that? Is that what it's like? Why's my leg doing that?
+her: They're all *out*. Every single one of them, Dace, look, that one's *waving*. I can't feel my hands.
+log: Morale, spent. It comes back. The log recommends soup, and company.
+her: Hello? You never said. Who *are* you?
+@sound effect/radio.close
 Hiss. Then one click.
 
 # gathering | Behind the tank
+@sound place/ramp-night
 2215. There's a space behind the water tank. {her}'s in it, with an orange sock pulled up over her ankle. It's red underneath.
 ally1: Twenty-three six.
 her: Hello to you, too.

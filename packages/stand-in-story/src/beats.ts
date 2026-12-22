@@ -4,8 +4,8 @@
 export const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love'] as const
 export type Tier = (typeof TIERS)[number]
 
-export type Part = 'opening' | 'tiers' | 'talks' | 'table' | 'dates' | 'calendar' | 'perks' | 'ending'
-export const PARTS: readonly Part[] = ['opening', 'tiers', 'talks', 'table', 'dates', 'calendar', 'perks', 'ending']
+export type Part = 'opening' | 'battle' | 'tiers' | 'talks' | 'table' | 'dates' | 'calendar' | 'perks' | 'ending'
+export const PARTS: readonly Part[] = ['opening', 'battle', 'tiers', 'talks', 'table', 'dates', 'calendar', 'perks', 'ending']
 
 export interface Beat {
   id: string
@@ -39,6 +39,23 @@ const DATE = [
   'Water: the most fan-service of the seven', 'Dancing, or being taught something badly', 'A day trip that goes wrong and gets better',
 ]
 
+/** What she says in a fight, for the RPGs that asked. Quest writes its own. Eight words at most on Cyberpunk's radio. */
+export const BATTLE: Record<'farm' | 'quest' | 'cyberpunk', [name: string, does: string][]> = {
+  farm: [
+    ['first-bloom', 'The first fight: her colour comes'], ['first-again', 'The first fight: one is down, and she goes again'],
+    ['first-hint', 'The first fight, lost: what she saw'],
+  ],
+  quest: [],
+  cyberpunk: [
+    ['first-1', 'The first fight: get to the side the gun is on'], ['first-2', 'The first fight: her back is turned'],
+    ['first-3', 'The first fight: hold your Charge'], ['first-4', 'The first fight: it takes two of them'],
+    ['first-5', 'The first fight: high ground, and a friend joins in'], ['first-6', 'The first fight, won: who are you?'],
+    ['break', 'She breaks a part'], ['kneel', 'A foe kneels'], ['cover', 'She covers a friend'], ['win', 'They win'],
+  ],
+}
+/** Words a player reads before the first choice, and before the first fight. At a phone's pace, a minute and three. */
+export const PACE = { choice: 220, fight: 640 } as const
+
 export function beats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
   const more: Partial<Record<string, number>> = MORE[game]
   const aboard = game === 'cyberpunk'
@@ -46,6 +63,8 @@ export function beats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
     { id: 'opening-1', part: 'opening', does: 'Her place and the trouble. Make the player want to protect this street before anything happens to it', words: [300, 540], choice: true },
     { id: 'opening-2', part: 'opening', does: 'What she does about it. She acts, and it costs her something', words: [300, 580], battle: true },
     { id: 'gathering', part: 'opening', does: 'Five women who disagree, and leave together', words: [340, 620] },
+
+    ...BATTLE[game].map(([name, does]): Beat => ({ id: `battle/${name}`, part: 'battle', does, words: [2, aboard ? 8 : 16] })),
 
     { id: 'met', part: 'tiers', does: 'You two meet. She wants something small and funny, and you are in the way of it', words: [250, 480], earns: 'met', choice: true },
     { id: 'friend-1', part: 'tiers', does: 'She lets you into her day', words: [250, 500], earns: 'friend', choice: true },

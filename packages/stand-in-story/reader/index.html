@@ -76,7 +76,7 @@ const esc = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;'
 const MODES = [['play', 'Play'], ['read', 'Read'], ['beats', 'Beat sheet'], ['guide', 'How to write her'], ['numbers', 'Numbers'], ['next', 'Milestone 2']]
 const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love']
 const TIER_NAME = { met: 'Met', friend: 'Friend', trusted: 'Trusted', dating: 'Dating', 'true-love': 'True Love' }
-const PART = { opening: 'Her opening', tiers: 'Tiers', talks: 'Talks', table: 'Meals and gifts', dates: 'Dates', calendar: 'Calendar', perks: 'Perk lines', ending: 'Ending and after' }
+const PART = { opening: 'Her opening', battle: 'What she says in a fight', tiers: 'Tiers', talks: 'Talks', table: 'Meals and gifts', dates: 'Dates', calendar: 'Calendar', perks: 'Perk lines', ending: 'Ending and after' }
 const PRONOUNS = { they: ['they', 'them', 'their'], she: ['she', 'her', 'her'], he: ['he', 'him', 'his'] }
 const keep = (key, value) => { try { localStorage.setItem('stand-in-' + key, value) } catch {} }
 const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } catch { return null } }
@@ -128,14 +128,15 @@ function truth(step) {
   return gameState('choices')[step.when.slice(7)] === step.is
 }
 
-let queue = [], trail = [], now = null, stayed = null
-function start() { queue = [...road().pieces[piece].steps]; trail = []; now = null; stayed = null; advance() }
+let queue = [], trail = [], now = null, stayed = null, playing = ''
+function start() { queue = [...road().pieces[piece].steps]; trail = []; now = null; stayed = null; playing = ''; advance() }
 function advance() {
   if (now?.text) trail.push(now)
   for (;;) {
     const step = queue.shift()
     if (!step) { gameState('played')[piece] = true; now = { end: true }; break }
     if (step.when) { queue.unshift(...(truth(step) ? step.then : step.else ?? [])); continue }
+    if (step.sound) { playing = step.sound === 'quiet' ? '' : step.sound; continue }
     if (step.choice) { now = { choice: step }; break }
     if (step.say) { now = { who: speaker(step.say), mood: step.mood, text: step.line }; break }
     if (step.narrate) { now = { text: step.narrate }; break }
@@ -162,7 +163,7 @@ function play() {
   if (held(piece)) return el('div', { className: 'held' }, el('p', {}, data.hold.why), el('p', {}, 'She has her opening. The rest of her road waits for a story of her own.'))
   const scene = road().pieces[piece]
   const phone = el('div', { className: 'phone', tabIndex: 0, role: 'group', ariaLabel: 'Scene' })
-  phone.append(el('div', { className: 'place' }, placeName(scene.place) || values().place, el('b', {}, scene.title)))
+  phone.append(el('div', { className: 'place' }, placeName(scene.place) || values().place, el('b', {}, scene.title), playing ? el('span', {}, '♪ ' + playing) : null))
   const past = el('div', { className: 'trail' })
   for (const line of trail.slice(-7)) past.append(el('p', { innerHTML: (line.who ? `<b>${esc(line.who)}</b> ` : '') + (line.mine ? '› ' : '') + rich(line.text) }))
   phone.append(past)
@@ -198,7 +199,8 @@ function written(steps) {
       const label = step.when === 'tier' ? `If you're at ${TIER_NAME[step.is]} or past it` : step.when.startsWith('piece/') ? `If “${fill(road().pieces[step.when.slice(6)].title)}” has been played` : `If you chose ${step.is}`
       out.append(el('div', { className: 'opt' }, el('div', { className: 'step', textContent: label }), written(step.then)))
       if (step.else) out.append(el('div', { className: 'opt' }, el('div', { className: 'step', textContent: 'If not' }), written(step.else)))
-    } else out.append(el('p', { className: 'step', textContent: step.earn ? `Earns ${TIER_NAME[step.earn.slice(5)]}` : step.battle ? 'A battle' : 'A picture' }))
+    } else if (step.sound) out.append(el('p', { className: 'step', textContent: step.sound === 'quiet' ? 'The music stops' : '♪ ' + step.sound }))
+    else out.append(el('p', { className: 'step', textContent: step.earn ? `Earns ${TIER_NAME[step.earn.slice(5)]}` : step.battle ? 'A battle' : 'A picture' }))
   }
   return out
 }

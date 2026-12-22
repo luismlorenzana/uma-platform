@@ -70,6 +70,16 @@ describe('the checker', () => {
     expect(rulesOf('# date/1/invite | T\n? a\n- stay | Stay.\n  her: Good.\n- later | Later.\n  her: Fine.', 'date/1/invite')).toContain('consent')
   })
   it('keeps each book’s names at home', () => { expect(rulesOf('# met | T\nThe Homestretch is here.', 'met')).toContain('name') })
+  it('wants a choice in the first minute and a fight in the first three', () => {
+    const long = Array.from({ length: 300 }, () => 'word').join(' ')
+    const both = `# opening-1 | T\n${long}\n? a\n- x | Go.\n  Yes.\n- y | Stay.\n  No.\n# opening-2 | T\n${long} ${long}\n@battle opening\nWon.`
+    expect(rulesOf(both, 'opening-1')).toContain('pace')
+    expect(rulesOf(both, 'opening-2')).toContain('pace')
+  })
+  it('finds a sound nobody would hear', () => {
+    expect(rulesOf('# met | T\nIt rains.\n@sound effect/door.close', 'met')).toContain('sound')
+    expect(() => parse('# met | T\n@sound thunder\nIt rains.')).toThrow('no sound called "thunder"')
+  })
   it('finds a condition that can never be true', () => {
     expect(rulesOf('# met | T\n@if piece/opening-9 = played\n  her: Hello.', 'met')).toContain('when')
   })
@@ -92,6 +102,6 @@ it('holds the romance from ten Heroines, and never their openings', () => {
   expect(HOLD.heroines).toHaveLength(10)
   const held = HOLD.heroines[0]!
   expect(isHeld(held, 'gathering')).toBe(false)
-  expect(beats('farm').filter((beat) => beat.part !== 'opening').every((beat) => isHeld(held, beat.id))).toBe(true)
+  expect(beats('farm').filter((beat) => beat.part !== 'opening').every((beat) => isHeld(held, beat.id) === (beat.part !== 'battle'))).toBe(true)
   expect(isHeld('somebody-else', 'date/1/night')).toBe(false)
 })

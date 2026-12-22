@@ -1,6 +1,7 @@
 % Uma Farm · her tiers. The bond road by daylight. It works whether or not her opening has been played.
 
 # met | A gross of bulbs
+@sound music/street
 @if piece/opening-2 = played
   You've seen her save a street in an unreasonable bow. You've never seen her sign for a parcel. It's a different sort of nerve.
 @else
@@ -41,6 +42,7 @@ She goes in. The door sticks, and she has to kick it, and that rather spoils the
 @earn tier/met
 
 # friend-1 | The rush
+@sound music/street-busy
 Thursday, five to twelve. You bring back the bulb. {her} puts it up on a shelf, all by itself, looks past you at the queue, and puts an apron over your head.
 her: Can you count?
 You can, as it happens.
@@ -76,6 +78,7 @@ her: Right then, Thursday. Let's have them.
 
 # friend-2 | Whose lamp is it?
 @place assembly
+@sound music/council
 Item six on the council's list is Lamp Nine. It has been item six since spring. Items one to five are about a bench.
 You're in the big chair, so you don't get to argue; you only get to hit the table. {her} told you on the way in that if you do her any favours she'll never speak to you again.
 her: Good evening. It's a lamp. It's broken. I'd like it mended.
@@ -112,6 +115,7 @@ It really is one chip. She'd come out without her purse.
 
 # friend-3 | The last tram
 @place last-tram
+@sound music/tender-night
 You've missed it. You can see its back light going up the hill, and Juno Bristow waving out of the cab at the pair of you, quite kindly.
 It's a warm night, and you'd only meant to stay for one song. There's a band in the square.
 her: That's my fault. I said one more. I said it about six times, but in my defence I know all the words.
@@ -124,6 +128,7 @@ her: She goes round by the river, you know. She has to stop at the bridge.
   her [happy]: You're holding my shoes!
 - hold | Hold out your hand for her shoes.
   She puts them in it. She's grinning like somebody about to steal a horse.
+@sound music/run
 And she runs.
 You've seen Umas run. The whole country has; it's on the radio on Saturdays. But this isn't for anybody. She goes up the middle of the tram lines in her socks, with her skirt in one fist and her tail straight out behind her, and she's laughing. You can hear it all the way up the hill, getting smaller.
 You're left with the shoes. They're very warm. You're not sure how to stand.
@@ -145,6 +150,7 @@ It's only four seconds long. In the middle of it, she puts her head down on your
 bristow: Still not looking!
 
 # trusted | The letter from Silverbank
+@sound quiet
 {Work} is shut. The water's off for the whole street, there's a sign on the door, and it's eleven in the morning on a sunny day. {her} ought to be delighted.
 You find her inside with the blinds down. She's counting bulbs.
 her: A hundred and forty-three. I keep thinking there'll be a different number.
@@ -182,6 +188,7 @@ ockley: Since Tuesday three weeks ago, dear. I steamed it open. I've been worrie
 @earn tier/trusted
 
 # courtship | The twelfth letter
+@sound music/street
 Lamp Nine has a new fitting, a new bulb and a ribbon round it. There's bunting. Councillor Crake is there in black, on Duchess's behalf.
 crake: We don't hold with it, but we'd like it known that we came.
 {her} has to make a speech. She's been dreading it all week.
@@ -212,6 +219,7 @@ her: I don't want anything from the mayor. I've got my lamp. I'd like to go out 
   her [laughing]: You said that into the microphone.
   Then she kisses you. It starts out careful. It doesn't stay careful. One of her heels finds the switch.
   Lamp Nine comes on.
+  @sound effect/lamp.on
   It's a good light, warm, about the colour of toast. It gets as far as the kerb and the step and the two of you, and it doesn't look as though it means to stop.
   crake: Oh, for heaven's sake. Oh, for heaven's *sake*. Look, Duchess. Look at them. No, I'm perfectly all right, it's the *glare*.
   @earn tier/dating
@@ -223,6 +231,7 @@ her: I don't want anything from the mayor. I've got my lamp. I'd like to go out 
   She reaches past you and throws the switch, and Lamp Nine comes on, warm, about the colour of toast. When the cheer goes up she bows, twice, and it's only you who can see that her ears are still pink.
 
 # true-love | A hundred and forty-three
+@sound music/tender-night
 It's the last tram, and you've got it to yourselves. {her} is in the front seat with her feet up. You've just gone past Lamp Eight, and she's holding your hand very hard.
 her: Juno, could you stop?
 bristow: I can't stop here, it's not a stop.
@@ -256,6 +265,7 @@ her: So. Will you marry me? I'd like to be shouted at through a window with you 
     her [laughing]: Within ten working days?
     You look at Miss Tibbett. Miss Tibbett, after a struggle, says that an exception can be made.
   You kiss her. It isn't a short one. The lantern goes up like a bonfire, and every bulb on that street comes on, all hundred and forty-two of them, and nobody's touched the switch.
+  @sound effect/lamp.on
   Mrs. Ockley leans out over her cushion with a whole bag of rice.
   @if piece/opening-1 = played
     ockley: I *said* it was never the electrician! Didn't I say? I said it the minute I saw that light come up the road!

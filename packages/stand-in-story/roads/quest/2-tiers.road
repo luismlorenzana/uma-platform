@@ -2,6 +2,7 @@
 
 # met | The goose
 @place riverbank
+@sound music/chase
 There are three ways to catch a goose while you're holding up a bedsheet. None of them work. You're about to see all three.
 @if piece/opening-2 = played
   You know {her}, of course. She's the one with the ham. You've just never seen her in a sheet.
@@ -48,6 +49,7 @@ her: It's *heavy*. You carry this about on your own?
 
 # friend-1 | A bit more armour
 @place mirrorgate
+@sound music/fair
 her: I need armour. I've got eleven coppers. You're coming, because you've got an honest face, and I'll need somebody to stand in front of me while I cry.
 The shop's called *Bronwyn's Defensive Wear*. Bronwyn's a harpy. She's got a tape round her neck and pins in her feathers.
 harpy: Now, this is very popular. This is the *Valkyrie*.
@@ -89,6 +91,7 @@ her: Same time tomorrow? I need boots.
 @earn tier/friend
 
 # friend-2 | An offer in writing
+@sound music/tavern
 her: You've got to be in love with me. Right now. She's coming up the *stairs*.
 gall: {her}? Are you decent? I've brought *lilies*!
 Captain Gall has to come in sideways. She's had her hair done. She's got lilies in one fist and a document in the other.
@@ -131,9 +134,11 @@ thrupp: One bed!
 
 # friend-3 | The pit
 @place the-road
+@sound place/cave
 her: Don't touch the lever.
 You haven't touched the lever.
 her: I'm just *saying*, it's a dungeon, there's a lever, and people always, who put this rope here?
+@sound effect/fall
 And that's you both in the pit.
 It's a good one, twelve feet, straight sides. There's a skeleton at the bottom with a sandwich.
 her: I didn't touch the *lever*. I'd like that remembered. When they find us, I want it on the stone.
@@ -169,6 +174,7 @@ her: No! No, it's fine! We were just, we were keeping *warm*! What do we owe?
 thrupp: One pit.
 
 # trusted | The other version
+@sound music/tavern-below
 landlady: One more time, my loves! *The Ham of* {place}! All nineteen verses!
 The whole tavern's got its arms round itself. {her}'s chair is empty.
 You find her up on the roof with her knees under her chin. You can hear them, banging the tables.
@@ -205,6 +211,7 @@ her: Right. Verse eleven. Let's go down there and I'll show them how I *laugh*.
 @earn tier/trusted
 
 # courtship | Pistols, or something, at dawn
+@sound music/duel
 There's a note on your door with a dagger through it.
 *I CHALLENGE YOU,* it says. *THE OLD ARCHERY FIELD. DAWNBELL. COME ALONE. BRING BUTTER.*
 There's mist up to your knees. {her}'s there already, all in black, with one boot up on a tree stump.
@@ -222,6 +229,7 @@ her: That's one to me! Guard up! That's two! Now that was your *own foot*. You k
 You know that she's going to win.
 her: Loser has to tell the truth. That's the rules. I should've said. I should've said that *first*.
 And she stops. She's got you cold, she's got the point just under your chin, and any fool could see that all she has to do is push.
+@sound quiet
 She drops her sword.
 It lands on her foot.
 her: *Ow.* Oh, look at that. I've lost.
@@ -254,13 +262,14 @@ her: I love you. I'm *in* love with you. I have been since the goose. I want to 
 
 # true-love | The oath
 @place the-road
+@sound place/rain
 You'll have heard it was in a cathedral. It was a shed.
 There's a chapel by the road with half a roof, and somebody's cow in it.
 her: Don't sit down. No, do. No, stand *there*. Not near the cow.
-her: You know how the five of us swear, when we get a castle? Hand on the Crown?
-her: It's a good oath, that. *I'll hold it. I'll come when I'm called.* I'd mean it. But it's to a *building*.
+her: You know the Vow? Hand on the Crown? I say it every time we come in off the road.
+her: It's a good one, that. *I'll hold it, and I'll come when I'm called.* I mean it, too. But it's to a *hat*.
 She's got the hatbox. She's got it in both arms.
-her: I don't want to swear to a building.
+her: I don't want to swear to a hat.
 You can always hear that Crown. It rang straight through a funeral. You take off the lid, and it isn't ringing.
 her: I've got nothing written. You know me. I'll get it wrong, and I'll make a joke, and I'll have to start again.
 ? oath
@@ -279,6 +288,7 @@ her: I've got nothing written. You know me. I'll get it wrong, and I'll make a j
   - stay | Swear that you'll be standing behind her.
     her: No. Not behind. *Next* to. Say it again with next to.
     You say it again with next to.
+  @sound effect/crown.ring
   And the Crown, that's never once done as it was told, gives one note. It's low, and clear, and it goes on. Every bell in the realm picked it up, one after another, all night long, and nobody'd touched a rope.
   Then she kisses you, and the cow *moos*, and it's all back to normal.
   gall: Is it done? Did she say it? I can't *see*, there's a cow!

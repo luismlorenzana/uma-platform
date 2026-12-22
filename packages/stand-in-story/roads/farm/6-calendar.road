@@ -60,6 +60,7 @@ her: Did we win? I had my eyes shut. Is that *soup*?
 There's snow on her eyelashes. She's looking at you, though, not at the soup.
 
 # birthday | Nobody's said anything
+@sound music/street
 her: It's just an ordinary day, and I don't want any fuss.
 It's her birthday. She's told eleven people that she doesn't want any fuss.
 All morning, the street's been perfect. Nobody's said a thing. The baker's gone past with a box as big as a hat, whistling, and she never could whistle.
@@ -87,6 +88,7 @@ The lights go on. It's three tiers, and it's got her name on. It took the baker 
 
 # festival/lantern-night | One minute
 @place lantern-house
+@sound music/festival
 On lantern night the city puts itself out. Every window and shop sign, every tram, all at eight o'clock, for exactly one minute. Then the mayor lights the first lamp at the well, and it goes from hand to hand until everybody's got one.
 bristow: You've got one job, Mayor! No pressure!
 tibbett: And if it goes *out*, there's a form, but I'd really rather you didn't.
@@ -94,6 +96,7 @@ There must be ten thousand people in the square, and somebody in a bear costume,
 her: Sorry. Sorry. Coming through. I'm with the mayor. Sorry, *bear*.
 her: I brought you a dumpling. You'll be sick if you don't eat. Open. I've blown on it.
 crake: Is it nearly time? I do look forward to this. It's the one minute of the year when anybody sees it my way.
+@sound quiet
 Then the clock goes, and Lanternwell goes dark.
 It's ten thousand people breathing, and not one of them saying anything. You can see the stars come out, all at the same moment, like something being unrolled.
 Nobody can see the mayor. You're shaking so much that the lantern's rattling.
@@ -104,6 +107,7 @@ her [tender]: It's only a lamp. I'll tell you what I tell everyone. If it won't 
   It goes right across the square. You hear people start to grin.
 - hold | Hold on to her, and light it.
   You do it one-handed. You aren't letting go, and she doesn't ask for it back.
+@sound effect/lamp.on
 It lights. It lights the way it did the first morning, all at once, as if it had been waiting for you to stop worrying.
 She's the first one to hold out her wick. It takes. Her whole face comes up gold out of the dark, and she turns round and gives it to the next person, and the next, and you watch it go away from her down the hill, street after street, until there isn't a dark place left in the city.
 @if tier = dating

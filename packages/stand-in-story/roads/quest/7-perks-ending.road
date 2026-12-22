@@ -13,8 +13,10 @@ her: Did you see that? Did you *see*? I've got somebody watching, I'm being *mar
 her: Crown up, sweetheart. Next to me. Let's go and ruin somebody's afternoon.
 
 # ending | The gate, again
+@sound music/tavern
 They've got a new gate, in {place}. It's been up for a week.
 You'll remember where you were. You'd got your feet in the water. {her} had just said that she could smell pie. And then that horn went, up on the hill, and I saw her put down her glass.
+@sound effect/war.horn
 reeve: There's three *thousand* of them!
 gall: Well, don't look at *me*! I'm in a towel!
 It's a duke. He's got a real army, with maps. He's come for the castles, and the Crown, and he's starting at the beginning.
@@ -22,6 +24,7 @@ It's a duke. He's got a real army, with maps. He's come for the castles, and the
 reeve: Right! Everyone down the well!
 There's a bang, and that's your gate.
 reeve: A *week*! We'd only just *painted* it!
+@sound quiet
 I'll tell this bit straight.
 There's a hole in the wall as wide as a road. And she's gone and stood in it, in a queen's cloak, all wet at the bottom, and no boots. I'm close enough, this time, to see her legs.
 They're shaking. They work. She could have gone.
@@ -49,6 +52,7 @@ Down in the road, it's gone quiet. The duke gets out his paper. He's lost his pl
 gall: May I? Can I do it? *Please*, can I do it?
 her: Go on, then.
 gall: *You're conquered! No pushing! Kindly form a queue!*
+@sound music/festival
 And do you know, they did. They stayed to supper, all three thousand, in sittings. The duke washed up.
 her: Go on, then, Bailiff. What do we owe?
 There she is, at the end of the table. The Bill's forty feet long by now. She's gone all the way down it with her pencil, and she's just sitting there with her beautiful ears drooping.

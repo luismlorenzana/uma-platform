@@ -3,7 +3,7 @@ import { LOOKS, MOODS as ENGINE_MOODS, partOf, TOKENS as ENGINE_TOKENS, unknownT
 import { describe, expect, it } from 'vitest'
 import { beats } from '../src/beats.ts'
 import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
-import { GAMES, MOODS, type Scene, type Step } from '../src/contracts.ts'
+import { GAMES, MOODS, SOUND, soundOf, type Scene, type Step } from '../src/contracts.ts'
 import { HOLD } from '../src/hold.ts'
 import { loadRoad } from '../src/load.ts'
 import { walk } from '../src/parse.ts'
@@ -52,8 +52,23 @@ describe.each(GAMES)('%s', (game) => {
     expect(JSON.stringify(pieces.filter((piece) => piece.id.startsWith('heroine/actor-0/')))).not.toContain('fact/anyone')
   })
   it('gives a held Heroine her opening and nothing after', () => {
-    expect(roadFor(road, { id: HOLD.heroines[0]! }).map((piece) => piece.id.split('/').slice(2).join('/'))).toEqual(HOLD.serves)
+    expect(roadFor(road, { id: HOLD.heroines[0]! }).map((piece) => piece.id.split('/').slice(2).join('/')).filter((id) => !id.startsWith('battle/'))).toEqual(HOLD.serves.filter((id) => !id.endsWith('*')))
     expect(roadFor(road)).toHaveLength(beats(game).length)
+  })
+  it('hands the opening to the fight and picks it up again, with its key word named by somebody else', () => {
+    const opening = roadFor(road).find((piece) => piece.id === 'heroine/anyone/opening-2')!.data as Scene
+    const at = opening.steps.findIndex((step) => 'battle' in step)
+    expect(opening.steps[at]).toEqual({ battle: 'opening' })
+    expect(opening.steps.length - at).toBeGreaterThan(4)
+    const word = { farm: 'Spark', quest: 'Vow', cyberpunk: 'Morale' }[game]
+    const named = [...walk(opening.steps)].filter((step) => 'say' in step && step.line.includes(word))
+    expect(named.length).toBeGreaterThan(0)
+    expect(named.every((step) => 'say' in step && step.say !== 'her')).toBe(true)
+  })
+  it('asks for sounds the engine can look up', () => {
+    const sounds = pieces.flatMap((piece) => (piece.kind === 'scene' ? [...walk((piece.data as Scene).steps)].flatMap((step) => soundOf(step) ?? []) : []))
+    expect(sounds.length).toBeGreaterThan(20)
+    expect(sounds.filter((sound) => !SOUND.test(sound))).toEqual([])
   })
   it('opens a date on its day, and asks at the end of it', () => {
     const invite = roadFor(road).find((piece) => piece.id === 'heroine/anyone/date/1/invite')!.data as Scene

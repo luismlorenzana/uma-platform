@@ -13,6 +13,7 @@ her: I've got somebody to get home to, so I'd be obliged if you'd all fall down.
 her: Lantern up, my love. Let's have every light in the place on.
 
 # ending | Lamp Twenty-Two
+@sound music/street
 She reads the mayor's post at breakfast. It isn't allowed. She says that if they'd wanted it private they shouldn't have written it so interestingly.
 her: Bins. Bins. A poem about bins. Oh.
 She's stopped. She's got a piece of blue paper.
@@ -38,6 +39,7 @@ She puts her hand in her pocket and brings out something small, done up in paper
   her [tender]: There you are. That's the way.
 She does something to the fitting with a hairpin that isn't in any of the forms.
 her: Stand back a bit. No, more than that.
+@sound effect/lamp.on
 There's a bang. And then Lamp Twenty-Two comes on, warm, about the colour of toast, and you can see the whole corner: the step, the wet cobbles, a cat, and a woman in one slipper with her hand on her heart.
 Up above, a window opens. Somebody leans out to see. She hasn't got a cushion yet.
 her: You want to get yourself a cushion, love.
@@ -86,3 +88,14 @@ her: I'm not even sorry! Isn't that awful? I'd do it again. Oh, *look*.
 There's one light. It's a long way down, across all those black roofs, and it's no bigger than a crumb. She counts along with a finger on the glass.
 her: That's never Twenty-Two. How's *that* still going?
 She leans back against you, and you put your arms round her, and the two of you stand at the window in the dark and look at it.
+
+% The first fight, for the Farm's RPG: one line each, once.
+
+# battle/first-bloom | Her first colour
+her: What's this? Is this *me*? Oh, I could get used to this!
+
+# battle/first-again | Go again
+her: She's down, and I'm still *going*! Who's next?
+
+# battle/first-hint | After a loss
+her: The big one swings back first. It shows off. Get it *then*.

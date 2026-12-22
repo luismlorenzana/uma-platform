@@ -50,7 +50,8 @@ her [shy]: A spoken line, with one of the engine's moods if it needs one.
 % he = Geoffrey the pigeon          who a "he" in this piece is, so nobody thinks it's the player
 ```
 
-Also `@show splash her bloom` and `@battle opening`. There are three conditions: `piece/<id> = played`, `tier = <tier>` (true at
+Also `@show splash her bloom`, `@battle opening` and `@sound music/tender-night` (or `place/`, `effect/`, `ui/`, or `quiet`). An effect
+plays with the next line, so the checker refuses one after the last. There are three conditions: `piece/<id> = played`, `tier = <tier>` (true at
 that tier or past it), and `choice/<piece>/<choice> = <option>`.
 
 **Tokens** are the engine's: `{name}`, `{they}`, `{them}`, `{their}`, `{her}`, `{place}`, `{season}`, `{work}`, with `{They}` to
@@ -70,6 +71,20 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 What I've asked the Engine and Life tracks for is in the group's shared notes, `stand-in-story-how-to.md`. The three that matter:
 fall back to `heroine/anyone`, honour the hold, and answer `tier/<tier>` as a condition.
 
+## The first five minutes
+
+Held to [the program's first ten minutes](../../docs/ecosystem/program.md), and the checker counts it: a choice with its own answer
+inside 220 words, and the first fight inside 640, about three minutes at a phone's pace. `opening-2` hands over to the fight each
+RPG has designed and picks it up on a win. If she loses, the RPG tries again before the scene goes on.
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **The fight** | Two lost things: a small one that hops, a big one in a wedding cake | One raider captain, behind whatever her kingdom's shield is. The storyteller has heard it was a door, a wheel or a rowing boat | The last lift: a cannon on people in a stuck lift, two rigs, you on the handset |
+| **The word, after the deed** | **Spark:** it's written on the bottom of the lantern | **Vow:** the Crown won't go back in its box until she's said it | **Morale:** the ship's log reads it off her voice |
+| **How it's explained** | "It'll go down when you use it, and come up when you're happy. Like anybody's" | "It wears thin with fighting, so come in of an evening, have your supper, and say it again" | "Morale, spent. It comes back. The log recommends soup, and company" |
+
+Somebody else always says the word, once, and never with a number. She never counts it (UC34).
+
 ## Who gets the road
 
 **190 of the 200.** The road flirts from her first scene, and every date ends in a night. The other ten are drawn as girls in the
@@ -77,14 +92,16 @@ games they come from. The Farm's book once kept them as friends for that reason 
 Writing "every woman is an adult" doesn't change who the picture shows, so this pack doesn't put them in a romance.
 
 - `src/hold.ts` lists them by id: the ten the live Cyberpunk book moved from friends to routes. The compiler leaves their road out.
-- They still get `opening-1`, `opening-2` and `gathering`, which carry no romance, so they can start a story and fight.
+- They still get `opening-1`, `opening-2`, `gathering` and the `battle/` lines, which carry no romance, so they can start a story and
+  fight.
 - [Milestone 2](docs/milestone-2.md) proposes a friends' road for them, with no flirting in it.
 
 ## Uma Cyberpunk before the ship arrives
 
 It follows UC66. You're a voice in `opening-2` and `gathering`, `met` is the night she calls back, and `friend-1` is a night on her
 roofs. In `friend-2` she comes aboard and knows your voice. A piece whose place is `channel` can play before that: `talk/met/1–6`,
-`talk/friend/1–3` and `meal/1`. That's why this road has 108 pieces and the others 97.
+`talk/friend/1–3` and `meal/1`. With ten lines for its first
+fight, that makes 118 pieces. The Farm has 100 and Quest 97.
 
 ## Where it's thin
 

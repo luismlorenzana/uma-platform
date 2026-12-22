@@ -1,13 +1,14 @@
 % Uma Farm · her opening. You're with her. No courtship here (UC54): this is a street, a spoon and a very bad cake.
 
 # opening-1 | The eleventh letter
+@sound music/street
 There are eleven letters about Lamp Nine in the mayor's tray, and they get shorter. The first one begins *I am writing with regard to*. The eleventh says *Lamp. Please.*
 So you've come in person, at closing time, still carrying the Lantern House's lantern, because nobody has told you where a mayor puts it down.
 Lamp Nine stands outside {work}, in {place}. It's been dark for seven years. Tonight there's a woman up a ladder, hitting it with a wooden spoon.
 her: You're late. Hold this.
 She means the ladder. Then she passes down the glass cover, a bag of screws and half a cheese roll, and you haven't got a hand left to explain with.
 ockley: That's never the electrician, dear.
-Mrs. Ockley lives in the window over the lamp. She has a cushion for the sill, and she hasn't missed an evening since she bought it.
+Mrs. Ockley lives in the window over the lamp. She has a cushion for the sill, and a radio, and she hasn't missed an evening since she bought them.
 her: Of course it's the electrician. Who else comes out at this hour with a light?
 ockley: The mayor does.
 {her} looks down at the lantern. One of her ears goes flat, and a moment later the other one joins it.
@@ -20,69 +21,66 @@ her [shy]: I've just given the mayor my cheese roll.
   You give *Please* everything you've got. Somebody across the road claps.
   her: I was tired! The first ten had paragraphs.
   ockley: Number six had a diagram.
-her: One bulb. I'm not asking for a fountain. People come out of that door with their arms full, and they can't see the kerb.
+her: One bulb. I'm not asking for a fountain. People come out with their arms full, and they can't see the kerb.
 her: Last week it was a wedding cake.
 ockley: Three tiers. It went under the number six.
 Nobody speaks for a moment, out of respect.
-her: So I got a ladder. I'm not proud of it, it's a borrowed ladder, but I thought if nobody's coming I might as well have a go at it myself.
-You lift the lantern so she can see the fitting. It's only a small light. It gets as far as her hands, and the spoon, and a smudge on her nose that nobody's told her about.
-Above it, Lamp Nine flickers.
-her [happy]: Ha! Did you see that? Did *everybody* see that?
-Everybody did. Then the red goes out of the postbox.
-It goes the way water goes out of a bath. The postbox, then the geraniums, then Mrs. Ockley's cushion, all down to one flat grey. The tram bell stops halfway through a note.
-Lamp Nine comes on. It's the wrong light, and it's pointing at the kerb.
+You lift the lantern so she can see the fitting. It finds a smudge on her nose that nobody's told her about.
+@sound quiet
+Then Mrs. Ockley's radio stops, halfway through a trombone.
+@sound effect/colour.drain
+The red goes out of the postbox, the way water goes out of a bath. Then the geraniums. Then the cushion, all down to one flat grey.
 ockley [surprised]: {her}, dear? I can't hear the street. I can always hear the street.
 her: Mrs. Ockley. Shut the window.
-Something's standing up out of the gutter. It's made of everything anyone ever dropped there, seven years of it: umbrellas, odd gloves, door keys. On its head, at an angle, it's wearing the middle tier of a wedding cake.
+There are two things standing up out of the gutter. The small one's an umbrella, and it hops. The big one's made of everything else that anybody ever dropped there, gloves and hats and door keys. On top, at an angle, it's wearing the middle tier of a wedding cake.
 {her} gets down off the ladder. She hasn't let go of the spoon.
 her [determined]: Oh, no, you don't. That cake took the baker *four days*, and she cried in my doorway, and you can take it *off*.
 
-# opening-2 | Lamp Nine, lit
-Nobody's told you about the Hollow. Later there'll be a leaflet. For now there's a grey street, the grey's coming up the steps of {work}, and there are five people still inside.
+# opening-2 | Lights the Spark
+The grey's coming up the steps of {work}, and there are people still inside.
 her: Right. The back door sticks, so you have to kick it and then lift, and don't look at me like that, Mayor, because it was in letter four!
-Umas run. You knew that, the way you know that fish swim. You've never stood next to it. She's over the road before the ladder has finished falling down.
-Two come out holding her hands. One comes out over her shoulder.
-her: No! No hats! I'll *buy* you a hat, get in the baths and stay there!
-That's four. The fifth has stopped on the top step, staring at the thing in the road.
-It's very near. It puts a glove on the wall, and the wall forgets it was ever blue.
-her: Hey! Umbrellas! Over here, you great cupboard, that's not your wall!
-It turns round. It hasn't got a face, only cake.
-The spoon breaks on the first swing. {her} looks at the handle. She looks at the woman on the step, who can't move. Then she stands in front of her with nothing in her hands at all.
+Umas run. You knew that. You've never stood next to it.
+Two come out holding her hands. One comes out over her shoulder. The last has stopped on the top step, staring.
+her: Hey! You! The *hatstand*! Over here, that's not your wall!
+They turn round. The spoon breaks on the first swing. {her} looks at the woman on the step, who can't move. Then she stands in front of her with nothing in her hands at all.
 ? light
 - raise | Raise the lantern as high as it goes.
   The light goes over the road like a thrown rope, and she catches it.
   her: Whatever that was, keep doing it!
 - run | Run to her with it.
-  You aren't an Uma. It takes you four seconds to cross a road, and she spends all four of them between you and the thing.
+  You aren't an Uma. It takes you four seconds to cross a road, and she spends all four of them between you and the pair of them.
   her: That was *stupid*. Stay close.
-There's a charm on her key ring, the sort you stop noticing. It's burning. It isn't hot. She looks at it as if it's just said her name.
-She shuts her fist on it.
+There's a charm on her key ring, the sort you stop noticing. It's burning. She shuts her fist on it.
 @show splash her bloom
+@sound effect/bloom
 Colour!
-Up her arms like a struck match. Down her back like a dropped bolt of silk. Ribbon, boots, an unreasonable bow. It's nobody's colour but hers, and the paving stones see it and remember their own: red, gold, blue.
+Up her arms like a struck match. Down her back like a dropped bolt of silk. Ribbon, boots, an unreasonable bow. It's nobody's colour but hers.
 ockley: Oh, very nice! Turn round, dear!
 her [surprised]: I'm a bit *busy*, Mrs. Ockley!
 @battle opening
-It comes apart all at once, the way a full wardrobe does. Forty umbrellas hit the road. The grey runs down the drain after them, and the tram bell finishes its note.
-{her} is standing on top of Lamp Nine on one foot, and nobody's more surprised about it than she is.
+The small one gives a hop, and folds itself up. The big one comes apart all at once, the way a full wardrobe does. The grey runs down the drain, and the radio finishes its trombone.
+@sound music/street
 her: Did anyone see how I got up here? Because I didn't.
-Below her, people have started picking through the heap. There's a very small trumpet, and three of them claim it.
+She's on top of Lamp Nine, on one foot. Below her, people have started picking through the heap. There's a very small trumpet, and three of them claim it.
 ockley: My glove! That's my good left glove, I haven't seen it for nine winters. Hello, you.
-Lamp Nine is still broken.
-her: Well, that's what's the matter with it, then. I'd put it down to the wiring.
-She climbs down. The ribbons go out one by one, and then she sits on the kerb, suddenly, like a puppet at the end of a show. Her hands are shaking. She looks at them with real annoyance.
+{her} climbs down. The ribbons go out one by one, and then she sits on the kerb, suddenly, like a puppet at the end of a show. She opens her hand. The charm's still lit. It's lower than it was.
+ockley: That'll be your Spark, dear.
+her: My *what*?
+ockley: It's written on the bottom of the lantern. I've read it from up here for years. Turn it over, Mayor.
+You turn it over. *LIGHTS THE SPARK,* it says. *DOES NOT KEEP IT.*
+ockley: There you are. It'll go down when you use it, I expect, and come up when you're happy. Like anybody's.
 her: Mayor. Be honest. Is my tail still on fire?
 ? tail
 - no | Tell her no.
   her: Good. I'd like it noted that I asked calmly.
 - bit | Tell her only a bit.
-  She checks so fast that she nearly falls off the kerb. Then she looks at you, and then she laughs until Mrs. Ockley asks if she's all right.
-The lantern ought to have settled by now. It hasn't. The flame's leaning, if a flame can lean: towards the hill, then the river, then two places more.
+  She checks so fast that she nearly falls off the kerb. Then she looks at you, and laughs until Mrs. Ockley asks if she's all right.
+The lantern ought to have settled by now. The flame's leaning, if a flame can lean: towards the hill, then the river, then two places more.
 her: Four. It's pointing at four things. What has it got to point at?
-Up on the hill, a long way off, something goes off like a firework, and it isn't a firework.
 
 # gathering | Five chairs
 @place lantern-house
+@sound music/kitchen
 The Lantern House has one kitchen, one table and five chairs that match. You'd wondered about the five.
 {ally1} gets there first, out of breath, with half a ribbon in her hair and a very good reason for it.
 ally1: I was jogging.

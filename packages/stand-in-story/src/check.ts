@@ -1,10 +1,10 @@
 // The checker: every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine
 // can see, and voice.md's numbers are met. A person still reads it: see docs/reading.md.
 import { readFileSync } from 'node:fs'
-import { GAMES, type Game, type Step } from './contracts.ts'
-import { beats, TIERS, type Beat } from './beats.ts'
+import { GAMES, soundOf, type Game, type Step } from './contracts.ts'
+import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import type { Book } from './books.ts'
-import { flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
+import { before, flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
 import { walk, type ParsedPiece } from './parse.ts'
 import { TOKENS, tokensIn } from './tokens.ts'
 
@@ -56,6 +56,14 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
     checkPiece(piece, beat, book, byId, add)
   }
 
+  // The first ten minutes (docs/ecosystem/program.md): a choice inside the first minute, a fight inside three.
+  const [first, second] = [byId.get('opening-1'), byId.get('opening-2')]
+  if (first && second) {
+    const choice = before(first.scene.steps, 'choice'), fight = longest(first.scene.steps) + before(second.scene.steps, 'battle')
+    if (choice > PACE.choice) add('opening-1', 'pace', `${choice} words before the first choice, not ${PACE.choice} at most`)
+    if (fight > PACE.fight) add('opening-2', 'pace', `${fight} words before the first fight, not ${PACE.fight} at most`)
+  }
+
   const foreign = Object.entries(names.owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, list]) => list)
   for (const piece of pieces) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book (UC13)`)
@@ -81,6 +89,8 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
   if (count < beat.words[0] || count > beat.words[1]) add(piece.id, 'length', `${count} words, not ${beat.words.join('–')}`)
   if (place !== 'here' && !book.places.some((entry) => entry.id === place)) add(piece.id, 'place', `no place called ${place}`)
 
+  // The engine plays an effect with the next line, so one after the last line is never heard.
+  if (soundOf(steps.at(-1)!)) add(piece.id, 'sound', 'a sound after the last line is never heard')
   if (beat.battle && !all.some((step) => 'battle' in step)) add(piece.id, 'battle', 'the first fight is missing')
 
   // Choices: every option is a different thing to do, and every one is answered.

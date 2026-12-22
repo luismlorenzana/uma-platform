@@ -8,9 +8,9 @@ export const HOLD: Hold = {
     'hi3-cosmic-expression', 'pc-105901', 'pc-100201', 'gbf-kaguya', 'pc-106401',
     'pc-106101', 'pc-104401', 'pc-107001', 'pc-106001', 'gbf-djeeta',
   ],
-  serves: ['opening-1', 'opening-2', 'gathering'],
+  serves: ['opening-1', 'opening-2', 'gathering', 'battle/*'],
   why: 'Drawn as a girl in her source games, so the stand-in romance is not for her.',
 }
 
 export const isHeld = (heroine: string, piece: string, hold: Hold = HOLD): boolean =>
-  hold.heroines.includes(heroine) && !hold.serves.includes(piece)
+  hold.heroines.includes(heroine) && !hold.serves.some((name) => name === piece || (name.endsWith('/*') && piece.startsWith(name.slice(0, -1))))

@@ -69,7 +69,7 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
       const first = scene(id.replace('/invite', '')), then = scene(id)
       const moved: Step[] = then.place === first.place || then.place === 'here' ? [] : [{ place: then.place }]
       out.push(piece(id, 'scene', { ...first, cast: [...new Set([...first.cast, ...then.cast])], steps: [...first.steps, ...moved, ...then.steps] }))
-    } else if (id.startsWith('perk/')) {
+    } else if (id.startsWith('perk/') || id.startsWith('battle/')) {
       const [line] = scene(id).steps
       out.push(piece(id, 'line', line as Piece<'line'>['data']))
     } else out.push(piece(id, 'scene', id === 'ending' ? scene(id, [{ earn: 'ending' }]) : { ...scene(id), ...(id.endsWith('/night') && { time: 'night' }) }))

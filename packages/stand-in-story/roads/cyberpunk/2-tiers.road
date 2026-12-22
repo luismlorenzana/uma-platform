@@ -3,7 +3,9 @@
 
 # met | The same voice
 @place channel
+@sound place/channel
 0140. The bridge. One chair, one light. There's a whole ship behind you, and you could count who's in it on one hand.
+@sound effect/radio.open
 Click.
 her: Is that the one who sounds like somebody reading out a bus timetable?
 ? me
@@ -14,7 +16,7 @@ her: Is that the one who sounds like somebody reading out a bus timetable?
   her: I meant it nicely. It's a very *good* timetable.
 % he = a man who sells fish
 @if piece/opening-2 = played
-  her: You counted for me. In the yard. I never saw who I was saying thank you to, and it's been driving me up the *wall*. I am up the wall, actually. I'm on a roof.
+  her: That was you, in the yard. You told me where to stand, and there's thirty people having their supper tonight. And you never said who you *were*, and it's been driving me up the wall. I am up the wall, actually. I'm on a roof.
 @else
   her: I heard you on here. You were talking some woman through a pump, and you never raised your voice, and I thought, I wonder who that is. I'm on a roof, I've got time to wonder.
 her: There's an old camera up here, on a mast. It's just turned round. Is that *you*? ...All right. You can look. I'm the one with the soup.
@@ -42,6 +44,7 @@ Click.
 
 # friend-1 | Sixty drops
 @place channel
+@sound place/roof
 2330. She's breathing hard. There's wind on the line.
 her: Are you any good with maps?
 ? maps
@@ -61,6 +64,7 @@ her: I'm *looking* at it, Timetable. There's a hole with a pigeon in it.
   her: That's nothing. That's, how many of me is that?
 her: Count me in. I like it when you count. Don't do it quickly.
 Three. Two.
+@sound quiet
 You hear her feet. Then you don't.
 It's a long time. It's about a second.
 her: *HA!*
@@ -86,6 +90,7 @@ her: I don't usually take anyone. On that round. I didn't think that I'd want to
 
 # friend-2 | Lap forty
 @place ring
+@sound place/ship
 The ship got there. It took its time. There were five of them, stood in a door, and eighty more behind.
 0310. They've been aboard for nine hours, and you haven't gone down yet. You've been picking up a coffee and putting it down again.
 The ring corridor goes all the way round, and there's never anybody in it.
@@ -135,6 +140,7 @@ You open it by hatch nine. It's one line, and the spelling's dreadful. *Dear Tim
 
 # friend-3 | Five
 @place bridge
+@sound place/channel
 2340. The bridge. Five went out. There's nothing on the channel but hiss.
 ally1: *—stretch, this is boat. We've got a hole in us, and we've got a tail. Count's coming.*
 ally2: *Two here.*
@@ -172,11 +178,13 @@ her: I could hear you. The whole way in. You were doing the *timetable* voice.
 - late | Tell her that she's an hour and forty late.
   her: Put it on my form.
 She drinks your coffee, cold. Then she puts her forehead down on your shoulder, hard, like somebody shutting a door with it.
+@sound quiet
 Four seconds.
 her: Five. That's what you're waiting for, isn't it? I'm saying it. *Five.*
 
 # trusted | The light
 @place her-cabin
+@sound place/ship
 0420. You've been to the ring corridor. She isn't in it.
 her: It's open. Mind the step.
 The lights are off. She's on the deck with her back to the bunk. There's a red light, down low, going on and off.
@@ -207,6 +215,7 @@ That's all of it. She puts her hand over the light, and you can see it through h
 She puts her foot in your lap. She turns her head, and looks hard at the wall.
 her: Talk. No, don't talk. Just do it. If it hurts, I'm going to say something about your ship.
 It takes a long time. She says something about your ship.
+@sound effect/band.off
 Then there's a very small click. The light goes out.
 her: Is that it? Is it off? I can't look.
 her: That's horrible. It feels like there's a *draught*.
@@ -221,6 +230,7 @@ her: You can't tell them.
 
 # courtship | Ninety seconds
 @place bridge
+@sound place/ship
 log: Jump in five minutes. All hands. For ninety seconds there will be no light, no channel and no log. Please hold on to something.
 her: I'm checking that rail.
 She's no reason to be on the bridge. {ally1}'s at the helm, looking very hard at nothing.
@@ -231,6 +241,7 @@ her: If somebody wanted to say something.
 log: Six. Five.
 her: And not have it *written* down.
 log: Two.
+@sound quiet
 Dark. It's like being inside a stone.
 her: Right. I've got ninety seconds. I've practised, it takes eleven, and don't say anything, because I'll lose my place.
 ? dark
@@ -242,6 +253,7 @@ her: Right. I've got ninety seconds. I've practised, it takes eleven, and don't 
 her: I love you. I'd like to be with you. Not aboard, I'm already *aboard*. I mean with.
 It's the first time you've ever heard her rush.
 her: That's it. That was nine. I left out a joke.
+@sound place/ship
 And the lights come up. There are eleven people on that bridge, every one of them very busy with something.
 log: Jump complete. Seventy-one seconds.
 her: You said *ninety*.
@@ -271,6 +283,7 @@ her: I love the Captain. I'm asking {them} out. You can put it under *navigation
 
 # true-love | Entry
 @place ring
+@sound place/ship
 Free watch. The ring corridor's full, and they've all got tools.
 ally2: We're doing the lights.
 ally3: I'm doing the, this. This panel.
