@@ -1,6 +1,6 @@
 // One function: ask for a slot, get a picture. It never throws, never waits and never says no.
 import { chooser, hash, isLook, lookOf, moodOf, type ArtSlot, type Game, type Look, type Mood } from './ids.js'
-import { friendly, isFriend } from './friends.js'
+import { friendly } from './friends.js'
 import { personOf, type Theme } from './person.js'
 import { foeLook, foeParts } from './foes.js'
 import { ATTACK, castSet, foeSet, heroineTraits, type RigPart, type Shield, type SpriteRequest, type Weapon } from './sprites/index.js'
@@ -19,7 +19,6 @@ import { sheet } from './draw/pixels.js'
 import { slotKind } from './slots.js'
 
 export { ART_KINDS, GAMES, isLook, lookOf, LOOKS, moodOf, MOODS, type ArtKind, type ArtSlot, type Game, type Look, type Mood } from './ids.js'
-export { isFriend } from './friends.js'
 export { personOf, type Person, type Theme } from './person.js'
 export * from './slots.js'
 export { PLACE_KINDS, saysPlace, type PlaceKind } from './draw/place.js'
@@ -72,7 +71,7 @@ const PARTY_ARMS: Readonly<Record<Game, readonly Weapon[]>> = { farm: ['wand', '
 export const usualWeapon = (game: Game, id: string): Weapon => chooser('arms/' + id).pick(PARTY_ARMS[game])
 
 /** The slot she's drawn for. The layer honours the eligibility list together with the game’s own restrictions. */
-const kept = (slot: ArtSlot, o: StandInOptions): ArtSlot => (isFriend(slot.subject) || o.friendsOnly || o.known?.(slot.subject)?.friendsOnly ? friendly(slot) : slot)
+const kept = (slot: ArtSlot, o: StandInOptions): ArtSlot => (o.friendsOnly || o.known?.(slot.subject)?.friendsOnly ? friendly(slot) : slot)
 /** The stand-in story's townsfolk, by id. A game's own `known` comes first. */
 const TOWN: Readonly<Record<string, SpriteRequest['people']>> = { ockley: 'elf', tibbett: 'dryad', crake: 'elf', bristow: 'orc', teacher: 'siren', steward: 'human', chandler: 'human', thrupp: 'rabbit', gall: 'orc', landlady: 'human', reeve: 'human', harpy: 'harpy', 'player-queen': 'human', hill: 'dragon', dace: 'human', noor: 'human', cook: 'human', constable: 'human', noodles: 'human', docker: 'human' }
 /** Speakers that aren't anyone: a loudspeaker, a recorder. */

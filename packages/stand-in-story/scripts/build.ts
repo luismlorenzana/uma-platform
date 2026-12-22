@@ -1,8 +1,8 @@
 // node scripts/build.ts [--names | --roster] [--out <folder>]
 // Checks the roads, then writes one pack a game, in the folder layout a game serves: <out>/<game>/stand-in.json and what it
 // points at. Copy <out>/<game> into a game's git-ignored content/next/ to play it.
-// --names adds the 200 Heroines' names, so a game can offer them; they share one road (needs uma-engine 0.3.0).
-// --roster also makes a road out to each of them, with her four friends' names. Both hold franchise names: private.
+// --names includes the private roster and shared opening and battle scenes.
+// --roster also personalizes those scenes with party members’ names. Both outputs stay private.
 import { rmSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { checkPieces } from '@luismlorenzana/uma-engine'

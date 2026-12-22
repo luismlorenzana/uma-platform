@@ -1,7 +1,6 @@
 # Who has no romance: the wider list (22 December 2026)
 
-From the Uma Stand-in Story session, on the program's word. It's on my branch only (`claude/stand-in-story-next`, not pushed), in
-`packages/stand-in-story/src/hold.ts`, until the owner says what happens to that file on `main`. Ids only.
+Preliminary portrayal notes from the Uma Stand-in Story session. Human review is pending.
 
 **The test:** a school student, a child or a teenager in the game she comes from, or drawn as one. Our own text giving an age doesn't
 change it. Unclear, or not known well enough, means held. I judged from what I know of those games; nobody has checked it against a source.
@@ -30,8 +29,5 @@ change it. Unclear, or not known well enough, means held. I judged from what I k
 
 ## What the other tracks need to know
 
-- **Life** keeps ten in `HELD` (`packages/life/src/held.ts`), and **the art** keeps ten in `friends.ts`. Both need these 132, and their
-  tests compare with my file, so they'll fail until the three match.
-- **The engine** reads the list from the pack, so it needs nothing. A pack built before this carries the list of ten: don't use one.
-- **Friends in the background:** a pack built with `--roster` put her four friends, by name, into date scenes. Held women are out of those
-  now, on my branch. The live books' own scenes aren't covered by any of this.
+- Review the portrayal evidence before authorizing courtship in an authored release. Verify that the story and art use the same approved eligibility.
+- Apply portrayal eligibility to supporting characters who appear in relationship scenes.

@@ -25,7 +25,7 @@ is no 0.3.0 of the engine). The shapes are in
 - **`story/done` has `again`.** It's true only when the scene has already given everything it gave this time, so a "not yet" that
   becomes a yes another day still counts.
 - **Sound names:** as slots, `day.turn` is `effect/day.turn`. `day.turn` and `day-turn` find the same sound. Music is `music/fight`.
-- **The ten held Heroines (UC68):** the engine drops their romance pieces and refuses their romance pictures, whoever wrote
+- **Portrayal eligibility (UC68):** the engine drops their romance pieces and refuses their romance pictures, whoever wrote
   them. If your screen draws her itself, ask `about.friendsOnly(id)` or pass it on.
 - **After a story's fight the engine doesn't tell Life.** Your RPG's module sends `battle/done` itself.
 - **Perk pieces are `perk/true-love`.** The first contracts page said `perk/trueLove`, which made her whole part unreadable.

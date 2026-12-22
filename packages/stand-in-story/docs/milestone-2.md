@@ -9,7 +9,6 @@
 - **Then temperaments.** One voice is thin across 200 women. The road holds up, and *she* is the part that repeats.
 - **Then the party's chapters and their foes,** because each RPG needs words around its battles.
 - **Then townspeople and festivals,** which make a calendar feel like a place.
-- **A complete friendship road** for current relationship eligibility is written (UC68).
 
 ## 0. What the other tracks already need
 

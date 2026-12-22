@@ -1,4 +1,4 @@
-import { bondOf, DATE_KINDS, DAY_MOODS, HELD, isHeld, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
+import { bondOf, DATE_KINDS, DAY_MOODS, isHeld, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
 import type { HeroineId, Library, PieceId, PieceKinds, StoryState } from '@luismlorenzana/uma-engine'
 import { heroinesOf, useNext } from '@luismlorenzana/uma-engine/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -95,7 +95,7 @@ async function newsIn(library: Library): Promise<Paper[] | undefined> {
 }
 
 const ROMANCE = /^heroine\/[^/]+\/(?:courtship|true-love|date\/|talk\/(?:dating|true-love)|perk\/(?:dating|true-love))/
-/** Whether a pack has a friendship written for her. A road with a courtship in any layer is a romance from its first scene, so none of it is. */
+/** A courtship scene in any layer makes this character’s scenes ineligible for this portrayal. */
 async function friendly(library: Library, id: HeroineId): Promise<boolean> {
   const part = `heroine/${id}`
   if (!(await library.list(part).catch(() => [])).some((r) => r.id === `${part}/met`)) return false
@@ -108,7 +108,7 @@ async function friendly(library: Library, id: HeroineId): Promise<boolean> {
 
 /**
  * Everyone who's held, and whether her own part has a first meeting in it. The pack's `serves` says only what she gets of the
- * road anyone can borrow; the ten have a friendship road of their own (UC68).
+ * road for every portrayal. Use each character’s authored scenes when eligible (UC68).
  */
 export async function heldIn(library: Library, ids: readonly HeroineId[]): Promise<Map<HeroineId, boolean>> {
   const rows = await library.list('hold').catch(() => []), held = new Map<HeroineId, boolean>()
@@ -116,7 +116,6 @@ export async function heldIn(library: Library, ids: readonly HeroineId[]): Promi
     const data = (await library.find(row.id, 'hold').catch(() => undefined))?.data
     for (const id of data?.heroines ?? []) held.set(id, false)
   }
-  for (const id of HELD) held.set(id, false)
   await Promise.all(ids.filter((id) => held.has(id)).map(async (id) => held.set(id, await friendly(library, id))))
   return held
 }

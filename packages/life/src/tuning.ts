@@ -26,7 +26,7 @@ export interface Tuning {
   moods: readonly DayMood[]
   waysOffered: number
   pace: Readonly<Record<RoadStep, Pace>>
-  /** A friendship's ending comes some time after Trusted, not the morning after (LF35). */
+  /** Together time needed after Trusted when courtship content is unavailable (LF35). */
   friendEnding: Pace
 
   /** Her bar's points for each thing you do together. */

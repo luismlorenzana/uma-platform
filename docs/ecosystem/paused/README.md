@@ -6,13 +6,9 @@
 
 ## Fix these first
 
-1. **uma-platform's `main` doesn't build.** `packages/stand-in-story/src/hold.ts` was deleted on 22 December (`62d3ff0`) and
-   five files import it, so CI and every package release fail. The wider list is on `claude/stand-in-story-next`. Whether it
-   goes back is the owner's decision.
-2. **Don't put `/next` live on the published packages.** uma-life 0.6.0 and uma-stand-in-art 0.3.0 hold only ten Heroines out of
-   romance. The check of all 200 holds 132 ([the list](no-romance-list.md)): school students, children and teenagers in their
-   source games, or drawn as one, and everyone unclear. The other 68 need a person's look before any romance is offered.
-3. **The 21 story files already in the three private buckets** (`next/` in each) were built with the list of ten. Don't use them.
+1. **Keep the rebuild paused.** Finish portrayal review and verify the pack restrictions before resuming work on live releases.
+2. **Keep the published packages out of live games.** The broader [portrayal audit](no-romance-list.md) is an initial review. A person must confirm eligibility before offering courtship.
+3. **Replace the existing story packs** in the three private buckets before using the rebuild.
 4. **The live books still mark all 200 as romance,** and hold 181 finished pictures of held women in swimwear, sleepwear, cabin
    clothes or wedding dresses ([by id](held-finished-pictures.md)). Recommended: take both out. Nothing has been changed.
 
@@ -25,7 +21,7 @@ All three live games run the RPG work merged up to the pause, unlinked, so playe
 
 | Work | Branch | State | Left to do |
 |---|---|---|---|
-| **Stand-in story** | uma-platform `claude/stand-in-story-next` (`a7d6bbe`) | The 132 held and the 68 named in the pack; temperaments for the Farm's first friendship scenes | Temperaments for the rest. Can't land until `hold.ts` is settled |
+| **Stand-in story** | uma-platform `claude/stand-in-story-next` (`a7d6bbe`) | The 132 held and the 68 named in the pack; temperaments for the Farm's first friendship scenes | Temperaments for the rest and review of eligibility before shipping |
 | **Engine 0.3.2** | uma-platform `claude/engine-0.3.2` (`ae84ada`) | Friendship is the default; only a cleared Heroine can be courted. 102 tests pass | Land it with the story branch, then release |
 | **Life 0.6.1** | uma-platform `claude/life-fit` (`e8cf61e`) | The 132 held, festival dates (UC69), five layout fixes | Hold by default, read the engine's `friendsOnly`, two small layout slips, then a pull request |
 | **Stand-in art 0.3.1** | uma-platform `claude/stand-in-art-8b2a68`, [pull request 197](https://github.com/luismlorenzana/uma-platform/pull/197) | The 132 held, and anyone nobody has judged | Merge once `main` builds |

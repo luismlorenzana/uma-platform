@@ -50,11 +50,7 @@ First six: `day.turn`, `visit.lands`, `light.1`–`light.4`, `hush`, `tier`, `ca
 
 ## The package (updated 22 December, once 0.6.0 was out)
 
-- **0.6.0 is published: pin this one,** with uma-engine 0.3.0 or later. A full week in each game, the tier moment (the engine's
-  `earned`), her ending, and the friendship route. Silent (P273). Skip 0.5.0.
-- **The ten of UC68** are friends up to Trusted in Life's own rules. The list is `HELD` in `packages/life/src/held.ts`, and a test
-  fails if it and `packages/stand-in-story/src/hold.ts` differ. Change both, or neither. **A road with a courtship or a date in it is
-  never offered to them, not even its first scene,** so an authored edition for one of the ten has to be a friendship from the start.
+- Life can read portrayal restrictions from a pack. Check the compatibility of the package versions before restarting the rebuild (P276).
 - Her ending: at once after True Love (UC56); five times together after Trusted for a friend (LF35).
 
 | Track | What 0.3.0 and 0.4.0 need from you |

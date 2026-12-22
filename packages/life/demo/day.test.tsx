@@ -11,7 +11,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension } from '../src/react/index.js'
 import { DAY_MOODS } from '../src/index.js'
 import { drawnLayer } from './draw.js'
-import { demoPack, demoPieces, HELD } from './pack.js'
+import { demoPack, demoPieces } from './pack.js'
 
 let root: Root | undefined
 afterEach(() => { act(() => root?.unmount()); document.body.innerHTML = '' })
@@ -90,7 +90,7 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
 })
 
 it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a story is missing', { timeout: 30_000 }, async () => {
-  const road = forAnyone()
+  const road = forAnyone({ 'hold/stand-in': ['hold', { heroines: ['petra'], serves: [] }] })
   // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
   for (const p of road) if (/\/(met|friend-1|meal|talk\/met)/.test(p.id)) (p.data as { place: string }).place = 'channel'
   await start('cyberpunk', /^Runa/, road)
@@ -109,7 +109,7 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   await tap(/^MoraleThere|Go on/); await read()
 
   // The sample portrayal has restricted relationship content.
-  await tap(/^Everyone$/); await type('.ul-find input', HELD); await tap(/^Petra/)
+  await tap(/^Everyone$/); await type('.ul-find input', 'petra'); await tap(/^Petra/)
   expect(shown('.ul-page')).toContain('Her story isn’t here yet')
   expect(shown('.ul-page')).not.toContain('Same time tomorrow')
   vi.unstubAllGlobals()

@@ -19,10 +19,7 @@ const sounds = createStandInSounds('farm')                                      
   her first scene all fill in, and she stands in the place as a cut-out. Through `known(id)` you can pass:
   - `theme`: her colours, from `Person.colour`. Without it her id picks.
   - `people`, if you ever know it. The story's townsfolk are built in.
-- **Only the 68 cleared Heroines are ever drawn in a romance (UC68), from 0.3.1.** Everyone else is a friend: the 132 held, and any id
-  nobody has judged. Nothing to wire, and nothing can switch it off. A date, wedding, swimwear or sleepwear picture of one comes back as
-  day clothes or an evening with everyone, and she's left out of the background of somebody else's. 0.3.0 and 0.2.1 only know the first
-  ten, so **don't pin them for anything new: wait for 0.3.1.** The ids are in `no-romance-list.md`. If that list changes, tell me.
+- **Portrayal eligibility (UC68):** pass the engine’s portrayal restriction to the art layer. Review eligibility before offering date, wedding, swimwear, or sleepwear imagery. See the [portrayal audit](no-romance-list.md).
 - **Engine, sounds:** `sounds.index` is a `SoundIndex`, and `sounds.read(path)` makes the WAV when it's first played. Your
   `openGame` only takes sound layers from packs, so it needs a small opening: add `sounds.index` to `createSound`'s layers, and read
   its paths with `sounds.owns(p) ? sounds.read(p) : read(p)`. I haven't run that half. Make music in a worker: a layer takes up to a

@@ -3,25 +3,25 @@
 import { createHash } from 'node:crypto'
 import { buildPack } from '@luismlorenzana/uma-engine'
 import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
-import { beats, friendBeats, type Tier } from './beats.ts'
+import { beats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
-import { HOLD, isFriend, isHeld } from './hold.ts'
 import { walk } from './parse.ts'
 import { ALLIES, type Ally } from './tokens.ts'
 
 /** Who the road is made out to. `anyone` is the copy every Heroine can fall back to. */
 export interface RoadFor { id: HeroineId; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>> }
+const SHARED_SCENES = ['opening-1', 'opening-2', 'gathering']
+
 export const ANYONE: RoadFor = { id: 'anyone' }
 
 /** One Heroine in the private roster: names never sit in git, so they come from the machine that builds the pack. */
 export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string }
 
-/** Her whole road, as the engine's pieces. A held Heroine gets what the hold serves, then the friendship road. */
+/** Her whole road, as the engine's pieces. */
 export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   const { book, game } = road
-  const friend = isFriend(who.id)
-  const sheet = friend ? [...beats(game).filter(({ id }) => !isHeld(who.id, id)), ...friendBeats(game)] : beats(game)
-  const written = friend ? [...road.pieces.filter(({ id }) => !isHeld(who.id, id)), ...road.friends ?? []] : road.pieces
+  const sheet = beats(game)
+  const written = road.pieces
   const byId = new Map(written.map((piece) => [piece.id, piece.scene]))
   const at = (name: string) => `heroine/${who.id}/${name}`
   const fact = (name: string) => `fact/${who.id}.${name.replaceAll('/', '-')}` as const
@@ -71,14 +71,13 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
       out.push(piece(id, 'line', line as Piece<'line'>['data']))
     } else out.push(piece(id, 'scene', id === 'ending' ? scene(id, [{ earn: 'ending' }]) : { ...scene(id), ...(id.endsWith('/night') && { time: 'night' }) }))
   }
-  for (const { id, data } of (friend ? road.friendDays : road.days)?.tells ?? []) out.push(piece(id, 'tell', data))
+  for (const { id, data } of road.days?.tells ?? []) out.push(piece(id, 'tell', data))
   return out
 }
 
 /**
- * Every piece of one game's stand-in pack: its people, its places and the road. With a roster, everyone's name too, and with
- * `each` a road made out to each of them. Without `each`, the engine (0.3.0) makes `heroine/anyone` out to whoever has none,
- * and the friendship routes are materialized for the relevant authored portrayals.
+ * The anonymous pack is a reading sample. Named entries get only the shared scenes while their portrayals await review.
+ * With `each`, those scenes use her party's names.
  */
 export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
   const { book } = road
@@ -91,11 +90,20 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each
   ]
   const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
   const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
-  const roads = roster.filter(({ id }) => each || isFriend(id)).map((her) => {
-    const four = roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4)
-    return roadFor(road, { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) })
+  if (!roster.length) return [...people, ...places, ...news, ...roadFor(road)]
+
+  const serves = [...SHARED_SCENES, 'battle/*']
+  const policy: Piece = { id: 'hold/stand-in', kind: 'hold', source, data: { heroines: roster.map(({ id }) => id), serves } }
+  const shared = new Set(SHARED_SCENES)
+  const roads = roster.flatMap((her) => {
+    const allies = each ? roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4) : []
+    const who = { id: her.id, allies: Object.fromEntries(allies.map(({ id, name }, i) => [ALLIES[i]!, { id, name }])) }
+    return roadFor(road, who).filter(({ id }) => {
+      const name = id.slice('heroine/'.length + her.id.length + 1)
+      return shared.has(name) || name.startsWith('battle/')
+    })
   })
-  return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
+  return [...people, ...places, ...news, policy, ...roads]
 }
 
 export async function compile(road: Road, roster: readonly RosterEntry[] = [], each = true) {

@@ -105,27 +105,3 @@ export function beats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
     ...numbered(COUNTS.afters, (n) => ({ id: `after/${n}`, part: 'ending' as const, does: 'Life goes on, and it is good', words: [60, 220] as [number, number] })),
   ]
 }
-
-const TALK = 'A minute with her. Somebody wants something, and it turns once'
-/** The friendship road (src/hold.ts): the same shape as far as Trusted, then an ending about the two of you as friends. */
-export function friendBeats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
-  return [
-    { id: 'met', part: 'tiers', does: 'She has started something daft, on her own, and there is room in it for one more', words: [220, 560], earns: 'met', choice: true },
-    { id: 'friend-1', part: 'tiers', does: 'The first time you do it together, and it is better with two', words: [230, 560], earns: 'friend', choice: true },
-    { id: 'friend-2', part: 'tiers', does: 'Other people find it. She is generous about it', words: [230, 560], choice: true },
-    { id: 'friend-3', part: 'tiers', does: 'A long night, and you both see it through', words: [230, 560], choice: true },
-    { id: 'trusted', part: 'tiers', does: 'What it was like before you came, which she tells nobody. The jokes stop', words: [260, 600], earns: 'trusted', choice: true },
-    ...(['met', 'friend', 'trusted'] as const).flatMap((tier) => numbered(COUNTS.talksPerTier, (n): Beat => ({ id: `talk/${tier}/${n}`, part: 'talks', does: TALK, words: [35, 220] }))),
-    ...numbered(COUNTS.meals, (n): Beat => ({ id: `meal/${n}`, part: 'table', does: MEAL[n - 1]!, words: [50, 190] })),
-    ...numbered(COUNTS.gifts, (n): Beat => ({ id: `gift/${n}`, part: 'table', does: GIFT[n - 1]!, words: [25, 140] })),
-    ...numbered(COUNTS.evenings, (n): Beat => ({ id: `out/${n}`, part: 'evenings', does: 'An evening out with a friend', words: [120, 380], choice: true })),
-    ...numbered(COUNTS.seasons, (n): Beat => ({ id: `season/${n}`, part: 'calendar', does: 'One small scene that could only happen in this season', words: [60, 220] })),
-    { id: 'birthday', part: 'calendar', does: 'Her birthday, and the people who came', words: [100, 300] },
-    { id: 'late-birthday', part: 'calendar', does: 'You missed it, and she kept you some', words: [70, 200], choice: true },
-    { id: `festival/${FESTIVAL[game]}`, part: 'calendar', does: "The year's biggest day, with a friend", words: [140, 400] },
-    { id: 'perk/friend', part: 'perks', does: 'She covers you, in her own words', words: [4, 22] },
-    { id: 'perk/trusted', part: 'perks', does: 'She hands on a turn, or takes one', words: [4, 22] },
-    { id: 'ending', part: 'ending', does: 'What the two of you started has room in it for everybody', words: [280, 680], choice: true },
-    ...numbered(2, (n): Beat => ({ id: `after/${n}`, part: 'ending', does: 'Life goes on, and it is good', words: [60, 220] })),
-  ]
-}

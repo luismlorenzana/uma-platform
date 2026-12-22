@@ -2,14 +2,14 @@
 // can see, and voice.md's numbers are met. A person still reads it: see docs/reading.md.
 import { readFileSync } from 'node:fs'
 import { GAMES, type Game, type Step } from './contracts.ts'
-import { beats, friendBeats, PACE, TIERS, type Beat } from './beats.ts'
+import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import type { Book } from './books.ts'
 import { DAY_MOODS, NEWS, type Days } from './days.ts'
 import { before, flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
 import { walk, type ParsedPiece } from './parse.ts'
 import { TOKENS, tokensIn } from './tokens.ts'
 
-export interface Road { game: Game; book: Book; pieces: ParsedPiece[]; friends?: ParsedPiece[]; days?: Days; friendDays?: Days }
+export interface Road { game: Game; book: Book; pieces: ParsedPiece[]; days?: Days }
 export interface Finding { game: Game; piece: string; rule: string; detail: string }
 
 /** voice.md's targets, by book. Shares are 0–1. */
@@ -31,10 +31,6 @@ const NEVER: [RegExp, string][] = [
   [/\b(jealous\w*|my rival|the only one for)\b/i, 'a jealous line (UC63)'],
   [/\b(canon|franchise|stand-in|bar is full|romance bar)\b/i, "the writers' or the game's words (UC9, UC34)"],
 ]
-/** Nothing in the friendship road may be read as romance. A reader checks the rest. */
-const ROMANCE = /\b(kiss\w*|lips|in love|love you|my love|darling|sweetheart|blush\w*|flirt\w*|courting|court you|romance|romantic|bedroom|undress\w*|swimsuit|swimwear|bare shoulder|strap|beautiful|gorgeous|handsome|cuddl\w*|marry|on a date|our date|heartbeat|breathless|holds? your hand|hand in hand|pyjamas|nightdress|nightclothes|(your|her) bed|bedtime|walk(ed|s)? (me|you) home|goodnight at (her|your|the) door|at her door)\b/i
-/** Faces that read as courting. */
-const COURTING = ['tender', 'loving', 'flustered', 'shy']
 const HE = /\b(he|him|his|himself)\b/i
 /** The Heroine's own past is hers (UC62). These claim one: "my" when she says it, "her" when anyone else does. */
 const CLAIMS = (hers: boolean) => new RegExp(`\\b${hers ? 'my' : 'her'} (${KIN})\\b`, 'i')
@@ -70,15 +66,10 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
   }
 
   const foreign = Object.entries(names.owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, list]) => list)
-  for (const piece of [...pieces, ...road.friends ?? []]) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
+  for (const piece of pieces) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book (UC13)`)
   }
 
-  if (road.friends) {
-    checkFriends(road, add)
-    if (road.friendDays) checkDays(road.friendDays, foreign, (id, rule, detail) => add(`friends/${id}`, rule, detail), true)
-    findings.push(...measured(game, book, road.friends, 'the friendship road'))
-  }
   if (road.days) checkDays(road.days, foreign, add)
 
   findings.push(...measured(game, book, pieces, 'the road'))
@@ -98,21 +89,6 @@ function measured(game: Game, book: Book, pieces: readonly ParsedPiece[], where:
   if (measures.iCan > MOST_I_CAN) add(`${percent(measures.iCan)} of lines open "I can"`)
   for (const { phrase, count } of repeats(scenes, MOST_REPEATS)) if (count > 10 || !book.refrains?.includes(phrase)) add(`"${phrase}" is said ${count} times`)
   return found
-}
-
-function checkFriends({ game, book, pieces, friends = [] }: Road, report: (piece: string, rule: string, detail: string) => void) {
-  const add = (piece: string, rule: string, detail: string) => report(`friends/${piece}`, rule, detail)
-  const sheet = friendBeats(game), openings = pieces.filter((piece) => /^(opening-\d|gathering)$/.test(piece.id))
-  const byId = new Map([...openings, ...friends].map((piece) => [piece.id, piece]))
-  for (const beat of sheet) if (friends.filter((piece) => piece.id === beat.id).length !== 1) add(beat.id, 'missing', beat.does)
-  for (const piece of friends) {
-    const beat = sheet.find((entry) => entry.id === piece.id)
-    if (!beat) { add(piece.id, 'unknown', "isn't on the friendship road's beat sheet"); continue }
-    checkPiece(piece, beat, book, byId, add)
-    for (const step of walk(piece.scene.steps)) if ('say' in step && COURTING.includes(step.mood ?? '')) add(piece.id, 'romance', `[${step.mood}] has no place on this road`)
-      else if ('when' in step && step.when === 'tier' && ['dating', 'true-love'].includes(step.is ?? '')) add(piece.id, 'romance', `${step.is} is a tier this road never reaches`)
-    for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) { const hit = ROMANCE.exec(text); if (hit) add(piece.id, 'romance', `"${hit[0]}" has no place on this road`) }
-  }
 }
 
 function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string, ParsedPiece>, add: (piece: string, rule: string, detail: string) => void) {
@@ -185,9 +161,9 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
 }
 
 /** The small lines: all of them there, short enough for a morning page, and inside the same lines as the scenes. */
-function checkDays(days: Days, foreign: readonly string[], add: (piece: string, rule: string, detail: string) => void, friends = false) {
+function checkDays(days: Days, foreign: readonly string[], add: (piece: string, rule: string, detail: string) => void) {
   for (const mood of DAY_MOODS) if (days.tells.filter((tell) => tell.id === `tell/${mood}`).length !== 1) add(`tell/${mood}`, 'missing', 'one for each mood')
-  if (!friends) for (let n = 1; n <= NEWS; n++) if (days.news.filter((news) => news.id === `news/${n}`).length !== 1) add(`news/${n}`, 'missing', 'one of each')
+  for (let n = 1; n <= NEWS; n++) if (days.news.filter((news) => news.id === `news/${n}`).length !== 1) add(`news/${n}`, 'missing', 'one of each')
   const titles = days.news.map((news) => news.data.title)
   for (const title of new Set(titles)) if (titles.indexOf(title) !== titles.lastIndexOf(title)) add('news', 'twice', `two stories are called "${title}"`)
   const lines = [
@@ -198,8 +174,6 @@ function checkDays(days: Days, foreign: readonly string[], add: (piece: string, 
     if (words(text).length > most) add(id, 'length', `"${text}" is over ${most} words`)
     for (const token of tokensIn(text)) if (!tokens.includes(token)) add(id, 'token', `{${token}} isn't filled here`)
     for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(id, 'lines', `"${hit[0]}": ${why}`) }
-    const love = friends && ROMANCE.exec(text)
-    if (love) add(id, 'romance', `"${love[0]}" has no place on this road`)
     const he = HE.exec(text)
     if (he) add(id, 'lines', `"${he[0]}" could point at the player (UC35)`)
     const claim = CLAIMS(false).exec(text) ?? CLAIMS(true).exec(text)

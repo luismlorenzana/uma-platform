@@ -3,7 +3,7 @@ import { fill, FULL_BAR, hasTier, raise, spend, STRANGER, viewOf, type Bond } fr
 import { festivalOn, PARTS, type DayPart } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
-import { HELD, HELD_TIER, isHeld } from './held.js'
+import { HELD_TIER, isHeld } from './held.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
 import { CHANNEL, MAPS, PORT } from './places.js'
 import { roll } from './dice.js'
@@ -117,10 +117,10 @@ declare module '@luismlorenzana/uma-engine' {
 export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
-export function bondOf(state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond {
+export function bondOf(state: Pick<LifeState, 'bonds'> & Partial<Pick<LifeState, 'cast'>>, heroine: HeroineId): Bond {
   const bond = state.bonds[heroine] ?? STRANGER
   // Everything reads her through here, so even a save from somewhere else shows a held Heroine as a friend (UC68).
-  return HELD.has(heroine) && bond.tier && !hasTier(HELD_TIER, bond.tier) ? { ...bond, tier: HELD_TIER } : bond
+  return state.cast && isHeld(state.cast, heroine) && bond.tier && !hasTier(HELD_TIER, bond.tier) ? { ...bond, tier: HELD_TIER } : bond
 }
 export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds })
 /** Her bond, as a battle may see it. */
@@ -150,7 +150,7 @@ export interface NextWithHer {
 export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], heroine: HeroineId): NextWithHer | undefined {
   const bond = bondOf(state, heroine), entry = state.cast[heroine], held = isHeld(state.cast, heroine), step = STEPS.find((s, i) => i >= bond.steps && needs(s, held) && !entry?.missing?.includes(s))
   // A road that goes past Trusted was written as a romance from its first scene, so none of it is hers. And her ending has to be
-  // a friendship's, which only a road that stops at Trusted has.
+  // an ending earned after Trusted when courtship content is unavailable.
   if (held && entry?.upTo && !hasTier(HELD_TIER, entry.upTo)) return undefined
   if (held && step === 'ending' && entry?.upTo !== HELD_TIER) return undefined
   if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, needs(step, held)!))) return undefined
