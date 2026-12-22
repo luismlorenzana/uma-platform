@@ -54,6 +54,16 @@ Run `node scripts/ranker/neutral-cutover.mjs --story-content <content> --out <ig
 
 Character Art lists the five canon groups and serves their approved art using canon soul IDs. Its same-origin media route streams the already approved bytes. The transitional binding requires the original Ranker placement revision. Archived links and historical release data have independent retention. Story Authoring's Canon Roster view and JSON endpoint use the neutral roster's game-specific party lists. The exact count of present actors in a released story can differ from the full 200-soul editorial roster.
 
+## Source cleanup and local game releases
+
+The retired Quest and Cyberpunk import commands now write revisioned neutral cast handoffs. Farm's `pnpm stories:import-canon` uses the same handoff. The imports preserve accepted story files and include no source labels, original art URLs, or legacy aliases. The old Valley scaffold accepts an explicit compatibility input for maintenance.
+
+`pnpm ranker:pull --neutral` fetches the two canon feeds for authoring. The full Ranker mirror and retired duplicate import snapshots stay under `content/authoring/ranker/`.
+
+Run `node scripts/ranker/sync-game-releases.mjs` from the Platform checkout to verify and sync the three current game releases. Add `--game uma-quest` to sync one game. The content cache is in `content/authoring/ranker/game-releases/`. Each game uses that cache during local development when its own current selector is present. An explicit Quest content directory or Cyberpunk edition directory still selects the requested preview. The cache links only normal approved content, includes the published archive descriptors and replacement media, and does not mount or copy save storage.
+
+Published legacy releases are immutable. Cyberpunk's stored catalog board keys and wardrobe scopes participate in old release digests and art selection. Retire those archived keys only after a neutral replacement reader validates every old release pin and art binding. The archived snapshots can be loaded through their original save paths meanwhile.
+
 ## Neutral export and reader switch
 
 `node scripts/ranker/roster-coverage.mjs [story-content]` reads the existing Ranker plan on stdin and returns counts. Use the
