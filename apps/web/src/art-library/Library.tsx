@@ -69,13 +69,14 @@ function ArtList({ endpoint }: { endpoint: string }) {
   </section>
 }
 
-type Board = typeof ART_FRANCHISE_BOARDS[number]
+const canonGroups = Array.from({ length: 5 }, (_, index) => ({ id: 'group-' + (index + 1), label: 'Group ' + (index + 1) }))
+type Board = { id: string; label: string }
 type World = typeof ART_UNIVERSES[number]
 
 function BoardLibrary({ world, board, actor, categoryId }: { world: World; board: Board; actor?: string; categoryId?: string }) {
   const toWorld = '/character-art/' + world.id
   const toBoard = toWorld + '/' + board.id
-  const api = `/api/character-art/${world.id}/boards/${board.id}`
+  const api = `/api/character-art/${world.id}/${board.id.startsWith('group-') ? 'canon' : 'boards'}/${board.id}`
   const [roster, setRoster] = useState<RankedArtActor[]>()
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
@@ -138,7 +139,7 @@ export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
   const root = enemies ? '/enemy-art' : '/character-art'
   const worlds = ART_UNIVERSES.filter(world => !enemies || world.enemyBoard)
   const world = worlds.find(world => world.id === worldId)
-  const board = enemies ? undefined : ART_FRANCHISE_BOARDS.find(item => item.id === second)
+  const board = enemies ? undefined : [...canonGroups, ...ART_FRANCHISE_BOARDS].find(item => item.id === second)
   if (world && board && parts.length <= 4) {
     const wholeBoard = !fourth && ART_CATEGORIES.some(item => item.id === third)
     return <BoardLibrary key={world.id + '/' + board.id} world={world} board={board}
@@ -155,7 +156,7 @@ export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
   }
   const toWorld = root + '/' + worldId
   const heading = category?.label ?? world?.label ?? (enemies ? 'Enemy Art' : 'Character Art')
-  const entries = !world ? worlds : enemies ? categories : ART_FRANCHISE_BOARDS
+  const entries = !world ? worlds : enemies ? categories : canonGroups
   const parent = world ? toWorld : root
   const endpoint = category && '/api' + toWorld + '/album/' + category.id
   return <main className="mx-auto max-w-screen-xl p-6" key={location.pathname}>
