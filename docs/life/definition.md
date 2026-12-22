@@ -76,7 +76,6 @@ Claims with a link were checked on 21 December. The rest is from knowing the gam
 | **Metaphor: ReFantazio** | Travel is company: you [cook, read and talk on the road](https://www.siliconera.com/metaphor-refantazio-gauntlet-runner-road-trip-gameplay-detailed/) | | Quest's place beside you |
 | **Sakura Wars** | Ship-life romance feeds the battles: [trust raises stats and opens joint attacks](https://en.wikipedia.org/wiki/Sakura_Wars_3) | Timed answers punish a slow reader | The four lights. Nothing timed in a conversation |
 | **Hades** | Lines are picked by [what just happened, what matters most, and what you haven't heard](https://www.christi-kerr.com/post/how-the-dialogue-system-in-hades-rewards-failure). It hardly repeats | | The director that picks each day's moments |
-| **Blue Archive** | A huge cast works because [a few drop by each day, even ones you don't have yet](https://www.appgamer.com/blue-archive/strategy-guide/cafe-guide) | Affection is a number you farm | A few faces a day out of 200, always one you don't know |
 | **Tokimeki Memorial** | Planning a date by phone, dressing for the season, places she likes | Neglect a girl and she spreads the word about you | The planning. Never the punishment |
 
 **The gap they all leave:** none of them has 200 women you can love. So the hard problem here isn't one romance. It's
@@ -734,4 +733,4 @@ The Farm and Quest need no change: the Mayor and the Crownbearer are already the
 [Metaphor's road](https://www.siliconera.com/metaphor-refantazio-gauntlet-runner-road-trip-gameplay-detailed/) ·
 [Sakura Wars 3](https://en.wikipedia.org/wiki/Sakura_Wars_3) ·
 [How Hades picks a line](https://www.christi-kerr.com/post/how-the-dialogue-system-in-hades-rewards-failure), a player's
-analysis · [Blue Archive's café](https://www.appgamer.com/blue-archive/strategy-guide/cafe-guide), a fan guide
+analysis

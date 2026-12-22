@@ -4,7 +4,7 @@
 
 ## Authoring
 
-- **AP149.** Choose a seat to see the unplaced Tier 1–4 characters on that board. The list follows tier and spot order. Filter by tier or marked leaders. HI3 and AZL count for the board that ranks them. Seats combine tiers freely. A character can sit in one party.
+- **AP149.** Choose a seat to see the unplaced Tier 1–4 characters on that board. The list follows tier and spot order. Filter by tier or marked leaders. Crossover candidates count for the board that ranks them. Seats combine tiers freely. A character can sit in one party.
 - **AP150.** Star favourites in the picker or the row. Arrows show the saved directed relationships among members. The picker marks candidates with a relationship in either direction to someone who would stay in the party. Move or swap seated characters within their board, clear a seat, or drag its portrait to another party. Use the row arrows to change writing order. Each successive ten party numbers make a wave.
 - **AP151.** Assign a home system and read the balance strip as you work. The targets are 200 seats, 40 from each board, one leader in each party, and eight parties per system. Open seats, missing or extra leaders and uneven system totals are warnings. When a character leaves the eligible ranks, the seat opens.
 - **AP152.** Changes save automatically against the latest revision. A 409 reloads the current revision and discards the conflicting draft. Retry a failed save while the tab still has its draft. A successful hosted save updates the private Ranker plan.

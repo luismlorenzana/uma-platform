@@ -1,13 +1,15 @@
 # Unified art folders
 
-Character Art uses `character-art/<game>/<group>/<category>/`. The game IDs are
-`uma-farm`, `uma-cyberpunk`, and `uma-quest`. The groups are the Ranker's five boards: `uma`, `gen`, `hsr`, `wuwa`,
-and `zzz` (UC60, P271). A Heroine is filed by her board in every game.
+Character Art uses the canon placement groups `group-1` through `group-5` and stable soul IDs in all three games.
+The game IDs are `uma-farm`, `uma-cyberpunk`, and `uma-quest`. Group catalogs use
+`character-art/<game>/<group>/<category>/board-index.json`, and media uses
+`character-art/<game>/<group>/<soul-id>/<category>/`. The gallery can resolve older approved media through its
+compatibility reader while canonical catalogs are staged.
 Base Art, Expressions, Splash Art, and Sprites appear in that order. Duos and named collections can follow.
 Farm's regular Night outfit and matching scene use Base Art and Splash Art. The former numbered Pajama and
 Wedding Anniversary categories are retired from Character Art and the board-catalog publisher. Cyberpunk
 base-art slot 06 is retired. Combat sprites use their own format and category.
-The Ranker exports the public vocabulary as `artTaxonomy`.
+The neutral roster supplies the placement groups and identities used by Story and Art Authoring.
 
 The old folders `human`, `elf`, `devil`, and `angel` are retired. Nothing writes there. Readers still accept them until
 their copies are deleted. `node scripts/regroup-art.mjs` refiles them: it is a dry run unless you add `--apply`, copies
@@ -77,7 +79,7 @@ The normal approved Art Authoring and Cyberpunk scene splash commands can run
 `node scripts/refresh-art-layout.mjs` from the Platform checkout after publishing their metadata. It checks newly
 approved media, updates canonical albums by generation, and moves those new objects to their library folders.
 A retry resumes any pending renames, and `--dry-run` validates the current plan without writing to the bucket.
-A scoped Farm Base Art selection can include the stable actor ID from each approved album next to the exact artwork ID and SHA-256. Their stable actor IDs override the lookup by name, and each image goes to that Heroine's group. The planner checks each pinned identity against the current Ranker franchise boards.
+A scoped Farm Base Art selection can include the stable actor ID from each approved album next to the exact artwork ID and SHA-256. Their stable actor IDs override the lookup by name, and each image goes to that Heroine's group. The planner checks each pinned identity against the current placement.
 
 For a standalone Base Art delivery, use `--base-art=uma-farm` or `--base-art=uma-cyberpunk`. The refresh validates
 the chosen world's Base Art data and retains its existing non-Base Art catalogs and source mappings.

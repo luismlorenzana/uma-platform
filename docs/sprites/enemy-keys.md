@@ -196,7 +196,7 @@ always write the same bytes. It prints counts and ids, never a name.
 ## 8. The roster: the `enemies` set
 
 ```json
-{ "set": "enemies", "items": [ { "id": 700001, "franchise": "azurlane", "tier": "boss", "name": "…" } ] }
+{ "set": "enemies", "items": [ { "id": 700001, "franchise": "source01", "tier": "boss", "name": "…" } ] }
 ```
 
 - **Every unit on the enemy boards** of the private tier plan, whatever her rank: the seven boss boards
@@ -210,10 +210,10 @@ always write the same bytes. It prints counts and ids, never a name.
 - **Her tier is the board group that casts her** (SS, S or A), cascading as the boards do: a boss board's cast is
   `boss`; else Key enemies' cast is `key`; else `regular`. (A boss board's B, F and unranked flow into Key enemies' pool,
   and Key enemies' into Regular enemies', so every unit ends on some board.)
-- **The franchise code** is the boards' own: `azurlane`, `nikke`, `genshin`, `wuwa`, `hsr`, `zzz`, `hi3`, `pgr`; a
-  lowercase code of 2–16 characters.
+- **The `franchise` field** carries the private catalog's source code in legacy packs. It is a lowercase code of
+  2–16 characters. Use the stable numeric enemy ID for sprite keys.
 - **Names live only here,** in master data's private release. A game keeps ids in git and reads names at run time (as
-  uma-quest's `story/cast.ts` reads outfits'). uma-rpg's frozen roster keeps its own units; its PriConne units stay out.
+  uma-quest's `story/cast.ts` reads outfits'). uma-rpg keeps its frozen roster separate.
 
 The first pack (2026-11-12) gave **1006 units: 325 boss, 105 key, 576 regular, from 8 franchises**, ids 700001–701006.
 

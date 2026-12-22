@@ -64,11 +64,6 @@ people's set, and a Queen gets a scene of her own.
   neighbour, the clerk and the tram driver; the bailiff, the captain and the landladies; the log, the cook and Noor.
 - **Festivals:** the other days on each calendar, one shared scene each, with a slot for whoever you bring.
 
-## 5. A friends' road
-
-**Written:** 46 pieces a game for portrayals whose courtship content is unavailable ([eligibility](../README.md#who-gets-the-road)). Met, Friend and Trusted
-with no flirting at all, talks, meals, seasons, a birthday, and an ending about the two of them as friends.
-
 ## Size
 
 | Step | Pieces a game | Words a game |
@@ -78,4 +73,3 @@ with no flirting at all, talks, meals, seasons, a birthday, and an ending about 
 | **2. Party chapters** | 45 | 5,000 |
 | **3. Foes** | 60 | 4,000 |
 | **4. Townspeople and festivals** | 100 short, 6 scenes | 5,000 |
-| **5. A friends' road** (written) | 46 | 5,400 |
