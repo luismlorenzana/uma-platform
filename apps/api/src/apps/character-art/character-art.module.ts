@@ -218,6 +218,21 @@ async function canonBoard(world: string, group: string) {
   return { original, originalActors, actors, revision: pack.rosterRevision }
 }
 
+async function legacyGroup(board: string) {
+  const { order } = await canonAlbumStore.get(readNeutralPack)
+  const group = order[ART_GROUPS.findIndex(candidate => candidate.id === board)]
+  if (!group) throw new NotFoundException()
+  return group
+}
+
+function canonActor(actors: Awaited<ReturnType<typeof canonBoard>>, identity?: string) {
+  if (!identity) return
+  const index = actors.originalActors.findIndex(actor => actor.identity === identity)
+  const id = actors.actors[index]?.identity ?? actors.actors.find(actor => actor.identity === identity)?.identity
+  if (!id) throw new NotFoundException()
+  return id
+}
+
 async function canonArt(world: string, group: string, category: string, id?: string) {
   if (!categoryIds.has(category)) throw new NotFoundException()
   const { original, originalActors, actors } = await canonBoard(world, group)
@@ -280,20 +295,19 @@ class CharacterArtController {
 
   @Get(':world/boards/:board')
   @Header('Cache-Control', 'private, no-cache')
-  roster(@Param('world') world: string, @Param('board') board: string) {
-    return readBoard(world, board)
+  async roster(@Param('world') world: string, @Param('board') board: string, @Query('actor') identity?: string) {
+    const group = await legacyGroup(board)
+    const active = await canonBoard(world, group)
+    return { group, actors: active.actors, revision: active.revision, actor: canonActor(active, identity) }
   }
 
   @Get(':world/boards/:board/:category')
   @Header('Cache-Control', 'private, no-cache')
   async boardAlbum(@Param('world') world: string, @Param('board') board: string, @Param('category') category: string,
     @Query('actor') identity?: string) {
-    if (!categoryIds.has(category)) throw new NotFoundException()
-    const boardEntry = await readBoard(world, board)
-    const actors = identity === undefined ? boardEntry.actors : boardEntry.actors.filter(actor => actor.identity === identity)
-    if (identity !== undefined && !actors.length) throw new NotFoundException()
-    const assets = await publishedBoardCatalog(world, board, category, boardEntry.revision) ?? await publishedByCategory(world, category)
-    return boardArtAssets(actors, assets)
+    const group = await legacyGroup(board)
+    const actor = identity ? canonActor(await canonBoard(world, group), identity) : undefined
+    return (await canonArt(world, group, category, actor)).map(row => row.asset)
   }
 
   @Get(':world/:group/expressions/recipe')

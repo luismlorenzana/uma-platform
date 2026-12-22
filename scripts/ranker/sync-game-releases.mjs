@@ -158,12 +158,16 @@ async function cyberPack(source, selected, activeBytes) {
   const mediaScopes = await mapLimit(uniquePins(choices), 7, async pin => parse(await source.fetchPinned(pin)))
   const bases = [selector, derived?.base, ...mediaScopes.map(scope => scope.base)].filter(Boolean)
     .map(pin => approvedPin(pin, campaignMedia))
-  const baseArt = await mapLimit(uniquePins(bases), 7, async pin => parse(await source.fetchPinned(pin)))
-  const replacements = baseArt.flatMap(base => base.actors.flatMap(row => Object.values(row.outfits)))
-    .concat(mediaScopes.flatMap(scope => scope.images.flatMap(row => row.replacement?.source?.file ?? [])))
-    .map(pin => approvedPin(pin, campaignMedia))
-  await mapLimit(uniquePins(replacements), 12, source.fetchPinned)
-  return { archives: archive.length, ...summary, replacementAssets: uniquePins(replacements).length, release: digest(activeBytes) }
+  const baseArt = new Map(await mapLimit(uniquePins(bases), 7, async pin => [pin.path, parse(await source.fetchPinned(pin))]))
+  const basePins = base => base.actors.flatMap(row => Object.values(row.outfits)).map(pin => approvedPin(pin, campaignMedia))
+  const release = digest(activeBytes)
+  const activeScope = mediaScopes.find(scope => scope.archive.sha256 === release)
+  const activeBasePaths = new Set([selector?.path, derived?.base?.path, activeScope?.base?.path].filter(Boolean))
+  const currentReplacements = [...activeBasePaths].flatMap(path => basePins(baseArt.get(path)))
+  const archivedReplacements = [...baseArt.values()].flatMap(basePins)
+  const replacementSummary = await mirrorArt(source, currentReplacements, archivedReplacements)
+  return { archives: archive.length, ...summary, replacementAssets: replacementSummary.assets,
+    unlistedArchiveReplacements: replacementSummary.unlistedArchiveAssets, release }
 }
 
 export async function syncGame(world, root, cloud) {
