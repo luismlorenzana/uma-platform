@@ -83,7 +83,7 @@ export function demoPieces(): Piece[] {
     ]),
   ]
 }
-/** One of the ten is held, as ten are in the real pack: her opening, her fights, and nothing of this half. */
+/** A sample portrayal with restricted relationship content: her opening and fights come from the pack. */
 export const HELD = 'petra'
 /** The same ten women on the stand-in story's own road, written for anyone (roads.mjs). */
 export function roadPieces(road: Piece[]): Piece[] {

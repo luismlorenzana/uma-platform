@@ -98,7 +98,7 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   expect(shown('.ul-after')).toContain('It seats forty')
   await tap(/^MoraleThere|Go on/); await read()
 
-  // One of the ten is held: no hello, no hint, and the book says so.
+  // The sample portrayal has restricted relationship content.
   await tap(/^Everyone$/); await type('.ul-find input', HELD); await tap(/^Petra/)
   expect(shown('.ul-page')).toContain('Her story isn’t here yet')
   expect(shown('.ul-page')).not.toContain('Same time tomorrow')

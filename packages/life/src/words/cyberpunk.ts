@@ -114,11 +114,19 @@ export const cyberpunk: Words = {
     earlyDone: 'Lights out at nine. The log’s put it down as *unusual*.',
     festivalDone: 'There’s confetti in the air filters. There will be for weeks.',
     herTurn: 'It’s her turn to choose. She isn’t saying', door: 'The hatch closes. The light over it goes from green to blue.',
+    outAgain: 'She says goodnight at her hatch. She says it again on the channel, two minutes later.', supperAgain: 'The pot’s empty. Cook’s put a sign on it, for tomorrow.',
     waved: 'You go back round the ring the long way. The log’s got you down as *smiling*.',
     date: 'Go and find her', goOut: 'Knock on her hatch', many: 'Get the big pot out', together: 'Go together', off: 'Off you go', skip: 'Skip the night', goodnight: 'Lights out', till: 'Till tomorrow', nobody: 'Everybody’s on watch. It happens.',
-    guest: '{her} brought somebody. She’s asked how to find you tomorrow.', yours: 'That’s three times now. The log’s given it a name.',
+    guest: '{her} brought somebody. She’s asked how to find you tomorrow.', yours: 'That’s three times now. The log’s given it a name.', two: 'Tonight, it’s the two of you',
   },
   plays: {
+    dance: { steps: ['Left', 'Drift', 'Right'], lead: 'You lead. The floor’s letting go of you a bit at a time. Three steps, any three.', follow: 'Now she leads. She’s only got one hand on the rail, and the other one’s got you.', done: 'The gravity comes back on, and you both come down in a heap. She doesn’t get up. She says she’s checking the deck.' },
+    stalls: {
+      ask: 'Three coins, one port, and you’ve got to be back by morning.',
+      list: [['Something on a stick', 'It’s hot, and it’s better not to ask. She asks. She has a second one anyway.'], ['Used parts', 'She’s in there for an hour. She comes out with a gasket, and she shows it to you as if it were a baby.'], ['The very bad band', 'They’ve got one song. She knows all the words by the third time round, and so does the street.'], ['Real oranges', 'Two. You eat them on the kerb, not talking, over a paper bag.'], ['Hats', 'She salutes you in every single one. She doesn’t buy a hat.'], ['A machine that tells your weight', 'It says that she’s eleven tonnes. She’s asking to see the manager.']],
+      picture: 'There’s a booth that takes one picture. What’s in it?',
+      shots: [['Her, not ready', 'She’s got orange on her chin, and she’s halfway through a word. The word’s “wait”.'], ['The two of you', 'It’s a very small booth. You can see one and a half faces. It’s on the bridge now, by the lamp.'], ['The street, through the curtain', '“That’s just a *street*,” she says. She’s quiet for a bit. “Can I have it?”']],
+    },
     hold: ['She’s looking at something. You could ask.', 'You don’t.', '“That one’s home,” she says, after a while. “The dull one.”', 'Her shoulder finds yours. Neither of you mentions it.'],
     corners: [
       { sees: 'She’s slowed down. The garden hatch is open, on the left, and she’s looking at it.', to: ['Left, through the garden', 'Right, past the pumps'], good: 0, yes: '“I was hoping you’d do that,” she says. It’s warm in there. She’s got a leaf in her hair by the other end.', no: 'The pumps are very loud. She has to put her mouth right up to your ear to say so. She says it *twice*.' },
@@ -129,6 +137,24 @@ export const cyberpunk: Words = {
     last: 'Here’s her hatch',
     wins: '“You *beat* me.” She’s delighted. It’ll be all over the ship by breakfast.',
     loses: '“I win! I win, I *win*. Log, write that down.” She does her own mending anyway. She only wanted to win.',
+  },
+  gifts: { 'real-lemon': 'a real lemon', 'paper-map': 'a paper map', 'one-song': 'a chip with one song on', 'purple-paint': 'a pot of purple paint', 'admirals-button': 'a button off an admiral', 'blank-postcard': 'a postcard with no address', 'weather-radio': 'a radio that only gets weather', 'handled-cup': 'a cup with a handle' },
+  gift: {
+    found: 'There’s something in your pocket. It’s {what}. *Log:* origin not stated.', wants: '{her} was after one of those.', give: 'Give her {what}', shelf: 'By her bunk', after: 'She’s after {what}',
+    loved: ['She holds it in both hands. She doesn’t make a joke. That’s how you can tell. “You *found* one,” says {her}.', '“No,” says {her}. “No! Where?” She’s shown it to four people before the end of the watch, and one of them was the log.'],
+    liked: ['“Is this for *me*? Is it regulation?” It isn’t. “Good,” says {her}.', 'She looks at it from all sides. “I don’t know what it does,” says {her}, “and I’d fight anyone for it.”'],
+  },
+  mail: {
+    title: 'Channel', none: 'All quiet. The log’s said goodnight to you, and it’s only noon.', yes: 'Say yes', no: 'Not tonight',
+    asks: ['Captain. Private channel. Are you doing anything tonight? You are now.', 'I’ve swapped watches with two people and a cat. I’m free tonight. So are you, I looked.'],
+    eve: ['Tomorrow. 2200. I’ve ironed something.', 'It’s tomorrow. I’m only mentioning it. I’m not standing here holding a list.'],
+    wish: ['If anybody going ashore sees {what}, that’s mine. I’m calling it.', 'I’d give a week’s pudding for {what}. Two weeks.'],
+    chat: [['Who’s in the shower?', 'The hot water’s in the shower. I’m just with it.'], ['Is that my jacket?', 'It’s warm. So it’s mine.'], ['Stop humming.', 'That’s the engine.'], ['Save me a seat.', 'I’m sat on it.']],
+  },
+  ashore: { title: 'Ashore', line: 'In port till morning, at {port}' },
+  friends: {
+    landed: { 'worn-out': 'She slides down the wall and sits there. “Don’t get up,” says {her}. You both have your feet in the corridor for a while.', elsewhere: 'It’s a while before she says anything. When she does, it’s all of it, and it’s mostly about a bicycle.', restless: 'She grins at you. It’s the first time that she’s stood still all day.' },
+    spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* Morale, one of four. It goes up with company, and it goes down in a fight. The log recommends friends.', yours: 'That’s three times now. The log’s given it a name.', tonight: 'Supper’s on the bill, tonight',
   },
   held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still take the rig next to yours. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   first: {
@@ -187,6 +213,7 @@ export const cyberpunk: Words = {
     evening: {
       supper: 'Supper, with the channel open', out: 'Up on the roofs with {her}', goOut: 'Stay on the line', many: 'Fetch a tin', nobody: 'The channel’s quiet tonight. It happens.',
       outDone: 'She walks her whole street with you in her ear, along the tops. At the last chimney she stops. “That’s my window,” she says, and goes in and puts the lamp on, so that you can see which.',
+      outAgain: 'She says goodnight. You both wait for the click. It’s a while coming.', supperAgain: 'Everybody’s said goodnight. Nobody’s gone.',
       supperDone: 'Somebody’s gone to sleep with her set on. You can all hear her breathing. Nobody says so.',
       guest: '{her} passed your number on. You’ll have a new voice tomorrow.',
     },

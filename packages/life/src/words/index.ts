@@ -10,6 +10,8 @@ import { quest } from './quest.js'
  * The bond half's own small lines, in each book's voice. Stand-ins (UC62): short, invented, and about nobody in
  * particular. `{her}`, `{a}` and `{b}` are names. A pack's own `tell` pieces take over when they land.
  */
+export interface Matter { title: string; ask: string; does: readonly [Did, Did] }
+interface Did { name: string; then: string; later: string }
 export interface Corner { sees: string; to: readonly [string, string]; good: 0 | 1; yes: string; no: string }
 export interface Words {
   office: string
@@ -40,9 +42,24 @@ export interface Words {
   news: readonly (readonly [string, string, string, string])[]
   table: Record<TieLevel, readonly [string, string]>
   kinds: Record<DateKind, { name: string; line: string }>
-  evening: Record<'ask' | 'planned' | 'supper' | 'out' | 'early' | 'outDone' | 'supperDone' | 'earlyDone' | 'festivalDone' | 'herTurn' | 'door' | 'waved' | 'date' | 'goOut' | 'many' | 'together' | 'off' | 'skip' | 'goodnight' | 'till' | 'nobody' | 'guest' | 'yours', string>
+  evening: Record<'ask' | 'planned' | 'supper' | 'out' | 'early' | 'outDone' | 'supperDone' | 'earlyDone' | 'festivalDone' | 'herTurn' | 'door' | 'waved' | 'outAgain' | 'supperAgain' | 'date' | 'goOut' | 'many' | 'together' | 'off' | 'skip' | 'goodnight' | 'till' | 'nobody' | 'guest' | 'yours' | 'two', string>
   /** The three ways a date plays so far, in this game's places. */
-  plays: { hold: readonly [string, string, string, string]; corners: readonly [Corner, Corner, Corner]; passed: string; last: string; wins: string; loses: string }
+  plays: { hold: readonly [string, string, string, string]; corners: readonly [Corner, Corner, Corner]; passed: string; last: string; wins: string; loses: string
+    dance: { steps: readonly [string, string, string]; lead: string; follow: string; done: string }
+    stalls: { ask: string; list: readonly (readonly [string, string])[]; picture: string; shots: readonly (readonly [string, string])[] } }
+  /** Things you come across, by their ids, and what's said about them. `{what}` is one of them. */
+  gifts: Record<string, string>
+  gift: Record<'found' | 'wants' | 'give' | 'shelf' | 'after', string> & { loved: readonly [string, string]; liked: readonly [string, string] }
+  /** Messages: a phone, a note under the door, a line on the channel. */
+  mail: Record<'title' | 'none' | 'yes' | 'no', string> & { asks: readonly [string, string]; eve: readonly [string, string]; wish: readonly [string, string]; chat: readonly (readonly [string, string])[] }
+  /** The Farm's desk: one small matter a day, two answers, and what the street says tomorrow. */
+  desk?: { title: string; none: string; matters: readonly Matter[] }
+  /** Uma Quest's wagers: what she bets, and how it goes. */
+  wagers?: { list: readonly { bet: string; you: string; her: string }[]; you: string; her: string; paid: string }
+  /** Uma Cyberpunk's shore leave. */
+  ashore?: { title: string; line: string }
+  /** For portrayals with current relationship content restrictions (UC68). */
+  friends: { landed: Partial<Record<DayMood, string>>; spark: string; yours: string; tonight: string }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   held: { none: string; noneLine: string; friend: string; friendLine: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
@@ -62,6 +79,8 @@ export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | '
 
 const WORDS: Record<Game, Words> = { farm, quest, cyberpunk }
 export const wordsOf = (game: Game): Words => WORDS[game]
+/** The same words, for a friend. */
+export const asFriends = (words: Words): Words => ({ ...words, landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark, evening: { ...words.evening, yours: words.friends.yours } })
 /** The same words as they're said down a line. */
 export function onAir(words: Words): Words {
   const { channel } = words

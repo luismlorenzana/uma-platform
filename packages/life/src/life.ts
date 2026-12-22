@@ -1,9 +1,12 @@
 import { refuse, TIERS, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type World } from '@luismlorenzana/uma-engine'
 import { fill, FULL_BAR, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
 import { festivalOn, PARTS, type DayPart } from './calendar.js'
+import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
+import { HELD, HELD_TIER, isHeld } from './held.js'
 import { lands, moodOf, sinceBirthday, waysFor, whereIs, type Sky } from './world.js'
-import { MAPS } from './places.js'
+import { MAPS, PORT } from './places.js'
+import { roll } from './dice.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
 
 export type VisitKind = 'meet' | 'road' | 'talk' | 'eat' | 'hand' | 'outing' | 'introduce' | 'birthday'
@@ -24,7 +27,7 @@ export interface Evening {
 }
 export interface Keepsake { gift: string; to: HeroineId; day: number }
 /** What the last thing you did gave, for the screen to show. Never a number to the player. */
-export interface Outcome { with: HeroineId[]; as: VisitKind | EveningKind; lit: Record<HeroineId, [before: number, after: number]>; landed?: boolean; tradition?: string }
+export interface Outcome { with: HeroineId[]; as: VisitKind | EveningKind; lit: Record<HeroineId, [before: number, after: number]>; landed?: boolean; tradition?: string; /** Something you came across. */ found?: string; /** Uma Quest: a wager, by its number, and who owes whom supper now. */ wager?: { n: number; owes: 'you' | 'her' }; /** Whose supper that settled. */ paid?: HeroineId[] }
 
 export interface LifeState {
   /** Every roll of the world comes from this. */
@@ -57,6 +60,12 @@ export interface LifeState {
   heard: Record<PieceId, number>
   /** What happened in battle and hasn't come up in talk yet, oldest first. */
   toTalkAbout: Moment[]
+  /** Uma Quest: who owes whom supper. */
+  owes?: Record<HeroineId, 'you' | 'her'>
+  /** The Farm: the last small matter on your desk, and what you did about it (LF28). */
+  desk?: { day: number; matter: number; choice: 0 | 1 }
+  /** The day you last read your messages. */
+  mail?: number
   /** Words somebody has already explained (LF31). */
   taught: string[]
   last?: Outcome
@@ -88,6 +97,9 @@ export type LifeCommand =
   | { type: 'life/find'; gift: string }
   | { type: 'life/give'; gift: string; to: HeroineId; piece?: PieceId }
   | { type: 'life/taught'; word: string }
+  /** One small matter a day, for the Mayor. Neither answer is wrong, and the city talks about it tomorrow. */
+  | { type: 'life/desk'; matter: number; choice: 0 | 1 }
+  | { type: 'life/read' }
 
 export type Answer = 'stay' | 'not-tonight'
 
@@ -104,7 +116,11 @@ declare module '@luismlorenzana/uma-engine' {
 export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
-export const bondOf = (state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond => state.bonds[heroine] ?? STRANGER
+export function bondOf(state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond {
+  const bond = state.bonds[heroine] ?? STRANGER
+  // Everything reads her through here, so even a save from somewhere else shows a held Heroine as a friend (UC68).
+  return HELD.has(heroine) && bond.tier && !hasTier(HELD_TIER, bond.tier) ? { ...bond, tier: HELD_TIER } : bond
+}
 export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds })
 /** Her bond, as a battle may see it. */
 export const bondView = (state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId): BondView => viewOf(heroine, bondOf(state, heroine), closeTo(state.cast, heroine))
@@ -116,7 +132,7 @@ export const TIERS_BY_STEP: Partial<Record<RoadStep, Tier>> = { met: 'met', 'fri
 /** Scenes that keep the tier they're in still belong to it, so a road that stops at Friend stops before `trusted`. */
 const NEEDS: Record<RoadStep, Tier> = { met: 'met', 'friend-1': 'friend', 'friend-2': 'friend', 'friend-3': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
 
-const ABOARD = STEPS.indexOf('friend-2')
+const ABOARD = STEPS.indexOf('friend-2'), COURTSHIP = STEPS.indexOf('courtship')
 
 export interface NextWithHer {
   step: RoadStep
@@ -130,7 +146,7 @@ export interface NextWithHer {
 /** What's next on her road. Nothing when it's all behind you, or when nothing more is written for her. */
 export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], heroine: HeroineId): NextWithHer | undefined {
   const bond = bondOf(state, heroine), entry = state.cast[heroine], step = STEPS.find((s, i) => i >= bond.steps && !entry?.missing?.includes(s))
-  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, NEEDS[step])) || (entry.held && !hasTier('friend', NEEDS[step]))) return undefined
+  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, NEEDS[step])) || (isHeld(state.cast, heroine) && !hasTier(HELD_TIER, NEEDS[step]))) return undefined
   const pace = TUNINGS[game].pace[step]
   const [have, of] = pace.dates ? [bond.dates, pace.dates] : [bond.together, pace.together]
   const done = Math.min(have, of)
@@ -147,7 +163,7 @@ export const seat = (state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game
 /** Whether a kind of evening is open with her. */
 export function mayTake(state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId, as: 'date' | 'out'): boolean {
   const { tier } = bondOf(state, heroine)
-  if (state.cast[heroine]?.held) return false
+  if (isHeld(state.cast, heroine)) return false
   return as === 'date' ? hasTier(tier, 'dating') && !!state.cast[heroine]?.dates?.length : hasTier(tier, 'friend') && !hasTier(tier, 'dating')
 }
 
@@ -211,6 +227,7 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   if (MAPS[game].moves !== 'free' && state.at && state.at !== area) return refuse('She’s across town. You’d have to go there first.')
   const bonds = who.map((id) => bondOf(state, id))
   if (as === 'meet') { if (bonds[0]!.tier) return refuse('You’ve met.') } else if (bonds.some((b) => !b.tier)) return refuse('You haven’t met yet.')
+  if (as === 'outing' && isHeld(state.cast, her)) return refuse('She’s got plans with her friends.')
   if (as === 'introduce' && !hasTier(bonds[0]!.tier, 'friend')) return refuse('Get to know her a little first.')
   if (as === 'road' && !nextWith(state, game, her)?.ready) return refuse('It isn’t the moment yet.')
   if (as === 'birthday' && !(sinceBirthday(game, her, state.day) <= tuning.lateBirthday)) return refuse('It isn’t her birthday.')
@@ -228,7 +245,22 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   // Bringing up what happened: hers first.
   const said = as === 'talk' ? next.toTalkAbout.findIndex((m) => m.by === her || m.whom === her) : -1
   if (said >= 0) next = { ...next, toTalkAbout: next.toTalkAbout.filter((_, i) => i !== said) }
+  next = found(next, game, her, as === 'outing' || to !== undefined || area === PORT ? 0.35 : 0.06)
+  // She bets you something on the way, every other walk or so, and somebody ends up owing somebody supper.
+  if (to !== undefined && as === 'talk' && !next.owes?.[her] && roll(state.seed, state.day, her, 'wager') < 0.55) {
+    const owes = roll(state.seed, state.day, her, 'who wins') < 0.5 ? 'you' as const : 'her' as const
+    next = { ...next, owes: { ...next.owes, [her]: owes }, last: { ...next.last!, wager: { n: Math.floor(roll(state.seed, state.day, her, 'which') * 1000), owes } } }
+  }
   return piece ? { ...next, heard: { ...next.heard, [piece]: state.day } } : next
+}
+function found(state: LifeState, game: World['game'], where: string, chance: number): LifeState {
+  const gift = state.pocket.length < POCKET ? findOn(state, game, where, chance) : undefined
+  return gift && state.last ? { ...state, pocket: [...state.pocket, gift], last: { ...state.last, found: gift } } : state
+}
+/** Supper with her settles it, whichever way round it was. */
+function settled(state: LifeState, who: readonly HeroineId[]): LifeState {
+  const paid = who.filter((id) => state.owes?.[id])
+  return paid.length && state.last ? { ...state, owes: Object.fromEntries(Object.entries(state.owes!).filter(([id]) => !paid.includes(id))), last: { ...state.last, paid } } : state
 }
 
 function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/evening' }>, world: World): LifeState {
@@ -246,7 +278,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
     const [her] = who
     if (!her || who.length !== 1) return refuse('An evening like that is for two.')
     if (!mayTake(state, her, as)) return refuse(as === 'date' ? 'You two aren’t together. Not yet.' : 'Get to know her a little first.')
-    if (as === 'out') return taken({}, habit(together(base, [her], tuning.bar.out, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), game, habitOf(her, 'out', 'evening')))
+    if (as === 'out') return taken({}, settled(found(habit(together(base, [her], tuning.bar.out, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), game, habitOf(her, 'out', 'evening')), game, 'out', 0.3), [her]))
     if (!state.cast[her]!.dates!.some((d) => d.n === date)) return refuse('She hasn’t got that evening in mind.')
     return taken({ date: date!, stage: 'date', ...(early && { early }) })
   }
@@ -255,7 +287,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
   if (!who.length || who.length + (guest ? 1 : 0) > tuning.supperSeats) return refuse(who.length ? 'There aren’t that many chairs.' : 'Supper for one is an early night.')
   if (guest && (!state.cast[guest] || bondOf(state, guest).tier || who.includes(guest))) return refuse('You can’t bring her.')
   if (!mayMeet(state, game, guest ? [...who, guest] : who)) return refuse('Those two haven’t found each other yet.')
-  const fed = closer(together(base, who, festival ? tuning.bar.festival : tuning.bar.supper, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), guest ? [...who, guest] : who, 2)
+  const fed = settled(closer(together(base, who, festival ? tuning.bar.festival : tuning.bar.supper, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), guest ? [...who, guest] : who, 2), who)
   // Whoever came along is about tomorrow, so you can meet her properly.
   return taken({ ...(guest && { guest }) }, guest ? { ...fed, asked: guest } : fed)
 }
@@ -267,7 +299,7 @@ function answered(state: LifeState, answer: Answer, world: World): LifeState {
   const her = night.with[0]!, stay = answer === 'stay', { bar } = TUNINGS[world.game]
   const kind = state.cast[her]!.dates!.find((d) => d.n === night.date)?.kind ?? 'date'
   const next = together(state, [her], stay ? FULL_BAR : bar.notTonight, (b) => ({ ...b, dates: b.dates + 1, evenings: b.evenings + 1, together: b.together + 2, ...(stay && { night: state.day }) }), { as: 'date' })
-  return { ...habit(next, world.game, habitOf(her, kind, 'date')), evening: { ...night, stage: stay ? 'night' : 'goodnight' } }
+  return { ...settled(habit(next, world.game, habitOf(her, kind, 'date')), [her]), evening: { ...night, stage: stay ? 'night' : 'goodnight' } }
 }
 
 function plan(state: LifeState, wanted: Plan, world: World): LifeState {
@@ -277,6 +309,19 @@ function plan(state: LifeState, wanted: Plan, world: World): LifeState {
   if (!state.cast[heroine] || !bondOf(state, heroine).tier) return refuse('You haven’t met yet.')
   if (as !== 'supper' && !mayTake(state, heroine, as)) return refuse(as === 'date' ? 'You two aren’t together. Not yet.' : 'Get to know her a little first.')
   return { ...state, plans: [...state.plans.filter((p) => p.day !== day), { day, heroine, as, ...(early && { early }) }].sort((a, b) => a.day - b.day) }
+}
+
+/** Whatever a scene, an older save or another pack gave a held Heroine, she's a friend: no tier past Trusted, and nothing planned. */
+function asFriends(state: LifeState): LifeState {
+  const past = Object.entries(state.bonds).filter(([id, b]) => isHeld(state.cast, id) && (b.night !== undefined || b.dates > 0 || b.steps > COURTSHIP || (b.tier && !hasTier(HELD_TIER, b.tier))))
+  const plans = state.plans.filter((p) => p.as === 'supper' || !isHeld(state.cast, p.heroine)), out = state.evening && (state.evening.as === 'date' || state.evening.as === 'out') && state.evening.with.some((id) => isHeld(state.cast, id))
+  const woke = state.morning && isHeld(state.cast, state.morning.heroine)
+  if (!past.length && plans.length === state.plans.length && !out && !woke) return state
+  const { evening, morning, ...rest } = state
+  return {
+    ...rest, plans, ...(evening && !out && { evening }), ...(morning && !woke && { morning }),
+    bonds: { ...state.bonds, ...Object.fromEntries(past.map(([id, { night: _, ...b }]) => [id, { ...b, dates: 0, steps: Math.min(b.steps, COURTSHIP), tier: b.tier && !hasTier(HELD_TIER, b.tier) ? HELD_TIER : b.tier }])) },
+  }
 }
 
 const isTier = (word: string): word is Tier => (TIERS as readonly string[]).includes(word)
@@ -292,8 +337,8 @@ export const life: Module<LifeState, LifeCommand> = {
   }),
   apply(state, command, world) {
     switch (command.type) {
-      case 'life/cast': return { state: { ...state, cast: checkCast(command.cast) } }
-      case 'life/know': return { state: { ...state, cast: { ...state.cast, ...checkCast({ [command.heroine]: { ...state.cast[command.heroine], ...command.entry } }) } } }
+      case 'life/cast': return { state: asFriends({ ...state, cast: checkCast(command.cast) }) }
+      case 'life/know': return { state: asFriends({ ...state, cast: { ...state.cast, ...checkCast({ [command.heroine]: { ...state.cast[command.heroine], ...command.entry } }) } }) }
       case 'life/visit': return { state: visit(state, command, world) }
       case 'life/go': mayGo(state, world.game, command.to); return { state: { ...state, at: command.to } }
       case 'life/evening': {
@@ -334,11 +379,15 @@ export const life: Module<LifeState, LifeCommand> = {
         return { state: { ...state, pocket: without(state.pocket, gift), keepsakes: [...state.keepsakes, { gift, to, day: state.day }], bonds: { ...state.bonds, [to]: { ...bond, gift: state.day } }, ...(piece && { heard: { ...state.heard, [piece]: state.day } }) } }
       }
       case 'life/taught': return { state: state.taught.includes(command.word) ? state : { ...state, taught: [...state.taught, command.word] } }
+      case 'life/desk':
+        if (world.game !== 'farm' || state.desk?.day === state.day || !Number.isInteger(command.matter) || command.matter < 0) return refuse('There’s nothing on your desk.')
+        return { state: { ...state, desk: { day: state.day, matter: command.matter, choice: command.choice ? 1 : 0 } } }
+      case 'life/read': return { state: state.mail === state.day ? state : { ...state, mail: state.day } }
       default: return refuse('That isn’t something you can do today.')
     }
   },
   hear(state, event, world) {
-    if (event.type === 'story/done') return heard(state, event, world)
+    if (event.type === 'story/done') return asFriends(heard(state, event, world))
     if (event.type === 'battle/done') {
       const { barSpent, moments } = event.report
       const bonds = { ...state.bonds }

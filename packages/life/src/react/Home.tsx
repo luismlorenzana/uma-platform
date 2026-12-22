@@ -5,7 +5,9 @@ import { Book } from './Book.js'
 import { Calendar } from './Calendar.js'
 import { Day } from './Day.js'
 import { Evening } from './Evening.js'
+import { Desk, matterOn } from './Desk.js'
 import { Her } from './Her.js'
+import { Messages } from './Messages.js'
 import { useCast, useLife } from './life.js'
 import { Turn } from './Turn.js'
 import { Wheel } from './Wheel.js'
@@ -42,6 +44,8 @@ export default function Home() {
 
   const [, page, one] = path.split('/')
   if (path.startsWith('life/') && page === 'calendar') return it.game === 'quest' ? <Wheel it={it} /> : <Calendar it={it} />
+  if (path.startsWith('life/') && page === 'messages') return <Messages it={it} />
+  if (path.startsWith('life/') && page === 'desk' && (matterOn(it) !== undefined || state.desk?.day === state.day)) return <Desk it={it} />
   if (path.startsWith('life/') && page === 'book') return <Book it={it} />
   if (path.startsWith('life/') && page === 'her' && one && state.cast[one]) return <Her it={it} her={one as HeroineId} />
   return state.part === 'evening' ? <Evening it={it} onTurn={turn} /> : <Day it={it} onTurn={turn} />

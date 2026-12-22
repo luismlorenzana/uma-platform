@@ -18,10 +18,7 @@ export interface CastEntry {
   /** Smaller scenes her pack doesn't have. Her road goes past them. */
   missing?: RoadStep[]
   dates?: DateOffer[]
-  /**
-   * The authored portrayal is marked ineligible for courtship. Life keeps the relationship at friendship,
-   * whichever pack is loaded.
-   */
+  /** The pack and Life’s eligibility list both enforce the current authored portrayal (UC68). */
   held?: true
   /** There's no first scene for her yet, so nobody offers to introduce her. */
   unwritten?: boolean

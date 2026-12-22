@@ -112,11 +112,19 @@ export const quest: Words = {
     earlyDone: 'You’re in bed by the bell. I usually skip that verse.',
     festivalDone: 'They’ll be telling that one for years. I’ll be telling it *properly*.',
     herTurn: 'It’s her turn to choose. She says to bring a rope', door: 'The door shuts. I’m a storyteller, not a *spy*. We’ll pick it up at breakfast.',
+    outAgain: 'She waves from the window. She leans out too far, and the landlady has to pull her in.', supperAgain: 'They’ve run out of pie. They’ve sent somebody to the next village for more pie.',
     waved: 'She waves you off from the step, and then she walks into the door. I’m leaving that in.',
     date: 'Go and get her', goOut: 'Knock on her door', many: 'Pull up a bench', together: 'Go together', off: 'Off you go', skip: 'Skip the evening', goodnight: 'Goodnight', till: 'Till tomorrow', nobody: 'Nobody’s about. It happens, in the quiet verses.',
-    guest: '{her} brought somebody. She’s asked which road you’ll be on tomorrow.', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.',
+    guest: '{her} brought somebody. She’s asked which road you’ll be on tomorrow.', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', two: 'Tonight, it’s the two of you',
   },
   plays: {
+    dance: { steps: ['Left', 'Spin', 'Right'], lead: 'You lead. She’s promised not to pick you up. Three steps, any three.', follow: 'Now she leads. Hold on to something. Hold on to *her*.', done: 'There’s a clear space round you, and a table on its side. Everybody’s clapping. It’s partly relief.' },
+    stalls: {
+      ask: 'You’ve got three coppers, and there’s a whole fair.',
+      list: [['The strong woman', 'She lifts a cow. {her} lifts the strong woman. The cow’s impressed.'], ['A pie of uncertain origin', 'It’s got a leg in it. It’s a table leg. She finishes it.'], ['The fortune teller', '“I see a crown,” says the fortune teller. The Crown says *ting*. She gives you your money back, and she moves her tent.'], ['The greasy pole', 'She doesn’t climb it. She pulls it *up*.'], ['A man with a very small bear', 'It’s a dog. It’s a very good dog. She has to be carried away from it.'], ['Pin the tail on the baron', 'It’s the real baron. He’d only stopped to ask the way.']],
+      picture: 'There’s a woman who’ll draw you for a copper. What does she draw?',
+      shots: [['Her, on the table', 'She’s come out about nine feet tall. She says that it’s a very good likeness.'], ['The two of you', 'The artist’s run out of paper at your elbow. It’s the elbow she’s keeping.'], ['The whole fair', '“Where am *I*?” says {her}. She’s the bit where the fence is broken.']],
+    },
     hold: ['She’s looking at something. You could ask.', 'You don’t.', '“That one’s a bear,” she says, after a while. “That one’s the same bear, later on.”', 'Her shoulder finds yours. I don’t add anything to that bit.'],
     corners: [
       { sees: 'She’s slowed down. She’s looking left, where there’s a light on in a barn, and a fiddle.', to: ['Left, to the barn', 'Right, by the brook'], good: 0, yes: '“One dance,” she says. There’s hay in her hair when you leave, and it’s very nearly tomorrow.', no: 'It’s dark by the brook. She takes your arm, in case of wolves. There aren’t any wolves. She’s *checked*.' },
@@ -127,6 +135,32 @@ export const quest: Words = {
     last: 'Here’s the inn',
     wins: '“You *beat* me!” She picks you up. She tells the whole street, and she puts a bear in it.',
     loses: '“I *win*!” She carries you home anyway. She says that it’s what a champion does.',
+  },
+  gifts: { 'signed-boot': 'a left boot, signed', 'turnip-face': 'a turnip with a face', 'goose-whistle': 'a whistle that only geese can hear', 'palace-spoon': 'a spoon from a palace', 'wrong-map': 'a map of the wrong country', 'sung-horseshoe': 'a horseshoe that’s been in a song', 'arrow-hat': 'a hat with an arrow in it', 'royal-jam': 'a jar of royal jam' },
+  gift: {
+    found: 'You’ve ended up with {what}. Don’t ask me how. It was a good night.', wants: '{her} has been after one of those.', give: 'Give her {what}', shelf: 'In her saddlebag', after: 'She’s after {what}',
+    loved: ['I’ve seen {her} take an arrow and not blink. She’s blinking *now*. “You remembered,” she says. She’s told the horse already.', '“That’s it! That’s the *one*!” She kisses it. Then she shows it to everybody in the street, and two of them are only passing through.'],
+    liked: ['“I’ve always wanted one!” says {her}. She’s never seen one before. “What is it?”', 'She puts it straight in her saddlebag, next to the pie. It’s an honour. That’s where she keeps the *pie*.'],
+  },
+  mail: {
+    title: 'Notes', none: 'There’s nothing under the door but a draught.', yes: 'Say yes', no: 'Not tonight',
+    asks: ['Tonight. You, me, and a pie. Bring the Crown, it’s good company.', 'I’m free this evening! I’ve cancelled a duel. Say you’re coming, or I’ll have to go and have it.'],
+    eve: ['It’s TOMORROW. I’ve washed. Do you know how many buckets that is?', 'Tomorrow! Bring rope. It’s probably nothing.'],
+    wish: ['If you should ever happen on {what}, I’d fight a bear for it. I’d fight a bear anyway.', 'I dreamt about {what} again. Third time this week.'],
+    chat: [['You’ve got my axe.', 'You’ve got my *door*.'], ['Same time tomorrow?', 'My ribs say no. I say yes.'], ['Who won, last night?', 'The table.'], ['Was that you, singing?', 'It was BOTH of us.']],
+  },
+  wagers: {
+    list: [
+      { bet: '“Last one to that gate buys supper!” says {her}, from halfway to the gate.', you: 'She won. She’d started before she said it. You owe her supper.', her: 'You won. There was a goose. She owes you supper, and so does the goose.' },
+      { bet: '“I bet you supper,” says {her}, “that I can walk the top of that wall.”', you: 'She walked it. She walked it *backwards*, on the way home. You owe her supper.', her: 'She walked most of it. She says that the hedge was very comfortable. She owes you supper.' },
+      { bet: '“Supper says that there’s a bear in that wood.”', you: 'There was a bear. It was very civil. You owe her supper.', her: 'It was a big dog, called Bear. You’ve agreed that it counts for you. She owes you supper.' },
+      { bet: '“How many sheep’s that? I say forty. Loser buys supper.”', you: 'It was forty. She knows them. She knows their *names*. You owe her supper.', her: 'It was thirty-nine, and a vicar. She owes you supper.' },
+    ],
+    you: 'You owe {her} supper', her: '{her} owes you supper', paid: 'That’s the supper paid for. She’s already thinking of the next one.',
+  },
+  friends: {
+    landed: { 'fired-up': '“*Ha!*” says {her}, and she’s off, and so are you, and nobody’s said where.', 'worn-out': 'She sits down all at once, like a tent. “Good,” says {her}. “Is there any of that pie?”' },
+    spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', tonight: 'There’s a place laid, tonight',
   },
   held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”',

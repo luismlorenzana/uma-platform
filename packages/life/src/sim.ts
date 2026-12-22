@@ -16,7 +16,7 @@ export function madeCast(size = 200): Cast {
 }
 
 /** A big outing for the five, as each RPG has priced it so far: a night in the Hollow, a castle run, an Operation. */
-const OUTING: Record<Game, number> = { farm: 30, quest: 34, cyberpunk: 25 }
+const OUTING: Record<Game, number> = { farm: 30, quest: 17, cyberpunk: 25 }
 const fights: Module<null, { type: 'fights/done'; report: BattleReport }> = { id: 'fights', version: 1, start: () => null, apply: (state, { report }) => ({ state, events: [{ type: 'battle/done', report }] }) }
 
 const EARNS: Partial<Record<RoadStep, Tier>> = { met: 'met', 'friend-1': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
@@ -24,7 +24,7 @@ const REF = { release: 'sim', sha256: '0'.repeat(64) }
 
 export interface Told { game: Game; style: Style; days: number; tierDay: Partial<Record<Tier, number>>; met: number; bar: number[]; stuck: string[]; repeats: number; threads: number[]; nights: number; landed: number; offered: number }
 
-export function simulate(game: Game, style: Style, seed: number, days = 120, cast = madeCast()): { told: Told; save: Save; state: LifeState } {
+export function simulate(game: Game, style: Style, seed: number, days = 120, cast = madeCast(), who?: HeroineId): { told: Told; save: Save; state: LifeState } {
   const rules = createRules(game, [story, life, fights]), roll = randomFrom(`${game}${style}${seed}`)
   let save = rules.begin({ owner: 'sim', player: { name: 'Sim', pronouns: 'they' }, packs: { standIn: REF }, id: `sim-${seed}-0000`, seed, at: 0 })
   const send = (command: Command) => { save = rules.send(save, command, 0) }
@@ -35,7 +35,7 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     send({ type: 'story/finish', earned, asked: {} } as Command)
   }
   const told: Told = { game, style, days, tierDay: {}, met: 0, bar: [], stuck: [], repeats: 0, threads: [], nights: 0, landed: 0, offered: 0 }
-  const first = Object.keys(cast)[Math.floor(roll() * Object.keys(cast).length)]!, five = Object.keys(cast).filter((id) => cast[id]!.party === cast[first]!.party)
+  const first = who ?? Object.keys(cast)[Math.floor(roll() * Object.keys(cast).length)]!, five = Object.keys(cast).filter((id) => cast[id]!.party === cast[first]!.party)
   const note = (tier: Tier) => { told.tierDay[tier] ??= state().day }
   const recent: string[] = []
   send({ type: 'life/cast', cast } as Command)

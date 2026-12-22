@@ -40,6 +40,7 @@ export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; 
   const [mate, setMate] = useState<HeroineId | undefined>(walkers[0])
   const [town, setTown] = useState(() => { const t = list.find((x) => 'heroine' in x && x.heroine !== walkers[0]); return t && 'heroine' in t ? near(t.heroine) : areas[0]!.id })
   const general = list.filter((t) => t.kind === 'festival' || t.kind === 'plan'), others = walkers.filter((id) => id !== mate).slice(0, 4)
+  const hers = list.find((t) => 'heroine' in t && t.heroine === mate && (t.kind === 'road' || t.kind === 'birthday' || t.kind === 'talk-about'))
   const go = () => { moment('visit-open'); if (mate) onWalk(mate, town); else act({ type: 'life/go', to: town }) }
   return (
     <>
@@ -57,7 +58,7 @@ export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; 
       })}</div>
       <div className="ul-beside">
         <small>{road.beside}</small>
-        {mate ? <div><Face id={mate} size={3.1} lit={hasTier(bondOf(state, mate).tier, 'dating')} /><p><Said>{nextWith(state, game, mate)?.ready ? say(words.threads.road, { her: name(mate) }) : say(road.lines[hash(state.seed, state.day, mate) % road.lines.length]!, { her: name(mate) })}</Said></p></div> : <p>{road.nobody}</p>}
+        {mate ? <div><Face id={mate} size={3.1} lit={hasTier(bondOf(state, mate).tier, 'dating')} /><p><Said>{hers ? tell(hers) : state.owes?.[mate] ? say(words.wagers![state.owes[mate]], { her: name(mate) }) : say(road.lines[hash(state.seed, state.day, mate) % road.lines.length]!, { her: name(mate) })}</Said></p></div> : <p>{road.nobody}</p>}
         {(others.length > 0 || mate) && <nav>{others.map((id) => <button key={id} type="button" aria-label={name(id)} onClick={() => { moment('play-tick'); setMate(id) }}><Face id={id} size={2.1} /></button>)}{mate && <button type="button" className="ul-alone-go" onClick={() => { moment('play-tick'); setMate(undefined) }}>{road.alone}</button>}</nav>}
       </div>
       <button type="button" className="ul-main ul-set-out" onClick={go}>{road.go}</button>
