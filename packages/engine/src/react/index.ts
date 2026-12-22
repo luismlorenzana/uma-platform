@@ -4,7 +4,7 @@ export type { About, EarnedProps, Extension, HeroineTab, NextScreen, StoryBattle
 export { Frame, frameLayout, useFrame, type FrameLayout, type Insets } from './frame.js'
 export { Picture, usePreload } from './picture.js'
 export { Presenter, SettingsRows, Sheet, type PresenterProps } from './Presenter.js'
-export { heroinesOf, roadOf, ago, type RoadStop } from './road.js'
+export { heroinesOf, roadOf, workOf, ago, type RoadStop } from './road.js'
 export { createSound, levelOf, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 export { emphasis } from './typing.js'
 export { useWords } from './screens/LiveScene.js'

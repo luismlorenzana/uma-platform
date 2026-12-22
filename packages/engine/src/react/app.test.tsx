@@ -173,6 +173,33 @@ describe('the shell', () => {
     await settle(20)
     expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).played.map((p) => p.answers)).toEqual([{}, { 'battle:opening': 'won' }])
   })
+  it('has the fight read before the scene gets to it, and keeps her on screen if it still isn’t ready', async () => {
+    const reads: string[] = []
+    let ready: () => void = () => {}
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => {
+      reads.push(line()); await new Promise<void>((r) => { ready = r })
+      return { default: ({ encounter, onDone }) => createElement('button', { onClick: () => onDone({ encounter, won: true, fought: [], barSpent: {}, moments: [] }) }, 'Strike') }
+    } } }
+    await open('farm', { files: await packed(hers('opening-1', [{ say: 'her', line: 'Morning.' }]), hers('opening-2', [{ say: 'her', line: 'Behind you.' }, { battle: 'b' }, { say: 'her', line: 'That’s that.' }])), extensions: [rpg] })
+    await start()
+    expect(line()).toContain('Morning.')
+    expect(reads).toHaveLength(1)
+    await press('Next'); await press('Next')
+    expect(document.querySelector('.ue-scene[data-fighting] .ue-figures')).not.toBeNull()
+    expect(document.querySelector('.ue-wait')).toBeNull()
+    expect(document.querySelector('.ue-soon')).not.toBeNull()
+    await act(async () => ready()); await settle(20)
+    await press('Strike')
+    expect(line()).toContain('That’s that.')
+    expect(reads).toHaveLength(1)
+  })
+  it('says where she works only when it’s hers', async () => {
+    const people: Piece[] = [['anyone', 'the mill'], ['ines', 'the mill'], ['noa', 'the ferry']].map(([id, work]) => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id!, work: work! } }) as Piece)
+    const met = (id: string): Piece => ({ id: `heroine/${id}/met`, kind: 'scene', source: 'stand-in', heroine: id, data: { title: 'Met', place: 'here', cast: [id], steps: [{ narrate: 'Hello.' }] } })
+    await open('farm', { files: await packed(...people, met('ines'), met('noa')) })
+    await press('New game'); await type('Rook'); await press('That’s me')
+    expect([...document.querySelectorAll('.ue-card')].map((c) => c.textContent)).toEqual(['ines', 'noathe ferry'])
+  })
   it('is silent until sound is switched on: nothing plays, loads or offers a control', async () => {
     const made = vi.fn(), asked: string[] = []
     vi.stubGlobal('AudioContext', class { constructor() { made() } })

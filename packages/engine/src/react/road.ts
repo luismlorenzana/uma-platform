@@ -1,12 +1,18 @@
 import type { Library } from '../content.js'
-import type { HeroineId, PieceId, Source } from '../ids.js'
-import { ROAD } from '../scene.js'
+import { ANYONE, type CastId, type HeroineId, type PieceId, type Source } from '../ids.js'
+import { ROAD, type Person } from '../scene.js'
 import { lastPlayed, type StoryState } from '../story.js'
 
 export interface RoadStop { id: PieceId; name: string; source: Source; state: 'played' | 'next' | 'later'; /** Played as a stand-in, and written since. */ renewed: boolean }
 
 /** Everyone who can be met, without opening their roads. */
 export const heroinesOf = (library: Library): readonly HeroineId[] => library.heroines()
+
+/** Where she works, once that's hers. A Heroine on the borrowed road has the same job as all the others, so it isn't shown. */
+export function workOf(person: (id: CastId) => Person | undefined, id: HeroineId): string | undefined {
+  const work = person(id)?.work
+  return work === person(ANYONE)?.work ? undefined : work
+}
 
 /** Her main road in order, and where the player is on it. */
 export async function roadOf(library: Library, heroine: HeroineId, state: StoryState | undefined): Promise<RoadStop[]> {

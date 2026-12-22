@@ -3,7 +3,7 @@ import { TIERS } from '../../scene.js'
 import { tiersEarned, type StoryState } from '../../story.js'
 import { useNext } from '../context.js'
 import { Picture } from '../picture.js'
-import { heroinesOf, roadOf, type RoadStop } from '../road.js'
+import { heroinesOf, roadOf, type RoadStop, workOf } from '../road.js'
 import { HeroineCard } from './NewGame.js'
 
 /** The main screen until the Life track's is in: one Heroine, and what's next with her. */
@@ -40,14 +40,14 @@ export default function Home() {
   const others = config.extensions.flatMap((e) => (e.screens ?? []).filter((s) => s.menu !== false && !s.home))
   if (choosing) return (
     <section className="ue-pick"><header><button type="button" className="ue-button" onClick={() => setChoosing(false)}>Back</button><h2>Who do you want to see?</h2></header>
-      <div className="ue-cards">{heroines.map((id) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={person(id)?.work} onPick={() => { setHer(id); setRoad(undefined); setChoosing(false) }} />)}</div></section>
+      <div className="ue-cards">{heroines.map((id) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={workOf(person, id)} onPick={() => { setHer(id); setRoad(undefined); setChoosing(false) }} />)}</div></section>
   )
   return (
     <section className="ue-home">
       <Picture slot={{ kind: 'place', subject: who?.home ?? 'home' }} className="ue-title-art" /><div className="ue-title-shade" aria-hidden />
       <Picture slot={{ kind: 'portrait', subject: heroine }} className="ue-home-her" alt={who?.name ?? ''} />
       <div className="ue-home-side">
-        <header><h1>{who?.name}</h1><p className="ue-work">{[tier && config.words.tiers[tier], who?.work].filter(Boolean).join(' · ')}</p>
+        <header><h1>{who?.name}</h1><p className="ue-work">{[tier && config.words.tiers[tier], heroine && workOf(person, heroine)].filter(Boolean).join(' · ')}</p>
           {road?.some((s) => s.source === 'stand-in') && <span className="ue-mark">Stand-in story</span>}</header>
         <nav aria-label="What to do">
           {next && <button type="button" className="ue-plate" data-main autoFocus onClick={() => { void play(next.id) }}><small>Next with her</small><b>{next.title}</b></button>}

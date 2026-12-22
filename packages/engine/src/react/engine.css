@@ -179,6 +179,7 @@
 .ue-wait { display: grid; place-items: center; background: var(--ue-night); }
 .ue-wait i { width: 2.2em; height: 2.2em; border-radius: 50%; border: .2em solid var(--ue-panel-edge); border-top-color: var(--ue-accent); animation: ue-turn .9s linear infinite; }
 .ue-sheet .ue-wait { position: static; background: none; min-height: 6em; }
+.ue-soon i { position: absolute; right: calc(var(--edge-x) + 1.2em); bottom: calc(var(--edge-y) + 1.2em); width: 1.5em; height: 1.5em; border-radius: 50%; border: .18em solid rgb(255 255 255 / .3); border-top-color: var(--ue-accent); animation: ue-in .4s 1.5s ease both, ue-turn .9s linear infinite; }
 @keyframes ue-turn { to { rotate: 1turn; } }
 .ue-note { position: absolute; left: 50%; translate: -50% 0; top: max(.7em, var(--inset-top)); z-index: 30; max-width: min(36em, 76cqw); padding: .7em 1.3em !important; background: var(--ue-ink) !important; color: var(--ue-night) !important; border-radius: var(--ue-round); box-shadow: 0 .5em 2em rgb(0 0 0 / .5); animation: ue-rise .25s ease both; }
 
