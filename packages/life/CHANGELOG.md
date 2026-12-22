@@ -12,7 +12,7 @@
 
 - **Needs uma-engine 0.3.0.** Life shows a new tier itself, through the engine's `earned`: light pours into her frame, the next mark
   sets, and she says what it means in a fight. The tier marks end at Trusted when courtship content is unavailable (UC68).
-- Her ending is on her road: at once after True Love, and some time after Trusted for a friend (LF35). Then `after` pieces join her
+- Her ending unlocks after True Love (LF35). Then `after` pieces join her
   talks, and `season` pieces come round once a year.
 - Life applies courtship eligibility across all layers of a character’s story (UC68).
 - Every moment reads in silence: the day turns with shutters and a sunrise, a gold day clunking under the pointer, or a strip that

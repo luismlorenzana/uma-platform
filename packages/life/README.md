@@ -58,7 +58,7 @@ happened.
 ## Relationship content eligibility
 
 Life reads the pack’s portrayal eligibility (UC68). When courtship content is unavailable,
-Life caps progression at Trusted and offers an authored ending when eligible. Any layer containing a courtship or date prevents
+Life caps progression at Trusted. Any layer containing a courtship or date prevents
 Life from offering that character’s relationship scenes.
 
 ## What it reads from a pack

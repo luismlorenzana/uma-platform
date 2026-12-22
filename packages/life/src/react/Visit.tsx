@@ -45,7 +45,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
     // Each season has a piece of its own, once a year, and life after her ending has a few (UC33, UC65).
     const { season, day } = dateOf(game, state.day), now_ = hasTier(tier, 'friend') ? (await piecesOf(library, her, 'season', on)).filter((id) => id.endsWith(`/season/${season + 1}`) && state.day - (state.heard[id] ?? -DAYS_A_YEAR) >= day) : []
     if (now_.length) return now_
-    const after = bond.steps >= STEPS.length ? (await piecesOf(library, her, 'after', on)).filter((id) => !state.heard[id]) : []
+    const after = !friend && bond.steps >= STEPS.length ? (await piecesOf(library, her, 'after', on)).filter((id) => !state.heard[id]) : []
     if (after.length) return after
     const mine = await piecesOf(library, her, `talk/${tier}`, on)
     if (mine.some((id) => !state.heard[id])) return mine
