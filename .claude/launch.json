@@ -146,7 +146,17 @@
       "runtimeArgs": [
         "scripts/docs/serve.mjs",
         "docs",
-        "6300"
+        "6310"
+      ],
+      "port": 6310
+    },
+    {
+      "name": "life-demo",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@luismlorenzana/uma-life",
+        "demo"
       ],
       "port": 6300
     }

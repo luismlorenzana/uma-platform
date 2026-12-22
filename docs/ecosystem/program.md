@@ -120,6 +120,8 @@ request.
 5. **The lines hold in stand-ins too** (UC10, UC48): every woman an adult, nothing explicit, her own yes.
 6. **Free minutes are shared.** uma-platform and uma-quest are private, so their CI runs on a monthly allowance. Check
    locally, then push finished work, not every commit.
+   GitHub's API is shared too: 5,000 requests an hour for all of us, and on 22 December we ran out. Watch one run at a time,
+   with `gh run watch --interval 60` or slower, and never loop over `gh`.
 7. **Eight sessions share this Mac.** Run the tests for what you changed, one full suite before a pull request, and stop
    every server you start.
 8. **Decide and log it.** The owner prefers a decision with a reason over a question. Ask only for what needs their eye.
@@ -141,14 +143,21 @@ request.
 
 | Track | State | Now | Waits on |
 |---|---|---|---|
-| **1. The atlas** | First pass in: ten ranked gaps. Its pages are in [pull request 181](https://github.com/luismlorenzana/uma-platform/pull/181) | Merging, then a run after every merge | CI |
-| **2. The engine** | [Contracts](contracts.md) version 1 out as uma-engine 0.1.0, readable by the three games | 0.2.0 in [pull request 182](https://github.com/luismlorenzana/uma-platform/pull/182), then `/next` in each game | CI |
+| **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
+| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)): the shell, scenes, packs, art, saves and sound slots. `/next` passes every test on this Mac in all three games | Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241), Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51) and Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185) | **The owner:** read access to three packages (below) |
 | **3. Stand-in story** | Working | One road per game, with the canon's new calls (UC63–UC66) | Nothing |
-| **4. Stand-in art** | Battle and walking figures merged | Its first release, then the slots and sound | The owner: read access for the games, once it's published |
-| **5. Relationships and calendar** | The definition stands (LF1–LF31), with uma-life 0.1.0, in [pull request 180](https://github.com/luismlorenzana/uma-platform/pull/180) | One full week in each game | The owner: the same access, once it's published |
+| **4. Stand-in art** | uma-stand-in-art 0.1.0 is out: battle and walking figures for any Heroine, and the foes | 0.2.0 with a picture for every other slot, then the sounds | The same access |
+| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF31). uma-life 0.1.0 is out, and one full day of the Farm is merged for 0.2.0 | One full week in each game | The same access |
 | **6. The Farm's RPG** | [The definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) stands (HR1–HR34) | Building the first playable night | Nothing |
 | **7. Quest's RPG** | [The definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) stands (QR1–QR34), with a first fight you can play on its page | Building the first road, town and battle | Nothing |
 | **8. Cyberpunk's RPG** | The definition stands (RG1–RG27), in [pull request 183](https://github.com/luismlorenzana/uma-cyberpunk/pull/183) | Building the first mission | Nothing |
+
+**The access the games need.** On 22 December at 00:07 UTC all three games' CI was still refused uma-engine (403). Only the owner
+can grant it, on each package's settings page, under **Manage Actions access** (not Codespaces): add `uma-farm`, `uma-quest` and
+`uma-cyberpunk` with **Read**. The pages: [uma-engine](https://github.com/users/luismlorenzana/packages/npm/uma-engine/settings),
+[uma-stand-in-art](https://github.com/users/luismlorenzana/packages/npm/uma-stand-in-art/settings) and
+[uma-life](https://github.com/users/luismlorenzana/packages/npm/uma-life/settings). It's done when a game's CI installs them,
+not before.
 
 **Picks to judge by playing.** On 21 December the owner said "keep working through everything", so the tracks build with their
 own picks (P265). None has the owner's own yes yet, and each is kept in one place so it's cheap to change:
