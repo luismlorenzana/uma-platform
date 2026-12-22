@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { createHash } from 'node:crypto'
+import { ART_GROUP_IDS, boardArtActors } from './art-groups.mjs'
 import { ART_RETIREMENTS, assertMoveInventory, isRetiredArt, officialCharacterArtActors, parseArtRetirements, SOURCE_INDEXES } from './art-move-inventory.mjs'
 
 /** A local inventory only; this command cannot write to Cloud Storage. */
@@ -33,9 +34,9 @@ const read = (name) => {
 if (!resolve(output).split(/[\\/]/).some(part => part === '.cache' || part === 'content')) {
   throw new Error('The private inventory output must be in an ignored directory.')
 }
-function readOptionalRetirements(world) {
+function readOptional(name) {
   try {
-    return readFileSync(resolve(input, world + '-retired-art.json'))
+    return readFileSync(resolve(input, name))
   } catch (error) {
     if (error.code === 'ENOENT') return null
     throw error
@@ -43,14 +44,13 @@ function readOptionalRetirements(world) {
 }
 const retirements = new Map(Object.keys(ART_RETIREMENTS).map(world => [
   world,
-  parseArtRetirements(readOptionalRetirements(world), world),
+  parseArtRetirements(readOptional(world + '-retired-art.json'), world),
 ]))
 const plan = read('ranker')
 if (plan.rankerCanon?.schemaVersion !== 1) throw new Error('A finalized Ranker plan is required.')
 
 const key = (name) => String(name ?? '').normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 const hash = /^[a-f0-9]{64}$/
-const roleOf = { uma: 'uma', human: 'human', elf: 'elf', tiefling: 'devil', aasimar: 'angel' }
 const identities = new Map(), tokens = new Map(), rankedOutfits = new Map(), knownOutfits = new Map()
 function rememberOutfit(map, outfit, id) {
   if (!Number.isSafeInteger(outfit)) return
@@ -58,11 +58,11 @@ function rememberOutfit(map, outfit, id) {
   ids.add(id)
   map.set(outfit, ids)
 }
-function remember(id, name, role) {
-  if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || !name || !role) return
+function remember(id, name, group, official = false) {
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || !name || !group) return
   let actor = identities.get(id)
   if (!actor) {
-    actor = { id, name, role }
+    actor = { id, name, group, official }
     identities.set(id, actor)
   }
   for (const token of [id, key(name)]) {
@@ -72,41 +72,31 @@ function remember(id, name, role) {
     candidates.add(actor)
   }
 }
-for (const lane of plan.rankerCanon.lanes) {
-  for (const tier of lane.tiers) {
-    for (const { pick } of tier.slots) if (pick) {
-      remember(pick.identity, pick.name, roleOf[lane.id])
-      if (lane.id === 'uma') rememberOutfit(rankedOutfits, pick.outfitId, pick.identity)
-    }
-  }
+// The five groups say where her art goes (UC60, P271).
+for (const { id, name, group, official } of boardArtActors(plan).values()) remember(id, name, group, official)
+for (const board of plan.rankerCanon.franchiseRankings) for (const tier of board.tiers) for (const { pick } of tier.slots) {
+  if (pick) rememberOutfit(rankedOutfits, pick.outfitId, pick.identity)
 }
 for (const actor of plan.identities ?? []) {
   remember(actor.id, actor.name, 'uma')
   rememberOutfit(knownOutfits, actor.defaultOutfit, actor.id)
   for (const outfit of actor.outfits ?? []) rememberOutfit(knownOutfits, outfit.outfitId, actor.id)
 }
-// Members retired by a later ranking can still be identified through their historical assigned slot.
-for (const tier of plan.enemyCasts?.cyberpunk?.tiers ?? []) {
-  for (const group of tier.umas ?? []) {
-    if (group.boss) remember(group.boss.id, group.boss.name, 'human')
-    for (const [i, member] of (group.subBosses ?? []).entries()) {
-      if (member) remember(member.id, member.name, ['elf', 'devil', 'angel'][i])
-    }
-  }
-}
-// The same actor can also occupy a current franchise slot outside the historical role lanes.
-for (const board of plan.rankerCanon.franchiseRankings ?? []) {
-  for (const tier of board.tiers) for (const { pick } of tier.slots) {
-    if (pick) remember(pick.identity, pick.name, identities.get(pick.identity)?.role ?? 'uma')
-  }
-}
 const rankedFranchiseActors = officialCharacterArtActors(plan)
 for (const id of selectedFarmActors.values()) {
   if (!rankedFranchiseActors.has(id)) throw new Error('A selected Farm Base Art actor is absent from the current franchise boards')
 }
-const lookup = (value, role) => {
-  const matched = [...(tokens.get(key(value)) ?? [])].filter(actor => !role || actor.role === role)
-  return matched.length === 1 ? matched[0] : null
+// A published picture keeps its owner. A new one is found by her name; if two share it, by the id its file starts with.
+const live = readOptional('published-art.json')
+const { owners: publishedOwners = {}, replaced: replacedPaths = [] } = live ? JSON.parse(live) : {}
+const replaced = new Set(replacedPaths)
+let skippedReplaced = 0
+const lookup = (name, world, path) => {
+  const file = String(path ?? '').split('/').at(-1), published = identities.get(publishedOwners[world + '/' + file])
+  if (published) return published
+  const matched = [...(tokens.get(key(name)) ?? [])]
+  return [matched.filter(actor => file.startsWith(actor.id + '-')), matched.filter(actor => actor.official), matched]
+    .find(list => list.length === 1)?.[0] ?? null
 }
 
 const normalMedia = /^(?:(?:images|faces|bases|profiles)\/)?([a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp))$/
@@ -124,6 +114,11 @@ function assetUnder(world, actor, category, prefix, asset) {
   if (isRetiredArt(retirements.get(world), category, asset.sha256, prefix + '/')) return
   const path = String(asset.path ?? '')
   if (selectedBasePaths && selectedBasePaths.get(path) !== asset.sha256) return
+  // Filed before and in no album now: a later picture replaced it, so a refresh doesn't list it again.
+  if (!selectedBasePaths && replaced.has(prefix + '/' + path)) {
+    skippedReplaced++
+    return
+  }
   if (reserved.test(path)) throw new Error('A reserved path was found in a normal published index.')
   const scene = prefix === 'art/universes/cyberpunk/scene-splashes'
   const leaf = scene ? /^images\/([a-f0-9]{64}\.png)$/.exec(path)?.[1] : normalMedia.exec(path)?.[1]
@@ -135,10 +130,10 @@ function assetUnder(world, actor, category, prefix, asset) {
   }
   const from = prefix + '/' + path
   if (!actor || !categories.has(category)) {
-    held.push({ from, reason: actor ? 'unknown category' : 'unresolved actor role or identity' })
+    held.push({ from, reason: actor ? 'unknown category' : 'unresolved identity' })
     return
   }
-  const to = ['character-art', world, actor.role, category, 'images', leaf].join('/')
+  const to = ['character-art', world, actor.group, category, 'images', leaf].join('/')
   if (moves.has(from)) {
     if (moves.get(from).to !== to) held.push({ from, reason: 'shared object needs an explicit canonical owner' })
     return
@@ -171,7 +166,7 @@ for (const [short, legacy] of [['farm', 'farm-life'], ['cyberpunk', 'cyberpunk']
     if (short === 'cyberpunk' && !asset.category && asset.kind !== 'splash' && retiredCyberpunkBase(asset)) continue
     const owner = asset.duo?.members?.find(member => member.role === 'character' && key(member.name) === key(asset.character))
     const pinnedFarmActor = short === 'farm' ? identities.get(selectedFarmActors.get(asset.path)) : undefined
-    const actor = pinnedFarmActor ? { ...pinnedFarmActor, role: 'uma' } : (owner && identities.get(owner.id)) ?? lookup(asset.character, 'uma')
+    const actor = pinnedFarmActor ?? (owner && identities.get(owner.id)) ?? lookup(asset.character, world, asset.path)
     assetUnder(world, actor, nativeCategory(asset), universe, asset)
   }
   const portraits = read(short + '-expressions')
@@ -180,12 +175,12 @@ for (const [short, legacy] of [['farm', 'farm-life'], ['cyberpunk', 'cyberpunk']
   for (const asset of [...portraits.bases, ...portraits.faces]) {
     const name = people.get(asset.character) ?? asset.character
     const historical = short === 'cyberpunk' ? enemyIdsByName.get(name) : undefined
-    const actor = identities.get(asset.character) ?? lookup(name, short === 'farm' ? 'uma' : undefined)
+    const actor = identities.get(asset.character) ?? lookup(name, world, asset.path)
       ?? (historical?.size === 1 ? identities.get([...historical][0]) : undefined)
     assetUnder(world, actor, 'expressions', portraitRoot, asset)
   }
-  for (const role of Object.values(roleOf)) {
-    const folder = `character-art/${world}/${role}/expressions`
+  for (const group of ART_GROUP_IDS) {
+    const folder = `character-art/${world}/${group}/expressions`
     const piece = asset => {
       const target = moves.get(portraitRoot + '/' + asset.path)
       return target?.to.startsWith(folder + '/') ? { ...asset, path: target.to.slice('character-art/'.length) } : null
@@ -227,9 +222,7 @@ for (const [short, legacy] of [['farm', 'farm-life'], ['cyberpunk', 'cyberpunk']
 read('farm-profiles')
 for (const asset of legacyEnemies.looks) {
   if (retiredCyberpunkBase(asset)) continue
-  const actor = identities.get(asset.unitId)
-  const known = actor && (asset.kind === 'lieutenant' ? ['elf', 'devil', 'angel'].includes(actor.role) : actor.role === 'human')
-  assetUnder('uma-cyberpunk', known ? actor : null, 'base-art', 'enemy-art/cyberpunk', asset)
+  assetUnder('uma-cyberpunk', identities.get(asset.unitId), 'base-art', 'enemy-art/cyberpunk', asset)
 }
 const scenes = read('cyberpunk-scene-splashes')
 if (scenes.schemaVersion !== 1 || scenes.kind !== 'cyberpunk-scene-splashes' || scenes.universe !== 'cyberpunk') {
@@ -240,11 +233,7 @@ for (const asset of scenes.assets) {
   if (asset.role === 'crew') {
     const options = rankedOutfits.get(asset.actor) ?? knownOutfits.get(asset.actor)
     if (options?.size === 1) who = identities.get([...options][0])
-  } else {
-    const actor = identities.get(asset.actor)
-    if (asset.role === 'lieutenant' ? ['elf', 'devil', 'angel'].includes(actor?.role)
-      : ['boss-ally', 'boss-enemy'].includes(asset.role) && actor?.role === 'human') who = actor
-  }
+  } else who = identities.get(asset.actor)
   assetUnder('uma-cyberpunk', who, 'splash-art', 'art/universes/cyberpunk/scene-splashes', { ...asset, title: asset.variant })
 }
 const byFolder = {}, heldReasons = {}
@@ -253,7 +242,7 @@ for (const item of moves.values()) {
   byFolder[folder] = (byFolder[folder] ?? 0) + 1
 }
 for (const item of held) heldReasons[item.reason] = (heldReasons[item.reason] ?? 0) + 1
-const summary = { planned: moves.size, bytes: [...moves.values()].reduce((total, item) => total + item.bytes, 0), byFolder, held: heldReasons }
+const summary = { planned: moves.size, bytes: [...moves.values()].reduce((total, item) => total + item.bytes, 0), byFolder, skippedReplaced, held: heldReasons }
 if (selectedBasePaths && moves.size !== selectedBasePaths.size) {
   throw new Error('Every selected Base Art PNG must resolve in the current published source')
 }

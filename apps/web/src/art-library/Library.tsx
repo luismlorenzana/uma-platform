@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { ART_CATEGORIES, ART_FRANCHISE_BOARDS, ART_ROLES, ART_UNIVERSES, type RankedArtActor } from '@uma-platform/tiers'
+import { ART_CATEGORIES, ART_FRANCHISE_BOARDS, ART_UNIVERSES, type RankedArtActor } from '@uma-platform/tiers'
 import { authHeaders, request } from '../api/client'
 import { assetDownloads } from '../content/asset-downloads'
 
@@ -144,26 +144,24 @@ export function ArtLibrary({ enemies = false }: { enemies?: boolean }) {
     return <BoardLibrary key={world.id + '/' + board.id} world={world} board={board}
       actor={wholeBoard ? undefined : third} categoryId={wholeBoard ? third : fourth} />
   }
-  const role = enemies ? undefined : ART_ROLES.find(role => role.id === second)
-  const categoryId = enemies ? second : third
+  // Characters are only ever shown by group, so an old role link lands here too (UC60).
   const categories = [
-    ...ART_CATEGORIES.filter(category => category.id !== 'duos' || (!enemies && role?.id === 'uma' && worldId !== 'uma-quest')),
+    ...ART_CATEGORIES.filter(category => category.id !== 'duos'),
     ...(worldId === 'uma-cyberpunk' ? [{ id: 'weapons', label: 'Weapons' }] : []),
   ]
-  const category = categories.find(category => category.id === categoryId)
-  if (parts.length > (enemies ? 2 : 3) || (worldId && !world) || (!enemies && second && !role) || (categoryId && !category)) {
+  const category = enemies ? categories.find(category => category.id === second) : undefined
+  if (parts.length > 2 || (worldId && !world) || (second && !category)) {
     return <section className="p-6"><h1 className="text-2xl">Album not found</h1><Link to={root}>All albums</Link></section>
   }
-  const toWorld = root + '/' + worldId, toRole = enemies ? toWorld : toWorld + '/' + second
-  const heading = category?.label ?? role?.label ?? world?.label ?? (enemies ? 'Enemy Art' : 'Character Art')
-  const entries = !world ? worlds : !enemies && !role ? ART_FRANCHISE_BOARDS : categories
-  const parent = !world ? root : !enemies && !role ? toWorld : toRole
-  const endpoint = category && (enemies ? '/api' + toWorld + '/album/' + category.id : '/api' + toRole + '/' + category.id)
+  const toWorld = root + '/' + worldId
+  const heading = category?.label ?? world?.label ?? (enemies ? 'Enemy Art' : 'Character Art')
+  const entries = !world ? worlds : enemies ? categories : ART_FRANCHISE_BOARDS
+  const parent = world ? toWorld : root
+  const endpoint = category && '/api' + toWorld + '/album/' + category.id
   return <main className="mx-auto max-w-screen-xl p-6" key={location.pathname}>
     <nav className="mb-4 flex flex-wrap gap-4" aria-label="Art navigation">
       <Link to={root}>{enemies ? 'Enemy Art' : 'Character Art'}</Link>
       {world && <Link to={toWorld}>{world.label}</Link>}
-      {role && <Link to={toRole}>{role.label}</Link>}
     </nav>
     <h1 className="mb-6 text-3xl font-display font-bold">{heading}</h1>
     {endpoint ? <ArtList key={endpoint} endpoint={endpoint} /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

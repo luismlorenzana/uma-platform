@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { CROSSOVER_FRANCHISES, FRANCHISE_RANKINGS, compareSourceRarity, franchiseSlots, type CrossoverFranchise, type FranchiseRanking } from '@uma-platform/tiers'
-import { matchesEntry } from './Board'
 import { FranchiseCharacter } from './FranchiseBoard'
-import { sourceLabel, type Entry, type FranchiseEdit, type PreviewState, type Roster } from './model'
+import { sourceLabel, matchesEntry, type Entry, type FranchiseEdit, type PreviewState, type Roster } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
 
 const statuses = ['Unranked', 'Ranked', 'Not Using'] as const

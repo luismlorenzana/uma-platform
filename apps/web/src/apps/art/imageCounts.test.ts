@@ -60,7 +60,7 @@ describe('published image counts by game-world', () => {
     ])
   })
 
-  it('counts a shared duo file once per character participant and excludes the Boss Ally identity', () => {
+  it('counts a shared duo file once per character in it', () => {
     const shared = look('shared', { kind: 'splash', category: 'duo-splash', duo: { id: 'pair', members: [
       { castId: 'one', character: 'Rider One', characterId: 9001, role: 'character' },
       { castId: 'two', character: 'Rider Two', characterId: 9002, role: 'character' },
@@ -68,8 +68,6 @@ describe('published image counts by game-world', () => {
     const farm = world('farm-life', [shared, { ...shared, id: 'duplicate-record' }])
     expect(imageCountsOf(empty, [farm], entry)).toEqual([{ world: 'uma-farm', count: 1 }])
     expect(imageCountsOf(empty, [farm], { ...entry, characterId: 9002, outfitId: 900201 })).toEqual([{ world: 'uma-farm', count: 1 }])
-    shared.duo!.members[1]!.role = 'boss-ally'
-    expect(imageCountsOf(empty, [world('cyberpunk', [shared])], { ...entry, characterId: 9002, outfitId: 900201 })).toEqual([])
   })
 
   it('omits empty worlds, handles missing releases and preserves future world IDs', () => {

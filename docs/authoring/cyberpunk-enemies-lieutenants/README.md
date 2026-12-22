@@ -1,16 +1,9 @@
 # Uma Cyberpunk enemies: the lieutenants
 
-> **Kept as a record since 21 December 2026. Don't start new work from this page.**
-> The current page is [Lieutenant outfits](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-lieutenant-outfits.md) in the art repo, and it wins wherever this packet
-> differs. Every lieutenant is still an elf.
-> In a sibling checkout, it is under `../uma-art-authoring/docs/`; the new paths below start at its `content/uma-cyberpunk/`.
->
-> | | This packet | Now |
-> | --- | --- | --- |
-> | Looks | The pilot suit first, the rest to be set | Four set looks: pilot suit, combat armor, outdoor, quarters |
-> | Her studies | `enemies/lieutenants/cast/tier-<n>/…` | `roster/actors/<actor-id>/` |
-> | Approvals | `enemies/lieutenants/approved/` | `roster/guest-cast/lieutenants/approved/` |
-> | Published to | Uma Enemy Art | Uma Character Art, with the `--guest-cast` flag |
+> **Retired (UC60, P271). Don't start work from this page.** The women it calls lieutenants are Heroines on the GEN, HSR, WUWA
+> and ZZZ boards. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
+> other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
+> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
 
 Use this packet to author the **lieutenants**: the three enemies who serve each boss, cast against each Uma in the Ranker
 (the cast page's Sub-bosses). It is the enemy art's third app (P200), beside the bosses' armour looks

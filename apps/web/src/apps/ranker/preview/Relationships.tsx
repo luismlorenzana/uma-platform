@@ -1,8 +1,7 @@
 import { Fragment, useId, useMemo, useState } from 'react'
 import { RELATIONSHIP_BOARDS, RELATIONSHIP_LIMIT, canPickRelationship, relationshipPickCounts,
   relationshipPicksFor, relationshipRoster } from '@uma-platform/tiers'
-import { matchesEntry } from './Board'
-import { sortRelationshipCandidates, sourceLabel, type Edit, type Entry, type PreviewState, type Roster } from './model'
+import { sortRelationshipCandidates, sourceLabel, matchesEntry, type Edit, type Entry, type PreviewState, type Roster } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
 
 function PickCount({ count }: { count: number }) {

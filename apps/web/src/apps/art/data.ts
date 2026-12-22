@@ -63,7 +63,7 @@ export function loadAlbum(fresh = false): Promise<AlbumData> {
 
 /** A universe look (CA4, P162): an owner-approved picture of an Uma in another world, published by `pnpm art:push`. */
 export interface UniverseLook {
-  duo?: { id: string; members: { castId: string; character: string; role: 'character' | 'boss-ally'; characterId: number | null; outfitId?: number }[] }
+  duo?: { id: string; members: { castId: string; character: string; role: 'character'; characterId: number | null; outfitId?: number }[] }
   category?: import('./categories').ArtCategory
   id: string
   /** A full-body look, or a splash illustration (P175); absent from an older API, which means a look. */

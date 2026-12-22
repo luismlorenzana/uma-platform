@@ -38,7 +38,7 @@ const useArtLayout = import.meta.env.VITE_ART_LAYOUT !== '0'
 
 export const SUB_APPS: readonly SubApp[] = checkRegistry([
   {
-    id: 'ranker', title: 'Uma Ranker', blurb: 'Every tier board: Umas per outfit on ten batches, the boss boards and the enemies.',
+    id: 'ranker', title: 'Uma Ranker', blurb: 'The 200 Heroines on five boards, their relationships and parties, and the 90 enemies.',
     load: () => import('./ranker'),
     summary: () => request<SummaryLine[]>('/api/ranker/summary'),
   },

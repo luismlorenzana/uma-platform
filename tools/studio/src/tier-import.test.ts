@@ -88,10 +88,10 @@ describe('the image cuts', () => {
 
 describe('an import file', () => {
   const file = { schemaVersion: 1, kind: 'enemy-import', franchise: 'genshin', source: 'invented', filter: 'female characters', importedAt: '2026-01-01T00:00:00Z',
-    units: [{ id: 'gi-1', name: 'Ilse', category: 'playable', details: ['4★'], images: { face: 'assets/enemies/gi-1-face.0123abcd.webp' } }] }
+    units: [{ id: 'gi-1', name: 'Ilse', category: 'playable', details: ['4★'], images: { face: 'assets/cast/gi-1-face.0123abcd.webp' } }] }
   it('accepts its own image paths only', () => {
-    expect(parseEnemyImport(file).units[0]?.images.face).toBe('assets/enemies/gi-1-face.0123abcd.webp')
-    for (const path of ['../x.webp', 'assets/enemies/gi-2-face.0123abcd.webp', 'assets/enemies/gi-1-face.png', '/abs/gi-1-face.0123abcd.webp']) {
+    expect(parseEnemyImport(file).units[0]?.images.face).toBe('assets/cast/gi-1-face.0123abcd.webp')
+    for (const path of ['../x.webp', 'assets/cast/gi-2-face.0123abcd.webp', 'assets/cast/gi-1-face.png', '/abs/gi-1-face.0123abcd.webp']) {
       expect(() => parseEnemyImport({ ...file, units: [{ ...file.units[0], images: { face: path } }] })).toThrow()
     }
     expect(() => parseEnemyImport({ ...file, units: [{ ...file.units[0], id: 'ww-1' }] })).toThrow()
