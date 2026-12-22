@@ -4,6 +4,7 @@ import type { DateKind, DayMood, RoadStep, Way } from '../tuning.js'
 import type { Weather } from '../world.js'
 import { cyberpunk } from './cyberpunk.js'
 import { farm } from './farm.js'
+import { quest } from './quest.js'
 
 /**
  * The bond half's own small lines, in each book's voice. Stand-ins (UC62): short, invented, and about nobody in
@@ -48,6 +49,8 @@ export interface Words {
   first?: Record<'time' | 'line' | 'ring' | 'go' | 'done', string>
   spark: string
   waits: { evening: string; aboard: string }
+  /** Uma Quest's mornings: which town, and who walks there with you. */
+  road?: Record<'ask' | 'beside' | 'alone' | 'go' | 'nobody' | 'to' | 'here', string> & { lines: readonly string[]; towns: Record<string, readonly [string, string]> }
   /** On her channel, before the ship reaches her: these take over. */
   channel?: OnAir
   /** Only while you're on the air. */
@@ -57,9 +60,8 @@ export interface Words {
 }
 export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | 'table' | 'spark'> & { acts: Partial<Words['acts']>; evening: Partial<Words['evening']>; when: string; whenLine: string; you: readonly [string, string] }
 
-const WORDS: Partial<Record<Game, Words>> = { farm, cyberpunk }
-/** Quest's own are next. Until then it borrows the Farm's, so nothing is ever blank. */
-export const wordsOf = (game: Game): Words => WORDS[game] ?? farm
+const WORDS: Record<Game, Words> = { farm, quest, cyberpunk }
+export const wordsOf = (game: Game): Words => WORDS[game]
 /** The same words as they're said down a line. */
 export function onAir(words: Words): Words {
   const { channel } = words

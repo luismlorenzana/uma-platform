@@ -8,7 +8,7 @@ Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk (uma-pla
 | `.` | The rules: calendars, the four lights, everyone's day, and the `life` module. Pure, no dependencies but the engine's. ESM and CommonJS |
 | `/react` | `lifeExtension`: the rules and the main screen, for the engine's shell |
 | `/life.css` | Its styles. Import it after the engine's |
-| `/cyberpunk.css` | Uma Cyberpunk's look, after `/life.css`. That game only |
+| `/quest.css`, `/cyberpunk.css` | That game's look, after `/life.css`. The Farm's is `/life.css` itself |
 
 ```tsx
 import { lifeExtension } from '@luismlorenzana/uma-life/react'
@@ -61,6 +61,10 @@ browser's console, `await tap(/Go on/)` and `await read()` play it for you.
 | `met` … `true-love` | Her road. **A tier whose scene isn't in her pack is never offered** |
 | `talk/<tier>/<n>`, `meal/<n>`, `birthday` | Everyday scenes. Nothing repeats while something new fits. In Uma Cyberpunk, one whose `place` is `channel` plays before the ship comes, and the rest after |
 | `friend-2` in Uma Cyberpunk, or anything that earns `fact/aboard` | Her five come aboard |
+| `tell/<mood>` | How she is: `see` until you're close, `why` from Trusted, `told` once you're together. On Uma Cyberpunk's channel, Life's own lines |
+| `news/<n>` | The street's small stories, a line a day |
+| `out/<n>` | An evening out before you're together, the longest unheard first |
+| `late-birthday`, `festival/<id>` | From the day after her birthday, up to a week; and a festival's evening, with whoever sits first |
 | `hold/<name>` | Women the pack holds back. Friends at most, whatever else it has (LF32). Without a `met`, she's never offered |
 | `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing: the whole evening may be in it |
 

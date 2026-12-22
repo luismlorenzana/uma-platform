@@ -1,7 +1,7 @@
 import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import {
-  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, festivalOn, happenings, LANDS, lands, life, lightsOf, MAPS, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, PARTS, perksOf,
+  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, festivalOn, freeTonight, happenings, LANDS, lands, life, lightsOf, MAPS, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, PARTS, perksOf,
   raise, readingOf, seat, skyOf, spend, STRANGER, today, waysFor, whereIs, whoIsAt, type Bond, type Cast, type LifeCommand, type LifeState,
 } from './index.js'
 import { madeCast } from './sim.js'
@@ -147,6 +147,25 @@ describe('a visit', () => {
     const fed = go(state, { type: 'life/visit', with: ['actor-0', 'actor-1', 'actor-2'], as: 'eat' }, 'cyberpunk')
     expect(Object.values(fed.bonds).map((b) => b.bar)).toEqual([20, 20, 20])
     expect(fed.ties['actor-0+actor-1']).toBe(1)
+  })
+  it('takes one road a day in Uma Quest, with company if you like', () => {
+    const state = at({ bonds: { 'actor-0': bond(), 'actor-1': bond({ tier: 'friend', steps: 2, together: 3 }) } }, 'quest')
+    const walk = (over: object) => go(state, { type: 'life/visit', with: ['actor-0'], as: 'talk', to: 'mill-town', ...over } as LifeCommand, 'quest')
+    const set = walk({ way: waysFor(skyOf(state, 'quest'), 'actor-0', 1)[0] })
+    expect(set).toMatchObject({ at: 'mill-town', beside: 'actor-0', visitsLeft: 1, visited: ['actor-0'], bonds: { 'actor-0': { together: 1 } } })
+    // The town is for the whole day, and whoever walked there with you has tonight free.
+    const later = go(set, { type: 'life/turn' }, 'quest')
+    expect(later).toMatchObject({ at: 'mill-town', part: 'second', visitsLeft: 2 })
+    for (let seed = 0; seed < 20; seed++) expect(freeTonight({ ...later, seed, day: 9 }, 'quest')).toContain('actor-0')
+    const dawn = go(go(go(later, { type: 'life/turn' }, 'quest'), { type: 'life/evening', as: 'early', with: [] }, 'quest'), { type: 'life/turn' }, 'quest')
+    expect(dawn.at).toBeUndefined(); expect(dawn.beside).toBeUndefined()
+    // Her next scene can happen on the way. Supper can't.
+    expect(walk({ with: ['actor-1'], as: 'road' }).visited).toEqual(['actor-1'])
+    expect(() => walk({ as: 'eat' })).toThrow(/on the road/)
+    expect(() => walk({ to: 'nowhere' })).toThrow(/no road/)
+    expect(() => go(set, { type: 'life/go', to: 'mirrorgate' }, 'quest')).toThrow(/already set out/)
+    expect(go(state, { type: 'life/go', to: 'mirrorgate' }, 'quest')).toMatchObject({ at: 'mirrorgate', visitsLeft: 2 })
+    expect(() => go(at(), { type: 'life/go', to: 'rookhaven' })).toThrow(/no road/)
   })
   it('takes you across town once a morning', () => {
     const state = at({ cast: madeCast(200), bonds: Object.fromEntries(Object.keys(madeCast(200)).map((id) => [id, bond()])) })

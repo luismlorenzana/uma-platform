@@ -9,6 +9,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension } from '../src/react/index.js'
+import { DAY_MOODS } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces, HELD } from './pack.js'
 
@@ -49,6 +50,11 @@ async function type(where: string, what: string) {
   const input = document.querySelector<HTMLInputElement>(where)!
   await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, what); input.dispatchEvent(new Event('input', { bubbles: true })) })
 }
+/** The demo's own road, filed the way the stand-in story files one. */
+const forAnyone = (more: Record<string, [kind: string, data: unknown]> = {}): Piece[] => [
+  ...JSON.parse(JSON.stringify(demoPieces().filter((p) => p.id.startsWith('heroine/hanne/'))).replaceAll('"hanne"', '"anyone"').replaceAll('heroine/hanne/', 'heroine/anyone/')) as Piece[],
+  ...Object.entries(more).map(([id, [kind, data]]) => ({ id, kind, source: 'stand-in', data }) as Piece),
+]
 const shown = (where: string) => document.querySelector(where)?.textContent ?? ''
 
 it('gives a new player someone to meet, her page, an evening and a second morning', { timeout: 30_000 }, async () => {
@@ -74,7 +80,7 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
 })
 
 it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a story is missing', { timeout: 30_000 }, async () => {
-  const road = JSON.parse(JSON.stringify(demoPieces().filter((p) => p.id.startsWith('heroine/hanne/'))).replaceAll('"hanne"', '"anyone"').replaceAll('heroine/hanne/', 'heroine/anyone/')) as Piece[]
+  const road = forAnyone()
   // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
   for (const p of road) if (/\/(met|friend-1|meal|talk\/met)/.test(p.id)) (p.data as { place: string }).place = 'channel'
   await start('cyberpunk', /^Runa/, road)
@@ -96,5 +102,34 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   await tap(/^Everyone$/); await type('.ul-find input', HELD); await tap(/^Petra/)
   expect(shown('.ul-page')).toContain('Her story isn’t here yet')
   expect(shown('.ul-page')).not.toContain('Same time tomorrow')
+  vi.unstubAllGlobals()
+})
+
+it('takes Uma Quest down the road with company, on the story’s own tells, news and evenings out', { timeout: 30_000 }, async () => {
+  await start('quest', /^Bryn/, forAnyone({
+    ...Object.fromEntries(DAY_MOODS.map((mood) => [`heroine/anyone/tell/${mood}`, ['tell', { see: ['She’s told a horse it’s lovely.', 'She’s told a horse it’s lovely.'], why: 'A coin.', told: 'Come here.' }]])),
+    'news/1': ['news', { title: 'The fish', days: Array(4).fill('{a} caught a fish, and it was {b}.') }],
+    'heroine/anyone/out/1': ['scene', { title: 'A nice quiet walk', place: 'here', cast: ['anyone'], steps: [{ narrate: 'There’s a man behind that tree with a lute.' }] }],
+  }))
+  // Nobody to walk with yet, and she's in one of the four towns.
+  expect(shown('.ul-beside')).toContain('Just you and the Crown')
+  await tap(/^Set out$/); await tap(/^Bryn, /); await tap(/Say hello/); await read()
+  expect(shown('.ul-page')).toContain('She’s told a horse it’s lovely')
+  await tap(/Supper tonight/); await tap(/Back to the day/)
+  expect(shown('.ul-news')).toMatch(/caught a fish/)
+  await tap(/On to Highbell/); await tap(/On to Starbell/); await tap(/Pull up a bench/); await tap(/Goodnight/)
+  for (let i = 0; i < 100 && !/Greenwake 2/.test(shown('.ul-ribbon')); i++) await nap(30)
+
+  // She walks with you the next morning, and what she's got for you happens on the way.
+  expect(shown('.ul-beside')).toContain('Bryn has something for you')
+  await tap(/^Set out$/)
+  expect(shown('.ul-plate')).toContain('On the road')
+  await tap(/^Bryn has something/); await read()
+  expect(shown('.ul-with')).toContain('Bryn walked here with you')
+  await tap(/On to Highbell/); await tap(/On to Starbell/); await tap(/Knock on her door/)
+  for (let i = 0; i < 40 && !document.querySelector('.ue-scene'); i++) await nap()
+  expect(document.body.textContent).toContain('A nice quiet walk')
+  await read()
+  expect(shown('.ul-done')).toContain('She’s the one with the sword')
   vi.unstubAllGlobals()
 })

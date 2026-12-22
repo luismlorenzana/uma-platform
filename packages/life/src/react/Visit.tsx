@@ -9,28 +9,33 @@ import { Hand } from './plays/Hand.js'
 import { useMoments } from './sound.js'
 
 /** One visit: what you see, how you come to her, and what it gives (LF8 to LF10). */
-export function Visit({ it, her, onDone }: { it: Life; her: HeroineId; onDone: () => void }) {
+export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** Uma Quest: the town you're walking to together. */ to?: string | undefined; onDone: () => void }) {
   const { game, name, act, play, library, trouble, story } = it, state = it.state!, moment = useMoments()
-  const sky = useMemo(() => skyOf(state, game), [state, game])
+  const sky = useMemo(() => skyOf(state, game), [state, game]), { refresh } = it, met = !!bondOf(state, her).tier
+  useEffect(() => { if (met) refresh(her) }, [met, refresh, her])
   // Today's mood and ways, fixed as you walk in.
-  const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: whereIs(sky, her, state.day, state.part), bar: bondOf(state, her).bar }))
+  const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : whereIs(sky, her, state.day, state.part), bar: bondOf(state, her).bar }))
   // Down a line, you see her and she only hears you (LF29).
   const call_ = now.at.area === CHANNEL, words = call_ ? it.air : it.words, on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
   const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean }>()
   const [helping, setHelping] = useState(false)
   const bond = bondOf(state, her), next = nextWith(state, game, her), tier = bond.tier, spot = spotOf(game, now.at.spot)
-  const names = { her: name(her) }, told = tier && hasTier(tier, 'dating'), landed = !!done && !!state.last?.landed
+  const sees = it.tell(her, now.mood), names = { her: name(her) }, told = tier && hasTier(tier, 'dating'), landed = !!done && !!state.last?.landed
 
   const table = spot?.table && now.at.doing !== 'work'
-  const company = useMemo(() => Object.keys(state.bonds).filter((id) => id !== her && bondOf(state, id).tier && !state.visited.includes(id) && whereIs(sky, id, state.day, state.part).spot === now.at.spot && whereIs(sky, id, state.day, state.part).area === now.at.area).reduce<HeroineId[]>((at, id) => (at.length < 2 && mayMeet(state, game, [her, ...at, id]) ? [...at, id] : at), []), []) // eslint-disable-line react-hooks/exhaustive-deps -- who was there as you walked in
+  const company = useMemo(() => to ? [] : Object.keys(state.bonds).filter((id) => id !== her && bondOf(state, id).tier && !state.visited.includes(id) && whereIs(sky, id, state.day, state.part).spot === now.at.spot && whereIs(sky, id, state.day, state.part).area === now.at.area).reduce<HeroineId[]>((at, id) => (at.length < 2 && mayMeet(state, game, [her, ...at, id]) ? [...at, id] : at), []), []) // eslint-disable-line react-hooks/exhaustive-deps -- who was there as you walked in
 
   const call = async (as: VisitKind, way?: Way) => {
     const pieces = as === 'talk' || as === 'hand' || as === 'outing' ? await talks() : as === 'eat' ? await piecesOf(library, her, 'meal', on) : []
     const piece = choosePiece(state, pieces), first = bond.bar === 0
-    if (!act({ type: 'life/visit', with: as === 'eat' ? [her, ...company] : [her], as, ...(way && { way }), ...(piece && { piece }) })) return
+    if (!act({ type: 'life/visit', with: as === 'eat' ? [her, ...company] : [her], as, ...(way && { way }), ...(piece && { piece }), ...(to && { to }) })) return
     if (as === 'meet') { if (!await play(`heroine/${her}/met`, her)) onDone(); return }
     if (as === 'road') { if (!await play(`heroine/${her}/${next!.step}`, her)) onDone(); return }
-    if (as === 'birthday') { if (!await play(`heroine/${her}/birthday`, her)) setDone({ as, first }); return }
+    if (as === 'birthday') {
+      const late = sinceBirthday(game, her, state.day) > 0 && await play(`heroine/${her}/late-birthday`, her)
+      if (!late && !await play(`heroine/${her}/birthday`, her)) setDone({ as, first })
+      return
+    }
     setDone({ as, first, ...(way && { way }), piece })
   }
   /** Talks for the tier you're in, and the older ones once you've heard those. */
@@ -60,11 +65,11 @@ export function Visit({ it, her, onDone }: { it: Life; her: HeroineId; onDone: (
       <Picture slot={{ kind: 'portrait', subject: her, mood: landed && now.mood === 'worn-out' ? 'tender' : face }} className="ul-her" alt={knowsHer(state, her) ? name(her) : ''} />
 
       <div className="ul-tell ul-paper">
-        <p>{tier && told && !done ? <Said>{words.told[now.mood]}</Said> : variant(words.tells[now.mood], her, state.day)}</p>
+        <p><Said>{tier && told && !done ? sees.told : variant(sees.see, her, state.day)}</Said></p>
         {tier && known && <span className="ul-mood" data-of={now.mood}>{words.moods[now.mood]}</span>}
-        {tier && (now.reading === 'reason' || now.reading === 'told') && !done && <small>{words.reasons[now.mood]}</small>}
+        {tier && (now.reading === 'reason' || now.reading === 'told') && !done && <small><Said>{sees.why}</Said></small>}
       </div>
-      <div className="ul-plate"><b>{knowsHer(state, her) ? name(her) : words.acts.who}</b><small>{spot?.name}</small>
+      <div className="ul-plate"><b>{knowsHer(state, her) ? name(her) : words.acts.who}</b><small>{to ? words.road!.to : spot?.name}</small>
         {tier && <Lights name={words.bar} bar={bond.bar} {...(done && { from: now.bar })} onLight={(n) => moment(`light-${n}`)} />}</div>
 
       {done ? (
@@ -82,10 +87,10 @@ export function Visit({ it, her, onDone }: { it: Life; her: HeroineId; onDone: (
             {birthday && <button type="button" onClick={() => { void call('birthday') }}>{words.acts.happy}</button>}
             {table && <button type="button" onClick={() => { void call('eat', now.ways[0]) }}>{words.acts.eat}{company.length > 0 && <small> with {company.map(name).join(' and ')}</small>}</button>}
             {now.at.doing === 'work' && <button type="button" onClick={() => { moment('play-tick'); setHelping(true) }}>{words.acts.hand}</button>}
-            {state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
+            {!to && state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
             {tonight && <button type="button" onClick={() => { if (act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
           </div>
-          <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small>{variant(words.ways[way].say, her, state.day, way)}</button>)}</div>
+          <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small><Said>{variant(words.ways[way].say, her, state.day, way)}</Said></button>)}</div>
           <button type="button" className="ul-back" onClick={onDone} aria-label={words.acts.leave}>‹</button>
         </>
       )}
