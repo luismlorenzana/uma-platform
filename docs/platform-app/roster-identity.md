@@ -1,0 +1,71 @@
+# Ranker roster identity cutover
+
+UC73 and P278 define the first shared original Heroine roster. [Edition 1](../canon/heroines.json) covers 200 souls.
+The private crosswalk and the neutral version 1 feed were installed from the same reviewed inputs.
+
+## Coverage
+
+Ranker revision 1664 and party revision 575 were checked from the live plan. The plan generation stayed fixed during the
+audit. The Farm and Quest registers, the three books' party registers and Ranker's 40 active parties each covered all 200
+identities, with zero unmatched, ambiguous or repeated legacy references in those casts. Ranker had zero stale seats.
+
+| Scope | Count |
+|---|---:|
+| Official Tier 1–4 slots and distinct souls | 200 each |
+| Groups and slots per group | 5 and 40 |
+| Slots per group in each official tier | 10 |
+| Slots per official tier across all groups | 50 |
+| DLC slots and distinct identities outside the official roster | 111 each |
+| Excluded identities | 708, including 702 outside the official roster |
+| Additional outfits of currently placed souls | 9 |
+| Shared enemy slots and populated picks | 90 and 1 |
+| Existing in-world names retained | 7 |
+| New original names | 193 |
+| Disputed identities or names in the approved cast check | 0 |
+| Directed relationships carried into the neutral feed | 480 |
+
+The original characterizations use short temperament cues for shared story authoring. Existing books retain their
+authored scenes, cast assignments and world-specific characterization.
+
+## Private registry installation
+
+The registry is `gs://uma-platform-content/ranker-private/identity-registry/v1.json`. This prefix sits outside the app's
+`ranker/` storage and mirror. The owner requires an agent to get advance, explicit approval for the specific scope of
+any existing registry row read. This is an agent conduct rule. The bucket uses the existing IAM policy. Metadata-only
+existence, generation and checksum checks are allowed.
+
+`scripts/ranker/install-initial-roster.mjs` reads the pinned legacy plan and the original authoring registers in memory.
+Preflight reports counts. The first install resolves outfit aliases, generates the stable IDs, stages a neutral recovery
+file and performs a create-only upload with `ifGenerationMatch=0`. A repeated attempt stops if registry metadata is already
+present. A competing write receives `412`. Generation, byte length and checksum metadata verify the write without
+downloading registry rows. A publication interruption can be investigated using the staged neutral recovery file and
+registry checksum metadata. [Cloud Storage request preconditions](https://docs.cloud.google.com/storage/docs/request-preconditions)
+
+The ordinary Ranker API, plan, downstream feeds, mirrors and backups exclude the registry. Checkout files and logs from
+the first install contain only aggregate counts, neutral data or cloud metadata.
+
+## Neutral export and reader switch
+
+`node scripts/ranker/roster-coverage.mjs [story-content]` reads the existing Ranker plan on stdin and returns counts. Use the
+legacy object from Ranker in memory, with a fixed generation. The coverage script needs no identity registry.
+
+`node scripts/ranker/neutral-roster.mjs <roster> <placement>` validates the two neutral documents and emits one JSON export
+for games, story and art. Use `--check` for counts and `--previous <roster>` for revised roster documents. Validate names
+and traits against approved original writing before passing the documents to this tool. It checks the field contract and
+coverage. It has no access to source records. Export revision pins identify the roster and placement documents separately.
+
+The installed feed is `gs://uma-platform-content/ranker/neutral-roster/v1.json`. It includes independent placement and
+roster revisions, party membership for Ranker and each of the three books, and directed relationship edges. `ranker:pull`
+mirrors it at `content/authoring/ranker/neutral-roster/v1.json`.
+
+| Active reader | Switch still pending |
+|---|---|
+| Ranker local mirrors and handoff producer | `scripts/ranker/src/pull.ts` feeds both the legacy mirror and tier plan. `scripts/ranker/authoring-handoff.mjs` and `scripts/art-groups.mjs` consume the legacy rankings. Replace downstream inputs with the neutral export, plus neutral party and relationship data. |
+| Story Authoring and stand-in story builds | Named stand-in builds support the neutral feed through `UMA_NEUTRAL_ROSTER` and take each game's cast from it. The installed book handoff and legacy preview input still need their reader switches. Preserve accepted scenes and receipts. |
+| Art Authoring and Character Art | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the board index publishers and Platform's Character Art board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
+| Uma Farm | Change `scripts/roster/snapshot.mjs`, `scripts/story/official-valley.mjs` and `scripts/story/umas.mjs`. |
+| Uma Quest | Change `tools/story-delivery/import-ranker.mjs`, its model and `tools/story-delivery/stage-concord-art.mjs`. |
+| Uma Cyberpunk | Change `scripts/story/import-cast.mjs` and the art readers that depend on the legacy board or actor keys. |
+| Legacy Ranker tooling | The private authoring app still needs its source catalog. Remove source-bearing downstream paths after the reader switches. Historic decisions and already issued releases retain their own revision history. |
+
+Verify old saves, accepted cast membership and approved art bindings against each game's installed release before promotion.

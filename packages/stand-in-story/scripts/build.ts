@@ -21,11 +21,11 @@ if (findings.length) {
   process.exit(1)
 }
 const each = process.argv.includes('--roster'), named = each || process.argv.includes('--names')
-const everyone = named ? roster() : []
-if (named && !everyone.length) { console.error('No roster on this machine: it comes from the Farm’s live book.'); process.exit(1) }
+const casts = roads.map(road => ({ road, people: named ? roster(road.game) : [] }))
+if (named && casts.some(({ people }) => !people.length)) { console.error('No named roster available.'); process.exit(1) }
 if (at < 0) rmSync(out, { recursive: true, force: true })
-for (const road of roads) {
-  const names = everyone.map(({ home, ...her }) => (road.game === 'farm' ? { ...her, home } : her))
+for (const { road, people } of casts) {
+  const names = people.map(({ home, ...her }) => (road.game === 'farm' ? { ...her, home } : her))
   const problems = checkPieces(packPieces(road, names, each))
   if (problems.length) { for (const { piece, at: where, says } of problems) console.error(`✗ ${piece} · ${where} · ${says}`); process.exit(1) }
   const { ref, files } = await compile(road, names, each)

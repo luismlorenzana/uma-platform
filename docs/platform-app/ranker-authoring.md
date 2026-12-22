@@ -12,4 +12,6 @@
 
 Each installed Art index keeps a single source album for an actor. The new handoff's `boards/<board>/tier-<number>.json` links to that album under the universe's `roster/` directory. The Cyberpunk and Story handoffs also have `parties/wave-01/party-01.json` through Wave 4, with party members joined to the roster by stable actor ID. This gives the board, wave, and party views a common reference to the same art and story identities.
 
+The in-use handoff is the legacy format. [Roster identity cutover](roster-identity.md) records the requirements for replacing it with the neutral feed.
+
 From the shared Platform checkout, pull the current plan with `pnpm ranker:pull`. Refresh the stable-ID albums and checklists in Art Authoring when the installed Ranker revision has changed. Run `pnpm ranker:authoring` in Platform to validate the installed placements and write both handoffs. The handoff links to each actor's existing `roster/actors/<actor-id>/` folder. Pass `--workspace` if the repositories are elsewhere. The command supports `--dry-run` and `--plan` for checking a specific export. Files with real names, ranks and art references belong under ignored content.

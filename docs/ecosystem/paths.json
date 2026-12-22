@@ -43,6 +43,7 @@
     ] },
     { "group": "Platform's private content (never in git)", "rows": [
       { "path": "uma-platform/content/authoring/ranker/plan.json", "what": "The Ranker's plan: the official roster, the tiers, the parties, the enemy picks", "owner": "The owner, in the Ranker" },
+      { "path": "uma-platform/content/authoring/ranker/neutral-roster/v1.json", "what": "The private neutral roster feed mirrored by ranker:pull", "owner": "Uma Roster Identity Cutover" },
       { "path": "uma-platform/content/authoring/sprites", "what": "Uma sprite sources and approvals", "owner": "uma-platform" },
       { "path": "uma-platform/content/release", "what": "The local master data release", "owner": "uma-platform" }
     ] }
@@ -90,6 +91,8 @@
     { "name": "gs://uma-platform-master-data", "project": "uma-platform-lm", "what": "Master data releases, read by every game", "writer": "pnpm release:publish" },
     { "name": "gs://uma-platform-authoring", "project": "uma-platform-lm", "what": "Backups: the books' snapshots under authoring/<game>-story/, the canon's under authoring/story-canon/, sprite sources", "writer": "node docs/canon/snapshot.mjs, pnpm sprites:backup" },
     { "name": "gs://uma-platform-content", "project": "uma-rpg", "what": "The Platform app's data and every published look, portrait and splash", "writer": "The app, and uma-art-authoring's publish" },
+    { "name": "gs://uma-platform-content/ranker-private/identity-registry/", "project": "uma-rpg", "what": "The private Ranker crosswalk outside the mirrored prefix. Owner approval is required for agent row reads", "writer": "Ranker initial roster installer" },
+    { "name": "gs://uma-platform-content/ranker/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "Ranker initial roster installer" },
     { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's story releases and art bindings", "writer": "uma-farm's story publishers" },
     { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's campaign releases and keys", "writer": "uma-quest's tools/story-delivery" },
     { "name": "Cloud Run farm-api, quest-api, cyber-api, platform-api", "project": "uma-rpg", "what": "One API per app, one instance at most", "writer": "Each repo's deploy workflow, on a push to main" },
@@ -120,6 +123,9 @@
     { "group": "The Ranker and master data", "in": "uma-platform", "rows": [
       ["pnpm ranker:pull", "Mirrors the live Ranker to content/authoring/ranker"],
       ["pnpm ranker:authoring", "Writes the cast handoff into the story and art repos"],
+      ["node scripts/ranker/roster-coverage.mjs [story-content]", "Counts official, DLC, excluded, outfit, enemy and cast coverage from a Ranker plan on stdin"],
+      ["node scripts/ranker/neutral-roster.mjs <roster> <placement>", "Validates neutral roster files and writes the neutral export to stdout"],
+      ["node scripts/ranker/install-initial-roster.mjs --story-content <books> --names <drafts>", "Checks first-install coverage. The explicit --install flag performs the create-only install"],
       ["pnpm release:publish --channel candidate", "Publishes master data for a read-back; then latest"],
       ["pnpm art:release uma-farm", "Packs, checks and promotes the Farm's portraits in master data"]
     ] },

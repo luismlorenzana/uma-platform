@@ -26,7 +26,7 @@
 | | The rule | Where it comes from |
 |---|---|---|
 | **The cast** | The Ranker's 200 official Umas (Tiers 1–4), the Heroines in every game; all adults, all Umas; the DLC tiers wait | The Ranker handoff, `content/ranker-handoff/current.json` |
-| **The parties** | The Ranker's 40: five equals, one from each franchise board, a Leader star that's never a rank | The Ranker's Cyberpunk Parties tab |
+| **The parties** | The Ranker's 40, each with five equals, one from each group, and a Leader star | The Ranker's Cyberpunk Parties tab |
 | **The web** | The owner’s picks are the strong threads. Sisters are sisters. Every Heroine has her own relationship route | The Ranker's relationships; UC37, UC68 |
 | **The soul** | [The Prism](soul.md): one soul, six sides, two per world; all six lit is the true ending | UC7, UC36 |
 | **The player** | [One rule, three offices](player.md): named and pronouned by the player, never drawn | UC8, UC35 |

@@ -14,11 +14,10 @@
 - **Each home is where eight parties grew up,** and where one court of the enemy roster lives (UC28): an outer people
   raiding it and an inner people holding its capital.
 - **The Farm's five cities** are each an afternoon away by train: **Silverbank**, **Harbourlight**, **Amberdune**,
-  **Whitepeak** and **Fernbrook**. Lanternwell itself has **five quarters**, one per franchise board, where the
-  heroines live now.
+  **Whitepeak** and **Fernbrook**. The heroines live in **five quarters** in Lanternwell now.
 
 <div class="trio">
-<div class="office farm"><div class="kicker">Uma Farm · the hub</div><div class="big">Lanternwell</div><div class="obj">Five quarters: <b>Willowmere</b>, <b>Rookhaven</b>, <b>Heronsford</b>, <b>Emberwick</b>, <b>Larkcliff</b></div><p>The city you run as Mayor: the Lantern House, the well, the café, the council. Every heroine has moved here from one of the five cities, and each quarter gathers one franchise board's heroines.</p></div>
+<div class="office farm"><div class="kicker">Uma Farm · the hub</div><div class="big">Lanternwell</div><div class="obj">Five quarters: <b>Willowmere</b>, <b>Rookhaven</b>, <b>Heronsford</b>, <b>Emberwick</b>, <b>Larkcliff</b></div><p>The city you run as Mayor: the Lantern House, the well, the café, the council. Every heroine has moved here from one of the five cities.</p></div>
 <div class="office quest"><div class="kicker">Uma Quest · the hub</div><div class="big">The Hub</div><div class="obj">At the centre of the disc: <b>25 towns</b>, <b>50 dungeons</b>, <b>50 castles</b></div><p>Where the Crownbearer keeps the seat, and where every road starts. The five kingdoms lie around it, each with its capital, its academy and ten castles.</p></div>
 <div class="office cyber"><div class="kicker">Uma Cyberpunk · the hub</div><div class="big">The Homestretch</div><div class="obj">The ship: <b>the bridge</b>, <b>the Quarters</b>, <b>the Crew Book</b></div><p>Home is the ship. The five systems are where the heroines grew up, and every party flies home to free its own.</p></div>
 </div>
@@ -44,17 +43,15 @@
 
 ## Lanternwell's five quarters (the Farm's own)
 
-| Quarter | Franchise board (writers' label) | What it's like |
-|---|---|---|
-| **Willowmere Old Town** | UMA | The market quarter: the square, old shops, the Lantern House |
-| **Rookhaven Heights** | GEN | The hill quarter: terraces, the observatory, views |
-| **Heronsford Riverside** | HSR | The river and the central station, where the five lines meet |
-| **The Emberwick Works** | WUWA | Forges, workshops, the festival grounds |
-| **The Larkcliff Seafront** | ZZZ | The beach, the pier, the harbour |
+| Quarter | What it's like |
+|---|---|
+| **Willowmere Old Town** | The market quarter: the square, old shops, the Lantern House |
+| **Rookhaven Heights** | The hill quarter: terraces, the observatory, views |
+| **Heronsford Riverside** | The river and the central station, where the five lines meet |
+| **The Emberwick Works** | Forges, workshops, the festival grounds |
+| **The Larkcliff Seafront** | The beach, the pier, the harbour |
 
-The quarters are the Farm's flesh: Quest and Cyberpunk have no layer by franchise board. In Cyberpunk, each system's ten
-party Leaders come from one board (CN, edition direction): Arclight's from UMA, Nacre's from GEN, Cindervale's from
-HSR, Far Meridian's from WUWA and Virelai's from ZZZ. That matches the quarters one for one.
+The Farm book owns its residential assignments. The Cyberpunk book owns its party leaders and home assignments.
 
 ## Levers to iterate (my default first)
 

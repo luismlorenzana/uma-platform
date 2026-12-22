@@ -55,7 +55,8 @@ uma-art-authoring/content/
 | Uma Cyberpunk | `cyberpunk` | 311 |
 | Uma Quest | `high-fantasy` | 311 |
 
-The five boards are UMA, GEN, HSR, WUWA and ZZZ. Tiers 1 to 4 are official; the stored tiers `T5` to `T8` are DLC 1 to 4.
+Tiers 1 to 4 are official. The stored tiers `T5` to `T8` are DLC 1 to 4. The [Heroine roster](../canon/pages/heroines.md)
+uses Group 1 through Group 5 in the neutral export. The installed art index still uses the legacy Ranker plan.
 A character keeps her folder when her place changes.
 
 ## The outfit slots

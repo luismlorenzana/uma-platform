@@ -14,16 +14,13 @@
 
 ## The ten
 
-| Seat | Party 1 | Party 2 |
+| Setting | Party 1 | Party 2 |
 |---|---|---|
-| **UMA** | Almond Eye | Kitasan Black |
-| **GEN** | Fu Hua | Layla |
-| **HSR** | Unzen | Asta |
-| **WUWA** | Danjin | Zani |
-| **ZZZ** | Nicole Demara | Seed |
 | **In Uma Farm** | The Daybreak Five · Silverbank | The Scarlet Constellation · Silverbank |
 | **In Uma Quest** | Tuskbridge · Aldenmark | Ribbonlock · Aldenmark |
 | **In Uma Cyberpunk** | The Awning Line · Arclight | The Landings · Arclight |
+
+Each book's accepted cast supplies its two parties' members.
 
 ## What "done" means, in each game
 
