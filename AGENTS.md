@@ -36,6 +36,19 @@ anything.
 - **Docs stay true in the same change.** A moved path, port, bucket or command goes in `docs/ecosystem/paths.json`; after an
   edit in `docs/ecosystem` or `docs/canon`, run `pnpm docs:build` and commit the built pages. CI runs `pnpm docs:check`.
 
+## Ranker crosswalk permission
+
+**Before reading the stored mapping from source identities to canon character IDs, Claude, ChatGPT, and any agent they
+delegate to must ask the owner directly and wait for explicit approval.** Name the task, the smallest set of rows or
+fields needed, and what the task will return. Approval covers the stated task and scope. Cloud credentials and prior
+approval for a different task do not grant permission.
+
+Apply the rule before a direct lookup or any command, search, export, automation or delegated task that would expose
+the rows. It also applies to copies of the mapping. Keep raw rows in private Ranker cloud storage and out of downstream
+exports, local files, Git, logs and messages. After approval, use only the requested data and return only the approved
+result. The source-free canon, neutral roster IDs and object metadata such as existence or generation can be used
+without a crosswalk read. This is a rule for agents. Cloud IAM permissions are managed separately.
+
 ## Conventions
 
 - TypeScript strict with `noUncheckedIndexedAccess`. No `any` without a comment explaining why.
