@@ -37,7 +37,7 @@ at once: no waiting, no network, never an error. The frames are the engine's `AR
 |---|---|
 | `mark: false` | Hides the "stand-in" tag in the corner. Figures on nothing and effects never carry it |
 | `known(id)` | Her two colours, which people she is, and `friendsOnly`, asked once for everyone |
-| `friendsOnly` | For a Heroine whose story holds no romance (the stand-in story's `hold`). Whatever a screen asks, she's never drawn on a date, at a wedding, in swimwear or sleepwear, and the art queue never asks for it either |
+| `friendsOnly` | No romance for her. Whatever a screen asks, she's never drawn on a date, at a wedding, in swimwear or sleepwear: any moment outside a short list of shared ones becomes an evening with everyone, and the art queue never asks for one. **The canon's ten (UC68) are built in, with nothing to wire and no way to switch them off** |
 | `placeOf(id)` | A place's kind (`PLACE_KINDS`), when its id doesn't say. About one live id in six needs it |
 | `foe: true` | A portrait or face of a named foe who isn't written as one of the 90 |
 | `backdrop` | The layer gives portraits as cut-outs, to stand in a scene. `true` puts her on her game's card; `standIn` alone does that unless told `false` |

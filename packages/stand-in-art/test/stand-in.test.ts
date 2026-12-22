@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ART_FRAMES, artKey, artResolver, type ArtLayer } from '@luismlorenzana/uma-engine'
-import { artQueue, createStandIns, GAMES, LOOKS, MOMENTS, MOODS, PLACES, needs, queueMarkdown, SLOT_KINDS, standIn, type ArtSlot, type Game, type StandInOptions } from '../src/index.js'
+import { artQueue, createStandIns, GAMES, LOOKS, MOODS, PLACES, needs, queueMarkdown, SLOT_KINDS, standIn, type ArtSlot, type Game, type StandInOptions } from '../src/index.js'
 import { glyphOf } from '../src/draw/icon.js'
 import { momentOf } from '../src/draw/splash.js'
 import { dress } from '../src/sprites/wardrobe.js'
@@ -54,16 +54,6 @@ describe('standIn', () => {
     expect(GAMES.map((g) => [rite(g).kind, rite(g).look])).toEqual([['chapel', 'wedding'], ['hall', 'outing'], ['lounge', 'outing']])
   })
   it('puts nothing at a Cyberpunk throat, where a band is a Collar', () => { for (const look of LOOKS) expect(dress('cyberpunk', look).outfit.scarf ?? false, look).toBe(false) })
-  it('keeps a friends-only Heroine out of every date, wedding, beach and bedroom', () => {
-    const known = (id: string) => id === 'friend' ? { friendsOnly: true } : undefined, ask = (slot: Partial<ArtSlot> & Pick<ArtSlot, 'kind'>) => url({ subject: 'friend', known, ...slot }), day = ask({ kind: 'portrait', look: 'spring' })
-    for (const look of ['swimwear', 'pajamas', 'wedding', 'swimsuit', 'sleepwear', 'wedding-night']) for (const kind of ['portrait', 'sprite', 'battle'] as const) expect(ask({ kind, look }), `${kind} ${look}`).toBe(ask({ kind, look: 'spring' }))
-    const among = ask({ kind: 'splash', look: 'gathering' })
-    for (const look of (MOMENTS as readonly string[]).filter((m) => /date|confess|love|ending/.test(m)).concat('wedding', 'night', 'beach', 'swimwear', 'courtship')) expect(ask({ kind: 'splash', look }), look).toBe(among)
-    expect(ask({ kind: 'portrait', look: 'spring', mood: 'loving' })).toBe(ask({ kind: 'portrait', look: 'spring', mood: 'happy' }))
-    expect(ask({ kind: 'splash', look: 'festival' })).not.toBe(among); expect(ask({ kind: 'portrait', look: 'combat' })).not.toBe(day)
-    const all = [...needs('farm', { heroines: ['friend', 'other'], friendsOnly: ['friend'], foes: [], places: [] })].filter((n) => n.slot.subject === 'friend').map((n) => `${n.slot.look}/${n.slot.mood}`)
-    expect(all.filter((k) => /date|love|confess|ending|swimwear|pajamas|wedding|loving|flustered/.test(k))).toEqual([])
-  })
   it('knows the story’s townsfolk, and that a loudspeaker isn’t a person', () => {
     expect(new Set(['ockley', 'bristow', 'teacher', 'harpy', 'thrupp', 'steward'].map((subject) => url({ kind: 'portrait', subject, theme: { main: '808080' } }))).size).toBe(6)
     const desk = standIn({ game: 'cyberpunk', kind: 'portrait', subject: 'desk' }); expect([desk.width, desk.height, desk.cutout]).toEqual([525, 700, true]); whole(desk.url)

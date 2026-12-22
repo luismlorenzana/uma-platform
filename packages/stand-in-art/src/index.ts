@@ -1,5 +1,6 @@
 // One function: ask for a slot, get a picture. It never throws, never waits and never says no.
 import { chooser, hash, isLook, lookOf, moodOf, type ArtSlot, type Game, type Look, type Mood } from './ids.js'
+import { friendly, isFriend } from './friends.js'
 import { personOf, type Theme } from './person.js'
 import { foeLook, foeParts } from './foes.js'
 import { ATTACK, castSet, foeSet, heroineTraits, type RigPart, type Shield, type SpriteRequest, type Weapon } from './sprites/index.js'
@@ -18,6 +19,7 @@ import { sheet } from './draw/pixels.js'
 import { slotKind } from './slots.js'
 
 export { ART_KINDS, GAMES, isLook, lookOf, LOOKS, moodOf, MOODS, type ArtKind, type ArtSlot, type Game, type Look, type Mood } from './ids.js'
+export { isFriend } from './friends.js'
 export { personOf, type Person, type Theme } from './person.js'
 export * from './slots.js'
 export { PLACE_KINDS, type PlaceKind } from './draw/place.js'
@@ -28,8 +30,8 @@ export interface Known {
   theme?: Theme
   people?: SpriteRequest['people']
   /**
-   * Her story holds no romance (the stand-in story's `hold`). She's never drawn on a date, at a wedding, in swimwear or in
-   * sleepwear, whatever a screen asks: she gets her day clothes, and a moment among friends.
+   * No romance for her. She's never drawn on a date, at a wedding, in swimwear or in sleepwear, whatever a screen asks: she
+   * gets her day clothes, and a moment among friends. The canon's ten (UC68) are built in and can't be switched off.
    */
   friendsOnly?: boolean
 }
@@ -67,13 +69,8 @@ const PARTY_ARMS: Readonly<Record<Game, readonly Weapon[]>> = { farm: ['wand', '
 /** The weapon a party member holds when nobody says. */
 export const usualWeapon = (game: Game, id: string): Weapon => chooser('arms/' + id).pick(PARTY_ARMS[game])
 
-const COURTING = /date|night|morning|wedding|love|vow|oath|confess|court|beach|swim|bath|pajama|sleep|invit|ending|after/, AT_HOME: readonly Look[] = ['swimwear', 'pajamas', 'wedding'], TENDER: readonly Mood[] = ['loving', 'flustered', 'tender', 'shy']
-/** The slot a friends-only Heroine is drawn for. */
-function kept(slot: ArtSlot, o: StandInOptions): ArtSlot {
-  if (!(o.friendsOnly ?? o.known?.(slot.subject)?.friendsOnly)) return slot
-  const { look, mood, ...rest } = slot, plain = look && slot.kind === 'splash' ? (COURTING.test(look) ? 'gathering' : look) : look?.split('/').map((p) => (isLook(p) && AT_HOME.includes(lookOf(p)) ? 'spring' : p)).join('/')
-  return { ...rest, ...(plain ? { look: plain } : {}), ...(mood ? { mood: TENDER.includes(moodOf(mood)) ? 'happy' : mood } : {}) }
-}
+/** The slot she's drawn for. The ten are friends whatever a caller says; a game may add others. */
+const kept = (slot: ArtSlot, o: StandInOptions): ArtSlot => (isFriend(slot.subject) || o.friendsOnly || o.known?.(slot.subject)?.friendsOnly ? friendly(slot) : slot)
 /** The stand-in story's townsfolk, by id. A game's own `known` comes first. */
 const TOWN: Readonly<Record<string, SpriteRequest['people']>> = { ockley: 'elf', tibbett: 'dryad', crake: 'elf', bristow: 'orc', teacher: 'siren', steward: 'human', chandler: 'human', thrupp: 'rabbit', gall: 'orc', landlady: 'human', reeve: 'human', harpy: 'harpy', 'player-queen': 'human', hill: 'dragon', dace: 'human', noor: 'human', cook: 'human', constable: 'human', noodles: 'human', docker: 'human' }
 /** Speakers that aren't anyone: a loudspeaker, a recorder. */
