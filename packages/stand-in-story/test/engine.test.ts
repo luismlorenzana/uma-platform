@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { beats } from '../src/beats.ts'
 import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
 import { GAMES, MOODS, SOUND, type Scene } from '../src/contracts.ts'
+import { DAY_MOODS, NEWS } from '../src/days.ts'
 import { HOLD } from '../src/hold.ts'
 import { loadRoad } from '../src/load.ts'
 import { walk } from '../src/parse.ts'
@@ -58,7 +59,7 @@ describe.each(GAMES)('%s', (game) => {
   })
   it('gives a held Heroine her opening and nothing after', () => {
     expect(roadFor(road, { id: held }).map((piece) => piece.id.split('/').slice(2).join('/')).filter((id) => !id.startsWith('battle/'))).toEqual(HOLD.serves.filter((id) => !id.endsWith('*')))
-    expect(roadFor(road)).toHaveLength(beats(game).length)
+    expect(roadFor(road)).toHaveLength(beats(game).length + 7 + DAY_MOODS.length)   // each date is a card and an evening
   })
   it('hands the opening to the fight and picks it up again, with its key word named by somebody else', () => {
     const opening = roadFor(road).find((piece) => piece.id === 'heroine/anyone/opening-2')!.data as Scene
@@ -70,10 +71,17 @@ describe.each(GAMES)('%s', (game) => {
     expect(named.length).toBeGreaterThan(0)
     expect(named.every((step) => 'say' in step && step.say !== 'her')).toBe(true)
   })
-  it('opens a date on its day, and asks at the end of it', () => {
-    const invite = roadFor(road).find((piece) => piece.id === 'heroine/anyone/date/1/invite')!.data as Scene
-    const last = invite.steps.at(-1)!
+  it('keeps a date’s evening and her asking apart, as the calendar plays them', () => {
+    const at = (id: string) => roadFor(road).find((piece) => piece.id === `heroine/anyone/date/1${id}`)
+    expect(at('')?.kind).toBe('date')
+    expect((at('/together')!.data as Scene).steps.length).toBeGreaterThan(8)
+    const last = (at('/invite')!.data as Scene).steps.at(-1)!
     expect('choice' in last && last.options.map((option) => option.id)).toEqual(['stay', 'not-tonight'])
-    expect(invite.steps.length).toBeGreaterThan(8)
+  })
+  it('has her six moods and forty small stories, about nobody in particular', () => {
+    expect(roadFor(road).filter((piece) => piece.kind === 'tell').map((piece) => piece.id.split('/').at(-1))).toEqual([...DAY_MOODS])
+    const news = pieces.filter((piece) => piece.kind === 'news')
+    expect(news).toHaveLength(NEWS)
+    expect(news.every((piece) => piece.id.startsWith('news/') && !piece.heroine)).toBe(true)
   })
 })

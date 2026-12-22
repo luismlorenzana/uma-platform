@@ -20,9 +20,14 @@ export interface Hold { heroines: string[]; serves: string[]; why: string }
 
 export const SOUND = /^(?:quiet|(?:music|place|effect|ui)\/[a-z0-9]+(?:[.-][a-z0-9]+)*)$/
 
-// The one kind of piece this pack adds.
+/** How she is today: two things you'd notice, why, and how she'd say it herself once you're together. */
+export interface Tell { see: [string, string]; why: string; told: string }
+/** A small story about two of them, `{a}` and `{b}`: a line a day. */
+export interface News { title: string; days: string[] }
+
+// The kinds of piece this pack adds.
 declare module '@luismlorenzana/uma-engine' {
-  interface PieceKinds { hold: Hold }
+  interface PieceKinds { hold: Hold; tell: Tell; news: News }
 }
 
 /** What the Life track calls a date (its definition, "Seven kinds of date"). */

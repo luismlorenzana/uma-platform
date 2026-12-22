@@ -4,8 +4,8 @@
 export const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love'] as const
 export type Tier = (typeof TIERS)[number]
 
-export type Part = 'opening' | 'battle' | 'tiers' | 'talks' | 'table' | 'dates' | 'calendar' | 'perks' | 'ending'
-export const PARTS: readonly Part[] = ['opening', 'battle', 'tiers', 'talks', 'table', 'dates', 'calendar', 'perks', 'ending']
+export type Part = 'opening' | 'battle' | 'tiers' | 'talks' | 'table' | 'evenings' | 'dates' | 'calendar' | 'perks' | 'ending'
+export const PARTS: readonly Part[] = ['opening', 'battle', 'tiers', 'talks', 'table', 'evenings', 'dates', 'calendar', 'perks', 'ending']
 
 export interface Beat {
   id: string
@@ -23,9 +23,9 @@ export interface Beat {
   battle?: boolean
 }
 
-export const COUNTS = { talksPerTier: 6, meals: 4, gifts: 4, dates: 7, seasons: 4, afters: 3 } as const
+export const COUNTS = { talksPerTier: 6, meals: 4, gifts: 4, dates: 7, seasons: 4, afters: 3, evenings: 3 } as const
 /** Uma Cyberpunk has more: some for her night channel, before the ship reaches her, and some for aboard (UC66). */
-export const MORE = { farm: {}, quest: {}, cyberpunk: { met: 12, friend: 10, meals: 5 } } as const satisfies Record<string, Partial<Record<string, number>>>
+export const MORE = { farm: {}, quest: {}, cyberpunk: { met: 12, friend: 10, meals: 5, evenings: 4 } } as const satisfies Record<string, Partial<Record<string, number>>>
 export const FESTIVAL: Record<'farm' | 'quest' | 'cyberpunk', string> = {
   farm: 'lantern-night', quest: 'tourney-of-five', cyberpunk: 'charter-day',
 }
@@ -81,6 +81,8 @@ export function beats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
     ...numbered(more.meals ?? COUNTS.meals, (n) => ({ id: `meal/${n}`, part: 'table', does: MEAL[n - 1] ?? 'Another one, once she is aboard', words: [60, 190] })),
     ...numbered(COUNTS.gifts, (n) => ({ id: `gift/${n}`, part: 'table', does: GIFT[n - 1]!, words: [35, 140] })),
 
+    ...numbered(more.evenings ?? COUNTS.evenings, (n): Beat => ({ id: `out/${n}`, part: 'evenings', does: 'An evening out before you’re dating. Nobody says anything, and it ends at her door', words: [150, 380], choice: true })),
+
     ...numbered(COUNTS.dates, (n) => ({ id: `date/${n}`, part: 'dates' as const, does: DATE[n - 1]!, words: [150, 380] as [number, number] })).flatMap((date) => [
       date,
       { id: `${date.id}/invite`, part: 'dates' as const, does: 'She asks you to stay, her own way', words: [35, 140] as [number, number], choice: true },
@@ -91,6 +93,7 @@ export function beats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
 
     ...numbered(COUNTS.seasons, (n) => ({ id: `season/${n}`, part: 'calendar', does: 'One small scene that could only happen in this season', words: [60, 220] })),
     { id: 'birthday', part: 'calendar', does: 'Her birthday, and what she does about people noticing', words: [100, 300] },
+    { id: 'late-birthday', part: 'calendar', does: 'You missed it. She kept you a slice, and she isn’t making a point', words: [70, 200], choice: true },
     { id: `festival/${FESTIVAL[game]}`, part: 'calendar', does: "The year's biggest day, from beside her", words: [150, 400] },
 
     { id: 'perk/friend', part: 'perks', does: 'She covers you, in her own words', words: [4, 22] },

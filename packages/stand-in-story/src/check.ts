@@ -4,11 +4,12 @@ import { readFileSync } from 'node:fs'
 import { GAMES, type Game, type Step } from './contracts.ts'
 import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import type { Book } from './books.ts'
+import { DAY_MOODS, NEWS, type Days } from './days.ts'
 import { before, flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
 import { walk, type ParsedPiece } from './parse.ts'
 import { TOKENS, tokensIn } from './tokens.ts'
 
-export interface Road { game: Game; book: Book; pieces: ParsedPiece[] }
+export interface Road { game: Game; book: Book; pieces: ParsedPiece[]; days?: Days }
 export interface Finding { game: Game; piece: string; rule: string; detail: string }
 
 /** voice.md's targets, by book. Shares are 0–1. */
@@ -68,6 +69,8 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
   for (const piece of pieces) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book (UC13)`)
   }
+
+  if (road.days) checkDays(road.days, foreign, add)
 
   const scenes = pieces.map((piece) => piece.scene.steps)
   const measures = measure(scenes)
@@ -149,6 +152,29 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
     if ('when' in step) checkWhen(piece, step, byId, add)
   }
   for (const run of flatRuns(steps)) add(piece.id, 'rhythm', `three lines the same length: ${run}`)
+}
+
+/** The small lines: all of them there, short enough for a morning page, and inside the same lines as the scenes. */
+function checkDays(days: Days, foreign: readonly string[], add: (piece: string, rule: string, detail: string) => void) {
+  for (const mood of DAY_MOODS) if (days.tells.filter((tell) => tell.id === `tell/${mood}`).length !== 1) add(`tell/${mood}`, 'missing', 'one for each mood')
+  for (let n = 1; n <= NEWS; n++) if (days.news.filter((news) => news.id === `news/${n}`).length !== 1) add(`news/${n}`, 'missing', 'one of each')
+  const titles = days.news.map((news) => news.data.title)
+  for (const title of new Set(titles)) if (titles.indexOf(title) !== titles.lastIndexOf(title)) add('news', 'twice', `two stories are called "${title}"`)
+  const lines = [
+    ...days.tells.flatMap(({ id, data }) => [...data.see.map((text) => ({ id, text, most: 18 })), { id, text: data.why, most: 20 }, { id, text: data.told, most: 24 }].map((row) => ({ ...row, tokens: [] as string[] }))),
+    ...days.news.flatMap(({ id, data }) => data.days.map((text) => ({ id, text, most: 20, tokens: ['a', 'b'] }))),
+  ]
+  for (const { id, text, most, tokens } of lines) {
+    if (words(text).length > most) add(id, 'length', `"${text}" is over ${most} words`)
+    for (const token of tokensIn(text)) if (!tokens.includes(token)) add(id, 'token', `{${token}} isn't filled here`)
+    for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(id, 'lines', `"${hit[0]}": ${why}`) }
+    const he = HE.exec(text)
+    if (he) add(id, 'lines', `"${he[0]}" could point at the player (UC35)`)
+    const claim = CLAIMS(false).exec(text) ?? CLAIMS(true).exec(text)
+    if (claim) add(id, 'claims', `"${claim[0]}" says something only her own story may say (UC62)`)
+    for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(id, 'name', `"${name}" belongs to another book (UC13)`)
+  }
+  for (const { id, data } of days.news) for (const who of ['{a}', '{b}']) if (!data.days.join(' ').includes(who)) add(id, 'token', `${who} is never in it`)
 }
 
 function checkWhen(piece: ParsedPiece, step: Extract<Step, { when: string }>, byId: Map<string, ParsedPiece>, add: (piece: string, rule: string, detail: string) => void) {

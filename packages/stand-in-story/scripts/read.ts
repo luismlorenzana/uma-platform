@@ -17,7 +17,7 @@ function data() {
   const roads = loadRoads().map((road) => {
     const { findings, measures } = checkRoad(road)
     return {
-      game: road.game, book: road.book, beats: beats(road.game), findings, measures, target: TARGETS[road.game],
+      game: road.game, book: road.book, beats: beats(road.game), findings, measures, target: TARGETS[road.game], days: road.days,
       pieces: Object.fromEntries(road.pieces.map((piece) => [piece.id, { ...piece.scene, words: longest(piece.scene.steps) }])),
     }
   })

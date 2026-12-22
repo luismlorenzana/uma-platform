@@ -6,10 +6,10 @@
 
 ## The short answer
 
-- **97 pieces make a road** (118 in Uma Cyberpunk, which also needs a channel and a radio). Three open it, seven earn the tiers, and the rest is everyday life: talks, meals, gifts,
+- **About a hundred pieces make a road:** 104 in the Farm, 101 in Quest, 123 in Uma Cyberpunk, which also needs a channel and a radio. Three open it, seven earn the tiers, and the rest is everyday life: talks, meals, gifts,
   dates, seasons, one birthday, one festival, her ending and life after it.
 - **One idea runs from her first scene to her last.** It starts as something small and funny, it costs her something in the
-  middle, and the ending turns it over. Without it, 97 pieces are only a list.
+  middle, and the ending turns it over. Without it, a hundred pieces are only a list.
 - **Every piece has a job for the player.** If you can't say what they should feel or want at the end of it, it isn't ready.
 
 ## The idea that runs through
@@ -46,6 +46,10 @@ These ten carry the story. A player who plays nothing else should still have a w
 | **talk/&lt;tier&gt;/&lt;n&gt;** | 6 a tier, 30 in all. Cyberpunk has 12 at Met and 10 at Friend, some on her channel | A minute with her. Somebody wants something, and it turns once. By tier: teasing; habits; the truth in small doses; can't keep her hands to herself; silly about being happy | 40–170 |
 | **meal/1–4** | 4 (5 in Cyberpunk) | The first one together · one that goes wrong · somebody else feeds you both · late, tired, only you two | 60–190 |
 | **gift/1–4** | 4 | One she loves · one she likes · one that misses · the one she gives you | 35–140 |
+| **out/1–3** | 3 (4 in Cyberpunk) | An evening out before you're dating. Something small goes wrong and it's the best part. It ends at her door, and neither of you says so | 150–380 |
+| **late-birthday** | 1 | You missed it. She kept you a slice, and she isn't making a point | 70–200 |
+| **tell/&lt;mood&gt;** | 6 | Two things you'd notice, why, and how she'd say it herself. Something she's *doing*, never a mood word | 18, 20 and 24 at most |
+| **news/&lt;n&gt;** | 40 | Any two of them, a line a day for four days. Day two makes it worse, day three makes it silly, day four turns it over | 20 a line at most |
 | **season/1–4** | 4 | A small scene that could only happen then. A crowd, usually | 60–220 |
 | **birthday** | 1 | What she does about people noticing | 100–300 |
 | **festival/&lt;id&gt;** | 1 | The year's biggest day, from beside her | 150–400 |

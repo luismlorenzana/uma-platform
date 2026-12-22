@@ -3,6 +3,7 @@ import { beats } from '../src/beats.ts'
 import { BOOKS } from '../src/books.ts'
 import { checkRoad, sharedLines } from '../src/check.ts'
 import { GAMES } from '../src/contracts.ts'
+import { parseDays } from '../src/days.ts'
 import { HOLD, isHeld } from '../src/hold.ts'
 import { loadRoad, loadRoads } from '../src/load.ts'
 import { flatRuns, longest, measure } from '../src/measure.ts'
@@ -95,6 +96,21 @@ describe('the counts', () => {
     const line = (count: number) => `her: ${Array.from({ length: count }, () => 'word').join(' ')}`
     expect(flatRuns(parse(`# met | T\n${line(9)}\n${line(10)}\n${line(11)}`)[0]!.scene.steps)).toHaveLength(1)
     expect(flatRuns(parse(`# met | T\n${line(2)}\n${line(3)}\n${line(4)}`)[0]!.scene.steps)).toHaveLength(0)
+  })
+})
+
+describe('the small lines', () => {
+  const four = '{a} has a hat.\n{b} has seen it.\nIt blew off.\n{b} has a hat.'
+  it('read as a mood or a four-day story, and say what is missing', () => {
+    expect(parseDays(`# news/1 | A hat\n${four}`, 'x').news[0]!.data.days).toHaveLength(4)
+    expect(parseDays('# tell/sunny\n- One.\n- Two.\nwhy: Because.\ntold: Hello.', 'x').tells[0]!.data).toEqual({ see: ['One.', 'Two.'], why: 'Because.', told: 'Hello.' })
+    expect(() => parseDays('# news/1 | A hat\nOne day.', 'x')).toThrow('needs a title and 4 days')
+    expect(() => parseDays('# tell/sunny\n- One.', 'x')).toThrow('needs two')
+  })
+  it('are held to the same lines as the scenes', () => {
+    const days = parseDays(`# news/1 | A hat\n{a} has met the {mayor}.\nHe waved.\n{b} is jealous.\n${'word '.repeat(30)}`, 'x')
+    const rules = checkRoad({ game: 'farm', book: BOOKS.farm, pieces: [], days }).findings.filter((finding) => finding.piece === 'news/1').map((finding) => finding.rule)
+    expect(rules).toEqual(expect.arrayContaining(['token', 'lines', 'length']))
   })
 })
 

@@ -60,19 +60,17 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
     if (isHeld(who.id, id)) continue
     const day = /^date\/(\d)$/.exec(id)
     if (day) {
-      // The calendar offers a card. The day itself opens the invitation's scene, where the engine looks for it.
+      // The card the calendar offers, and beside it the evening itself. Her asking is a scene of its own.
       const n = Number(day[1])
       const { title, place } = byId.get(id)!
       out.push(piece(id, 'date', { title, place, ...(n === 1 && { anyDay: true }), ...(n === 2 && { work: true }), kind: book.dates[n - 1] } as DateCard))
-    } else if (id.endsWith('/invite')) {
-      const first = scene(id.replace('/invite', '')), then = scene(id)
-      const moved: Step[] = then.place === first.place || then.place === 'here' ? [] : [{ place: then.place }]
-      out.push(piece(id, 'scene', { ...first, cast: [...new Set([...first.cast, ...then.cast])], steps: [...first.steps, ...moved, ...then.steps] }))
+      out.push(piece(`${id}/together`, 'scene', scene(id)))
     } else if (id.startsWith('perk/') || id.startsWith('battle/')) {
       const [line] = scene(id).steps
       out.push(piece(id, 'line', line as Piece<'line'>['data']))
     } else out.push(piece(id, 'scene', id === 'ending' ? scene(id, [{ earn: 'ending' }]) : { ...scene(id), ...(id.endsWith('/night') && { time: 'night' }) }))
   }
+  if (!isHeld(who.id, 'tell')) for (const { id, data } of road.days?.tells ?? []) out.push(piece(id, 'tell', data))
   return out
 }
 
@@ -87,11 +85,12 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = []): Pie
     ...roster.map(({ id, name, party, home, work }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work } })),
   ]
   const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
+  const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
   const roads = roster.map((her) => {
     const four = roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4)
     return roadFor(road, { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) })
   })
-  return [...people, ...places, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
+  return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
 }
 
 export async function compile(road: Road, roster: readonly RosterEntry[] = []) {

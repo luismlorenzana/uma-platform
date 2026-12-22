@@ -19,6 +19,7 @@ this Mac, if it's there; they're never in git.
 | Path | What it is |
 |---|---|
 | `roads/<game>/*.road` | The stories, in plain text |
+| `roads/<game>/9-days.lines` | The small lines: her six moods, and forty four-day stories |
 | [docs/beat-sheet.md](docs/beat-sheet.md) | Every piece of a road, what it must do, and its length |
 | [Farm](docs/write-farm.md) · [Quest](docs/write-quest.md) · [Cyberpunk](docs/write-cyberpunk.md) | One page each: how to write her real story |
 | [docs/milestone-2.md](docs/milestone-2.md) | What to write next |
@@ -65,7 +66,10 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 | `person/<id>`, `place/<id>` | This pack's own people and places, plus `person/anyone` and `person/ally1` to `ally4`, with invented names |
 | `heroine/anyone/<piece>` | The road, made out to nobody |
 | `heroine/<id>/<piece>` | The same road made out to her, with `--roster` |
-| `…/date/<n>` | The calendar's card. `…/date/<n>/invite` plays the whole day and then her asking |
+| `…/date/<n>` | The calendar's card, with Life's `kind`. Beside it: `/together` (the evening), `/invite` (she asks), then `/night` and `/morning`, or `/not-tonight` |
+| `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
+| `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
+| `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
 | `hold/stand-in` | Who the road isn't served to |
 
 What I've asked the Engine and Life tracks for is in the group's shared notes, `stand-in-story-how-to.md`. The three that matter:
@@ -100,8 +104,8 @@ Writing "every woman is an adult" doesn't change who the picture shows, so this 
 
 It follows UC66. You're a voice in `opening-2` and `gathering`, `met` is the night she calls back, and `friend-1` is a night on her
 roofs. In `friend-2` she comes aboard and knows your voice. A piece whose place is `channel` can play before that: `talk/met/1–6`,
-`talk/friend/1–3` and `meal/1`. With ten lines for its first
-fight, that makes 118 pieces. The Farm has 100 and Quest 97.
+`talk/friend/1–3`, `out/1–2` and `meal/1`. With ten lines for its first
+fight and a fourth evening out, that makes 123 pieces. The Farm has 104 and Quest 101.
 
 ## Where it's thin
 

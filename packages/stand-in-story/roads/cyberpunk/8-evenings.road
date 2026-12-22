@@ -1,0 +1,111 @@
+% Uma Cyberpunk · evenings out before you're dating: two on her channel, two aboard. And the week after her birthday.
+
+# out/1 | Pictures
+@place channel
+@sound place/roof
+her: Are you doing anything? Good. We're going to the pictures.
+her: There's a skylight. It's over the old Regal. They only run the ones with the *notices* in, but it's a screen, and it's forty feet wide. I'm lying on my front. I'll do you the picture, and you do the *peanuts*.
+desk: *Walking is good for you.*
+her: That's the first one. It's a man walking. Oh, now there's a woman. They're both walking.
+% he = the man in the film
+? film
+- plot | Ask if they like each other.
+  her: She's *seen* him. She's pretending she hasn't. No, wait. She's walked past. ...She's dropped something! She's dropped a glove!
+- walk | Ask where they're going.
+  her: Nobody knows. I don't think *they* know. He's got a case. What's in the case?
+There isn't a story. It takes the two of you about five minutes to put one in.
+her: He's a spy. She's the one who's meant to stop him, and she's *late*, because of a cat, and they're not allowed to run.
+desk: *Thank you for walking.*
+her: That's him saying goodbye. Oh, that's sad. That's awful. Pass the peanuts.
+You rattle the tin next to the handset. She goes quiet, all the way to the end.
+her: That's it. The lights are up. I've got a skylight on my face.
+You hear her go home. It's four roofs, and a ladder. She does the last bit at a whisper.
+her: This is my window. I'm in. You walked me home. That's you at the *door*, that is.
+Click. A minute after, there's one more. *Click.* That one means she's fine.
+
+# out/2 | The long way round
+@place channel
+@sound place/roof
+her: Pick a number. One to nine.
+? number
+- three | Three.
+  her: Three it is. That's the third chimney along. I've never been past the second.
+- nine | Nine.
+  her: Nine! That's the other side of the *canal*! All right. You asked for it. Boots on.
+her: I thought we'd just go. You've got the plan, I've got the feet. You say left or right, and I'm not going to ask you why.
+Left. Left. Right.
+her: There's a garden up here. Did your plan say that? Somebody's got *beans*. They've got them in a bath.
+Right. Up.
+her: There's a woman asleep in a chair with a cat on. I'm tiptoeing. This is me tiptoeing. ...The cat's seen me. The cat isn't going to say anything.
+You stop looking at the plan. It's thirty years out of date. You just say whatever comes next.
+her: You're making it up, aren't you? You've been making it up since the *beans*.
+You have.
+her: Keep doing it.
+It's gone two by the time that she's back at her own chimney. You can hear her take her boots off, one, and two.
+her: I go past it every single night, and I've never seen any of that. It was *there*. It was all just up there with its lights on.
+her: That's my door. I'm patting it. Say goodnight to it.
+You say goodnight to the door.
+
+# out/3 | Hoops
+@sound place/ship-night
+Free watch. The cargo bay. Somebody's welded a ring to a crane.
+her: First to ten. Loser does the other one's laundry.
+? rules
+- gravity | Ask for half gravity.
+  her: Oh, you're *that* sort. Bridge! Half, please! ...This is going to be *horrible*.
+- play | Just throw it.
+  It hits the crane. It hits the wall. It hits {ally3}, who'd only come in for a mop.
+You've got four. She's got nine. She's stopped trying, and she thinks that you can't tell.
+her: I'm not going easy. I've got a bad shoulder. It comes and goes.
+? easy
+- call | Tell her to stop going easy.
+  her: You want me to *try*?
+  She tries. You don't see it. There's a sort of wind.
+- use | Take the points.
+  her: Nine all! Look at that! It's gone *tense*!
+You lose by one, or by six. She sits down on a crate with her arms on her knees, not even warm, and holds out the ball.
+her: Again?
+You go again. It's gone midnight before anybody thinks to look.
+her: I'll walk you to your hatch. No. You walk me to mine. It's further.
+It *is* further. It's by about nine metres. You both take it slowly.
+her: Here we are. That's my hatch. That's a good hatch.
+She does the keypad. She gets it right first time, and she looks a bit annoyed with it.
+her: Night, Captain. I'm a thirty-degree wash.
+
+# out/4 | Every deck
+@sound place/ship
+her: I've got a theory. There's one seat on this ship that's better than all the others, and nobody's ever checked.
+She's got a list. She's got a cushion, for the test.
+her: Mess, end bench. Six. It's got a draught. Bridge, yours. *Eight.* It goes round.
+cook: *Who's been in my chair?*
+her: *Nine! It smells of toast! It's not* fair*!*
+You do four decks, and the top of a boiler, and a coil of rope. She makes you both try the rope twice.
+? seat
+- rope | Say the rope's the best so far.
+  her: It *is*, isn't it? It's the way it gives. I'm writing down *nine and a half*, and we're not telling the others.
+- floor | Say your legs have gone.
+  her: You can't sit *there*, that's just floor. ...Oh. No. That's quite good, though. Budge up.
+The last one's a step. It's outside her cabin. It's cold, it's got a rivet in it, and it's about as wide as a shelf.
+her: This is mine. I come out here when I can't sleep. You can hear the whole ship. It's a *four*. It's a horrible seat.
+You sit on it, the two of you. There isn't really room.
+her: Huh.
+She gets out the list. She crosses something out, and she won't show you what she's put.
+her: Goodnight. Don't tell anyone about the *step*.
+
+# late-birthday | Statutory, plus six
+her: You missed the cake.
+You know you did. The log told you. It's told you every day since.
+log: Day six.
+her: *Log.* Leave {them} alone. It was only a cake. It had a *flare* in it. It was... It was quite good, actually.
+She's got something behind her back.
+her: I'm not making a point. I just thought, if it was me, I'd want to know what it tasted of.
+It's a mess tin. It's got tape round it. The tape says CAPTAIN, HANDS OFF.
+? tin
+- open | Open it now, with her.
+  It's gone a bit hard. You have to hit it with a spanner. She says that's how it was on the day.
+- flare | Ask if there's any flare left.
+  her: I kept you the *end*. Stand back. Further than that.
+@sound effect/visit-lands
+her: There. That's you had it. I can stop *looking* at it.
+log: Requirement met.
+her: It was worried about you, you know. Six days, it's been at it.

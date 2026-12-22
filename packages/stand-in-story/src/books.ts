@@ -63,6 +63,7 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'harpy', name: 'Bronwyn', who: 'A harpy who sells armour, or most of it' },
       { id: 'player-queen', name: 'The leading lady', who: 'Plays {her} on stage, and has never met her' },
       { id: 'hill', name: 'The hill', who: 'Not a hill' },
+      { id: 'ghost', name: 'The ghost', who: 'Works nights at the most haunted house in the realm' },
       ...allies,
     ],
     places: [

@@ -15,10 +15,10 @@
 
 | Asked by | Pieces a game |
 |---|---|
-| **Life** | `tell/<mood>` (12), `out/<n>` (3 evenings before you're dating), `news/<n>` (40 short), `late-birthday`, and which `way` each talk's answer is |
-| **The Farm's RPG** | Four moods of asking with three answers each, boss offers, and a hint after a loss |
+| **Life** | Written: moods, evenings out, 40 pieces of news, the late birthday. **Not yet:** which `way` each talk's answer is |
+| **The Farm's RPG** | Written: the first fight's three lines. **Not yet:** four moods of asking with three answers each, boss offers, and a hint after a loss |
 | **Quest's RPG** | About 20 barks, a losing scene for each power, and 8 to 12 town people |
-| **Cyberpunk's RPG** | Six radio lines inside the first fight, and a line each for a break, a kneel, a cover and a win |
+| **Cyberpunk's RPG** | Written: the radio lines, and a line for a break, a kneel, a cover and a win |
 
 ## 1. Temperaments: the same road, five ways to say it
 
@@ -75,7 +75,7 @@ pieces a game. If the program would rather keep them out of the bond half, this 
 
 | Step | Pieces a game | Words a game |
 |---|---|---|
-| **0. What's been asked for** | about 90, mostly one line | 3,000 |
+| **0. What's been asked for** | about 60, mostly one line | 1,500 |
 | **1. Temperaments** | 0 new, about 360 lines again | 5,000 |
 | **2. Party chapters** | 45 | 5,000 |
 | **3. Foes** | 60 | 4,000 |

@@ -73,10 +73,10 @@ const data = await (await fetch('/data.json')).json()
 const $ = (id) => document.getElementById(id)
 const el = (tag, props = {}, ...kids) => { const node = Object.assign(document.createElement(tag), props); node.append(...kids.filter((k) => k != null)); return node }
 const esc = (text) => text.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])
-const MODES = [['play', 'Play'], ['read', 'Read'], ['beats', 'Beat sheet'], ['guide', 'How to write her'], ['numbers', 'Numbers'], ['next', 'Milestone 2']]
+const MODES = [['play', 'Play'], ['read', 'Read'], ['days', 'Her days'], ['beats', 'Beat sheet'], ['guide', 'How to write her'], ['numbers', 'Numbers'], ['next', 'Milestone 2']]
 const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love']
 const TIER_NAME = { met: 'Met', friend: 'Friend', trusted: 'Trusted', dating: 'Dating', 'true-love': 'True Love' }
-const PART = { opening: 'Her opening', battle: 'What she says in a fight', tiers: 'Tiers', talks: 'Talks', table: 'Meals and gifts', dates: 'Dates', calendar: 'Calendar', perks: 'Perk lines', ending: 'Ending and after' }
+const PART = { opening: 'Her opening', battle: 'What she says in a fight', tiers: 'Tiers', talks: 'Talks', table: 'Meals and gifts', evenings: 'Evenings out', dates: 'Dates', calendar: 'Calendar', perks: 'Perk lines', ending: 'Ending and after' }
 const PRONOUNS = { they: ['they', 'them', 'their'], she: ['she', 'her', 'her'], he: ['he', 'him', 'his'] }
 const keep = (key, value) => { try { localStorage.setItem('stand-in-' + key, value) } catch {} }
 const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } catch { return null } }
@@ -99,7 +99,7 @@ const order = () => {
   const early = game === 'cyberpunk' ? ['met', ...channel('talk/met'), 'meal/1', 'friend-1', 'perk/friend', ...channel('talk/friend'), 'friend-2', ...aboard('talk/met'), 'meal/5', 'gift/2', ...aboard('talk/friend')]
     : ['met', ...all('talk/met'), 'meal/1', 'gift/2', 'friend-1', 'perk/friend', ...all('talk/friend'), 'friend-2']
   return ['opening-1', 'opening-2', 'gathering', ...early, 'meal/2', 'gift/3', 'season/1', 'friend-3',
-    'trusted', 'perk/trusted', ...range('talk/trusted', 6), 'season/2', 'gift/1', 'courtship', 'perk/dating', ...date(1), ...range('talk/dating', 6), ...date(2), ...date(3), 'meal/3', 'season/3', ...date(4), 'birthday', ...date(5), 'gift/4', ...date(6), festival, ...date(7), 'season/4',
+    'trusted', 'perk/trusted', ...range('talk/trusted', 6), 'season/2', 'gift/1', ...all('out'), 'courtship', 'perk/dating', ...date(1), ...range('talk/dating', 6), ...date(2), ...date(3), 'meal/3', 'season/3', ...date(4), 'birthday', 'late-birthday', ...date(5), 'gift/4', ...date(6), festival, ...date(7), 'season/4',
     'true-love', 'perk/true-love', ...range('talk/true-love', 6), 'meal/4', 'ending', ...range('after', 3)]
 }
 
@@ -230,6 +230,18 @@ function markdown(text) {
 }
 const doc = (name) => el('div', { className: 'doc', innerHTML: data.docs[name] ? markdown(data.docs[name]) : '<p>Not written yet.</p>' })
 
+const MOOD_NAME = { sunny: 'Sunny', 'fired-up': 'Fired up', 'worn-out': 'Worn out', elsewhere: 'Elsewhere', restless: 'Restless', soft: 'Soft' }
+function days() {
+  const { days: { tells, news }, game: at } = road(), v = values()
+  const two = (n) => { const list = data.roster.length ? data.roster.map((r) => r.name) : ['Maren', 'Isolde', 'Tamsin', 'Bryony']; return { a: list[(n * 37) % list.length], b: list[(n * 53 + 11) % list.length] } }
+  const said = (text, names = {}) => rich(text.replace(/\{([ab])\}/g, (_, key) => names[key]))
+  const out = el('div', { className: 'book' }, el('h2', {}, `How ${v.her} is today`), el('p', { className: 'meta', textContent: 'What you notice at first. Then why, once she trusts you. Then how she tells you herself, once you’re together.' }))
+  for (const { id, data: tell } of tells) out.append(el('div', { className: 'opt' }, el('div', { className: 'label', textContent: MOOD_NAME[id.slice(5)] }), ...tell.see.map((text) => el('p', { innerHTML: said(text) })), el('p', { className: 'step', innerHTML: said(tell.why) }), el('p', { className: 'say', innerHTML: `<b>${esc(v.her)}</b> ${said(tell.told)}` })))
+  out.append(el('h2', {}, at === 'cyberpunk' ? 'The ship’s log' : at === 'quest' ? 'What they’re saying in the taverns' : 'The street’s news'), el('p', { className: 'meta', textContent: `${news.length} small stories, a line a day for four days. The names are any two Heroines.` }))
+  news.forEach(({ data: story }, n) => { const names = two(n + 1); out.append(el('div', { className: 'opt' }, el('div', { className: 'label', textContent: story.title }), ...story.days.map((text) => el('p', { innerHTML: said(text, names) })))) })
+  return out
+}
+
 function numbers() {
   const percent = (value) => `${Math.round(value * 100)}%`
   const rows = data.roads.map((r) => `<tr><td><b>${r.book.name}</b></td><td>${r.measures.words.toLocaleString()}</td><td>${percent(r.measures.narration)} <small>of ${percent(r.target.narration[0])}–${percent(r.target.narration[1])}</small></td><td>${r.measures.line.toFixed(1)} <small>of ${r.target.line.join('–')}</small></td><td>${percent(r.measures.short)} <small>of ${percent(r.target.short)}+</small></td><td>${percent(r.measures.iCan)} <small>of 2% at most</small></td></tr>`).join('')
@@ -252,7 +264,7 @@ function render() {
     }
   }
   list.scrollTop = scroll
-  const view = mode === 'play' ? play() : mode === 'read' ? read() : mode === 'beats' ? doc('beat-sheet') : mode === 'guide' ? doc('write-' + game) : mode === 'numbers' ? numbers() : doc('milestone-2')
+  const view = mode === 'play' ? play() : mode === 'read' ? read() : mode === 'days' ? days() : mode === 'beats' ? doc('beat-sheet') : mode === 'guide' ? doc('write-' + game) : mode === 'numbers' ? numbers() : doc('milestone-2')
   const had = document.activeElement?.classList?.contains('phone') || document.activeElement?.closest?.('.phone')
   $('view').replaceChildren(view)
   if (mode === 'play' && had) $('view').querySelector('.choices button, .phone')?.focus({ preventScroll: true })
