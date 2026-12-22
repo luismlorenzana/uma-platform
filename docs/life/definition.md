@@ -1,7 +1,8 @@
 # Life · bonds on the calendar, in all three games
 
-> **Status: milestone 1, the definition, 21 December 2026. No screen here is built yet;** the first rules (the calendars, the
-> four lights, the turn of a day) are in [`uma-life`](../../packages/life/README.md) 0.1.0. Track 5 of
+> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** All the rules and the Farm's day
+> are built, in [`uma-life`](../../packages/life/README.md) 0.2.0; Quest's and Cyberpunk's screens are next. The five picks
+> below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
 > The calls are [LF1–LF31](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
@@ -370,13 +371,14 @@ on a string and a title, never as points: *"Two more times together, then: The r
 |---|---|---|---|
 | **Met** | None | `met` | She's in your book. You see her tells |
 | **Friend** | 2 | `friend-1` | You can read her mood. Evenings out. Her first perk |
-| | 2, then 2 | `friend-2`, `friend-3` | She introduces you to people |
-| **Trusted** | 2 | `trusted` | You know why. Her second perk. Courtship opens |
-| **Dating** | 3, one of them an evening | `courtship`, both answers | A date every day. She messages first. Her third perk |
-| **True Love** | 4 dates, **however they end** | `true-love` | She reads you. Her last perk. Her ending opens (UC56) |
+| | 3, then 3 | `friend-2`, `friend-3` | She introduces you to people |
+| **Trusted** | 4 | `trusted` | You know why. Her second perk. Courtship opens |
+| **Dating** | 5, one of them an evening | `courtship`, both answers | A date every day. She messages first. Her third perk |
+| **True Love** | 5 dates, **however they end** | `true-love` | She reads you. Her last perk. Her ending opens (UC56) |
 
 - **Anything you do together counts one.** Outings and evenings count two. One road scene with her a day.
-- **About two weeks to Dating** if you like her and see other people too. Six days if she's all you do.
+- **About two weeks to Dating, and three to True Love,** measured on simulated players: Dating on day 11 to 16, whether she's
+  all you do or one of many. A player who never stays the night gets there as fast (LF14).
 - **A courtship "not yet"** leaves everything as it is, and either of you can bring it up another day.
 - **All 200 roads, start to finish, is about eight in-game years.** Nobody has to. The first ending comes in the first season.
 
@@ -605,7 +607,7 @@ All of them live in one table per game, so tuning is an edit and not a rebuild.
 | **"Not tonight"** | 10, like a talk (UC48) | 0 |
 | **A battle** | Each RPG's own: [their first prices](#four-lights) | 25 a departure |
 | **Booking ahead** | 7 days | 7 in the Farm and Cyberpunk |
-| **Time together to each scene** | 2 · 2 · 2 · 2 · 3, then 4 dates | Farm 1 a step; Quest none; Cyberpunk by points |
+| **Time together to each scene** | 2 · 3 · 3 · 4 · 5, then 5 dates | Farm 1 a step; Quest none; Cyberpunk by points |
 | **Gifts** | 1 a week each, and her birthday | None |
 | **Threads each morning** | Up to 4 | None |
 | **New faces a day** | 1 at most, or anyone you ask for | None |
@@ -677,7 +679,7 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF18** | Birthdays you know about only. A missed one becomes a late one, for a week |
 | **LF19** | The bar is four lights of 25, one perk to a light, going out from the top: friend above 0, trusted above 25, dating above 50, true love above 75. The same in all three games. Each RPG sets what a battle uses, and one day at home pays for one big outing |
 | **LF20** | At four lights, she starts things |
-| **LF21** | Time together opens the next scene: 2, 2, 2, 2, 3, then four dates. Shown as beads and a title |
+| **LF21** | Time together opens the next scene: 2, 3, 3, 4, 5, then five dates. Shown as beads and a title. Slower than first written, because the simulator reached Dating on day 8 |
 | **LF22** | All 200 have a day, worked out from the seed and the date. Small stories run about a week |
 | **LF23** | Any woman you haven't met can be on tomorrow's map, if you ask around |
 | **LF24** | One director picks every moment, and repeats nothing while something new fits |
@@ -689,12 +691,13 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF30** | Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn |
 | **LF31** | Each word of the system is said once by somebody in the world, the first time it does something |
 
-## What the canon would need
+## What the canon took
 
-Two rows of [her road](../canon/pages/bonds.md), both Uma Cyberpunk's, for the Uma Story Canon session if the owner agrees. No
-call is replaced, and no accepted chapter changes.
+Two rows of [her road](../canon/pages/bonds.md), both Uma Cyberpunk's. **The canon has them since 21 December, as UC66,** with one
+change: her Errand ends in a first fight with you on the line, and she calls back that night. That call is Met. No accepted
+chapter changes.
 
-| Call | Today | Asked for | Why |
+| Call | Before | Asked for | Why |
 |---|---|---|---|
 | **UC54**, "Where you are" | "Not there yet: the Captain meets her aboard" | "On her channel: a voice, from the night after her Errand. You stand in the same room when she comes aboard" | Otherwise nothing in the bond half can open before 28 chapters are done |
 | **UC55**, Met and Friend | "Aboard, or found in the Crew Book"; "Her first bond with the Captain" | Met: "On the channel, or aboard". Friend: "A scene on the channel, or aboard", with "Meet the Captain" as the friend scene after it | So you can become friends before the ship arrives. The book's 200 chapters keep their text and their place aboard |

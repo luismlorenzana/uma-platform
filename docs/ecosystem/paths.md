@@ -103,7 +103,8 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 |---|---|---|---|
 | http://127.0.0.1:4327 | `story-canon` | uma-platform | The Uma Story Canon's pages |
 | http://127.0.0.1:4401 | `docs` | uma-platform | This docs folder; /ecosystem/site/ is this set |
-| http://127.0.0.1:6300 | `life` | uma-platform | This docs folder for the Life track; /life/site/ is its definition and screens |
+| http://127.0.0.1:6300 | `life-demo` | uma-platform | The bond half on its own: /next?game=farm&at=new, friends or dating |
+| http://127.0.0.1:6310 | `life` | uma-platform | This docs folder for the Life track; /life/site/ is its definition and screens |
 | http://127.0.0.1:4322 | `story-sandbox` | uma-platform | The Story Sandbox: Cyberpunk, Quest and Farm |
 | http://127.0.0.1:4326 | `story-sandbox-edition` | uma-platform | The Sandbox on Cyberpunk's edition book |
 | http://127.0.0.1:4325 | `story-sandbox-valley` | uma-platform | The Sandbox on the Farm's frozen old book |
