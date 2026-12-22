@@ -1,5 +1,5 @@
 // Applies the current authored-portrayal eligibility to artwork (UC10, UC68). Protected portraits and moments stay
-// appropriate to the relationship route, including in the art queue. The stand-in story holds the eligibility list.
+// appropriate to the relationship route, including in the art queue. Uma Life holds the eligibility list.
 // Its identifiers are hashed here for the browser build, and friends.test.ts keeps the lists in sync.
 import { hash, isLook, lookOf, moodOf, type ArtSlot, type Look, type Mood } from './ids.js'
 

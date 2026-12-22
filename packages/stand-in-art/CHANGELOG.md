@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-stand-in-art
 
+## 0.3.1
+
+### Patch Changes
+
+- Eleven places in Uma Cyberpunk's live book get the picture their scenes describe, and half of all places are drawn the other way round, by id, so two harbours no longer share one view.
+
 ## 0.3.0
 
 ### Minor Changes

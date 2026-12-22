@@ -1,6 +1,6 @@
 // Places. A place is a kind (a café, a harbour, a throne room), a game, an hour and a weather; its id picks the details, so
 // two cafés are never the same café. Everything is flat shapes in depth order: sky, far, middle, ground, props, frame.
-import { chooser, type Game } from '../ids.js'
+import { chooser, hash, type Game } from '../ids.js'
 import { hexToRgb, hsl, mix, rgbToHsl } from '../sprites/palette.js'
 import { burst, Defs, disc, group, line, n, oval, path, poly, rect, svg, type P } from './svg.js'
 import { SKIES, TRIM, type Hour, type Sky, type Weather } from './look.js'
@@ -32,11 +32,16 @@ export const WORDS_FOR_TEST: readonly (readonly [RegExp, PlaceKind])[] = [
 ]
 /** Outside Cyberpunk nothing is a ship or a star: the same word means something on the ground. */
 const EARTHLY: Partial<Record<PlaceKind, PlaceKind>> = { colony: 'mountain', orbit: 'arena', 'bridge-deck': 'river', hangar: 'workshop', corridor: 'street' }
+/** Places in Uma Cyberpunk's live book whose ids don't say, as the story session read them from the scenes set there. */
+const TOLD: Readonly<Record<string, PlaceKind>> = {
+  'upper-fork': 'river', 'reed-grid': 'marsh', 'long-noon': 'harbour', 'lark-holding-mark': 'harbour', 'half-shadow': 'station', 'outer-lamps': 'station',
+  'char-line': 'workshop', 'seed-cut': 'mine', 'hush-heart': 'dungeon', 'hush-approach': 'orbit', 'hush-open-water': 'orbit',
+}
 /** Whether an id says what the place is. When it doesn't, `placeKind` picks one of the game's three plainest. */
-export const saysPlace = (id: string): boolean => WORDS_FOR_TEST.some(([w]) => w.test(id))
+export const saysPlace = (id: string): boolean => Object.hasOwn(TOLD, id) || WORDS_FOR_TEST.some(([w]) => w.test(id))
 export function placeKind(game: Game, id: string): PlaceKind {
   if (game === 'cyberpunk' && /bridge/.test(id)) return 'bridge-deck'
-  const said = WORDS_FOR_TEST.find(([w]) => w.test(id))?.[1]
+  const said = (Object.hasOwn(TOLD, id) ? TOLD[id] : undefined) ?? WORDS_FOR_TEST.find(([w]) => w.test(id))?.[1]
   if (said) return game === 'cyberpunk' ? said : EARTHLY[said] ?? said
   return chooser('kind/' + id).pick(game === 'cyberpunk' ? ['street', 'corridor', 'skyline'] as const : game === 'quest' ? ['road', 'square', 'river'] as const : ['street', 'park', 'square'] as const)
 }
@@ -296,5 +301,7 @@ export function scenery(q: PlaceRequest, defs: Defs): string {
   if (edge) s.frame(edge)
   return s.finish()
 }
-export function place(q: PlaceRequest, corner: string): string { const defs = new Defs(); return svg(PLACE.width, PLACE.height, defs, scenery(q, defs) + corner) }
+/** Half the places are drawn the other way round, by id, so two harbours don't share one view. Nothing in them is lettering. */
+const turned = (id: string): boolean => (hash('left/' + id) >>> 9 & 1) === 1
+export function place(q: PlaceRequest, corner: string): string { const defs = new Defs(), view = scenery(q, defs); return svg(PLACE.width, PLACE.height, defs, (turned(q.id) ? `<g transform="translate(${PLACE.width} 0) scale(-1 1)">${view}</g>` : view) + corner) }
 export type { P }

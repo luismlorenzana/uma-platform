@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { friendMoment, HELD_COUNT, isFriend } from '../src/friends.js'
@@ -27,13 +26,13 @@ describe('a Heroine without a romance', () => {
 })
 
 describe('the current eligibility list (UC68)', () => {
-  const list = fileURLToPath(new URL('../../stand-in-story/src/hold.ts', import.meta.url))
+  const list = fileURLToPath(new URL('../../life/src/held.ts', import.meta.url))
   it('matches the expected size and catches nobody else', () => { expect(HELD_COUNT).toBe(10); expect(Array.from({ length: 5000 }, (_, i) => `pc-${100000 + i * 7}x`).filter(isFriend)).toEqual([]) })
-  // The story's package holds the list. Until it's on main there's nothing to compare with.
-  it.skipIf(!existsSync(list))('honours the story’s eligibility list for every caller', async () => {
-    const { HOLD } = await import(/* @vite-ignore */ list) as { HOLD: { heroines: string[] } }
-    expect(HOLD.heroines).toHaveLength(HELD_COUNT)
-    for (const subject of HOLD.heroines) {
+  // Uma Life holds the ids. A missing list fails here: a check that quietly stops running protects nobody.
+  it('honours the list Uma Life holds, for every caller', async () => {
+    const { HELD } = await import(/* @vite-ignore */ list) as { HELD: ReadonlySet<string> }
+    expect(HELD.size).toBe(HELD_COUNT)
+    for (const subject of HELD) {
       expect(isFriend(subject), 'a held Heroine').toBe(true); expect(isFriend(` ${subject.toUpperCase()} `)).toBe(true)
       const o = { subject, friendsOnly: false, known: () => ({ friendsOnly: false }) }, layer = createStandIns({ game: 'quest', known: () => ({ friendsOnly: false }) })
       expect(ask({ kind: 'portrait', look: 'swimwear' }, o)).toBe(ask({ kind: 'portrait', look: 'spring' }, o)); expect(ask({ kind: 'splash', look: 'date-1' }, o)).toBe(ask({ kind: 'splash', look: 'gathering' }, o))

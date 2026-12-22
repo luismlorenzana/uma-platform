@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ART_FRAMES, artKey, artResolver, type ArtLayer } from '@luismlorenzana/uma-engine'
-import { artQueue, createStandIns, GAMES, LOOKS, MOODS, PLACES, needs, queueMarkdown, SLOT_KINDS, standIn, type ArtSlot, type Game, type StandInOptions } from '../src/index.js'
+import { artQueue, createStandIns, GAMES, LOOKS, MOODS, PLACES, needs, queueMarkdown, saysPlace, SLOT_KINDS, standIn, type ArtSlot, type Game, type StandInOptions } from '../src/index.js'
 import { glyphOf } from '../src/draw/icon.js'
 import { momentOf } from '../src/draw/splash.js'
 import { dress } from '../src/sprites/wardrobe.js'
@@ -44,6 +44,11 @@ describe('standIn', () => {
     expect([placeKind('farm', 'seagate-ferry-hall'), placeKind('quest', 'alder-inn'), placeKind('quest', 'bath-house'), placeKind('cyberpunk', 'bridge'), placeKind('quest', 'west-bridge'), placeKind('cyberpunk', 'private-cabin'), placeKind('quest', 'riverbank'), placeKind('farm', 'the-lift')]).toEqual(['harbour', 'tavern', 'bath', 'bridge-deck', 'river', 'bedroom', 'river', 'street'])
     for (const game of ['farm', 'quest'] as const) for (const id of [...PLACES[game], 'ring', 'lark', 'star-road', 'cargo-dock', 'moon-gate']) expect(['colony', 'orbit', 'bridge-deck', 'hangar', 'corridor'], `${game} ${id}`).not.toContain(placeKind(game, id))
     expect(new Set(['morning', 'day', 'evening', 'night', 'hollow', 'rain'].map((look) => url({ kind: 'place', subject: 'plaza', look }))).size).toBe(6)
+  })
+  it('knows the live places whose ids say nothing', () => {
+    const told = { 'upper-fork': 'river', 'reed-grid': 'marsh', 'long-noon': 'harbour', 'lark-holding-mark': 'harbour', 'half-shadow': 'station', 'outer-lamps': 'station', 'char-line': 'workshop', 'seed-cut': 'mine', 'hush-heart': 'dungeon', 'hush-approach': 'orbit', 'hush-open-water': 'orbit' } as const
+    const drawn = Object.entries(told).map(([id, as]) => { const slot = { kind: 'place', subject: id, game: 'cyberpunk' } as const, url = standIn(slot).url; expect(saysPlace(id), id).toBe(true); expect(url, id).toBe(standIn({ ...slot, as }).url); return url })
+    expect(new Set(drawn).size).toBe(drawn.length)
   })
   it('takes a book’s own word for a place, but only when the id says nothing', () => {
     const drawn = (id: string, word?: string) => standIn({ kind: 'place', subject: id, game: 'farm', mark: false, ...(word ? { placeOf: () => word } : {}) }).url
