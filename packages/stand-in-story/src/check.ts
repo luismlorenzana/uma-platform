@@ -7,9 +7,10 @@ import type { Book } from './books.ts'
 import { DAY_MOODS, NEWS, type Days } from './days.ts'
 import { before, flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
 import { walk, type ParsedPiece } from './parse.ts'
+import { VOICED, type Voiced } from './tempers.ts'
 import { TOKENS, tokensIn } from './tokens.ts'
 
-export interface Road { game: Game; book: Book; pieces: ParsedPiece[]; friends?: ParsedPiece[]; days?: Days; friendDays?: Days }
+export interface Road { game: Game; book: Book; pieces: ParsedPiece[]; voices?: Partial<Record<Voiced, ParsedPiece[]>>; friends?: ParsedPiece[]; days?: Days; friendDays?: Days }
 export interface Finding { game: Game; piece: string; rule: string; detail: string }
 
 /** voice.md's targets, by book. Shares are 0–1. */
@@ -70,10 +71,12 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
   }
 
   const foreign = Object.entries(names.owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, list]) => list)
-  for (const piece of [...pieces, ...road.friends ?? []]) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
+  for (const piece of [...pieces, ...road.friends ?? [], ...VOICED.flatMap((temper) => road.voices?.[temper] ?? [])]) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book (UC13)`)
   }
 
+  checkVoices(road, wanted, byId, add)
+  for (const temper of VOICED) if (road.voices?.[temper]?.length) findings.push(...measured(game, book, road.voices[temper], `the ${temper} voice`))
   if (road.friends) {
     checkFriends(road, add)
     if (road.friendDays) checkDays(road.friendDays, foreign, (id, rule, detail) => add(`friends/${id}`, rule, detail), true)
@@ -98,6 +101,25 @@ function measured(game: Game, book: Book, pieces: readonly ParsedPiece[], where:
   if (measures.iCan > MOST_I_CAN) add(`${percent(measures.iCan)} of lines open "I can"`)
   for (const { phrase, count } of repeats(scenes, MOST_REPEATS)) if (count > 10 || !book.refrains?.includes(phrase)) add(`"${phrase}" is said ${count} times`)
   return found
+}
+
+/** A temperament's version of a scene: the same scene to everyone else, so nothing that asks about it later can tell them apart. */
+function checkVoices({ book, pieces, voices = {} }: Road, wanted: Map<string, Beat>, byId: Map<string, ParsedPiece>, report: (piece: string, rule: string, detail: string) => void) {
+  const shape = (piece: ParsedPiece) => [...walk(piece.scene.steps)].flatMap((step) => ('choice' in step ? [`? ${step.choice}: ${step.options.map((option) => option.id).join(', ')}`] : 'earn' in step ? [step.earn] : 'battle' in step ? ['battle'] : [])).join(' · ')
+  const said = (piece: ParsedPiece) => [...walk(piece.scene.steps)].flatMap((step) => ('say' in step && step.say === 'her' && words(step.line).length > 3 ? [words(step.line).join(' ').toLowerCase()] : []))
+  const heard = new Map(pieces.flatMap((piece) => said(piece).map((line) => [line, 'bold'] as [string, string])))
+  for (const temper of VOICED) for (const piece of voices[temper] ?? []) {
+    const add = (_: string, rule: string, detail: string) => report(`${temper}/${piece.id}`, rule, detail)
+    const beat = wanted.get(piece.id), everyones = byId.get(piece.id)
+    if (!beat || !everyones) { add(piece.id, 'unknown', "isn't on the beat sheet"); continue }
+    checkPiece(piece, beat, book, byId, add)
+    if (shape(piece) !== shape(everyones)) add(piece.id, 'shape', `its choices are "${shape(piece)}", and everyone else's are "${shape(everyones)}"`)
+    if (piece.scene.place !== everyones.scene.place) add(piece.id, 'shape', `it's set in ${piece.scene.place}, and everyone else's in ${everyones.scene.place}`)
+    for (const line of said(piece)) {
+      if (heard.has(line)) add(piece.id, 'voice', `${heard.get(line)} says "${line}" too`)
+      heard.set(line, temper)
+    }
+  }
 }
 
 function checkFriends({ game, book, pieces, friends = [] }: Road, report: (piece: string, rule: string, detail: string) => void) {

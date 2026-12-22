@@ -7,22 +7,27 @@ import { beats, friendBeats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
 import { HOLD, isFriend, isHeld } from './hold.ts'
 import { walk } from './parse.ts'
+import { temperOf, type Temper } from './tempers.ts'
 import { ALLIES, type Ally } from './tokens.ts'
 
 /** Who the road is made out to. `anyone` is the copy every Heroine can fall back to. */
-export interface RoadFor { id: HeroineId; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>> }
+export interface RoadFor { id: HeroineId; temper?: Temper; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>> }
 export const ANYONE: RoadFor = { id: 'anyone' }
 
 /** One Heroine in the private roster: names never sit in git, so they come from the machine that builds the pack. */
 export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string }
 
-/** Her whole road, as the engine's pieces. A held Heroine gets what the hold serves, then the friendship road. */
+/** The scenes her temperament has its own version of. */
+const voiced = (road: Road, { id, temper = temperOf(id) }: RoadFor) => (temper === 'bold' || isFriend(id) ? [] : road.voices?.[temper] ?? [])
+
+/** Her whole road, as the engine's pieces: her temperament's version of a scene, or everyone's. A held Heroine gets what the hold
+ *  serves, then the friendship road. */
 export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   const { book, game } = road
   const friend = isFriend(who.id)
   const sheet = friend ? [...beats(game).filter(({ id }) => !isHeld(who.id, id)), ...friendBeats(game)] : beats(game)
   const written = friend ? [...road.pieces.filter(({ id }) => !isHeld(who.id, id)), ...road.friends ?? []] : road.pieces
-  const byId = new Map(written.map((piece) => [piece.id, piece.scene]))
+  const byId = new Map([...written, ...voiced(road, who)].map((piece) => [piece.id, piece.scene]))
   const at = (name: string) => `heroine/${who.id}/${name}`
   const fact = (name: string) => `fact/${who.id}.${name.replaceAll('/', '-')}` as const
   const ally = (id: Ally) => who.allies?.[id]
@@ -78,7 +83,7 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
 /**
  * Every piece of one game's stand-in pack: its people, its places and the road. With a roster, everyone's name too, and with
  * `each` a road made out to each of them. Without `each`, the engine (0.3.0) makes `heroine/anyone` out to whoever has none,
- * and only the ten on the friendship road have one of their own.
+ * and a Heroine carries only what's hers: the ten their friendship road, and the rest the scenes written for their temperament.
  */
 export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
   const { book } = road
@@ -87,13 +92,16 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each
     { id: 'person/anyone', kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
     ...ALLIES.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name: book.silent.allies[id] } })),
     ...book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id)).map(({ id, name }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name } })),
-    ...roster.map(({ id, name, party, home, work }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work } })),
+    ...roster.map(({ id, name, party, home, work }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work, ...(!isFriend(id) && { temperament: temperOf(id) }) } })),
   ]
   const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
   const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
-  const roads = roster.filter(({ id }) => each || isFriend(id)).map((her) => {
+  const roads = roster.map((her) => {
     const four = roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4)
-    return roadFor(road, { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) })
+    const who: RoadFor = { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) }
+    if (each || isFriend(her.id)) return roadFor(road, who)
+    const hers = new Set(voiced(road, who).map(({ id }) => `heroine/${her.id}/${id}`))
+    return hers.size ? roadFor(road, who).filter(({ id }) => hers.has(id)) : []
   })
   return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
 }
