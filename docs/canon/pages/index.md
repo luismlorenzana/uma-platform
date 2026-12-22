@@ -9,7 +9,7 @@
 > end in a night in every game (Ember every time, and she makes the move, UC48), and "Heroines" as the word for the playable women.
 > On 21 December the owner matched the road with each Heroine across the games (UC54–UC57) and locked the first full
 > release on two parties (UC58), and moved this canon's home into uma-platform (UC59). The three games are being rebuilt, and
-> UC63–UC68 settle what that needed.
+> UC63–UC72 settle what that needed and bring in what it built.
 
 <div class="pillars">
 <div class="pillar farm"><div class="kicker">Pillar 1 · Uma Farm</div><div class="big">Lanternwell</div><div class="line">A modern city by day, magical girls by night</div><ul><li>You're the <b>Mayor</b> by day and the <b>Lamplighter</b> by night</li><li>Life sim, dates and nights, marriage, a city to run</li><li>Five cities by train: <b>Silverbank</b>, <b>Harbourlight</b>, <b>Amberdune</b>, <b>Whitepeak</b>, <b>Fernbrook</b></li><li><b>Elemental turn-based battles</b> in the Hollow: hit a weakness, act again</li><li>Foes in <b>masks</b>: ten Hollowed covens, one per element</li></ul><div class="state">Live: Lanternwell's first release. The two-party release is next (UC58)</div></div>
@@ -45,6 +45,9 @@
 - **Two halves in every game (UC32–UC34).** The **bond half** (talks, dates, festivals, nights) runs on each game's
   calendar. The **battle half** (the Hollow, the road, Operations) never costs a day. Romance powers battle: every
   bond rank gives a perk, and a **romance bar** drains in battle and refills with time together.
+- **The new editions, in play (UC67, UC69–UC72).** Every enemy people fights by [one rule of its own](antagonists.md#one-rule-each-uc70).
+  Losing never costs you anything that lasts, and one level serves all 200. A day is four small visits and one evening, and every
+  season has one big festival.
 - **Three battle systems (UC23, UC31).** Quest has shields and Breaks; Cyberpunk has a tactical grid with rigs; the
   Farm goes **Persona-style**: ten elements, and a hit on a weakness means acting again.
 - **One soul: the Prism (UC36).** Each world lights two of its six sides: **Heart** (bonds and romance) and **Deed**
@@ -64,7 +67,7 @@
 | **You are** | The Mayor of Lanternwell by day, the Lamplighter by night | The Crownbearer (draft), who carries the Empty Crown | The Captain of the Homestretch |
 | **The hub** | Lanternwell and its five quarters | The Hub, at the centre of the disc | The Homestretch, the ship |
 | **The five homes** | Five cities: Silverbank, Harbourlight, Amberdune, Whitepeak, Fernbrook | Five kingdoms: Aldenmark, Corvenna, Sunreach, the Northmarch, Sylvane | Five systems: Arclight, Nacre, Cindervale, Far Meridian, Virelai |
-| **The Heroines** | 200 in five quarters; 40 teams; 200 romances | 200 in 40 fives, from villagers to queens | 200 in 40 parties, childhood friends from home, officers aboard |
+| **The Heroines** | 200 in five quarters; 40 teams; 200 relationship routes | 200 in 40 fives, from villagers to queens | 200 in 40 parties, childhood friends from home, officers aboard |
 | **The bond half** | City days on four 30-day seasons, festivals, dates, marriage | Hub, towns and academies on the Crownwheel (draft) | Crew life on the Captain's Calendar |
 | **The battle half** | The Hollow, by night, off the calendar | Roads, dungeons and castles, off the calendar | Operations, off the calendar (CN32) |
 | **The romance bar** | Spark | Vow | Morale |
@@ -99,19 +102,19 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | [The Prism](soul.md) | Single Soul Uma: six sides, two per world, the true ending, the one truth, the echoes |
 | [Hub and five homes](homes.md) | The same map in every game: a hub, five homes, one court each; the Farm's five cities |
 | [The player](player.md) | One player rule; three offices: the Mayor and Lamplighter, the Crownbearer, the Captain |
-| [Two halves](duality.md) | The bond half and the battle half, the three calendars, the romance bar, romance perks |
+| [Two halves](duality.md) | The bond half and the battle half, the three calendars, the festivals' dates, the shape of a day, the romance bar |
 | [Her road](bonds.md) | Her opening, the five tiers, a date every day, her ending |
-| [The first release](release.md) | The two locked parties, what "done" means in each game, what stands in the way |
+| [The first release](release.md) | The two locked parties, what "done" means in each game, what came back, what stands in the way |
 | [Shared and separate](structure.md) | The three layers (canon, skeleton, flesh), the act ladders side by side, which rhymes to keep |
 | [Flavor and direction](flavor.md) | Each book's pitch, tone, heat, palette, set pieces and what it never does |
 | [Voices](voice.md) | How each book sounds: the narrator, the pace, the jokes, a model passage, and what to stop doing |
-| [Antagonists](antagonists.md) | The one roster: courts, ladder, acts; each book's foes; the three engines |
+| [Antagonists](antagonists.md) | The one roster: courts, ladder, acts; each book's foes; the three engines; one rule for each people |
 | [Peoples](peoples.md) | The Umas everywhere; the Farm's fourteen peoples and covens, Quest's realm, Cyberpunk's Seraine |
 | [Combat](combat.md) | Three battle systems side by side; the Farm's elements; the new editions; where they stay apart |
 | [Names](names.md) | Every proper name's owner book, the collisions, and the renames |
 | [Authoring](authoring.md) | The one folder layout, `BOOK.json`, the publishing path, and each book's moves |
 | [Sessions and paths](sessions.md) | Who writes which book where, sandboxes, gates, logs and sync items |
-| [All calls](calls.md) | UC1–UC68, and what to settle next |
+| [All calls](calls.md) | UC1–UC72, and what to settle next |
 
 ## What changes now, and what doesn't
 
@@ -120,4 +123,4 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | **Uma Farm** | Lanternwell's first release: teams 1–10 at home and their Act I | The two-party release: teams 1 and 2 (UC58) |
 | **Uma Quest** | Mirrorgate and Aldenmark's first four parties | The two-party release: Tuskbridge and Ribbonlock |
 | **Uma Cyberpunk** | The synced Campaign Edition | The two-party release: the Awning Line and the Landings |
-| **This canon** | UC1–UC68 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |
+| **This canon** | UC1–UC72 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |

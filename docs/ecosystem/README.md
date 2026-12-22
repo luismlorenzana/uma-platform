@@ -6,9 +6,9 @@
 > [site/index.html](site/index.html).
 
 <div class="pillars">
-<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">Lanternwell</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>content/farm/book</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Live build 1e96589</div></div>
-<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>content/quest/book</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Live build 3c47cb4</div></div>
-<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>content/cyberpunk/book</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Live build 474b8fb</div></div>
+<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">Lanternwell</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>content/farm/book</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Live build 2f07f8b</div></div>
+<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>content/quest/book</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Live build 6158e96</div></div>
+<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>content/cyberpunk/book</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Live build a2809b7</div></div>
 </div>
 
 ## The short answer
@@ -22,7 +22,8 @@
   to the private Platform storage the games read ([art authoring](art-authoring.md)).
 - **Four things ship separately:** code, story, art and master data. A game's story goes live only with an accepted
   story receipt and a separate art approval ([releases](delivery.md)).
-- **One target now:** Parties 1 and 2, the same ten women, from first meeting to ending in all three games
+- **Two things at once:** the [rebuild](program.md), a new edition of all three games on one engine, played with stand-in story and
+  art; and the two-party release, the first real stories to fill it: the same ten women, from first meeting to ending
   ([initiatives](initiatives.md)).
 
 ## How it flows
@@ -66,6 +67,7 @@
 | [Games](games.md) | What each game is today, how it plays, what is live, its docs, its cloud pieces |
 | [The rebuild](program.md) | The eight parallel tracks, the rules they share, and the live board |
 | [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
+| [Moving over](moving-over.md) | How each game leaves its own code for the shared engine, and what goes when |
 | [Initiatives](initiatives.md) | What is being worked on now, by whom, and what each one waits on |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |
 | [Art authoring](art-authoring.md) | The art repo, albums, outfit slots, expressions, approval and publishing |

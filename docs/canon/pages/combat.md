@@ -1,6 +1,6 @@
 # Combat · three battle systems
 
-> **Status: UC11, UC22, UC23, UC31, UC34, 18 December 2026; the Farm's and Quest's columns corrected from their code on
+> **Status: UC11, UC22, UC23, UC31, UC34, 18 December 2026; UC67 and UC71, 21 December; the Farm's and Quest's columns corrected from their code on
 > 21 December.** Every column is the game as built and live; [the new editions](#the-new-editions-uc67) have their own section. The Farm's is Lanternwell's Hollow engine (uma-farm
 > `packages/domain/src/lanternwell/hollow.ts`). Quest's is Elarion (uma-quest `packages/domain/src/elarion/battle.ts` and
 > `docs/technical/elarion.md`); Concord, its older game, keeps its own engine (`docs/technical/fights.md`), named here
@@ -96,6 +96,29 @@ then this section replaces them.
 
 **The same in all three:** her four perks light at the same levels of her bar (Friend above 0, Trusted above 25, Dating above 50,
 True Love above 75), so a player learns it once. The first fight comes within five minutes, and it can be lost.
+
+### What all three promise (UC71)
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **One level for the whole cast** | The lantern's rank, 1 to 50 | The Crown's level, 1 to 50 | One crew level. How well she knows a job or a partner is her own |
+| **What losing costs** | Only that run. Try again from the mask you'd reached, or go back to the last lamp | Nothing. She carries you to the inn, and the clerk bills you for the carrying | Nothing lasting. A broken rig is mended, and nobody dies |
+| **What it never costs** | A Heroine, a day, a bond, or a thing you found | The same | The same |
+
+So any woman can come to any fight. **For writers:** no line calls a Heroine too weak or too new to bring, and no losing scene
+takes something away.
+
+### What each book writes for them
+
+What a new edition's battles ask of a story. It's a list to plan from: a book's session decides when, and a stand-in covers each
+one until then (UC62).
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **For each Heroine** | Her calls as she strikes, passes the light, falls and gets back up; four perk lines | Her lines for a Break, a finisher and each of her manners; four perk lines | Short radio calls: a hit, a cover, a part lost, the way out; four perk lines |
+| **For each lead foe** | Her public talk, her offer when a mask cracks, what she lost, and how she goes home | Her flirt, what she says when you answer it, and her losing scene | One line on the open channel. A Lieutenant's second one remembers the arm |
+| **For the rank and file** | What a lost thing says when you ask it, by mood | Townsfolk who answer a proper try or a cheeky one | Nothing: the Chorus sings, the Mutes don't talk |
+| **For the place** | What the Mayor hears by day about the street you'll walk by night | The narrator between fights, and a Law to choose when a castle is crowned | The mission's brief, and what the board looks like after |
 
 **Two words to keep apart.** Focus is Quest's alone in the new editions, so the Farm's shared Focus goes. Passing the light,
 friend to friend, turn after turn, is the Farm's signature. Quest's Shared Break and Cyberpunk's Orders move a turn now and

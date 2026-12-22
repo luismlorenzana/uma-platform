@@ -45,6 +45,29 @@
 | **Dates each** | 19, any day | 2 or 3, one of them any day | 3, each with the ship in port |
 | **Endings** | 5 live, 5 waiting on review | 10 live | 1 live, 9 waiting on review |
 
+**Later that day,** each book's folder held its handback. Nothing below is accepted or live yet.
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **What came back** | Team 2's five endings; 80 daily-date runs and both Act I arcs checked | Ten openings with the scenes for Friend, Trusted and the promise; 41 scene chapters, one new date, and 70 daily chances checked | Nine endings; ten starts and thirty dates mapped to days |
+| **What it waits on** | A review of the five endings, then their receipt | A review of the ten openings (UC53), then their receipt | A review of the nine endings, then their receipt |
+| **What the game still owes** | Silverbank and the pair's Act III | The exact release, and its art approval | A shore-leave date on a day her duty takes the only Free watch |
+
+### What the handbacks asked the canon
+
+Each one asks for a "narrow canon decision" so these ten can have a date every day and the shared tiers. They were written
+against UC46's weekly rule. **UC57 and UC55 already decide it** for every released courtship route, and
+these ten women all have one. So no amendment is needed, and none of the three should wait for one.
+
+| What they asked | The answer |
+|---|---|
+| A date on every day, not once a week | **Yes, UC57.** It replaces UC46's weekly clause, QN26, W129-3 and CN43's cadence |
+| One date a day, seen the same from the calendar and from her page | **Yes, UC57.** A day has one night |
+| Met, Friend, Trusted, Dating and True Love from her own scenes | **Yes, UC55** |
+| Quest keeps its six-day week, its rest day and its festivals | **Yes.** The rest day stays an event; it no longer decides who can go out |
+| Cyberpunk may use same-day shore leave when her duty takes the only Free watch | **Yes, UC57:** "a Free watch aboard, or shore leave in port". Away from port she still needs one date aboard that fits any day |
+| Booked dates, old receipts and recorded choices stay as they were | **Yes, UC52 and UC57** |
+
 ## What stands in the way
 
 Two games can't take one pair through on its own yet. Both hold a pair's Act III behind the reveal, and the reveal waits

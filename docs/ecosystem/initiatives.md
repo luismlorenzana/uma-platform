@@ -9,11 +9,11 @@
 
 | Initiative | State | Carried by | Waits on |
 |---|---|---|---|
-| **0. The rebuild** ([tracks and board](program.md)) | Started 21 December: one engine, stand-in story and art, relationships, and an RPG in each game | Eight Claude sessions, tracked by the main one | Nothing |
-| **1. The two-party release** | Every game has the code live; the story candidates are being checked | The three game sessions, with the three book sessions | Story receipts and Standard Art approval |
+| **0. The rebuild** ([tracks and board](program.md)) | All three first fights play, and the next milestone in each; `/next` is in a pull request in every game | Eight Claude sessions, tracked by the program session | Nothing |
+| **1. The two-party release** | Every game has the code live; all three books handed back on 21 December | The three book sessions, then the three games | A story review of 24 openings and endings, then Standard Art approval |
 | **2. The canon cutovers** | Every title opens the new edition; old save uploads are off or being switched off | The three game sessions | A signed-in check on the installed app |
 | **3. The three books** | Cyberpunk's sync is accepted; the Farm's and Quest's whole-book runs are open | ChatGPT writes; the book sessions review | Their open packets |
-| **4. The story canon** | UC1–UC62; seven items wait on the owner | Uma Story Canon | The owner |
+| **4. The story canon** | UC1–UC72, with the new editions taken in; four items wait on the owner | Uma Story Canon | The owner |
 | **5. Base art for the 200** | Quest and Cyberpunk complete; the Farm's albums complete, not all in the game | ChatGPT and the owner | Each game's release binding |
 | **6. Facial expressions** | Tiers 3 and 4 in progress | ChatGPT | The owner's approval, picture by picture |
 | **7. Enemies** | One ranking for all three games is open to the owner | The owner, in the Ranker | The 90 picks |
@@ -33,6 +33,13 @@ pins the Ranker at revision 1664 and the party list at revision 575. The canon p
 | **Still open** | Receipts for the endings; the Road's closing chapters and Silverbank | The exact signed candidate, story acceptance, Standard Art | The nine receipts; the installed check; then the switch |
 | **The game's packet** | [Lanternwell's first two parties](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/lanternwell-two-party-release.md) | [Q100](https://github.com/luismlorenzana/uma-quest/blob/main/docs/tasks/Q100-elarion-first-two-parties.md) | [Canonical entry](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/tasks/canonical-campaign-entry.md) |
 | **The story handback** | `farm/book/packets/NB2/handback/lanternwell-two-party-release/` | `quest/book/packets/canon-launch/first-two-parties/` | `cyberpunk/book/packets/rainward-two-party-release/` |
+
+**No canon change is needed.** All three handbacks ask the canon to allow a date every day and the shared tiers. UC57 and UC55
+already do ([the answers](../canon/pages/release.md#what-the-handbacks-asked-the-canon)). What's left is a story review: five
+endings in the Farm, ten openings in Quest, nine endings in Cyberpunk.
+
+**In the new editions** these become the first real stories to replace a stand-in, so no new features go into the live editions for
+them.
 
 **The order:** Quest first, then the Farm and Cyberpunk side by side. **A game is done** when a player can meet and court
 each of the ten, book a date on any day, and reach every ending, on the installed app, with an accepted receipt behind
@@ -63,10 +70,10 @@ Each book's current queue is its `BOOK.json` and its open folders in `packets/`.
 
 ## 4. The canon's open questions
 
-All seven are at the end of [all calls](../canon/pages/calls.md#next-to-settle-with-the-owner), each with a
-recommendation: whether a pair's story stands alone, loving more than one, what True Love is in Quest and Cyberpunk, what
-follows an ending, how many dates are enough, which parties come next, and who approves story. The first one shapes the
-two-party release in the Farm and Cyberpunk.
+Four are left, at the end of [all calls](../canon/pages/calls.md#next-to-settle-with-the-owner), each with a recommendation:
+whether a pair's story stands alone, how many dates are enough, which parties come next, and who approves story. The first one
+shapes the two-party release in the Farm and Cyberpunk. The rebuild settled the other three with the canon's own
+recommendations (UC63–UC65), and the owner can change them once they've played.
 
 ## 5. Base art
 

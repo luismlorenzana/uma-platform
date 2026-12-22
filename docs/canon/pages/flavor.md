@@ -32,7 +32,7 @@
 | **Colour palette** | Lantern amber, café cream, each Bloom's element colour against Hollow grey | Royal reds, gold, forest greens, the powers' colours | Neon cyan and magenta on steel, each court's colour |
 | **Music in the words** | Radio songs, festival drums, a café's bell | Taverns, war horns, a court's ball | Engines, comms chatter, a song nobody should hear |
 | **Signature set pieces** | Lantern night; a breach turning a station platform grey; a ribbon-cutting; a wedding | A ball at the Velvet court (renamed); a duel for a castle; a crowning; a bath-house ambush | A boarding; a capital freed; a Collar broken; the ride to Lark |
-| **What it never does** | Calls him a farmer; fights in a real street; trades a favour for love | Gets explicit; shows a child or a child-sized people; makes a queen a prize | Frees a Seraine; Collars a party member; names another book |
+| **What it never does** | Calls the Mayor a farmer; fights in a real street; trades a favour for love | Gets explicit; shows a child or a child-sized people; makes a queen a prize | Frees a Seraine; Collars a party member; names another book |
 
 ## One heat in every game: Ember (UC45, UC48)
 

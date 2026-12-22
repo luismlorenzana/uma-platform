@@ -2,7 +2,7 @@
 
 > **This is the canon's home (UC59, 21 December 2026).** One canon for the three story books: Uma Farm, Uma Quest and Uma
 > Cyberpunk. Read it as pages at http://127.0.0.1:4327 (the launch configuration `story-canon`), or open
-> [site/index.html](site/index.html). UC1–UC68; [all calls](pages/calls.md) ends with what to settle next.
+> [site/index.html](site/index.html). UC1–UC72; [all calls](pages/calls.md) ends with what to settle next.
 
 **Private.** uma-platform is a private repo, and it stays private while the canon is in it. The public repos get paths
 and call ids only, never a line from these pages.

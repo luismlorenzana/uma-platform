@@ -6,7 +6,9 @@
 ## The short answer
 
 - **Four Claude sessions keep the story:** one for the canon, one per book.
-- **ChatGPT writes the books, draws the characters, and builds the three games,** in its own threads.
+- **Eight Claude sessions are rebuilding the games** (P260), and a program session keeps their board.
+- **ChatGPT writes the books and draws the characters,** in its own threads. It also built the live editions; the program
+  recommends it stops writing game code, and that word is the owner's.
 - **The uma-platform session** keeps the shared packages, the Platform app, the Ranker, master data and code-drawn art.
 - **Nobody writes in another's folder.** Ask the owning session, or leave a packet.
 
@@ -20,7 +22,24 @@
 | **Uma Cyberpunk Story** | `content/cyberpunk/book/` | `cyberpunk/README.md`, `cyberpunk/CANON.md`, `cyberpunk/book/status.json` | Another book, the canon, uma-cyberpunk's code |
 | **uma-platform** (opened when needed) | This repo's packages, apps, scripts and the roadmap | [CLAUDE.md](../../CLAUDE.md), [handoff](../handoff/README.md) | A game's story; character art |
 
-All five open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude app, so each one can message
+## The rebuild's sessions
+
+They run on the owner's Mac. [The board](program.md) is the live list, and only the program session edits it.
+
+| Session | Owns | Merges |
+|---|---|---|
+| **The program session** | `docs/ecosystem/program.md`, the shared rules, playing each milestone. It can log a canon call a track needs (UC61–UC68) | The RPGs' milestones, once it has played them |
+| **Uma Atlas** | `tools/atlas`, [docs/atlas](../atlas/README.md) | Its own |
+| **Uma Engine** | `packages/engine`, each game's `/next` shell, [contracts](contracts.md) | Its own |
+| **Uma Stand-in Story** | `packages/stand-in-story` | Its own |
+| **Uma Stand-in Art** | `packages/stand-in-art` | Its own |
+| **Uma Life** | `packages/life`, [docs/life](../life/definition.md) | Its own |
+| **Uma Farm RPG, Uma Quest RPG, Uma Cyberpunk RPG** | That game's `docs/rpg`, its battle package and `apps/web/src/rpg` | Never themselves: the program session does |
+
+None of them writes in a book or the canon's pages. A book's session never waits for them: a real story replaces its stand-in when
+it lands (UC62).
+
+The five sessions in the first table open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude app, so each one can message
 the others.
 
 **Older sessions, idle since November or earlier:** a sprite session in `uma-art-authoring`, the CG viewer (`uma-cg`),
@@ -33,7 +52,7 @@ says where the result goes.
 
 | Lane | Works in | Starts from | Hands over |
 |---|---|---|---|
-| **A game's build**, one per game | That game's repo, on a branch | Its queue, and the shared [rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md) | A pull request; the ledger, updated in all three repos |
+| **A live edition's fixes**, one per game | That game's repo, on a branch | Its queue, and the shared [rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md) | A pull request; the ledger, updated in all three repos |
 | **A book's writing**, one per book | `content/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
 | **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into a receipt, or named blockers |
 | **Character art**, by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page; then the approved album version |

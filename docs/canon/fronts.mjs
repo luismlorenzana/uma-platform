@@ -23,7 +23,7 @@ const books = {
     links: [],
     archives: { path: 'farm/archives', holds: 'old-book/: the W1–W115 book\'s working folders (candidates, packets, plans, duo-reviews, session-start.md, sandbox-valley.env) and its 71 dated snapshots (snapshots/). This book\'s own accepted states and its NB1 packets are in farm/book/archives/' },
     move: 'Moved on 18 December 2026, at the re-pin (W131). The old book went to farm/archives/old-book/ the same day (UC49); farm/story stays until the game cuts over.',
-    state: 'Re-pinned to the canon on 18 December (W131). Lanternwell\'s first release (teams 1–10, W134) is accepted and live. Next is the two-party release (UC58): teams 1 and 2, handed back on 21 December and waiting for review. NB2, the whole book, goes on.',
+    state: 'Re-pinned to the canon on 18 December (W131). Lanternwell\'s first release (teams 1–10, W134) is accepted and live. Next is the two-party release (UC58): teams 1 and 2, handed back on 21 December. Team 2\'s five endings wait for a review; the daily dates need no canon change (UC57). NB2, the whole book, goes on.',
   },
   quest: {
     title: 'Uma Quest', session: 'Uma Quest Story', book: 'quest/book', calls: 'quest/book/calls.md',
@@ -41,7 +41,7 @@ const books = {
     links: [{ path: 'quest/stories', target: 'quest/book', reader: "uma-quest's tools/story-delivery, the Quest Story Sandbox, uma-farm's import-pack, uma-cyberpunk's import-cast and uma-platform's Story app all read content/quest/stories" }],
     archives: { path: 'quest/archives', holds: 'library-passes/: QW1–QW4\'s packets, prompts, reviews, reports, the game handover and its reply, the two intakes, and their gates. The book\'s own snapshots are in quest/book/archives/' },
     move: 'Moved on 18 December 2026 (UC49); quest/stories is a link to it. QS1 sorted its inside the same day (kit/moves/): the canon\'s registers, kit, packets and text in their folders, the first direction\'s live files at the root.',
-    state: 'Five slice receipts are accepted, Mirrorgate and Aldenmark\'s first four parties among them. Next is the two-party release (UC58): Tuskbridge and Ribbonlock, handed back on 21 December and waiting for review. Calls QN13–QN50.',
+    state: 'Five slice receipts are accepted, Mirrorgate and Aldenmark\'s first four parties among them. Next is the two-party release (UC58): Tuskbridge and Ribbonlock, handed back on 21 December. Ten openings wait for a review; the daily dates need no canon change (UC57). Calls QN13–QN50.',
   },
   cyberpunk: {
     title: 'Uma Cyberpunk', session: 'Uma Cyberpunk Story', book: 'cyberpunk/book', calls: 'cyberpunk/book/stories/bibles/edition-direction.md',
@@ -63,7 +63,7 @@ const books = {
     links: [{ path: 'cyberpunk-edition', target: 'cyberpunk/book', reader: "the game's scripts/story/edition.ts --dir default, until GH8 reads BOOK.json" }],
     archives: { path: 'cyberpunk/archives', holds: 'edition-428/ (the edition before the re-cut), restructure-kit/ (RS1 and the four-act era\'s tools), fa4-9191582930b9/, rw-retired/. The held plan canon/moves/2026-12-18-uc43-archive.json adds four-pillars/, four-pillars-handoff.json and four-act/ (cyberpunk/stories), with links, once no ChatGPT process holds them' },
     move: 'Moved on 18 December 2026, after the game reported GH6 phase B and GH7 live (plan canon/moves/2026-12-18-uc43.json); cyberpunk-edition is a link to it, and its finished packets are in book/archives/packets/.',
-    state: 'UC43, the sync, was accepted on 20 December and is live. Next is the two-party release (UC58): the Awning Line and the Landings, handed back on 21 December and waiting for review. Calls CN1–CN52.',
+    state: 'UC43, the sync, was accepted on 20 December and is live. Next is the two-party release (UC58): the Awning Line and the Landings, handed back on 21 December. Nine endings wait for a review; the daily dates need no canon change (UC57). Calls CN1–CN52.',
   },
 }
 const sync = {
@@ -73,7 +73,7 @@ const sync = {
     ['UC34', '**NB2 Part S:** four perk lines per heroine (bible.perks), in her voice; the story never names Spark'],
     ['UC35', '**Carried (W131)** in the notes; **NB2 Part S** and the gate hold "you", never "he", in the text'],
     ['UC36', '**Carried (W131):** the Prism in root-lore.md and secret.md; four Prism beats on the plan. **NB2** writes them and text/world/true-ending.json'],
-    ['UC37', '**Carried (W131):** the relationship routes. Apply the authored adult portrayal and consent standard (UC10, UC68) to new work'],
+    ['UC37', '**Carried (W131):** the relationship routes. Apply the authored adult portrayal and consent standard (UC10, UC68) to new work. Ten Heroines take the friendship route, listed in uma-platform\'s `packages/stand-in-story/src/hold.ts`: Friend and Trusted, then an ending of their own, with no courtship, date or night. NB2\'s items for them write that route'],
     ['UC39–UC41, UC44', '**Carried (W131):** the move to farm/book/, the five homes and the hub; NB2 restarted'],
     ['UC45, UC46, UC48', '**NB2 Part S:** every date a date night (you pick it; she makes the move; Ember at the notch; "not tonight" taken lightly); married nights at Ember'],
     ['UC47', 'Heroines everywhere (already the Farm\'s word)'],
@@ -82,9 +82,12 @@ const sync = {
     ['UC54', 'Her opening is her first Bloom chapter: the Hollow breaks in, she blooms. Written for teams 1–10; NB2 writes the rest to the same shape'],
     ['UC55', 'The tiers on her Home route: arrival, f1, f3, the confession, the wedding. No text changes'],
     ['UC56', 'Spouse 5 stops being the endings\' gate: Team 1\'s receipt is reissued with the wedding and the move-in, and Team 2\'s is issued that way. No line changes'],
-    ['UC57', 'Replaces W129-3\'s weekly rule. a-night-in is the date that fits any day; date-crafting and the other work dates start in her shift'],
+    ['UC57', 'Replaces W129-3\'s weekly rule. a-night-in is the date that fits any day; date-crafting and the other work dates start in her shift. **This is the canon decision the two-party handback asks for:** no amendment is needed (canon/release.html)'],
     ['UC58', 'Teams 1 and 2 first: ten openings, ten endings, and the pair\'s story past Act I once the owner settles whether a pair stands on its own'],
     ['UC61', 'The neighbour\'s voice (voice.md) for all new and revised text, NB2 included: its column, its model passage and its numbers go in the next packet. Check the bibles against it and report where they differ. Fewer shared phrases on date nights. Accepted text stays locked'],
+    ['UC63–UC65', 'For new text: more than one love, openly; the wedding is the Farm\'s rite; life goes on after her ending'],
+    ['UC69', 'Nothing to change: the world file\'s festival dates are the canon\'s. The new edition takes them'],
+    ['UC70–UC72', 'The new edition\'s battles and days: each coven\'s one rule, a coven woman\'s offer, losing costs nothing, four visits and an evening. Stand-ins cover them today (UC62); what the book writes later is listed in canon/combat.html'],
   ],
   quest: [
     ['UC4', 'Re-cut from the 50 (revision 428) to the Ranker\'s 40: 40 castles crowned, 10 held as the powers\' strongholds'],
@@ -92,7 +95,7 @@ const sync = {
     ['UC24, UC35', 'The Crownbearer (a draft) and the player rule'],
     ['UC32–UC34', 'The Crownwheel calendar in registers/crownwheel.json (QN24; world.json stays the first direction\'s live register); Vow and the rank perks; battles off the calendar'],
     ['UC36', 'The Prism: four beats and one true ending'],
-    ['UC37', 'Every Heroine has a relationship route under UC10 and UC68'],
+    ['UC37', 'Every Heroine has a relationship route under UC10 and UC68. Ten Heroines take the friendship route, listed in uma-platform\'s `packages/stand-in-story/src/hold.ts`: Friend and Trusted, then an ending of their own, with no courtship, date or night'],
     ['UC38', 'The Hollow Night to the Silencing, the Pale Court to the Dimmed, Keeper titles to Mistress; keep the capitals and the ten powers'],
     ['UC7', 'The vanished queens: bound by the Gloaming, never turned'],
     ['UC39, UC40, UC49', '**Done:** moved to quest/book/ (quest/stories is a link), QW1–QW4 archived, the inside sorted by QS1; snapshots with snapshot.mjs to authoring/quest-story/'],
@@ -104,13 +107,16 @@ const sync = {
     ['UC54', 'Her opening: her town is attacked, she defends it, and she answers the call. Ten drafted for Tuskbridge and Ribbonlock; every later Prologue takes the same shape'],
     ['UC55', 'Met, Friend, Trusted, Dating, True Love on her authored scenes; her four rank scenes are steps inside Dating'],
     ['UC56', 'True Love opens her ending; her town defended is its one story beat'],
-    ['UC57', 'Replaces QN26\'s rest-day rule and updates registers/crownwheel.json\'s weekly note. The sixth day stays the rest day. Every Heroine has a Mirrorgate date that fits any day'],
+    ['UC57', 'Replaces QN26\'s rest-day rule and updates registers/crownwheel.json\'s weekly note. The sixth day stays the rest day. Every Heroine has a Mirrorgate date that fits any day. **This is the amendment the first two parties\' handback asks for:** none is needed (canon/release.html)'],
     ['UC58', 'Tuskbridge and Ribbonlock first: ten openings, both towns held, ten endings'],
     ['UC61', 'The tavern storyteller\'s voice (voice.md), the furthest from today\'s text. Read the two-party handback against it before its receipt, and say what must change now and what can wait. Its column, model passage and numbers go in every packet. Check the style bible against it and report where they differ'],
+    ['UC63–UC65', 'For new text: more than one love, openly; an oath on the Empty Crown, never called a wedding; life goes on after her ending'],
+    ['UC69', 'Nothing to change: the Crownwheel\'s festival dates are the canon\'s, five Crown Days included'],
+    ['UC70–UC72', 'The new edition\'s battles and days: each power\'s one hook, her flirt and her losing scene, one town a day, wagers. Stand-ins cover them today (UC62); what the book writes later is listed in canon/combat.html'],
   ],
   cyberpunk: [
     ['UC29', 'Generals become Heralds, in the registers, the bibles and the delivered text (a rename pass; the game renames its label)'],
-    ['UC37', 'The relationship lane follows UC37 and UC68'],
+    ['UC37', 'The relationship lane follows UC37 and UC68. Ten Heroines take the friendship route, listed in uma-platform\'s `packages/stand-in-story/src/hold.ts`: Friend and Trusted, then an ending of their own, with no courtship, date or night'],
     ['UC36', 'The Relay becomes the Prism (CN31, CN35): four beats and one true ending'],
     ['UC34', 'Morale over CN32\'s edge; a perk line in her voice per rank'],
     ['UC35', 'The player rule (already the Captain\'s: they by default)'],
@@ -124,9 +130,13 @@ const sync = {
     ['UC54', '**Carried:** the 200 Homes and Errands are the canon\'s model'],
     ['UC55', 'Aboard, the bond chapter, Deep Trust, Romance and True Love carry the five tiers. Her personal night (Ember) opens at Dating'],
     ['UC56', 'True Love opens her ending; Lark is its one story beat until the owner settles whether a pair stands on its own'],
-    ['UC57', 'Replaces CN43\'s weekly rule. Each Heroine needs one date aboard that fits any day, wherever the ship is: dates 1 to 3 all need a port'],
+    ['UC57', 'Replaces CN43\'s weekly rule. Each Heroine needs one date aboard that fits any day, wherever the ship is: dates 1 to 3 all need a port. In port, same-day shore leave counts when her duty takes the only Free watch. **This is the amendment the Rainward handback asks for:** none is needed (canon/release.html)'],
     ['UC58', 'The Awning Line and the Landings first: ten openings, the pair\'s story, ten endings'],
     ['UC61', 'The open channel\'s voice (voice.md) for all new and revised text: short lines, and the 160-character limit is a ceiling, never a target. Its column, model passage and numbers go in the next packet. Check the edition direction against it and report where they differ. Accepted text stays locked'],
+    ['UC63–UC65', 'For new text: more than one love, openly; a vow aboard, never called a wedding; life goes on after her ending'],
+    ['UC66', 'In the new edition the Captain is a voice on her channel until the ship reaches her home: that call is Met, Friend can be earned there, Trusted waits until she\'s aboard'],
+    ['UC69', '**To settle by this book:** names for three festivals. The drafts are Dead Air (Signal 16), The Long Watch (Longlight 15) and Engines Down (Farwake 29). The Charter Table stays Keel 1'],
+    ['UC70–UC72', 'The new edition\'s battles and days: each people\'s one habit (check canon/antagonists.html against edition-peoples), a Lieutenant who remembers the arm you broke, the watch bill and two port days a week. Stand-ins cover them today (UC62); what the book writes later is listed in canon/combat.html'],
   ],
 }
 // UC51: what each game's code carries from the canon (read by the game's sessions through content/story-authoring/)
@@ -138,39 +148,42 @@ const gameSync = {
     ['UC34', 'Spark, her romance bar: the Hollow draws it down; a talk or a meal refills a little, a date and its night the most; every bond rank unlocks a perk with a line of hers (`bible.perks`: early, middle, romance, top). The story never names the bar'],
     ['UC35', 'The player is "you": the player sets the pronouns; story text has no pronoun token for the player, only `{farmer}` for the name'],
     ['UC36', 'The Prism: four beats inside chapters (`prism` on the plan) and `text/world/true-ending.json`, played after lantern night once all six sides are lit'],
-    ['UC37', 'The relationship routes follow UC37 and UC68'],
+    ['UC37', 'The relationship routes follow UC37 and UC68. Ten Heroines take the friendship route, listed in uma-platform\'s `packages/stand-in-story/src/hold.ts`: Friend and Trusted, then an ending of their own, with no courtship, date or night'],
     ['UC44', 'Lanternwell is the hub; five cities are the homes, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day: an evening, a day off, or a work date in her shift; the player picks the date; every date event is a date night with her move, a yes and a "not tonight"; a date night fills Spark to full'],
     ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
     ['UC47', 'Heroines in every menu and label'],
     ['UC40, UC49', 'The import reads the new book\'s `text/` (its path in BOOK.json) at the cutover; today `farm/story` (release 25)'],
     ['UC52', 'A slice of the book ships before the whole book only on a slice receipt (BOOK.json `slices`, `book/kit/slices/<id>.json`): stage exactly its pieces and strings, run the book\'s slice tool first (it must print pass), and move to the whole book when its acceptance supersedes the receipt. Story builds no partial registers for a slice'],
+    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (canon/combat.html, canon/duality.html, canon/antagonists.html)'],
   ] },
   quest: { repo: 'uma-quest', rows: [
     ['UC28–UC30', 'One roster of 90 slots under Quest\'s ten powers (Queen, Herald, Lieutenant), from the re-sync (UC42)'],
     ['UC24, UC35', 'The Crownbearer is "you": the player sets the pronouns, and story text has no pronoun token for the player'],
     ['UC32–UC34', 'The Crownwheel calendar (`registers/crownwheel.json`) on the bond half; Vow, her romance bar, with a perk line per rank; battles off the calendar'],
     ['UC36', 'The Prism: four beats and one true ending'],
-    ['UC37', 'Every Heroine has a relationship route under UC10 and UC68'],
+    ['UC37', 'Every Heroine has a relationship route under UC10 and UC68. Ten Heroines take the friendship route, listed in uma-platform\'s `packages/stand-in-story/src/hold.ts`: Friend and Trusted, then an ending of their own, with no courtship, date or night'],
     ['UC44', 'The Hub and five kingdoms, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day: at the Hub or an inn; the player picks the date; every date ends in a night she asks for; Vow full after'],
     ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
     ['UC47', 'Heroines in every menu and label'],
     ['UC40, UC49', 'The import reads `content/quest/stories` (a link to `quest/book`), whose root keeps the first direction\'s live files; QS1\'s text lands in `book/text/` for the game\'s next handoff'],
     ['UC52', 'A slice of the book ships before the whole book only on a slice receipt (BOOK.json `slices`, `book/kit/slices/<id>.json`): stage exactly its pieces and strings, run the book\'s slice tool first (it must print pass), and move to the whole book when its acceptance supersedes the receipt. Story builds no partial registers for a slice'],
+    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (canon/combat.html, canon/duality.html, canon/antagonists.html)'],
   ] },
   cyberpunk: { repo: 'uma-cyberpunk', rows: [
     ['UC29', 'Generals become Heralds in labels and data'],
     ['UC34', 'Morale, her romance bar, with a perk line per rank; the story never names the bar'],
     ['UC35', 'The Captain is "you" (they by default); story text has no pronoun token for the player'],
     ['UC36', 'The Prism: four beats and one true ending (replacing the Relay)'],
-    ['UC37', 'The relationship routes follow UC37 and UC68'],
+    ['UC37', 'The relationship routes follow UC37 and UC68. Ten Heroines take the friendship route, listed in uma-platform\'s `packages/stand-in-story/src/hold.ts`: Friend and Trusted, then an ending of their own, with no courtship, date or night'],
     ['UC44', 'The Homestretch and five systems, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day, on a Free watch or shore leave on the Captain\'s Calendar; the player picks the date; every date ends in a night she asks for (she keys her hatch open); Morale full after'],
     ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
     ['UC47', 'Officers become Heroines in the docs and labels (aboard, a heroine can still hold an officer\'s post)'],
     ['UC40, UC49', 'The import reads `content/cyberpunk-edition` (a link to `cyberpunk/book`) today; GH8 reads its paths from BOOK.json'],
     ['UC52', 'A slice of the book ships before the whole book only on a slice receipt (BOOK.json `slices`, `book/kit/slices/<id>.json`): stage exactly its pieces and strings, run the book\'s slice tool first (it must print pass), and move to the whole book when its acceptance supersedes the receipt. Story builds no partial registers for a slice'],
+    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (canon/combat.html, canon/duality.html, canon/antagonists.html)'],
   ] },
 }
 for (const [game, b] of Object.entries(books)) {
@@ -253,7 +266,7 @@ ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + 
 
 > **Read before any new packet.** The three story books share one canon. Its home is \`uma-platform/docs/canon/\` (UC59),
 > linked here as \`content/canon/\`; a copy is in this folder's \`canon/\`, or read it at http://127.0.0.1:4327.
-> 18–22 December 2026: UC1–UC68 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
+> 18–22 December 2026: UC1–UC72 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
 
 ## Shared by every book
 
@@ -262,7 +275,8 @@ consistent adult portrayals in text and art (UC68); the Prism (UC36) and the one
 Herald, Lieutenant (UC28, UC29); two halves, with the calendar only on the bond half (UC32, UC33); romance powering
 battle through the romance bar (UC34); one hub and five homes (UC44); fan-service first at one ceiling, the Farm's notch (UC45);
 a date every day, each ending in a night (UC46, UC57), every one an Ember night she starts (UC48); her own opening, one
-ladder from Met to True Love, and her ending (UC54–UC56); two parties first (UC58); the canon's home (UC59); one roster in five groups (UC60); three voices (UC61); the Heroines (UC47); our own stories, the lines, and nobody playable dies (UC9–UC11); no names across
+ladder from Met to True Love, and her ending (UC54–UC56); two parties first (UC58); the canon's home (UC59); one roster in five groups (UC60); three voices (UC61); stand-in stories until hers is written (UC62);
+more than one love, openly, a rite of each world's own, and life after an ending (UC63–UC65); the new editions (UC66–UC72); the Heroines (UC47); our own stories, the lines, and nobody playable dies (UC9–UC11); no names across
 worlds (UC13); one authoring layout and one publishing path (UC39, UC40), one tree with archives (UC49), and four sessions: the
 Canon session keeps this canon and the structure, and each book's session writes its own packets and reviews (UC50).
 

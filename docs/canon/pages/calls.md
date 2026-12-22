@@ -1,6 +1,6 @@
-# All calls · UC1–UC68
+# All calls · UC1–UC72
 
-> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), and what the rebuild needed settled (UC63–UC68).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
+> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), what the rebuild needed settled (UC63–UC68), and what its designs brought in (UC69–UC72).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
 > player, the Prism, the Heroines’ relationship routes, and one authoring layout for every book. A replaced call stays listed with
 > what replaced it. Every call is decided and open to change; each story session carries it in its next packet. "UC" is
@@ -190,6 +190,23 @@ accepted text stays locked (UC52).
 | **UC66** | **In Cyberpunk you're a voice on her channel before you're a face** ([before the ship arrives](bonds.md#before-the-ship-arrives-uc66)). The ship reaches a party's home at the end of its Act I, and nobody comes aboard sooner. Until then: her Errand ends in one short rig fight with the Captain on the line, and that night she calls back to find out who it was. That call is **Met**. **Friend** can be earned on the channel, and **Trusted** waits until she's aboard. Two women of the same five are never on the line, or in that first fight, together before their Reunion. It changes UC54's "not there yet" and UC55's Met and Friend for Cyberpunk. No accepted chapter changes: the fight and the calls sit between them |
 | **UC67** | **The new editions fight by their own definitions** ([the new editions](combat.md#the-new-editions-uc67)). Each game's `docs/rpg/definition.md` holds its rules, and the combat page keeps what the stories need and where the three stay apart. The Farm gives each Heroine her own Breath, lets her pass the light to anyone standing, and goes on one mixed turn line. Quest gives each Heroine her own Focus and has ten kinds of hit. Cyberpunk has no dice, so Tech isn't a roll; you always play five, so Act III's ten fight as two fives on two linked boards; and Trusted hands on a turn. The live editions keep their rules until the owner switches over |
 | **UC68** | **The Heroines are the adult characters we author for our three worlds.** Their biographies, dialogue and original visual designs must consistently portray them as adults. Relationship content follows the authored portrayal in each world. Courtship and intimate scenes require a clearly adult portrayal and present consent (UC10). Every Heroine has a complete story and age-appropriate bonds |
+
+## What the new editions brought in (21 December)
+
+The owner asked this session to read what the three games and the rebuild had landed, and to bring the canon up to it. These
+four take what the designs already do and make it shared, so a book can write for it. They're this session's picks: **the owner
+hasn't ruled on them one by one.** They hold for new and stand-in text; accepted text stays locked (UC52).
+
+| Call | What it says |
+|---|---|
+| **UC69** | **A festival's date is its book's date** ([festivals](duality.md#festivals-uc69)). The Farm's come from its world file and Quest's from its Crownwheel, both already written. Uma Life had put in dates of its own until a book named them: those give way. Every season has one big festival in every game. Cyberpunk's book has only the Charter Table, so three drafts fill the year until its session names them |
+| **UC70** | **Every enemy people fights by one rule of its own** ([one rule each](antagonists.md#one-rule-each-uc70)). All nine of its women use it, and it gets harder with rank, so you learn it on a Lieutenant and face it whole on the Queen. The Farm's and Quest's are as their definitions have them. Cyberpunk's definition lists ten habits without saying whose they are, and this gives each people one. The three lists stay different: no rule crosses books |
+| **UC71** | **Losing never costs you a Heroine, a day, a bond or a thing you found,** and **one level serves the whole cast** ([what the three fights promise](combat.md#what-all-three-promise-uc71)). The Farm's lantern has it, Quest's Crown has it, Cyberpunk's crew has it. So you can take any woman into any fight, and no story ever says one is too weak to come |
+| **UC72** | **A day in the bond half is four small visits and one evening** ([the shape of a day](duality.md#the-shape-of-a-day-uc72)). A date gives one woman the whole evening, a supper shares it out, and from Friend you can go out together and walk her to her door. A date has something small to play that can't be failed and never decides her answer. **"Not tonight" counts the same as yes** towards her next scene. Being away costs nothing. Each game's week keeps its own flavor |
+
+**One question the handbacks asked is already answered.** All three two-party handbacks wait for the canon to allow a date every
+day and the shared tiers. **UC57 and UC55 are that permission.** They're the owner's, and they replace the weekly clause in UC46,
+QN26, W129-3 and CN43 ([what the handbacks asked](release.md#what-the-handbacks-asked-the-canon)).
 
 ## Next to settle with the owner
 

@@ -1,6 +1,6 @@
 # Antagonists · one roster, three engines
 
-> **Status: UC11, UC20, UC28–UC30, 18 December 2026.** The owner's note asked for one enemy roster with one structure,
+> **Status: UC11, UC20, UC28–UC30, 18 December 2026; one rule for each people (UC70), 21 December.** The owner's note asked for one enemy roster with one structure,
 > like the one party list and the one web. The roster's shape is Cyberpunk's accepted edition register, read only. The
 > slot list is `docs/canon/roster.json`, built by `node docs/canon/roster.mjs`. Quest's powers are from its
 > antagonist bibles (A1–A17, QN10, QN11). The Farm's covens are new, carried into its book at its re-pin (W131).
@@ -18,6 +18,7 @@
   Quest has **ten fantasy-race powers**. The Farm has **ten Hollowed covens**, fallen magical girls, one per element.
 - **Each book's foes run on their own engine:** the Farm's on **masks**, Quest's on **conquest**, Cyberpunk's on
   **occupation**. That keeps them apart.
+- **Each people fights by one rule of its own** (UC70). You learn it on her Lieutenant and face it whole on the Queen.
 
 ## The ladder and the acts
 
@@ -53,6 +54,38 @@ system names are writers' labels outside Cyberpunk.
 <div class="office cyber"><div class="kicker">Uma Cyberpunk</div><div class="engine">Occupation</div><p><b>The Seraine hold five star systems.</b> Ten animal-kin peoples joined into the Choir. They're beyond redemption: none is freed and none joins the crew. Cut from the Choir, she comes apart into light. The Collared are saved.</p><div class="behind">Behind them: <b>the Choir and Seraxis</b></div></div>
 </div>
 
+## One rule each (UC70)
+
+For the new editions. Every woman of a people uses its one rule, whatever her rank. The Farm calls it her coven's rule, Quest a
+hook, Cyberpunk a habit. Each game's definition has the numbers.
+
+| Slot | The Farm: the coven's rule | Quest: the power's hook | Cyberpunk: the people's habit |
+|---|---|---|---|
+| **Arclight, outer** | **Storm.** Lightning falls on whoever last held the light | **Orc amazons: the dare.** One Heroine may aim only at her | **Pantherkin** strike from above |
+| **Arclight, inner** | **Steel.** She buys a Heroine's skill, and it's locked | **Succubi: the offer.** Sign now, pay for it this round | **Cobrakin** shrug off their first break |
+| **Nacre, outer** | **Tide.** The turn line runs backwards at low tide | **Lamia and sirens: the song.** One odd rule for everybody while it lasts | **Wolfkin** come in packs of three |
+| **Nacre, inner** | **Dream.** Three of her, one real | **Kitsune: the faces.** Copies of your own five, one real | **Sealkin** flood the floor |
+| **Cindervale, outer** | **Flame.** She hits harder and guards less each turn | **Dragon girls: treasure.** She picks somebody up and keeps her | **Foxkin** leave a decoy |
+| **Cindervale, inner** | **Radiance.** A spotlight on one Heroine: hit more, and hitting harder | **Vampires: the dance.** Half of every hit lands on her partner | **Salamanderkin** set the floor alight |
+| **Far Meridian, outer** | **Shade.** She hides the turn line and her target | **Dark elves: hide and seek.** You see nothing until somebody finds her | **Lionkin** pick one of you to duel |
+| **Far Meridian, inner** | **Frost.** Do the same thing twice and you freeze | **Frost brides: the proposal.** Three rounds to object | **Ramkin** charge in a line |
+| **Virelai, outer** | **Gale.** Every pass you make moves her up too | **Beastgirls: the chase.** The pack picks one of you | **Tigerkin** hunt whoever's hurt |
+| **Virelai, inner** | **Thorn.** Roots grow and heal her | **Dryads and fairy queens: the swap.** Two Heroines trade skills | **Chameleonkin** can't be seen until they hit |
+
+**How it grows with her rank:**
+
+| Rank | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **Lieutenant** | Two masks: the public one, then her own face | The hook with one twist | One big attack on a countdown. She leaves at half Core, and in Act III she's back with the part you broke rebuilt heavier |
+| **Herald** | Three masks: the pact's comes between | Two twists | She conducts, so her soldiers move again. At half Core she drops her armour and gets fast |
+| **Queen** | Four: a second pact mask, with the city's other coven's rule | A whole fight built on the hook | Her rig is part of the board. You climb it |
+| **What she says to you** | When a mask cracks she makes the Mayor an **offer**. If you noticed by day what she lost, you have a better answer | She flirts, and the flirt is the rule. Each power has its own comic way of winning | Rare and cold. Nothing is offered |
+
+**What has no rule:** the Farm's hollowborn are lost things with moods, and you can talk them down. Quest's Dimmed never flirt
+or joke, and even the narrator stops. Cyberpunk's Mutes are machines with one order each.
+
+**For writers:** her rule is who she is, so it can show in her talk long before the fight. No line explains it as a rule.
+
 ## Side by side
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
@@ -64,7 +97,7 @@ system names are writers' labels outside Cyberpunk.
 | **The dark behind** | The Pale Court, made of what the Hollow Night lost; its face is Stillwell | The Gloaming across the Veil; its servants are fallen celestials (the Dimmed) | The Choir; Seraxis; the Concord of eleven thrones at Halcyon |
 | **What they want** | The well, and the lantern put out | The empty castles, and the Crown (draft) | The systems, held by song and Collar |
 | **Public life** | Yes: famous by day, a mask on both sides | Open war and court intrigue | Open occupation |
-| **In battle** | One element per coven: its weakness is the opposite element (UC31) | The game's foe kinds; shields and weaknesses | The Seraine ranks; each faction brings at most two mechanics |
+| **In battle** | One element per coven: its weakness is the opposite element (UC31). In the new edition, [one rule each](#one-rule-each-uc70) too | The game's foe kinds; shields and weaknesses. In the new edition, one hook each | The Seraine ranks; each faction brings at most two mechanics. In the new edition, one habit each |
 | **Beaten** | Freed: the pact breaks, her lost thing comes back, she goes home a changed rival, an ally or a friend | Won over, sent home, or taken into a queen's court; some return as allies in Act IV | Ends, coming apart into light, never blood; she hears her own rhythm at the last |
 | **Who can't be redeemed** | Only the Pale Court | The Gloaming's own | Every Seraine |
 | **Never** | A whole people as enemies (the orc next door is a neighbour); a Hollowed Uma | A child-sized foe; an explicit scene | A Seraine freed or crewed; a party member Collared |
