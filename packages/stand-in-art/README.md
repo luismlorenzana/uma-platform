@@ -88,7 +88,7 @@ her.act('attack', {}, (e) => { if (e.kind === 'impact') foe.act('hurt') })
 | `from` | `rear` turns `left` and `right` away from the viewer |
 | `shield` | `{ kind: 'plate' }`, or `{ kind: 'door', planks: 4 }` down to 0 |
 | `arms` | Cyberpunk: what each of **her own** arms carries, `{ left: 'shield', right: 'machine-gun' }`. Takes the fight's own words (`rifle machine-gun blade shield plate`) and every `weapon`. The right hand fights unless only the left is armed; `hand` says otherwise |
-| `broken` | Cyberpunk: rig parts already gone, of `core left right legs visor`. Plate off, scorched, sparking; a broken arm hangs and drops what it held. `left` and `right` are her own, whichever way she looks. `nearArm` and `farArm` are the viewer's |
+| `broken` | Cyberpunk: rig parts already gone, of `core left right legs visor`. Plate off, scorched, with an amber spark that stays; a broken arm hangs and drops what it held. `left` and `right` are her own, whichever way she looks. `nearArm` and `farArm` are the viewer's |
 | `people` | `human elf devil angel orc fox wolf cat dragon dryad siren rabbit harpy`, for anyone who isn't an Uma |
 
 On a board seen from the south, her facing is `{ N: 'back', E: 'right', S: 'front', W: 'left' }`:

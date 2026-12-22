@@ -64,4 +64,14 @@ describe('her own left and right', () => {
     expect(rig({ arms: { right: 'rifle' }, actions: ['attack', 'hit'] }).set.actions).toMatchObject({ shoot: {}, attack: {}, hurt: {}, hit: {} })
     expect(rig({ arms: { right: 'blade' }, actions: ['attack'] }).set.actions).toMatchObject({ swing: {}, attack: {} })
   })
+  it('sparks amber where it broke, in every frame and from every side', () => {
+    const AMBER = new Uint32Array(new Uint8Array([0xff, 0x8a, 0x4d, 255]).buffer)[0]!, amber = (b: BuiltSet, action: string, at: number): number => laid(b, action, at).reduce((n, v) => n + Number(v === AMBER), 0) / 9
+    for (const faces of FACES) {
+      expect(amber(rig({ faces, arms: { right: 'rifle' } }), 'idle', 0)).toBe(0)
+      for (const broken of ['left', 'right'] as const) {
+        const b = rig({ faces, arms: { right: 'rifle' }, broken: [broken], actions: ['idle', 'walk', 'attack', 'hurt', 'kneel'] })
+        for (const action of ['idle', 'walk', 'attack', 'hurt', 'kneel']) b.set.actions[action]!.frames.forEach((_, i) => expect(amber(b, action, i), `${faces} ${broken} ${action} ${i}`).toBeGreaterThanOrEqual(2))
+      }
+    }
+  })
 })

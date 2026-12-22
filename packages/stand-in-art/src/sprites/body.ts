@@ -4,9 +4,9 @@ import { add, at, child, lerp, ORIGIN, rx, ry, rz, turn, type Frame, type V } fr
 import type { Raster } from './raster.js'
 
 /** The materials a palette colours. */
-export const MAT = { skin: 1, hair: 2, cloth: 3, cloth2: 4, trim: 5, boot: 6, metal: 7, glow: 8, ink: 9, blade: 10, wing: 11 } as const
+export const MAT = { skin: 1, hair: 2, cloth: 3, cloth2: 4, trim: 5, boot: 6, metal: 7, glow: 8, ink: 9, blade: 10, wing: 11, spark: 12 } as const
 export type Material = (typeof MAT)[keyof typeof MAT]
-export const GLOWING: ReadonlySet<number> = new Set([MAT.glow, MAT.ink])
+export const GLOWING: ReadonlySet<number> = new Set([MAT.glow, MAT.ink, MAT.spark])
 
 /** Joint angles in degrees. `near` is the arm or leg nearer the viewer in the battle facing, which holds the weapon. */
 export interface Limb { readonly swing: number; readonly out: number; readonly bend: number; readonly twist: number }
@@ -182,7 +182,7 @@ export function sculpt(out: Raster, spec: FigureSpec, p: Pose): Points {
     const foot = child(ankle, [0, -3, 0])
     s.loft([{ f: child(foot, [0, 2.6, -0.8]), x: 2.7, z: 3 }, { f: child(foot, [0, 0.4, 1.4]), x: 2.9, z: 5 }, { f: child(foot, [0, -1.8, 1.8]), x: 2.7, z: 5.6 }], MAT.boot)
     if (o.plates && !gone('legs')) { s.ball(knee, [0, 0, 2.4], 3.4, 3.8, 2.6, MAT.metal); if (o.visor) s.loft([{ f: child(knee, [0, -4, 0.4]), x: 4.4 * bulk, z: 4.6 * bulk }, { f: child(knee, [0, -17, 0.2]), x: 3.5 * bulk, z: 3.8 * bulk }], MAT.metal) }
-    if (gone('legs')) s.ball(knee, [0, -2, 3.4], 2 + Math.abs(Math.sin(spark)) * 1.4, 2, 1.4, MAT.glow)
+    if (gone('legs')) s.ball(knee, [0, -2, 3.4], 2 + Math.abs(Math.sin(spark)) * 1.4, 2, 1.4, MAT.spark)
   }
 
   // The torso, one lofted shape from hips to shoulders.
@@ -197,7 +197,7 @@ export function sculpt(out: Raster, spec: FigureSpec, p: Pose): Points {
     s.loft([{ f: child(chest, [0, 9, -6.4]), x: 5.4, z: 2.8 }, { f: child(chest, [0, -5, -6.4]), x: 4.6, z: 3 }], gone('core') ? MAT.boot : MAT.metal)
     for (const side of [1, -1]) s.strand([at(chest, [side * 2.5, 7, -9.4]), at(chest, [side * 2.5, -2, -9.6])], [1, 1], gone('core') ? MAT.ink : MAT.glow)
   }
-  if (gone('core')) { s.ball(chest, [0, 4, 2.2], 7, 5.6, 4.6, MAT.boot); s.ball(chest, [2, 2, 6.4], 2 + Math.abs(Math.sin(spark * 2)) * 1.4, 1, 1, MAT.glow) }
+  if (gone('core')) { s.ball(chest, [0, 4, 2.2], 7, 5.6, 4.6, MAT.boot); s.ball(chest, [2, 2, 6.4], 2 + Math.abs(Math.sin(spark * 2)) * 1.4, 1, 1, MAT.spark) }
   if (o.bow) { s.ball(chest, [2.6, 7.6, 5.4], 2.6, 1.8, 1.2, MAT.trim); s.ball(chest, [-2.6, 7.6, 5.4], 2.6, 1.8, 1.2, MAT.trim) }
   if (o.scarf) s.loft([{ f: child(neck, [0, 2.6, 0.2]), x: 4.6, z: 4.6 }, { f: child(neck, [0, -1.6, 0.2]), x: 5.6, z: 5 }], MAT.trim)
 
@@ -246,7 +246,7 @@ export function sculpt(out: Raster, spec: FigureSpec, p: Pose): Points {
     s.ball(hand, [0, -1, 0], 2.1, 2.9, 2.2, o.plates ? MAT.metal : MAT.skin)
     const lost = gone(side > 0 ? 'nearArm' : 'farArm')
     if (o.plates && !lost) { s.ball(shoulder, [side * 1.2, 1.4, 0], 5, 4.4, 5, MAT.metal); if (o.visor) s.loft([{ f: child(elbow, [0, -2, 0]), x: 3.6 * bulk, z: 3.8 * bulk }, { f: child(elbow, [0, -12, 0]), x: 3.2 * bulk, z: 3.4 * bulk }], MAT.metal) }
-    if (lost) { s.loft([{ f: child(elbow, [0, 1, 0]), x: 3 * bulk, z: 3 * bulk }, { f: child(elbow, [0, -11, 0]), x: 2.7 * bulk, z: 2.8 * bulk }], MAT.boot); s.ball(shoulder, [side * 2, 1, 1], 2 + Math.abs(Math.cos(spark)) * 1.6, 2, 2, MAT.glow) }
+    if (lost) { s.loft([{ f: child(elbow, [0, 1, 0]), x: 3 * bulk, z: 3 * bulk }, { f: child(elbow, [0, -11, 0]), x: 2.7 * bulk, z: 2.8 * bulk }], MAT.boot); s.ball(shoulder, [side * 2, 2.6, 0.6], 2.4 + Math.abs(Math.cos(spark)) * 1.4, 2.4, 3, MAT.spark) }
   }
 
   // The head, the hair, the ears.
