@@ -150,7 +150,7 @@ async function run(franchise: ImportedFranchise): Promise<void> {
     throw new Error('Use crossover-import with the verified local source roster for ' + franchise + '.')
   }
   const extra = await inbox(franchise), units: ImportUnit[] = []
-  await mkdir(resolve(enemies, 'assets/enemies'), { recursive: true })
+  await mkdir(resolve(enemies, 'assets/cast'), { recursive: true })
   for (const c of [...roster, ...extra]) {
     const id = `${prefix}${c.key}`, images: ImportUnit['images'] = {}
     for (const [kind, src] of Object.entries(c.images) as [Kind, Source][]) {
@@ -158,7 +158,7 @@ async function run(franchise: ImportedFranchise): Promise<void> {
         let bytes: Buffer | null = null
         if ('url' in src) { for (const url of [src.url, ...(src.fallbacks ?? [])]) if ((bytes = await cached(url, franchise))) break } else bytes = await readFile(src.file)
         if (!bytes) { problems.push(`${c.name}: no ${kind} image`); continue }
-        const out = await encode(bytes, src.cut), path = `assets/enemies/${id}-${kind}.${sha(out).slice(0, 8)}.webp`
+        const out = await encode(bytes, src.cut), path = `assets/cast/${id}-${kind}.${sha(out).slice(0, 8)}.webp`
         await writeFile(resolve(enemies, path), out)
         images[kind] = path
       } catch (error) { problems.push(`${c.name}: ${kind}: ${error instanceof Error ? error.message : error}`) }
@@ -170,8 +170,8 @@ async function run(franchise: ImportedFranchise): Promise<void> {
   const result: EnemyImport = parseEnemyImport({ schemaVersion: 1, kind: 'enemy-import', franchise, source: source + (extra.length ? `; ${extra.length} from the inbox` : ''), filter, importedAt: new Date().toISOString(), units })
   await atomic(resolve(enemies, 'imports', `${franchise}.json`), result)
   // Drop this franchise's images that the new import no longer names (an older crop, a removed character).
-  const keep = new Set(units.flatMap((u) => Object.values(u.images)).map((p) => p!.slice('assets/enemies/'.length)))
-  for (const file of await readdir(resolve(enemies, 'assets/enemies'))) if (file.startsWith(prefix) && !keep.has(file)) await unlink(resolve(enemies, 'assets/enemies', file))
+  const keep = new Set(units.flatMap((u) => Object.values(u.images)).map((p) => p!.slice('assets/cast/'.length)))
+  for (const file of await readdir(resolve(enemies, 'assets/cast'))) if (file.startsWith(prefix) && !keep.has(file)) await unlink(resolve(enemies, 'assets/cast', file))
   console.log(`\n${franchise}: ${units.length} units (${roster.length} from the list, ${extra.length} from the inbox) → content/authoring/enemies/imports/${franchise}.json`)
   for (const p of problems) console.log(`  · ${p}`)
   console.log('Restart the Studio to see them.')

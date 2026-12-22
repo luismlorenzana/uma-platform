@@ -1,0 +1,115 @@
+% Uma Quest · four perk lines, her ending and life after it. In the ending the storyteller says who she is.
+
+# perk/friend | Her early perk
+her: Duck! No, the *other* duck! Never mind, I've got her!
+
+# perk/trusted | Her middle perk
+her: I've cracked her open, and I'm out of puff. She's all *yours*!
+
+# perk/dating | Her romance perk
+her: Did you see that? Did you *see*? I've got somebody watching, I'm being *marvellous*!
+
+# perk/true-love | Her top perk
+her: Crown up, sweetheart. Next to me. Let's go and ruin somebody's afternoon.
+
+# ending | The gate, again
+@sound music/tavern
+They've got a new gate, in {place}. It's been up for a week.
+You'll remember where you were. You'd got your feet in the water. {her} had just said that she could smell pie. And then that horn went, up on the hill, and I saw her put down her glass.
+@sound effect/war.horn
+reeve: There's three *thousand* of them!
+gall: Well, don't look at *me*! I'm in a towel!
+It's a duke. He's got a real army, with maps. He's come for the castles, and the Crown, and he's starting at the beginning.
+% he = the duke
+reeve: Right! Everyone down the well!
+There's a bang, and that's your gate.
+reeve: A *week*! We'd only just *painted* it!
+@sound quiet
+I'll tell this bit straight.
+There's a hole in the wall as wide as a road. And she's gone and stood in it, in a queen's cloak, all wet at the bottom, and no boots. I'm close enough, this time, to see her legs.
+They're shaking. They work. She could have gone.
+She stays where she is. And she does what she did before. She looks round, to see who's coming.
+? gap
+- next | Go and stand next to her.
+  Not behind, this time. Next to.
+  her [tender]: There you are.
+- turnip | Get out the turnip.
+  You've always got a turnip. She laughs, out loud, with her head back, just the way it goes in verse eleven.
+  her [tender]: There you are. I was hoping it'd be you.
+reeve: Budge up. I've brought my rake.
+harpy: Excuse me. Mind the feathers. I've got four ladies here in the full *Fortress*, and we can't turn round.
+landlady: Evening, my loves. That's all thirty-one of us. We've brought our rolling pins.
+@if piece/date/4 = played
+  player-queen: *And lo!* I've got the horse!
+gall: Two hundred! *Fall in!* I don't *care* what you're wearing!
+@if piece/date/7 = played
+  And at the back, over the top of the hill, there's another hill. It's got a goat on it.
+  hill: Is it a *party*?
+@else
+  And at the back, there's a goose, with a hat on.
+{her}'s stopped looking round. She's got her hand over her mouth. She was only ever looking to see if there was somebody next to her, and it's everyone. It's everyone she ever met.
+Down in the road, it's gone quiet. The duke gets out his paper. He's lost his place.
+gall: May I? Can I do it? *Please*, can I do it?
+her: Go on, then.
+gall: *You're conquered! No pushing! Kindly form a queue!*
+@sound music/festival
+And do you know, they did. They stayed to supper, all three thousand, in sittings. The duke washed up.
+her: Go on, then, Bailiff. What do we owe?
+There she is, at the end of the table. The Bill's forty feet long by now. She's gone all the way down it with her pencil, and she's just sitting there with her beautiful ears drooping.
+thrupp: Nothing. It's paid. There's been a whip-round. It's *everybody*. It's everybody you ever broke anything of.
+? bill
+- keep | Tell her that she should keep it.
+  thrupp: Could I? Only I've got so used to it.
+- thanks | Thank her for the pit.
+  thrupp: I've felt *terrible* about that pit.
+her: You were there for all of it, weren't you? Every bit. You should tell somebody. You should write it *down*.
+thrupp: Oh, I've got it written down.
+And I have. It's all on there. Every chair. How did you think I knew?
+So I tell it, now. I've told it in forty taverns, and it gets a bit bigger. And tonight you've come in out of the rain, the pair of you, with that box on your back, and asked if anyone was sitting here.
+her: It was a *swan*, that goose. I've always said.
+She's got her head on your shoulder, and her boots up on my satchel. And you've let me get the whole way through to the end, and you haven't put me right once.
+*Ting.*
+thrupp: Well, that's me told. Landlady! The usual, for my friends!
+landlady: And what'll I put it under?
+thrupp: One ending. Happy.
+
+# after/1 | One chair
+You've got a porch. She's been out since breakfast, shouting at people.
+her: You're holding it *wrong*! It's the *other* end! What's she doing? What's she *doing*?
+There's a hero in the road, all new, with a sword as long as she is.
+? hero
+- lesson | Send {her} down to help.
+  There's a lot of clanging. She comes back up pink, and lets herself down into the chair, and there's only the one chair, and you're in it.
+  her: She's rubbish. She's going to be *wonderful*. I told her to come back on Thursday, and bring a better *hat*.
+- pie | Take the hero some pie.
+  She's walked all night. She'd heard there was a woman here who wasn't ever frightened.
+  her: Who told you *that*? Sit down. Budge up, {name}. I'm going to tell you about a ham.
+
+# after/2 | Turnips
+You did grow turnips. They've come up.
+her: What have you been *feeding* them?
+gall: It's as big as a *cow*. Is it safe? Has it got a name?
+It takes all of you to get it out.
+her: I've got the turnip! Who's got *me*? Has somebody got {name}? Who's got the *captain*?
+reeve: The *goose* has!
+You all go over backwards. It's a very old story, and I'd like it to be known we did it first.
+? turnip
+- show | Enter it in the show.
+  It came second. There was a marrow. {her} has written to the *judges*.
+- soup | Make soup.
+  her: That'd be from the one the reeve gave you. For your *cough*. It'd be its granddaughter.
+  She gives you the first bowl, and she doesn't make a joke about it.
+
+# after/3 | The box
+You take the lid off it, some nights. It's got a cushion, now.
+It isn't ringing. It hasn't got anything to ring *at*, these days.
+her: Do you think it's *bored*? It looks bored. We should take it out more. We could take it to a *wedding*.
+? box
+- ask | Ask it.
+  *Ting.* It's very small. It's sort of a yawn.
+- lap | Put it on her lap.
+  She strokes it. She doesn't notice she's doing it.
+  her: I spy, with my little eye, something beginning with *W*.
+her: You know what, though? It picked *you* first. Everyone always says how it picked me. It was in a *hatbox*, on your knee. It'd already gone and got what it wanted.
+Then she remembers that there's pie. You can hear her, all down the passage.
+her: Who's had the *crust*?

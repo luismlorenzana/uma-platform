@@ -60,9 +60,9 @@ function within(root, path) {
   return suffix !== '..' && !suffix.startsWith('../') && !suffix.startsWith('..\\') && !isAbsolute(suffix)
 }
 
-function verifiedStableAlbums(root, data, file) {
-  const previous = readFileSync(file, 'utf8')
-  const index = JSON.parse(previous.replace(/^\uFEFF/, ''))
+/** Every official character's album in one world: always `actors/<her id>`, never a folder named for a role (UC60). */
+export function characterAlbums(root, data) {
+  const index = read(join(root, 'ranker/character-index.json'))
   if (index.kind !== 'ranker-albums' || index.actorLayout !== 'stable-id' ||
       index.franchiseRevision !== data.source.rankerRevision || !Array.isArray(index.officialBoards)) {
     throw new Error('Refresh the installed stable-ID albums in Art Authoring before exporting the Ranker handoff.')
@@ -83,46 +83,7 @@ function verifiedStableAlbums(root, data, file) {
     folders.set(member.identity, folder)
   }
   if (folders.size !== data.actors.size) throw new Error('The stable-ID index is missing official albums.')
-  return { file, previous, next: previous, folders, handoff: join(root, 'ranker/handoff') }
-}
-
-function projectAlbums(root, data) {
-  const stable = join(root, 'ranker/character-index.json')
-  if (existsSync(stable)) return verifiedStableAlbums(root, data, stable)
-  const file = join(root, 'cast/ranker-albums.json')
-  const previous = readFileSync(file, 'utf8')
-  const index = JSON.parse(previous.replace(/^\uFEFF/, ''))
-  if (index.kind !== 'ranker-albums' || index.franchiseRevision > data.source.rankerRevision || !Array.isArray(index.franchiseBoards)) {
-    throw new Error('Use an installed Art Authoring album index at or before the supplied Ranker revision.')
-  }
-  const stored = new Map()
-  for (const [album, members] of Object.entries(index.albums ?? {})) {
-    for (const member of members) if (!stored.has(member.identity)) stored.set(member.identity, { ...member, album })
-  }
-  for (const { members } of index.franchiseBoards) for (const member of members) stored.set(member.identity, member)
-  const folders = new Map(), roster = realpathSync(root)
-  const franchiseBoards = data.franchiseRankings.map(({ id: board, label, tiers }) => ({
-    id: board, label, tierLabels: Object.fromEntries(tiers.map(({ tier, label }) => [tier, label])),
-    members: tiers.flatMap(({ tier, slots }) => slots.flatMap(({ spot, pick }) => {
-      if (!pick) return []
-      const member = stored.get(pick.identity)
-      const folder = member?.folder ?? 'franchise-cast/' + pick.identity
-      const safe = typeof folder === 'string' && !forbidden.test(folder) && folder.split('/').every(part => id.test(part))
-      const directory = safe ? resolve(root, folder) : null
-      const real = directory && existsSync(directory) ? realpathSync(directory) : null
-      if (!real || !within(roster, real) || forbidden.test(real.replaceAll('\\', '/'))) return []
-      if (!member) {
-        const card = join(real, 'character.json')
-        if (!existsSync(card) || read(card).id !== pick.identity) return []
-      }
-      folders.set(pick.identity, folder)
-      return [{ ...(member ?? { identity: pick.identity, key: pick.identity, folder, album: 'franchise' }), name: pick.name, tier, spot,
-        franchiseReference: { art: pick.art ?? '', face: pick.face ?? '', release: data.source.masterRelease } }]
-    })),
-  }))
-  if ([...data.actors.keys()].some(identity => !folders.has(identity))) throw new Error('An official actor is missing its local Art Authoring album.')
-  return { file, previous, next: json({ ...index, franchiseRevision: data.source.rankerRevision, franchiseBoards }), folders,
-    handoff: join(root, 'cast/ranker-handoff') }
+  return folders
 }
 
 function replaceCurrent(file, previous, next) {
@@ -193,11 +154,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.ar
   const workspace = resolve(values.workspace ?? join(platform, '..'))
   const data = officialAuthoringData(read(resolve(values.plan ?? join(platform, 'content/authoring/ranker/plan.json'))))
   const root = world => join(workspace, 'uma-art-authoring/content', world, 'roster')
-  const indexes = worlds.map(world => [world, projectAlbums(root(world), data)])
-  if (!values['dry-run']) for (const [, { file, previous, next }] of indexes) replaceCurrent(file, previous, next)
-  const folders = Object.fromEntries(indexes.map(([world, index]) => [world, index.folders]))
-  const result = Object.fromEntries(indexes.map(([world, index]) => [world, publish(
-    index.handoff, data, { [world]: folders[world] }, world === 'uma-cyberpunk', values['dry-run'],
+  const folders = Object.fromEntries(worlds.map(world => [world, characterAlbums(root(world), data)]))
+  const result = Object.fromEntries(worlds.map(world => [world, publish(
+    join(root(world), 'ranker/handoff'), data, { [world]: folders[world] }, world === 'uma-cyberpunk', values['dry-run'],
   )]))
   result.story = publish(join(workspace, 'uma-story-authoring/content/ranker-handoff'), data, folders, true, values['dry-run'])
   console.log(json({ ...data.source, dryRun: Boolean(values['dry-run']), ...result }).trim())

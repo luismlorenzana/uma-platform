@@ -2,14 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFile, realpath } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
 
-const lanes = [
-  ['characters', 'uma', /^characters\/[a-z0-9-]+$/],
-  ['bosses', 'human', /^enemies\/cast\/tier-[1-9][0-9]*\/[a-z0-9-]+\/[a-z0-9-]+$/],
-  ...(['elf', 'tiefling', 'aasimar'] as const).map((lane, i) => [
-    (['elves', 'tieflings', 'aasimar'] as const)[i]!, lane, /^enemies\/lieutenants\/cast\/tier-[1-9][0-9]*\/[a-z0-9-]+\/[a-z0-9-]+$/,
-  ] as const),
-] as const
-
+const groups = ['uma', 'gen', 'hsr', 'wuwa', 'zzz'] as const
 const idPattern = /^[a-z0-9][a-z0-9-]{0,99}$/
 const neutralOutfits = new Set(['neutral-villager-base', 'quest-villager-base'])
 const reserved = /(?:^|\/)(?:owner-private|owner-only|private-variants|private-art-outbox|art-private)(?:\/|$)|\.private\./i
@@ -25,7 +18,7 @@ function safe(relativePath: string) {
   }
 }
 
-/** Read only normal Character Art folders listed in the current ranked album index. */
+/** Read only normal Character Art folders of the five groups in the roster index. */
 export async function buildQuestPortraitPack(root: string, crop: (png: Uint8Array, closeUp: true) => Promise<Uint8Array>) {
   const physicalRoot = await realpath(root)
   if (reserved.test(physicalRoot.split(sep).join('/'))) throw new Error('Expected a normal Quest authoring folder.')
@@ -41,19 +34,20 @@ export async function buildQuestPortraitPack(root: string, crop: (png: Uint8Arra
     try { return object(JSON.parse((await read(file)).toString('utf8').replace(/^\uFEFF/, ''))) }
     catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return {}; throw error }
   }
-  const albums = await readJson('cast/ranker-albums.json')
-  if (albums.schemaVersion !== 1 || albums.kind !== 'ranker-albums' || typeof albums.revision !== 'number' || !Number.isSafeInteger(albums.revision)) {
-    throw new Error('Expected the current ranked Quest album index.')
+  const roster = await readJson('ranker/character-index.json')
+  if (roster.schemaVersion !== 1 || roster.kind !== 'ranker-albums' || roster.actorLayout !== 'stable-id' || !Number.isSafeInteger(roster.franchiseRevision)) {
+    throw new Error('Expected the current Quest roster index.')
   }
-  const portraits: { identity: string; lane: typeof lanes[number][1]; path: string; sourceSha256: string }[] = []
+  const boards = new Map(records(roster.officialBoards).map(board => [board.id, records(board.members)]))
+  const portraits: { identity: string; group: typeof groups[number]; path: string; sourceSha256: string }[] = []
   const images = new Map<string, Uint8Array>()
   const seen = new Set<string>()
-  for (const [album, lane, folderPattern] of lanes) {
-    const members = records(object(albums.albums)[album])
-    if (!members.length) throw new Error('The Quest album index must include all five lanes.')
+  for (const group of groups) {
+    const members = boards.get(group) ?? []
+    if (!members.length) throw new Error('The Quest roster index must include all five groups.')
     for (const { identity, folder } of members) {
-      if (typeof identity !== 'string' || !idPattern.test(identity) || typeof folder !== 'string' || !folderPattern.test(folder) || seen.has(identity)) {
-        throw new Error('Invalid or repeated identity in ranked Quest albums.')
+      if (typeof identity !== 'string' || !idPattern.test(identity) || typeof folder !== 'string' || folder !== 'actors/' + identity || seen.has(identity)) {
+        throw new Error('Invalid or repeated identity in the Quest roster.')
       }
       seen.add(identity)
       const actor = await readJson(`${folder}/character.json`)
@@ -78,8 +72,8 @@ export async function buildQuestPortraitPack(root: string, crop: (png: Uint8Arra
       const bytes = await crop(png, true)
       const path = `quest-portraits/images/neutral.${hash(bytes)}.webp`
       images.set(path, bytes)
-      portraits.push({ identity, lane, path, sourceSha256: asset.sha256 })
+      portraits.push({ identity, group, path, sourceSha256: asset.sha256 })
     }
   }
-  return { index: { schemaVersion: 1, kind: 'quest-ranker-portraits', sourceRevision: albums.revision, portraits }, images }
+  return { index: { schemaVersion: 1, kind: 'quest-ranker-portraits', sourceRevision: Number(roster.franchiseRevision), portraits }, images }
 }

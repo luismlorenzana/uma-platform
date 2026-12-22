@@ -55,7 +55,7 @@ const writes = await Promise.all(franchises.map(async franchise => {
     throw new Error('The crossover catalog must match its verified women-only source roster.')
   }
   const [current, assets] = await Promise.all([
-    metadata(path), listObjects(cloud, bucket, { prefix: 'ranker/assets/enemies/' + IMPORT_PREFIX[franchise] }),
+    metadata(path), listObjects(cloud, bucket, { prefix: 'ranker/assets/cast/' + IMPORT_PREFIX[franchise] }),
   ])
   if (current) {
     const previous = parseEnemyImport(JSON.parse(Buffer.from(await download(path, current.generation)).toString('utf8')))

@@ -1,5 +1,5 @@
-// Uma Ranker's API (RK1): its routes, its store and catalog, and its enemy art served from its own store as a private
-// pack (`/api/ranker/content/assets/enemies/…`, hash-named files only).
+// Uma Ranker's API (RK1): its routes, its store and catalog, and the cast's source pictures served from its own store as a
+// private pack (`/api/ranker/content/assets/cast/…`, hash-named files only).
 import { resolve } from 'node:path'
 import { DirectoryFileSource, DirectoryReleaseSource, fileSource, PrivatePackModule, type FileSource } from '@luismlorenzana/uma-server/content'
 import { Module } from '@nestjs/common'
@@ -24,7 +24,7 @@ const previewBlobs = process.env.RANKER_PREVIEW_ROOT && !process.env.CONTENT_BUC
 const assets: FileSource = { read: async (path) => (await blobs.read(path))?.bytes ?? null }
 const release = (): FileSource =>
   fileSource({ bucket: process.env.MASTER_BUCKET, dir: resolve(process.cwd(), process.env.MASTER_DIR ?? '../../content/release') }, (dir) => new DirectoryReleaseSource(dir))
-const portraitFiles = (prefix: 'art' | 'enemy-art' | 'character-art', dir: string): FileSource =>
+const portraitFiles = (prefix: 'art' | 'character-art', dir: string): FileSource =>
   publishedArtMedia(prefix, new DirectoryFileSource(resolve(process.cwd(), dir)))
 const master = release()
 const characterArt = portraitFiles('character-art', process.env.CHARACTER_ART_DIR ?? '../../../uma-art-authoring/content/published/character-art')
@@ -33,7 +33,6 @@ const portraits = new RankerPortraits({
   master: { read: (path) => master.read(`files/${path}`) },
   ranker: assets,
   art: portraitFiles('art', process.env.ART_DIR ?? '../../../uma-art-authoring/content/published/art'),
-  'enemy-art': portraitFiles('enemy-art', process.env.ENEMY_ART_DIR ?? '../../../uma-art-authoring/content/published/enemy-art'),
   'character-art': characterArt,
 })
 const pack: FileSource = { read: (path) => {
@@ -43,7 +42,7 @@ const pack: FileSource = { read: (path) => {
 
 @Module({
   imports: [PrivatePackModule.forRoot({ route: 'ranker/content', source: pack, allow: [
-    /assets\/enemies\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, BASE_ART_PORTRAITS, PORTRAIT_PACK_ALLOW,
+    /assets\/cast\/[a-z0-9-]+-(face|art|splash)\.[a-f0-9]{8}\.webp/, BASE_ART_PORTRAITS, PORTRAIT_PACK_ALLOW,
     'quest-portraits/index.json', FARM_SPRING_IMAGE, /quest-portraits\/images\/neutral\.[a-f0-9]{64}\.webp/,
   ] })],
   controllers: [RankerController],

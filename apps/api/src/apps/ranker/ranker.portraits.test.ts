@@ -20,7 +20,7 @@ describe('Ranker portraits', () => {
     const raw = await sharp({ create: { width: 128, height: 192, channels: 3, background: '#224422' } }).png().toBuffer()
     const art = { read: vi.fn(async (_path: string) => raw) }
     const other = { read: vi.fn(async (_path: string) => null) }
-    const portraits = new RankerPortraits({ art, master: other, ranker: other, 'enemy-art': other, 'character-art': art })
+    const portraits = new RankerPortraits({ art, master: other, ranker: other, 'character-art': art })
     const path = 'portraits/v1/face/art/universes/cyberpunk/images/test-look.0123456789abcdef.webp'
     const [first, second] = await Promise.all([portraits.read(path), portraits.read(path)])
     expect(first).toBe(second)
@@ -34,9 +34,9 @@ describe('Ranker portraits', () => {
     const raw = await sharp({ create: { width: 144, height: 216, channels: 3, background: '#335544' } }).png().toBuffer()
     const base = { read: vi.fn(async (_path: string) => raw) }
     const missing = { read: async () => null }
-    const portraits = new RankerPortraits({ 'character-art': base, art: missing, ranker: missing, master: missing, 'enemy-art': missing })
-    const file = 'uma-quest/devil/base-art/images/test-neutral.0123456789abcdef.png'
-    const url = 'portraits/v1/face/character-art/uma-quest/devil/base-art/images/test-neutral-png.0123456789abcdef.webp'
+    const portraits = new RankerPortraits({ 'character-art': base, art: missing, ranker: missing, master: missing })
+    const file = 'uma-quest/wuwa/base-art/images/test-neutral.0123456789abcdef.png'
+    const url = 'portraits/v1/face/character-art/uma-quest/wuwa/base-art/images/test-neutral-png.0123456789abcdef.webp'
     expect(safePackPath(url, [PORTRAIT_PACK_ALLOW])).toEqual({ path: url, immutable: true })
     expect(await portraits.read(url.replace('base-art', 'splash-art'))).toBeNull()
     const image = await portraits.read(url)
@@ -49,7 +49,7 @@ describe('Ranker portraits', () => {
     const pathFor = (folder: string, name: string, extension = 'png') => `${folder}/images/${name}.${sha256.slice(0, 16)}.${extension}`
     const albums = new Map([
       ['uma-cyberpunk/uma/base-art', [['Ship operating', 'ship'], ['Evangelion-style pilot suit', 'pilot']]],
-      ['uma-quest/devil/base-art', [['Battle outfit', 'battle'], ['Tiefling Villager', 'villager']]],
+      ['uma-quest/wuwa/base-art', [['Battle outfit', 'battle'], ['Tiefling Villager', 'villager']]],
       ['uma-farm/uma/base-art', [['Festival', 'festival'], ['Farm Work', 'farm-work'], ['Spring (True Base)', 'spring']]],
     ])
     const source = { read: vi.fn(async (file: string) => {
@@ -65,7 +65,7 @@ describe('Ranker portraits', () => {
     const catalog = await new RankerPortraitCatalog(source).read()
     expect(JSON.parse(new TextDecoder().decode(catalog)).portraits).toEqual(expect.arrayContaining([
       { identity: 'unit-1', world: 'uma-cyberpunk', path: pathFor('uma-cyberpunk/uma/base-art', 'pilot') },
-      { identity: 'unit-1', world: 'uma-quest', path: pathFor('uma-quest/devil/base-art', 'villager') },
+      { identity: 'unit-1', world: 'uma-quest', path: pathFor('uma-quest/wuwa/base-art', 'villager') },
       { identity: 'unit-1', world: 'uma-farm', path: pathFor('uma-farm/uma/base-art', 'spring') },
     ]))
     const path = 'farm-spring-portraits/images/spring.' + sha256 + '.webp'

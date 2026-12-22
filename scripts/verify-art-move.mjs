@@ -85,7 +85,7 @@ const report = moves.flatMap(move => {
   const row = priorRows.get(move.from)
   if (row?.proof === 'existing-canonical') {
     if (row.to !== move.to || row.bytes !== move.bytes || row.sha256 !== move.sha256) {
-      throw new Error('An existing canonical art object changed identity or role')
+      throw new Error('An existing canonical art object changed identity or group')
     }
     return [{ ...move, generation: '0', proof: row.proof }]
   }

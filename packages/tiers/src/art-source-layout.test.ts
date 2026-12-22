@@ -4,7 +4,7 @@ import { artSourceWorld, parseArtSourceLayout } from './art-source-layout.js'
 const sha256 = 'b'.repeat(64)
 const name = `look.${sha256.slice(0, 16)}.png`
 const from = 'enemy-art/cyberpunk/images/' + name
-const to = 'character-art/uma-cyberpunk/human/base-art/images/' + name
+const to = 'character-art/uma-cyberpunk/gen/base-art/images/' + name
 const move = { from, to, sha256, bytes: 40 }
 const layout = (moves: unknown[]) => ({ schemaVersion: 1, kind: 'uma-art-source-layout', world: 'uma-cyberpunk', moves })
 
@@ -16,9 +16,14 @@ describe('published character art relinking', () => {
     expect(artSourceWorld(from)).toBe('uma-cyberpunk')
   })
 
+  it('still reads a copy in a retired role folder, until those are cleared (UC60)', () => {
+    const old = { ...move, to: to.replace('/gen/', '/human/') }
+    expect(parseArtSourceLayout(layout([old]), 'uma-cyberpunk').from.get(from)).toEqual(old)
+  })
+
   it.each([
     { to: to.replace('uma-cyberpunk', 'uma-farm') },
-    { to: to.replace('/human/', '/private/') },
+    { to: to.replace('/gen/', '/private/') },
     { from: from.replace('/images/', '/private/images/') },
     { from: from.replace(name, 'private.' + name) },
     { to: to.replace(name, 'different' + name) },

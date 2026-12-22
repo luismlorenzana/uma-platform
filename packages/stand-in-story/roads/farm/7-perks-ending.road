@@ -1,0 +1,101 @@
+% Uma Farm · four perk lines, her ending and life after it.
+
+# perk/friend | Her early perk
+her: You're not getting flattened on my street. Get behind me, and mind the kerb.
+
+# perk/trusted | Her middle perk
+her: I've had my go. You take this one, love, and make it *loud*!
+
+# perk/dating | Her romance perk
+her: I've got somebody to get home to, so I'd be obliged if you'd all fall down.
+
+# perk/true-love | Her top perk
+her: Lantern up, my love. Let's have every light in the place on.
+
+# ending | Lamp Twenty-Two
+@sound music/street
+She reads the mayor's post at breakfast. It isn't allowed. She says that if they'd wanted it private they shouldn't have written it so interestingly.
+her: Bins. Bins. A poem about bins. Oh.
+She's stopped. She's got a piece of blue paper.
+her: "I am writing with regard to Lamp Twenty-Two." It's the river side. It's been out for years, same as mine was. It's only her second letter, look, she's still being *polite*.
+She reads it through again. Then she gets up without finishing her toast, and you know where she's going, and you go and fetch the ladder.
+You take it on the tram. Juno Bristow charges it half fare. It's a long way across the city.
+her: Mind your heads. Sorry. Mind your, sorry, was that your *good* one?
+Lamp Twenty-Two is outside a shut-up chandler's, at a corner, where the wind comes in off the water. There's a woman there already. She's standing on a kitchen chair, and she's hitting the lamp with a slipper.
+chandler: You're late. Hold this.
+{her} holds it. She looks at the slipper in her hand. She doesn't say anything at all, but both her ears are standing straight up, and she's got tears in her eyes, and she's never looked so happy in her life.
+? ladder
+- hold | Hold the ladder.
+  It's what you're for. You've had practice.
+- introduce | Introduce your wife.
+  her: Don't listen to {them}, I'm the electrician.
+chandler: It won't work, you know. It's the wrong fitting. The council's got to change it, and then the trams say it's *theirs*.
+her: I know what the council's got to do. I'm married to it.
+She puts her hand in her pocket and brings out something small, done up in paper, like an egg. It's the one she lent you, that first day. It's been on the mantelpiece next to the clock ever since the wedding, in case of a really dark one.
+? bulb
+- sure | Ask her if she's sure.
+  her: It's no good to anyone on a *mantelpiece*.
+- lantern | Say nothing, and lift the lantern so she can see.
+  her [tender]: There you are. That's the way.
+She does something to the fitting with a hairpin that isn't in any of the forms.
+her: Stand back a bit. No, more than that.
+@sound effect/lamp.on
+There's a bang. And then Lamp Twenty-Two comes on, warm, about the colour of toast, and you can see the whole corner: the step, the wet cobbles, a cat, and a woman in one slipper with her hand on her heart.
+Up above, a window opens. Somebody leans out to see. She hasn't got a cushion yet.
+her: You want to get yourself a cushion, love.
+You could've had the tram home. You walk. It's the long way, along the river and up through the market, and there's a light at every corner.
+her: Nineteen. Evening, nineteen. Eighteen, you want a wash. Oh, *there* she is. Hello, Nine. We've been to see a friend of yours.
+Then you're home, on your own step, with your hands full. The ladder. The slipper.
+her: I've still got her slipper! I'll have to go back. What a shame.
+The lantern. You stand there in the hall with it as you've stood in every hall in this city since the first morning, looking round for somewhere to put it.
+@if piece/gift/4 = played
+  She reaches past you. She takes it out of your hand and hangs it up on the hook by the door, the brass one she walked back four stops for.
+@else
+  There's a hook by the door. It's brass, and it's new, and she's been waiting for you to see it since Tuesday. She takes the lantern out of your hand, and hangs it up.
+It fits. It swings once and stops.
+her [tender]: There. That's where it goes.
+
+# after/1 | A bird in the house
+Geoffrey's moved in. Nobody asked him. He was on the step, and then he was in the hall, and now he's got a shelf.
+% he = Geoffrey the pigeon
+her: He looks at me when I'm getting dressed.
+You say that he looks at you, too.
+her: Yes, but he looks at you as if you'd *do*. He looks at me as though he remembers somebody better. Shift over. You've got all the blanket, and that bird's judging us.
+? bird
+- shelf | Turn Geoffrey to face the wall.
+  He turns himself round again. You can hear his feet, very slowly, in the dark.
+- blanket | Give her the blanket.
+  She takes all of it. A minute later she gives you back exactly half, and then herself.
+
+# after/2 | With regard to
+You've had words. It was about whose turn it was, and it's got a good deal bigger than that. You go to the office with your jaw set.
+There's a letter in the tray.
+her: "Dear Mayor. I am writing with regard to this morning. I was tired, and I was wrong about the bucket. I'm not wrong about the towels. Yours, still."
+? reply
+- reply | Write back on the proper paper.
+  You do it in council language, in three paragraphs, with a reference number. You concede the towels. It goes by the second tram.
+- home | Go home. Now, in the middle of the morning.
+  She's on the step. She's got her outdoor shoes on. She'd been coming to you.
+  her: I'd have run, but I'd got to thinking about what I was going to say, and I kept having to stop.
+You keep them all, those letters. There's a box. There'll be a fair few, in the end, and you wouldn't part with one.
+
+# after/3 | A really dark one
+The power's gone. It's the whole quarter this time, there's a storm on, and it's as dark as the inside of a hat.
+her: Don't move. You always move, and then there's the table.
+You stand still. You hear her coming, across the kitchen, sure as anything. She's got one hand along the wall, then she's got it along you.
+her: We gave the spare one away.
+her: I'm not even sorry! Isn't that awful? I'd do it again. Oh, *look*.
+There's one light. It's a long way down, across all those black roofs, and it's no bigger than a crumb. She counts along with a finger on the glass.
+her: That's never Twenty-Two. How's *that* still going?
+She leans back against you, and you put your arms round her, and the two of you stand at the window in the dark and look at it.
+
+% The first fight, for the Farm's RPG: one line each, once.
+
+# battle/first-bloom | Her first colour
+her: What's this? Is this *me*? Oh, I could get used to this!
+
+# battle/first-again | Go again
+her: She's down, and I'm still *going*! Who's next?
+
+# battle/first-hint | After a loss
+her: The big one swings back first. It shows off. Get it *then*.

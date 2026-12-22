@@ -1,18 +1,16 @@
 import { UMA_TIERS, batchOf, isUmaTier, type BoardState, type BoardStates, type TierCatalog, type UmaTier } from './model.js'
 import { isMainRank, RANKER_BANDS, RANKER_MAIN_BANDS, RANKER_SLOT } from './ranker-bands.js'
 import { identityByOutfit, type UmaProfiles } from './profiles.js'
-import { pools, rankedIdentities } from './plan.js'
-import { QUEST_MEMBER_IDS, QUEST_PEOPLES, emptyQuestParty, parseQuestCast, questAnchors, questCandidates, type QuestCast } from './quest-cast.js'
 import { FRANCHISE_RANKINGS, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, parseFranchiseRankings,
   validateFranchiseRankings, type FranchiseExclusions, type FranchiseRankingState } from './ranker-franchises.js'
 
+/**
+ * The saved file's lanes. Only `uma` is still ranked, as the UMA group's own outfits. The other five hold the picks of the
+ * role lists retired by UC60: they stay in the file as history, and no page or plan shows them.
+ */
 export const CANON_LANES = [
-  { id: 'uma', section: 'uma', label: 'Uma' },
-  { id: 'human', section: 'human', label: 'Human' },
-  { id: 'elf-a', section: 'elf', label: 'Elf' },
-  { id: 'elf-b', section: 'tiefling', label: 'Devil' },
-  { id: 'elf-c', section: 'aasimar', label: 'Angel' },
-  { id: 'enemies', section: 'enemies', label: 'Enemies' },
+  { id: 'uma', section: 'uma' }, { id: 'human', section: 'human' }, { id: 'elf-a', section: 'elf' },
+  { id: 'elf-b', section: 'tiefling' }, { id: 'elf-c', section: 'aasimar' }, { id: 'enemies', section: 'enemies' },
 ] as const
 
 export type CanonLane = typeof CANON_LANES[number]['id']
@@ -332,58 +330,9 @@ export function umaBoardWithCanon(board: BoardState, canon: RankerCanon): BoardS
 export const boardsWithCanon = (states: BoardStates, canon: RankerCanon | null | undefined): BoardStates =>
   canon ? { ...states, umas: umaBoardWithCanon(states.umas, canon) } : states
 
-/** Seed the Quest cast at cutover from the four authored allies at each Uma slot. */
-export function questAtCanonCutover(canon: RankerCanon, catalog: TierCatalog, raw: BoardStates, profiles: UmaProfiles, previous: QuestCast): QuestCast {
-  const states = boardsWithCanon(raw, canon)
-  const ranked = rankedIdentities(catalog, states, profiles)
-  const candidates = new Map(questCandidates(catalog, states, profiles, pools(catalog, states, profiles)).map((candidate) => [candidate.id, candidate]))
-  const owners = identityByOutfit(catalog, profiles)
-  const prior = new Map(previous.parties.map((party) => [party.uma, party]))
-  const categories = { ...previous.categories }
-  for (const party of prior.values()) {
-    for (const pick of Object.values(party.members)) if (pick) delete categories[pick.id]
-  }
-  const parties = questAnchors(ranked).map(({ uma, tier }) => {
-    const slot = sortedSlots(canon.state.slots.uma, tier).find(([, id]) => owners.get(Number(id))?.id === uma.id)?.[0] as CanonSlot | undefined
-    if (!slot) return invalid('A Quest party has no canon Uma slot.')
-    const party = emptyQuestParty(uma.id), former = prior.get(uma.id)
-    party.antagonists.uma = former?.antagonists.uma ?? null
-    for (const { id: people } of QUEST_PEOPLES) {
-      const lane = CANON_LANES.find(({ section }) => section === people)!.id
-      const id = canon.state.slots[lane][slot]
-      if (!id) continue
-      const candidate = candidates.get(id)
-      if (!candidate) return invalid(`Quest ally ${id} is missing from the source catalog.`)
-      party.members[people] = { id, board: candidate.board, tier: candidate.tier }
-      const oldRole = QUEST_PEOPLES.find(({ id: role }) => former?.members[role]?.id === id)?.id
-      party.antagonists[people] = oldRole && former ? former.antagonists[oldRole] : null
-      categories[id] = people
-    }
-    return party
-  })
-  const rivals = (list: QuestCast['parties']) => list.flatMap((party) => QUEST_MEMBER_IDS.flatMap((id) =>
-    party.antagonists[id] ? [party.antagonists[id]!.id] : [])).sort()
-  if (JSON.stringify(rivals(parties)) !== JSON.stringify(rivals(previous.parties))) {
-    return invalid('The canon changes a Quest party with a personal antagonist. Preserve that pairing before cutover.')
-  }
-  return parseQuestCast({ ...previous, revision: previous.revision + 1, updatedAt: canon.publishedAt, categories, parties })
-}
-
 export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: UmaProfiles) {
   const entries = canonEntries(catalog, profiles)
-  const allyPicks = new Set(CANON_LANES.slice(1, 5).flatMap(({ id }) => Object.values(canon.state.slots[id]).filter(isId)))
   const resolve = (id: string) => entries.get(id) ?? invalid(`Unknown canon pick ${id}`)
-  const lanes = CANON_LANES.map(({ id, section, label }) => {
-    const assigned = new Set(Object.values(canon.state.slots[id]).filter(isId))
-    const excluded = new Set(canon.state.excluded[id])
-    const tiers = RANKER_BANDS.map(({ id: tier, label, kind }) => ({
-      tier, label, kind,
-      slots: sortedSlots(canon.state.slots[id], tier).map(([at, pick]) => ({ spot: Number(at.split(':')[1]), pick: pick ? resolve(pick) : null })),
-    }))
-    const shortlist = canon.candidates[id].filter((pick) => !assigned.has(pick) && !excluded.has(pick) &&
-      (id === 'uma' || id === 'enemies' || !allyPicks.has(pick))).map(resolve)
-    return { id: section, label, tiers, shortlist, notUsing: [...excluded].map(resolve) }
-  })
   const assigned = franchiseAssignments(canon.state)
   const franchiseRankings = FRANCHISE_RANKINGS.map(({ id, label, source }) => {
     const slots = franchiseSlots(canon.state, id)
@@ -397,7 +346,7 @@ export function canonPlan(canon: RankerCanon, catalog: TierCatalog, profiles: Um
   const officialRoster = franchiseRankings.map(({ id, label, franchise, tiers }) => ({
     id, label, franchise, tiers: tiers.filter(({ kind }) => kind === 'tier'),
   }))
-  return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, rankBands: RANKER_BANDS, lanes, franchiseRankings,
+  return { schemaVersion: 1 as const, revision: canon.revision, publishedAt: canon.publishedAt, rankBands: RANKER_BANDS, franchiseRankings,
     officialRoster,
     ...canonRelationshipPlan(canon.state, entries),
     artBatches: canon.batches }

@@ -1,6 +1,6 @@
 // The Ranker's routes (RK1), under /api/ranker, behind the owner guard like every route.
 import { BadRequestException, Body, ConflictException, Controller, Get, HttpCode, Inject, NotFoundException, Param, Post, Put } from '@nestjs/common'
-import { boardOf, boardsWithCanon, BOARDS, inBatch, inCast, isCastGame, isEnemyRankGame, pools, rankedIdentities, type BoardId } from '@uma-platform/tiers'
+import { boardsWithCanon, FRANCHISE_RANKINGS, franchiseAssignments, inBatch, rankedIdentities } from '@uma-platform/tiers'
 import { CatalogService } from './catalog.service'
 import { RankerConflict, RankerInvalid, RankerStore } from './ranker.store'
 
@@ -19,29 +19,22 @@ async function guarded<T>(work: () => Promise<T>): Promise<T> {
 export class RankerController {
   constructor(@Inject(RANKER_STORE) private readonly store: RankerStore, @Inject(RANKER_CATALOG) private readonly catalogs: CatalogService) {}
 
-  /** Everything the pages draw: the catalog, every board, the profiles, each game's enemy casting, the imports. */
+  /** Everything the pages draw: the catalog, the sisters' profiles and the five boards. */
   @Get()
   async all() {
-    const [loaded, states, profiles, casts, quest, canon] = await Promise.all([
-      this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.casts(), this.store.quest(), this.store.canon(),
-    ])
-    return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, states, profiles: profiles.profiles, casts,
-      quest: quest.cast, canon: canon.canon, imports: loaded.imports,
-      ...(!canon.canon && { partyCanon: await this.store.partyCanon() }) }
+    const [loaded, { profiles }, { canon }] = await Promise.all([this.catalogs.get(), this.store.profiles(), this.store.canon()])
+    return { release: loaded.catalog.release, builtAt: loaded.builtAt, catalog: loaded.catalog, profiles, canon, imports: loaded.imports }
   }
 
   /** A few numbers for the home tile (AP4). */
   @Get('summary')
   async summary() {
     const [loaded, raw, { profiles }, { canon }] = await Promise.all([this.catalogs.get(), this.store.boards(), this.store.profiles(), this.store.canon()])
-    const states = boardsWithCanon(raw, canon)
-    const all = pools(loaded.catalog, states, profiles), tiers = new Map(states.umas.entries.map((e) => [e.id, e.tier]))
-    const batched = all.umas.filter((m) => inCast('umas', tiers.get(m.id))).length
-    const umas = rankedIdentities(loaded.catalog, states, profiles).filter(inBatch).length
+    const umas = rankedIdentities(loaded.catalog, boardsWithCanon(raw, canon), profiles).filter(inBatch).length
     return [
-      { label: 'Umas in the 10 batches', value: String(umas) },
-      { label: `of ${all.umas.length} outfits in a batch`, value: String(batched) },
-      { label: 'boards', value: String(BOARDS.length) },
+      { label: 'characters on the five boards', value: String(canon ? franchiseAssignments(canon.state).size : 0) },
+      { label: 'Umas in the art batches', value: String(umas) },
+      { label: 'boards', value: String(FRANCHISE_RANKINGS.length) },
     ]
   }
 
@@ -72,57 +65,11 @@ export class RankerController {
     return guarded(async () => this.store.saveEnemyAuthoring(body, (await this.catalogs.get()).catalog))
   }
 
-  @Get('enemy-ranks/:game')
-  async enemyRanks(@Param('game') game: string) {
-    if (!isEnemyRankGame(game)) throw new NotFoundException({ error: 'No such enemy ranking board' })
-    return this.store.enemyRankData(game, (await this.catalogs.get()).catalog)
-  }
-
-  @Put('enemy-ranks/:game')
-  async saveEnemyRanks(@Param('game') game: string, @Body() body: unknown) {
-    if (!isEnemyRankGame(game)) throw new NotFoundException({ error: 'No such enemy ranking board' })
-    return guarded(async () => {
-      const { catalog } = await this.catalogs.get()
-      const saved = await this.store.saveEnemyRanks(game, body, catalog)
-      await this.store.writePlan(catalog)
-      return saved
-    })
-  }
-
   @Put('canon')
   async saveCanon(@Body() body: unknown) {
     return guarded(async () => {
       const { catalog } = await this.catalogs.get()
       const saved = await this.store.saveCanon(body, catalog)
-      await this.store.writePlan(catalog)
-      return saved
-    })
-  }
-
-  @Put('boards/:board')
-  async saveBoard(@Param('board') board: string, @Body() body: unknown) {
-    if (!boardOf(board)) throw new NotFoundException({ error: 'No such board' })
-    return guarded(async () => {
-      const { catalog } = await this.catalogs.get()
-      const saved = await this.store.saveBoard(board as BoardId, body, catalog)
-      await this.store.writePlan(catalog)
-      return saved
-    })
-  }
-
-  /** A game's enemy casting (P193): Uma Cyberpunk's Bosses and Sub-bosses, Uma by Uma. */
-  @Put('casts/:game')
-  async saveCast(@Param('game') game: string, @Body() body: unknown) {
-    if (game === 'quest') return guarded(async () => {
-      const { catalog } = await this.catalogs.get()
-      const saved = await this.store.saveQuest(body, catalog)
-      await this.store.writePlan(catalog)
-      return saved
-    })
-    if (!isCastGame(game)) throw new NotFoundException({ error: 'No such game' })
-    return guarded(async () => {
-      const { catalog } = await this.catalogs.get()
-      const saved = await this.store.saveCast(game, body, catalog)
       await this.store.writePlan(catalog)
       return saved
     })

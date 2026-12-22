@@ -1,0 +1,162 @@
+% Uma Cyberpunk · the calendar's moments. "@if tier = dating" is true from Dating up.
+
+# season/1 | Keel · fresh paint
+@place ring
+{season}. New year, dry dock, a gang of painters with a work order.
+docker: It says *all walls*. It says the ring corridor. It says grey.
+her: Not that bit.
+docker: That's the bit with *chalk* on it.
+ally1: That's structural chalk.
+ally2: You can't paint over that. It's holding the, what's it holding?
+ally3: Morale.
+docker: I've got a form here, signed by the Captain.
+Everybody looks at you.
+? paint
+- lose | Ask to see it. Lose it.
+  her: Oh, no. It's gone in the *paint*. What a shame. It was such a good form.
+- wall | Lean on the wall. All of it you can cover.
+  ally4: Budge up. I can do from here to the hatch.
+  There are thirty people leaning on that wall by lunch.
+docker: Fine! I'll go round it. What *is* it, anyway?
+her: It's how far it is.
+docker: How far what is?
+her: Well, it was going to be a number.
+
+# season/2 | Signal · the post
+{season}. The relay's in range for one day, and a year of post comes in at once.
+log: Four thousand, two hundred messages. Please do not all shout.
+ally2: Mine's from the *bank*!
+ally3: I've got one from me. I sent it to myself. It says *check the oven*.
+log: {her}. One message. Audio. Four seconds.
+She doesn't take it. She looks at it. She walks round the mess with it in her hand, twice.
+her: It's Noor. It's had to go through about nine people. She could've been arrested for that. Four seconds.
+? post
+- with | Ask if she wants somebody with her.
+  her: You press it. My thumb's gone stupid.
+- alone | Get up, and give her the room.
+  her: Where are you going? Sit *down*. I might need somebody to be brave at.
+There's a hiss. There's a burner going. Somebody's calling an order.
+noor: *Eat something.*
+Hiss.
+her [laughing]: That's *it*! That's all of it! Nine people risked their necks for that!
+She plays it again. She plays it eleven times. Then she goes and gets a bowl.
+
+# season/3 | Longlight · Bridge versus Galley
+@place ring
+{season}. The ship's in close to a star, and there's light to spare, so they have the games.
+ally1: Rules! Four a side, once round the ring each. The baton's a *ladle*, and if you drop it, Cook drops you.
+cook: Bridge has got {her} for the last lap, two pilots with a cold, and a gap. Who's your third?
+One after another, everybody looks at you.
+her: No. That's not fair on the ladle.
+? third
+- run | Say you'll run.
+  ally2: I've got four on the Captain being *sick*! Any takers?
+- time | Say you'll only keep the time.
+  log: Time is being kept. The Captain has been available since 1900.
+ally1: And there goes the Captain! Is that a run? What would you call that?
+ally4: It's got *elements*.
+ally2: Who's leaning on that switch? *That's the gravity!*
+Ninety people come off the floor. {her}'s waiting at the line, upside down, with one hand out.
+her: Give me the ladle! *Throw* it! You've got four seconds!
+? ladle
+- throw | Throw it.
+  It turns over, twice, very slowly. She takes it as if you'd passed her the salt.
+- carry | Swim for it.
+  her: You *idiot*. Let go. No, let *go*!
+The floor comes back. She lands running.
+cook: That's a foul! You can't win a race when there's no *down*!
+log: Bridge wins. By a ladle.
+her: That was the worst lap I've ever seen. I've watched it twice.
+
+# season/4 | Farwake · lights at a quarter
+@place mess
+{season}. The long dark bit. There's nothing out there for a month, so they turn the ship down to save it.
+cook: Mess is the only room with heat! Bring a mattress! Bring your *own* mattress!
+Ninety people on one floor. One lamp.
+ally1: Somebody tell a story.
+ally4: There was once a ship that went out, and nobody ever—
+ally2: *Not* that one!
+her: I'll do it. There was a woman who had a stall, and she only ever sold the one thing, and it was soup.
+ally3: What happened?
+her: Nothing. She just had a really good stall. Every morning it was there.
+It goes quiet. It's the right sort.
+ally2: What was in the soup?
+? story
+- ask | Ask who came to the stall.
+  her: Everybody. There was a courier. She had these *socks*.
+- blanket | Say nothing. Hold up the edge of your blanket.
+  She doesn't stop talking. She gets in. Her feet are like two spanners.
+her: And next to her, there was a door that never shut. Then there was a woman with a trumpet. Then a stair that nobody ever swept, and it was always somebody's *turn*.
+There's only you awake. She lowers her voice, and she goes on.
+
+# birthday | Statutory
+@sound place/mess
+0700.
+log: Crew notice. Today is the statutory birthday of {her}.
+her: *Log!*
+log: It is a requirement.
+her: I told you that in *confidence*! It was a security question!
+ally1: *It's your birthday?*
+ally2: *How long have we been aboard, and she's never*—
+ally4: *I said happy Tuesday to you. I said it an hour ago. You just said "thanks".*
+her: It isn't anything! Bridge, get off this channel! It's just a day I'm *older*!
+? birthday
+- order | Order the ship not to make a fuss.
+  ally3: *Aye, Captain. Define fuss.*
+- happy | Say happy birthday, on the open channel.
+  There's a pause, and then two clicks. Two means *come and get me*. You go down.
+By Free watch, there's a thing on the table in the mess. It's got a candle in it. It's a flare.
+cook: It's cake. It's made of what there was. Don't ask it any questions.
+her: Everybody's *looking*.
+ally1: That's how you can tell.
+There's a parcel, with nine different sorts of tape on.
+her: It's socks. It's *orange* socks.
+her: That's *Dace*. Who's got orange wool, on that *ramp*? She'll have had to... She's unpicked her *own*.
+She's having to look at the flare.
+ally3: Put them on, then, before the flare goes out.
+@if tier = dating
+  Later, she's got the socks on, and that's most of it. She's sitting up in your bunk with a plate.
+  her: There's a bit left. It's got a *screw* in it. Don't tell Cook, but it's the best one I ever had. You can have the screw.
+@else
+  Later, she's on the floor of {work} with her feet up on your stool, so she can see them.
+  her: You can tell people. If they ask. I don't mind it being a day.
+
+# festival/charter-day | The long table
+@place mess
+@sound place/mess
+The first of Keel. Everyone aboard sits down at once, at every table on the ship, end to end, out of the mess and halfway round the ring.
+cook: If anybody says *grey* tonight, she's washing up.
+Under the cloth there are names, scratched in with forks, and one with a drill.
+log: The Charter. Every name aboard. Please find yours. New hands, please add one.
+ally1: Who's *Big Pat*?
+cook: Before your time. You're in her seat. She'd have liked you, she liked them loud.
+her: There's one here that's only an *H*.
+cook: She got called away. She was always going to come back and finish it.
+They read them out. When it's one that isn't there, somebody down the table says *here* for her.
+log: Pat Osei.
+cook: Here.
+log: H.
+Nobody knew her. It's gone quiet, and it's gone on being quiet.
+her: Here.
+She's got a fork in her fist.
+her: There's a space there. I've been looking at it since the soup. If I put it on, it's *on*. You can't get that off.
+? name
+- fork | Pass her a better fork.
+  her: That's the Captain's one. It's got a *crest*. All right. Hold the table still.
+- yours | Show her where yours is.
+  her: That's tiny. That's the smallest one on here. You did that so that nobody'd *look*. Shove up, then, I'll go next to it.
+She does it in capitals, with her tongue out. Then she does two more, smaller, next to it.
+ally3: Who are those?
+her: That's Noor. And that's Dace. I know that they're not *aboard*. I'm saving them a seat.
+log: The Charter does not provide for that.
+? log
+- provide | Tell the log that it does now.
+  log: Noted. Noor. Dace.
+- here | Say "here."
+  And then {ally1}'s saying it, and then it's the whole of the table.
+  log: ...Noted.
+@if tier = dating
+  Your hand's on the table. She puts hers on it, in front of ninety people. It's still got the fork in it.
+  her: Is there pudding? I'm not *crying*. I want to know if there's pudding.
+@else
+  her: Right. Who's got the bread? I've come over all hungry.

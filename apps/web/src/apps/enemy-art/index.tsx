@@ -1,12 +1,6 @@
-// Uma Enemy Art (EA1, P183): the approved enemy looks, game by game, apart from Character Art.
-import { Route, Routes } from 'react-router'
+// Uma Enemy Art: the ranked enemies' albums (Queens, Heralds and Lieutenants of the 90-slot roster), never a Heroine (UC60).
 import { ArtLibrary } from '../../art-library/Library'
-import LegacyEnemyArt from './EnemyArtScreen'
 
 export default function EnemyArt() {
-  return <Routes>
-    <Route index element={import.meta.env.VITE_ART_LAYOUT !== '0' ? <ArtLibrary enemies /> : <LegacyEnemyArt />} />
-    <Route path="legacy" element={<LegacyEnemyArt />} />
-    <Route path="*" element={<ArtLibrary enemies />} />
-  </Routes>
+  return <ArtLibrary enemies />
 }
