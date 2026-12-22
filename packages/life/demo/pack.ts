@@ -83,18 +83,14 @@ export function demoPieces(): Piece[] {
     ]),
   ]
 }
-/** A sample portrayal with restricted relationship content: the friendship route if the pack has one, or her opening and her fights. */
-export const HELD = 'petra'
-/** The same ten women on the stand-in story's own roads, one written for anyone and one for a friend (roads.mjs). */
+/** Make the shared stand-in scenes available to the demo cast. */
 export function roadPieces(road: Piece[]): Piece[] {
-  const own = demoPieces().filter((p) => p.kind === 'person'), serves = ['opening-1', 'opening-2', 'gathering', 'battle/*']
-  const of = (who: string, id: string): Piece[] => JSON.parse(JSON.stringify(road.filter((p) => p.id.startsWith(`heroine/${who}/`))).replaceAll(`heroine/${who}/`, `heroine/${id}/`).replaceAll(`fact/${who}.`, `fact/${id}.`).replaceAll(`"${who}"`, `"${id}"`)) as Piece[]
-  const served = (id: string) => (p: Piece) => serves.some((s) => p.id === `heroine/${id}/${s}` || (s.endsWith('*') && p.id.startsWith(`heroine/${id}/${s.slice(0, -1)}`)))
-  const friend = of('friend', HELD), openings = of('anyone', HELD).filter(served(HELD)).filter((p) => !friend.some((f) => f.id === p.id))
+  const own = demoPieces().filter((piece) => piece.kind === 'person')
+  const shared = road.filter((piece) => piece.id.startsWith('heroine/anyone/'))
+  const of = (id: string): Piece[] => JSON.parse(JSON.stringify(shared).replaceAll('heroine/anyone/', 'heroine/' + id + '/').replaceAll('fact/anyone.', 'fact/' + id + '.').replaceAll('"anyone"', '"' + id + '"')) as Piece[]
   return [
     ...own, ...road.filter((p) => !p.id.startsWith('heroine/') && p.id !== 'person/anyone'),
-    ...CAST.flatMap(([id]) => (id === HELD ? [...friend, ...openings] : of('anyone', id))),
-    { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: [HELD], serves, why: 'A friend, and no more.' } } as Piece,
+    ...CAST.flatMap(([id]) => of(id)),
   ]
 }
 export async function demoPack(game: Game, road?: Piece[]) {

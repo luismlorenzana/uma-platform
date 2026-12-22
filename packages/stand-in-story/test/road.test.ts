@@ -4,7 +4,6 @@ import { BOOKS } from '../src/books.ts'
 import { checkRoad, sharedLines } from '../src/check.ts'
 import { GAMES } from '../src/contracts.ts'
 import { parseDays } from '../src/days.ts'
-import { HOLD, isHeld } from '../src/hold.ts'
 import { loadRoad, loadRoads } from '../src/load.ts'
 import { flatRuns, longest, measure } from '../src/measure.ts'
 import { parseRoad } from '../src/parse.ts'
@@ -114,12 +113,4 @@ describe('the small lines', () => {
     const rules = checkRoad({ game: 'farm', book: BOOKS.farm, pieces: [], days }).findings.filter((finding) => finding.piece === 'news/1').map((finding) => finding.rule)
     expect(rules).toEqual(expect.arrayContaining(['token', 'lines', 'length']))
   })
-})
-
-it('honours the current relationship eligibility list and serves openings', () => {
-  expect(HOLD.heroines).toHaveLength(10)
-  const held = HOLD.heroines[0]!
-  expect(isHeld(held, 'gathering')).toBe(false)
-  expect(beats('farm').filter((beat) => beat.part !== 'opening').every((beat) => isHeld(held, beat.id) === (beat.part !== 'battle'))).toBe(true)
-  expect(isHeld('somebody-else', 'date/1/night')).toBe(false)
 })

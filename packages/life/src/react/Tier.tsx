@@ -14,7 +14,7 @@ const PERK: Partial<Record<Tier, PerkName>> = { friend: 'friend', trusted: 'trus
  */
 export default function TierMoment({ heroine, tier, onDone }: EarnedProps) {
   const { config, person, library, state, save } = useNext(), life = state<LifeState>('life'), moment = useMoments(), her = person(heroine), name = her?.short ?? her?.name ?? 'Her', filled = useWords(heroine)
-  // For the ten there's no mark past Trusted, lit or waiting, and nothing here hints at one (UC68).
+  // Only show tiers through Trusted when courtship content is unavailable (UC68).
   const friend = isHeld(life?.cast ?? {}, heroine) || library.friendsOnly(heroine), marks = friend ? TIERS.slice(0, TIERS.indexOf(HELD_TIER) + 1) : TIERS
   const words = useMemo(() => { const own = wordsOf(config.game), said = config.game === 'cyberpunk' && !life?.bonds[heroine]?.aboard ? onAir(own) : own; return friend ? asFriends(said) : said }, [config.game, friend, life, heroine])
   const perk = PERK[tier], [line, setLine] = useState('')

@@ -148,7 +148,7 @@ request.
 |---|---|---|---|
 | **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
 | **2. The engine** | **`/next` plays in all three games,** from the title through two scenes and the first fight into Life’s days (below) | Landing Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51) together | **The owner:** a yes to put `/next` on the live games |
-| **3. Stand-in story** | One road per game is merged, opening to ending, and a friendship road for the ten (UC68) | Temperaments, so 190 women don’t share one voice | Nothing |
+| **3. Stand-in story** | One complete story per game is merged, from opening to ending | Give shared scenes more distinct voices | Nothing |
 | **4. Stand-in art** | uma-stand-in-art 0.3.0 is out: a picture for every slot ([the page](../stand-in-art/index.html)), and arms that break on the side she was hit. Its queue against the live books is done | Whatever the tracks find missing | Nothing |
 | **5. Relationships and calendar** | uma-life 0.6.0 is out: a full week in each game, the tier moment, her ending, and it ships silent ([the definition](../life/definition.md)) | Festival dates from the books (UC69), and layout fixes | Nothing |
 | **6. The Farm's RPG** | Merged and unlinked: the first fight, all five, the Herald, and **a night out:** three streets, lamps and things to do that aren’t a fight | Asking, then flourishes and petals | Nothing |

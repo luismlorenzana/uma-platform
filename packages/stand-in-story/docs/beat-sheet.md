@@ -87,31 +87,6 @@ The seven, so a week never repeats:
 | **ending** | Hers alone. Goes back to the first scene and turns it over. Everyone who mattered is there, and the last minute is only you two | 280–640 |
 | **after/1–3** | Life goes on, and it's good. One ordinary evening, one small quarrel or visitor, one quiet callback | 60–220 |
 
-## The friendship road
-
-The friendship road is its own complete story for the current portrayal eligibility (UC68). It lives in
-`roads/<game>/friends/`, and 46 pieces make it.
-
-| Piece | Its job | Words |
-|---|---|---|
-| **met** | She's started something daft, on her own, and there's room in it for one more. Earns Met | 220–560 |
-| **friend-1** | The first time you do it together, and it's better with two. Earns Friend | 230–560 |
-| **friend-2** | Other people find it, and she's generous about it | 230–560 |
-| **friend-3** | A long night, and you both see it through | 230–560 |
-| **trusted** | What it was like before you came, which she tells nobody. Earns Trusted | 260–600 |
-| **ending** | What the two of you started has room in it for everybody | 280–680 |
-
-Beside those: 18 talks, 4 meals, 4 gifts, 3 evenings, 4 seasons, both birthdays, the festival, 2 perk lines and 2 pieces after the
-ending.
-
-- **What you two make is the story.** A club, a book, a programme. They look at it together, and never at each other.
-- **It's the staging that turns into a date, not the words.** An outside reader found the first draft's romance in one candle, a dark
-  room, a goodnight on her step and a shared chair, with nobody saying anything. Put other people in the room, make it afternoon, and
-  end an evening on the joke.
-- **Nothing about her body, her clothes or her bed,** and no touch that isn't a handshake. No `tender`, `shy`, `loving` or
-  `flustered` face either: the checker refuses all four.
-- **Say what she's like as a friend:** what she remembers, what she'd tell you when you're wrong, who she'd ring at three.
-
 ## Rules the checker can't see
 
 1. **Set things up early and use them late.** The hatbox, the turnip, the brass hook, the lid. The player should get there

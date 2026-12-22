@@ -40,8 +40,7 @@ pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/next?g
 
 `at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five.
 `at=festival`, `at=birthday` and `at=late` (two days after hers) are days that come once a year, `at=love` has her promise and
-her ending ahead, and `at=friend` and `at=friend-ending` are the friendship road of the ten. Its ten
-women, their lines and their pictures are invented. For Uma Cyberpunk, `friends` has the ship about to reach her, and `dating`
+her ending ahead. The demo uses invented characters, dialogue, and pictures. For Uma Cyberpunk, `friends` has the ship about to reach her, and `dating`
 has the first five aboard.
 
 It plays its own short road until `node packages/life/demo/roads.mjs` copies in the stand-in story's (git ignores the copy). In the
@@ -58,10 +57,9 @@ happened.
 
 ## Relationship content eligibility
 
-`HELD` in `src/held.ts` enforces the current content eligibility for authored portrayals (UC68). Friendship progresses through
-Trusted when courtship content is unavailable, whatever a pack, a scene or a save says. The friendship route is offered like any
-other, with an ending after Trusted. If any layer has a courtship or a date for one of them, that road was written as a romance, and
-Life offers none of it. The story’s `src/hold.ts` maintains the eligibility list, and a test keeps both lists in sync.
+Life reads the pack’s portrayal eligibility (UC68). When courtship content is unavailable,
+Life caps progression at Trusted and offers an authored ending when eligible. Any layer containing a courtship or date prevents
+Life from offering that character’s relationship scenes.
 
 ## What it reads from a pack
 
