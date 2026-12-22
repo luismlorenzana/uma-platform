@@ -147,13 +147,13 @@ request.
 | Track | State | Now | Waits on |
 |---|---|---|---|
 | **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
-| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)): the shell, scenes, packs, art and saves | 0.3: the ten held Heroines (UC68) and the picture fix below. Then `/next` in Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), with each first fight at `/next/rpg` | Nothing |
-| **3. Stand-in story** | One road per game is merged, opening to ending, with moods, evenings out, news and a late birthday | A friendship road for the ten (UC68) | Nothing |
-| **4. Stand-in art** | uma-stand-in-art 0.2.1 is out: a picture for every slot ([the page](../stand-in-art/index.html)), with UC68 built in | Broken arms by her own left and right, then the art queue against the live books | Nothing |
-| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). uma-life 0.4.0 is out with a full day in each game; a whole week of the Farm is in [pull request 190](https://github.com/luismlorenzana/uma-platform/pull/190) | A week each of Quest and Cyberpunk, then the tier moment | Nothing |
-| **6. The Farm's RPG** | Merged and unlinked: the first fight, and **the fight with all five** | The boss with masks, and bonds in a fight | Nothing |
+| **2. The engine** | 0.3.1 has merged ([contracts](contracts.md)): the ten held Heroines (UC68), a road for everyone, and the picture fix below. Its release is running | `/next` in Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), with each first fight at `/next/rpg` | Nothing |
+| **3. Stand-in story** | One road per game is merged, opening to ending, and a friendship road for the ten (UC68) | Asks, moods and barks for the fights | Nothing |
+| **4. Stand-in art** | A picture for every slot ([the page](../stand-in-art/index.html)), with UC68 built in, and arms that break on the side she was hit | The art queue against the live books | Nothing |
+| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). A whole week is built, and it ships silent | The tier moment, and her ending | Nothing |
+| **6. The Farm's RPG** | Merged and unlinked: the first fight and the fight with all five. **The Herald** is played and merges when its checks pass ([243](https://github.com/luismlorenzana/uma-farm/pull/243)) | Exploring a region | Nothing |
 | **7. Quest's RPG** | Merged and unlinked: the first fight, and **the Toll Road** with its fire and two more fights | The town, the cellar and the boss | Nothing |
-| **8. Cyberpunk's RPG** | **The last lift is merged** | Shift change, then the rest of the slice | Nothing |
+| **8. Cyberpunk's RPG** | Merged and unlinked: The last lift, and **Shift change** | The dry lock, with all five | Nothing |
 
 **The access the games need** is on for uma-engine: at 00:53 UTC on 22 December uma-farm's CI installed it. uma-stand-in-art,
 uma-life and the other two games are proven when the `/next` pull requests run.
@@ -164,9 +164,11 @@ uma-life and the other two games are proven when the `/next` pull requests run.
 |---|---|---|
 | **Uma Farm · the first fight** | Won in seven turns, about 30 seconds from the grey street | Only striking: lost on the second turn |
 | **Uma Farm · all five** | Won in three rounds, with two Full Blooms and nobody down | Only striking: lost in the fourth round |
+| **Uma Farm · the Herald** | Won in six rounds after an evening in, and in seven after supper for six | Only striking: lost at her second mask |
 | **Uma Quest · the first fight** | Won in six rounds, about 20 seconds | One button: lost on the fourth turn |
 | **Uma Quest · the Toll Road** | The second fight won in three rounds | The third, with no Skills or Guard: lost twice, then won by following the move that glows |
 | **Uma Cyberpunk · The last lift** | Won in the five taught turns | Only holding: lost on the count |
+| **Uma Cyberpunk · Shift change** | The dockhand reached the skiff in 17 turns, with the game closed and resumed partway | Only holding: all three down |
 
 **A bug in a live game.** None of Uma Cyberpunk's own 186 pictures load: the shared server refuses a file named only by its hash.
 The engine session has the fix.
