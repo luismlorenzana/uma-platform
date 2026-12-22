@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-life",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Relationships and the calendar in the three Uma games: the day, the bond and its four lights (uma-platform P264). Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
@@ -29,6 +29,11 @@
         "default": "./dist/cjs/index.js"
       }
     },
+    "./react": {
+      "types": "./dist/esm/react/index.d.ts",
+      "default": "./dist/esm/react/index.js"
+    },
+    "./life.css": "./dist/esm/react/life.css",
     "./package.json": "./package.json"
   },
   "files": [
@@ -40,18 +45,37 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node scripts/write-cjs-package.mjs",
+    "build": "rm -rf dist && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && cp src/react/life.css dist/esm/react/life.css && node scripts/write-cjs-package.mjs",
     "prepack": "node ../../scripts/prepack.mjs",
     "lint": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "simulate": "tsx scripts/simulate.ts",
+    "demo": "vite --config demo/vite.config.mjs"
   },
   "peerDependencies": {
-    "@luismlorenzana/uma-engine": ">=0.1.0 <1.0.0"
+    "@luismlorenzana/uma-engine": ">=0.2.0 <1.0.0",
+    "react": "^19.3.0"
   },
   "devDependencies": {
     "@luismlorenzana/uma-engine": "workspace:*",
     "@types/node": "^22.20.5",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^5.2.0",
+    "dexie": "^4.4.7",
+    "fake-indexeddb": "^6.2.8",
+    "jsdom": "^26.1.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router": "^7.18.3",
+    "tsx": "^4.23.15",
     "typescript": "~5.9.3",
+    "vite": "^7.3.6",
     "vitest": "^3.2.7"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   }
 }

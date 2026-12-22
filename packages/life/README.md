@@ -1,30 +1,61 @@
 # @luismlorenzana/uma-life
 
-Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk (uma-platform P264). What it will do, and why, is in
-[the definition](../../docs/life/definition.md); this is how far the code has come.
+Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk (uma-platform P264). What it does, and why, is in
+[the definition](../../docs/life/definition.md).
 
-| Subpath | What | Since |
-|---|---|---|
-| `.` | The rules: calendars, the four lights, `bondView`, the `life` module. Pure, no dependencies but the engine's types. ESM and CommonJS | 0.1.0 |
-| `./react` | The screens and the `Extension` the engine mounts | Not yet: milestone 2 |
+| Subpath | What |
+|---|---|
+| `.` | The rules: calendars, the four lights, everyone's day, and the `life` module. Pure, no dependencies but the engine's. ESM and CommonJS |
+| `/react` | `lifeExtension`: the rules and the main screen, for the engine's shell |
+| `/life.css` | Its styles. Import it after the engine's |
 
-```ts
-import { life, bondView } from '@luismlorenzana/uma-life'
-
-// an RPG, before a battle: the four yes/no perks are already earned and lit
-const bonds = party.map((heroine) => bondView(world.read<LifeState>('life')!, heroine))
-// after it, send the engine's 'battle/done' with barSpent in the bar's own points; Life takes it off
+```tsx
+import { lifeExtension } from '@luismlorenzana/uma-life/react'
+import '@luismlorenzana/uma-life/life.css'
+<NextApp … extensions={[lifeExtension, rpg]} />
 ```
 
-**The four lights** (LF19) are one rule in all three games. Each RPG decides what a battle uses.
+An RPG asks for her perks, already earned and lit, and sends back what the battle used in the engine's `battle/done`:
 
-| Her bar | Lights | Perks lit, once her tier has earned them |
+```ts
+import { bondView, type LifeState } from '@luismlorenzana/uma-life'
+const bonds = party.map((heroine) => bondView(world.read<LifeState>('life')!, heroine))
+```
+
+| Her bar | Lights | Perks lit, once her tier has earned them (LF19) |
 |---|---|---|
 | Above 75 | 4 | Friend, trusted, dating, true love |
 | Above 50 | 3 | Friend, trusted, dating |
 | Above 25 | 2 | Friend, trusted |
 | Above 0 | 1 | Friend |
 | 0 | 0 | None. She fights at her full base strength |
+
+## Looking at it
+
+```bash
+pnpm --filter @luismlorenzana/uma-engine build
+pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/next?game=farm&at=new
+```
+
+`at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five. Its ten
+women, their lines and their pictures are invented.
+
+## Changing how it plays
+
+- **The numbers** are one table a game, in `src/tuning.ts`: visits, supper seats, moods, the pace, what each thing gives.
+- **The words** are in `src/words/`, one file a game. **Festivals and seasons** are in `src/calendar.ts`; a festival marked
+  `standIn` has a day of mine until its book names one. **Places** are in `src/places.ts`.
+- **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
+  each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
+
+## What it reads from a pack
+
+| Piece | For |
+|---|---|
+| `person/<id>` with `party`, `area`, `job`, `ties` | Where she is and who she's close to |
+| `met` … `true-love` | Her road. **A tier whose scene isn't in her pack is never offered** |
+| `talk/<tier>/<n>`, `meal/<n>`, `birthday` | Everyday scenes. Nothing repeats while something new fits |
+| `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing |
 
 Private; personal use only. Published to GitHub Packages: each game needs **Read** access to this package (Package settings →
 Manage Actions access) for its CI to install it.

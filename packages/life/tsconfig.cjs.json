@@ -5,5 +5,8 @@
     "moduleResolution": "Node10",
     "outDir": "dist/cjs",
     "verbatimModuleSyntax": false
-  }
+  },
+  "include": [
+    "src/index.ts"
+  ]
 }
