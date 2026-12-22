@@ -1,4 +1,4 @@
-# All calls · UC1–UC72
+# All calls · UC1–UC73
 
 > **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), what the rebuild needed settled (UC63–UC68), and what its designs brought in (UC69–UC72).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
@@ -18,7 +18,7 @@
 | Call | Rule |
 |---|---|
 | **UC3** | **One cast:** the Ranker’s 200 official Umas (Tiers 1–4), each an adult woman and an Uma authored for our worlds. The DLC tiers wait. Story order follows the Ranker’s tiers and boards. Each Heroine’s appearance, story and relationships follow UC9, UC10 and UC68 |
-| **UC4** | **One party list:** the Ranker's 40 parties, each five equals with one from each franchise board and a Leader star that is never a rank. The Farm and Cyberpunk are on it; Quest re-cuts from its 50 to the 40 |
+| **UC4** | **One party list.** The Ranker has 40 parties, each with five equals, one from each group, and a Leader star. The Farm and Cyberpunk are on it. Quest re-cuts from 50 to 40 |
 | **UC5** | **One web:** the owner's Ranker relationship picks are the strong threads and sisters are sisters, in every book. |
 | **UC6** | *Replaced by UC36 (the Prism).* Was: Single Soul Uma as a relay, one leg per world in order |
 | **UC7** | **One truth in every world: the dark can bind an Uma, never turn her.** The Farm's Hollow can't take her colour; Cyberpunk's song slides off her, so the occupation built a Collar to hold her body; in Quest the Gloaming bound the vanished queens and never turned them |
@@ -154,7 +154,7 @@ The owner asked for the true canon docs to live in uma-platform, committed and p
 | Call | What it says |
 |---|---|
 | **UC59** | **The canon lives in uma-platform, in git.** Its home is `uma-platform/docs/canon/`: the pages, the visual site, the roster, the names register, the tools, the move plans and the handovers. uma-platform became a private repo first, the same day, on the owner's word. It replaces UC2's place and lifts "never in git" for this canon only. The books stay as they were: their text, bibles, registers, kits, packets and receipts are in `uma-story-authoring/content/`, never in git, snapshotted by UC40. `content/canon` in the story tree is now a link to the new home, so every gate, packet and pointer that names `content/canon/…` still works, and the read-only copies in `content/<game>/canon/` still rebuild with `build.mjs`. **A change to the canon is a commit:** the call, the pages, `build.mjs`, `names-check.mjs`, `fronts.mjs`, then commit and push. The public repos still get paths and call ids only. uma-platform stays private while the canon is in it. The map of every repo, path, session and release route is beside it, in `uma-platform/docs/ecosystem/` |
-| **UC60** | **One roster in five groups, and no Heroine is a boss.** The 200 Heroines (UC3) are the Ranker's five groups: **UMA, GEN, HSR, WUWA and ZZZ**, 40 each, ten to a tier. A woman from another franchise who holds a slot belongs to that slot's group. Every one is an Uma and an equal, so these words are retired for all of them, in story, art, folders, albums, links and code: **boss, sub-boss, Boss Ally, lieutenant and guest cast**, and the old people labels Human, Elf, Devil (Tiefling) and Angel (Aasimar). The former sub-bosses and lieutenants became the groups. A Heroine is filed by her group and her stable actor id, and no path that says boss or lieutenant may hold her. The foes' ladder is untouched: Queen, Herald, Lieutenant (UC29) names only the 90 foes, who are never one of the 200. The owner's direction, 21 December |
+| **UC60** | **One roster in five groups, and no Heroine is a boss.** The 200 Heroines (UC3) are in five groups of 40, ten to a tier. Every one is an Uma and an equal, so these words are retired for all of them, in story, art, folders, albums, links and code: **boss, sub-boss, Boss Ally, lieutenant and guest cast**, and the old people labels Human, Elf, Devil (Tiefling) and Angel (Aasimar). A Heroine is filed under her stable identity. Queen, Herald and Lieutenant (UC29) name the 90 foes. The owner's direction, 21 December |
 
 ## How the books sound (21 December)
 
@@ -207,6 +207,12 @@ hasn't ruled on them one by one.** They hold for new and stand-in text; accepted
 **One question the handbacks asked is already answered.** All three two-party handbacks wait for the canon to allow a date every
 day and the shared tiers. **UC57 and UC55 are that permission.** They're the owner's, and they replace the weekly clause in UC46,
 QN26, W129-3 and CN43 ([what the handbacks asked](release.md#what-the-handbacks-asked-the-canon)).
+
+## Shared Heroine identities (22 December)
+
+| Call | What it says |
+|---|---|
+| **UC73** | **One original in-world identity per Heroine.** The [shared roster](heroines.md) gives each soul an opaque ID, a display name and a few original personality keywords. The ID follows her through all three games and all her outfits. Ranker placements keep tier and slot separately and use Group 1 through Group 5 downstream. The canon roster is pending the private registry's approval boundary and the review of unresolved identities. |
 
 ## Next to settle with the owner
 

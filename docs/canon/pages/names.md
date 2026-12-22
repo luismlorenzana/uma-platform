@@ -90,6 +90,7 @@ No book uses another book's signature words as a proper name or title.
 | Ordinary nouns | queen, captain, court, crown, lantern, well, warden, a keeper as a job | Free, used plainly |
 | Real given names | Orla, Vesper | Free for people; Cyberpunk's worlds `orla` and `vesper` are its ids |
 | Plain words that are also names | hollow, bloom, lark | Free as plain words; never as another book's proper name |
-| Ranker labels | Arclight, Nacre, Cindervale, Far Meridian, Virelai; the boards UMA, GEN, HSR, WUWA, ZZZ | Writers' tables only. In Cyberpunk they're also its systems' names |
+| Home systems | Arclight, Nacre, Cindervale, Far Meridian, Virelai | In Cyberpunk they are the systems' in-world names |
+| Heroine groups | Group 1 through Group 5 | Placement labels in the neutral roster export (UC73) |
 | The Prism | "the Prism", "one soul" | Game-facing (the player sees it fill); in story text only in a Prism beat or the true ending, never naming another world |
 | Live compounds | Cyberpunk's Lumen Hollow and the Hollow Crown | Stand (live). No new name in Quest or Cyberpunk uses Hollow, Bloom, Lantern or Keeper |

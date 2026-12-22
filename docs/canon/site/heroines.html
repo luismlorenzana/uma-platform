@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heroine identities · Uma Story Canon</title>
+<link rel="stylesheet" href="canon.css">
+</head>
+<body>
+<header class="top"><div class="brand"><a href="index.html">Uma Story Canon</a><span class="sub">three pillars · one cast</span><span class="legend"><i class="farm">Uma Farm</i><i class="quest">Uma Quest</i><i class="cyber">Uma Cyberpunk</i></span></div><nav><a href="index.html">Overview</a><a href="homes.html">Hub and homes</a><a href="soul.html">The Prism</a><a href="heroines.html" class="on">Heroine identities</a><a href="player.html">The player</a><a href="duality.html">Two halves</a><a href="bonds.html">Her road</a><a href="release.html">First release</a><a href="structure.html">Shared and separate</a><a href="flavor.html">Flavor</a><a href="voice.html">Voices</a><a href="antagonists.html">Antagonists</a><a href="peoples.html">Peoples</a><a href="combat.html">Combat</a><a href="names.html">Names</a><a href="authoring.html">Authoring</a><a href="sessions.html">Sessions and paths</a><a href="calls.html">All calls</a></nav></header>
+<div class="wrap"><aside class="toc"><div class="tt">On this page</div><a href="#who-belongs-in-the-first-roster">Who belongs in the first roster</a><a href="#what-follows-her-between-worlds">What follows her between worlds</a><a href="#first-edition-and-downstream-data">First edition and downstream data</a></aside>
+<main>
+<h1 id="heroine-identities">Heroine identities</h1>
+<p>UC73 establishes the shared roster for Uma Farm, Uma Quest and Uma Cyberpunk. Installation of the first edition is pending.</p>
+<h2 id="who-belongs-in-the-first-roster">Who belongs in the first roster</h2>
+<p>Use the occupied Tier 1–4 slots in the Ranker and compare the distinct souls with the approved canon and all three books' active casts. The 200 slots in the verified plan hold 200 distinct souls. All three casts account for the same 200 across 40 parties. DLC tiers, excluded candidates, outfits and the 90 enemy slots each have their own scope.</p>
+<h2 id="what-follows-her-between-worlds">What follows her between worlds</h2>
+<div class="tw"><table><thead><tr><th>Field</th><th>Rule</th></tr></thead><tbody><tr><td>Soul ID</td><td>Issue a random <code>soul-</code> UUID once. Use it for the same soul across worlds and outfits. Keep the ID if she leaves an active placement.</td></tr><tr><td>Display name</td><td>Carry forward the in-world name the games have already authored for her. Author an original name for a soul without one. Take disputed names or identities to the owner before assigning the ID in canon.</td></tr><tr><td>Personality keywords</td><td>Use two to five brief traits from original Uma characterization or write fresh ones in the canon's direction.</td></tr></tbody></table></div>
+<p>A rerank changes placement. Story, art and saves use the soul ID for identity. Books keep authorship of their existing cast, relationships and setting details. Original biographies, dialogue and story belong in the books.</p>
+<h2 id="first-edition-and-downstream-data">First edition and downstream data</h2>
+<p>The first canon roster will be <code>docs/canon/heroines.json</code>. It uses <code>schemaVersion</code>, <code>revision</code> and <code>souls</code>. Each soul row has <code>id</code>, <code>displayName</code> and <code>keywords</code>. Keep the roster ordered by soul ID. The separate placement document holds the roster revision and the soul's group, tier and slot. Its five groups appear as Group 1 through Group 5. The export checks the two documents together before handing their data to a reader.</p>
+<p>The source reference crosswalk belongs in dedicated cloud storage within Ranker. Agent reads require an owner-controlled approval boundary. The current project principal has project-owner access, so the first install is held. The <a href="../../platform-app/roster-identity.md">cutover runbook</a> records the audit and the active consumers.</p>
+<footer>Source: <code>uma-platform/docs/canon/pages/heroines.md</code> · private repo: never a public URL</footer>
+</main></div>
+</body>
+</html>
