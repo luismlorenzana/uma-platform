@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
+import { parseArtRetirements } from './art-move-inventory.mjs'
 import { ART_GROUP_IDS, boardArtActors, ownerByName, publishedArt, regroupArt, repinApprovals } from './art-groups.mjs'
 
 const slot = (identity, name) => ({ pick: { identity, name } })
@@ -87,4 +88,10 @@ test('reads what the live albums settle: owners, and the pictures a later one re
   const file1 = listed.path.split('/').at(-1)
   assert.deepEqual(publishedArt('uma-cyberpunk', { moves: [at(file1), at('earlier.png'), at('new.png')], pending: ['art/new.png'] }, [album(listed)]),
     { owners: { ['uma-cyberpunk/' + file1]: 'test-2' }, replaced: ['art/earlier.png'] })
+})
+
+test('reads the retirement list as the bucket returns it, in plain bytes', () => {
+  const text = JSON.stringify({ schemaVersion: 1, kind: 'derived-art-retirement', universe: 'cyberpunk', baseArt: [digest('a')] })
+  assert.deepEqual([...parseArtRetirements(new TextEncoder().encode(text), 'uma-cyberpunk').baseArt], [digest('a')])
+  assert.deepEqual([...parseArtRetirements(Buffer.from(text), 'uma-cyberpunk').baseArt], [digest('a')])
 })
