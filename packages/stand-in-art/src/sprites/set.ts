@@ -91,8 +91,12 @@ export function buildSet(q: SetRequest): BuiltSet {
   const keyEyes = eyes(key), at = keyEyes ?? { x: key.points.head[0] - 6, y: key.points.head[1] - 3, w: 4, h: 2, on: [] }
 
   // Shelves, tallest first; the same picture is packed once.
-  const W = 1536, unique = new Map<string, Drawn>()
+  const unique = new Map<string, Drawn>()
   for (const list of drawn.values()) for (const d of list) if (!unique.has(d.key)) unique.set(d.key, d)
+  // Near square for a few frames, never wider than 1536: a single pose shouldn't cost a full page of memory.
+  let area = 0, widest = 7 * (at.w * TEXEL + 2)
+  for (const d of unique.values()) { area += (d.w * TEXEL + 2) * (d.h * TEXEL + 2); widest = Math.max(widest, d.w * TEXEL) }
+  const W = Math.min(1536, Math.max(widest + 4, Math.ceil(Math.sqrt(area) * 1.12)))
   const spots = new Map<string, { page: number; x: number; y: number }>(), heights: number[] = []
   let page = 0, x = 2, y = 2, shelf = 0
   for (const d of [...unique.values()].sort((a, b) => b.h - a.h || b.w - a.w || (a.key < b.key ? -1 : 1))) {
@@ -155,12 +159,14 @@ export function buildSet(q: SetRequest): BuiltSet {
   }
 }
 
+/** Long things she leans on when she's down on one knee; a blade is planted point first instead. */
+const LEANS: ReadonlySet<string> = new Set(['lance', 'staff', 'axe', 'hammer', 'wand', 'bow', 'fan'])
 /** The figure as a subject: a weapon is drawn only in fight frames that show one. */
 export const figure = (spec: FigureSpec): Subject => ({
   sculpt: (out, { posed, action }) => {
     const armed = posed.view === 'battle' && posed.hold !== 'none', gun = spec.weapon === 'gun' || spec.weapon === 'cannon'
     // A gun follows the forearm: level when she fires, low when she doesn't.
-    return sculpt(out, armed ? spec : { traits: spec.traits, outfit: spec.outfit }, armed && gun ? { ...posed.pose, grip: action === 'shoot' ? 4 : -18 } : posed.pose)
+    return sculpt(out, armed || (spec.shield && action !== 'leave' && posed.view === 'battle' && action !== 'down' && action !== 'kneel') ? { ...spec, ...(armed ? {} : { weapon: undefined }) } as FigureSpec : { traits: spec.traits, outfit: spec.outfit }, armed && gun ? { ...posed.pose, grip: action.endsWith('shoot') ? 4 : -18 } : armed && action === 'broken' && LEANS.has(spec.weapon!) ? { ...posed.pose, grip: 134 } : posed.pose)
   },
 })
 export { ACTIONS }

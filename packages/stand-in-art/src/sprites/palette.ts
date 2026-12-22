@@ -42,7 +42,7 @@ export function palette(c: Colours, game: Game): string[] {
   const [h, s, l] = rgbToHsl(hexToRgb(c.theme)), sat = Math.max(0.1, Math.min(h > 75 && h < 165 ? 0.52 : 0.72, s)), mid = Math.max(0.34, Math.min(0.62, l))
   const cyber = game === 'cyberpunk', accent = c.accent ?? (game === 'farm' ? '#e8b04a' : game === 'quest' ? '#d9ae4e' : hsl(h, 0.9, 0.62))
   const rows: Record<number, string> = {
-    [MAT.skin]: c.skin ?? mix(hsl(h, sat * 0.5, cyber ? 0.74 : 0.82), cyber ? '#cfe0ee' : '#f6dcc4', 0.55),
+    [MAT.skin]: c.skin ?? mix(hsl(h, sat * 0.5, cyber ? 0.74 : 0.82), cyber ? '#cfe0ee' : '#f6d8c0', cyber ? 0.55 : 0.82),
     [MAT.hair]: c.hair ?? hsl(h, sat * 0.92, mid * (cyber ? 0.72 : 0.68)),
     [MAT.cloth]: c.cloth ? c.cloth : cyber ? mix(hsl(h, sat, mid), '#28344a', 0.4) : hsl(h, sat, mid),
     [MAT.cloth2]: cyber ? mix(hsl(h, sat * 0.5, 0.26), '#1b2436', 0.55) : hsl(h + (game === 'quest' ? -18 : 14), sat * 0.62, mid * 0.62),
