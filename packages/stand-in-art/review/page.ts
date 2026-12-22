@@ -1,7 +1,6 @@
 // The page to look at every stand-in, three games side by side. It asks the package the way a game does.
 import { artQueue, EFFECTS, FOE_NAMES, GAMES, HOURS, ICONS, LOOKS, MAPS, MOMENTS, MOODS, PLACES, SLOT_KINDS, slotKind, standIn, usualWeapon, WARDROBE, type ArtSlot, type Game } from './from.js'
 import { FOE_SLOTS, foeLook, RANK_AND_FILE } from '../src/foes.js'
-import { beatOf, layersOf, soundSlots, standInSound } from '../src/sound/index.js'
 import { ATTACK, castSet, foeSet, pageCanvas, type BuiltSet } from '../src/sprites/index.js'
 
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T
@@ -55,28 +54,6 @@ const streets = (): HTMLElement => make('div', { class: 'three' }, ...GAMES.map(
   return make('div', { class: `game ${game}` }, make('h3', {}, NAMES[game]), stage(game, game === 'cyberpunk' ? 'street' : 'plaza', game === 'farm' ? 'evening' : 'day', actors))
 }))
 
-/** One context for the page, made on the first press: phones and browsers stay silent until one. */
-let audio: AudioContext | null = null, playing: { stop(): void } | null = null
-const buffer = (game: Game, slot: string): AudioBuffer => { const s = standInSound(slot, game), b = audio!.createBuffer(1, s.samples.length, s.rate); b.copyToChannel(s.samples, 0); return b }
-function sounds(): HTMLElement {
-  return make('div', { class: 'three' }, ...GAMES.map((game) => {
-    const slots = soundSlots(game), music = slots.filter((s) => /^music\/[^.]+$/.test(s)), rest = slots.filter((s) => !s.startsWith('music/')), now = make('div', { class: 'states' })
-    const quiet = (): void => { playing?.stop(); playing = null; now.replaceChildren() }
-    const start = (slot: string): void => {
-      audio ??= new AudioContext(); void audio.resume(); quiet()
-      const layers = layersOf(game, slot), { loop } = beatOf(game, slot), names = layers.length > 1 ? layers : [slot], at = audio.currentTime + 0.12
-      const lines = names.map((name) => { const source = audio!.createBufferSource(), gain = audio!.createGain(); source.buffer = buffer(game, name); source.loop = loop; source.connect(gain).connect(audio!.destination); return { name, source, gain } })
-      const when = Math.max(at, audio.currentTime + 0.05); for (const l of lines) l.source.start(when)
-      playing = { stop: () => { for (const l of lines) l.source.stop() } }
-      const stop = make('button', { type: 'button' }, 'Stop'); stop.onclick = quiet
-      now.replaceChildren(make('strong', {}, slot.slice(6)), ...lines.map((l) => { const b = make('button', { type: 'button', 'aria-pressed': 'true' }, l.name.split('.')[1] ?? 'all'); b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', String(on)); l.gain.gain.setTargetAtTime(on ? 1 : 0, audio!.currentTime, 0.08) }; return b }), stop)
-    }
-    const once = (slot: string): void => { audio ??= new AudioContext(); void audio.resume(); const s = audio.createBufferSource(); s.buffer = buffer(game, slot); s.connect(audio.destination); s.start() }
-    const button = (slot: string, press: (slot: string) => void): HTMLElement => { const b = make('button', { type: 'button' }, slot.slice(slot.indexOf('/') + 1)); b.onclick = () => press(slot); return b }
-    return make('div', { class: `game ${game}` }, make('h3', {}, NAMES[game]), make('h4', {}, 'Music'), make('div', { class: 'states' }, ...music.map((s) => button(s, start))), now, make('h4', {}, 'Places'), make('div', { class: 'states' }, ...rest.filter((s) => s.startsWith('place/')).map((s) => button(s, once))), make('h4', {}, 'Moments'), make('div', { class: 'states small' }, ...rest.filter((s) => !s.startsWith('place/')).map((s) => button(s, once))))
-  }))
-}
-
 const SECTIONS: [string, string, string, () => HTMLElement][] = [
   ['battle', 'Battles', 'Real sprite sets, animated, half as close again as on a phone. Pick a state. Party on the right, foes on the left.', fights],
   ['walk', 'Walking', 'Four facings, a run and three of the six emotes, in seasonal clothes.', streets],
@@ -90,7 +67,7 @@ const SECTIONS: [string, string, string, () => HTMLElement][] = [
   ['file', 'Rank and file', 'Each game’s small fry, by id.', () => three((g) => RANK_AND_FILE[g].flatMap((id) => (['idle', 'broken'] as const).map((look) => picture(g, { kind: 'foe', subject: id, look }, `${id.split('.')[0]} · ${look}`))), 'pixel clear', 4)],
   ['icon', 'Icons', 'By the words in an id. The last row is crests.', () => three((g) => [...ICONS[g], 'party-1', 'party-2', 'party-3', 'party-4', 'party-5', 'party-6', 'party-7', 'party-8'].map((id) => picture(g, { kind: 'icon', subject: id }, id)), '', 8)],
   ['fx', 'Effects', 'Eight frames each.', () => three((g) => EFFECTS[g].map((id) => { const a = standIn({ kind: 'fx', subject: id, game: g }); return make('figure', {}, make('div', { class: 'fx', style: `background-image:url("${a.url}")`, role: 'img', 'aria-label': id }), make('figcaption', {}, id)) }), '', 6)],
-  ['sound', 'Music and sounds', 'Made on the spot, by the names each game’s design uses. Start a piece, then bring its layers in and out while it plays.', sounds],
+  ['sound', 'Music and sounds', 'By game and by moment, with the fight music’s layers as switches.', () => make('a', { class: 'open', href: './sounds.html' }, 'Listen to every sound')],
   ['queue', 'The art queue', 'What still has to be drawn for 200 Heroines, by kind. The engine’s own count of what players met goes on top.', () => make('div', { class: 'three' }, ...GAMES.map((g) => { const q = artQueue(g, { heroines: Array.from({ length: 200 }, (_, i) => `heroine-${i}`) }); return make('div', { class: `game ${g}` }, make('h3', {}, `${NAMES[g]}: ${q.rows.length.toLocaleString('en')} pictures`), make('table', {}, make('tr', {}, make('th', {}, 'Kind'), make('th', {}, 'Left'), make('th', {}, 'Size'), make('th', {}, 'Drawn by')), ...SLOT_KINDS.map((k) => make('tr', {}, make('td', {}, k.label), make('td', { class: 'n' }, q.rows.filter((r) => r.slot.kind === k.kind).length.toLocaleString('en')), make('td', {}, `${k.frame.width} × ${k.frame.height}`), make('td', {}, k.artist === 'character' ? 'Character art' : 'Code'))))) }))],
 ]
 void slotKind; void ATTACK

@@ -38,7 +38,7 @@ at once: no waiting, no network, never an error. The frames are the engine's `AR
 | `mark: false` | Hides the "stand-in" tag in the corner. Figures on nothing and effects never carry it |
 | `known(id)` | Her two colours, which people she is, and `friendsOnly`, asked once for everyone |
 | `friendsOnly` | No romance for her. Whatever a screen asks, she's never drawn on a date, at a wedding, in swimwear or sleepwear: any moment outside a short list of shared ones becomes an evening with everyone, and the art queue never asks for one. **The canon's ten (UC68) are built in, with nothing to wire and no way to switch them off** |
-| `placeOf(id)` | A place's kind (`PLACE_KINDS`), when its id doesn't say. About one live id in six needs it |
+| `placeOf(id)` | A place's kind. One of `PLACE_KINDS` decides; a book's own word (`work`, `hollow`) is used when the id says nothing. `saysPlace(id)` tells you which ids don't |
 | `foe: true` | A portrait or face of a named foe who isn't written as one of the 90 |
 | `backdrop` | The layer gives portraits as cut-outs, to stand in a scene. `true` puts her on her game's card; `standIn` alone does that unless told `false` |
 | `with: [ids]` | Others in a splash with her, up to four |
@@ -84,11 +84,18 @@ her.act('attack', {}, (e) => { if (e.kind === 'impact') foe.act('hurt') })
 | `theme` | Her two colours from master data. Without them, her id picks |
 | `actions` | `battle`, `field`, `emotes`, `townsfolk`, `all`, or a list of names. **Ask for only what you play:** about 2 ms and 0.1 MB of texture a frame |
 | `weapon` | Drawn in her hand: `sword greatsword katana axe hammer lance bow staff tome gun cannon wand fan trough`. Leave it out and her hand is empty with the format's `grip` anchors, ready for uma-art's held items. Real sets work that way |
-| `faces` | `left` for the party, `right` for foes, or say |
-| `from` | `rear` for the near side of a tactical board |
+| `faces` | `left` for the party, `right` for foes, or say. `front` and `back` are a board's other two |
+| `from` | `rear` turns `left` and `right` away from the viewer |
 | `shield` | `{ kind: 'plate' }`, or `{ kind: 'door', planks: 4 }` down to 0 |
-| `broken` | Cyberpunk: rig parts already gone, of `core nearArm farArm legs visor`. Plate off, scorched, sparking |
+| `arms` | Cyberpunk: what each of **her own** arms carries, `{ left: 'shield', right: 'machine-gun' }`. Takes the fight's own words (`rifle machine-gun blade shield plate`) and every `weapon`. The right hand fights unless only the left is armed; `hand` says otherwise |
+| `broken` | Cyberpunk: rig parts already gone, of `core left right legs visor`. Plate off, scorched, sparking; a broken arm hangs and drops what it held. `left` and `right` are her own, whichever way she looks. `nearArm` and `farArm` are the viewer's |
 | `people` | `human elf devil angel orc fox wolf cat dragon dryad siren rabbit harpy`, for anyone who isn't an Uma |
+
+On a board seen from the south, her facing is `{ N: 'back', E: 'right', S: 'front', W: 'left' }`:
+
+```ts
+castSet({ game: 'cyberpunk', subject: id, theme, arms: unit.arms, broken: [...unit.broken], faces: FACES[unit.face], actions: ['idle', 'walk', 'attack', 'hurt', 'kneel'] })
+```
 
 **The states.** Every battler has these, and answers to each game's own word for them:
 
@@ -114,6 +121,8 @@ and 512 for a boss-sized creature. Read `set.cell` and `set.foot`; uma-stage alr
 game's small fry. Ten peoples a game, told apart by silhouette; queens are crowned and larger, Heralds caped.
 
 ## Music and sounds: `/sound`
+
+**Listen to all of it:** [docs/stand-in-art/sounds.html](../../docs/stand-in-art/sounds.html), one file, by game and by moment.
 
 Every moment the three RPGs and the relationships design name, made on the spot: about 100 a game, plus music in layers.
 

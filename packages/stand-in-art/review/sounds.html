@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Every stand-in sound · three games</title>
+<link rel="stylesheet" href="./sounds.css">
+</head>
+<body>
+<header>
+  <h1>Every sound</h1>
+  <p>Press anything to hear it. Start some music first, and the short sounds play over it, as they will in the game. All of it is made by code and stands in until the real music and sounds arrive. The small name under a button is what to call it if it’s wrong. The pictures are on <a href="./index.html">their own page</a>.</p>
+  <div id="games" role="tablist" aria-label="Game"></div>
+</header>
+<main id="main"></main>
+<footer id="player" aria-live="polite">
+  <div id="now"></div>
+  <label>Volume <input id="volume" type="range" min="0" max="100" value="80"></label>
+</footer>
+<script type="module" src="./sounds.ts"></script>
+</body>
+</html>

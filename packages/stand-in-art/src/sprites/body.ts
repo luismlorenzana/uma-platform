@@ -76,7 +76,7 @@ export interface Traits {
   readonly hair: HairStyle; readonly ears: Ears; readonly tail: Tail
   readonly horns?: Horns; readonly wings?: 'bat' | 'fairy' | 'dragon'; readonly tails?: number; readonly mask?: boolean; readonly halo?: boolean
 }
-export interface FigureSpec { readonly traits: Traits; readonly outfit: Outfit; readonly weapon?: Weapon; readonly shield?: Shield }
+export interface FigureSpec { readonly traits: Traits; readonly outfit: Outfit; readonly weapon?: Weapon; /** In her other hand. */ readonly second?: Weapon; readonly shield?: Shield }
 
 /** Where things are on a drawn frame, in the world. */
 export interface Points { nearHand: V; farHand: V; weaponTip: V; chest: V; head: V }
@@ -353,30 +353,36 @@ export function sculpt(out: Raster, spec: FigureSpec, p: Pose): Points {
   }
 
   // The weapon, held in the near hand (a bow and a fan too), pointing by `grip` from the forearm.
-  const near = arms[0]!, far = arms[1]!, held = child(near.hand, [0, -1, 0], rx(-p.grip)), w = (x: number, y: number, z = 0): V => { const v = at(held, [x, y, z]); return [v[0], Math.max(0.4, v[1]), v[2]] }
-  let tip = w(0, -30)
-  if (spec.weapon) switch (spec.weapon) {
-    case 'sword': case 'greatsword': case 'katana': {
-      const g = spec.weapon === 'greatsword' ? 1.35 : 1, len = spec.weapon === 'katana' ? 46 : 42 * g, half = spec.weapon === 'katana' ? 1.1 : 2.1 * g
-      s.strand([w(0, 6), w(0, -3)], [1.2, 1.2], MAT.cloth2); s.strand([w(0, -3, -4.4 * g), w(0, -3, 4.4 * g)], [1.3, 1.3], MAT.trim)
-      s.sheet([w(0, -4, -half), w(0, -len + 5, -half * 0.9), w(0, -len, 0), w(0, -len + 5, half * 0.9), w(0, -4, half)], MAT.blade); s.sheet([w(0.5, -5, -0.5), w(0.5, -len + 8, -0.4), w(0.5, -len + 8, 0.4), w(0.5, -5, 0.5)], MAT.glow); tip = w(0, -len); break
+  const near = arms[0]!, far = arms[1]!
+  const wield = (weapon: Weapon | undefined, hand: Frame, grip: number): V => {
+    const held = child(hand, [0, -1, 0], rx(-grip)), w = (x: number, y: number, z = 0): V => { const v = at(held, [x, y, z]); return [v[0], Math.max(0.4, v[1]), v[2]] }
+    let tip = w(0, -30)
+    if (weapon) switch (weapon) {
+      case 'sword': case 'greatsword': case 'katana': {
+        const g = weapon === 'greatsword' ? 1.35 : 1, len = weapon === 'katana' ? 46 : 42 * g, half = weapon === 'katana' ? 1.1 : 2.1 * g
+        s.strand([w(0, 6), w(0, -3)], [1.2, 1.2], MAT.cloth2); s.strand([w(0, -3, -4.4 * g), w(0, -3, 4.4 * g)], [1.3, 1.3], MAT.trim)
+        s.sheet([w(0, -4, -half), w(0, -len + 5, -half * 0.9), w(0, -len, 0), w(0, -len + 5, half * 0.9), w(0, -4, half)], MAT.blade); s.sheet([w(0.5, -5, -0.5), w(0.5, -len + 8, -0.4), w(0.5, -len + 8, 0.4), w(0.5, -5, 0.5)], MAT.glow); tip = w(0, -len); break
+      }
+      case 'axe': s.strand([w(0, 16), w(0, -34)], [1.2, 1.2], MAT.cloth2); s.sheet([w(0, -24, 1), w(0, -21, 11), w(0, -30, 13), w(0, -39, 11), w(0, -34, 1)], MAT.blade); s.sheet([w(0, -26, -1), w(0, -24, -5), w(0, -34, -5), w(0, -32, -1)], MAT.blade); tip = w(0, -32, 10); break
+      case 'lance': s.strand([w(0, 30), w(0, -44)], [1.1, 1.1], MAT.cloth2); s.sheet([w(0, -42, -2.6), w(0, -60, 0), w(0, -42, 2.6)], MAT.blade); s.ball(held, [0, -43, 0], 1.9, 1.9, 1.9, MAT.trim); tip = w(0, -60); break
+      case 'staff': s.strand([w(0, 28), w(0, -34)], [1.1, 1.2], MAT.cloth2); s.ball(held, [0, -38, 0], 4, 4, 4, MAT.glow); s.strand([w(0, -33, -5), w(0, -40, -6), w(0, -45, -2)], [0.9, 0.9, 0.3], MAT.trim); s.strand([w(0, -33, 5), w(0, -40, 6), w(0, -45, 2)], [0.9, 0.9, 0.3], MAT.trim); tip = w(0, -38); break
+      case 'wand': s.strand([w(0, 4), w(0, -17)], [0.9, 0.8], MAT.trim); s.ball(held, [0, -20, 0], 3.2, 3.2, 3.2, MAT.glow); tip = w(0, -20); break
+      case 'bow': s.strand([w(0, 24, 9), w(0, 17, 2), w(0, 0, 0), w(0, -17, 2), w(0, -24, 9)], [0.4, 1.1, 1.4, 1.1, 0.4], MAT.trim); s.strand([w(0, 24, 9), at(far.hand, [0, -1, 0]), w(0, -24, 9)], [0.35, 0.35, 0.35], MAT.glow); tip = w(0, 0, -8); break
+      case 'tome': { const b = child(far.hand, [0, -2, 0], rx(-p.farArm.bend - 60)); s.sheet([at(b, [-7, 0, -5]), at(b, [0, -1.4, -5]), at(b, [0, -1.4, 6]), at(b, [-7, 0, 6])], MAT.trim); s.sheet([at(b, [7, 0, -5]), at(b, [0, -1.4, -5]), at(b, [0, -1.4, 6]), at(b, [7, 0, 6])], MAT.trim); s.ball(b, [0, 5, 0], 2.4, 2.4, 2.4, MAT.glow); tip = w(0, -8); break }
+      case 'gun': s.strand([w(0, 7), w(0, -22)], [1.9, 1.5], MAT.metal); s.strand([w(0, 1, 0), w(0, 2, 6)], [1.3, 1.2], MAT.cloth2); s.strand([w(0, -6, -2.2), w(0, -15, -2.2)], [0.7, 0.7], MAT.glow); tip = w(0, -23); break
+      case 'cannon': s.strand([w(0, 14, -2), w(0, 4, -2), w(0, -26, -2)], [4.4, 4.2, 3], MAT.metal); s.strand([w(0, -26, -2), w(0, -29, -2)], [3.8, 3.8], MAT.glow); tip = w(0, -30, -2); break
+      case 'hammer': s.strand([w(0, 18), w(0, -34)], [1.4, 1.4], MAT.cloth2); s.strand([w(0, -36, -10), w(0, -36, 10)], [6.4, 6.4], MAT.metal); s.strand([w(0, -36, 9), w(0, -36, 12)], [7, 7], MAT.trim); tip = w(0, -36, 12); break
+      case 'trough': {
+        // Carried in both hands, wherever they are: water slops over the near end.
+        const a = at(near.hand, [0, -2, 0]), b = at(far.hand, [0, -2, 0]), mid = lerp(a, b, 0.5), f: Frame = { r: hips.r, t: [mid[0], Math.max(7, mid[1] + 5), mid[2]] }
+        s.loft([{ f: child(f, [0, 6, 0]), x: 13, z: 21 }, { f: child(f, [0, -5, 0]), x: 10, z: 18 }], MAT.cloth2); s.loft([{ f: child(f, [0, 6.6, 0]), x: 13.6, z: 21.6 }, { f: child(f, [0, 4.4, 0]), x: 13.4, z: 21.4 }], MAT.trim); s.loft([{ f: child(f, [0, 7, 0]), x: 11, z: 19 }, { f: child(f, [0, 6.8, 0]), x: 11, z: 19 }], MAT.glow); tip = at(f, [0, 0, 22]); break
+      }
+      case 'fan': s.sheet([w(0, 0), w(0, -9, -14), w(0, -16, -8), w(0, -18, 0), w(0, -16, 8), w(0, -9, 14)], MAT.trim); tip = w(0, -18); break
     }
-    case 'axe': s.strand([w(0, 16), w(0, -34)], [1.2, 1.2], MAT.cloth2); s.sheet([w(0, -24, 1), w(0, -21, 11), w(0, -30, 13), w(0, -39, 11), w(0, -34, 1)], MAT.blade); s.sheet([w(0, -26, -1), w(0, -24, -5), w(0, -34, -5), w(0, -32, -1)], MAT.blade); tip = w(0, -32, 10); break
-    case 'lance': s.strand([w(0, 30), w(0, -44)], [1.1, 1.1], MAT.cloth2); s.sheet([w(0, -42, -2.6), w(0, -60, 0), w(0, -42, 2.6)], MAT.blade); s.ball(held, [0, -43, 0], 1.9, 1.9, 1.9, MAT.trim); tip = w(0, -60); break
-    case 'staff': s.strand([w(0, 28), w(0, -34)], [1.1, 1.2], MAT.cloth2); s.ball(held, [0, -38, 0], 4, 4, 4, MAT.glow); s.strand([w(0, -33, -5), w(0, -40, -6), w(0, -45, -2)], [0.9, 0.9, 0.3], MAT.trim); s.strand([w(0, -33, 5), w(0, -40, 6), w(0, -45, 2)], [0.9, 0.9, 0.3], MAT.trim); tip = w(0, -38); break
-    case 'wand': s.strand([w(0, 4), w(0, -17)], [0.9, 0.8], MAT.trim); s.ball(held, [0, -20, 0], 3.2, 3.2, 3.2, MAT.glow); tip = w(0, -20); break
-    case 'bow': s.strand([w(0, 24, 9), w(0, 17, 2), w(0, 0, 0), w(0, -17, 2), w(0, -24, 9)], [0.4, 1.1, 1.4, 1.1, 0.4], MAT.trim); s.strand([w(0, 24, 9), at(far.hand, [0, -1, 0]), w(0, -24, 9)], [0.35, 0.35, 0.35], MAT.glow); tip = w(0, 0, -8); break
-    case 'tome': { const b = child(far.hand, [0, -2, 0], rx(-p.farArm.bend - 60)); s.sheet([at(b, [-7, 0, -5]), at(b, [0, -1.4, -5]), at(b, [0, -1.4, 6]), at(b, [-7, 0, 6])], MAT.trim); s.sheet([at(b, [7, 0, -5]), at(b, [0, -1.4, -5]), at(b, [0, -1.4, 6]), at(b, [7, 0, 6])], MAT.trim); s.ball(b, [0, 5, 0], 2.4, 2.4, 2.4, MAT.glow); tip = w(0, -8); break }
-    case 'gun': s.strand([w(0, 7), w(0, -22)], [1.9, 1.5], MAT.metal); s.strand([w(0, 1, 0), w(0, 2, 6)], [1.3, 1.2], MAT.cloth2); s.strand([w(0, -6, -2.2), w(0, -15, -2.2)], [0.7, 0.7], MAT.glow); tip = w(0, -23); break
-    case 'cannon': s.strand([w(0, 14, -2), w(0, 4, -2), w(0, -26, -2)], [4.4, 4.2, 3], MAT.metal); s.strand([w(0, -26, -2), w(0, -29, -2)], [3.8, 3.8], MAT.glow); tip = w(0, -30, -2); break
-    case 'hammer': s.strand([w(0, 18), w(0, -34)], [1.4, 1.4], MAT.cloth2); s.strand([w(0, -36, -10), w(0, -36, 10)], [6.4, 6.4], MAT.metal); s.strand([w(0, -36, 9), w(0, -36, 12)], [7, 7], MAT.trim); tip = w(0, -36, 12); break
-    case 'trough': {
-      // Carried in both hands, wherever they are: water slops over the near end.
-      const a = at(near.hand, [0, -2, 0]), b = at(far.hand, [0, -2, 0]), mid = lerp(a, b, 0.5), f: Frame = { r: hips.r, t: [mid[0], Math.max(7, mid[1] + 5), mid[2]] }
-      s.loft([{ f: child(f, [0, 6, 0]), x: 13, z: 21 }, { f: child(f, [0, -5, 0]), x: 10, z: 18 }], MAT.cloth2); s.loft([{ f: child(f, [0, 6.6, 0]), x: 13.6, z: 21.6 }, { f: child(f, [0, 4.4, 0]), x: 13.4, z: 21.4 }], MAT.trim); s.loft([{ f: child(f, [0, 7, 0]), x: 11, z: 19 }, { f: child(f, [0, 6.8, 0]), x: 11, z: 19 }], MAT.glow); tip = at(f, [0, 0, 22]); break
-    }
-    case 'fan': s.sheet([w(0, 0), w(0, -9, -14), w(0, -16, -8), w(0, -18, 0), w(0, -16, 8), w(0, -9, 14)], MAT.trim); tip = w(0, -18); break
+    return tip
   }
+  const tip = wield(spec.weapon, near.hand, p.grip)
+  if (spec.second) wield(spec.second, far.hand, spec.second === 'gun' || spec.second === 'cannon' ? -18 : 76)
   if (spec.shield) {
     // Held out on the far arm, square to where she faces, its foot off the ground.
     const g: Frame = { r: child(ORIGIN, [0, 0, 0], ry(p.turn)).r, t: at(far.hand, [2, 0, 4]) }, base = Math.max(26, g.t[1]), h: Frame = { r: g.r, t: [g.t[0], base, g.t[2]] }
