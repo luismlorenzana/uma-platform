@@ -15,6 +15,8 @@
   pattern.
 - **Local gcloud has two accounts, and the active one is the owner's work account. Never change it.** Scope every
   command with `CLOUDSDK_ACTIVE_CONFIG_NAME` and `CLOUDSDK_CORE_PROJECT`. Never run `gcloud config set …`.
+- **Ranker identity crosswalk:** Claude must ask the owner directly and wait for explicit approval before reading any
+  stored mapping rows, including through a tool or delegated agent. Follow the [scope and handling rules in AGENTS.md](AGENTS.md#ranker-crosswalk-permission).
 - Never type credentials into sign-in pages.
 - **"Both apps:" requests run here** ([docs/change-protocol.md](docs/change-protocol.md)): change the kit, test it locally in
   the games that use it (their checks and dev servers; never the iOS Simulator, P60), release, then tell each game's

@@ -55,6 +55,7 @@ says where the result goes.
 | **A live edition's fixes**, one per game | That game's repo, on a branch | Its queue, and the shared [rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md) | A pull request; the ledger, updated in all three repos |
 | **A book's writing**, one per book | `content/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
 | **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into a receipt, or named blockers |
+| **Uma Roster Identity Cutover** | An isolated `uma-platform` worktree and the dedicated Ranker cloud store | [UC73](../canon/pages/heroines.md) and the [cutover runbook](../platform-app/roster-identity.md) | The shared canon roster and neutral game, story and art export |
 | **Character art**, by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page; then the approved album version |
 | **Publishing** | The game's publisher, or the art publisher | An accepted receipt or approval, and the owner's word | A readback |
 | **Rules, reviews and tools** | `uma-art-authoring`, `uma-story-authoring` | Each repo's `AGENTS.md` | A pull request |

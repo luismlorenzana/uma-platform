@@ -89,7 +89,8 @@ dark can put out what the other two still hold.
 4. **Nobody knows, until the true ending.** No one in any world states the single soul as a fact. A character may
    wonder. The true ending comes nearest, and only the player sees it.
 5. **The lines hold in every world.** Every woman is a grown woman, nothing is explicit, and each world's yes is her own.
-6. **The Ranker is the one source** of who runs with whom: the parties, the picks and the official roster.
+6. **The Ranker owns placement and casting.** [The shared Heroine roster](heroines.md) defines the one soul ID that follows
+   her through those choices, all three worlds and every outfit (UC73).
 7. **The game owns the Prism's numbers:** what lights a side, how far it fills, how the account keeps it. The story
    writes four Prism beats per book (two for each of its sides: a first glimmer, then the side lit) and one
    true-ending scene. Every game shows all six sides; the other games' sides light through the account.

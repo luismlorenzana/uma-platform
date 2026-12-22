@@ -5,10 +5,9 @@
 
 ## The short answer
 
-- **Umas are the only playable people in every book** (UC3). The 200 franchise characters keep their names, faces and
-  temperaments, with an Uma's ears and tail.
-- **They come in five groups, never in ranks** (UC60): UMA, GEN, HSR, WUWA and ZZZ, 40 each. The old Human, Elf, Devil
-  and Angel labels, and boss, sub-boss and lieutenant, are retired for every one of the 200.
+- **Umas are the only playable people in every book** (UC3). The same 200 women share an in-world identity across games
+  (UC73). Each world gives them an Uma's ears and tail.
+- **The roster has five groups of 40** (UC60). Group is a placement in the board. Each woman is an Uma in all three stories.
 - **Each world's other peoples are its own.** The Farm has fourteen peoples living openly and ordinarily together.
   Quest's realm is an Uma realm, with its ten fantasy-race powers and a few neutral peoples. Cyberpunk's worlds are Uma
   worlds, and its only other people are the Seraine.
