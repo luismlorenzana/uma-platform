@@ -66,10 +66,11 @@ with a new save:
 | **2** | Played a full-screen scene with a face, a place and a choice that got its own answer | Engine, Stand-in Story, Stand-in Art |
 | **5** | Won a fight they could have lost, against a foe they can see, using the game's own trick | That game's RPG |
 | **8** | Met a Heroine, seen her page, and found something to do with her today on the calendar | Life |
-| **10** | Heard music and hits, and never met a word nobody explained | All of them |
+| **10** | Never met a word nobody explained | All of them |
 
-- **Sound:** no game has any today. The engine owns playing it (a slot, like art, with volume and mute). Stand-in Art makes
-  the stand-in music and effects, after its battle figures. Each track names the moments that need a sound.
+- **Sound is parked** (P273). The owner, 22 December: "no music or sound for a bit sir, we'll work on that later". The new
+  editions ship silent, behind one switch that's off, and show no sound button. Every moment has to read without it. What's
+  built stays where it is, and nobody spends time on it until the owner says so.
 - **Teaching:** each track teaches its own system, in play, the first time it matters.
 - **Words:** no internal or leftover word on a player's screen.
 
@@ -144,11 +145,11 @@ request.
 | Track | State | Now | Waits on |
 |---|---|---|---|
 | **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
-| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)): the shell, scenes, packs, art, saves and sound slots | 0.3: the ten held Heroines (UC68), sounds, and the picture fix below. Then `/next` in Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), with each first fight at `/next/rpg` | Nothing |
-| **3. Stand-in story** | One road per game is written, opening to ending, in [pull request 184](https://github.com/luismlorenzana/uma-platform/pull/184) | Her moods, evenings out, the news, and a friendship road for the ten (UC68) | Nothing |
-| **4. Stand-in art** | uma-stand-in-art 0.2.0 is out: a picture for every slot and a sound for every moment ([the page](../stand-in-art/index.html)) | 0.2.1, with UC68 built in ([pull request 189](https://github.com/luismlorenzana/uma-platform/pull/189)). Then broken arms by her own left and right | The owner: a listen |
-| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). One full day plays in all three games | The rest of the week | Nothing |
-| **6. The Farm's RPG** | **The first fight is merged** | The fight with five Heroines | Nothing |
+| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)): the shell, scenes, packs, art and saves | 0.3: the ten held Heroines (UC68) and the picture fix below. Then `/next` in Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), with each first fight at `/next/rpg` | Nothing |
+| **3. Stand-in story** | One road per game is merged, opening to ending, with moods, evenings out, news and a late birthday | A friendship road for the ten (UC68) | Nothing |
+| **4. Stand-in art** | uma-stand-in-art 0.2.1 is out: a picture for every slot ([the page](../stand-in-art/index.html)), with UC68 built in | Broken arms by her own left and right, then the art queue against the live books | Nothing |
+| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). uma-life 0.4.0 is out with a full day in each game; a whole week of the Farm is in [pull request 190](https://github.com/luismlorenzana/uma-platform/pull/190) | A week each of Quest and Cyberpunk, then the tier moment | Nothing |
+| **6. The Farm's RPG** | The first fight is live, unlinked. **The five-Heroine fight plays** ([pull request 242](https://github.com/luismlorenzana/uma-farm/pull/242)): the program session won it in three rounds with two Full Blooms, and lost it by only striking | The boss with masks, and bonds in a fight | The owner: a yes to merge 242 |
 | **7. Quest's RPG** | **The first fight is merged,** for all five Ways | The road, and the second and third fights | Nothing |
 | **8. Cyberpunk's RPG** | **The last lift is merged** | Shift change, then the rest of the slice | Nothing |
 
