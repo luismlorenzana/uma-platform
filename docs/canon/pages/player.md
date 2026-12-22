@@ -7,7 +7,7 @@
 ## The short answer
 
 - **One rule in every book (UC35).** The player sets the name and the pronouns, *they* by default. Scenes say "you".
-  Others use the title or the name, and a pronoun only through the game's token. The player is never drawn. Romances
+  Others use the title or the name. When a third-person pronoun is needed, new-edition scripts use the shared engine’s player token. Scripts in earlier book formats use the title or name until their reader supports the token. The player is never drawn. Romances
   are with the women, whatever the player's pronouns.
 - **One soul in every world** (UC8): the one who holds the light. The women know the player a beat before they know
   why. The player never remembers, and in each world she chooses again, by her own yes.

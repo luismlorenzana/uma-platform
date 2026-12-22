@@ -12,14 +12,15 @@
 - **One ladder, the same five names and meanings** (UC55): **Met, Friend, Trusted, Dating, True Love.** A scene with her
   moves you up, never a number.
 - **A date is open every day** once she's dating you (UC57). If she's working, it's a work date.
-- **True Love opens her ending** (UC56). There's no second count to fill after it, and life goes on once it's played (UC65).
+- **Courtship in the new edition requires explicit pack approval** (P283). A Heroine without that approval can reach Trusted (P279).
+- **True Love opens her ending** (UC56, P279). There's no second count to fill after it, and life goes on once it's played (UC65).
 - **You can love more than one, openly** (UC63). Everyone knows, and nobody is second.
 
 <div class="road">
 <div class="step"><div class="sk">Opening</div><div class="sn">Her story starts</div><p>Her home, the trouble, what she does about it</p></div>
 <div class="step"><div class="sk">Met</div><div class="sn">You two meet</div><p>Talks and outings</p></div>
 <div class="step"><div class="sk">Friend</div><div class="sn">She lets you in</div><p>Her early perk</p></div>
-<div class="step"><div class="sk">Trusted</div><div class="sn">She tells you what she tells nobody</div><p>Her middle perk · courtship opens</p></div>
+<div class="step"><div class="sk">Trusted</div><div class="sn">She tells you what she tells nobody</div><p>Her middle perk · courtship opens when approved</p></div>
 <div class="step hot"><div class="sk">Dating</div><div class="sn">You both say yes</div><p>Her romance perk · a date every day · Ember nights</p></div>
 <div class="step hot"><div class="sk">True Love</div><div class="sn">You two promise</div><p>Her top perk · her ending opens</p></div>
 <div class="step end"><div class="sk">Her ending</div><div class="sn">Hers alone</div><p>Kept in the Journal</p></div>
