@@ -1,8 +1,9 @@
 # Uma Cyberpunk enemy authoring: the workflow
 
-> **Kept as a record since 21 December 2026. Don't start new work from this page.**
-> Use the art repo's [Cyberpunk bosses](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-bosses.md) and [Boss armor](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-boss-armor.md), which win wherever this page differs.
-> What changed is in the [packet's note](README.md).
+> **Retired (UC60, P271). Don't start work from this page.** The women it calls enemies and bosses are Heroines on the GEN, HSR, WUWA
+> and ZZZ boards. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
+> other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
+> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
 
 The steps for one enemy look, in order. The [README](README.md) has the scope, the paths and the approval cycle; the local
 baseline brief (`enemies/brief.md`) has the Standard, the kits and the calls.

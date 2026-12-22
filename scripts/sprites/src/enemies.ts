@@ -56,6 +56,10 @@ export const emptyLedger = (): EnemyLedger => ({ schemaVersion: 1, next: ENEMY_I
 export function rosterFromPlan(plan: TierPlan, previous: EnemyLedger): { enemies: Enemy[]; ledger: EnemyLedger; assigned: string[] } {
   const ledger: EnemyLedger = { schemaVersion: 1, next: previous.next, ids: { ...previous.ids } }
   const assigned: string[] = []
+  // The Ranker's plan has had no boss, key or regular board since UC60. Packing it would empty the live `enemies` set.
+  if (!plan.boards.some((board) => boardGroup(board.id))) {
+    throw new Error('The tier plan has no enemy boards (UC60). The enemies set stays as released until it is rebuilt from the 90-slot enemy roster.')
+  }
   const units = new Map<string, { name: string; franchise: string; cast: Set<EnemyTier> }>()
   for (const board of plan.boards) {
     const group = boardGroup(board.id)

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, isCrossoverFranchise, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
-import { matchesEntry, type BandSet } from './Board'
-import { BANDS, bandLabel, sourceLabel, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster } from './model'
+import { BANDS, bandLabel, sourceLabel, matchesEntry, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster, type BandSet } from './model'
 import { ApprovedProfiles, CharacterAvatar, SourceArt, sortFranchiseCandidates, type PortraitCatalog } from './previews'
 
 type Slots = ReturnType<typeof franchiseSlots>

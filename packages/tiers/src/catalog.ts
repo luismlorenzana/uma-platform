@@ -1,7 +1,7 @@
 // The catalog the boards rank, assembled from what the API or a script has read (pure: no files here). Umas come from the
-// master data release; enemies from the private enemy catalog (uma-rpg's release) and the local franchise imports
+// master data release; everyone else from the private catalog (uma-rpg's release) and the local franchise imports
 // (P115–P120); the old boards' tiers ride along as hints. Images are paths, resolved by whoever draws them: release paths
-// (`art/…`) for Umas, pack paths (`assets/enemies/…`) for enemies.
+// (`art/…`) for Umas, pack paths (`assets/cast/…`) for the rest.
 import type { ArtIndex, Character, Outfit } from '@luismlorenzana/uma-data'
 import { CATEGORIES, LEGACY_TIER, wayOf, type Category, type EnemyUnit, type Franchise, type Tier, type TierCatalog, type UmaCharacter } from './model.js'
 
@@ -21,6 +21,14 @@ export interface CatalogEnemy {
 export interface EnemyCatalogFile { schemaVersion: 1; sourceVersion: string; sources: string[]; importedAt: string; units: CatalogEnemy[] }
 const enemyIdPattern = /^[a-z0-9][a-z0-9-]{0,99}$/
 
+/** Where the pictures of everyone but the Umas live, by the character's own id. */
+export const CAST_ART = 'assets/cast/'
+/** An image the importer wrote, `<id>-<kind>.<hash8>.webp`, or null. Files written before UC60 name the folder's old path. */
+function castArt(path: unknown, kind: string, id = '[a-z0-9-]+'): string | null {
+  const file = typeof path === 'string' ? /^assets\/(?:cast|enemies)\/(.+)$/.exec(path)?.[1] : undefined
+  return file && new RegExp(`^${id}-${kind}\\.[a-f0-9]{8}\\.webp$`).test(file) ? CAST_ART + file : null
+}
+
 export function parseEnemyCatalog(value: unknown): EnemyCatalogFile {
   if (!object(value) || value.schemaVersion !== 1 || typeof value.sourceVersion !== 'string' ||
       !Array.isArray(value.sources) || !value.sources.every((s) => typeof s === 'string') ||
@@ -34,9 +42,9 @@ export function parseEnemyCatalog(value: unknown): EnemyCatalogFile {
     seen.add(u.id)
     const images: CatalogEnemy['images'] = {}
     for (const kind of ['face', 'art', 'splash'] as const) {
-      const path = u.images[kind]
-      if (path === undefined) continue
-      if (typeof path !== 'string' || !new RegExp(`^assets/enemies/[a-z0-9-]+-${kind}\\.[a-f0-9]{8}\\.webp$`).test(path)) throw new Error('Invalid enemy image path.')
+      if (u.images[kind] === undefined) continue
+      const path = castArt(u.images[kind], kind)
+      if (!path) throw new Error('Invalid enemy image path.')
       images[kind] = path
     }
     return { id: u.id, name: u.name, franchise: u.franchise as CatalogEnemy['franchise'], sourceTier: u.sourceTier as CatalogEnemy['sourceTier'], defaultBucket: u.defaultBucket as CatalogEnemy['defaultBucket'], studyAvailable: u.studyAvailable, images }
@@ -61,7 +69,6 @@ export interface EnemyImport {
   units: ImportUnit[]
 }
 
-/** Only images the importer wrote: `assets/enemies/<id>-<kind>.<hash8>.webp`, never another path. */
 export function parseEnemyImport(value: unknown): EnemyImport {
   if (!object(value) || value.schemaVersion !== 1 || value.kind !== 'enemy-import' || !IMPORTED.includes(value.franchise as ImportedFranchise) ||
       typeof value.source !== 'string' || typeof value.filter !== 'string' || typeof value.importedAt !== 'string' || !Array.isArray(value.units)) {
@@ -77,9 +84,9 @@ export function parseEnemyImport(value: unknown): EnemyImport {
     seen.add(u.id)
     const images: ImportUnit['images'] = {}
     for (const kind of ['face', 'art', 'splash'] as const) {
-      const path = u.images[kind]
-      if (path === undefined) continue
-      if (typeof path !== 'string' || !new RegExp(`^assets/enemies/${u.id}-${kind}\\.[a-f0-9]{8}\\.webp$`).test(path)) throw new Error('Invalid imported image path.')
+      if (u.images[kind] === undefined) continue
+      const path = castArt(u.images[kind], kind, u.id)
+      if (!path) throw new Error('Invalid imported image path.')
       images[kind] = path
     }
     return { id: u.id, name: u.name, category: u.category as Category, details: [...u.details as string[]], images }

@@ -1,11 +1,11 @@
-import type { ArtUniverse } from './art-taxonomy.js'
+import { ART_FOLDERS, type ArtUniverse } from './art-taxonomy.js'
 
 const worldsByUniverse = { 'farm-life': 'uma-farm', cyberpunk: 'uma-cyberpunk' } as const
 const leaf = '[a-z0-9][a-z0-9-]*\\.[a-f0-9]{16}\\.(?:png|webp)'
 const legacyKey = new RegExp(`^(?:art/universes/(farm-life|cyberpunk)/(?:images/|profiles/|portraits/(?:bases|faces)/)|enemy-art/(cyberpunk)/images/)(${leaf})$`)
 const sceneKey = /^art\/universes\/cyberpunk\/scene-splashes\/images\/([a-f0-9]{64}\.png)$/
 const category = 'base-art|expressions|splash-art|sprites|duos|weapons|pajama-outfits|wedding-anniversary-outfits|pajama-splash|wedding-anniversary-splash'
-const canonicalKey = new RegExp(`^character-art/(uma-farm|uma-cyberpunk)/(uma|human|elf|devil|angel)/(${category})/images/(${leaf}|[a-f0-9]{64}\\.png)$`)
+const canonicalKey = new RegExp(`^character-art/(uma-farm|uma-cyberpunk)/(${ART_FOLDERS.join('|')})/(${category})/images/(${leaf}|[a-f0-9]{64}\\.png)$`)
 const sha = /^[a-f0-9]{64}$/
 
 export type MigratedWorld = typeof worldsByUniverse[keyof typeof worldsByUniverse]

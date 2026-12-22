@@ -1,8 +1,9 @@
 # Uma Cyberpunk lieutenants: the workflow
 
-> **Kept as a record since 21 December 2026. Don't start new work from this page.**
-> Use the art repo's [Lieutenant outfits](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-lieutenant-outfits.md),
-> which wins wherever this page differs. What changed is in the [packet's note](README.md).
+> **Retired (UC60, P271). Don't start work from this page.** The women it calls lieutenants are Heroines on the GEN, HSR, WUWA
+> and ZZZ boards. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
+> other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
+> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
 
 The steps for one lieutenant's look, in order. The [README](README.md) has the look, the paths and the approval cycle;
 the local enemy baseline (`enemies/brief.md`) has the style, the model, the ranks, the colour roles and the faction kits.
