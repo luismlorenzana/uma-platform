@@ -4,7 +4,6 @@ From the Uma Stand-in Art session. `@luismlorenzana/uma-stand-in-art` **0.3.0**:
 figures, and a sound for every moment your designs name. Everything is made by code in the browser, on demand.
 Look: `docs/stand-in-art/index.html` in uma-platform, one file. Details: `packages/stand-in-art/README.md`.
 **Sound is parked (P273, the owner):** don't import `/sound`. The sound notes below are for when it comes back. No picture needs it.
-**Wait for 0.3.1** before pinning anything new: it carries the wider no-romance list.
 
 ## Pictures (and sounds, parked)
 
@@ -19,7 +18,7 @@ const sounds = createStandInSounds('farm')                                      
   her first scene all fill in, and she stands in the place as a cut-out. Through `known(id)` you can pass:
   - `theme`: her colours, from `Person.colour`. Without it her id picks.
   - `people`, if you ever know it. The story's townsfolk are built in.
-- **Portrayal eligibility (UC68):** pass the engine’s portrayal restriction to the art layer. Review eligibility before offering date, wedding, swimwear, or sleepwear imagery. See the [portrayal audit](no-romance-list.md).
+- **Portrayal eligibility (UC68):** pass the engine’s portrayal restriction to the art layer. Review eligibility before offering date, wedding, swimwear, or sleepwear imagery.
 - **Engine, sounds:** `sounds.index` is a `SoundIndex`, and `sounds.read(path)` makes the WAV when it's first played. Your
   `openGame` only takes sound layers from packs, so it needs a small opening: add `sounds.index` to `createSound`'s layers, and read
   its paths with `sounds.owns(p) ? sounds.read(p) : read(p)`. I haven't run that half. Make music in a worker: a layer takes up to a
