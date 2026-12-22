@@ -33,6 +33,15 @@ export interface View {
 
 const unit = (v: V): V => { const l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
 
+/** The working buffers, kept between frames: a set draws a hundred, one after another, and never two at once. */
+let work = { size: 0, depth: new Float32Array(0), mat: new Uint8Array(0), part: new Uint8Array(0), lit: new Float32Array(0), rimmed: new Float32Array(0) }
+function buffers(size: number): typeof work {
+  if (work.size < size) work = { size, depth: new Float32Array(size), mat: new Uint8Array(size), part: new Uint8Array(size), lit: new Float32Array(size), rimmed: new Float32Array(size) }
+  work.depth.fill(-1e9, 0, size); work.mat.fill(0, 0, size)
+  return work
+}
+
+/** One frame being drawn. Read its `texels` before making the next one. */
 export class Raster {
   private readonly W: number
   private readonly H: number
@@ -44,12 +53,13 @@ export class Raster {
   private readonly cy: number; private readonly sy: number; private readonly cp: number; private readonly sp: number
   private readonly light: V
   private readonly rim: V | null
+  /** The fine samples touched so far: nothing outside them needs a look. */
+  private left = Infinity; private right = -1; private top = Infinity; private bottom = -1
 
   constructor(readonly view: View) {
     this.W = view.w * FINE; this.H = view.h * FINE
-    const n = this.W * this.H
-    this.depth = new Float32Array(n).fill(-1e9)
-    this.mat = new Uint8Array(n); this.part = new Uint8Array(n); this.lit = new Float32Array(n); this.rimmed = new Float32Array(n)
+    const b = buffers(this.W * this.H)
+    this.depth = b.depth; this.mat = b.mat; this.part = b.part; this.lit = b.lit; this.rimmed = b.rimmed
     const y = view.yaw * Math.PI / 180, p = view.pitch * Math.PI / 180
     this.cy = Math.cos(y); this.sy = Math.sin(y); this.cp = Math.cos(p); this.sp = Math.sin(p)
     this.light = unit(view.light); this.rim = view.rim ? unit(view.rim) : null
@@ -75,6 +85,10 @@ export class Raster {
     const x0 = Math.max(0, Math.floor(Math.min(ax, bx, cx))), x1 = Math.min(this.W - 1, Math.ceil(Math.max(ax, bx, cx)))
     const y0 = Math.max(0, Math.floor(Math.min(ay, by, cy))), y1 = Math.min(this.H - 1, Math.ceil(Math.max(ay, by, cy)))
     if (x0 > x1 || y0 > y1) return
+    if (x0 < this.left) this.left = x0
+    if (x1 > this.right) this.right = x1
+    if (y0 < this.top) this.top = y0
+    if (y1 > this.bottom) this.bottom = y1
     const NA = this.direction(na), NB = this.direction(nb), NC = this.direction(nc)
     for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const px = x + 0.5, py = y + 0.5
@@ -99,7 +113,9 @@ export class Raster {
   texels(options: { glow?: ReadonlySet<number>; outline?: boolean } = {}): TexelGrid {
     const { w, h } = this.view, px = new Uint8Array(w * h), near = new Float32Array(w * h).fill(-1e9), parts = new Uint8Array(w * h)
     const votes = new Map<number, number>()
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    // One texel of room on every side, for the outline.
+    const x0 = Math.max(0, Math.floor(this.left / FINE) - 1), x1 = Math.min(w - 1, Math.floor(this.right / FINE) + 1), y0 = Math.max(0, Math.floor(this.top / FINE) - 1), y1 = Math.min(h - 1, Math.floor(this.bottom / FINE) + 1)
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       votes.clear()
       let filled = 0, best = 0, bestVotes = 0, z = -1e9, part = 0
       for (let j = 0; j < FINE; j++) for (let i = 0; i < FINE; i++) {
@@ -122,12 +138,12 @@ export class Raster {
       return n < 2
     }
     const out = px.slice()
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const i = y * w + x, v = px[i]!
       if (v && (v - 1) % TONE_COUNT === TONES.rim && lone(i, x, y)) out[i] = v - 1
     }
     // Inner lines: the texel behind, where a nearer part ends over it.
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const i = y * w + x
       if (!px[i] || options.glow?.has(Math.floor((px[i]! - 1) / TONE_COUNT) + 1)) continue
       for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
@@ -137,7 +153,7 @@ export class Raster {
         if (px[j] && parts[j] !== parts[i] && near[j]! - near[i]! > 2.2) { out[i] = 1 + Math.floor((px[i]! - 1) / TONE_COUNT) * TONE_COUNT + TONES.deep; break }
       }
     }
-    if (options.outline !== false) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    if (options.outline !== false) for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
       const i = y * w + x
       if (px[i]) continue
       for (const [dx, dy] of [[0, -1], [-1, 0], [1, 0], [0, 1]] as const) {

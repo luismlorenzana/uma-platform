@@ -6,7 +6,7 @@ import type { Raster } from './raster.js'
 import type { Drawable, Subject } from './set.js'
 import { at, child, ORIGIN, rx, ry, rz, type V } from './vec.js'
 
-export type Plan = 'floater' | 'beast' | 'hulk' | 'crawler'
+export type Plan = 'floater' | 'beast' | 'hulk' | 'crawler' | 'lift'
 export interface CreatureSpec {
   readonly plan: Plan
   /** Machines are cut square and lit; the hollow and the wild are round. */
@@ -25,6 +25,9 @@ function motion({ action, index, count }: Drawable): Motion {
     case 'walk': case 'walk-left': case 'walk-right': case 'walk-front': case 'walk-back': return m({ bob: Math.abs(wave), step: index / count })
     case 'swing': case 'thrust': return m([{ rear: 0.5 }, { rear: 1 }, { lunge: 0.6, open: 1 }, { lunge: 1, open: 0.7 }, { lunge: 0.7 }, { lunge: 0.2 }][index]!)
     case 'shoot': case 'cast': return m([{ squash: 0.12 }, { squash: 0.2, open: 0.4 }, { rear: 0.5, open: 0.7 }, { rear: 0.6, open: 0.9 }, { lunge: 0.45, open: 1 }, { lunge: 0.1, open: 0.2 }][index]!)
+    case 'windup-swing': case 'windup-thrust': case 'windup-shoot': case 'windup-cast': return m({ rear: 0.85 + wave * 0.12, open: 0.6 + wave * 0.2, squash: 0.06 })
+    // It goes home: up and away, or off on its own feet.
+    case 'leave': return m({ bob: 3 + wave, step: index / count })
     case 'limit': return m([{ squash: 0.3 }, { squash: 0.34, open: 0.5 }, { lunge: 1, open: 1, rear: 0.3 }, { lunge: 0.9, open: 1 }][index]!)
     case 'guard': return m({ squash: 0.26 })
     case 'hurt': return m({ rear: 0.9 - u * 0.6, squash: 0.1 })
@@ -95,16 +98,32 @@ function body(out: Raster, spec: CreatureSpec, m: Motion): Points {
       s.loft([{ f: child(f, [0, 33, -2]), x: 9, z: 8 }, { f: child(f, [0, 27, 0]), x: 21, z: 14 }, { f: child(f, [0, 13, 1]), x: 22, z: 15.5 }, { f: child(f, [0, 0, 0]), x: 14, z: 11.5 }, { f: child(f, [0, -7, 0]), x: 13, z: 10.5 }], shell)
       s.ball(f, [0, 32, 9], 8, 7, 7, under); for (const side of [1, -1]) s.ball(f, [side * 3.4, 33, 15], 1.8, machine ? 1.1 : 2, 1.2, eye)
       if (machine) { s.ball(f, [0, 15, 15.4], 5, 5, 2.6, eye); s.loft([{ f: child(f, [0, 31, -14]), x: 15, z: 6 }, { f: child(f, [0, 10, -15]), x: 13, z: 6 }], under) }
+      else if (hollow && v === 1) { const d = child(f, [0, 16, 15], rx(90)); s.loft([{ f: child(d, [0, 1.6, 0]), x: 13, z: 13 }, { f: child(d, [0, -1, 0]), x: 13.6, z: 13.6 }], MAT.trim); s.loft([{ f: child(d, [0, 2.4, 0]), x: 10.6, z: 10.6 }, { f: child(d, [0, 1.8, 0]), x: 10.6, z: 10.6 }], eye); s.strand([at(f, [0, 16, 18.4]), at(f, [0, 23, 18.4])], [1.1, 0.8], MAT.ink); s.strand([at(f, [0, 16, 18.4]), at(f, [5 + m.open * 3, 13, 18.4])], [1.1, 0.8], MAT.ink); s.strand([at(f, [-4, 40, 0]), at(f, [0, 47, 0]), at(f, [4, 40, 0])], [2.4, 0.6, 2.4], MAT.trim) } // a clock that lost the time
+      else if (hollow && v === 2) { s.loft([{ f: child(f, [-5, 20, 15.6]), x: 7, z: 1.4 }, { f: child(f, [-5, 6, 15.4]), x: 7, z: 1.4 }], MAT.ink); for (let i = 0; i < 3; i++) s.strand([at(f, [-11, 10 + i * 4, 17]), at(f, [1, 10 + i * 4, 17])], [0.8, 0.8], MAT.trim); s.ball(f, [9, 16, 16], 3.6, 3.6, 2, MAT.trim); s.ball(f, [9, 8, 16], 2, 2, 1.6, eye); s.strand([at(f, [12, 34, -2]), at(f, [22, 56 + m.bob, -4])], [0.9, 0.5], MAT.metal) } // a radio playing to nobody
       else if (hollow) { s.loft([{ f: child(f, [0, 21, 15.4]), x: 12, z: 1.4 }, { f: child(f, [0, 7, 15]), x: 12, z: 1.4 }], MAT.trim); for (const q of [-6, 6]) s.strand([at(f, [q, 22, 16.6]), at(f, [q, 6, 16.4])], [1.3, 1.3], under); s.strand([at(f, [-5, 38, 0]), at(f, [0, 43, 0]), at(f, [5, 38, 0])], [1.6, 1.6, 1.6], MAT.trim) } // a suitcase that walks
       else for (let i = 0; i < 7; i++) { const a = i * 0.9; s.ball(f, [Math.sin(a * 2.4) * 15, 34 + Math.cos(a * 1.7) * 5, -4 + Math.sin(a) * 7], 8, 6.4, 7, i % 2 ? MAT.trim : MAT.wing) }
       for (const side of [1, -1]) {
         const swing = side > 0 ? m.lunge * 60 - m.rear * 34 : m.lunge * 16, sh = child(f, [side * 21, 25, 0], rz(side * 13), rx(-18 - swing - m.open * 24)), el = child(sh, [0, -19, 0], rx(-34 + m.lunge * 20))
-        s.ball(sh, [0, 0, 0], 9, 8.4, 9, machine ? MAT.metal : shell); s.strand([at(sh, [0, -3, 0]), at(el, [0, 0, 0]), at(el, [0, -13, 0])], [6.4, 6, 7], shell); s.ball(el, [0, -18, 0], 8.4, 7.4, 8.4, under)
+        s.ball(sh, [0, 0, 0], 9, 8.4, 9, machine ? MAT.metal : shell); s.strand([at(sh, [0, -3, 0]), at(el, [0, 0, 0]), at(el, [0, -13, 0])], [6.4, 6, 7], shell)
+        // A machine's near arm is a cannon, level when it fires.
+        if (machine && side > 0) { const mz = child(el, [0, -13, 0], rx(-20 - m.open * 26)); s.strand([at(mz, [0, 3, 0]), at(mz, [0, -14, 0]), at(mz, [0, -25, 0])], [7, 6.4, 5], MAT.metal); s.strand([at(mz, [0, -25, 0]), at(mz, [0, -28, 0])], [6, 6], under); s.strand([at(mz, [0, -28, 0]), at(mz, [0, -29.4 - m.open * 3, 0])], [3.6, 3], eye) }
+        else s.ball(el, [0, -18, 0], 8.4, 7.4, 8.4, under)
         const st = Math.sin((m.step + (side > 0 ? 0 : 0.5)) * Math.PI * 2) * (m.step ? 9 : 0), hip = at(f, [side * 8, -4, 0]), foot: V = [side * 11, 4, st + (side > 0 ? 3 : -4)]
         limb([hip, [side * 11, (hip[1] + 4) / 2 + 2, (hip[2] + foot[2]) / 2 + 4], foot], [7.4, 6.6, 6], machine ? MAT.metal : shell); s.ball(ORIGIN, [foot[0], 3.4, foot[2] + 3], 7, 3.6, 9, under)
       }
       const fist = at(child(child(f, [21, 25, 0], rz(13), rx(-18 - m.lunge * 60)), [0, -19, 0], rx(-20)), [0, -20, 0])
       return { nearHand: fist, farHand: fist, weaponTip: machine ? at(f, [0, 15, 20]) : fist, chest: at(f, [0, 16, 12]), head: at(f, [0, 32, 10]) }
+    }
+    case 'lift': {
+      // A goods lift with people in it: a cage to be kept standing. It sags, sparks and jams, and nobody inside is hurt.
+      const f = child(ORIGIN, [0, 4 + m.bob * 0.4 - m.fall * 3, -m.rear * 3], rz(m.fall * 9 - m.rear * 2)), bar = (a: V, b: V, r = 1.3, mat: Material = MAT.metal): void => s.strand([at(f, a), at(f, b)], [r, r], mat)
+      s.loft([{ f: child(f, [0, 3, 0]), x: 30, z: 19 }, { f: child(f, [0, -3, 0]), x: 30, z: 19 }], MAT.metal); s.loft([{ f: child(f, [0, 95, 0]), x: 31, z: 20 }, { f: child(f, [0, 89, 0]), x: 31, z: 20 }], MAT.metal)
+      for (const [x, z] of [[-24, 11], [24, 11], [-24, -11], [24, -11]] as const) bar([x, 2, z], [x, 90, z], 2)
+      for (const y of [22, 40]) { bar([-24, y, 12], [24, y, 12]); bar([24, y, 12], [24, y, -11]); bar([-24, y, 12], [-24, y, -11]) }
+      s.ball(f, [0, 86, 6], 4, 2.4, 3, eye); bar([0, 95, 0], [0, 130, 0], 1.4, MAT.cloth2)
+      for (const [x, z, k, mat] of [[-13, 1, 0.94, MAT.cloth], [2, -5, 1, MAT.cloth2], [14, 2, 0.9, MAT.trim]] as const) { const duck = 1 - m.rear * 0.12 - m.fall * 0.2; s.loft([{ f: child(f, [x, 52 * k * duck, z]), x: 3, z: 2.6 }, { f: child(f, [x, 47 * k * duck, z]), x: 7, z: 4.4 }, { f: child(f, [x, 28 * k, z]), x: 5.6, z: 4 }, { f: child(f, [x, 3, z]), x: 6.4, z: 4.6 }], mat); s.ball(f, [x, 59 * k * duck, z + 0.6], 5, 6, 5.2, MAT.skin); s.ball(f, [x, 61 * k * duck, z - 1], 5.8, 5.6, 5.6, MAT.hair) }
+      if (m.dark || m.rear) for (const [x, y] of [[-22, 70], [23, 34], [8, 92]] as const) s.ball(f, [x, y, 13], 2.4 + Math.abs(Math.sin(m.t * 9 + x)) * 2, 2, 2, MAT.glow)
+      const c = at(f, [0, 45, 14]); return { nearHand: c, farHand: c, weaponTip: c, chest: c, head: at(f, [0, 86, 6]) }
     }
     case 'crawler': {
       const f = child(ORIGIN, [0, (17 + m.bob * 0.8) * tall, m.lunge * 18 - m.rear * 6], rx(-m.rear * 15 + m.lunge * 9), rz(m.fall * 26), ry(0))

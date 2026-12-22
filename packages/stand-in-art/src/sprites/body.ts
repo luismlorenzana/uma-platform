@@ -55,7 +55,9 @@ export function planted(p: Pose, near: number, far: number, out = 5): Pose {
 }
 
 export type HairStyle = 'long' | 'bob' | 'ponytail' | 'twin' | 'braid' | 'short' | 'wavy' | 'bun'
-export type Weapon = 'sword' | 'greatsword' | 'katana' | 'axe' | 'lance' | 'bow' | 'staff' | 'tome' | 'gun' | 'cannon' | 'wand' | 'fan'
+export type Weapon = 'sword' | 'greatsword' | 'katana' | 'axe' | 'lance' | 'bow' | 'staff' | 'tome' | 'gun' | 'cannon' | 'wand' | 'fan' | 'hammer' | 'trough'
+/** What she holds before her: a plate shield, or a door somebody no longer has, with this many of its four planks left. */
+export interface Shield { readonly kind: 'plate' | 'door'; readonly planks?: number }
 export interface Outfit {
   /** A skirt's length down the leg (0–1) and flare, or none for trousers. */
   readonly skirt?: { readonly long: number; readonly flare: number; readonly mat?: Material }
@@ -74,13 +76,16 @@ export interface Traits {
   readonly hair: HairStyle; readonly ears: Ears; readonly tail: Tail
   readonly horns?: Horns; readonly wings?: 'bat' | 'fairy' | 'dragon'; readonly tails?: number; readonly mask?: boolean; readonly halo?: boolean
 }
-export interface FigureSpec { readonly traits: Traits; readonly outfit: Outfit; readonly weapon?: Weapon }
+export interface FigureSpec { readonly traits: Traits; readonly outfit: Outfit; readonly weapon?: Weapon; readonly shield?: Shield }
 
 /** Where things are on a drawn frame, in the world. */
 export interface Points { nearHand: V; farHand: V; weaponTip: V; chest: V; head: V }
 
 interface Ring { readonly f: Frame; readonly x: number; readonly z: number; readonly dx?: number; readonly dz?: number }
 const SIDES = 12
+
+/** Nothing goes through the ground: a long hem pools on it instead. */
+const floor = (p: V): V => (p[1] < 0.2 ? [p[0], 0.2, p[2]] : p)
 
 export class Sculptor {
   part = 1
@@ -91,7 +96,7 @@ export class Sculptor {
     const part = as || this.part++
     const pts = rings.map((r) => Array.from({ length: SIDES }, (_, i) => {
       const a = i / SIDES * Math.PI * 2, c = Math.cos(a), s = Math.sin(a)
-      return { p: at(r.f, [c * r.x + (r.dx ?? 0), 0, s * r.z + (r.dz ?? 0)]), n: turn(r.f, [c / Math.max(0.2, r.x), 0, s / Math.max(0.2, r.z)]) }
+      return { p: floor(at(r.f, [c * r.x + (r.dx ?? 0), 0, s * r.z + (r.dz ?? 0)])), n: turn(r.f, [c / Math.max(0.2, r.x), 0, s / Math.max(0.2, r.z)]) }
     }))
     for (let k = 0; k + 1 < pts.length; k++) for (let i = 0; i < SIDES; i++) {
       const j = (i + 1) % SIDES, a = pts[k]![i]!, b = pts[k]![j]!, c = pts[k + 1]![i]!, d = pts[k + 1]![j]!
@@ -110,7 +115,7 @@ export class Sculptor {
     const part = this.part++
     const pts = rings.map((r, k) => Array.from({ length: SIDES }, (_, i) => {
       const a = i / SIDES * Math.PI * 2, e = -Math.PI / 2 + k / 6 * Math.PI
-      return { p: at(r.f, [Math.cos(a) * r.x, 0, Math.sin(a) * r.z]), n: turn(f, [Math.cos(a) * Math.cos(e) / x, Math.sin(e) / y, Math.sin(a) * Math.cos(e) / z]) }
+      return { p: floor(at(r.f, [Math.cos(a) * r.x, 0, Math.sin(a) * r.z])), n: turn(f, [Math.cos(a) * Math.cos(e) / x, Math.sin(e) / y, Math.sin(a) * Math.cos(e) / z]) }
     }))
     for (let k = 0; k + 1 < pts.length; k++) for (let i = 0; i < SIDES; i++) {
       const j = (i + 1) % SIDES, a = pts[k]![i]!, b = pts[k]![j]!, c2 = pts[k + 1]![i]!, d = pts[k + 1]![j]!
@@ -135,7 +140,9 @@ export class Sculptor {
 
   /** A flat blade of points, seen from both sides. */
   sheet(points: readonly V[], material: Material): void {
-    const part = this.part++, a = points[0]!
+    const part = this.part++
+    points = points.map(floor)
+    const a = points[0]!
     for (let i = 1; i + 1 < points.length; i++) {
       const b = points[i]!, c = points[i + 1]!
       const u: V = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], v: V = [c[0] - a[0], c[1] - a[1], c[2] - a[2]]
@@ -198,7 +205,7 @@ export function sculpt(out: Raster, spec: FigureSpec, p: Pose): Points {
   const drape = (long: number, flare: number, material: Material, front: boolean, inset = 0): void => {
     const [near, far] = legs as [typeof legs[number], typeof legs[number]]
     const swing = (p.nearLeg.swing + p.farLeg.swing) / 2, spread = Math.abs(p.nearLeg.swing - p.farLeg.swing)
-    const f1 = child(hips, [0, -2, 0]), lie = child(hips, [0, -2, 0], rx(-swing * 0.75 + p.sway * 0.35 - p.lean), rz(-p.tip * 0.6))
+    const f1 = child(hips, [0, -2, 0]), lie = child(hips, [0, -2, 0], rx((-swing * 0.75 + p.sway * 0.35) * (1 - Math.max(0, long - 0.5)) - p.lean), rz(-p.tip * 0.6))
     const drop = 47 * long, wide = 10 * bulk + flare * drop * 0.5 - inset, deep = 6.6 * bulk + flare * drop * 0.42 + spread * 0.1 * long - inset
     void near; void far
     s.loft([{ f: child(waist, [0, -1, 0]), x: 6.2 * bulk - inset * 0.5, z: 5 * bulk - inset * 0.5 }, { f: f1, x: 9.4 * bulk - inset, z: 6.8 * bulk - inset },
@@ -362,7 +369,24 @@ export function sculpt(out: Raster, spec: FigureSpec, p: Pose): Points {
     case 'tome': { const b = child(far.hand, [0, -2, 0], rx(-p.farArm.bend - 60)); s.sheet([at(b, [-7, 0, -5]), at(b, [0, -1.4, -5]), at(b, [0, -1.4, 6]), at(b, [-7, 0, 6])], MAT.trim); s.sheet([at(b, [7, 0, -5]), at(b, [0, -1.4, -5]), at(b, [0, -1.4, 6]), at(b, [7, 0, 6])], MAT.trim); s.ball(b, [0, 5, 0], 2.4, 2.4, 2.4, MAT.glow); tip = w(0, -8); break }
     case 'gun': s.strand([w(0, 7), w(0, -22)], [1.9, 1.5], MAT.metal); s.strand([w(0, 1, 0), w(0, 2, 6)], [1.3, 1.2], MAT.cloth2); s.strand([w(0, -6, -2.2), w(0, -15, -2.2)], [0.7, 0.7], MAT.glow); tip = w(0, -23); break
     case 'cannon': s.strand([w(0, 14, -2), w(0, 4, -2), w(0, -26, -2)], [4.4, 4.2, 3], MAT.metal); s.strand([w(0, -26, -2), w(0, -29, -2)], [3.8, 3.8], MAT.glow); tip = w(0, -30, -2); break
+    case 'hammer': s.strand([w(0, 18), w(0, -34)], [1.4, 1.4], MAT.cloth2); s.strand([w(0, -36, -10), w(0, -36, 10)], [6.4, 6.4], MAT.metal); s.strand([w(0, -36, 9), w(0, -36, 12)], [7, 7], MAT.trim); tip = w(0, -36, 12); break
+    case 'trough': {
+      // Carried in both hands, wherever they are: water slops over the near end.
+      const a = at(near.hand, [0, -2, 0]), b = at(far.hand, [0, -2, 0]), mid = lerp(a, b, 0.5), f: Frame = { r: hips.r, t: [mid[0], Math.max(7, mid[1] + 5), mid[2]] }
+      s.loft([{ f: child(f, [0, 6, 0]), x: 13, z: 21 }, { f: child(f, [0, -5, 0]), x: 10, z: 18 }], MAT.cloth2); s.loft([{ f: child(f, [0, 6.6, 0]), x: 13.6, z: 21.6 }, { f: child(f, [0, 4.4, 0]), x: 13.4, z: 21.4 }], MAT.trim); s.loft([{ f: child(f, [0, 7, 0]), x: 11, z: 19 }, { f: child(f, [0, 6.8, 0]), x: 11, z: 19 }], MAT.glow); tip = at(f, [0, 0, 22]); break
+    }
     case 'fan': s.sheet([w(0, 0), w(0, -9, -14), w(0, -16, -8), w(0, -18, 0), w(0, -16, 8), w(0, -9, 14)], MAT.trim); tip = w(0, -18); break
+  }
+  if (spec.shield) {
+    // Held out on the far arm, square to where she faces, its foot off the ground.
+    const g: Frame = { r: child(ORIGIN, [0, 0, 0], ry(p.turn)).r, t: at(far.hand, [2, 0, 4]) }, base = Math.max(26, g.t[1]), h: Frame = { r: g.r, t: [g.t[0], base, g.t[2]] }
+    if (spec.shield.kind === 'plate') { s.loft([{ f: child(h, [0, 24, 0]), x: 9, z: 1.6 }, { f: child(h, [0, 17, 1.4]), x: 13, z: 2.2 }, { f: child(h, [0, -18, 1.4]), x: 13, z: 2.2 }, { f: child(h, [0, -25, 0]), x: 9, z: 1.6 }], MAT.metal); s.loft([{ f: child(h, [0, 11, 3.6]), x: 9, z: 0.8 }, { f: child(h, [0, 8, 3.6]), x: 9, z: 0.8 }], MAT.glow) }
+    else {
+      const left = Math.max(0, Math.min(4, spec.shield.planks ?? 4))
+      for (let i = 0; i < left; i++) { const x = -12 + i * 8, cut = i % 2 ? 1.5 : 0; s.sheet([at(h, [x, 30 - cut, 1]), at(h, [x + 7, 30 - cut * 2, 1]), at(h, [x + 7, -24 + cut, 1]), at(h, [x, -24, 1])], i % 2 ? MAT.cloth2 : MAT.boot) }
+      if (left > 1) for (const y of [18, -12]) s.strand([at(h, [-13, y, 2]), at(h, [-12 + left * 8, y, 2])], [1.5, 1.5], MAT.metal)
+      if (left > 2) s.ball(h, [-12 + left * 8 - 5, 2, 2.6], 1.9, 1.9, 1.6, MAT.trim)
+    }
   }
   return { nearHand: at(near.hand, [0, -1, 0]), farHand: at(far.hand, [0, -1, 0]), weaponTip: tip, chest: at(chest, [0, 3, 0]), head: lerp(at(head, skull), at(head, skull), 0) }
 }

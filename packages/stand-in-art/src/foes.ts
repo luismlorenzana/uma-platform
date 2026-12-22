@@ -58,9 +58,9 @@ const CYBER: Table = {
 const PEOPLES: Record<Game, Table> = { farm: FARM, quest: QUEST, cyberpunk: CYBER }
 
 export interface FoeParts { readonly court: Court; readonly position: 'outer' | 'inner'; readonly rank: Rank; readonly n: number }
-/** `arclight.outer.herald-2` as its parts, or null when it isn't one of the 90. */
+/** `arclight.outer.herald-2` as its parts (the live books write it with dashes), or null when it isn't one of the 90. */
 export function foeParts(slot: string): FoeParts | null {
-  const m = /^([a-z-]+)\.(outer|inner)\.(queen|herald|lieutenant)(?:-(\d))?$/.exec(slot)
+  const m = /^([a-z-]+)[.-](outer|inner)[.-](queen|herald|lieutenant)(?:-([1-5]))?$/.exec(slot)
   if (!m || !(COURTS as readonly string[]).includes(m[1]!)) return null
   return { court: m[1] as Court, position: m[2] as 'outer' | 'inner', rank: m[3] as Rank, n: Number(m[4] ?? 1) }
 }
@@ -74,7 +74,7 @@ function woman(game: Game, p: FoeParts, slot: string): FoeLook {
   const main = queen ? people.main : shiftHue(people.main, shift * 0.7, herald ? 0 : -0.03), c = chooser('foe/' + slot)
   const cut: Outfit = queen ? { skirt: { long: 0.96, flare: 0.85 }, legs: MAT.cloth2, arms: MAT.cloth2, top: MAT.cloth, boots: 0.8, cape: 0.95, crown: true }
     : herald ? [{ skirt: { long: 0.56, flare: 0.7 }, legs: MAT.cloth2, arms: MAT.cloth, top: MAT.cloth, boots: 0.95, cape: 0.8 }, { legs: MAT.cloth2, arms: MAT.cloth, top: MAT.cloth, boots: 1, coat: 0.86 }, { skirt: { long: 0.78, flare: 0.4 }, legs: MAT.cloth2, arms: MAT.trim, top: MAT.cloth, boots: 0.9, cape: 0.6 }][p.n - 1]! as Outfit
-      : [{ skirt: { long: 0.4, flare: 0.7 }, legs: MAT.cloth2, arms: MAT.skin, top: MAT.cloth, boots: 0.9 }, { legs: MAT.cloth2, arms: MAT.cloth, top: MAT.cloth, boots: 0.95, coat: 0.5 }, { skirt: { long: 0.5, flare: 0.5, mat: MAT.cloth2 }, legs: MAT.cloth, arms: MAT.cloth2, top: MAT.cloth, boots: 0.6, scarf: true }, { legs: MAT.cloth, arms: MAT.skin, top: MAT.cloth, boots: 0.8, bow: true }, { skirt: { long: 0.34, flare: 1 }, legs: MAT.cloth2, arms: MAT.trim, top: MAT.cloth, boots: 1 }][p.n - 1]! as Outfit
+      : [{ skirt: { long: 0.4, flare: 0.7 }, legs: MAT.cloth2, arms: MAT.skin, top: MAT.cloth, boots: 0.9 }, { legs: MAT.cloth2, arms: MAT.cloth, top: MAT.cloth, boots: 0.95, coat: 0.5 }, { skirt: { long: 0.5, flare: 0.5, mat: MAT.cloth2 }, legs: MAT.cloth, arms: MAT.cloth2, top: MAT.cloth, boots: 0.6, scarf: game !== 'cyberpunk' }, { legs: MAT.cloth, arms: MAT.skin, top: MAT.cloth, boots: 0.8, bow: true }, { skirt: { long: 0.34, flare: 1 }, legs: MAT.cloth2, arms: MAT.trim, top: MAT.cloth, boots: 1 }][p.n - 1]! as Outfit
   const weapon = people.arms[(i + (herald ? 1 : 0)) % people.arms.length]!
   const traits: Traits = { ears: 'none', tail: 'none', ...people.traits, hair: queen ? 'long' : HAIR[(hash(people.key) + i) % HAIR.length]!, ...(people.traits.tail === 'fox' && game === 'quest' ? { tails: queen ? 5 : herald ? 3 : 1 } : {}) }
   return {
@@ -85,32 +85,50 @@ function woman(game: Game, p: FoeParts, slot: string): FoeLook {
 }
 function shiftHue(hex: string, deg: number, light: number): string { const [h, s, l] = rgbToHsl(hexToRgb(hex)); return hsl(h + deg, s, l + light) }
 
+/** What the live books call each people, beside its own key: `iron-horde-herald`, `radiance-coven-lieutenant-1`. */
+const CALLED: Readonly<Record<Game, readonly (readonly [RegExp, `${Court}.${'outer' | 'inner'}`])[]>> = {
+  farm: (Object.keys(FARM) as (keyof Table)[]).map((k) => [new RegExp(`(^|[-.])${FARM[k].key}[-.](coven|herald|queen|lieutenant)`), k] as const),
+  quest: [[/horde|orc/, 'arclight.outer'], [/brass|covenant|succub/, 'arclight.inner'], [/coral|lamia|siren/, 'nacre.outer'], [/gilded|kitsune/, 'nacre.inner'], [/ember-throne|dragon/, 'cindervale.outer'], [/velvet|vampire/, 'cindervale.inner'], [/umbral|dark-elf/, 'far-meridian.outer'], [/rime|frost-bride/, 'far-meridian.inner'], [/fang|beastgirl/, 'virelai.outer'], [/thorn-court|dryad/, 'virelai.inner']],
+  cyberpunk: (Object.keys(CYBER) as (keyof Table)[]).map((k) => [new RegExp(`${CYBER[k].key}kin`), k] as const),
+}
+/** A named woman who isn't in the roster's own spelling: her people and her rank, from the words in her id. */
+function named(game: Game, slot: string): FoeParts | null {
+  const rank = /(^|[-.])(queen|herald|lieutenant)/.exec(slot)?.[2] as Rank | undefined, people = CALLED[game].find(([w]) => w.test(slot))?.[1]
+  if (!rank) return null
+  const [court, position] = (people ?? chooser('named/' + slot.replace(/-\d+$/, '')).pick(Object.keys(PEOPLES[game]) as (keyof Table)[])).split('.') as [Court, 'outer' | 'inner'], n = Number(/(\d+)$/.exec(slot)?.[1] ?? 1), most = rank === 'queen' ? 1 : rank === 'herald' ? 3 : 5
+  return { court, position, rank, n: (n - 1) % most + 1 }
+}
 /** Words in a foe's id that say what it is, so a game's own ids get the right body. */
 const WORDS: readonly (readonly [RegExp, Plan])[] = [
-  [/drone|wisp|sprite|moth|ghost|spirit|umbrella|lantern|echo|shade|caller/, 'floater'], [/wolf|hound|boar|dog|cat|fox|lion|beast|stray|runner|pursuit/, 'beast'],
-  [/golem|hulk|guardian|walker|mech|giant|ogre|tree|ram|trunk|suitcase|captain/, 'hulk'], [/beetle|crab|spider|turret|crawler|bug|sprout|scorpion|tank/, 'crawler'],
+  [/^goods-lift/, 'lift'], [/drone|wisp|sprite|moth|ghost|spirit|umbrella|(^|[-.])hat|lantern|lamp|echo|shade|shadow|caller|coat|curtain|cloth|sleeve|towel|strip|kite|paper|veil/, 'floater'], [/wolf|hound|boar|dog|cat|fox|lion|beast|stray|runner|pursuit/, 'beast'],
+  [/golem|hulk|guardian|walker|mech|giant|ogre|tree|(^|[-.])ram|trunk|suitcase|clock|pendulum|radio|captain|door|gate|cabinet|weight|shelter|skylight/, 'hulk'], [/beetle|crab|spider|turret|crawler|bug|sprout|scorpion|tank|stair|(^|[-.])rail|rope|wire|chair|bench|table|floor|handle/, 'crawler'],
 ]
 const SOLDIER = /soldier|guard(?!ian)|scout|chorus|raider|knight|archer|mage|trooper|patrol|watch|outrider|rider|mute-soldier/
+/** The lost thing a hollowborn is made of, when its id says. */
+const VARIANTS: readonly (readonly [RegExp, number])[] = [[/umbrella|suitcase|trunk|wolf|hound|stray/, 0], [/(^|[-.])hat|clock|pendulum|boar/, 1], [/lantern|lamp|radio|lion|turret/, 2]]
 const PLANS: readonly Plan[] = ['floater', 'beast', 'hulk', 'crawler']
 
 /** Any foe id: one of the 90, or a game's own rank and file. A court in the id (`hollowborn.nacre`) picks its colour. */
 export function foeLook(game: Game, slot: string): FoeLook | BeastLook {
-  const parts = foeParts(slot)
+  const parts = foeParts(slot) ?? (/^(hollowborn|mute)/.test(slot) ? null : named(game, slot))
   if (parts) return woman(game, parts, slot)
   const c = chooser('rank/' + slot), court = COURTS.find((x) => slot.includes(x)) ?? c.pick(COURTS), position = slot.includes('inner') ? 'inner' : slot.includes('outer') ? 'outer' : c.pick(POSITIONS), people = PEOPLES[game][`${court}.${position}`]
   const base = shiftHue(people.main, c.next() * 24 - 12, -0.02), size = /boss|guardian|giant/.test(slot) ? 1.45 : /sub-boss|captain|elite/.test(slot) ? 1.2 : /drone/.test(slot) ? 1.3 : 1
-  if (SOLDIER.test(slot) && game !== 'farm') {
+  // The Gloaming's own: fallen celestials, their light gone out.
+  if (game === 'quest' && /dimmed|fallen/.test(slot)) { const weapon = c.pick(['sword', 'lance', 'staff'] as const); return { kind: 'woman', people: 'dimmed', rank: 'lieutenant', n: 1, weapon, size: 1.02, spec: { weapon, traits: { ears: 'none', tail: 'none', halo: true, wings: 'fairy', mask: true, hair: c.pick(['long', 'bob', 'braid']) }, outfit: { skirt: { long: 0.8, flare: 0.5 }, legs: MAT.cloth2, arms: MAT.cloth2, top: MAT.cloth, boots: 0.8, cape: 0.6 } }, colours: { theme: '#5a5470', accent: '#9a8fb8', skin: '#cfc9d8', hair: '#8f8aa3', glow: '#c9b8f0' } } }
+  // Quest's foes are people first: only a beast's own word makes one a beast.
+  if ((SOLDIER.test(slot) || (game === 'quest' && !WORDS.some(([w]) => w.test(slot)))) && game !== 'farm') {
     const weapon = people.arms[Math.floor(c.next() * 3)]!
     return { kind: 'woman', people: `${people.key}-soldier`, rank: 'lieutenant', n: 1, weapon, size: 0.98, spec: { weapon, traits: { ears: 'none', tail: 'none', ...people.traits, wings: undefined, mask: true, halo: game === 'cyberpunk', hair: c.pick(['short', 'bob', 'bun']) } as Traits, outfit: { legs: MAT.cloth2, arms: MAT.cloth2, top: MAT.cloth, boots: 0.9, plates: true, skirt: { long: 0.3, flare: 0.4, mat: MAT.cloth2 } } },
       colours: { theme: mix(base, '#6c6a78', 0.34), accent: people.accent, hair: mix(base, '#1c1626', 0.6), glow: people.accent, ...(people.skin ? { skin: people.skin } : {}) } }
   }
   const plan = WORDS.find(([w]) => w.test(slot))?.[1] ?? c.pick(PLANS)
-  return { kind: 'creature', people: `${game === 'farm' ? 'hollowborn' : game === 'quest' ? 'wild' : 'machine'}-${plan}`, size, spec: { plan, make: game === 'farm' ? 'hollow' : game === 'quest' ? 'wild' : 'machine', variant: hash(slot) % 3 },
+  return { kind: 'creature', people: `${game === 'farm' ? 'hollowborn' : game === 'quest' ? 'wild' : 'machine'}-${plan}`, size, spec: { plan, make: game === 'farm' ? 'hollow' : game === 'quest' ? 'wild' : 'machine', variant: VARIANTS.find(([w]) => w.test(slot))?.[1] ?? hash(slot) % 3 },
     colours: { theme: game === 'farm' ? mix(base, '#5d5a6c', 0.55) : game === 'quest' ? mix(base, '#7a674c', 0.6) : base, accent: people.accent, glow: game === 'farm' ? '#ffd98a' : people.accent } }
 }
 /** Rank and file each game can ask for by a plain id, for a gallery and for tests. */
 export const RANK_AND_FILE: Readonly<Record<Game, readonly string[]>> = {
-  farm: ['hollowborn-umbrella', 'hollowborn-stray', 'hollowborn-suitcase', 'hollowborn-crab', 'shade-1', 'shade-2', 'shade-3'],
+  farm: ['hollowborn-umbrella', 'hollowborn-hat', 'hollowborn-lantern', 'hollowborn-stray', 'hollowborn-suitcase', 'hollowborn-clock', 'hollowborn-radio', 'hollowborn-crab', 'shade-1', 'shade-2', 'shade-3'],
   quest: ['wolf', 'boar', 'beetle', 'sprout', 'guardian', 'sprite', 'orc-soldier.arclight.outer', 'archer.far-meridian.outer'],
-  cyberpunk: ['mute-drone', 'mute-hound', 'mute-walker', 'mute-turret', 'chorus.arclight.outer', 'chorus.nacre.inner', 'chorus.virelai.outer'],
+  cyberpunk: ['mute-drone', 'mute-hound', 'mute-walker', 'mute-turret', 'goods-lift', 'chorus.arclight.outer', 'chorus.nacre.inner', 'chorus.virelai.outer'],
 }

@@ -72,6 +72,7 @@ const LAUGH = from(EASY, { spine: -5, head: -10, headTip: 5, farArm: { swing: 52
 const BOW_HEAD = from(EASY, { spine: 8, head: 20, nearArm: { swing: 22, out: -4, bend: 34, twist: 20 }, farArm: { swing: 22, out: -4, bend: 34, twist: 20 }, tail: 0 })
 const STAMP = planted(from(EASY, { spine: 5, lean: 4, head: 2, y: -2, nearArm: { swing: 0, out: 38, bend: 84, twist: 80 }, farArm: { swing: 0, out: 38, bend: 84, twist: 80 }, tail: 72 }), 3, -3, 10)
 const WAVE = (t: number): Pose => from(EASY, { headTip: 7, nearArm: { swing: 128, out: 26 + t * 14, bend: 34 + t * 14 }, farArm: { swing: 4, out: 14, bend: 30 }, tail: 42 + t * 10 })
+const tense = (p: Pose, t: number): Pose => from(p, { lean: p.lean - t * 1.6, spine: p.spine - t * 1.4, tail: p.tail + t * 7, nearArm: { swing: p.nearArm.swing + t * 3 }, farArm: { swing: p.farArm.swing + t * 2 } })
 const shake = (p: Pose, t: number): Pose => from(p, { spineTip: p.spineTip + t * 2.2, head: p.head + t * 3, tail: p.tail - t * 4 })
 
 const idle = [breathe(READY, 0), breathe(READY, 0.5), breathe(READY, 1), breathe(READY, 0.5)]
@@ -87,6 +88,13 @@ export const ACTIONS: Readonly<Record<string, PosedAction>> = {
   shoot: once([f(NOCK, 150), f(FULL, 200), f(LOOSE, 60), f(between(LOOSE, NOCK, 0.4), 120), f(between(LOOSE, READY, 0.8), 150)], { release: 2 }, true),
   cast: once([f(between(READY, GATHER, 0.6), 140), f(GATHER, 140), f(between(GATHER, LIFTED, 0.8), 160, 'front', { cast: true }), f(LIFTED, 160, 'front', { cast: true }), f(OPEN, 90, 'front', { cast: true }), f(between(OPEN, READY, 0.5), 180, 'front', { cast: true })], { hold: [2, 3], release: 4 }, true),
   guard: once([f(between(READY, GUARD, 0.6), 120), f(GUARD, 400), f(between(GUARD, READY, 0.7), 140)], { hold: [1, 1] }, true),
+  // What a foe shows before she strikes: held until the game lets it go.
+  'windup-swing': loop([f(WIND, 200), f(tense(WIND, 0.6), 120), f(tense(WIND, 1), 200), f(tense(WIND, 0.4), 120)]),
+  'windup-thrust': loop([f(DRAW, 200), f(tense(DRAW, 0.6), 120), f(tense(DRAW, 1), 200), f(tense(DRAW, 0.4), 120)]),
+  'windup-shoot': loop([f(FULL, 200), f(tense(FULL, 0.6), 120), f(tense(FULL, 1), 200), f(tense(FULL, 0.4), 120)]),
+  'windup-cast': loop([f(LIFTED, 200, 'front', { cast: true }), f(tense(LIFTED, 0.6), 120, 'front', { cast: true }), f(tense(LIFTED, 1), 200, 'front', { cast: true }), f(tense(LIFTED, 0.4), 120, 'front', { cast: true })]),
+  // Turned round and walking away: the game moves and fades her.
+  leave: loop(Array.from({ length: 6 }, (_, i) => f(from(gait(i / 6 + 0.04, false, false), { turn: 112 }), 120, 'none'))),
   hurt: once([f(REEL, 90, 'none', { shut: true }), f(between(REEL, READY, 0.45), 200, 'none', { shut: true })]),
   down: once([f(FOLD, 120, 'none', { shut: true }), f(from(FOLD, { fall: 30, y: -24, z: 24, lean: 0, spine: 14, nearLeg: { swing: 74, bend: 70 }, farLeg: { swing: 60, bend: 84 }, nearArm: { swing: -30, out: 24, bend: 10 }, farArm: { swing: 40, out: 20, bend: 40 }, flat: 0.2 }), 140, 'none', { shut: true }), f(LIE, 600, 'none', { shut: true })], { hold: [2, 2] }),
   victory: once([f(SPIN, 140), f(between(SPIN, CHEER, 0.5), 140), f(between(SPIN, CHEER, 0.85), 160), f(CHEER, 160), f(from(CHEER, { y: 0.8, tail: 70 }), 400), f(from(CHEER, { tail: 52, headTip: 9 }), 400)], { hold: [4, 5] }),
@@ -105,4 +113,4 @@ export const ACTIONS: Readonly<Record<string, PosedAction>> = {
   wave: loop([front(WAVE(0), 120), front(WAVE(0.7), 120), front(WAVE(1), 120), front(WAVE(0.4), 120)]),
 }
 /** What a foe needs: her fight and her standing, facing the party. */
-export const FOE_ACTIONS = ['idle', 'swing', 'thrust', 'shoot', 'cast', 'guard', 'hurt', 'broken', 'down', 'kneel', 'rise', 'limit', 'hop', 'walk', 'victory', 'weary'] as const
+export const FOE_ACTIONS = ['idle', 'swing', 'thrust', 'shoot', 'cast', 'guard', 'hurt', 'broken', 'down', 'kneel', 'rise', 'limit', 'hop', 'walk', 'victory', 'weary', 'leave', 'windup-swing', 'windup-thrust', 'windup-shoot', 'windup-cast'] as const

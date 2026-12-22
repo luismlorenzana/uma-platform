@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fieldPose } from '../../stage/src/sprites/facing.js'
 import { AtlasPlayer } from '../../stage/src/sprites/player.js'
 import { GAMES, LOOKS } from '../src/ids.js'
-import { ACTION_GROUPS, castSet, RIG_PARTS, WEAPONS } from '../src/sprites/index.js'
+import { ACTION_GROUPS, castSet, foeSet, PEOPLES, RIG_PARTS, WEAPONS } from '../src/sprites/index.js'
 import { print, sound } from './sound.js'
 
 describe('a Heroine as a sprite set', () => {
@@ -61,4 +61,11 @@ describe('a Heroine as a sprite set', () => {
       for (const part of RIG_PARTS) if (!(from === 'rear' && part === 'visor')) expect(print(castSet({ game: 'cyberpunk', subject: 'someone', from, broken: [part], actions: ['idle'] }), 'idle'), `${part} ${from}`).not.toBe(whole)
     }
   })
+  it('loses a door one plank at a time, and holds a shield', () => {
+    const door = [4, 3, 2, 1, 0].map((planks) => { const b = foeSet({ game: 'quest', subject: 'arclight.outer.lieutenant-1', weapon: 'trough', shield: { kind: 'door', planks }, actions: ['idle', 'windup-cast'] }); sound(b); return print(b, 'idle') })
+    expect(new Set(door).size).toBe(5)
+    const soldier = (shield?: { kind: 'plate' }) => print(foeSet({ game: 'cyberpunk', subject: 'chorus.arclight.outer', weapon: 'gun', actions: ['idle'], ...(shield ? { shield } : {}) }), 'idle')
+    expect(soldier({ kind: 'plate' })).not.toBe(soldier())
+  })
+  it('draws a townswoman of any people', () => expect(new Set(PEOPLES.map((people) => print(castSet({ game: 'quest', subject: 'baker', look: 'summer', people, actions: ['idle'] }), 'idle'))).size).toBe(PEOPLES.length))
 })
