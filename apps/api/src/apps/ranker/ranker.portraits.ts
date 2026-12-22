@@ -17,6 +17,8 @@ function portraitSource(path: string) {
   const kind = match[1], source = match[2] as Source, stem = match[3]
   if (source === 'character-art') {
     // The private pack requires the content hash immediately before the output extension.
+    const native = /^(uma-(?:cyberpunk|quest|farm)\/group-[1-5]\/soul-[a-f0-9-]{36}\/base-art)\/(png|webp)\.([a-f0-9]{64})$/.exec(stem)
+    if (native) return { source, path: native[1] + '/' + native[3] + '.' + native[2], closeUp: kind === 'face' && native[2] === 'png' }
     const base = sources[source].exec(stem)
     if (!base) return null
     return { source, path: `${base[1]}${base[3]}.${base[2]}`, closeUp: kind === 'face' && base[2] === 'png' }

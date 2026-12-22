@@ -66,17 +66,22 @@ function converted(world, category, group, old, actors) {
     const slot = [actor.id, title, raw.sha256].join('/')
     if (seen.has(slot)) return []
     seen.add(slot)
+    const outfit = category === 'base-art' ?
+      (/\b(?:pilot suit|evangelion)\b/i.test(title) ? 'pilot suit' :
+        /\bship operating\b/i.test(title) ? 'ship operating' :
+          /\bvillager\b/i.test(title) ? 'villager' :
+            /\bfarm[- ]work\b/i.test(title) ? 'farm work' : /\bspring\b/i.test(title) ? 'spring' : undefined) : undefined
     const number = (count.get(actor.id) ?? 0) + 1
     count.set(actor.id, number)
     return [{ oldKey, key: 'character-art/' + path, asset: {
-      actorId: actor.id, name: actor.name, title: labels[category] + ' ' + number, path,
+      actorId: actor.id, name: actor.name, title: labels[category] + ' ' + number, path, ...(outfit && { outfit }),
       sha256: raw.sha256, bytes: raw.bytes, width: raw.width, height: raw.height,
     } }]
   })
 }
 
 async function main() {
-  const { values } = parseArgs({ options: { apply: { type: 'boolean' }, binding: { type: 'string' } } })
+  const { values } = parseArgs({ options: { apply: { type: 'boolean' }, 'copy-only': { type: 'boolean' }, binding: { type: 'string' } } })
   const cloud = cloudClient()
   const metadata = key => cloud(query(object(key), { fields: 'generation,size,md5Hash' })).catch(error => {
     if (error.status === 404) return null
@@ -122,7 +127,7 @@ async function main() {
     }
   }
   console.log(JSON.stringify({ stage: 'planned', indexes: staged.length, approvedReferences: staged.reduce((n, item) => n + item.copies.length, 0), copiedObjects: copy.length, approvedBytes: copy.reduce((total, row) => total + row.asset.bytes, 0) }))
-  if (!values.apply) return
+  if (!values.apply && !values['copy-only']) return
   let moved = 0
   await mapLimit(copy, 24, async row => {
     const [old, existing] = await Promise.all([metadata(row.oldKey), metadata(row.key)])
@@ -140,6 +145,10 @@ async function main() {
     if (result.resource.size !== old.size || result.resource.md5Hash !== old.md5Hash) throw new Error('A canon art copy changed its bytes.')
     if (++moved % 500 === 0) console.log(JSON.stringify({ stage: 'copies', moved }))
   })
+  if (values['copy-only']) {
+    console.log(JSON.stringify({ stage: 'verified-objects', assets: copy.length, uploaded: moved }))
+    return
+  }
   await mapLimit(inputs, 12, async input => {
     if ((await metadata(input.key))?.generation !== input.meta.generation) throw new Error('The pinned inputs changed during the art copy.')
   })

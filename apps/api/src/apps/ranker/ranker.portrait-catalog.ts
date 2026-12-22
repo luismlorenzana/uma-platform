@@ -1,5 +1,5 @@
 import type { FileSource } from '@luismlorenzana/uma-server/content'
-import { ART_FOLDERS, ART_UNIVERSES } from '@uma-platform/tiers'
+import { ART_FOLDERS, ART_UNIVERSES, readArtFranchiseBoards } from '@uma-platform/tiers'
 import { CatalogCache } from '../../store/catalog-cache'
 
 export const BASE_ART_PORTRAITS = 'portraits/base-art.json'
@@ -19,6 +19,45 @@ function record(value: unknown): Record<string, unknown> {
   return value !== null && typeof value === 'object' ? value as Record<string, unknown> : {}
 }
 
+const newGroup = /^group-[1-5]$/
+const newSoul = /^soul-[a-f0-9-]{36}$/
+
+async function directPortraits(source: FileSource, ranker: FileSource | undefined) {
+  const [plan, handoff] = await Promise.all([ranker?.read('plan.json'), ranker?.read('neutral-roster/editions-v2.json')])
+  if (!plan || !handoff) return []
+  const decode = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes)) as unknown
+  const binding = record(decode(handoff))
+  const albums = record(binding.albums)
+  const old = readArtFranchiseBoards(decode(plan))
+  if (albums.sourceRevision !== old.revision || !Array.isArray(albums.groups) || !Array.isArray(binding.placements)) return []
+  const positions = new Map(binding.placements.map(record).map(slot => [[slot.group, 'T' + slot.tier, slot.slot].join('/'), slot.soulId]))
+  const groups = albums.groups as string[]
+  return (await Promise.all(ART_UNIVERSES.flatMap(({ id: world }) => old.boards.map(async (board, index) => {
+    const group = groups[index]
+    if (!group || !newGroup.test(group)) return []
+    const bytes = await source.read([world, group, 'base-art', 'board-index.json'].join('/'))
+    if (!bytes) return []
+    const catalog = record(decode(bytes))
+    if (catalog.kind !== 'canon-art-catalog' || catalog.world !== world || catalog.group !== group ||
+        catalog.rosterRevision !== binding.rosterRevision || !Array.isArray(catalog.assets)) return []
+    const ids = new Map(board.actors.flatMap(actor => {
+      const id = positions.get([group, actor.tier, actor.spot].join('/'))
+      return typeof id === 'string' && newSoul.test(id) ? [[id, actor.identity] as const] : []
+    }))
+    const best = new Map<string, { identity: string; world: string; path: string; score: number }>()
+    for (const entry of catalog.assets) {
+      const { actorId, path, sha256, outfit } = record(entry)
+      if (typeof actorId !== 'string' || typeof path !== 'string' || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)) continue
+      const prefix = [world, group, actorId, 'base-art', sha256].join('/')
+      if (path !== prefix + '.png' && path !== prefix + '.webp') continue
+      const identity = ids.get(actorId)
+      if (!identity) continue
+      const score = 10 + preference(world, typeof outfit === 'string' ? outfit : '') * 2 + Number(path.endsWith('.png'))
+      if (score > (best.get(identity)?.score ?? 0)) best.set(identity, { identity, world, path, score })
+    }
+    return [...best.values()]
+  })))).flat()
+}
 /** Each world follows its current approved Base Art index. Full albums remain in Character Art. */
 export class RankerPortraitCatalog {
   private readonly cache = new CatalogCache<Uint8Array>()
@@ -50,7 +89,7 @@ export class RankerPortraitCatalog {
       }))
       // The best of every folder; at the same score, the one in her group.
       const best = new Map<string, typeof albums[number][number]>()
-      for (const portrait of albums.flat()) {
+      for (const portrait of [...albums.flat(), ...await directPortraits(this.source, this.ranker)]) {
         const key = `${portrait.world}/${portrait.identity}`
         if (portrait.score > (best.get(key)?.score ?? 0)) best.set(key, portrait)
       }
