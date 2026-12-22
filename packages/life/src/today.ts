@@ -27,6 +27,8 @@ const known = (state: LifeState) => Object.keys(state.bonds).filter((id) => stat
 export function newFace(state: LifeState, game: Game): { heroine: HeroineId; through?: HeroineId; first?: true; asked?: true } | undefined {
   const met = known(state)
   const unmet = (id: HeroineId) => state.cast[id] && !state.cast[id]!.unwritten && !bondOf(state, id).tier
+  // Met today: seen, and nothing done together yet.
+  if (state.visited.filter((id) => bondOf(state, id).steps === 1 && !bondOf(state, id).together).length >= TUNINGS[game].newFaces) return undefined
   if (state.asked && unmet(state.asked)) return { heroine: state.asked, asked: true }
   if (state.first && unmet(state.first)) return { heroine: state.first, first: true }
   // The woman whose opening you played may have no story here yet. Her friends do.
@@ -39,6 +41,17 @@ export function newFace(state: LifeState, game: Game): { heroine: HeroineId; thr
   }
   const anyone = Object.keys(state.cast).filter(unmet)
   return anyone.length ? { heroine: shuffled(anyone, state.seed, Math.floor(state.day / 3), 'any')[0]! } : undefined
+}
+
+/**
+ * Where she is now, as the player finds her. In Uma Quest a town is for the whole day, so by Highbell whoever you might meet has
+ * come to where you are: the road's full of people looking for the Crownbearer.
+ */
+export function placeOf(state: LifeState, game: Game, heroine: HeroineId, part: DayPart = state.part): Whereabouts {
+  const at = whereIs(skyOf(state, game), heroine, state.day, part)
+  if (game !== 'quest' || !state.at || part !== PARTS[1] || at.area === state.at || newFace(state, game)?.heroine !== heroine) return at
+  const spots = MAPS.quest.areas.find((a) => a.id === state.at)!.spots
+  return { heroine, area: state.at, spot: spots[Math.floor(roll(state.seed, state.day, heroine, 'comes') * spots.length)]!.id, doing: 'free' }
 }
 
 /** Up to four things worth doing. The first day has one. */
@@ -82,8 +95,8 @@ export const knowsHer = (state: LifeState, heroine: HeroineId): boolean => !!bon
 export interface Seen extends Whereabouts { met: boolean; known: boolean }
 /** Everyone in a place now, the ones you know and the ones you're looking for first. */
 export function whoIsAt(state: LifeState, game: Game, area: string, part: DayPart = state.part): Seen[] {
-  const sky = skyOf(state, game), wanted = newFace(state, game)?.heroine
-  return Object.keys(state.cast).sort().map((id) => whereIs(sky, id, state.day, part)).filter((w) => w.area === area)
+  const wanted = newFace(state, game)?.heroine
+  return Object.keys(state.cast).sort().map((id) => (id === wanted ? placeOf(state, game, id, part) : whereIs(skyOf(state, game), id, state.day, part))).filter((w) => w.area === area)
     .map((w) => ({ ...w, met: !!bondOf(state, w.heroine).tier, known: !!bondOf(state, w.heroine).tier || w.heroine === wanted }))
     .sort((a, b) => Number(b.known) - Number(a.known) || (bondOf(state, b.heroine).tier ? bondOf(state, b.heroine).steps : 0) - (bondOf(state, a.heroine).tier ? bondOf(state, a.heroine).steps : 0) || (a.heroine < b.heroine ? -1 : 1))
 }

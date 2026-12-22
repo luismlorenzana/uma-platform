@@ -35,7 +35,11 @@ async function read() {
   }
 }
 
+const heard = vi.fn()
 async function start(game: Game, her: RegExp, road?: Piece[]) {
+  heard.mockClear()
+  // Sound is parked (P273), so nothing of Life's may ask for a note.
+  vi.stubGlobal('AudioContext', class { constructor() { heard(new Error().stack); throw new Error('No sound on this device') } })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
   const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
@@ -76,6 +80,7 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
   const list = document.querySelector('.ul-today')!.textContent!
   expect(list).toContain('Hanne has something to show you')
   expect(list).toContain('asking for you')
+  expect(heard.mock.calls.filter(([from]) => String(from).includes('/life/src/'))).toEqual([])
   vi.unstubAllGlobals()
 })
 

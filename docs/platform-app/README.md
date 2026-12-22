@@ -159,6 +159,7 @@ render GEN heroines." The 200 Heroines are the five boards, 40 each, and none of
 | AP164 | **Published character art is filed by group:** `character-art/<world>/<uma\|gen\|hsr\|wuwa\|zzz>/<category>/`. The five boards decide the group, parked characters included. `scripts/regroup-art.mjs` does the move: a dry run by default, server-side copies, every copy checked, then the indexes. Human, Elf, Devil and Angel folders are only read, until their old copies are deleted with `--clear` and the owner's yes |
 | AP165 | **Uma Enemy Art shows the ranked enemies' albums only.** Its gallery by faction (EA1, EA3, EA4, AP93–AP102) had no picture left and is removed with `/api/enemy-art/games` |
 | AP166 | **A published picture keeps its owner.** Two characters can share a name, so a refresh reads the live albums first, then the name, then the id a file starts with. A picture that a later one replaced isn't listed again |
+| AP167 | **A published picture whose character is in no group is parked.** It moves to `character-art/<world>/parked/<category>/`, which no album reads, and comes back when a board places her. Nothing is deleted for being in no group. |
 
 **Retired calls:** AP103–AP116 and AP127–AP133 describe pages that no longer exist. Their text is in git history before P271.
 

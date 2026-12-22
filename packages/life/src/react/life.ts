@@ -25,7 +25,7 @@ export function useLife() {
   const words = useMemo(() => wordsOf(game), [game]), air = useMemo(() => onAir(words), [words])
   /** Still a voice on the channel, so the words are the ones you'd say down a line (UC66). */
   const away = useCallback((id: HeroineId | undefined) => game === 'cyberpunk' && !!id && !!state && !bondOf(state, id).aboard, [game, state])
-  const friends = useMemo(() => [asFriends(words), asFriends(air)] as const, [words, air])
+  const friends = useMemo(() => [asFriends(words), asFriends(air, true)] as const, [words, air])
   /** What's said to her: down the line, and only ever as a friend when that's what she is. */
   const wordsFor = useCallback((id: HeroineId | undefined) => (id && isHeld(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
   const name = useCallback((id: HeroineId | undefined) => { const p = id ? next.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [next.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
