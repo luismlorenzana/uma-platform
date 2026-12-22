@@ -4,7 +4,8 @@ import { fill, type Words } from '../player.js'
 import { comingArt, type Beat, type Reading, type Stage } from '../read.js'
 import { useNext, usePlayer } from './context.js'
 import { Picture, usePreload } from './picture.js'
-import { autoWait, useTyping } from './typing.js'
+import { autoWait, emphasis, unstarred, useTyping } from './typing.js'
+import { SOUND_KINDS, type SoundKind } from '../sound.js'
 
 export interface PresenterProps {
   /** The scene as it's been answered so far, and how many beats in. */
@@ -21,7 +22,7 @@ export interface PresenterProps {
   onAnswer(option: string): void
   onLeave(): void
   /** What a `battle` beat shows. */
-  battle?: (encounter: string) => ReactNode
+  battle?: (encounter: string, canLose: boolean) => ReactNode
 }
 
 /** Long enough that a tap meant for the last line can't pick an answer. */
@@ -42,7 +43,8 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   // While an answer is wanted, what she just said stays up unless the choice asks something of its own.
   const before = useMemo(() => (asking && !beat.prompt ? [...reading.beats.slice(0, at)].reverse().find((b) => b.kind === 'say' || b.kind === 'narrate') : undefined), [asking, beat, reading, at])
   const shown = before ? lineOf(before, say, name) : line
-  const typing = useTyping(shown.text, before ? `kept:${at}` : `${title}:${at}`, before ? 'whole' : settings.text, settings.still)
+  const words_ = unstarred(shown.text)
+  const typing = useTyping(words_, before ? `kept:${at}` : `${title}:${at}`, before ? 'whole' : settings.text, settings.still)
   usePreload(useMemo(() => comingArt(reading, at), [reading, at]))
 
   // Sound follows the stage.
@@ -62,9 +64,9 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   go.current = advance
   useEffect(() => {
     if (!settings.auto || waiting || open || !typing.done) return
-    const timer = setTimeout(() => { if (document.visibilityState === 'visible') go.current() }, autoWait(shown.text))
+    const timer = setTimeout(() => { if (document.visibilityState === 'visible') go.current() }, autoWait(words_))
     return () => clearTimeout(timer)
-  }, [settings.auto, waiting, open, typing.done, shown.text, at])
+  }, [settings.auto, waiting, open, typing.done, words_, at])
 
   const skip = () => { if (!waiting) { sound.play('ui/next'); onSkip() } }
   const toggle = (what: 'log' | 'menu') => { sound.play(open === what ? 'ui/back' : 'ui/move'); setOpen(open === what ? undefined : what) }
@@ -85,7 +87,6 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
 
   const speaker = beat.kind === 'say' ? beat.who : before?.kind === 'say' ? before.who : undefined
   const where = stage.place === 'here' ? words.place : place(stage.place)?.name
-  const chars = [...shown.text]
   return (
     <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined}>
       <Backdrop stage={stage} />
@@ -98,13 +99,13 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
       {!fighting && (
         <div className="ue-box" data-kind={shown.kind} data-side={speaker ? sideOf(stage, speaker) : undefined} style={plate(person(speaker ?? '')?.colour)}>
           {shown.who && <div className="ue-name">{shown.who}{shown.kind === 'thought' && <small> · thinking</small>}</div>}
-          <p className="ue-line" aria-hidden>{chars.slice(0, typing.count).join('')}<span className="ue-rest">{chars.slice(typing.count).join('')}</span></p>
-          <p className="ue-hear" aria-live="polite">{shown.who ? `${shown.who}: ` : ''}{shown.text}</p>
+          <p className="ue-line" aria-hidden><Typed line={shown.text} count={typing.count} /></p>
+          <p className="ue-hear" aria-live="polite">{shown.who ? `${shown.who}: ` : ''}{words_}</p>
           {!waiting && <span className="ue-more" data-on={typing.done || undefined} aria-hidden />}
         </div>
       )}
       {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); onAnswer(id) }} />}
-      {fighting && battle?.(beat.encounter)}
+      {fighting && battle?.(beat.encounter, !!beat.canLose)}
 
       <div className="ue-tools" role="toolbar" aria-label="Scene">
         {mode === 'replay' && <span className="ue-mark">Replay</span>}
@@ -126,6 +127,17 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
       <span hidden data-heroine={heroine} data-at={at} data-beats={reading.beats.length} />
     </section>
   )
+}
+
+/** The whole line is always there, so words never jump to the next row as they appear. */
+function Typed({ line, count = Infinity }: { line: string; count?: number }) {
+  let from = 0
+  return <>{emphasis(line).map((run, i) => {
+    const chars = [...run.text], cut = Math.max(0, Math.min(chars.length, count - from))
+    from += chars.length
+    const said = <>{chars.slice(0, cut).join('')}{cut < chars.length && <span className="ue-rest">{chars.slice(cut).join('')}</span>}</>
+    return run.lean ? <em key={i}>{said}</em> : <span key={i}>{said}</span>
+  })}</>
 }
 
 interface Shown { kind: 'say' | 'thought' | 'narrate' | 'you'; who: string; text: string }
@@ -206,7 +218,7 @@ function Choices({ beat, say, still, onPick }: { beat: Extract<Beat, { kind: 'ch
     <div ref={box} className="ue-choices" role="group" aria-label={beat.prompt ? say(beat.prompt) : 'Your answer'} onKeyDown={key}>
       {beat.options.map((o, i) => (
         <button key={o.id} type="button" data-tone={o.tone} data-picked={picked === o.id || undefined} data-passed={(picked && picked !== o.id) || undefined}
-          style={{ '--n': i } as CSSProperties} onClick={() => pick(o.id)}><span>{say(o.label)}</span></button>
+          style={{ '--n': i } as CSSProperties} onClick={() => pick(o.id)}><span><Typed line={say(o.label)} /></span></button>
       ))}
     </div>
   )
@@ -219,7 +231,7 @@ function Log({ reading, at, say, name, onClose }: { reading: Reading; at: number
   return (
     <Sheet title="So far" onClose={onClose} wide>
       <ol className="ue-log">
-        {rows.map((b, i) => { const l = lineOf(b, say, name); return <li key={i} data-kind={l.kind} ref={i === rows.length - 1 ? end : undefined}>{l.who && <b>{l.who}</b>}<span>{l.text}</span></li> })}
+        {rows.map((b, i) => { const l = lineOf(b, say, name); return <li key={i} data-kind={l.kind} ref={i === rows.length - 1 ? end : undefined}>{l.who && <b>{l.who}</b>}<span><Typed line={l.text} /></span></li> })}
       </ol>
     </Sheet>
   )
@@ -255,16 +267,24 @@ export function SettingsRows() {
       {all.map(([value, text]) => <button key={value} type="button" aria-pressed={now === value} onClick={() => { sound.play('ui/move'); onPick(value) }}>{text}</button>)}
     </div></div>
   )
-  const slide = (label: string, value: number, onChange: (v: number) => void) => (
-    <label className="ue-setting"><span>{label}</span><input type="range" min="0" max="1" step="0.05" value={value} disabled={s.muted} onChange={(e) => onChange(Number(e.target.value))} /></label>
-  )
+  const kind = (label: string, key: 'music' | 'places' | 'effects' | 'ui', sort: SoundKind) => {
+    const on = !s.off.includes(sort)
+    return (
+      <div className="ue-setting ue-loud" key={sort}><span>{label}</span>
+        <input type="range" aria-label={label} min="0" max="1" step="0.05" value={s[key]} disabled={s.muted || !on} onChange={(e) => set({ [key]: Number(e.target.value) })} />
+        <button type="button" aria-pressed={on} aria-label={`${label}: ${on ? 'on' : 'off'}`} disabled={s.muted} onClick={() => { set({ off: SOUND_KINDS.filter((k) => (k === sort ? on : s.off.includes(k))) }); if (!on) sound.play('ui/move') }}>{on ? 'On' : 'Off'}</button>
+      </div>
+    )
+  }
   return (
     <div className="ue-settings">
       {pick('Words appear', s.text, [['slow', 'Slowly'], ['normal', 'Normally'], ['fast', 'Quickly'], ['whole', 'At once']], (text) => set({ text }))}
       {pick('Movement', s.still ? 'less' : 'full', [['full', 'Full'], ['less', 'Less']], (v) => set({ still: v === 'less' }))}
-      {pick('Sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}
-      {slide('Music', s.music, (music) => set({ music }))}
-      {slide('Effects', s.effects, (effects) => set({ effects }))}
+      {pick('All sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}
+      {kind('Music', 'music', 'music')}
+      {kind('Places', 'places', 'place')}
+      {kind('Effects', 'effects', 'effect')}
+      {kind('Buttons', 'ui', 'ui')}
     </div>
   )
 }

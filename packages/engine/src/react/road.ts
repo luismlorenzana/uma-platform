@@ -5,12 +5,8 @@ import { lastPlayed, type StoryState } from '../story.js'
 
 export interface RoadStop { id: PieceId; name: string; source: Source; state: 'played' | 'next' | 'later'; /** Played as a stand-in, and written since. */ renewed: boolean }
 
-/** Every Heroine a pack has, without opening her road. */
-export function heroinesOf(library: Library): HeroineId[] {
-  const ids = new Set<HeroineId>()
-  for (const layer of library.layers) for (const name of Object.keys(layer.pack.parts)) { const [kind, id] = name.split('/'); if (kind === 'heroine' && id) ids.add(id) }
-  return [...ids].sort()
-}
+/** Everyone who can be met, without opening their roads. */
+export const heroinesOf = (library: Library): readonly HeroineId[] => library.heroines()
 
 /** Her main road in order, and where the player is on it. */
 export async function roadOf(library: Library, heroine: HeroineId, state: StoryState | undefined): Promise<RoadStop[]> {

@@ -1,8 +1,11 @@
 import type { ComponentType } from 'react'
 import type { ArtLayer } from '../art.js'
 import type { BattleReport } from '../battle.js'
-import type { HeroineId } from '../ids.js'
+import type { CastId, Game, HeroineId, PlaceId } from '../ids.js'
 import type { Module } from '../rules.js'
+import type { Person, Place, Tier } from '../scene.js'
+import type { Played } from '../story.js'
+import type { SoundLayer } from './audio.js'
 
 type Load<P = object> = () => Promise<{ default: ComponentType<P> }>
 
@@ -22,6 +25,12 @@ export interface HeroineTab { id: string; title: string; load: Load<{ heroine: H
 
 export interface StoryBattleProps { encounter: string; heroine?: HeroineId; onDone: (report: BattleReport) => void }
 
+/** The moment a scene brings the two of you closer. Call `onDone` when the player has seen it. */
+export interface EarnedProps { heroine: HeroineId; tier: Tier; played: Played; onDone: () => void }
+
+/** What a layer may ask about who and what it draws. Asked as it draws, not before. */
+export interface About { game: Game; person: (id: CastId) => Person | undefined; place: (id: PlaceId) => Place | undefined }
+
 /** What a track adds to the game. A game's RPG exports one as the default of `apps/web/src/rpg/next.tsx`. */
 export interface Extension {
   id: string
@@ -31,6 +40,13 @@ export interface Extension {
   heroineTabs?: HeroineTab[]
   /** Plays a scene's `battle` step. */
   battle?: { load: Load<StoryBattleProps> }
+  /** Shows a new tier, in place of the shell's own card. */
+  earned?: { load: Load<EarnedProps> }
   /** Pictures drawn in code, asked before the shell's plain card. */
   art?: ArtLayer[]
+  /**
+   * The same, and sounds, from code that's only loaded when `/next` opens:
+   * `layers: async (about) => { const { … } = await import('…'); return { art: [...], sounds: [...] } }`
+   */
+  layers?: (about: About) => Promise<{ art?: ArtLayer[]; sounds?: SoundLayer[] }>
 }

@@ -11,4 +11,5 @@
 .ue-frame[data-game='cyberpunk'] .ue-box { clip-path: none; border-left: .22em solid var(--ue-her, var(--ue-accent)); }
 .ue-frame[data-game='cyberpunk'] .ue-box[data-kind='narrate'] { border-left-color: transparent; }
 .ue-frame[data-game='cyberpunk'] .ue-name { left: -.22em; translate: 0 -100%; clip-path: polygon(0 0, calc(100% - .7em) 0, 100% 100%, 0 100%); padding-right: 1.5em; box-shadow: none; }
+.ue-frame[data-game='cyberpunk'] .ue-box[data-side='right'] .ue-name { left: auto; right: -1px; clip-path: polygon(.7em 0, 100% 0, 100% 100%, 0 100%); padding: .12em .95em .12em 1.5em; }
 .ue-frame[data-game='cyberpunk'] .ue-shade { background: linear-gradient(to top, rgb(0 0 0 / .74), rgb(0 0 0 / .26) 36%, transparent 60%), repeating-linear-gradient(to bottom, rgb(120 235 255 / .035) 0 1px, transparent 1px 3px); }

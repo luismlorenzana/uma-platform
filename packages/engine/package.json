@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-engine",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The engine the three Uma games are rebuilt on: contracts, content packs, scenes, saves and the art resolver (uma-platform P260). Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",

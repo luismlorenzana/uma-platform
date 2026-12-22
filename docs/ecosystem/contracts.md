@@ -1,6 +1,6 @@
 # Contracts · what the three games share
 
-> **Status: version 1, 21 December 2026 (P260, P261, P263); uma-engine 0.2.0.** The shapes every track of [the rebuild](program.md) builds against.
+> **Status: version 1, 21 December 2026 (P260, P261, P263); uma-engine 0.3.0.** The shapes every track of [the rebuild](program.md) builds against.
 > **The code is the truth:** `@luismlorenzana/uma-engine`, in [packages/engine](../../packages/engine/README.md). This page
 > explains it. The Uma Engine session owns both. Want a change? Message that session with the reason.
 
@@ -81,12 +81,20 @@ Each game has two packs, one per layer. A pack is a manifest (`Pack`) and its pa
 | `party/<n>` | A party's pieces |
 | `art`, `sound` | This layer's index of pictures (`ArtIndex`) and of sounds (`SoundIndex`), not pieces |
 
+**A road anyone can borrow.** A stand-in pack can hold one road, `heroine/anyone/<piece>`. Any Heroine without a piece of her own
+gets it, made out to her: her id in the cast, the questions, the facts and the pictures. Hers takes over piece by piece. Everyone
+with a `person/<id>` piece and a `party` can then be met.
+
+- **It's lent to nobody unless the pack says who it isn't for.** The `hold/stand-in` piece lists those Heroines and the few pieces they
+  still get. With no such piece, or one that can't be read, nobody borrows.
+
 | Kind | Shape | Ids |
 |---|---|---|
 | `scene` | `Scene` | Everything played as dialogue |
-| `line` | `Line`: one line in her voice | `heroine/<id>/perk/<friend, trusted, dating or trueLove>` |
+| `line` | `Line`: one line in her voice | `heroine/<id>/perk/<friend, trusted, dating or true-love>` (`perkPiece` builds it) |
 | `person`, `place`, `foe` | `Person`, `Place`, `Foe` | `person/<id>`, `place/<id>`, `foe/<slot>` |
-| `date` | `DateCard`: what the calendar offers | `heroine/<id>/date/<n>` |
+| `date` | `DateCard`: what the calendar offers. A card, never a scene | `heroine/<id>/date/<n>` |
+| `hold` | `Hold`: who the borrowed road isn't for | `hold/stand-in` |
 
 Need another kind? Declare it, and it's checked and typed like the rest:
 
@@ -107,9 +115,9 @@ serves them.
 | `opening-1`, `opening-2`, `gathering` | Her solo chapters, then her five | UC54 |
 | `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend | UC55 |
 | `talk/<tier>/<n>`, `meal/<n>`, `gift/<n>` | Everyday scenes, at least 6 talks a tier | UC32 |
-| `date/<n>`, with scenes `date/<n>/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | UC46, UC48, UC57 |
+| `date/<n>`, with scenes `date/<n>/together` (the evening, if it isn't in the next one), `/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | UC46, UC48, UC57 |
 | `season/<n>`, `birthday`, `festival/<id>` | The calendar's moments | UC33 |
-| `perk/<name>` | One line in her voice, four in all | UC34 |
+| `perk/<friend, trusted, dating or true-love>` | One line in her voice, four in all | UC34 |
 | `ending`, `after/<n>` | Her ending, and life after it | UC56 |
 
 Party pieces (`party/<n>/strike`, `lost`, `lieutenant`, `crossing`…) and foes follow the same rule.
@@ -131,16 +139,18 @@ Party pieces (`party/<n>/strike`, `lost`, `lieutenant`, `crossing`…) and foes 
 | `say`, `line`, `mood?`, `thought?` | She speaks. `say` is a cast id, or `her` for the scene's Heroine |
 | `narrate` | The world speaks |
 | `choice`, `prompt?`, `options` | The player answers. The one way the player speaks |
-| `when`, `is?`, `then`, `else?` | Branches on a choice in this scene, on `<piece id>#<choice>` from an earlier one, or on `fact/<id>` |
+| `when`, `is?`, `then`, `else?` | Branches on a choice in this scene, on `<piece id>#<choice>` from an earlier one, on `fact/<id>`, or on `tier/<tier>`: whether she's that close to you, or closer |
 | `show` | A full picture over the place. `null` takes it down. Its subject can be `her` |
 | `move`, `to`, `look?` | Someone comes to the `left`, `center` or `right`, or goes `away` |
 | `place`, `time?` | The scene goes on somewhere else |
 | `sound` | `music/…` and `place/…` go on until the next one, and `quiet` stops them. `effect/…` plays once, with the next line |
-| `battle`, `won?`, `lost?` | Hands over to the game's battle and waits for its report |
-| `earn` | `tier/<tier>`, `perk/<name>`, `ending` or `fact/<id>`. Counted when the scene ends, and only if it was reached |
+| `battle`, `won?`, `lost?` | Hands over to the game's battle and waits for its report. With no `lost` steps, a lost fight can be tried again |
+| `earn` | `tier/<tier>`, `perk/<friend, trusted, dating or true-love>`, `ending` or `fact/<id>`. Counted when the scene ends, and only if it was reached |
 
 Nobody needs placing: one person stands in the middle, two face each other, three share the frame. A `move` keeps someone
 where you put them. A fourth takes the first one's place.
+
+`*word*` leans on a word. A new game goes from `opening-1` straight into `opening-2`, with no menu before the first fight.
 
 **Tokens:** `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player (UC35); `{her}` for
 the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` picks the verb
@@ -167,8 +177,21 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 ## Sound
 
 Ask for a moment, never a file: `music/title`, `place/rain`, `effect/hit-heavy`, `ui/choose`. `music/tender-night` falls back to
-`music/tender`. The player sets music, effects and mute once, for the whole game. Until real ones land, the interface has
-soft made-up sounds and everything else is silent. In a screen: `useNext().sound.play('effect/hit-heavy')`.
+`music/tender`, and `light.1` and `light-1` are the same moment. A missing sound is silence, never an error.
+
+```ts
+const { sound } = useNext()
+await sound.load(['effect/hit-heavy', 'effect/hit-weak', 'music/fight'])   // while the fight opens
+sound.music('music/fight', ['drums'])                                       // the layers you hear
+sound.music('music/fight', ['drums', 'tune'])                               // the tune joins, on the beat
+sound.play('effect/hit-heavy')
+```
+
+- **Music in layers** has a file each, all the same length: `music/fight.drums`, `music/fight.tune`. They start together, and only
+  their loudness changes. `bpm` on the file puts that on the beat. `once` is for music that ends.
+- **The player sets a level and a mute** for music, places, effects and buttons, and one mute for everything.
+- **On the phone:** the first tap wakes it, the ring switch silences it, the player's own music keeps playing, and it goes quiet when
+  the game leaves the screen.
 
 ## Rules and saves
 
@@ -245,6 +268,8 @@ export default {
   screens: [{ path: 'rpg', title: 'The Hollow', load: () => import('./Hollow') }],   // opens at /next/rpg
   heroineTabs: [{ id: 'battle', title: 'Battle', load: () => import('./HeroineBattle') }],
   battle: { load: () => import('./StoryBattle') },                      // plays a scene's `battle` step
+  earned: { load: () => import('./Earned') },                           // shows a new tier (Life's)
+  layers: async (about) => ({ art: [...], sounds: [...] }),             // pictures and sounds made in code, loaded with /next
 } satisfies Extension
 ```
 

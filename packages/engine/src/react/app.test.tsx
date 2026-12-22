@@ -8,7 +8,7 @@ import { buildPack, checkPieces, GAMES, memoryFiles, type Game, type Piece, type
 import { NextDatabase, openStore } from '../device/index.js'
 import { samplePack, samplePieces, SAMPLES } from '../sample.js'
 import { frameLayout, NextApp, type Extension, type GameWords } from './index.js'
-import { autoWait, beatsOf } from './typing.js'
+import { autoWait, beatsOf, emphasis, unstarred } from './typing.js'
 
 const words: GameWords = { title: 'Uma Test', tagline: 'A test', office: 'the Mayor', askName: 'What do they call you?', askHeroine: 'Who first?', begin: 'New game',
   tiers: { met: 'You two have met', friend: 'Friends', trusted: 'She trusts you', dating: 'Together', 'true-love': 'True love' } }
@@ -141,6 +141,53 @@ describe('the shell', () => {
     await open('farm', { db, extensions: [rpg], at: '/next/rpg' })
     expect(text()).toContain('Into the dark')
   })
+  const hers = (name: string, steps: Piece<'scene'>['data']['steps']): Piece => ({ id: `heroine/mara/${name}`, kind: 'scene', source: 'stand-in', heroine: 'mara', data: { title: name, place: 'here', cast: ['mara'], steps } })
+  const packed = async (...pieces: Piece[]) => (await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces: [{ id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara' } }, ...pieces] })).files
+  const start = async () => { await press('New game'); await type('Rook'); await press('That’s me'); await press('Mara') }
+
+  it('runs her first chapter into her second, and lets a lost fight be tried again', async () => {
+    let fights = 0
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => {
+      const won = fights > 0
+      return createElement('button', { onClick: () => { fights++; onDone({ encounter, won, fought: ['mara'], barSpent: {}, moments: [] }) } }, 'Strike')
+    } }) } }
+    const files = await packed(hers('opening-1', [{ say: 'her', line: 'It starts.' }]), hers('opening-2', [{ say: 'her', line: 'Behind me!' }, { battle: 'opening' }, { say: 'her', line: 'We won.' }, { earn: 'tier/met' }]))
+    const db = await open('farm', { files, extensions: [rpg] })
+    await start()
+    expect(line()).toContain('It starts.')
+    await press('Next')
+    expect(line()).toContain('Behind me!')
+    await press('Next'); await press('Strike')
+    expect(text()).toContain('Get up and try again')
+    await press('Get up'); await press('Strike')
+    expect(line()).toContain('We won.')
+    await press('Next')
+    expect(text()).toContain('You two have met')
+    await settle(20)
+    expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).played.map((p) => p.answers)).toEqual([{}, { 'battle:opening': 'won' }])
+  })
+  it('goes on from a lost fight when the scene has words for it', async () => {
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => createElement('button', { onClick: () => onDone({ encounter, won: false, fought: [], barSpent: {}, moments: [] }) }, 'Fall') }) } }
+    await open('farm', { files: await packed(hers('met', [{ battle: 'b', lost: [{ say: 'her', line: 'Up you get.' }] }])), extensions: [rpg] })
+    await start(); await press('Fall')
+    expect(line()).toContain('Up you get.')
+  })
+  it('takes pictures loaded on demand, and lets a track show a new tier its own way', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const drew: string[] = []
+    const art: Extension = { id: 'art', layers: async (about) => ({ art: [{ source: 'stand-in', find: (key, slot) => { drew.push(`${key} ${about.person(slot.subject)?.name ?? ''}`); return slot.kind === 'portrait' ? { url: 'data:,drawn', width: 525, height: 700 } : undefined } }] }) }
+    const broken: Extension = { id: 'broken', layers: async () => { throw new Error('offline') } }
+    const life: Extension = { id: 'life', earned: { load: async () => ({ default: ({ tier, heroine, onDone }) => createElement('button', { onClick: onDone }, `${heroine} is now ${tier}`) }) } }
+    await open('farm', { files: await packed(hers('met', [{ say: 'her', line: 'Not *that* one.' }, { earn: 'tier/met' }])), extensions: [art, broken, life] })
+    await start()
+    expect(document.querySelector('.ue-figure img')?.getAttribute('src')).toBe('data:,drawn')
+    expect(drew.some((d) => d.startsWith('portrait/mara') && d.endsWith('Mara'))).toBe(true)
+    expect(line()).toBe('Mara: Not that one.')
+    expect(document.querySelector('.ue-line em')?.textContent).toBe('that')
+    await press('Next'); await press('mara is now met')
+    expect(document.querySelector('.ue-home')).not.toBeNull()
+    quiet.mockRestore()
+  })
   it('keeps a screen that breaks away from the rest', async () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
     await open('farm', { at: '/next/bad', extensions: [{ id: 'bad', screens: [{ path: 'bad', title: 'Bad', load: async () => ({ default: () => { throw new Error('no') } }) }] }] })
@@ -159,6 +206,10 @@ describe('the frame and the pace', () => {
   it('turns on an upright phone, safe areas included', () => {
     expect(frameLayout(390, 844, { top: 59, right: 0, bottom: 34, left: 0 })).toMatchObject({ turned: true, width: 844, height: 390, insets: { left: 59, right: 34, top: 0, bottom: 0 } })
     expect(frameLayout(844, 390)).toMatchObject({ turned: false, width: 844, height: 390 })
+  })
+  it('leans on a starred word, and leaves a lone star alone', () => {
+    expect(emphasis('*Twice!* he said, 5 * 3 *times*')).toEqual([{ text: 'Twice!', lean: true }, { text: ' he said, 5 * 3 ', lean: false }, { text: 'times', lean: true }])
+    expect(unstarred('a *b* c')).toBe('a b c')
   })
   it('rests after a sentence, and not at the end of the line', () => {
     const at = beatsOf('No. Go.')

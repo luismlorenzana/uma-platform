@@ -1,5 +1,13 @@
 # @luismlorenzana/uma-engine
 
+## 0.3.0
+
+### Minor Changes
+
+- A road any Heroine can borrow (`heroine/anyone`), with a hold that says who it isn't for. Sound: a level and a mute for each kind, `load` to read ahead, music in layers on the beat, and a first tap that Safari accepts. `tier/<tier>` as a scene's question, `*word*` in lines, a lost fight that can be tried again, `opening-1` straight into `opening-2`, and extensions that load pictures and sounds on demand or show a new tier themselves.
+
+  Changed: perk pieces and `earn` are `perk/true-love`, not `perk/trueLove`. `createSound` takes layers that bring their own reader. `Library` has `versions`, `heroines` and `meet`. Settings have a level for places and buttons, and `off`.
+
 ## 0.2.0
 
 ### Minor Changes

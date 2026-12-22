@@ -11,14 +11,13 @@ import { artResolver, indexLayer } from '../resolver.js'
 import type { Command } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
-import type { SoundIndex } from '../sound.js'
 import { story } from '../story.js'
 import { apiCloud, apiFiles, createSession, deviceCache, deviceId, NextDatabase, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
-import { createSound, type Sound } from './audio.js'
-import type { Extension } from './extension.js'
+import { createSound, type Sound, type SoundLayer, type Volume } from './audio.js'
+import type { About, Extension } from './extension.js'
 
-export interface Settings { text: 'slow' | 'normal' | 'fast' | 'whole'; auto: boolean; music: number; effects: number; muted: boolean; still: boolean }
-export const SETTINGS: Settings = { text: 'normal', auto: false, music: 0.6, effects: 0.8, muted: false, still: false }
+export interface Settings extends Volume { text: 'slow' | 'normal' | 'fast' | 'whole'; auto: boolean; still: boolean }
+export const SETTINGS: Settings = { text: 'normal', auto: false, still: false, music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
 
 /** The few words that are each game's own. */
 export interface GameWords {
@@ -93,13 +92,17 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const [content, device, kept] = await Promise.all([openContent(game, files.read, sample), deviceId(db), db.notes.get('settings')])
   const { library } = content
   const read: ReadFile = content.sample ? sample.read : files.read
+  const people = new Map<string, Person>(), places = new Map<string, Place>()
+  const about: About = { game, person: (id) => people.get(id), place: (id) => places.get(id) }
+  // A track's pictures or sounds that won't load leave the rest, and the plain card.
+  const drawn = Promise.all(extensions.map((e) => e.layers?.(about).catch((error: unknown) => { console.error(`Loading ${e.id}:`, error); return undefined })))
   const layers = await Promise.all(library.layers.map((l) => Promise.all([l.art().catch(() => undefined), l.sound().catch(() => undefined)])))
+  const extra = await drawn
   const art = artResolver([
     ...layers.flatMap(([index]) => (index ? [indexLayer(index, (path) => path)] : [])),
-    ...extensions.flatMap((e) => e.art ?? []),
+    ...extensions.flatMap((e, i) => [...(extra[i]?.art ?? []), ...(e.art ?? [])]),
   ])
-  const sound = createSound(layers.flatMap(([, index]): SoundIndex[] => (index ? [index] : [])), read)
-  const people = new Map<string, Person>(), places = new Map<string, Place>()
+  const sound = createSound([...layers.flatMap(([, index]): SoundLayer[] => (index ? [{ index, read }] : [])), ...extra.flatMap((e) => e?.sounds ?? [])])
   await Promise.all(([['person', people], ['place', places]] as const).map(async ([kind, into]) => {
     for (const row of await library.list(kind).catch(() => [])) {
       const piece = await library.find(row.id, kind).catch(() => undefined)
@@ -117,7 +120,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const settings = { ...SETTINGS, still, ...(kept?.value as Partial<Settings> | undefined) }
   sound.volume(settings)
-  return { db, session, library, sample: content.sample, art, files, sound, settings, person: (id) => people.get(id), place: (id) => places.get(id) }
+  return { db, session, library, sample: content.sample, art, files, sound, settings, person: about.person, place: about.place }
 }
 
 export function NextProvider({ config, children, opening, failed }: { config: NextConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void) => ReactNode }) {

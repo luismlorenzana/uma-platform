@@ -1,12 +1,26 @@
-import { nearestSound, type SoundFile, type SoundIndex, type SoundSlot } from '../sound.js'
+import { nearestSound, SOUND_KINDS, type SoundFile, type SoundIndex, type SoundKind, type SoundSlot } from '../sound.js'
 
-export interface Volume { music: number; effects: number; muted: boolean }
+/** One layer of sounds and how to read them. An authored one comes first; a stand-in one can make its files on the spot. */
+export interface SoundLayer { index: SoundIndex; read(path: string): Promise<Uint8Array> }
+
+/** How loud each kind is, 0 to 1. `off` mutes a kind and keeps its level; `muted` is everything at once. */
+export interface Volume { music: number; places: number; effects: number; ui: number; muted: boolean; off: readonly SoundKind[] }
+const LEVEL: Record<SoundKind, 'music' | 'places' | 'effects' | 'ui'> = { music: 'music', place: 'places', effect: 'effects', ui: 'ui' }
+export const levelOf = (volume: Volume, kind: SoundKind): number => (volume.muted || volume.off.includes(kind) ? 0 : volume[LEVEL[kind]])
+
 export interface Sound {
-  /** An effect or interface sound, once. Nothing happens when there's no file and no drawn one. */
+  /** An effect or interface sound, once. With no file there's a soft made-up one, or nothing. */
   play(slot: SoundSlot): void
-  /** What goes on in the background. The same slot keeps playing; undefined fades out. */
-  music(slot: SoundSlot | undefined): void
+  /**
+   * What plays in the background. The same slot keeps going; undefined fades out. Music made in layers (`music/fight.drums`,
+   * `music/fight.tune`) starts them all together and lets you hear the ones in `on`: call it again with others, and they
+   * join and leave on the beat. Without `on`, every layer is heard.
+   */
+  music(slot: SoundSlot | undefined, on?: readonly string[]): void
+  /** A place's own sounds, under the music. */
   air(slot: SoundSlot | undefined): void
+  /** Reads sounds before they're needed, such as while a fight opens. Never fails; a missing one is simply silent. */
+  load(slots: readonly SoundSlot[]): Promise<void>
   volume(next: Volume): void
   close(): void
 }
@@ -20,105 +34,155 @@ const NOTES: Record<string, { hz: number[]; gap: number; length: number; gain: n
   'ui/no': { hz: [196], gap: 0, length: 0.12, gain: 0.07, shape: 'triangle' },
   'ui/earned': { hz: [523, 659, 784, 1047], gap: 0.09, length: 0.5, gain: 0.09, shape: 'triangle' },
 }
+/** A hit heard this late, in ms, is worse than one not heard. */
+const LATE = 400
+/** What Safari counts as a touch that may start sound. A finger's `pointerdown` isn't one. */
+const TOUCHES = ['pointerup', 'touchend', 'click', 'keydown'] as const
+/** `light.1` and `light-1` are the same moment. */
+const plain = (slot: string) => slot.replaceAll('.', '-') as SoundSlot
 
-export function createSound(layers: readonly SoundIndex[], read: (path: string) => Promise<Uint8Array>): Sound {
-  type Loop = { slot: SoundSlot; gain?: GainNode; source?: AudioBufferSourceNode; stopped?: boolean }
+interface Found { file: SoundFile; read: SoundLayer['read'] }
+interface Voice { name: string; gain: GainNode; source: AudioBufferSourceNode; full: number }
+interface Loop { slot: SoundSlot; on?: readonly string[]; voices: Voice[]; startedAt: number; beat?: number; stopped?: boolean }
+
+export function createSound(layers: readonly SoundLayer[]): Sound {
   let context: AudioContext | undefined
-  let music: GainNode | undefined, effects: GainNode | undefined
-  let level: Volume = { music: 0.6, effects: 0.8, muted: false }
-  const buffers = new Map<string, Promise<AudioBuffer>>()
-  const loops: { music?: Loop; air?: Loop } = {}
+  let gains: Record<SoundKind, GainNode> | undefined
+  let volume: Volume = { music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
   let closed = false
+  const buffers = new Map<string, Promise<AudioBuffer>>()
+  const loops: { music?: Loop; place?: Loop } = {}
+  const shelves = layers.map(({ index, read }) => ({ read, files: index.files, plain: new Map(Object.entries(index.files).map(([slot, file]) => [plain(slot), file])) }))
 
-  const find = (slot: SoundSlot): SoundFile | undefined => {
-    for (const layer of layers) for (const near of nearestSound(slot)) { const file = layer.files[near]; if (file) return file }
+  function find(slot: SoundSlot): Found | undefined {
+    for (const { files, plain: other, read } of shelves) {
+      if (files[slot]) return { file: files[slot], read }
+      for (const near of nearestSound(plain(slot))) { const file = other.get(near); if (file) return { file, read } }
+    }
     return undefined
   }
-  /** Phones allow sound only after a touch, so nothing is made before the first one. */
-  function wake() {
-    if (closed) return
-    try {
-      if (!context) {
-        context = new AudioContext()
-        music = context.createGain(); effects = context.createGain()
-        music.connect(context.destination); effects.connect(context.destination)
-        apply()
-        for (const line of ['music', 'air'] as const) { const loop = loops[line]; if (loop) { delete loops[line]; set(line, loop.slot) } }
-      }
-      if (context.state === 'suspended' && document.visibilityState === 'visible') void context.resume()
-    } catch { closed = true } // No sound on this device.
+  /** A piece's layers, by name, all from the one shelf that has it. */
+  function parts(slot: SoundSlot): (Found & { name: string })[] {
+    for (const { files, read } of shelves) {
+      const own = Object.entries(files).filter(([key]) => key.startsWith(`${slot}.`)).map(([key, file]) => ({ name: key.slice(slot.length + 1), file, read }))
+      if (own.length) return own
+      if (files[slot]) return []
+    }
+    return []
   }
-  const hush = () => { if (!context) return; if (document.visibilityState === 'hidden') void context.suspend(); else void context.resume() }
-  document.addEventListener('pointerdown', wake, true)
-  document.addEventListener('keydown', wake, true)
+
+  /** The device's sound, made on first need. It stays silent until a touch wakes it. */
+  function open(): AudioContext | undefined {
+    if (closed) return undefined
+    if (context) return context
+    try {
+      // With the phone's ring switch off the game is silent, and it never stops the player's own music.
+      const session = (navigator as { audioSession?: { type: string } }).audioSession
+      if (session) session.type = 'ambient'
+      const made = new AudioContext()
+      gains = Object.fromEntries(SOUND_KINDS.map((kind) => { const gain = made.createGain(); gain.gain.value = levelOf(volume, kind); gain.connect(made.destination); return [kind, gain] })) as Record<SoundKind, GainNode>
+      context = made
+      return made
+    } catch { closed = true; return undefined } // No sound on this device.
+  }
+  /** A call, a lock or another app can also stop it, so every touch checks. */
+  const wake = () => { const c = open(); if (c && c.state !== 'running' && document.visibilityState === 'visible') void c.resume().catch(() => undefined) }
+  const hush = () => { if (context) void (document.visibilityState === 'hidden' ? context.suspend() : context.resume()).catch(() => undefined) }
+  for (const touch of TOUCHES) document.addEventListener(touch, wake, true)
   document.addEventListener('visibilitychange', hush)
 
-  function apply() {
-    if (!context || !music || !effects) return
-    const at = context.currentTime
-    music.gain.setTargetAtTime(level.muted ? 0 : level.music, at, 0.08)
-    effects.gain.setTargetAtTime(level.muted ? 0 : level.effects, at, 0.03)
-  }
-  const buffer = (file: SoundFile) => {
-    let job = buffers.get(file.sha256)
+  const buffer = ({ file, read }: Found) => {
+    let job = buffers.get(file.path)
     if (!job) {
-      job = read(file.path).then((bytes) => context!.decodeAudioData((bytes as Uint8Array<ArrayBuffer>).slice().buffer))
-      job.catch(() => buffers.delete(file.sha256))
-      buffers.set(file.sha256, job)
+      job = read(file.path).then((bytes) => { const c = open(); if (!c) throw new Error('No sound here'); return c.decodeAudioData((bytes as Uint8Array<ArrayBuffer>).slice().buffer) })
+      job.catch(() => buffers.delete(file.path))
+      buffers.set(file.path, job)
     }
     return job
   }
-  function set(line: 'music' | 'air', slot: SoundSlot | undefined) {
-    const now = loops[line]
-    if (now?.slot === slot) return
-    if (now) {
-      now.stopped = true
-      if (context && now.gain) { now.gain.gain.setTargetAtTime(0, context.currentTime, 0.5); now.source?.stop(context.currentTime + 2.5) }
-      delete loops[line]
-    }
-    if (!slot) return
-    const loop: Loop = { slot }
-    loops[line] = loop
-    const file = find(slot)
-    if (!context || !file) return
-    void buffer(file).then((sound) => {
-      if (loop.stopped || !context) return
-      loop.gain = context.createGain(); loop.gain.gain.value = 0
-      loop.gain.connect(line === 'music' ? music! : effects!)
-      loop.source = context.createBufferSource()
-      loop.source.buffer = sound; loop.source.loop = true
-      loop.source.connect(loop.gain); loop.source.start()
-      loop.gain.gain.setTargetAtTime(file.gain ?? 1, context.currentTime, 0.6)
-    }).catch(() => undefined)
+  const ramp = (gain: GainNode, to: number, at: number, over: number) => gain.gain.setTargetAtTime(to, at, over)
+
+  function stop(line: 'music' | 'place') {
+    const loop = loops[line]
+    if (!loop) return
+    loop.stopped = true
+    delete loops[line]
+    if (context) for (const v of loop.voices) { ramp(v.gain, 0, context.currentTime, 0.5); v.source.stop(context.currentTime + 2.5) }
   }
+  /** Lets the named layers be heard, from the next beat when the piece says how it counts. */
+  function mix(loop: Loop) {
+    if (!context) return
+    const now = context.currentTime
+    const at = loop.beat ? loop.startedAt + Math.ceil(Math.max(0, now - loop.startedAt) / loop.beat) * loop.beat : now
+    for (const v of loop.voices) ramp(v.gain, !v.name || !loop.on || loop.on.includes(v.name) ? v.full : 0, at, loop.beat ? 0.04 : 0.2)
+  }
+  function start(line: 'music' | 'place', slot: SoundSlot | undefined, on?: readonly string[]) {
+    const now = loops[line]
+    if (now?.slot === slot) { if (now) { now.on = on; mix(now) } return }
+    stop(line)
+    if (!slot) return
+    const loop: Loop = { slot, voices: [], startedAt: 0, ...(on && { on }) }
+    loops[line] = loop
+    const layered = parts(slot), whole = layered.length ? undefined : find(slot)
+    const wanted = layered.length ? layered : whole ? [{ ...whole, name: '' }] : []
+    if (!wanted.length || !open()) return
+    // One that won't open leaves the rest playing.
+    void Promise.all(wanted.map(async (w) => ({ ...w, sound: await buffer(w).catch(() => undefined) }))).then((ready) => {
+      if (loop.stopped || !context || !gains) return
+      loop.startedAt = context.currentTime + 0.05
+      const bpm = wanted[0]!.file.bpm
+      if (bpm) loop.beat = 60 / bpm
+      for (const { name, file, sound } of ready) {
+        if (!sound) continue
+        const gain = context.createGain(), source = context.createBufferSource()
+        gain.gain.value = 0
+        source.buffer = sound; source.loop = !file.once
+        source.connect(gain); gain.connect(gains[line])
+        source.start(loop.startedAt)
+        const voice: Voice = { name, gain, source, full: file.gain ?? 1 }
+        loop.voices.push(voice)
+        if (!name || !loop.on || loop.on.includes(name)) ramp(gain, voice.full, loop.startedAt, name ? 0.04 : 0.4)
+      }
+    })
+  }
+
   return {
     play(slot) {
       wake()
-      if (!context || !effects || level.muted) return
-      const file = find(slot)
-      if (file) {
-        void buffer(file).then((sound) => {
-          if (!context) return
-          const gain = context.createGain(), source = context.createBufferSource()
-          gain.gain.value = file.gain ?? 1; source.buffer = sound
-          source.connect(gain); gain.connect(effects!); source.start()
+      const kind: SoundKind = slot.startsWith('ui/') ? 'ui' : 'effect'
+      if (!context || !gains || !levelOf(volume, kind)) return
+      const found = find(slot), out = gains[kind], c = context
+      if (found) {
+        const asked = performance.now()
+        void buffer(found).then((sound) => {
+          if (closed || performance.now() - asked > LATE) return
+          const gain = c.createGain(), source = c.createBufferSource()
+          gain.gain.value = found.file.gain ?? 1; source.buffer = sound
+          source.connect(gain); gain.connect(out); source.start()
         }).catch(() => undefined)
         return
       }
       const made = NOTES[slot]
       made?.hz.forEach((hz, i) => {
-        const at = context!.currentTime + i * made.gap, tone = context!.createOscillator(), gain = context!.createGain()
+        const at = c.currentTime + i * made.gap, tone = c.createOscillator(), gain = c.createGain()
         tone.type = made.shape; tone.frequency.value = hz
         gain.gain.setValueAtTime(0, at); gain.gain.linearRampToValueAtTime(made.gain, at + 0.008); gain.gain.exponentialRampToValueAtTime(0.0001, at + made.length)
-        tone.connect(gain); gain.connect(effects!); tone.start(at); tone.stop(at + made.length + 0.02)
+        tone.connect(gain); gain.connect(out); tone.start(at); tone.stop(at + made.length + 0.02)
       })
     },
-    music: (slot) => set('music', slot),
-    air: (slot) => set('air', slot),
-    volume: (next) => { level = next; apply() },
-    close: () => {
+    music: (slot, on) => start('music', slot, on),
+    air: (slot) => start('place', slot),
+    load: async (slots) => {
+      const all = slots.flatMap((slot): Found[] => { const own = parts(slot); const one = own.length ? undefined : find(slot); return one ? [one] : own })
+      if (all.length && open()) await Promise.all(all.map((f) => buffer(f).catch(() => undefined)))
+    },
+    volume(next) {
+      volume = next
+      if (context && gains) for (const kind of SOUND_KINDS) ramp(gains[kind], levelOf(next, kind), context.currentTime, 0.05)
+    },
+    close() {
       closed = true
-      document.removeEventListener('pointerdown', wake, true); document.removeEventListener('keydown', wake, true)
+      for (const touch of TOUCHES) document.removeEventListener(touch, wake, true)
       document.removeEventListener('visibilitychange', hush)
       void context?.close().catch(() => undefined)
     },

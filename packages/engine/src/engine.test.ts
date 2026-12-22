@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { artResolver, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, memoryFiles,
-  nearest, openLayer, openLibrary, parseCloudSave, parseSave, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
+import { ANYONE, artResolver, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, memoryFiles,
+  lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
   type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
 const REF = { release: 'r1', sha256: 'a'.repeat(64) }
@@ -120,6 +120,57 @@ describe('content packs', () => {
   })
 })
 
+describe('the road anyone can borrow', () => {
+  const who = (id: string, party?: number): Piece => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id, ...(party && { party }) } })
+  const road = (name: string): Piece => ({ id: `heroine/anyone/${name}`, kind: 'scene', source: 'stand-in', heroine: ANYONE, data: {
+    title: name, place: 'here', cast: ['anyone', 'odo'], steps: [
+      { say: 'her', line: 'anyone' }, { show: { kind: 'splash', subject: 'anyone', look: 'met' } },
+      { when: 'heroine/anyone/met#help', is: 'yes', then: [{ narrate: 'She remembers.' }] }, { when: 'fact/anyone.met', then: [{ earn: 'fact/anyone.twice' }] }, { earn: 'fact/anyone.met' }] } })
+  const hold: Piece = { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: ['ines'], serves: ['opening-1', 'battle/*'], why: 'Not for her.' } }
+  const names = ['opening-1', 'met', 'courtship', 'battle/cry']
+  const open = async (pieces: Piece[], authored?: Piece[]) => {
+    const low = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces })
+    const high = authored && await buildPack({ game: 'farm', source: 'authored', release: 'a1', pieces: authored })
+    const library = openLibrary(await openLayer(low.ref, memoryFiles(low.files), 'farm'), high && await openLayer(high.ref, memoryFiles(high.files), 'farm'))
+    await library.meet()
+    return library
+  }
+  const people = [who('mara', 1), who('ines', 1), who('odo')]
+
+  it('is made out to whoever walks it, and only where it named somebody', async () => {
+    const library = await open([...people, hold, ...names.map(road)])
+    expect(library.heroines()).toEqual(['ines', 'mara'])
+    const met = (await library.find('heroine/mara/met', 'scene'))!
+    expect(met).toMatchObject({ id: 'heroine/mara/met', heroine: 'mara', source: 'stand-in', data: { cast: ['mara', 'odo'], steps: [
+      { say: 'her', line: 'anyone' }, { show: { subject: 'mara' } }, { when: 'heroine/mara/met#help' }, { when: 'fact/mara.met', then: [{ earn: 'fact/mara.twice' }] }, { earn: 'fact/mara.met' }] } })
+    expect(lend(road('met'), 'mara')).toEqual(met)
+    expect((await library.list('heroine/mara')).map((r) => r.id)).toEqual(names.map((n) => `heroine/mara/${n}`).sort())
+  })
+  it('gives a held Heroine only what the hold serves, however it is asked for', async () => {
+    const library = await open([...people, hold, ...names.map(road)])
+    expect(await library.find('heroine/ines/courtship', 'scene')).toBeUndefined()
+    expect(await library.versions('heroine/ines/met')).toEqual([])
+    expect(await library.find('heroine/ines/opening-1', 'scene')).toMatchObject({ heroine: 'ines' })
+    expect((await library.list('heroine/ines')).map((r) => r.id)).toEqual(['heroine/ines/battle/cry', 'heroine/ines/opening-1'])
+  })
+  it('lends to nobody when the pack never says who it is not for, or that part is damaged', async () => {
+    const without = await open([...people, road('met')])
+    expect(await without.find('heroine/mara/met', 'scene')).toBeUndefined()
+    const built = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces: [...people, hold, road('met')] })
+    const spoiled = new Map([...built.files].map(([p, b]) => [p, p.startsWith('files/hold') ? new Uint8Array([1]) : b]))
+    const library = openLibrary(await openLayer(built.ref, memoryFiles(spoiled), 'farm'), undefined)
+    await library.meet()
+    await expect(library.find('heroine/mara/met', 'scene')).rejects.toThrow()
+    expect(await library.versions('heroine/mara/met')).toEqual([])
+  })
+  it('steps aside piece by piece as hers is written', async () => {
+    const library = await open([...people, hold, ...names.map(road)], [piece('heroine/mara/met', 'authored', 'Real')])
+    expect(await library.find('heroine/mara/met', 'scene')).toMatchObject({ source: 'authored', data: { title: 'Real' } })
+    expect(await library.find('heroine/mara/courtship', 'scene')).toMatchObject({ source: 'stand-in' })
+    expect((await library.versions('heroine/mara/met')).map((p) => p.source)).toEqual(['authored', 'stand-in'])
+  })
+})
+
 describe('the art resolver', () => {
   const index = (source: ArtIndex['source'], ...keys: string[]): ArtIndex => ({ schema: 1, game: 'farm', source, release: 'r', files: Object.fromEntries(keys.map((k) => [k, { path: `files/${k}`, sha256: '', bytes: 1, width: 525, height: 700 }])) })
   it('goes from exact, to near, to stand-in, to a drawn card, and never throws', () => {
@@ -184,6 +235,15 @@ describe('rules and saves', () => {
     let save = listening.begin({ owner: 'me', player, packs: { standIn: REF }, id: 'save-0001', seed: 7, at: 1 })
     for (const earned of [[], ['tier/dating'], ['tier/dating'], []]) for (const c of [start, { ...finish, earned }]) save = listening.send(save, c, 1)
     expect(heard).toEqual([false, false, true, true])
+  })
+  it('answers how close she is, at that tier or past it, and only for her', () => {
+    const save = run(begin(), start, finish)
+    const ask = (q: string, her?: string) => askStory(save.state.story as StoryState, her)(q)
+    expect([ask('tier/met', 'mara'), ask('tier/friend', 'mara'), ask('tier/trusted', 'mara'), ask('tier/met', 'ines'), ask('tier/met'), ask('tier/bff', 'mara')]).toEqual(['yes', 'yes', undefined, undefined, undefined, undefined])
+  })
+  it('names a perk line so that a pack can hold it', () => {
+    expect(perkPiece('mara', 'trueLove')).toBe('heroine/mara/perk/true-love')
+    expect(checkScene('x', { ...bridge, steps: [{ narrate: '.' }, { when: 'tier/dating', then: [{ earn: 'perk/true-love' }] }] })).toEqual([])
   })
   it('refuses with a reason and changes nothing', () => {
     const save = run(begin(), start)

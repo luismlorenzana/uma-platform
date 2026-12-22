@@ -238,9 +238,8 @@ export function createSession(o: SessionOptions): Session {
     // Another device started it. If the version is still published, its words come from there.
     const found = await library.find(run.scene, 'scene').catch(() => undefined)
     if (!found) return null
-    for (const layer of library.layers) {
-      const piece = await layer.find(run.scene).catch(() => undefined)
-      if (piece?.kind === 'scene' && await pieceHash(piece) === run.piece) {
+    for (const piece of await library.versions(run.scene)) {
+      if (piece.kind === 'scene' && await pieceHash(piece) === run.piece) {
         await store.keepPiece(run.piece, piece)
         return { piece: piece as Piece<'scene'>, same: true }
       }
@@ -312,7 +311,7 @@ export function createSession(o: SessionOptions): Session {
       if (!found) return null
       const { piece } = found
       const now_ = () => { const r = storyOf()?.run; return r && r.scene === piece.id ? r : undefined }
-      const reading = () => { const r = now_(); return r ? readScene(piece.data, r.answers, r.heroine, askStory(storyOf())) : null }
+      const reading = () => { const r = now_(); return r ? readScene(piece.data, r.answers, r.heroine, askStory(storyOf(), r.heroine)) : null }
       const gone: Reply = { ok: false, reason: 'This scene has ended.', code: 'closed' }
       const move = (to: (r: Reading, at: number) => number): Reply => {
         const r = reading(), run = now_()
@@ -325,7 +324,7 @@ export function createSession(o: SessionOptions): Session {
       }
       const give = (choice: string, option: string): Reply => {
         const run = now_()!
-        const after = readScene(piece.data, { ...run.answers, [choice]: option }, run.heroine, askStory(storyOf()))
+        const after = readScene(piece.data, { ...run.answers, [choice]: option }, run.heroine, askStory(storyOf(), run.heroine))
         const last = run.at + 1 >= after.beats.length
         const said = send({ type: 'story/answer', choice, option, at: last ? run.at : run.at + 1 } as Command)
         // Nothing follows this answer, so it ends the scene.
