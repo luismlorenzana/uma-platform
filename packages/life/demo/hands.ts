@@ -28,43 +28,55 @@ async function begin(her: RegExp) {
 }
 const has = (what: RegExp) => [...document.querySelectorAll('button')].some((b) => !b.disabled && what.test(labelled(b)))
 const text = (where: string) => document.querySelector(where)?.textContent?.trim() ?? ''
+/** Does the best thing on offer with whoever's in front of you, and says what came of it. */
+async function call(): Promise<string> {
+  const who = text('.ul-plate b')
+  const pick = ['.ul-also .ul-road', '.ul-also .ul-give', '.ul-ways button'].map((q) => document.querySelector<HTMLButtonElement>(q)).find(Boolean), did = pick ? labelled(pick).slice(0, 48) : ''
+  pick?.click(); await nap(700)
+  const after = text('.ul-after')
+  if (after) { document.querySelector<HTMLButtonElement>('.ul-after')!.click(); await nap(500) }
+  const scene = document.querySelector('.ue-scene') ? await read() : ''
+  await nap(500)
+  if (document.querySelector('.ul-page')) { await tap(/Back to the day|Find her/); await nap(400) }
+  return `  ${who}: ${did}${after ? ` → ${after.slice(0, 260)}` : ''}${scene && ' [scene]'}`
+}
 /** Lives a day the way somebody would who likes whoever's got something for them, and says what happened. */
 async function live(days = 1, answer?: RegExp) {
   const log: string[] = []
   for (let d = 0; d < days; d++) {
-    for (let i = 0; i < 60 && !document.querySelector('.ul-day, .ue-scene'); i++) await nap(100)
-    if (document.querySelector('.ue-scene')) { log.push(`morning scene: ${text('.ue-title, .ue-plate')}`); await read(); await nap(700) }
-    log.push(`— ${text('.ul-ribbon')} | ${[...document.querySelectorAll('.ul-today li')].map((x) => x.textContent).join(' · ')}`)
+    for (let i = 0; i < 60 && !document.querySelector('.ul-day, .ue-scene, .ul-first'); i++) await nap(100)
+    if (document.querySelector('.ue-scene')) { log.push('morning scene'); await read(); await nap(700) }
+    if (document.querySelector('.ul-first')) {
+      log.push(`— ${text('.ul-first')}`); await tap(/^Answer$/); await read(); await nap(700)
+      log.push(`  her page: ${text('.ul-sheet').slice(0, 200)}`); await tap(/tomorrow\?$/); await tap(/Back to the evening/); await nap(900)
+      log.push(`  night: ${text('.ul-done')}`); document.querySelector<HTMLButtonElement>('.ul-done')?.click(); await nap(2600); continue
+    }
+    const over = [...document.querySelectorAll('.ul-today, .ul-beside, .ul-calls, .ul-hull:not([data-far])')].filter((x) => { const b = x.getBoundingClientRect(); return b.bottom > innerHeight + 1 || b.right > innerWidth + 1 }).map((x) => x.className)
+    log.push(`— ${text('.ul-ribbon')} | ${[...document.querySelectorAll('.ul-today li, .ul-town p[data-news], .ul-where small')].map((x) => x.textContent).join(' · ')} | post ${text('.ul-tools i') || 0}${over.length ? ` | OFF SCREEN: ${over}` : ''}`)
+    if (document.querySelector('.ul-set-out')) {
+      log.push(`  road: ${text('.ul-beside > div, .ul-beside > p')} → ${text('.ul-town[aria-pressed=true] b')}`)
+      await tap(/^Set out$/); await nap(600)
+      if (document.querySelector('.ul-visit')) log.push(await call())
+    }
     for (let part = 0; part < 2; part++) {
       for (let v = 0; v < 2; v++) {
-        const people = [...document.querySelectorAll<HTMLButtonElement>('.ul-person:not(:disabled)')]
         const thread = [...document.querySelectorAll<HTMLButtonElement>('.ul-today li button:not(:disabled):not([data-gone])')][v]
         if (thread) { thread.click(); await nap(500) }
-        if (!document.querySelector('.ul-visit')) { const about = [...document.querySelectorAll<HTMLButtonElement>('.ul-person:not(:disabled)')]; if (!about.length && !people.length) continue; about[0]?.click(); await nap(500) }
-        if (!document.querySelector('.ul-visit')) continue
-        const who = text('.ul-plate b')
-        const pick = ['.ul-also .ul-road', '.ul-also .ul-give', '.ul-ways button'].map((q) => document.querySelector<HTMLButtonElement>(q)).find(Boolean)
-        const did = pick ? labelled(pick).slice(0, 48) : ''
-        pick?.click(); await nap(700)
-        const after = text('.ul-after')
-        if (after) { document.querySelector<HTMLButtonElement>('.ul-after')!.click(); await nap(500) }
-        const scene = document.querySelector('.ue-scene') ? await read() : ''
-        await nap(500)
-        if (document.querySelector('.ul-page')) { await tap(/Back to the day|Find her/); await nap(400) }
-        log.push(`  ${who}: ${did}${after ? ` → ${after.slice(0, 150)}` : ''}${scene && ' [scene]'}`)
+        if (!document.querySelector('.ul-visit')) { document.querySelector<HTMLButtonElement>('.ul-person:not(:disabled)')?.click(); await nap(500) }
+        if (document.querySelector('.ul-visit')) log.push(await call())
       }
       await tap(/^On to /); await nap(part ? 1900 : 1700)
     }
     const planned = ['.ul-card[data-on] .ul-main', '.ul-card .ul-main', '.ul-early'].map((q) => document.querySelector<HTMLButtonElement>(q)).find(Boolean)
-    log.push(`  evening: ${text('.ul-evening h2')} → ${planned ? labelled(planned) : 'nothing'}`)
+    log.push(`  evening: ${text('.ul-evening h2')} ${text('.ul-owes')} → ${planned ? labelled(planned) : 'nothing'}`)
     planned?.click(); await nap(900)
     for (let i = 0; i < 6 && !document.querySelector('.ul-done, .ul-door'); i++) {
       if (document.querySelector('.ue-scene')) { log.push(`  scene: ${await read(answer)}`); await nap(700) }
-      else if (has(/Watch it instead/)) { log.push(`  play: ${text('.ul-open b')}`); await tap(/^(?!Watch).*Go on|Watch it instead/); await nap(300); if (has(/Watch it instead/)) await tap(/Watch it instead/); await nap(500) }
+      else if (has(/Watch it instead/)) { log.push(`  play: ${text('.ul-open b')}`); await tap(/Watch it instead/); await nap(500) }
       else await nap(500)
     }
-    await nap(2400)
-    log.push(`  night: ${(text('.ul-done') || text('.ul-door')).slice(0, 230)}`)
+    await nap(1900)
+    log.push(`  night: ${(text('.ul-done') || text('.ul-door')).slice(0, 260)}`)
     document.querySelector<HTMLButtonElement>('.ul-done, .ul-door')?.click(); await nap(2600)
   }
   return log

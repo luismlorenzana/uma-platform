@@ -1,5 +1,16 @@
 # @luismlorenzana/uma-life
 
+## 0.5.1
+
+### Patch Changes
+
+- **Silent** (P273): Life plays no sound until the owner says so. One line in `src/react/sound.ts` turns it back on.
+- From playing a week each of Quest and Uma Cyberpunk: every reply has two wordings; two strangers a day at most, and in Quest
+  they come to the town you're in; nothing can be handed over or found on the channel; a birthday on the channel has its own
+  lines; and you aren't offered a gift to give one woman when another has asked for it.
+- A birthday without a scene no longer falls back on a flirting line, which mattered for the ten of UC68. A test reads every line
+  they can be given.
+
 ## 0.5.0
 
 ### Minor Changes

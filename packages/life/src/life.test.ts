@@ -369,6 +369,22 @@ describe('her road', () => {
     expect(given.bonds['actor-0']!.bar).toBe(state.bonds['actor-0']!.bar); expect(given.keepsakes).toHaveLength(1)
     expect(() => go({ ...given, pocket: [gift], day: state.day + 1 }, { type: 'life/give', gift, to: 'actor-0' })).toThrow(/still pleased/)
   })
+  it('can’t be passed down a line in Uma Cyberpunk, or found on one', () => {
+    const gift = GIFTS.cyberpunk[0]!, hers = (over: Partial<Bond>) => at({ pocket: [gift], bonds: { 'actor-0': bond({ tier: 'friend', steps: 2, ...over }) } }, 'cyberpunk')
+    expect(() => go(hers({}), { type: 'life/give', gift, to: 'actor-0' }, 'cyberpunk')).toThrow(/down a line/)
+    expect(go(hers({ aboard: true }), { type: 'life/give', gift, to: 'actor-0' }, 'cyberpunk').keepsakes).toHaveLength(1)
+    for (let day = 1; day < 60; day++) expect(go({ ...hers({}), day, part: 'evening' }, { type: 'life/evening', as: 'out', with: ['actor-0'] }, 'cyberpunk').last!.found).toBeUndefined()
+  })
+  it('brings two strangers a day at most, and to wherever you are by Highbell in Uma Quest', () => {
+    let state = at({ day: 4, bonds: { 'actor-0': bond({ together: 1 }) } }, 'cyberpunk'), met = 0
+    for (let n = 0; n < 4; n++) { const face = newFace(state, 'cyberpunk'); if (!face) break; state = { ...state, visited: [...state.visited, face.heroine], bonds: { ...state.bonds, [face.heroine]: bond() } }; met++ }
+    expect(met).toBe(2)
+    for (let day = 1; day < 30; day++) for (const town of MAPS.quest.areas) {
+      const now = at({ day, part: 'second', at: town.id, bonds: { 'actor-0': bond({ together: 1 }) } }, 'quest'), face = newFace(now, 'quest')!
+      expect(whoIsAt(now, 'quest', town.id).map((w) => w.heroine)).toContain(face.heroine)
+      expect(go(now, { type: 'life/visit', with: [face.heroine], as: 'meet' }, 'quest').visited).toContain(face.heroine)
+    }
+  })
   it('settles a wager over supper, and gives nothing extra for it', () => {
     const walks = Array.from({ length: 40 }, (_, seed) => go(at({ seed, bonds: { 'actor-0': bond() } }, 'quest'), { type: 'life/visit', with: ['actor-0'], as: 'talk', to: 'mill-town' }, 'quest'))
     const bet = walks.filter((s) => s.owes?.['actor-0'])

@@ -30,6 +30,8 @@ export interface Tuning {
   /** Her bar's points for each thing you do together. */
   bar: { talk: number; hand: number; eat: number; outing: number; introduce: number; road: number; lands: number; supper: number; out: number; festival: number; birthday: number; notTonight: number }
   threads: number
+  /** Strangers in a day: enough to be a surprise, few enough to remember. */
+  newFaces: number
   bookAhead: number
   traditionAt: number
   giftEvery: number
@@ -47,6 +49,7 @@ const TUNING: Tuning = {
   },
   bar: { talk: 10, hand: 15, eat: 20, outing: 25, introduce: 10, road: 10, lands: 5, supper: 25, out: 25, festival: 25, birthday: 25, notTonight: 10 },
   threads: 4,
+  newFaces: 2,
   bookAhead: 7,
   traditionAt: 3,
   giftEvery: 7,

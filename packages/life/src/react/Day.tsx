@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { areaOf, bondOf, CHANNEL, CALENDARS, dateOf, freeTonight, happenings, knowsHer, lightsOf, moodOf, newFace, openAreas, PARTS, PORT, portOn, readingOf, SHIP, skyOf, today, TUNINGS, weatherOn, whereIs, whoIsAt, nextWith, type Seen, type Sky, type Thread } from '../index.js'
+import { areaOf, bondOf, CHANNEL, CALENDARS, dateOf, freeTonight, happenings, knowsHer, lightsOf, moodOf, newFace, openAreas, PARTS, placeOf, PORT, portOn, readingOf, SHIP, skyOf, today, TUNINGS, weatherOn, whoIsAt, nextWith, type Seen, type Sky, type Thread } from '../index.js'
 import { Face, Said } from './bits.js'
 import { ROOMS, Hull, Space, Wave } from './Ship.js'
 import { say, type Life } from './life.js'
@@ -17,9 +17,9 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const { game, words, name, act, go, trouble } = it, state = it.state!, moment = useMoments()
   const sky = useMemo(() => skyOf(state, game), [state.seed, state.cast, state.bonds, game]) // eslint-disable-line react-hooks/exhaustive-deps -- only what the world is made of
   // One town a day in Uma Quest, so once you're there the page is about who's in it.
-  const list = useMemo(() => today(state, game).filter((t) => game !== 'quest' || !state.at || !('heroine' in t) || t.kind === 'plan' || whereIs(sky, t.heroine, state.day, state.part).area === state.at), [state, game, sky])
+  const list = useMemo(() => today(state, game).filter((t) => game !== 'quest' || !state.at || !('heroine' in t) || t.kind === 'plan' || placeOf(state, game, t.heroine).area === state.at), [state, game, sky])
   const areas = openAreas(state, game)
-  const where = (id: HeroineId) => whereIs(sky, id, state.day, state.part)
+  const where = (id: HeroineId) => placeOf(state, game, id)
   const [area, setArea] = useState(() => state.at ?? (list.flatMap((t) => ('heroine' in t ? [where(t.heroine).area] : []))[0] ?? areas[0]!.area.id))
   const [calling, setCalling] = useState<HeroineId>(), [to, setTo] = useState<string>()
   useEffect(() => { if (state.at) setArea(state.at) }, [state.at])
@@ -129,7 +129,8 @@ function Aboard({ it, wanted, person }: { it: Life; wanted: HeroineId | undefine
   )
 }
 
-function told(t: Thread, { words, tell, name, state, game }: Life): string {
+function told(t: Thread, it: Life): string {
+  const { tell, name, state, game } = it, words = 'heroine' in t && t.kind !== 'new' ? it.wordsFor(t.heroine) : it.words
   const her = 'heroine' in t ? name(t.heroine) : ''
   switch (t.kind) {
     case 'festival': return say(words.threads.festival, { festival: t.festival.name })
