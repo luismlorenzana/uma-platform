@@ -1,10 +1,10 @@
 # Life · bonds on the calendar, in all three games
 
-> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** All the rules and the Farm's day
-> are built, in [`uma-life`](../../packages/life/README.md) 0.2.0; Quest's and Cyberpunk's screens are next. The five picks
+> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** All the rules and a
+> full day of each game are built, in [`uma-life`](../../packages/life/README.md) 0.4.0; the rest of the week is next. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
-> The calls are [LF1–LF31](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
+> The calls are [LF1–LF33](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
 > of them can be tapped. Every number is a starting number.
 
@@ -438,10 +438,10 @@ from the first evening**, and it starts with one woman and one thing to do.
 
 | About | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **Minute 5** | Her first Bloom is won. The lantern dims, and it's morning | Her town stands. The wheel turns for the first time, to Starbell | Her Errand's done. The strip runs down a dark ship: Night watch |
-| **6 · You find her** | At her work. She has flour on her and a question for the Mayor | At the one tavern with a roof left. She's buying | On a frequency nobody should be using. She found it, or it found her |
+| **Minute 5** | Her first Bloom is won. The lantern dims, and it's morning | Her town stands. The wheel turns for the first time, to Dawnbell | Her Errand's done. The strip runs down a dark ship: Night watch |
+| **6 · You find her** | At her work. She has flour on her and a question for the Mayor | By the river, on washday. There's a goose in it | On a frequency nobody should be using. She found it, or it found her |
 | **7 · Her page opens** | By itself, as **Met**: her picture, how she is, and *"One more time together, then: The spare key"* | The same | The same, with a voice line where her place would be |
-| **7½ · The calendar** | "Tonight?" You drop her face onto this evening | She's dared you to stay for supper. The same drop, onto the wheel | "Same time tomorrow?" The same drop, onto tomorrow's Night |
+| **7½ · The calendar** | "Tonight?" You drop her face onto this evening | "Supper tonight?" The same drop, onto the wheel | "Same time tomorrow?" The same drop, onto tomorrow's Night |
 | **8 · The evening** | Supper at the House Café, with someone she knows and you don't | A table that won't stop filling up | Supper on the channel: her bowl, your tin, and a long way between them |
 
 Nothing here is a pop-up or an arrow. If you wander off, she's still there tomorrow.
@@ -690,6 +690,8 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF29** | In Cyberpunk, you're a voice on her night channel until the ship reaches her. Met and Friend can happen there; Trusted waits for her to come aboard. It needs two rows of the canon changed (below) |
 | **LF30** | Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn |
 | **LF31** | Each word of the system is said once by somebody in the world, the first time it does something |
+| **LF32** | A Heroine the story holds back is a friend at most, in the rules and whichever pack is loaded: no flirting, no evening out, no date. Her page and the book say plainly that her story isn't here yet, and nobody offers to introduce her |
+| **LF33** | Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing |
 
 ## What the canon took
 

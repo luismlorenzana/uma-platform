@@ -9,7 +9,7 @@
 > end in a night in every game (Ember every time, and she makes the move, UC48), and "Heroines" as the word for the playable women.
 > On 21 December the owner matched the road with each Heroine across the games (UC54–UC57) and locked the first full
 > release on two parties (UC58), and moved this canon's home into uma-platform (UC59). The three games are being rebuilt, and
-> UC63–UC67 settle what that needed.
+> UC63–UC68 settle what that needed.
 
 <div class="pillars">
 <div class="pillar farm"><div class="kicker">Pillar 1 · Uma Farm</div><div class="big">Lanternwell</div><div class="line">A modern city by day, magical girls by night</div><ul><li>You're the <b>Mayor</b> by day and the <b>Lamplighter</b> by night</li><li>Life sim, dates and nights, marriage, a city to run</li><li>Five cities by train: <b>Silverbank</b>, <b>Harbourlight</b>, <b>Amberdune</b>, <b>Whitepeak</b>, <b>Fernbrook</b></li><li><b>Elemental turn-based battles</b> in the Hollow: hit a weakness, act again</li><li>Foes in <b>masks</b>: ten Hollowed covens, one per element</li></ul><div class="state">Live: Lanternwell's first release. The two-party release is next (UC58)</div></div>
@@ -22,7 +22,7 @@
 - **Three pillars, three books, three story sessions (UC1).** One shared canon, copied into every game's folder (UC39).
 - **One cast, one party list, one web (UC3–UC5).** The same 200 **Heroines** (UC47; Uma is their people), the same 40
   parties, the same relationship picks and sisters in every book. **Every woman is a romance route,** by her own yes,
-  and every one is an adult (UC37).
+  and every one is an adult (UC37). In the new editions, the ten drawn as girls in their source games are friends only (UC68).
 - **Three voices (UC61).** The Farm is a fond, nosy neighbour, Quest a tavern storyteller, Cyberpunk an open channel
   ([voices](voice.md)). She stays herself in all three.
 - **One roster in five groups (UC60).** The 200 are the Ranker's **UMA, GEN, HSR, WUWA and ZZZ**, 40 each. No Heroine is a
@@ -111,7 +111,7 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | [Names](names.md) | Every proper name's owner book, the collisions, and the renames |
 | [Authoring](authoring.md) | The one folder layout, `BOOK.json`, the publishing path, and each book's moves |
 | [Sessions and paths](sessions.md) | Who writes which book where, sandboxes, gates, logs and sync items |
-| [All calls](calls.md) | UC1–UC67, and what to settle next |
+| [All calls](calls.md) | UC1–UC68, and what to settle next |
 
 ## What changes now, and what doesn't
 
@@ -120,4 +120,4 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | **Uma Farm** | Lanternwell's first release: teams 1–10 at home and their Act I | The two-party release: teams 1 and 2 (UC58) |
 | **Uma Quest** | Mirrorgate and Aldenmark's first four parties | The two-party release: Tuskbridge and Ribbonlock |
 | **Uma Cyberpunk** | The synced Campaign Edition | The two-party release: the Awning Line and the Landings |
-| **This canon** | UC1–UC67 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |
+| **This canon** | UC1–UC68 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |

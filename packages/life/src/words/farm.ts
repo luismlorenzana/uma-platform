@@ -57,6 +57,11 @@ export const farm: Words = {
     listen: '“There’s nothing to tell!” says {her}. For once there really isn’t.',
     quiet: 'You both stand there. “Did you want something?” says {her}, quite kindly.',
   },
+  did: {
+    eat: 'You order one pudding and two spoons. {her} says it’s a scandal. She doesn’t say it’s a mistake.',
+    hand: 'It gets done in half the time. {her} looks at it, and then at you, as if one of you must be a trick.',
+    outing: 'Nobody gets anything done all morning. {her} says that it’s the best thing she’s not done in weeks.',
+  },
   steps: { met: 'hello', 'friend-1': 'something she wants to show you', 'friend-2': 'something she’s been meaning to ask', 'friend-3': 'somewhere she goes', trusted: 'something she hasn’t told anybody', courtship: 'a question', 'true-love': 'a promise' },
   threads: {
     road: '{her} has something to show you',
@@ -72,6 +77,8 @@ export const farm: Words = {
     new: 'Someone new. She’s asking the way',
     'new-through': '{through} says you should meet somebody',
   },
+  acts: { hello: 'Say hello', new: 'Someone new', there: 'There she is', who: 'Who’s this?', eat: 'Eat together', hand: 'Lend a hand', outing: 'Go somewhere, the two of you', supper: 'Supper tonight?', tonight: 'Tonight?', tomorrow: 'Tomorrow?', happy: 'Say happy birthday', leave: 'Leave her to it' },
+  ties: { strangers: 'never spoken', know: 'say hello', friends: 'friends', close: 'thick as thieves' },
   weather: { fair: 'Dry, with gossip', rain: 'Rain till teatime', wind: 'Hold on to your hat', heat: 'Too hot for soup', snow: 'Snow. The tram’s sulking' },
   news: [
     ['{a} has borrowed {b}’s ladder.', '{b} would like her ladder back.', 'It was never {b}’s ladder, says {a}.', 'There are now two ladders. Nobody’s speaking of it.'],
@@ -105,7 +112,23 @@ export const farm: Words = {
     earlyDone: 'In bed by nine. Whoever’s practising that trombone is getting better.',
     festivalDone: 'You’ll be finding confetti till summer.',
     herTurn: 'It’s her turn to choose. She won’t say where', door: 'The door closes. The light under it stays on a while.',
+    waved: 'You walk home the long way. You’re humming, and so’s the lamp-post.',
+    date: 'Go and get her', goOut: 'Knock on her door', many: 'Put the kettle on', together: 'Go together', off: 'Off you go', skip: 'Skip the evening', goodnight: 'Goodnight', till: 'Till tomorrow', nobody: 'Nobody’s free. It happens.',
+    guest: '{her} brought somebody. She’s asked where to find you tomorrow.', yours: 'That’s three times now. It’s yours, the two of you.',
   },
+  plays: {
+    hold: ['She’s looking at something. You could ask.', 'You don’t.', '“That one’s mine,” she says, after a while. “The little one, over the gasworks.”', 'Her shoulder finds yours. Neither of you mentions it.'],
+    corners: [
+      { sees: 'She’s slowed down. She’s looking left, where somebody’s hung lanterns in a plum tree.', to: ['Left, under the plum tree', 'Right, by the water'], good: 0, yes: '“I was hoping you’d turn here,” she says. She’s got petals in her hair by the end of it.', no: 'It’s cold by the water. She takes your arm. “My fault, I didn’t *say*,” she says, and keeps it.' },
+      { sees: 'There’s music somewhere. Her head’s come up. It’s on the right, down some steps.', to: ['Straight on, it’s late', 'Right, down the steps'], good: 1, yes: 'Four women and an accordion, in a yard no bigger than a tablecloth. Somebody passes you both a chair.', no: 'You get as far as the corner. “Wait,” she says, “wait, listen,” and you both stand there till the song’s done.' },
+      { sees: 'Her street’s up on the left. She’s looking very hard at the other way.', to: ['Left, towards her door', 'The other way, once round the block'], good: 1, yes: '“Once round the block,” she agrees, very seriously. You go round it four times.', no: 'She walks slower and slower. It’s a hundred yards, and it takes the two of you a quarter of an hour.' },
+    ],
+    passed: '“And *that*,” she says, “is what I call a pair of hands.” There’s something on her nose. You decide not to mention it yet.',
+    last: 'Here’s her door',
+    wins: '“You *beat* me.” She’s delighted. She’s going to tell absolutely everybody.',
+    loses: '“I win! I win, I *win*.” She buys the chips anyway, and eats most of them.',
+  },
+  held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still fight beside you. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   spark: 'The charm at her throat has caught. “It does that,” says {her}, “when I’ve had good company.” She looks down at it. “It doesn’t usually go on *this* long.”',
   waits: { evening: 'She’d like an evening with you first', aboard: 'When the ship comes in' },
 }

@@ -1,8 +1,8 @@
 import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import {
-  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, festivalOn, happenings, LANDS, lands, life, lightsOf, MAPS, moodOf, MOMENTS_KEPT, nextFestival, nextWith, PARTS, perksOf,
-  raise, readingOf, skyOf, spend, STRANGER, today, waysFor, whereIs, whoIsAt, type Bond, type Cast, type LifeCommand, type LifeState,
+  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, festivalOn, freeTonight, happenings, LANDS, lands, life, lightsOf, MAPS, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, PARTS, perksOf,
+  raise, readingOf, seat, skyOf, spend, STRANGER, today, waysFor, whereIs, whoIsAt, type Bond, type Cast, type LifeCommand, type LifeState,
 } from './index.js'
 import { madeCast } from './sim.js'
 
@@ -142,11 +142,30 @@ describe('a visit', () => {
     expect(() => go(at(), { type: 'life/visit', with: ['actor-1'], as: 'talk' })).toThrow(/met/)
   })
   it('seats three to eat, on a channel or in a room, and brings them closer', () => {
-    const state = at({ bonds: met }, 'cyberpunk')
+    const state = at({ bonds: met, cast: Object.fromEntries(Object.entries(cast).map(([id, c], i) => [id, { ...c, party: i }])) }, 'cyberpunk')
     expect(together(state, ['actor-0', 'actor-1', 'actor-2'])).toBe(true)
     const fed = go(state, { type: 'life/visit', with: ['actor-0', 'actor-1', 'actor-2'], as: 'eat' }, 'cyberpunk')
     expect(Object.values(fed.bonds).map((b) => b.bar)).toEqual([20, 20, 20])
     expect(fed.ties['actor-0+actor-1']).toBe(1)
+  })
+  it('takes one road a day in Uma Quest, with company if you like', () => {
+    const state = at({ bonds: { 'actor-0': bond(), 'actor-1': bond({ tier: 'friend', steps: 2, together: 3 }) } }, 'quest')
+    const walk = (over: object) => go(state, { type: 'life/visit', with: ['actor-0'], as: 'talk', to: 'mill-town', ...over } as LifeCommand, 'quest')
+    const set = walk({ way: waysFor(skyOf(state, 'quest'), 'actor-0', 1)[0] })
+    expect(set).toMatchObject({ at: 'mill-town', beside: 'actor-0', visitsLeft: 1, visited: ['actor-0'], bonds: { 'actor-0': { together: 1 } } })
+    // The town is for the whole day, and whoever walked there with you has tonight free.
+    const later = go(set, { type: 'life/turn' }, 'quest')
+    expect(later).toMatchObject({ at: 'mill-town', part: 'second', visitsLeft: 2 })
+    for (let seed = 0; seed < 20; seed++) expect(freeTonight({ ...later, seed, day: 9 }, 'quest')).toContain('actor-0')
+    const dawn = go(go(go(later, { type: 'life/turn' }, 'quest'), { type: 'life/evening', as: 'early', with: [] }, 'quest'), { type: 'life/turn' }, 'quest')
+    expect(dawn.at).toBeUndefined(); expect(dawn.beside).toBeUndefined()
+    // Her next scene can happen on the way. Supper can't.
+    expect(walk({ with: ['actor-1'], as: 'road' }).visited).toEqual(['actor-1'])
+    expect(() => walk({ as: 'eat' })).toThrow(/on the road/)
+    expect(() => walk({ to: 'nowhere' })).toThrow(/no road/)
+    expect(() => go(set, { type: 'life/go', to: 'mirrorgate' }, 'quest')).toThrow(/already set out/)
+    expect(go(state, { type: 'life/go', to: 'mirrorgate' }, 'quest')).toMatchObject({ at: 'mirrorgate', visitsLeft: 2 })
+    expect(() => go(at(), { type: 'life/go', to: 'rookhaven' })).toThrow(/no road/)
   })
   it('takes you across town once a morning', () => {
     const state = at({ cast: madeCast(200), bonds: Object.fromEntries(Object.keys(madeCast(200)).map((id) => [id, bond()])) })
@@ -247,14 +266,60 @@ describe('her road', () => {
     expect(nextWith(state, 'farm', 'actor-0')).toMatchObject({ step: 'trusted', ready: true })
     expect(state.cast['actor-0']!.party).toBe(1)
   })
-  it('waits for the ship in Uma Cyberpunk past Friend, and brings her five aboard together', () => {
-    const g = game('cyberpunk', { 'actor-0': bond({ tier: 'friend', steps: 4, together: 5 }) })
+  it('brings her five aboard with friend-2 in Uma Cyberpunk, or when their chapters do it', () => {
+    const g = game('cyberpunk', { 'actor-0': bond({ tier: 'friend', steps: 2, together: 3 }) })
     expect(whereIs(skyOf(g.state(), 'cyberpunk'), 'actor-0', 1, 'first').area).toBe('channel')
-    expect(nextWith(g.state(), 'cyberpunk', 'actor-0')).toMatchObject({ step: 'trusted', ready: false, waits: 'aboard' })
-    g.scene('actor-0', 'boarding', ['fact/aboard'])
-    expect(nextWith(g.state(), 'cyberpunk', 'actor-0')!.ready).toBe(true)
-    expect(['actor-1', 'actor-4', 'actor-5'].map((id) => !!bondOf(g.state(), id).aboard)).toEqual([true, true, false])
+    expect(nextWith(g.state(), 'cyberpunk', 'actor-0')).toMatchObject({ step: 'friend-2', ready: true })
+    // Once her party's chapters are in the pack, the ship comes when they say.
+    g.send({ type: 'life/know', heroine: 'actor-0', entry: { waits: true } })
+    expect(nextWith(g.state(), 'cyberpunk', 'actor-0')).toMatchObject({ ready: false, waits: 'aboard' })
+    g.scene('actor-0', 'friend-2')
     expect(whereIs(skyOf(g.state(), 'cyberpunk'), 'actor-0', 1, 'first').area).toBe('ship')
+    g.scene('actor-5', 'boarding', ['fact/aboard'])
+    expect(['actor-11', 'actor-5', 'actor-9'].map((id) => !!bondOf(g.state(), id).aboard)).toEqual([false, true, true])
+    expect(Object.keys(g.state().cast).filter((id) => g.state().cast[id]!.party === g.state().cast['actor-0']!.party).every((id) => bondOf(g.state(), id).aboard)).toBe(true)
+  })
+  it('keeps a held Heroine a friend, whatever a pack holds', () => {
+    const only: Cast = { ...cast, 'actor-0': { ...cast['actor-0'], held: true, upTo: 'true-love' } }
+    const friend = at({ cast: only, bonds: { 'actor-0': bond({ tier: 'friend', steps: 4, together: 9, evenings: 3 }) } })
+    expect(nextWith(friend, 'farm', 'actor-0')).toBeUndefined()
+    expect(() => go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'out', with: ['actor-0'] })).toThrow()
+    // Even a save that somehow says "dating" opens nothing.
+    expect(() => go({ ...friend, part: 'evening', bonds: { 'actor-0': DATING } }, { type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 })).toThrow()
+    for (let day = 1; day < 90; day++) { expect(waysFor(skyOf(friend, 'farm'), 'actor-0', day)).not.toContain('flirt'); expect(moodOf(skyOf(friend, 'farm'), 'actor-0', day)).not.toBe('soft') }
+    expect(go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'supper', with: ['actor-0'] }).evening!.as).toBe('supper')
+  })
+  it('never offers to introduce someone with no first scene', () => {
+    const none: Cast = Object.fromEntries(Object.entries(cast).map(([id, c]) => [id, { ...c, ...(id !== 'actor-0' && { unwritten: true }) }]))
+    const state = at({ cast: none, bonds: { 'actor-0': bond() } })
+    for (let day = 1; day < 30; day++) expect(today({ ...state, day }, 'farm').some((t) => t.kind === 'new')).toBe(false)
+    expect(() => go(state, { type: 'life/ask', heroine: 'actor-1' })).toThrow(/isn’t here yet/)
+  })
+  it('never puts two of a five on one line before the ship reaches them', () => {
+    const [a, b] = Object.keys(cast).filter((id) => cast[id]!.party === cast['actor-0']!.party) as [string, string]
+    const other = Object.keys(cast).find((id) => cast[id]!.party !== cast[a]!.party)!
+    const met = { [a]: bond({ tier: 'friend', steps: 2 }), [b]: bond({ tier: 'friend', steps: 2 }), [other]: bond() }
+    const night = at({ part: 'evening', bonds: met })
+    expect(() => go(night, { type: 'life/evening', as: 'supper', with: [a, b] }, 'cyberpunk')).toThrow(/found each other/)
+    expect(go(night, { type: 'life/evening', as: 'supper', with: [a, other] }, 'cyberpunk').evening!.with).toEqual([a, other])
+    expect(seat(night, 'cyberpunk', [a, b, other], 4)).toEqual([a, other])
+    expect(seat(at({ part: 'evening', bonds: { ...met, [a]: { ...met[a]!, aboard: true } } }), 'cyberpunk', [a, b, other], 4)).toEqual([a, b, other])
+    // Nobody says "you should meet my friend" about someone she hasn't found yet.
+    for (let day = 1; day < 20; day++) { const face = newFace(at({ day, bonds: { [a]: bond() } }), 'cyberpunk'); if (face?.through) expect(cast[face.heroine]!.party).not.toBe(cast[a]!.party) }
+  })
+  it('finds somebody else to meet when the first woman has no story here yet', () => {
+    const none: Cast = { ...cast, 'actor-3': { ...cast['actor-3'], held: true, unwritten: true } }
+    const face = newFace(at({ cast: none, first: 'actor-3' }), 'farm')
+    expect(face).toMatchObject({ through: 'actor-3' }); expect(face!.heroine).not.toBe('actor-3')
+  })
+  it('opens at night in Uma Cyberpunk, on the woman whose opening you played', () => {
+    const g = game('cyberpunk', {})
+    g.scene('actor-3', 'opening-1'); g.scene('actor-3', 'opening-2')
+    expect(g.state()).toMatchObject({ day: 1, part: 'evening', first: 'actor-3' })
+    g.send({ type: 'life/evening', as: 'meet', with: ['actor-3'] }); g.scene('actor-3', 'met', ['tier/met'])
+    g.send({ type: 'life/turn' })
+    expect(g.state()).toMatchObject({ day: 2, bonds: { 'actor-3': { tier: 'met' } } })
+    for (const which of ['farm', 'quest'] as const) { const day = game(which, {}); day.scene('actor-3', 'opening-1'); expect(day.state().part).toBe('first') }
   })
   it('gets plainer to read the closer you are', () => {
     const read = (b: Bond, over = {}) => readingOf(at({ bonds: { 'actor-0': b }, ...over }), 'actor-0')

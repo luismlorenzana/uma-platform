@@ -8,6 +8,7 @@ Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk (uma-pla
 | `.` | The rules: calendars, the four lights, everyone's day, and the `life` module. Pure, no dependencies but the engine's. ESM and CommonJS |
 | `/react` | `lifeExtension`: the rules and the main screen, for the engine's shell |
 | `/life.css` | Its styles. Import it after the engine's |
+| `/quest.css`, `/cyberpunk.css` | That game's look, after `/life.css`. The Farm's is `/life.css` itself |
 
 ```tsx
 import { lifeExtension } from '@luismlorenzana/uma-life/react'
@@ -38,7 +39,11 @@ pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/next?g
 ```
 
 `at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five. Its ten
-women, their lines and their pictures are invented.
+women, their lines and their pictures are invented. For Uma Cyberpunk, `friends` has the ship about to reach her, and `dating`
+has the first five aboard.
+
+It plays its own short road unless you give it the stand-in story's (`demo/roads.mjs` says how; git ignores the copy). In the
+browser's console, `await tap(/Go on/)` and `await read()` play it for you.
 
 ## Changing how it plays
 
@@ -54,8 +59,14 @@ women, their lines and their pictures are invented.
 |---|---|
 | `person/<id>` with `party`, `area`, `job`, `ties` | Where she is and who she's close to |
 | `met` … `true-love` | Her road. **A tier whose scene isn't in her pack is never offered** |
-| `talk/<tier>/<n>`, `meal/<n>`, `birthday` | Everyday scenes. Nothing repeats while something new fits |
-| `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing |
+| `talk/<tier>/<n>`, `meal/<n>`, `birthday` | Everyday scenes. Nothing repeats while something new fits. In Uma Cyberpunk, one whose `place` is `channel` plays before the ship comes, and the rest after |
+| `friend-2` in Uma Cyberpunk, or anything that earns `fact/aboard` | Her five come aboard |
+| `tell/<mood>` | How she is: `see` until you're close, `why` from Trusted, `told` once you're together. On Uma Cyberpunk's channel, Life's own lines |
+| `news/<n>` | The street's small stories, a line a day |
+| `out/<n>` | An evening out before you're together, the longest unheard first |
+| `late-birthday`, `festival/<id>` | From the day after her birthday, up to a week; and a festival's evening, with whoever sits first |
+| `hold/<name>` | Women the pack holds back. Friends at most, whatever else it has (LF32). Without a `met`, she's never offered |
+| `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing: the whole evening may be in it |
 
 Private; personal use only. Published to GitHub Packages: each game needs **Read** access to this package (Package settings →
 Manage Actions access) for its CI to install it.

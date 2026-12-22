@@ -52,7 +52,7 @@ export const CALENDARS: Readonly<Record<Game, Calendar>> = {
     seasons: ['Keel', 'Signal', 'Longlight', 'Farwake'], parts: { first: 'Duty watch', second: 'Free watch', evening: 'Night' },
     weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     festivals: [
-      { id: 'charter-table', name: 'The Charter Table', season: 0, day: 1 },
+      { id: 'charter-day', name: 'The Charter Table', season: 0, day: 1 },
       { id: 'dead-air', name: 'Dead Air', season: 1, day: 16, standIn: true },
       { id: 'long-watch', name: 'The Long Watch', season: 2, day: 15, standIn: true },
       { id: 'last-light', name: 'Last Light', season: 3, day: 29, standIn: true },

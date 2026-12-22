@@ -93,13 +93,13 @@ Somebody else always says the word, once, and never with a number. She never cou
 ## Who gets the road
 
 **190 of the 200.** The road flirts from her first scene, and every date ends in a night. The other ten are drawn as girls in the
-games they come from. The Farm's book once kept them as friends for that reason (W122), before UC37 made every woman a route.
-Writing "every woman is an adult" doesn't change who the picture shows, so this pack doesn't put them in a romance.
+games they come from, and writing "every woman is an adult" doesn't change who the picture shows. So no new edition puts them in a
+romance (UC68). This file is the one place the list is kept; everyone else reads it.
 
 - `src/hold.ts` lists them by id: the ten the live Cyberpunk book moved from friends to routes. The compiler leaves their road out.
 - They still get `opening-1`, `opening-2`, `gathering` and the `battle/` lines, which carry no romance, so they can start a story and
   fight.
-- [Milestone 2](docs/milestone-2.md) proposes a friends' road for them, with no flirting in it.
+- A friendship road of their own is next: they meet, become friends, she trusts you, and it ends well.
 
 ## Uma Cyberpunk before the ship arrives
 

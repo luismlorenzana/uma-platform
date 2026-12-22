@@ -144,13 +144,13 @@ request.
 | Track | State | Now | Waits on |
 |---|---|---|---|
 | **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
-| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)): the shell, scenes, packs, art, saves and sound slots. `/next` passes every test on this Mac in all three games | Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241), Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51) and Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185) | **The owner:** read access to three packages (below) |
-| **3. Stand-in story** | Working | One road per game, with the canon's new calls (UC63–UC66) | Nothing |
-| **4. Stand-in art** | uma-stand-in-art 0.1.0 is out: battle and walking figures for any Heroine, and the foes | 0.2.0 with a picture for every other slot, then the sounds | The same access |
-| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF31). uma-life 0.1.0 is out, and one full day of the Farm is merged for 0.2.0 | One full week in each game | The same access |
-| **6. The Farm's RPG** | [The definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) stands (HR1–HR34) | Building the first playable night | Nothing |
-| **7. Quest's RPG** | [The definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) stands (QR1–QR34), with a first fight you can play on its page | Building the first road, town and battle | Nothing |
-| **8. Cyberpunk's RPG** | The definition stands (RG1–RG27), in [pull request 183](https://github.com/luismlorenzana/uma-cyberpunk/pull/183) | Building the first mission | Nothing |
+| **2. The engine** | uma-engine 0.2.0 is out ([contracts](contracts.md)), and 0.3.0 is in [pull request 186](https://github.com/luismlorenzana/uma-platform/pull/186). `/next` passes every test on this Mac in all three games | The ten held Heroines (UC68), sounds, and the picture fix below. Then Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241), Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51) and Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185) | **The owner:** read access to three packages (below) |
+| **3. Stand-in story** | One road per game is written, opening to ending, in [pull request 184](https://github.com/luismlorenzana/uma-platform/pull/184) | Her moods, evenings out, the news, and a friendship road for the ten (UC68) | Nothing |
+| **4. Stand-in art** | uma-stand-in-art 0.1.0 is out. 0.2.0 has merged: a picture for every slot and a sound for every moment | Its release. Nobody has listened to the sounds yet | The same access |
+| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). One full day plays in all three games | The rest of the week | The same access |
+| **6. The Farm's RPG** | **The first fight plays** ([pull request 240](https://github.com/luismlorenzana/uma-farm/pull/240)) | The fight with five Heroines | The owner: a yes to merge |
+| **7. Quest's RPG** | **The first fight plays,** for all five Ways ([pull request 50](https://github.com/luismlorenzana/uma-quest/pull/50)) | The road, and the second and third fights | The owner: a yes to merge |
+| **8. Cyberpunk's RPG** | **The last lift plays** ([pull request 184](https://github.com/luismlorenzana/uma-cyberpunk/pull/184); the definition is [183](https://github.com/luismlorenzana/uma-cyberpunk/pull/183)) | Shift change, then the rest of the slice | The owner: a yes to merge |
 
 **The access the games need.** On 22 December at 00:07 UTC all three games' CI was still refused uma-engine (403). Only the owner
 can grant it, on each package's settings page, under **Manage Actions access** (not Codespaces): add `uma-farm`, `uma-quest` and
@@ -158,6 +158,18 @@ can grant it, on each package's settings page, under **Manage Actions access** (
 [uma-stand-in-art](https://github.com/users/luismlorenzana/packages/npm/uma-stand-in-art/settings) and
 [uma-life](https://github.com/users/luismlorenzana/packages/npm/uma-life/settings). It's done when a game's CI installs them,
 not before.
+
+**The three first fights, checked by the program session** on 22 December, in Chrome at 844×390. Not checked: a real iPhone, or
+how they sound.
+
+| | Played well | Played badly |
+|---|---|---|
+| **Uma Farm** | Won in seven turns, about 30 seconds from the grey street | Only striking: lost on the second turn |
+| **Uma Quest** | Won in six rounds, about 20 seconds | One button: lost on the fourth turn |
+| **Uma Cyberpunk** | Won in the five taught turns | Only holding: lost on the count |
+
+**A bug in a live game.** None of Uma Cyberpunk's own 186 pictures load: the shared server refuses a file named only by its hash.
+The engine session has the fix.
 
 **Picks to judge by playing.** On 21 December the owner said "keep working through everything", so the tracks build with their
 own picks (P265). None has the owner's own yes yet, and each is kept in one place so it's cheap to change:

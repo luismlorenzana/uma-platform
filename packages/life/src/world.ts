@@ -75,8 +75,10 @@ export function whereIs(sky: Sky, heroine: HeroineId, day: number, part: DayPart
 export function moodOf(sky: Sky, heroine: HeroineId, day: number): DayMood {
   const { moods } = TUNINGS[sky.game]
   if (sky.bonds[heroine]?.night === day - 1) return moods.includes('sunny') ? 'sunny' : moods[0]!
-  const own = shuffled(moods, heroine, 'temper').slice(0, 2)
-  const bag: DayMood[] = [...moods, ...own, ...own]
+  // A friend's days are a friend's: no "soft" for a held Heroine, and no flirting below.
+  const hers = sky.cast[heroine]?.held ? moods.filter((m) => m !== 'soft') : moods
+  const own = shuffled(hers, heroine, 'temper').slice(0, 2)
+  const bag: DayMood[] = [...hers, ...own, ...own]
   if (!isOff(sky, heroine, day) && moods.includes('worn-out')) bag.push('worn-out')
   return pick(bag, sky.seed, heroine, day, 'mood')
 }
@@ -84,9 +86,9 @@ export const lands = (mood: DayMood, way: Way): boolean => LANDS[mood].includes(
 
 /** The ways offered today. One of them always lands, so a good answer is never missing. */
 export function waysFor(sky: Sky, heroine: HeroineId, day: number): Way[] {
-  const mood = moodOf(sky, heroine, day), { waysOffered } = TUNINGS[sky.game]
-  const good = pick(LANDS[mood], sky.seed, heroine, day, 'good')
-  const rest = shuffled(WAYS.filter((w) => w !== good), sky.seed, heroine, day, 'ways').slice(0, waysOffered - 1)
+  const mood = moodOf(sky, heroine, day), { waysOffered } = TUNINGS[sky.game], ways: readonly Way[] = sky.cast[heroine]?.held ? WAYS.filter((w) => w !== 'flirt') : WAYS
+  const good = pick(LANDS[mood].filter((w) => ways.includes(w)), sky.seed, heroine, day, 'good')
+  const rest = shuffled(ways.filter((w) => w !== good), sky.seed, heroine, day, 'ways').slice(0, waysOffered - 1)
   return shuffled([good, ...rest], sky.seed, heroine, day, 'order')
 }
 
@@ -108,14 +110,14 @@ export function sinceBirthday(game: Game, heroine: HeroineId, day: number): numb
 export interface Happening { story: number; stage: number; a: HeroineId; b: HeroineId }
 export const STORIES = 8
 export const STORY_DAYS = 4
-export function happenings(sky: Sky, day: number, count = 3): Happening[] {
+export function happenings(sky: Sky, day: number, count = 3, stories = STORIES): Happening[] {
   const ids = Object.keys(sky.cast).sort()
   if (ids.length < 2) return []
   const seen = new Set<string>()
   return Array.from({ length: count }, (_, line) => {
     // Each line's story starts on its own day, so the page never turns over all at once.
     const at = day + line + (sky.seed % STORY_DAYS), run = Math.floor(at / STORY_DAYS)
-    const story = (hash(sky.seed, 'order', line) + run * count + line) % STORIES
+    const story = (hash(sky.seed, 'order', line) + run * count + line) % stories
     for (let n = 0; ; n++) {
       const a = pick(ids, sky.seed, run, line, 'a', n)
       const near = closeTo(sky.cast, a)

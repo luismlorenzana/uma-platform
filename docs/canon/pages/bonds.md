@@ -25,6 +25,9 @@
 <div class="step end"><div class="sk">Her ending</div><div class="sn">Hers alone</div><p>Kept in the Journal</p></div>
 </div>
 
+**Ten Heroines stop at Trusted in the new editions** (UC68): the ones drawn as girls in their source games. They get friendship
+and an ending of their own, and no romance.
+
 ## Her opening (UC54)
 
 Cyberpunk already does this for all 200: her **Home** (where she lives, who she loves, what the occupation takes) and

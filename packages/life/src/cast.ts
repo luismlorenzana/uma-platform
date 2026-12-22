@@ -18,6 +18,15 @@ export interface CastEntry {
   /** Smaller scenes her pack doesn't have. Her road goes past them. */
   missing?: RoadStep[]
   dates?: DateOffer[]
+  /**
+   * A friend and never more, whichever pack is loaded: no flirting, no dates, no courtship. The story track holds the women
+   * who are drawn as girls in the games they come from, and Life keeps to it.
+   */
+  held?: true
+  /** There's no first scene for her yet, so nobody offers to introduce her. */
+  unwritten?: boolean
+  /** Uma Cyberpunk: her party's own chapters bring the ship to her, so her road waits for them. */
+  waits?: true
 }
 export type Cast = Record<HeroineId, CastEntry>
 

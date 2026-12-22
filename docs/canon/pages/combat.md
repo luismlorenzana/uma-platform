@@ -92,7 +92,7 @@ then this section replaces them.
 | **Chance** | Nothing misses, and damage hardly varies | In the towns most of all: a cheeky try can fail, and the odds show first | None: the forecast is what happens. Tech isn't a roll |
 | **Your part** | You hold the lantern, talk foes down and rekindle your own | The Crown gives them Focus | Two Orders a mission |
 | **How many** | Five | Five at a time | Five on the board, always. Act III's ten are two fives on two linked boards |
-| **What tires a bond** | 2 Spark a fight, 10 a boss, 20 a Duo Bloom | 2 Vow a fight, 4 a hard one, 8 a boss | 10, 15 or 25 Morale a mission, and 20 for Resonance |
+| **What tires a bond** | 2 Spark a fight, 10 a boss, 20 a Duo Bloom | 1 Vow a fight, 2 a hard one, 4 a boss | 10, 15 or 25 Morale a mission, and 20 for Resonance |
 
 **The same in all three:** her four perks light at the same levels of her bar (Friend above 0, Trusted above 25, Dating above 50,
 True Love above 75), so a player learns it once. The first fight comes within five minutes, and it can be lost.

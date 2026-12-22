@@ -1,7 +1,7 @@
 // Plays the bond half by itself, on the engine's own rules, to tune it and to catch a player who gets stuck. Tests and
 // scripts/simulate.ts use it. Never part of the package.
 import { createRules, randomFrom, story, type BattleReport, type Command, type Game, type HeroineId, type Module, type Save, type Tier } from '@luismlorenzana/uma-engine'
-import { bondOf, choosePiece, datesWith, DATE_KINDS, festivalOn, freeTonight, life, MAPS, mayTake, nextWith, skyOf, today, waysFor, moodOf, lands, whereIs, hasTier, type Cast, type LifeState, type RoadStep, type VisitKind } from './index.js'
+import { bondOf, choosePiece, datesWith, DATE_KINDS, festivalOn, freeTonight, life, MAPS, mayTake, nextWith, seat, skyOf, today, waysFor, moodOf, lands, whereIs, hasTier, type Cast, type LifeState, type RoadStep, type VisitKind } from './index.js'
 
 export const PLAYERS = ['devoted', 'party', 'social', 'random', 'quiet', 'never-stays'] as const
 export type Style = (typeof PLAYERS)[number]
@@ -42,7 +42,6 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
   scene(first, 'opening-1')
 
   for (let n = 0; n < days; n++) {
-    if (game === 'cyberpunk' && state().day === 12) scene(first, 'boarding', ['fact/aboard'])
     const things = today(state(), game)
     told.threads.push(things.length)
     if (!things.length) told.stuck.push(`day ${state().day}: nothing to do`)
@@ -77,7 +76,9 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     const target = [...mine, ...threads, ...reach.filter((id) => bondOf(now, id).tier)].find((id) => reach.includes(id))
     if (!target) return false
     const bond = bondOf(now, target)
-    const visit = (as: VisitKind, more: object = {}) => send({ type: 'life/visit', with: [target], as, ...more } as Command)
+    // In Quest the first thing each morning is who walks with you, and where to: towards somebody else, half the time.
+    const onRoad = moves === 'day' && !now.at && !!bond.tier && roll() < 0.6 ? whereIs(sky, threads.find((id) => id !== target) ?? target, now.day, now.part).area : undefined
+    const visit = (as: VisitKind, more: object = {}) => send({ type: 'life/visit', with: [target], as, ...more, ...(onRoad && { to: onRoad }) } as Command)
     if (!bond.tier) { visit('meet'); scene(target, 'met', ['tier/met']); note('met'); return true }
     const next = nextWith(now, game, target)
     if (next?.ready) {
@@ -91,12 +92,13 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     const ways = waysFor(sky, target, now.day), way = ways[Math.floor(roll() * ways.length)]!
     told.offered++
     if (lands(moodOf(sky, target, now.day), way)) told.landed++
-    visit(roll() < 0.3 ? 'eat' : roll() < 0.3 ? 'hand' : 'talk', { way, piece })
+    visit(onRoad ? 'talk' : roll() < 0.3 ? 'eat' : roll() < 0.3 ? 'hand' : 'talk', { way, piece })
     return true
   }
   function spendEvening() {
+    if (state().first && !bondOf(state(), first).tier) { send({ type: 'life/evening', as: 'meet', with: [first] } as Command); scene(first, 'met', ['tier/met']); note('met'); return }
     const now = state(), pool = freeTonight(now, game), mine = style === 'party' ? pool.filter((id) => five.includes(id)) : style === 'devoted' ? pool.filter((id) => id === first) : pool
-    if (festivalOn(game, now.day) && pool.length) { send({ type: 'life/evening', as: 'festival', with: pool.slice(0, 4) } as Command); return }
+    if (festivalOn(game, now.day) && pool.length) { send({ type: 'life/evening', as: 'festival', with: seat(now, game, pool, 4) } as Command); return }
     const partner = mine.find((id) => mayTake(now, id, 'date'))
     const lover = partner && (style === 'devoted' || roll() < 0.6) ? partner : undefined
     if (lover) {
@@ -112,7 +114,7 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     // Someone who only needs an evening with you comes first.
     const out = mine.find((id) => mayTake(now, id, 'out') && nextWith(now, game, id)?.waits === 'evening') ?? (roll() < 0.4 ? mine.find((id) => mayTake(now, id, 'out')) : undefined)
     if (out) send({ type: 'life/evening', as: 'out', with: [out] } as Command)
-    else if (mine.length) send({ type: 'life/evening', as: 'supper', with: mine.slice(0, 4) } as Command)
+    else if (mine.length) send({ type: 'life/evening', as: 'supper', with: seat(now, game, mine, 4) } as Command)
     else send({ type: 'life/evening', as: 'early', with: [] } as Command)
   }
 }
