@@ -27,7 +27,7 @@
 |---|---|---|
 | **The cast** | The Ranker's 200 official Umas (Tiers 1–4), the Heroines in every game; all adults, all Umas; the DLC tiers wait | The Ranker handoff, `content/ranker-handoff/current.json` |
 | **The parties** | The Ranker's 40: five equals, one from each franchise board, a Leader star that's never a rank | The Ranker's Cyberpunk Parties tab |
-| **The web** | The owner's picks are the strong threads; sisters are sisters; every woman is a romance route | The Ranker's relationships; UC37 |
+| **The web** | The owner's picks are the strong threads; sisters are sisters; every woman is a romance route, except ten in the new editions | The Ranker's relationships; UC37, UC68 |
 | **The soul** | [The Prism](soul.md): one soul, six sides, two per world; all six lit is the true ending | UC7, UC36 |
 | **The player** | [One rule, three offices](player.md): named and pronouned by the player, never drawn | UC8, UC35 |
 | **The foes** | [One roster](antagonists.md): 90 slots, Queen, Herald, Lieutenant, facing the same parties in the same acts | UC28–UC30 |

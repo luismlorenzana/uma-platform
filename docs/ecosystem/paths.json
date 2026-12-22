@@ -72,6 +72,7 @@
   "local": [
     { "port": 4327, "name": "story-canon", "in": "uma-platform", "what": "The Uma Story Canon's pages" },
     { "port": 4401, "name": "docs", "in": "uma-platform", "what": "This docs folder; /ecosystem/site/ is this set" },
+    { "port": 4402, "name": "atlas", "in": "uma-platform", "what": "The atlas: every screen of the three games, graded, with its picture" },
     { "port": 6300, "name": "life-demo", "in": "uma-platform", "what": "The bond half on its own: /next?game=farm&at=new, friends or dating" },
     { "port": 6310, "name": "life", "in": "uma-platform", "what": "This docs folder for the Life track; /life/site/ is its definition and screens" },
     { "port": 4322, "name": "story-sandbox", "in": "uma-platform", "what": "The Story Sandbox: Cyberpunk, Quest and Farm" },

@@ -32,7 +32,7 @@
 | **In scenes** | "You", in the second person. The player speaks only through the player's choices |
 | **In writers' notes** | "The player" or the title (the Mayor, the Crownbearer, the Captain). Never "he" or "she" |
 | **The body** | Never drawn and never described: no height, no build, no face, no clothes beyond the office's object |
-| **Romance** | With the women, whatever the player's pronouns. Every woman is a route (UC37) |
+| **Romance** | With the women, whatever the player's pronouns. Every woman is a route (UC37), except ten in the new editions (UC68) |
 | **Age** | A grown adult, like everyone |
 | **Gate** | Each book's gate flags a bare "he", "him", "his", "she" or "her" that points at the player |
 
