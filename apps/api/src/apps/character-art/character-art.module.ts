@@ -179,10 +179,7 @@ class CharacterArtController {
   @Get('canon-roster')
   @Header('Cache-Control', 'private, no-cache')
   async neutralRoster() {
-    // The game handoff also carries the neutral party and relationship registers.
-    const file = await ranker.read('neutral-roster/editions-v2.json')
-    if (!file) throw new NotFoundException('The canon cast handoff is unavailable.')
-    const pack = parseCanonRoster(JSON.parse(new TextDecoder().decode(file.bytes)))
+    const pack = await canonAlbumStore.get(readCanonRoster)
     const { schemaVersion, rosterRevision, placementRevision, groups, souls, placements, parties, gameCasts, relationships } = pack
     return { schemaVersion, rosterRevision, placementRevision, groups, souls, placements, parties, gameCasts, relationships }
   }
