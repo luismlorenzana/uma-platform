@@ -1,0 +1,91 @@
+import type { HeroineId, PieceId, Source } from './ids.js'
+import type { PackRef } from './pack.js'
+import type { Answers, Ask } from './read.js'
+import { refuse, type Module } from './rules.js'
+import type { Earned, Tier } from './scene.js'
+
+/** The scene being played. It stays on the piece it started with, whatever is published meanwhile. */
+export interface Run {
+  scene: PieceId
+  heroine?: HeroineId
+  source: Source
+  pack: PackRef
+  /** The hash of the piece itself. The device keeps its words until the scene ends. */
+  piece: string
+  /** How many beats in, given the answers so far. */
+  at: number
+  answers: Answers
+}
+/** A scene that ended, kept so the Journal can replay the version that was played. */
+export interface Played extends Omit<Run, 'at'> { earned: Earned[]; asked: Record<string, string>; when: number }
+
+export interface StoryState {
+  run?: Run
+  played: Played[]
+  facts: Record<string, true>
+}
+
+export type StoryCommand =
+  | { type: 'story/start'; scene: PieceId; heroine?: HeroineId; source: Source; pack: PackRef; piece: string }
+  | { type: 'story/go'; at: number }
+  | { type: 'story/answer'; choice: string; option: string; at: number }
+  | { type: 'story/finish'; earned: Earned[]; asked: Record<string, string> }
+  /** Puts the scene down without an ending. It can be started again. */
+  | { type: 'story/leave' }
+
+const spot = (at: number) => (Number.isSafeInteger(at) && at >= 0 ? at : refuse('That line is not in this scene.'))
+
+/** Every game's story slice. The words stay in the content; this keeps only ids, answers and what was earned. */
+export const story: Module<StoryState, StoryCommand> = {
+  id: 'story',
+  version: 1,
+  start: () => ({ played: [], facts: {} }),
+  apply(state, command, world) {
+    const { run } = state
+    if (command.type === 'story/start') {
+      if (run) return refuse('Finish the scene you are in first.', 'busy')
+      const { type: _, ...start } = command
+      return { state: { ...state, run: { ...start, at: 0, answers: {} } } }
+    }
+    if (!run) return refuse('No scene is open.', 'closed')
+    switch (command.type) {
+      case 'story/go': return { state: { ...state, run: { ...run, at: spot(command.at) } } }
+      case 'story/answer':
+        if (Object.hasOwn(run.answers, command.choice)) return refuse('You already answered that.', 'answered')
+        return { state: { ...state, run: { ...run, at: spot(command.at), answers: { ...run.answers, [command.choice]: command.option } } } }
+      case 'story/leave': { const { run: _, ...rest } = state; return { state: rest } }
+      case 'story/finish': {
+        const { run: _, ...rest } = state
+        const { at: __, ...kept } = run
+        const before = state.played.filter((p) => p.scene === run.scene)
+        const again = before.length > 0 && command.earned.every((e) => before.some((p) => p.earned.includes(e)))
+        const facts = { ...state.facts }
+        for (const e of command.earned) if (e.startsWith('fact/')) facts[e.slice(5)] = true
+        return {
+          state: { ...rest, facts, played: [...state.played, { ...kept, earned: command.earned, asked: command.asked, when: world.at }] },
+          events: [{ type: 'story/done', scene: run.scene, ...(run.heroine && { heroine: run.heroine }), source: run.source, earned: command.earned, again }],
+        }
+      }
+      default: return refuse('The story has no such step.', 'unknown')
+    }
+  },
+  squash: (last, next) => (last.type === 'story/go' && next.type === 'story/go' ? next : null),
+}
+
+export const hasPlayed = (state: StoryState | undefined, scene: PieceId): boolean => !!state?.played.some((p) => p.scene === scene)
+/** The last time a scene was played. */
+export const lastPlayed = (state: StoryState | undefined, scene: PieceId): Played | undefined => state?.played.filter((p) => p.scene === scene).at(-1)
+
+/** Answers a scene's `when` from everything played so far. */
+export const askStory = (state: StoryState | undefined): Ask => (question) => {
+  if (question.startsWith('fact/')) return state?.facts[question.slice(5)] ? 'yes' : undefined
+  const [scene, choice] = question.split('#')
+  return scene && choice ? lastPlayed(state, scene)?.answers[choice] : undefined
+}
+
+/** The tiers her scenes have earned, whoever wrote them. Swapping a stand-in for her real story changes none of it. */
+export function tiersEarned(state: StoryState | undefined, heroine: HeroineId): Set<Tier> {
+  const tiers = new Set<Tier>()
+  for (const p of state?.played ?? []) if (p.heroine === heroine) for (const e of p.earned) if (e.startsWith('tier/')) tiers.add(e.slice(5) as Tier)
+  return tiers
+}

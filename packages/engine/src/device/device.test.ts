@@ -1,0 +1,306 @@
+import 'fake-indexeddb/auto'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { buildPack, createRules, memoryFiles, SaveTrouble, story, tiersEarned, type CloudSave, type Module, type Piece, type StoryState } from '../index.js'
+import { apiCloud, apiFiles, createSession, deviceId, NextDatabase, openContent, openStore, type Cloud, type Session, type SessionOptions } from './index.js'
+
+const player = { name: 'Rook', pronouns: 'she' } as const
+const met = (source: Piece['source'], last: string): Piece<'scene'> => ({
+  id: 'heroine/mara/met', kind: 'scene', source, heroine: 'mara', data: { title: 'The bridge', place: 'here', cast: ['mara'], steps: [
+    { say: 'her', line: 'One.' }, { say: 'her', line: 'Two.' },
+    { choice: 'stay', options: [{ id: 'yes', label: 'Stay.', then: [{ earn: 'tier/met' }, { say: 'her', line: last }] }, { id: 'no', label: 'Go.' }] }] },
+})
+const fight: Piece<'scene'> = { id: 'heroine/mara/fight', kind: 'scene', source: 'stand-in', heroine: 'mara', data: { title: 'Fight', place: 'here', cast: ['mara'], steps: [
+  { battle: 'alley', won: [{ narrate: 'Quiet.' }] }] } }
+const mara: Piece = { id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara' } }
+const days: Module<{ day: number }, { type: 'days/sleep' }> = { id: 'days', version: 1, start: () => ({ day: 1 }), apply: (s) => ({ state: { day: s.day + 1 } }), tell: (s) => `Day ${s.day}` }
+const rules = createRules('farm', [story, days])
+const sleep = { type: 'days/sleep' }
+
+const standIn = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces: [mara, met('stand-in', 'Stand-in end.'), fight] })
+const authored = await buildPack({ game: 'farm', source: 'authored', release: 'a1', pieces: [met('authored', 'Real end.')] })
+const sample = { ref: standIn.ref, read: memoryFiles(standIn.files) }
+const content = async (real = false) => openContent('farm', memoryFiles(standIn.files, ...(real ? [authored.files] : [])), sample)
+
+let made = 0
+const open: { close(): void }[] = []
+afterEach(() => { for (const s of open.splice(0)) s.close() })
+async function phone(o: Partial<SessionOptions> & { db?: NextDatabase; real?: boolean } = {}) {
+  const db = o.db ?? new NextDatabase('farm', `test-${made++}`)
+  const { library, pins } = await content(o.real)
+  const session = createSession({ rules, store: openStore(db, 'me'), owner: 'me', device: `phone-${made}`, library, pins, quiet: 1_000_000, ...o })
+  open.push(session)
+  await session.open()
+  return { session, db }
+}
+/** A server that keeps one save, like the real route. */
+function server() {
+  let now: CloudSave = { revision: 0, device: '', save: null }
+  const cloud = {
+    offline: false, puts: 0,
+    get: async () => { if (cloud.offline) throw new Error('offline'); return structuredClone(now) },
+    put: async (next: CloudSave) => {
+      if (cloud.offline) throw new Error('offline')
+      cloud.puts++
+      if (next.revision !== now.revision) return null
+      now = structuredClone({ ...next, revision: now.revision + 1 })
+      return structuredClone(now)
+    },
+  }
+  return cloud satisfies Cloud & Record<string, unknown>
+}
+const day = (s: Session) => (s.view().save!.state.days as { day: number }).day
+const storyOf = (s: Session) => s.view().save!.state.story as StoryState
+
+describe('a playthrough on one device', () => {
+  it('starts, saves and opens again in the middle of a scene', async () => {
+    const { session, db } = await phone()
+    expect(session.view()).toMatchObject({ ready: true, cloud: 'off' })
+    expect(session.send(sleep)).toMatchObject({ ok: false, code: 'closed' })
+    session.begin(player)
+    expect(await session.play('heroine/mara/met')).toEqual({ ok: true })
+    const scene = (await session.running())!
+    scene.next()
+    session.remember('/next/scene')
+    await session.settled()
+
+    const { session: again } = await phone({ db })
+    expect(again.view().save).toMatchObject({ player, where: '/next/scene' })
+    const back = (await again.running())!
+    expect(storyOf(again).run!.at).toBe(1)
+    expect(back.next()).toEqual({ ok: true })
+    expect(back.next()).toMatchObject({ ok: false, code: 'waiting' })
+    expect(back.answer('maybe')).toMatchObject({ ok: false })
+    expect(back.answer('yes')).toEqual({ ok: true })
+    expect(back.next()).toEqual({ ok: true })
+    expect(storyOf(again).run).toBeUndefined()
+    expect([...tiersEarned(storyOf(again), 'mara')]).toEqual(['met'])
+    expect(back.next()).toMatchObject({ ok: false, code: 'closed' })
+  })
+  it('ends a scene whose last answer has nothing after it, and skips no further than a choice', async () => {
+    const { session } = await phone()
+    session.begin(player)
+    await session.play('heroine/mara/met')
+    const scene = (await session.running())!
+    scene.skip()
+    expect(scene.reading()!.beats[storyOf(session).run!.at]!.kind).toBe('choice')
+    expect(scene.skip()).toMatchObject({ ok: false })
+    scene.back()
+    expect(storyOf(session).run!.at).toBe(1)
+    scene.next()
+    scene.answer('no')
+    expect(storyOf(session)).toMatchObject({ played: [{ answers: { stay: 'no' }, earned: [] }] })
+  })
+  it('waits for a battle and takes only its own report', async () => {
+    const { session } = await phone()
+    session.begin(player)
+    await session.play('heroine/mara/fight')
+    const scene = (await session.running())!
+    const report = { encounter: 'alley', won: true, fought: ['mara'], barSpent: {}, moments: [] }
+    expect(scene.next()).toMatchObject({ code: 'waiting' })
+    expect(scene.fought({ ...report, encounter: 'other' })).toMatchObject({ ok: false })
+    expect(scene.fought(report)).toEqual({ ok: true })
+    expect(scene.next()).toEqual({ ok: true })
+    expect(storyOf(session).played[0]!.answers).toEqual({ 'battle:alley': 'won' })
+  })
+  it('swaps a stand-in for the authored scene without losing progress', async () => {
+    const { session, db } = await phone()
+    session.begin(player)
+    await session.play('heroine/mara/met')
+    ;(await session.running())!.next()
+    await session.settled()
+
+    // Her real scene is published while she's mid-scene. This one finishes as it started.
+    const { session: later } = await phone({ db, real: true })
+    const scene = (await later.running())!
+    expect(scene.piece.source).toBe('stand-in')
+    scene.next(); scene.answer('yes')
+    expect(scene.reading()!.beats.at(-1)).toMatchObject({ line: 'Stand-in end.' })
+    scene.next()
+    expect([...tiersEarned(storyOf(later), 'mara')]).toEqual(['met'])
+    // The Journal replays what was played, and a new visit plays the real one.
+    const first = storyOf(later).played[0]!
+    expect(await later.played(first)).toMatchObject({ same: true, piece: { source: 'stand-in' } })
+    await later.play('heroine/mara/met')
+    expect((await later.running())!.piece.source).toBe('authored')
+    expect([...tiersEarned(storyOf(later), 'mara')]).toEqual(['met'])
+  })
+  it('starts a scene again when its words are gone everywhere', async () => {
+    const { session, db } = await phone()
+    session.begin(player)
+    await session.play('heroine/mara/met')
+    ;(await session.running())!.next()
+    await session.settled()
+    await db.pieces.clear()
+    const only = await buildPack({ game: 'farm', source: 'stand-in', release: 's2', pieces: [mara, met('stand-in', 'Rewritten.')] })
+    const { library, pins } = await openContent('farm', memoryFiles(only.files), sample)
+    const { session: later } = await phone({ db, library, pins })
+    expect((await later.running())!.piece.data.steps).toHaveLength(3)
+    expect(storyOf(later).run!.at).toBe(0)
+    expect(later.view().note).toMatch(/rewritten/)
+  })
+  it('keeps the old game when a new one starts, and can bring it back', async () => {
+    const { session } = await phone()
+    session.begin(player); session.send(sleep)
+    await session.settled()
+    session.begin({ name: 'Vale', pronouns: 'he' })
+    await session.settled()
+    const [copy] = await session.copies()
+    expect(copy).toMatchObject({ why: 'new-game', save: { player } })
+    await session.restore(copy!)
+    expect(day(session)).toBe(2)
+    expect((await session.copies()).map((c) => c.save.player.name)).toContain('Vale')
+  })
+})
+
+describe('two tabs', () => {
+  it("never writes over the other one's game", async () => {
+    const { session: a, db } = await phone()
+    a.begin(player)
+    await a.settled()
+    const { session: b } = await phone({ db })
+    a.send(sleep); a.send(sleep)
+    await a.settled()
+    b.send(sleep)
+    await b.settled()
+    expect(day(b)).toBe(3)
+    expect(b.view().note).toMatch(/another tab/)
+    expect(b.send(sleep)).toEqual({ ok: true })
+    await b.settled()
+    expect((await openStore(db, 'me').load())!.save.state.days).toEqual({ day: 4 })
+  })
+})
+
+describe('two phones', () => {
+  it('carries a game across, and back', async () => {
+    const cloud = server()
+    const { session: a } = await phone({ cloud })
+    a.begin(player); a.send(sleep)
+    await a.sync()
+    expect(a.view().cloud).toBe('saved')
+    const { session: b } = await phone({ cloud })
+    expect(day(b)).toBe(2)
+    b.send(sleep)
+    await b.sync()
+    await a.sync()
+    expect(day(a)).toBe(3)
+    const puts = cloud.puts
+    await a.sync(); await b.sync()
+    expect(cloud.puts).toBe(puts)
+  })
+  it('asks when both moved, keeps the one not picked, and settles on the other', async () => {
+    const cloud = server()
+    const { session: a } = await phone({ cloud })
+    a.begin(player)
+    await a.sync()
+    const { session: b } = await phone({ cloud })
+    a.send(sleep)
+    await a.sync()
+    b.send(sleep)
+    await b.play('heroine/mara/met')
+    await b.sync()
+    expect(b.view()).toMatchObject({ cloud: 'ask', ask: { here: { seq: 2 }, there: { seq: 1 } } })
+    expect(b.send(sleep)).toMatchObject({ ok: false })
+    await b.choose('here')
+    expect(b.view()).toMatchObject({ cloud: 'saved' })
+    expect(b.view().ask).toBeUndefined()
+    expect((await b.copies())[0]).toMatchObject({ why: 'other-device', save: { seq: 1 } })
+    await a.sync()
+    expect(storyOf(a).run?.scene).toBe('heroine/mara/met')
+    // Its words weren't on this phone. They came from the pack.
+    expect((await a.running())!.piece.data.title).toBe('The bridge')
+  })
+  it('sends its own game even when both took the same number of steps', async () => {
+    const cloud = server()
+    const { session: a } = await phone({ cloud })
+    a.begin(player)
+    await a.sync()
+    const { session: b } = await phone({ cloud })
+    a.send(sleep); await a.sync()
+    await b.play('heroine/mara/met')
+    await b.sync()
+    expect(b.view().cloud).toBe('ask')
+    await b.choose('here')
+    expect((await cloud.get()).save!.state.story).toMatchObject({ run: { scene: 'heroine/mara/met' } })
+    expect((await cloud.get()).save!.state.days).toEqual({ day: 1 })
+  })
+  it('takes the other one when that is the pick', async () => {
+    const cloud = server()
+    const { session: a } = await phone({ cloud })
+    a.begin(player)
+    await a.sync()
+    const { session: b } = await phone({ cloud })
+    a.send(sleep); a.send(sleep); await a.sync()
+    b.send(sleep); await b.sync()
+    await b.choose('there')
+    expect(day(b)).toBe(3)
+    expect((await b.copies())[0]).toMatchObject({ save: { seq: 1 } })
+  })
+  it('plays on offline, and catches up', async () => {
+    const cloud = server()
+    cloud.offline = true
+    const { session } = await phone({ cloud })
+    session.begin(player); session.send(sleep)
+    await session.sync()
+    expect(session.view().cloud).toBe('offline')
+    cloud.offline = false
+    await session.sync()
+    expect(session.view().cloud).toBe('saved')
+  })
+  it('sends a heavy save without its journal, and it plays the same', async () => {
+    const cloud = server()
+    const bulk: Module<{ words: string }, { type: 'bulk/add'; words: string }> = { id: 'bulk', version: 1, start: () => ({ words: '' }), apply: (_, c) => ({ state: { words: c.words } }) }
+    const heavy = createRules('farm', [story, days, bulk])
+    const { session: a } = await phone({ cloud, rules: heavy })
+    a.begin(player)
+    for (let i = 0; i < 4; i++) a.send({ type: 'bulk/add', words: String(i).repeat(200_000) } as never)
+    await a.sync()
+    expect(JSON.stringify((await cloud.get()).save).length).toBeLessThan(900_000)
+    const { session: b } = await phone({ cloud, rules: heavy })
+    expect(b.view().save!.state).toEqual(a.view().save!.state)
+    b.send(sleep)
+    await b.sync(); await a.sync()
+    expect(day(a)).toBe(2)
+  })
+  it('stops at a save from a newer version, and says so', async () => {
+    const cloud = server()
+    const { session: a } = await phone({ cloud, rules: createRules('farm', [story, { ...days, version: 9 }]) })
+    a.begin(player)
+    await a.sync()
+    const { session: b } = await phone({ cloud })
+    expect(b.view().trouble).toBeInstanceOf(SaveTrouble)
+    expect(b.view().trouble!.kind).toBe('newer')
+    expect(b.send(sleep)).toMatchObject({ ok: false })
+  })
+})
+
+describe('content and cloud over the network', () => {
+  const answer = (files: Map<string, Uint8Array>, log: string[]) => (async (url: string | URL | Request) => {
+    const path = String(url).replace('/api/next/content/', '')
+    log.push(path)
+    const bytes = files.get(path)
+    return bytes ? new Response(bytes as Uint8Array<ArrayBuffer>) : new Response('', { status: 404 })
+  }) as typeof fetch
+  it('uses the invented pack until a stand-in is published, and keeps files for offline', async () => {
+    const log: string[] = []
+    const kept = new Map<string, Response>()
+    const cache = Promise.resolve({ match: async (k: string) => kept.get(k)?.clone(), put: async (k: string, r: Response) => { kept.set(k, r) } })
+    const none = await openContent('farm', apiFiles({ fetch: answer(new Map(), log), cache }).read, sample)
+    expect(none).toMatchObject({ sample: true, pins: { standIn: sample.ref } })
+    const online = await openContent('farm', apiFiles({ fetch: answer(standIn.files, log), cache }).read, sample)
+    expect(online.sample).toBe(false)
+    expect(await online.library.person('mara')).toEqual({ name: 'Mara' })
+    const down = (async () => { throw new TypeError('offline') }) as typeof fetch
+    const offline = await openContent('farm', apiFiles({ fetch: down, cache }).read, sample)
+    expect(offline.sample).toBe(false)
+    expect(await offline.library.person('mara')).toEqual({ name: 'Mara' })
+    await expect(offline.library.find('heroine/mara/met', 'scene')).rejects.toThrow(/offline/)
+  })
+  it('reads a changed revision as a reason to look again', async () => {
+    const go = vi.fn(async () => new Response('{}', { status: 409 }))
+    expect(await apiCloud({ game: 'farm', owner: 'me', fetch: go as typeof fetch }).put({ revision: 1, device: 'x', save: null })).toBeNull()
+  })
+  it('names a device once', async () => {
+    const db = new NextDatabase('farm', 'ids')
+    expect(await deviceId(db)).toBe(await deviceId(db))
+  })
+})

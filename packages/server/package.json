@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-server",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "The NestJS pieces both Uma game APIs share: the Firebase auth guard and owner allowlist, the master data release proxy and private packs (uma-platform SD1, SE2). Private; personal use only.",
   "license": "UNLICENSED",
   "repository": {
@@ -21,6 +21,10 @@
       "types": "./dist/content/index.d.ts",
       "default": "./dist/content/index.js"
     },
+    "./next": {
+      "types": "./dist/next/index.d.ts",
+      "default": "./dist/next/index.js"
+    },
     "./package.json": "./package.json"
   },
   "typesVersions": {
@@ -30,6 +34,9 @@
       ],
       "content": [
         "./dist/content/index.d.ts"
+      ],
+      "next": [
+        "./dist/next/index.d.ts"
       ]
     }
   },

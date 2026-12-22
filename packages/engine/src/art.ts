@@ -50,6 +50,8 @@ export interface Art {
   /** Where her face or the point of interest is, 0 to 1 across and down. */
   focus?: readonly [number, number]
   sheet?: Sheet
+  /** A figure on nothing. Without it, the picture has a painted background and its edges are softened. */
+  cutout?: true
   /** The slot that answered: the one asked for, or a nearer one. */
   key: string
   /** Read through the signed-in API, so an `<img>` can't open `url` itself. The engine's art component does. */
@@ -64,7 +66,7 @@ export interface ArtIndex {
   release: string
   files: Record<string, ArtFile>
 }
-export interface ArtFile { path: string; sha256: string; bytes: number; width: number; height: number; focus?: readonly [number, number]; sheet?: Sheet }
+export interface ArtFile { path: string; sha256: string; bytes: number; width: number; height: number; focus?: readonly [number, number]; sheet?: Sheet; cutout?: true }
 
 /** A slot as a key: `portrait/<subject>/<look>/<mood>`, with `-` where the slot says nothing. */
 export const artKey = (slot: ArtSlot): string => [slot.kind, slot.subject, slot.look ?? '-', slot.mood ?? '-'].join('/')

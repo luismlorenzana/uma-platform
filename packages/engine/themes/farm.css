@@ -1,0 +1,11 @@
+/* Uma Farm: a lamplit city that knows everybody. Soft corners, warm paper, honey light. */
+@font-face { font-family: 'Uma Fraunces'; src: url('@fontsource-variable/fraunces/files/fraunces-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Uma Nunito'; src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2'); font-weight: 200 1000; font-display: swap; }
+.ue-frame[data-game='farm'] {
+  --ue-night: #1b1a2e; --ue-ink: #fff6e6; --ue-soft: #dccfbd; --ue-accent: #f6b95b; --ue-on-accent: #2b1c0c;
+  --ue-panel: rgb(35 30 48 / .9); --ue-panel-edge: rgb(255 214 150 / .28); --ue-plate: rgb(35 30 48 / .74);
+  --ue-display: 'Uma Fraunces', ui-serif, Georgia, serif; --ue-body: 'Uma Nunito', system-ui, sans-serif; --ue-round: 1em;
+  --ue-air-colour: rgb(255 206 122 / .85); --ue-air-size: .3em; --ue-air-fall: -50cqh;
+}
+.ue-frame[data-game='farm'] .ue-box:not([data-kind='narrate']) { border-width: 1.5px; box-shadow: 0 .6em 2.4em rgb(0 0 0 / .4), inset 0 0 2.4em rgb(246 185 91 / .09); }
+.ue-frame[data-game='farm'] .ue-name { border-radius: 99em; }
