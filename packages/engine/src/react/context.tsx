@@ -13,7 +13,7 @@ import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
 import { apiCloud, apiFiles, createSession, deviceCache, deviceId, NextDatabase, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
-import { createSound, type Sound, type SoundLayer, type Volume } from './audio.js'
+import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
 
 export interface Settings extends Volume { text: 'slow' | 'normal' | 'fast' | 'whole'; auto: boolean; still: boolean }
@@ -41,6 +41,8 @@ export interface NextConfig {
   owner: string
   headers: () => Promise<Record<string, string>>
   sample: { ref: PackRef; read: ReadFile }
+  /** Turns sound on or off for this game alone. Left out, it's `SOUND_ON`. */
+  sound?: boolean
   /** Tests open their own. */
   open?: { db?: NextDatabase; files?: Files; cloud?: boolean; cache?: Promise<FileCache | null> }
 }
@@ -55,6 +57,8 @@ export interface Next {
   art: ArtResolver
   files: Files
   sound: Sound
+  /** False while sound is switched off: make no sound of your own, and show no control for it. `settings.muted` is true then. */
+  hasSound: boolean
   settings: Settings
   set(change: Partial<Settings>): void
   person(id: CastId): Person | undefined
@@ -85,7 +89,7 @@ export const usePlayer = (): Player => useNext().save?.player ?? { name: 'You', 
 type Opened = Omit<Next, 'config' | 'view' | 'settings' | 'set'> & { db: NextDatabase; settings: Settings }
 
 async function openGame(config: NextConfig): Promise<Opened> {
-  const { game, owner, headers, extensions, sample, open = {} } = config
+  const { game, owner, headers, extensions, sample, sound: hasSound = SOUND_ON, open = {} } = config
   const db = open.db ?? new NextDatabase(game)
   const files = open.files ?? apiFiles({ headers, cache: open.cache ?? deviceCache(game) })
   // The invented pack's own pictures and words are in the build, so they're tried when the API has no such file.
@@ -93,16 +97,16 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const { library } = content
   const read: ReadFile = content.sample ? sample.read : files.read
   const people = new Map<string, Person>(), places = new Map<string, Place>()
-  const about: About = { game, person: (id) => people.get(id), place: (id) => places.get(id), friendsOnly: (id) => library.friendsOnly(id) }
+  const about: About = { game, hasSound, person: (id) => people.get(id), place: (id) => places.get(id), friendsOnly: (id) => library.friendsOnly(id) }
   // A track's pictures or sounds that won't load leave the rest, and the plain card.
   const drawn = Promise.all(extensions.map((e) => e.layers?.(about).catch((error: unknown) => { console.error(`Loading ${e.id}:`, error); return undefined })))
-  const layers = await Promise.all(library.layers.map((l) => Promise.all([l.art().catch(() => undefined), l.sound().catch(() => undefined)])))
+  const layers = await Promise.all(library.layers.map((l) => Promise.all([l.art().catch(() => undefined), hasSound ? l.sound().catch(() => undefined) : undefined])))
   const extra = await drawn
   const art = artResolver([
     ...layers.flatMap(([index]) => (index ? [indexLayer(index, (path) => path)] : [])),
     ...extensions.flatMap((e, i) => [...(extra[i]?.art ?? []), ...(e.art ?? [])]),
   ], { friendsOnly: about.friendsOnly })
-  const sound = createSound([...layers.flatMap(([, index]): SoundLayer[] => (index ? [{ index, read }] : [])), ...extra.flatMap((e) => e?.sounds ?? [])])
+  const sound = !hasSound ? SILENT : createSound([...layers.flatMap(([, index]): SoundLayer[] => (index ? [{ index, read }] : [])), ...extra.flatMap((e) => e?.sounds ?? [])])
   await Promise.all(([['person', people], ['place', places]] as const).map(async ([kind, into]) => {
     for (const row of await library.list(kind).catch(() => [])) {
       const piece = await library.find(row.id, kind).catch(() => undefined)
@@ -120,7 +124,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const settings = { ...SETTINGS, still, ...(kept?.value as Partial<Settings> | undefined) }
   sound.volume(settings)
-  return { db, session, library, sample: content.sample, art, files, sound, settings, person: about.person, place: about.place }
+  return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place }
 }
 
 export function NextProvider({ config, children, opening, failed }: { config: NextConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void) => ReactNode }) {
@@ -149,7 +153,7 @@ export function NextProvider({ config, children, opening, failed }: { config: Ne
     o.sound.volume(settings)
     return { ...o, settings }
   }), [])
-  const value = useMemo<Next | null>(() => opened ? { ...opened, config, set, view: opened.session.view() } : null, [opened, config, set])
+  const value = useMemo<Next | null>(() => opened ? { ...opened, ...(!opened.hasSound && { settings: { ...opened.settings, muted: true } }), config, set, view: opened.session.view() } : null, [opened, config, set])
   if (error) return <>{failed(() => setAttempt((n) => n + 1))}</>
   return value ? <NextContext.Provider value={value}>{children}</NextContext.Provider> : <>{opening}</>
 }

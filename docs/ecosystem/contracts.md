@@ -180,6 +180,11 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 
 ## Sound
 
+**Switched off for now (P273).** `SOUND_ON` in `packages/engine/src/react/audio.ts` is false, so nothing plays, no sound is
+downloaded or made, and no control shows. The calls below still work and do nothing. If your track makes its own sounds or draws its
+own mute button, check `useNext().hasSound` first; in an extension's `layers` it's `about.hasSound`. Turning sound on is that one
+line and a release.
+
 Ask for a moment, never a file: `music/title`, `place/rain`, `effect/hit-heavy`, `ui/choose`. `music/tender-night` falls back to
 `music/tender`, and `light.1` and `light-1` are the same moment. A missing sound is silence, never an error.
 

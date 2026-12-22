@@ -5,6 +5,6 @@ export { Frame, frameLayout, useFrame, type FrameLayout, type Insets } from './f
 export { Picture, usePreload } from './picture.js'
 export { Presenter, SettingsRows, Sheet, type PresenterProps } from './Presenter.js'
 export { heroinesOf, roadOf, ago, type RoadStop } from './road.js'
-export { createSound, levelOf, type Sound, type SoundLayer, type Volume } from './audio.js'
+export { createSound, levelOf, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 export { emphasis } from './typing.js'
 export { useWords } from './screens/LiveScene.js'

@@ -22,14 +22,14 @@ let root: Root | undefined
 afterEach(async () => { await act(async () => { root?.unmount() }); root = undefined; document.body.innerHTML = '' })
 
 let n = 0
-async function open(game: Game, { db = new NextDatabase(game, `app-${n++}`), at = '/next', extensions = [] as Extension[], files = new Map<string, Uint8Array>() } = {}) {
+async function open(game: Game, { db = new NextDatabase(game, `app-${n++}`), at = '/next', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined } = {}) {
   await act(async () => { root?.unmount() })
   const box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   const { ref, read } = await samplePack(game)
   await db.notes.put({ key: 'settings', value: { text: 'whole', still: true } })
   await act(async () => {
-    root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/next/*', element: createElement(NextApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read },
+    root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/next/*', element: createElement(NextApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read }, ...(sound !== undefined && { sound }),
       open: { db, cloud: false, files: { read: memoryFiles(files), picture: async (p) => p } } }) }))))
   })
   await settle()
@@ -173,6 +173,24 @@ describe('the shell', () => {
     await settle(20)
     expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).played.map((p) => p.answers)).toEqual([{}, { 'battle:opening': 'won' }])
   })
+  it('is silent until sound is switched on: nothing plays, loads or offers a control', async () => {
+    const made = vi.fn(), asked: string[] = []
+    vi.stubGlobal('AudioContext', class { constructor() { made() } })
+    const files = { 'music/title': { path: 'music/title', sha256: '', bytes: 1, seconds: 1 } }
+    let told: boolean | undefined, muted: boolean | undefined
+    const tunes: Extension = { id: 'tunes', layers: async ({ hasSound }) => { told = hasSound; return { sounds: [{ index: { schema: 1, game: 'farm', source: 'stand-in', release: 'r', files }, read: async (p) => { asked.push(p); return new Uint8Array() } }] } } }
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => {
+      const { sound, settings, set } = useNext()
+      muted = settings.muted
+      return createElement('button', { onClick: () => { set({ muted: false }); sound.play('effect/hit'); void sound.load(['music/title']); onDone({ encounter, won: true, fought: [], barSpent: {}, moments: [] }) } }, 'Strike')
+    } }) } }
+    await open('farm', { files: await packed(hers('met', [{ sound: 'music/title' }, { battle: 'b' }, { say: 'her', line: 'Quiet again.' }])), extensions: [tunes, rpg] })
+    await start(); await press('Strike'); await press('Menu')
+    expect(document.querySelector('.ue-settings')?.textContent).toContain('Words appear')
+    expect(document.querySelector('.ue-settings')?.textContent).not.toMatch(/sound|music|places|effects/i)
+    expect({ told, muted, made: made.mock.calls.length, asked }).toEqual({ told: false, muted: true, made: 0, asked: [] })
+    vi.unstubAllGlobals()
+  })
   it('plays music on the title, and hands it back after a fight', async () => {
     const asked: (string | undefined)[] = []
     class Quiet { state = 'running'; currentTime = 0; destination = {}; createGain() { return { gain: { value: 0, setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} } } createOscillator() { return { frequency: {}, connect() {}, start() {}, stop() {} } }
@@ -186,7 +204,7 @@ describe('the shell', () => {
       heard = (slot) => sound.music(slot as `music/${string}`)
       return createElement('button', { onClick: () => { sound.music('music/fight'); onDone({ encounter, won: true, fought: [], barSpent: {}, moments: [] }) } }, 'Strike')
     } }) } }
-    await open('farm', { files: await packed(hers('met', [{ sound: 'music/tender' }, { battle: 'b' }, { say: 'her', line: 'Quiet again.' }])), extensions: [tunes, rpg] })
+    await open('farm', { files: await packed(hers('met', [{ sound: 'music/tender' }, { battle: 'b' }, { say: 'her', line: 'Quiet again.' }])), extensions: [tunes, rpg], sound: true })
     expect(asked).toEqual(['music/title'])
     await start(); await press('Strike')
     expect(line()).toContain('Quiet again.')

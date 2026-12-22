@@ -25,6 +25,14 @@ export interface Sound {
   close(): void
 }
 
+/**
+ * The one switch for music and sound, in all three games. While it's off nothing plays, no sound is downloaded or made, and no
+ * sound control shows. To hear one game while working on it, give its `NextApp` `sound` instead.
+ */
+export const SOUND_ON: boolean = false
+/** What screens get while sound is off: the same calls, and nothing happens. */
+export const SILENT: Sound = { play: () => {}, music: () => {}, air: () => {}, load: async () => {}, volume: () => {}, close: () => {} }
+
 /** Soft made-up sounds, so the interface is never silent before real ones land. */
 const NOTES: Record<string, { hz: number[]; gap: number; length: number; gain: number; shape: OscillatorType }> = {
   'ui/next': { hz: [660], gap: 0, length: 0.05, gain: 0.05, shape: 'sine' },

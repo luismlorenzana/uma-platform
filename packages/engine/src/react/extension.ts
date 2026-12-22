@@ -31,6 +31,8 @@ export interface EarnedProps { heroine: HeroineId; tier: Tier; played: Played; o
 /** What a layer may ask about who and what it draws. Asked as it draws, not before. */
 export interface About {
   game: Game
+  /** False while sound is switched off, so there's no need to load any. */
+  hasSound: boolean
   person: (id: CastId) => Person | undefined
   place: (id: PlaceId) => Place | undefined
   /** Draw her as a friend and never more: no courting pictures, nothing for the bedroom or the beach. */

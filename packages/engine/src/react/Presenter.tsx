@@ -264,7 +264,7 @@ export function Sheet({ title, onClose, wide, children }: { title: string; onClo
 }
 
 export function SettingsRows() {
-  const { settings: s, set, sound } = useNext()
+  const { settings: s, set, sound, hasSound } = useNext()
   const pick = <T extends string>(label: string, now: T, all: readonly (readonly [T, string])[], onPick: (v: T) => void) => (
     <div className="ue-setting"><span>{label}</span><div className="ue-segments" role="group" aria-label={label}>
       {all.map(([value, text]) => <button key={value} type="button" aria-pressed={now === value} onClick={() => { sound.play('ui/move'); onPick(value) }}>{text}</button>)}
@@ -283,11 +283,13 @@ export function SettingsRows() {
     <div className="ue-settings">
       {pick('Words appear', s.text, [['slow', 'Slowly'], ['normal', 'Normally'], ['fast', 'Quickly'], ['whole', 'At once']], (text) => set({ text }))}
       {pick('Movement', s.still ? 'less' : 'full', [['full', 'Full'], ['less', 'Less']], (v) => set({ still: v === 'less' }))}
-      {pick('All sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}
-      {kind('Music', 'music', 'music')}
-      {kind('Places', 'places', 'place')}
-      {kind('Effects', 'effects', 'effect')}
-      {kind('Buttons', 'ui', 'ui')}
+      {hasSound && <>
+        {pick('All sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}
+        {kind('Music', 'music', 'music')}
+        {kind('Places', 'places', 'place')}
+        {kind('Effects', 'effects', 'effect')}
+        {kind('Buttons', 'ui', 'ui')}
+      </>}
     </div>
   )
 }
