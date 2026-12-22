@@ -21,8 +21,21 @@
 - **"Both apps:" requests run here** ([docs/change-protocol.md](docs/change-protocol.md)): change the kit, test it locally in
   the games that use it (their checks and dev servers; never the iOS Simulator, P60), release, then tell each game's
   session to pin it, or pin a game yourself when its session isn't running.
-- **Claude commits and pushes to `main`** in Conventional Commits style (owner, 2026-10-10). Delegated agents use a branch and a pull request. Check `git status` before every commit: no original-game content, and nothing you didn't change (several sessions
-  share this checkout).
+- **Use a branch and pull request** as described in `AGENTS.md`. Use Conventional Commits and check `git status` before
+  committing so you only stage your own work and keep original-game content out of git.
+
+## Start with current files
+
+- Start each task in a fresh Claude Code session. Use the current checkout, the docs named in `AGENTS.md`, and what the
+  owner tells you in the current session. Leave old transcripts and auto-memory files unopened.
+- Use `git status`, working-tree or staged diffs, and branch names to check current changes. Leave git history, including
+  previous file versions and GitHub commit lists, unopened. Apply this to scripts, tools, and subagents too.
+- [Project settings](.claude/settings.json) disable auto memory, local transcript writing, and the startup snapshot of
+  recent commits. They also deny common history lookups through Claude Code tools. For an existing local installation,
+  close the old sessions before clearing the project's saved state. On a CLI with
+  [`claude purge`](https://code.claude.com/docs/en/cli-reference), preview with `claude purge . --dry-run` from the repo
+  root and check the affected project before confirming `claude purge .`. Repeat the cleanup on each machine that has
+  saved this project's sessions.
 
 ## The current work
 
@@ -67,8 +80,7 @@ holds for it:
 ## Autonomy: what you do without asking
 
 The owner gave every session full autonomy to commit, publish and deploy (2026-11-08). Do the work end to end:
-- **Commit and push to `main`**, then watch CI (`gh run watch <id> -R luismlorenzana/uma-platform --exit-status`) and fix
-  forward if it fails.
+- **Open a pull request**, watch CI (`gh pr checks --watch`), and merge after the required checks pass.
 - **Release packages:** a changeset with the change; on `main`, `pnpm version-packages`, commit and push; the release
   workflow publishes. Then tell the games' sessions to pin it, or pin a game yourself (the "Both apps" flow).
 - **Publish master data** with `pnpm release:publish`: `--channel candidate` first, read it back with the client, then
