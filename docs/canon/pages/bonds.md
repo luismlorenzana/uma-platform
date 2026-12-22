@@ -25,8 +25,8 @@
 <div class="step end"><div class="sk">Her ending</div><div class="sn">Hers alone</div><p>Kept in the Journal</p></div>
 </div>
 
-**Ten Heroines stop at Trusted in the new editions** (UC68): the ones drawn as girls in their source games. They get friendship
-and an ending of their own, and no romance.
+**Each Heroine has a complete relationship route.** The authored character’s adult presentation and consent determine
+which relationship scenes she can enter (UC10, UC37, UC68).
 
 ## Her opening (UC54)
 

@@ -19,8 +19,8 @@ export interface CastEntry {
   missing?: RoadStep[]
   dates?: DateOffer[]
   /**
-   * A friend and never more, whichever pack is loaded: no flirting, no dates, no courtship. The story track holds the women
-   * who are drawn as girls in the games they come from, and Life keeps to it.
+   * The authored portrayal is marked ineligible for courtship. Life keeps the relationship at friendship,
+   * whichever pack is loaded.
    */
   held?: true
   /** There's no first scene for her yet, so nobody offers to introduce her. */

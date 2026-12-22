@@ -52,7 +52,7 @@ always makes the move.
 | **The ceiling: the notch** | The Farm's register (W85-2, W87-2), at full every night. The door closes and the window stays open: desire said plainly, kisses, touch, undoing as an action, her ears and tail as tells. The night fades at the threshold, and the morning tells it by implication |
 | **The notch's beats** | Every Ember night reaches at least two: off a shoulder; under the hem at her back or waist; her tail or ears; legs over or around yours; down together onto the bed |
 | **Not tonight** | You can answer "not tonight". She takes it lightly, and the date still counts as a talk |
-| **Never** | Anatomy, nudity, an act or its sounds, climax, slang, restraint, youth words, children, a counted age. Every woman is an adult; her invitation is her yes, and she can always change her mind (UC10) |
+| **Never** | Anatomy, nudity, an act or its sounds, climax, slang, restraint, youth words, children, a counted age. Romantic content portrays clearly adult characters in writing and art. Her invitation is her yes, and she can always change her mind (UC10, UC68) |
 
 ## How to tell the books apart in one scene
 

@@ -3,8 +3,8 @@
 > **Status: second pass, 18 December 2026.** It carries the owner's first notes (UC28–UC43). The three books now share
 > one enemy roster on one ladder: Queen, Herald, Lieutenant. Every game has two halves, and only the bond half runs on
 > the calendar. Romance powers battle through a romance bar. The player follows one rule. Single Soul Uma is the Prism,
-> nobody is friends-only, and every book works in one folder layout. Every call is decided and open to change. The
-> sources are in `uma-platform/docs/canon/pages/`, in git (UC59), and a copy of these pages sits in every game's folder. The owner's smaller
+> each Heroine has her own relationship route, and every book works in one folder layout. Every call is decided and
+> open to change. The sources are in `uma-platform/docs/canon/pages/`, in git (UC59), and a copy of these pages sits in every game's folder. The owner's smaller
 > notes followed (UC44–UC47): a hub and five homes in every game, one fan-service heat at the Farm's notch, dates that
 > end in a night in every game (Ember every time, and she makes the move, UC48), and "Heroines" as the word for the playable women.
 > On 21 December the owner matched the road with each Heroine across the games (UC54–UC57) and locked the first full
@@ -21,8 +21,8 @@
 
 - **Three pillars, three books, three story sessions (UC1).** One shared canon, copied into every game's folder (UC39).
 - **One cast, one party list, one web (UC3–UC5).** The same 200 **Heroines** (UC47; Uma is their people), the same 40
-  parties, the same relationship picks and sisters in every book. **Every woman is a romance route,** by her own yes,
-  and every one is an adult (UC37). In the new editions, the ten drawn as girls in their source games are friends only (UC68).
+  parties, the same relationship picks and sisters in every book. **Every Heroine has her own relationship route** (UC37). We author adult characters and original adult designs
+  for each world (UC9, UC68). Courtship follows the character’s adult portrayal and consent (UC10).
 - **Three voices (UC61).** The Farm is a fond, nosy neighbour, Quest a tavern storyteller, Cyberpunk an open channel
   ([voices](voice.md)). She stays herself in all three.
 - **One roster in five groups (UC60).** The 200 are the Ranker's **UMA, GEN, HSR, WUWA and ZZZ**, 40 each. No Heroine is a
