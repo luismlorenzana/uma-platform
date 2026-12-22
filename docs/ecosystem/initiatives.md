@@ -9,7 +9,7 @@
 
 | Initiative | State | Carried by | Waits on |
 |---|---|---|---|
-| **0. The rebuild** ([tracks and board](program.md)) | All three first fights play, and the next milestone in each; `/next` is in a pull request in every game | Eight Claude sessions, tracked by the program session | Nothing |
+| **0. The rebuild** ([tracks and board](program.md)) | **Paused** on 22 December, on the owner’s word ([where it stopped](paused/README.md)) | Nobody | The owner |
 | **1. The two-party release** | Every game has the code live; all three books handed back on 21 December | The three book sessions, then the three games | A story review of 24 openings and endings, then Standard Art approval |
 | **2. The canon cutovers** | Every title opens the new edition; old save uploads are off or being switched off | The three game sessions | A signed-in check on the installed app |
 | **3. The three books** | Cyberpunk's sync is accepted; the Farm's and Quest's whole-book runs are open | ChatGPT writes; the book sessions review | Their open packets |

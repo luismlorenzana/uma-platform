@@ -30,8 +30,8 @@ this Mac, if it's there; they're never in git.
 |---|---|
 | `node scripts/check.ts [game]` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met |
 | `node scripts/build.ts` | Checks, then writes one pack a game into `dist/<game>/`, in the layout [contracts version 1](../../docs/ecosystem/contracts.md) serves |
-| `… --names` | Adds the 200 names, so a game can offer them and uses the shared road. About 800 KB per game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
-| `… --roster` | Makes a road out to each of them instead, with her four friends' real names: about 25 MB a game. For an engine that can't lend a road. **Private too** |
+| `… --names` | Includes the private roster with shared opening and battle scenes. Never commit it |
+| `… --roster` | Also personalizes the shared scenes with party members’ names. Private output |
 | `… --out <folder>` | Writes somewhere else. Copy `<folder>/<game>` into a game's git-ignored `content/next/` to play it there |
 | `node scripts/shares.ts <game> [friends]` | Which scenes carry the most narration |
 
@@ -66,12 +66,12 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 |---|---|
 | `person/<id>`, `place/<id>` | This pack's own people and places, plus `person/anyone` and `person/ally1` to `ally4`, with invented names |
 | `heroine/anyone/<piece>` | The road, made out to nobody |
-| `heroine/<id>/<piece>` | The same road made out to her, with `--roster`. |
+| `heroine/<id>/<piece>` | Shared opening and battle scenes for a named character |
 | `…/date/<n>` | The calendar's card, with Life's `kind`. Beside it: `/together` (the evening), `/invite` (she asks), then `/night` and `/morning`, or `/not-tonight` |
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
-| `hold/stand-in` | Pack relationship eligibility metadata required by the engine to lend the shared road |
+| `hold/stand-in` | Portrayal restrictions for the named roster |
 
 uma-engine 0.3 does the three things a pack leans on: it makes `heroine/anyone` out to whoever has no piece of her own, honours the
 hold, and answers `tier/<tier>` from what her scenes have earned, stand-in or authored.
@@ -92,8 +92,7 @@ Somebody else always says the word, once, and never with a number. She never cou
 
 ## Who gets the road
 
-The stand-in courtship route follows the canon’s adult portrayal and consent standard (UC10, UC68). Content eligibility
-applies to the character as authored and depicted in the game.
+The complete story is an anonymous sample. Named packs include shared opening and battle scenes only. Author review of the portrayal and consent rules (UC10, UC68) is required before offering courtship.
 
 ## Uma Cyberpunk before the ship arrives
 

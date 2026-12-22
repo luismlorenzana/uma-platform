@@ -29,8 +29,9 @@ describe.each(GAMES)('%s', (game) => {
     const read = memoryFiles(files)
     expect(await readPointer(read, 'stand-in')).toEqual(ref)
     const library = openLibrary(await openLayer(ref, read, game), undefined)
-    expect((await library.find('heroine/actor-0/date/1/night', 'scene'))?.source).toBe('stand-in')
-    expect(await library.find('heroine/actor-0/perk/true-love', 'line')).toBeDefined()
+    expect(await library.find('heroine/actor-0/date/1/night', 'scene')).toBeUndefined()
+    expect(await library.find('heroine/actor-0/perk/true-love', 'line')).toBeUndefined()
+    expect(await library.find('heroine/actor-0/opening-1', 'scene')).toBeDefined()
     expect((await library.person('actor-0'))?.name).toBe('Invented 0')
   })
 
@@ -56,13 +57,17 @@ describe.each(GAMES)('%s', (game) => {
     expect(JSON.stringify(gathering)).not.toMatch(/ally\d/)
     expect(JSON.stringify(pieces.filter((piece) => piece.id.startsWith('heroine/actor-0/')))).not.toContain('fact/anyone')
   })
-  it('can carry everyone’s name and one road between them', async () => {
+  it('limits named packs to shared scenes with or without personalized allies', async () => {
     const shared = packPieces(road, roster, false)
     expect(shared.filter((piece) => piece.kind === 'person' && 'party' in piece.data)).toHaveLength(roster.length)
-    expect(new Set(shared.filter((piece) => piece.id.startsWith('heroine/')).map((piece) => piece.id.split('/')[1]))).toEqual(new Set(['anyone']))
+    expect(shared.some(({ id }) => id.startsWith('heroine/anyone/'))).toBe(false)
     const { ref, files } = await compile(road, roster, false)
     const library = openLibrary(await openLayer(ref, memoryFiles(files), game), undefined)
-    expect((await library.find('heroine/actor-0/met', 'scene'))?.data.cast).toContain('actor-0')
+    expect((await library.find('heroine/actor-0/opening-1', 'scene'))?.data.cast).toContain('actor-0')
+    expect(await library.find('heroine/actor-0/courtship', 'scene')).toBeUndefined()
+    expect(await library.find('heroine/unlisted/courtship', 'scene')).toBeUndefined()
+    await library.meet()
+    expect(library.friendsOnly('actor-0')).toBe(true)
   })
   it('asks the engine about her tier, so her real story’s tiers count as well', () => {
     const season = roadFor(road).filter((piece) => piece.kind === 'scene' && JSON.stringify(piece.data).includes('"when":"tier/dating"'))
@@ -84,7 +89,11 @@ describe.each(GAMES)('%s', (game) => {
     expect(named.length).toBeGreaterThan(0)
     expect(named.every((step) => 'say' in step && step.say !== 'her')).toBe(true)
   })
-  it('keeps a date’s evening and her asking apart, as the calendar plays them', () => {
+  it('keeps date scenes in the anonymous sample and does not lend them to named characters', async () => {
+    const { ref, files } = await compile(road)
+    const library = openLibrary(await openLayer(ref, memoryFiles(files), game), undefined)
+    expect(await library.find('heroine/anyone/date/1/night', 'scene')).toBeDefined()
+    expect(await library.find('heroine/unlisted/date/1/night', 'scene')).toBeUndefined()
     const at = (id: string) => roadFor(road).find((piece) => piece.id === `heroine/anyone/date/1${id}`)
     expect(at('')?.kind).toBe('date')
     expect((at('/together')!.data as Scene).steps.length).toBeGreaterThan(8)

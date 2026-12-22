@@ -1,9 +1,7 @@
 # The rebuild · tracks and board
 
-> **Status: 21 December 2026, under way (P260).** The owner asked for parallel tracks: one technical base for the three
-> games, stand-in story and art so everything is playable now, top-tier relationships and calendar, and a real RPG in each
-> game. This page is the plan and the live board. **Only the program session (the main one) edits it.** The technical
-> rules every track shares are in [contracts](contracts.md).
+> **Status: paused on 22 December 2026 (P276), on the owner’s word.** Nothing is running. [Where it stopped](paused/README.md) says
+> what’s saved, what’s live and what to fix first. The rest of this page is as it was at the pause. P260 started it on 21 December.
 
 ## The short answer
 
