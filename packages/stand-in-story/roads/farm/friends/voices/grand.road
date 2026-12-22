@@ -1,0 +1,132 @@
+% Uma Farm · the friendship road's first scenes, for a grand one. She announces. She has never made a mistake, only a precedent.
+% She's splendid company, and she can't say that nobody came, so she'll tell you what a good evening it was for the chairs.
+
+# met | A club for no reason
+@sound music/street
+@if piece/opening-2 = played
+  You saved a street together. She took a bow for it, and then she took one for you, since you were slow about yours.
+There's a poster on Lamp Nine. It says *CLUB*. Under that it says *THURSDAYS*, and round the edge there's glitter, applied by somebody who doesn't believe that there's such a thing as enough.
+{her}'s in front of it with her arm out, and there are two women and a dog waiting for the tram, so it'll have to do.
+her: I declare this poster *open*!
+The poster comes down on her head.
+There's a silence. She lifts up one corner, and looks out at the street from underneath.
+her: It wished to be nearer the people.
+? about
+- what | Ask what the club's for.
+  her: For! Is the sunset *for* something? It's a club, my dear Mayor. One attends it.
+- who | Ask who else is in it.
+  her: The membership's extremely exclusive.
+  You ask how exclusive.
+  her: You're looking at her.
+ockley: It's two to a club, dear! It's in the bylaws!
+her: A *formality*, Mrs. Ockley!
+The tram comes. It takes the two women, and it takes the dog. She keeps her arm up until it's gone round the bend, and then she has to do something with it, so she straightens the lamp.
+her: They were overcome. It takes people that way. You, I notice, are still here. And you've read it. You've read it to the *end*.
+? join
+- join | Ask where you sign.
+  her: *There!* I said that somebody would! I said so to the coal man! Where's my good pen?
+- rules | Ask to hear the rules first.
+  her: Rule the first! *All may come.* Rule the second! *None need be good at anything.* I'm rather proud of the second. I had to rise above myself.
+You sign. It's an enormous book, with gold on the corners. Her own name takes up most of a page. She looks at yours, underneath, and for once in her life she can't seem to find the next thing to say.
+her: That's... Yes. That looks very well there.
+Then she sweeps off up the road, waving to people who hadn't waved. She sweeps back again. She's got your badge, and it's on a small cushion.
+her: Seven o'clock! Do be *prompt*! There'll be a crush!
+@earn tier/met
+
+# friend-1 | The first Thursday
+@place assembly
+@sound music/kitchen
+There are twelve chairs in a circle, and a thirteenth, with arms, at what she calls the head of it. You've never seen a circle with a head before. She's standing next to it, with a hand on the back, as if she's having her portrait done.
+her: Welcome! Welcome, all!
+You look behind you.
+Seven o'clock goes by. She stays in position. At ten past, she changes hands.
+her: The great are always *late*.
+? wait
+- open | Say you'd better open the meeting.
+  her: Quite right. One mustn't reward them. I hereby... Would you mind sitting a bit further round? You'll look like more.
+- urn | Ask how you work the urn.
+  her: One simply commands it.
+  She commands it. It screams. She's behind you before you've turned round, and she says afterwards that somebody has to guard the retreat.
+her: And now, the *programme*!
+There isn't a programme. You can see her look for it, all round the ceiling. So you turn over your chair, to see where it was made. There's gum on it.
+her: On *mine*? Never. I chose that chair myself.
+There's gum on hers. There are two sorts. She's appalled, and then she's fascinated, and then she's on her knees with her sleeves shoved up, doing the lot of them, and announcing the scores.
+After that it's the tea trolley. She rides, and you push, and she takes the salute from all twelve chairs. You each give a talk, on a subject out of a hat, and she draws *Spoons*. She doesn't care for it. She's going to put it back. Then she does eleven minutes, and there's a death in it, and by the end you'd both follow a spoon anywhere.
+Miss Tibbett puts her head in. She's the one with the keys.
+tibbett: Time, please! ...Is that my trolley, with a *flag* on it?
+her: It was, madam. It's *history's* now.
+She puts the chairs away herself. She won't be helped, and then she will. At the last one she stops being anybody in particular.
+her: I'd written an address. For the crowd. There's a part where I wait for them to finish clapping.
+? list
+- see | Ask to hear it.
+  She does you the first line. It's *Friends*. She looks at it.
+  her: It needs work. It says *friends* a great many times. I think it'd be quite long enough with one.
+- next | Ask what's on next week.
+  her: Next week! Next week, we *expand*!
+  She says it to the hall. It's got a very good echo, and it says it back, and she looks as pleased as if it had joined.
+@earn tier/friend
+
+# talk/met/1 | The badge
+her: Halt! Let me look at you. Yes. *That's* how it should be worn.
+It's a milk bottle top with a pin through it. It says *2*. She's given it a ribbon.
+? badge
+- proud | Tell her the whole council wants one.
+  her: Naturally they do. I've struck forty. They may queue.
+- salute | Ask if there's a salute.
+  There are four. There's one for mornings. She does you the whole set, on the corner, and a tram driver does the third one back by mistake.
+  her: You see? It *spreads*.
+
+# talk/met/2 | Rule four
+her: Hear this! Rule the fourth! *A member may depart at will, and no one shall cry, so soon?*
+You say that's a good rule.
+her: I've left some very fine parties by the window.
+? rule
+- five | Offer her a rule five.
+  Yours is about not having to dance. She's shocked. She dances beautifully. She thinks it over for the length of the street.
+  her: It's a *noble* rule. It's not for me. I'll sign it for the others.
+- test | Test it. Go home.
+  You say well, you're off. She draws herself up. She draws a very big breath, and holds it, and goes slowly pink.
+  her: I am remarking on *nothing*!
+
+# talk/met/3 | What you're good at
+her: Every member has a gift. I've got several. What's yours?
+? good
+- nothing | Tell her you can't think of anything.
+  her: Then it's a *large* one. The little ones show straight away.
+- maps | Tell her you're good at folding maps.
+  She sends for a map. She gathers a crowd, and it's three people and a pram. You fold it, and she leads the applause, and it's a while before anybody's allowed to stop.
+She then informs you that you do an owl. You say that you don't. It's not really up to you, by this time, with the pram looking. It turns out that you do a very good owl.
+
+# talk/met/4 | Four pigeons
+her: Behold the council!
+There are four pigeons on the wire. She's given them all offices. There's Mrs. Ockley, who's the Treasury, with her chest out.
+her: And you're the end one. Alderman. He governs with his whole heart, and he's left something on the stove.
+% he = the pigeon called Alderman
+? pigeon
+- hers | Ask which one's her.
+  her: I? Up *there*? I'm the hand that throws the bun!
+- name | Ask why he's called Alderman.
+  her: I made him one. It was a wet Monday, and he looked as if he could do with it.
+
+# talk/met/5 | Geoffrey
+% he = Geoffrey the pigeon
+There's a pigeon on the step of {work}, dead in the middle. {her}'s on the pavement, with a broom held like a flag, waiting to be let in.
+her: That's Geoffrey. We've had *words*. Don't let him see that you've got a sandwich.
+? pigeon
+- bow | Bow to Geoffrey.
+  Geoffrey bows back. Then he moves over. It's about an inch, but he does move over.
+  her: To *you*? I've curtsied to that bird! I've done it in the *rain*!
+- look | Look Geoffrey right in the eye.
+  He takes the sandwich. He takes it off you quite slowly, and walks away with it, up the middle of the road, and a tram stops for him.
+  her: You must admit he's got presence.
+
+# talk/met/6 | What people are saying
+her: The whole town's ringing with it. You and the *goat*!
+There wasn't a goat.
+her: At two in the morning! By the horns! And it wept, and you forgave it, and it's gone into the church!
+? goat
+- deny | Tell her there wasn't any goat.
+  She's quiet for a moment. It's a real blow.
+  her: What, not any? Could we say that it got away?
+- grow | Tell her it was two goats.
+  her: *Two!* Oh, that's far better. One's an incident. Two's an *army*. Leave it with me.

@@ -26,10 +26,10 @@ function loadFriends(game: Game, main: readonly ParsedPiece[], cast: ReadonlySet
   return [...parseRoad(own.join('\n'), file, cast), ...shared]
 }
 
-/** Each temperament's own version of a scene, as far as they're written. */
+/** Each temperament's own version of a friendship scene, as far as they're written. */
 function loadVoices(game: Game, cast: ReadonlySet<string>): Partial<Record<Voiced, ParsedPiece[]>> {
   return Object.fromEntries(VOICED.flatMap((temper) => {
-    const file = `roads/${game}/voices/${temper}.road`
+    const file = `roads/${game}/friends/voices/${temper}.road`
     return existsSync(join(ROOT, file)) ? [[temper, parseRoad(readFileSync(join(ROOT, file), 'utf8'), file, cast)]] : []
   }))
 }

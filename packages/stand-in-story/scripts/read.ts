@@ -25,6 +25,7 @@ function data() {
       pieces: byId(road.pieces),
       friends: {
         beats: [...beats(road.game).filter(served), ...friendBeats(road.game)], pieces: byId([...road.pieces.filter(served), ...friends]),
+        voices: Object.fromEntries(Object.entries(road.voices ?? {}).map(([temper, pieces]) => [temper, byId(pieces)])),
         measures: measure(friends.map((piece) => piece.scene.steps)), days: { tells: road.friendDays?.tells ?? [], news: road.days?.news ?? [] },
       },
     }

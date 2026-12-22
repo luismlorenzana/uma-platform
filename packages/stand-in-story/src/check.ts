@@ -75,12 +75,12 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book (UC13)`)
   }
 
-  checkVoices(road, wanted, byId, add)
-  for (const temper of VOICED) if (road.voices?.[temper]?.length) findings.push(...measured(game, book, road.voices[temper], `the ${temper} voice`))
   if (road.friends) {
     checkFriends(road, add)
     if (road.friendDays) checkDays(road.friendDays, foreign, (id, rule, detail) => add(`friends/${id}`, rule, detail), true)
     findings.push(...measured(game, book, road.friends, 'the friendship road'))
+    checkVoices(road, add)
+    for (const temper of VOICED) if (road.voices?.[temper]?.length) findings.push(...measured(game, book, road.voices[temper], `the ${temper} voice`, 5))
   }
   if (road.days) checkDays(road.days, foreign, add)
 
@@ -90,29 +90,34 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
 }
 
 /** voice.md's numbers, over a whole road. */
-function measured(game: Game, book: Book, pieces: readonly ParsedPiece[], where: string): Finding[] {
+function measured(game: Game, book: Book, pieces: readonly ParsedPiece[], where: string, looser = 0): Finding[] {
   const found: Finding[] = []
   const add = (detail: string) => found.push({ game, piece: where, rule: 'voice', detail })
   const scenes = pieces.map((piece) => piece.scene.steps), measures = measure(scenes), target = TARGETS[game]
+  // One woman may say less than her book does on average, or more. All of them together may not.
+  const [least, most] = [target.line[0] - looser, target.line[1] + looser / 2]
   const percent = (value: number) => `${(value * 100).toFixed(1)}%`
   if (measures.narration < target.narration[0] || measures.narration > target.narration[1]) add(`narration is ${percent(measures.narration)}, not ${percent(target.narration[0])}–${percent(target.narration[1])}`)
-  if (measures.line < target.line[0] || measures.line > target.line[1]) add(`the average spoken line is ${measures.line.toFixed(1)} words, not ${target.line.join('–')}`)
+  if (measures.line < least || measures.line > most) add(`the average spoken line is ${measures.line.toFixed(1)} words, not ${least}–${most}`)
   if (measures.short < target.short) add(`${percent(measures.short)} of spoken lines are eight words or fewer, not ${percent(target.short)}`)
   if (measures.iCan > MOST_I_CAN) add(`${percent(measures.iCan)} of lines open "I can"`)
   for (const { phrase, count } of repeats(scenes, MOST_REPEATS)) if (count > 10 || !book.refrains?.includes(phrase)) add(`"${phrase}" is said ${count} times`)
   return found
 }
 
-/** A temperament's version of a scene: the same scene to everyone else, so nothing that asks about it later can tell them apart. */
-function checkVoices({ book, pieces, voices = {} }: Road, wanted: Map<string, Beat>, byId: Map<string, ParsedPiece>, report: (piece: string, rule: string, detail: string) => void) {
-  const shape = (piece: ParsedPiece) => [...walk(piece.scene.steps)].flatMap((step) => ('choice' in step ? [`? ${step.choice}: ${step.options.map((option) => option.id).join(', ')}`] : 'earn' in step ? [step.earn] : 'battle' in step ? ['battle'] : [])).join(' · ')
+/** A temperament's version of a friendship scene. It's the same scene to everyone else, so nothing that asks about it later can tell. */
+function checkVoices({ game, book, pieces, friends = [], voices = {} }: Road, report: (piece: string, rule: string, detail: string) => void) {
+  const sheet = new Map(friendBeats(game).map((beat) => [beat.id, beat])), theirs = new Map(friends.map((piece) => [piece.id, piece]))
+  const known = new Map([...pieces.filter((piece) => /^(opening-\d|gathering)$/.test(piece.id)), ...friends].map((piece) => [piece.id, piece]))
+  const shape = (piece: ParsedPiece) => [...walk(piece.scene.steps)].flatMap((step) => ('choice' in step ? [`? ${step.choice}: ${step.options.map((option) => option.id).join(', ')}`] : 'earn' in step ? [step.earn] : [])).join(' · ')
   const said = (piece: ParsedPiece) => [...walk(piece.scene.steps)].flatMap((step) => ('say' in step && step.say === 'her' && words(step.line).length > 3 ? [words(step.line).join(' ').toLowerCase()] : []))
-  const heard = new Map(pieces.flatMap((piece) => said(piece).map((line) => [line, 'bold'] as [string, string])))
+  const heard = new Map(friends.flatMap((piece) => said(piece).map((line) => [line, 'bold'] as [string, string])))
   for (const temper of VOICED) for (const piece of voices[temper] ?? []) {
     const add = (_: string, rule: string, detail: string) => report(`${temper}/${piece.id}`, rule, detail)
-    const beat = wanted.get(piece.id), everyones = byId.get(piece.id)
-    if (!beat || !everyones) { add(piece.id, 'unknown', "isn't on the beat sheet"); continue }
-    checkPiece(piece, beat, book, byId, add)
+    const beat = sheet.get(piece.id), everyones = theirs.get(piece.id)
+    if (!beat || !everyones) { add(piece.id, 'unknown', "isn't on the friendship road's beat sheet"); continue }
+    checkPiece(piece, beat, book, known, add)
+    checkRomance(piece, add)
     if (shape(piece) !== shape(everyones)) add(piece.id, 'shape', `its choices are "${shape(piece)}", and everyone else's are "${shape(everyones)}"`)
     if (piece.scene.place !== everyones.scene.place) add(piece.id, 'shape', `it's set in ${piece.scene.place}, and everyone else's in ${everyones.scene.place}`)
     for (const line of said(piece)) {
@@ -120,6 +125,13 @@ function checkVoices({ book, pieces, voices = {} }: Road, wanted: Map<string, Be
       heard.set(line, temper)
     }
   }
+}
+
+/** Nothing in a friendship scene may be read as romance. */
+function checkRomance(piece: ParsedPiece, add: (piece: string, rule: string, detail: string) => void) {
+  for (const step of walk(piece.scene.steps)) if ('say' in step && COURTING.includes(step.mood ?? '')) add(piece.id, 'romance', `[${step.mood}] has no place on this road`)
+    else if ('when' in step && step.when === 'tier' && ['dating', 'true-love'].includes(step.is ?? '')) add(piece.id, 'romance', `${step.is} is a tier this road never reaches`)
+  for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) { const hit = ROMANCE.exec(text); if (hit) add(piece.id, 'romance', `"${hit[0]}" has no place on this road`) }
 }
 
 function checkFriends({ game, book, pieces, friends = [] }: Road, report: (piece: string, rule: string, detail: string) => void) {
@@ -131,9 +143,7 @@ function checkFriends({ game, book, pieces, friends = [] }: Road, report: (piece
     const beat = sheet.find((entry) => entry.id === piece.id)
     if (!beat) { add(piece.id, 'unknown', "isn't on the friendship road's beat sheet"); continue }
     checkPiece(piece, beat, book, byId, add)
-    for (const step of walk(piece.scene.steps)) if ('say' in step && COURTING.includes(step.mood ?? '')) add(piece.id, 'romance', `[${step.mood}] has no place on this road`)
-      else if ('when' in step && step.when === 'tier' && ['dating', 'true-love'].includes(step.is ?? '')) add(piece.id, 'romance', `${step.is} is a tier this road never reaches`)
-    for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) { const hit = ROMANCE.exec(text); if (hit) add(piece.id, 'romance', `"${hit[0]}" has no place on this road`) }
+    checkRomance(piece, add)
   }
 }
 

@@ -3,11 +3,12 @@ import { checkPieces, memoryFiles, MOODS as ENGINE_MOODS, openLayer, openLibrary
 import { describe, expect, it } from 'vitest'
 import { beats, friendBeats } from '../src/beats.ts'
 import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
-import { GAMES, MOODS, SOUND, type Scene } from '../src/contracts.ts'
+import { GAMES, MOODS, SOUND, type Piece, type Scene } from '../src/contracts.ts'
 import { DAY_MOODS, NEWS } from '../src/days.ts'
 import { CLEARED, HOLD, isFriend, isRomance } from '../src/hold.ts'
 import { loadRoad } from '../src/load.ts'
 import { walk } from '../src/parse.ts'
+import type { Temper } from '../src/tempers.ts'
 import { ALLIES, TOKENS } from '../src/tokens.ts'
 
 const held = HOLD.heroines[0]!
@@ -103,6 +104,17 @@ describe.each(GAMES)('%s', (game) => {
       for (const name of ['courtship', 'true-love', 'date/1/together', 'date/1/night']) expect(await library.find(`heroine/${id}/${name}`, 'scene')).toBeUndefined()
     }
   }, 30_000)
+  it('tells a friendship scene in her temperament, and changes nothing anybody could ask about', () => {
+    const plain = new Map(roadFor(road, { id: held }).map((piece) => [piece.id, piece]))
+    const asked = (piece?: Piece) => [...walk((piece!.data as Scene).steps)].flatMap((step) => ('choice' in step ? [step.choice, ...step.options.map((option) => option.id)] : 'earn' in step ? [step.earn] : []))
+    for (const [temper, pieces] of Object.entries(road.voices ?? {})) {
+      const hers = new Map(roadFor(road, { id: held, temper: temper as Temper }).map((piece) => [piece.id, piece]))
+      expect([...hers.keys()]).toEqual([...plain.keys()])
+      expect([...hers].filter(([id, piece]) => JSON.stringify(piece) !== JSON.stringify(plain.get(id))).map(([id]) => id.split('/').slice(2).join('/')).sort()).toEqual(pieces.map(({ id }) => id).sort())
+      for (const { id } of pieces) expect(asked(hers.get(`heroine/${held}/${id}`))).toEqual(asked(plain.get(`heroine/${held}/${id}`)))
+      expect(roadFor(road, { id: CLEARED[0]!, temper: temper as Temper })).toEqual(roadFor(road, { id: CLEARED[0]! }))
+    }
+  })
   it('won’t make a pack with somebody nobody has judged', () => {
     expect(() => packPieces(road, [{ id: 'somebody-new', name: 'New', party: 1 }])).toThrow('Nobody has judged somebody-new')
   })

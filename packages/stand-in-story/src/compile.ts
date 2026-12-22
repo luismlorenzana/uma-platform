@@ -21,10 +21,10 @@ export const TRIAL = 'trial-'
 export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string }
 
 /** The scenes her temperament has its own version of. */
-const voiced = (road: Road, { id, temper = temperOf(id) }: RoadFor) => (temper === 'bold' || isFriend(id) ? [] : road.voices?.[temper] ?? [])
+const voiced = (road: Road, { id, temper = temperOf(id) }: RoadFor) => (temper === 'bold' || !isFriend(id) ? [] : road.voices?.[temper] ?? [])
 
-/** Her whole road, as the engine's pieces: her temperament's version of a scene, or everyone's. A held Heroine gets what the hold
- *  serves, then the friendship road. */
+/** Her whole road, as the engine's pieces. A held Heroine gets what the hold serves, then the friendship road, in her temperament's
+ *  version where there is one. */
 export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   const { book, game } = road
   const friend = isFriend(who.id)
@@ -89,7 +89,7 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
 /**
  * Every piece of one game's stand-in pack: its people, its places and the road. With a roster, everyone's name too, and with
  * `each` a road made out to each of them. Without `each`, the engine (0.3.0) makes `heroine/anyone` out to whoever has none,
- * and a Heroine carries only what's hers: the friendship road if she's held, or the scenes written for her temperament.
+ * and only a held Heroine carries a road of her own.
  */
 export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
   const { book } = road
@@ -100,16 +100,13 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each
     { id: 'person/anyone', kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
     ...ALLIES.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name: book.silent.allies[id] } })),
     ...book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id)).map(({ id, name }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name } })),
-    ...roster.map(({ id, name, party, home, work }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work, ...(!isFriend(id) && { temperament: temperOf(id) }) } })),
+    ...roster.map(({ id, name, party, home, work }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work } })),
   ]
   const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
   const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
-  const roads = roster.map((her) => {
+  const roads = roster.filter(({ id }) => each || isFriend(id)).map((her) => {
     const four = roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4)
-    const who: RoadFor = { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) }
-    if (each || isFriend(her.id)) return roadFor(road, who)
-    const hers = new Set(voiced(road, who).map(({ id }) => `heroine/${her.id}/${id}`))
-    return hers.size ? roadFor(road, who).filter(({ id }) => hers.has(id)) : []
+    return roadFor(road, { id: her.id, allies: Object.fromEntries(four.map((other, i) => [ALLIES[i]!, { id: other.id, name: other.name }])) })
   })
   return [...people, ...places, ...news, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
 }

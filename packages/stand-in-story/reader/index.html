@@ -80,12 +80,14 @@ const PRONOUNS = { they: ['they', 'them', 'their'], she: ['she', 'her', 'her'], 
 const keep = (key, value) => { try { localStorage.setItem('stand-in-' + key, value) } catch {} }
 const kept = (key) => { try { return localStorage.getItem('stand-in-' + key) } catch { return null } }
 
-const who = { heroine: kept('heroine') ?? '', road: kept('road') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Ash', pronouns: kept('pronouns') ?? 'they' }
+const who = { heroine: kept('heroine') ?? '', road: kept('road') ?? '', temper: kept('temper') ?? '', her: kept('her') ?? 'Marigold', work: kept('work') ?? '', place: kept('place') ?? '', season: Number(kept('season') ?? 1), name: kept('name') ?? 'Ash', pronouns: kept('pronouns') ?? 'they' }
 let game = 'farm', mode = 'play', piece = 'opening-1'
 const state = { played: {}, choices: {}, tier: {} }
 // The ten on data.hold play the friendship road. With nobody picked, the Road box at the top chooses.
 const friends = () => (who.heroine ? data.hold.heroines.includes(who.heroine) : who.road === 'friends')
-const road = () => { const found = data.roads.find((r) => r.game === game); return friends() ? { ...found, ...found.friends } : found }
+// On the friendship road, a temperament has its own version of some scenes. The rest are everyone's.
+const voice = (found) => found.friends.voices[who.temper] ?? {}
+const road = () => { const found = data.roads.find((r) => r.game === game); return friends() ? { ...found, ...found.friends, pieces: { ...found.friends.pieces, ...voice(found) } } : found }
 const gameState = (key) => (state[key][game + friends()] ??= key === 'tier' ? (friends() ? 'trusted' : 'dating') : {})
 
 // The road as a player would meet it: scenes in order, with everyday pieces between them.
@@ -185,7 +187,7 @@ function play() {
   if (!now.choice && !now.end) { phone.onclick = advance }
   phone.onkeydown = (event) => { if ((event.key === ' ' || event.key === 'Enter') && event.target === phone && !now.choice && !now.end) { event.preventDefault(); advance() } }
   const beat = road().beats.find((b) => b.id === piece)
-  return el('div', {}, phone, el('p', { className: 'under', textContent: `${piece} · ${beat.does}` }))
+  return el('div', {}, phone, el('p', { className: 'under', textContent: `${piece} · ${beat.does}${friends() && voice(road())[piece] ? ` · her own version, ${who.temper}` : ''}` }))
 }
 
 function written(steps) {
@@ -268,13 +270,14 @@ function render() {
   if (mode === 'play' && had) $('view').querySelector('.choices button, .phone')?.focus({ preventScroll: true })
 }
 function form() {
-  const field = (key, label, input) => { input.oninput = input.onchange = () => { who[key] = key === 'season' ? Number(input.value) : input.value; keep(key, input.value); if (key === 'heroine') form(); if (key === 'heroine' || key === 'road') go({}); else render() }; return el('label', {}, label, input) }
+  const field = (key, label, input) => { input.oninput = input.onchange = () => { who[key] = key === 'season' ? Number(input.value) : input.value; keep(key, input.value); if (key === 'heroine' || key === 'road') form(); if (key === 'heroine' || key === 'road' || key === 'temper') go({}); else render() }; return el('label', {}, label, input) }
   const options = (list, value) => { const select = el('select'); for (const [id, text] of list) select.append(el('option', { value: id, textContent: text, selected: String(id) === String(value) })); return select }
   const { book } = road()
   $('who').replaceChildren(
     data.roster.length ? field('heroine', 'Heroine', options([['', 'Anyone'], ...data.roster.map((r) => [r.id, r.name]).sort((a, b) => a[1].localeCompare(b[1]))], who.heroine)) : null,
     who.heroine ? '' : field('her', 'Her name', el('input', { value: who.her })),
     who.heroine ? '' : field('road', 'Road', options([['', 'Romance'], ['friends', 'Friendship']], who.road)),
+    friends() ? field('temper', 'Temperament', options([['', 'Bold'], ['cool', 'Cool'], ['gentle', 'Gentle'], ['grand', 'Grand'], ['sly', 'Sly']], who.temper)) : '',
     field('work', 'Her work', el('input', { value: who.work, placeholder: book.silent.work })), field('place', 'Her place', el('input', { value: who.place, placeholder: values().place })),
     field('season', 'Season', options(book.seasons.map((s, i) => [i + 1, s]), who.season)), field('name', 'You', el('input', { value: who.name })), field('pronouns', 'Pronouns', options([['they', 'they'], ['she', 'she'], ['he', 'he']], who.pronouns)))
 }

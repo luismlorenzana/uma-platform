@@ -1,6 +1,5 @@
 // The shapes are the engine's (docs/ecosystem/contracts.md, version 1). This file adds only what a road's source needs.
 import type { Earned, Line, Mood, Scene, Step } from '@luismlorenzana/uma-engine'
-import type { Temper } from './tempers.ts'
 
 export type { ArtSlot, DateCard, Earned, Game, HeroineId, Line, Mood, Option, Pack, PackRef, PartFile, Person, Piece, Place, PlaceId, Scene, Source, Step } from '@luismlorenzana/uma-engine'
 import type { Game } from '@luismlorenzana/uma-engine'
@@ -29,8 +28,6 @@ export interface News { title: string; days: string[] }
 // The kinds of piece this pack adds.
 declare module '@luismlorenzana/uma-engine' {
   interface PieceKinds { hold: Hold; tell: Tell; news: News }
-  /** How she talks, for whoever else wants to know: her face, her battle lines, how she moves. */
-  interface Person { temperament?: Temper }
 }
 
 /** What the Life track calls a date (its definition, "Seven kinds of date"). */

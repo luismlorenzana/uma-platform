@@ -1,0 +1,135 @@
+% Uma Farm · the friendship road's first scenes, for a gentle one. She's careful of everybody, and she'll apologise to a lamp post.
+% She never asks for herself. She'll tell you that it's no trouble, and you have to listen for how much she hopes.
+
+# met | A club for no reason
+@sound music/street
+@if piece/opening-2 = played
+  You saved a street together, and next day there was a pie on your step, with a note to say you weren't to feel you had to like it.
+There's a poster on Lamp Nine. It says *CLUB*, and *THURSDAYS*, and then, rather smaller, *only if you'd like to*. There's a bit of glitter in one corner, where somebody lost her nerve.
+{her}'s there with the pins. She's putting them in so gently that they aren't going in.
+her: I don't want to hurt the paint. It's only just been done.
+The poster hangs on for a moment, out of politeness. Then it comes down on her head.
+her: Oh, sorry! Sorry.
+her: Were you trying to get past?
+? about
+- what | Ask what the club's for.
+  her: It isn't really for anything. I did think of having a reason, but then somebody'd be bound to feel they weren't any good at it.
+- who | Ask who else is in it.
+  her: Well, everyone's so busy. I haven't liked to press them.
+  You look at the poster. It's got a little fringe of paper along the bottom, for people to tear one off. They're all still there.
+ockley: It's two to a club, dear! It's in the bylaws!
+her: Yes, I know, Mrs. Ockley. I'm sorry.
+She's rolling the poster up. She's making a very neat job of it, so that she needn't look up.
+her: Please don't think you've got to.
+her: You only stopped to read it, and that was kind. People don't, on a Wednesday.
+? join
+- join | Ask where you sign.
+  her: You needn't say it just because I'm standing here. ...Are you saying it because I'm standing here?
+  You say you'd have said it to the lamp.
+- rules | Ask to hear the rules first.
+  her: There's only the one, so far. You can come. And then I thought, you needn't be good at anything, so that's two. Are two too many?
+You sign. She's brought a cushion to lean the book on. There's one name on the first page, so small that you'd taken it for a mark, and she watches yours go in underneath, and she puts her fingers over her mouth.
+her: I'll do sandwiches.
+her: Do you eat egg? I'll do some without.
+She goes off up the road, and she's holding the book in both arms, like somebody carrying a cake. She's back in a minute. She's come to say she's sorry, she forgot to say, it's at seven.
+@earn tier/met
+
+# friend-1 | The first Thursday
+@place assembly
+@sound music/kitchen
+There's a hall, and an urn as big as a boiler, and twelve chairs in a circle. She's put a cushion on the one that wobbles. There are enough sandwiches for a wedding.
+her: You came! In this wind!
+her: Sit anywhere. Not there, there's a draught. Is that one all right?
+Seven o'clock goes by. She keeps finding small things to do that are near the door.
+her: It'll be the wind. I shouldn't like to think of anybody setting out in it just for us.
+? wait
+- open | Say you'd better open the meeting.
+  her: Could we? You don't think it'd be rude, if somebody came in halfway?
+  You say you'll go back to the beginning for them. She's so relieved that she opens it herself.
+- urn | Ask how you work the urn.
+  Neither of you knows. She talks to it. She tells it that there's no hurry. It screams, and she says *there, there*, and it gives you nineteen gallons.
+her: So. What would you like to do?
+her: No, but really. I don't mind at all.
+You don't mind either. You both not-mind for quite a time. In the end you turn one of the chairs over, to see where it was made, and there's gum on the bottom.
+her: Oh, the poor thing. All that time, and nobody's said. Is it all of them?
+It's seven. She does them with a butter knife and warm water, and you do the ones she's missed, and by the end of it you're racing. After that there's the tea trolley, there and back, with her calling out *mind your fingers* the whole way. You each do a talk, on a subject out of a hat. Hers is *Spoons*. She says that she won't be a minute, and she's eleven.
+Miss Tibbett puts her head in. She's the one with the keys.
+tibbett: Time, please!
+She looks at the trolley. She looks at what's left of the trolley.
+her: That was me. I'm so sorry. Will you have a sandwich?
+She stacks the chairs so that they won't scrape. She pats the last one, when she thinks you're looking at the urn.
+her: I'd written some things down, in case you were bored. I'd have hated you to be bored.
+? list
+- see | Ask what she'd written down.
+  *Weather. Hats. Ask about being mayor, but not if it's been a hard week.* It goes on right over the page.
+  her: You don't have to read it. We never needed it, did we?
+- next | Ask what's on next week.
+  her: Would you *want* to? I mean, I'll be here. I'd be here anyway. It's no trouble to put out another chair.
+She sends you home with the sandwiches. There are three sorts, and she's written on the bags, and one of them says *egg (but only if you do)*.
+@earn tier/friend
+
+# talk/met/1 | The badge
+her: You didn't have to wear it.
+her: It's only a bottle top. Is it scratching? I put felt on the back.
+It says *2*. The felt's been cut round with nail scissors.
+? badge
+- proud | Tell her the whole council wants one.
+  her: Do they? Oh, how lovely of them. I've done forty, just so that nobody'd have to wait.
+- salute | Ask if there's a salute.
+  her: I wouldn't want anyone with a bad shoulder to feel left out.
+  You settle on a nod. It's a very good nod. She does it to everybody all the way home, in case they're members.
+
+# talk/met/2 | Rule four
+her: May I try a rule on you? *You can go home when you like, and nobody's to look sad.*
+You say that's a good rule.
+her: It's mostly for me. I've got a face. I don't mean anything by it, but people see it, and they sit back down.
+? rule
+- five | Offer her a rule five.
+  Yours is about not having to dance. She reads it back to you twice, to be certain she's got it the way you'd like it.
+- test | Test it. Go home.
+  You say well, you're off. She turns round and looks at a hedge, very hard, until you've got as far as the corner.
+  her: I'm *not* looking sad! You can't see, but I'm not!
+
+# talk/met/3 | What you're good at
+her: What do you like doing? Not for the club. I'd just be sorry if we never asked.
+? good
+- nothing | Tell her you can't think of anything.
+  her: You stopped when a poster fell on somebody. Most people would've pretended that they hadn't seen. I think that's something.
+- maps | Tell her you're good at folding maps.
+  her: Are you really? I've got one that's been open since the spring. I haven't liked to force it.
+  You do it on her front step. She holds the corners down, and she whispers.
+She wonders if you'd do an owl. She's heard that it does people good. You've never done one, and out it comes, and it's a very good owl. She claps without making any noise, so as not to frighten it.
+
+# talk/met/4 | Four pigeons
+her: I hope you won't be offended. The one on the end's you. It always looks as if it's left something on the stove.
+There are four pigeons on the wire. She saves them each a corner, and she gives them all the same, because of Mrs. Ockley's, who counts.
+her: I call yours Alderman.
+? pigeon
+- hers | Ask which one's her.
+  her: Oh, I'm not one of them. I only do the *bun*.
+- name | Ask why it's called Alderman.
+  her: It lets all the others go first. Then there's never any left, and it says it wasn't hungry.
+
+# talk/met/5 | Geoffrey
+% he = Geoffrey the pigeon
+There's a pigeon on the step of {work}. {her} has swept all round him, in a neat circle, so that he shouldn't have to get up.
+her: That's Geoffrey. Would you mind terribly keeping hold of your sandwich? He doesn't mean it. He's had a difficult start.
+? pigeon
+- bow | Bow to Geoffrey.
+  Geoffrey bows back. {her} puts the broom down as if it might wake somebody.
+  her: He's never done that. I've said good morning to him every day, and I've never liked to expect anything.
+- look | Look Geoffrey right in the eye.
+  It takes a good few minutes. When it's over, he's got your sandwich, and she's giving you half of hers, and then he comes back for that.
+  her: I think he *likes* you.
+
+# talk/met/6 | What people are saying
+her: Did you arrest a goat?
+her: You mustn't mind my asking.
+It isn't true.
+her: I said it wouldn't be. The woman at the tram stop says it cried.
+? goat
+- deny | Tell her there wasn't any goat.
+  her: Oh, thank goodness. I've been so worried about it. I'd put some hay by.
+- grow | Tell her it was two goats.
+  her: *Two?* Were they at least together?
+  She sees your face. It takes her a moment. Then she starts to laugh, and she tries to do it into her sleeve, and she has to sit down on somebody's wall.
