@@ -18,7 +18,7 @@ export const ART_RETIREMENTS = {
 
 export function parseArtRetirements(bytes, world) {
   if (bytes === null) return { baseArt: new Set(), splashes: new Set(), enemyGalleryPaused: false }
-  const registry = JSON.parse(bytes.toString('utf8').replace(/^\uFEFF/, ''))
+  const registry = JSON.parse(Buffer.from(bytes).toString('utf8').replace(/^\uFEFF/, ''))
   const digests = rows => Array.isArray(rows) && rows.every(digest => typeof digest === 'string' && /^[a-f0-9]{64}$/.test(digest))
   const baseArt = registry?.baseArt === undefined ? [] : registry.baseArt
   const splashes = registry?.splashes === undefined ? [] : registry.splashes
