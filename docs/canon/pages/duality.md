@@ -86,7 +86,7 @@ to stay.
 | **Seasons** | Spring, summer, autumn, winter | **Greenwake**, **Highsun**, **Goldfall**, **Deepfrost** | **Keel**, **Signal**, **Longlight**, **Farwake** |
 | **The day** | The game's own times of day | Three bells: **Dawnbell**, **Highbell**, **Starbell** | Three watches: Duty, Free, Night |
 | **The years** | Plain years | Counted from the Silencing ("the seventh year of the Silence"); when the last five is sworn, the count starts again as the first year of the Crown | Charter Years (Keel 1, Charter Year 1) |
-| **Festivals** ([dates](#festivals-uc69)) | The world file's: the Glasshouse Parade, the Silverfloat Fair, lantern night and more | Five **Crown Days**, one per kingdom; the **Tourney of Five**; the **Harvest Oath**; **Veilnight**, the longest night | The Charter Table, and three drafts |
+| **Festivals** ([dates](#festivals-uc69)) | The world file's: the Glasshouse Parade, the Silverfloat Fair, lantern night and more | Five **Crown Days**, one per kingdom; the **Tourney of Five**; the **Harvest Oath**; **Veilnight**, the longest night | The Charter Table, **Open Channel**, **The Long Watch** and **Engines Down** |
 | **Birthdays** | Named by no date; the game spreads them (W56) | The same | The game's |
 | **Where it lives** | `world/world.json` (the Farm's book) | Quest's `registers/crownwheel.json` (QN24; `world.json` stays the first direction's live register) | The Captain's Calendar bible (CY126) and the game |
 
@@ -97,17 +97,18 @@ The book's date is the date. A game, a stand-in or a shared package takes it fro
 | Season | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **First** | **The Glasshouse Parade**, Spring 22 | **Aldenmark's Crown Day**, Greenwake 12 | **The Charter Table**, Keel 1 |
-| **Second** | **The Silverfloat Fair**, Summer 13 | **The Tourney of Five**, Highsun 15 | **Dead Air**, Signal 16 (draft) |
-| **Third** | **The Bright Basket Cup**, Autumn 24 | **The Harvest Oath**, Goldfall 20 | **The Long Watch**, Longlight 15 (draft) |
-| **Fourth** | **Lantern night**, Winter 19 | **Veilnight**, Deepfrost 30 | **Engines Down**, Farwake 29 (draft) |
+| **Second** | **The Silverfloat Fair**, Summer 13 | **The Tourney of Five**, Highsun 15 | **Open Channel**, Signal 16 |
+| **Third** | **The Bright Basket Cup**, Autumn 24 | **The Harvest Oath**, Goldfall 20 | **The Long Watch**, Longlight 15 |
+| **Fourth** | **Lantern night**, Winter 19 | **Veilnight**, Deepfrost 30 | **Engines Down**, Farwake 29 |
 | **The smaller ones** | The Five-Farm Table, Summer 26; the Bell and Ribbon Show, Autumn 8; six small days | Crown Days: Sunreach, Highsun 6; Sylvane, Goldfall 8; Corvenna, Goldfall 26; the Northmarch, Deepfrost 12 | None yet |
-| **Where they live** | `text/world/world.json` | `registers/crownwheel.json` | The Captain's Calendar bible (CY126) has the Charter Table |
+| **Where they live** | `text/world/world.json` | `registers/crownwheel.json` | CN53, in `edition-direction.md` |
 
 | What changes | From | To |
 |---|---|---|
 | **The Farm, in Uma Life's calendar** | Parade Spring 7, Fair Summer 14, lantern night Autumn 21, "The Slide" Winter 12 | The dates above. "The Slide" isn't needed: winter has lantern night |
 | **Quest, in Uma Life's calendar** | One Crown Day, Greenwake 6 | Five, one for each kingdom |
-| **Cyberpunk, in Uma Life's calendar** | "Last Light", Farwake 29 | **Engines Down.** "The Last Light" is already the Lionkin Queen's title |
+| **Cyberpunk, in Uma Life's calendar** | "Dead Air", Signal 16 | **Open Channel.** Dead air is the enemy's weapon. On this day every channel stays open, and at dusk the ship names someone on it |
+| **Cyberpunk, the last of the year** | "Last Light", Farwake 29 | **Engines Down.** "The Last Light" is already the Lionkin Queen's title |
 | **The four-act book's Lantern Tide**, Signal 17 | One woman's own harbour festival, in the older edition | It stays there. A new festival can't be named for a lantern: that's the Farm's word ([names](names.md)) |
 
 A festival takes the whole day in the new editions. You go with one woman, with her five, or alone and see who you run into, and

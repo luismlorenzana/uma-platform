@@ -61,7 +61,7 @@ hook, Cyberpunk a habit. Each game's definition has the numbers.
 
 | Slot | The Farm: the coven's rule | Quest: the power's hook | Cyberpunk: the people's habit |
 |---|---|---|---|
-| **Arclight, outer** | **Storm.** Lightning falls on whoever last held the light | **Orc amazons: the dare.** One Heroine may aim only at her | **Pantherkin** strike from above |
+| **Arclight, outer** | **Storm.** Lightning falls on whoever last held the light | **Orc amazons: the dare.** One Heroine may aim only at her | **Pantherkin** seal every exit but one |
 | **Arclight, inner** | **Steel.** She buys a Heroine's skill, and it's locked | **Succubi: the offer.** Sign now, pay for it this round | **Cobrakin** shrug off their first break |
 | **Nacre, outer** | **Tide.** The turn line runs backwards at low tide | **Lamia and sirens: the song.** One odd rule for everybody while it lasts | **Wolfkin** come in packs of three |
 | **Nacre, inner** | **Dream.** Three of her, one real | **Kitsune: the faces.** Copies of your own five, one real | **Sealkin** flood the floor |
@@ -71,6 +71,10 @@ hook, Cyberpunk a habit. Each game's definition has the numbers.
 | **Far Meridian, inner** | **Frost.** Do the same thing twice and you freeze | **Frost brides: the proposal.** Three rounds to object | **Ramkin** charge in a line |
 | **Virelai, outer** | **Gale.** Every pass you make moves her up too | **Beastgirls: the chase.** The pack picks one of you | **Tigerkin** hunt whoever's hurt |
 | **Virelai, inner** | **Thorn.** Roots grow and heal her | **Dryads and fairy queens: the swap.** Two Heroines trade skills | **Chameleonkin** can't be seen until they hit |
+
+**Cyberpunk's ten were checked against its bible** (each people's "Fights" line). Nine of the ten habits its definition lists have a
+people here. The tenth, "strikes from above", gives way: the Pantherkin fight by closing exits and crowding the last one, so theirs
+is new. None is built yet, so the game takes this list.
 
 **How it grows with her rank:**
 
