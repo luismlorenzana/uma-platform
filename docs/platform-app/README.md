@@ -14,7 +14,7 @@
 > starts with the **Uma Ranker** (today's Studio boards) and **Uma Character Art** (uma-quest's Album, moved here).
 > Visual page: [previews/platform-app.html](previews/platform-app.html).
 >
-> **The Ranker is one roster in five boards (P258, P262, 2026-12-21):** UMA, GEN, HSR, WUWA and ZZZ, with Relationships,
+> **The Ranker is one roster in five boards (P258, P271, 2026-12-21):** UMA, GEN, HSR, WUWA and ZZZ, with Relationships,
 > Cyberpunk Parties and Enemies Authoring. The boss boards, both casting pages and the role rankings are retired, and so are
 > the art folders named after roles ([below](#one-roster-in-the-ranker-and-the-albums)).
 >
@@ -149,7 +149,7 @@ All in project `uma-rpg`, following IN1–IN26, with app id `platform` (IN4's na
 
 The owner, 2026-12-21: "there should be absolutely no folder path locally or in the albums that would still say bosses and
 render GEN heroines." The 200 Heroines are the five boards, 40 each, and none of them is a boss, a lieutenant or guest cast
-(UC60, P258). These calls make the app and the published art say so (P262).
+(UC60, P258). These calls make the app and the published art say so (P271).
 
 | Id | Call |
 |---|---|
@@ -160,7 +160,7 @@ render GEN heroines." The 200 Heroines are the five boards, 40 each, and none of
 | AP165 | **Uma Enemy Art shows the ranked enemies' albums only.** Its gallery by faction (EA1, EA3, EA4, AP93–AP102) had no picture left and is removed with `/api/enemy-art/games` |
 | AP166 | **A published picture keeps its owner.** Two characters can share a name, so a refresh reads the live albums first, then the name, then the id a file starts with. A picture that a later one replaced isn't listed again |
 
-**Retired calls:** AP103–AP116 and AP127–AP133 describe pages that no longer exist. Their text is in git history before P262.
+**Retired calls:** AP103–AP116 and AP127–AP133 describe pages that no longer exist. Their text is in git history before P271.
 
 ## Published Ranker canon
 

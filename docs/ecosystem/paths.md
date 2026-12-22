@@ -103,6 +103,9 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 |---|---|---|---|
 | http://127.0.0.1:4327 | `story-canon` | uma-platform | The Uma Story Canon's pages |
 | http://127.0.0.1:4401 | `docs` | uma-platform | This docs folder; /ecosystem/site/ is this set |
+| http://127.0.0.1:4402 | `atlas` | uma-platform | The atlas: every screen of the three games, graded, with its picture |
+| http://127.0.0.1:6300 | `life-demo` | uma-platform | The bond half on its own: /next?game=farm&at=new, friends or dating |
+| http://127.0.0.1:6310 | `life` | uma-platform | This docs folder for the Life track; /life/site/ is its definition and screens |
 | http://127.0.0.1:4322 | `story-sandbox` | uma-platform | The Story Sandbox: Cyberpunk, Quest and Farm |
 | http://127.0.0.1:4326 | `story-sandbox-edition` | uma-platform | The Sandbox on Cyberpunk's edition book |
 | http://127.0.0.1:4325 | `story-sandbox-valley` | uma-platform | The Sandbox on the Farm's frozen old book |
@@ -138,7 +141,9 @@ All published to GitHub Packages from uma-platform, except the last.
 | `@luismlorenzana/uma-stage` | [packages/stage](../../packages/stage) | The HD-2D stage and the full-frame dialogue |
 | `@luismlorenzana/uma-server` | [packages/server](../../packages/server) | The NestJS auth guard and content proxy |
 | `@luismlorenzana/uma-work` | [packages/work](../../packages/work) | The work engine: jobs, queues, tickets |
+| `@luismlorenzana/uma-stand-in-art` | [packages/stand-in-art](../../packages/stand-in-art) | Stand-in pictures for the three games, drawn by code |
 | `@luismlorenzana/uma-engine` | [packages/engine](../../packages/engine) | The rebuild's shared engine: contracts, packs, scenes, saves, art |
+| `@luismlorenzana/uma-life` | [packages/life](../../packages/life) | Relationships and the calendar in all three games: the rules, then the screens |
 | `@uma-platform/tiers` | [packages/tiers](../../packages/tiers) | The Ranker's model; private to this repo |
 
 ## Commands

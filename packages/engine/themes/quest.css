@@ -1,0 +1,12 @@
+/* Uma Quest: told in a tavern. Dark leather, gold thread, a frame inside a frame. */
+@font-face { font-family: 'Uma Cinzel'; src: url('@fontsource-variable/cinzel/files/cinzel-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Uma Alegreya'; src: url('@fontsource-variable/alegreya/files/alegreya-latin-wght-normal.woff2') format('woff2'); font-weight: 400 900; font-display: swap; }
+.ue-frame[data-game='quest'] {
+  --ue-night: #20140f; --ue-ink: #fbefd6; --ue-soft: #dbc49d; --ue-accent: #e0ab4f; --ue-on-accent: #2a1607;
+  --ue-panel: rgb(41 25 17 / .93); --ue-panel-edge: rgb(224 171 79 / .55); --ue-plate: rgb(41 25 17 / .8);
+  --ue-display: 'Uma Cinzel', ui-serif, Georgia, serif; --ue-body: 'Uma Alegreya', ui-serif, Georgia, serif; --ue-round: .18em;
+  --ue-air-colour: rgb(255 150 70 / .8); --ue-air-size: .2em; --ue-air-fall: -64cqh;
+}
+.ue-frame[data-game='quest'] .ue-root { font-size: clamp(16.5px, 4.5cqh, 29px); }
+.ue-frame[data-game='quest'] :is(.ue-box:not([data-kind='narrate']), .ue-choices button, .ue-plate, .ue-sheet) { box-shadow: inset 0 0 0 .22em var(--ue-night), inset 0 0 0 calc(.22em + 1px) rgb(224 171 79 / .38), 0 .5em 1.8em rgb(0 0 0 / .5); }
+.ue-frame[data-game='quest'] .ue-name { padding-inline: 1.3em; clip-path: polygon(.6em 0, calc(100% - .6em) 0, 100% 50%, calc(100% - .6em) 100%, .6em 100%, 0 50%); }

@@ -1,0 +1,731 @@
+{
+ "game": "quest",
+ "title": "Uma Quest",
+ "edition": "Elarion",
+ "older_name": "Concord",
+ "verdict": "The best-looking maps and the cleanest phone layout, over the thinnest game. The first fights cannot be lost, most scenes are two passages long, and between dates there is nothing to do with a Heroine. It covers one kingdom of five.",
+ "minutes": [
+  [
+   2,
+   false,
+   "A place and a choice, but no face, and the choice only changes which notice is read."
+  ],
+  [
+   5,
+   false,
+   "The first fight cannot be lost, and the foe has no picture."
+  ],
+  [
+   8,
+   false,
+   "You can open a page for a woman you met in two passages. The Calendar has nothing until her courtship, and then only on a rest day."
+  ],
+  [
+   10,
+   false,
+   "No sound. \"Restored Queens 0/250\", \"Vow\" and \"Prism sides\" are never explained."
+  ]
+ ],
+ "features": [
+  {
+   "id": "opening",
+   "area": "story",
+   "name": "The Crownbearer's opening",
+   "should": "A first scene that hands you the Crown and the road, full screen",
+   "grade": 3,
+   "gap": 2,
+   "now": "One scene in Mirrorgate with a painted banner, and a choice of which road to hear about first.",
+   "missing": "No face. The text sits in a card under a strip of picture.",
+   "screens": [
+    "opening",
+    "opening-choice"
+   ]
+  },
+  {
+   "id": "her-opening",
+   "area": "story",
+   "name": "Her opening",
+   "should": "Her town is attacked and she defends it (UC54)",
+   "grade": 3,
+   "gap": 3,
+   "now": "One opening each, straight from Chapters. All ten in the first two districts played.",
+   "missing": "38 of the 47 opening scenes are two short passages: a mood, not a story. No attack and no fight.",
+   "screens": [
+    "her-opening"
+   ],
+   "count": "40 of 200 Heroines"
+  },
+  {
+   "id": "chapters",
+   "area": "story",
+   "name": "The road through a kingdom",
+   "should": "Villages, the academy, castles, a crowning, in five kingdoms",
+   "grade": 3,
+   "gap": 3,
+   "now": "Aldenmark works: districts open in pairs and share a mission. Played to the first shared mission.",
+   "missing": "Four kingdoms. Scenes are thin: 173 of 285 are two passages. When a district runs out it says so and does not point to its sister.",
+   "screens": [
+    "chapters",
+    "district",
+    "chapter-choice",
+    "chapters-stuck",
+    "sister-district",
+    "shared-mission"
+   ],
+   "count": "1 of 5 kingdoms; 333 chapters, 8 districts"
+  },
+  {
+   "id": "scene-player",
+   "area": "story",
+   "name": "The scene player",
+   "should": "One full-frame player with her face, the place and choices",
+   "grade": 3,
+   "gap": 3,
+   "now": "A text card with Next and Skip. Choices work.",
+   "missing": "No picture in most scenes, no portrait outside dates, no Auto, no log.",
+   "screens": [
+    "opening",
+    "her-opening",
+    "courtship"
+   ]
+  },
+  {
+   "id": "endings",
+   "area": "story",
+   "name": "Her ending",
+   "should": "Opens at True Love, in her own place (UC56)",
+   "grade": 1,
+   "gap": 3,
+   "now": "21 endings are in the book, with their rules.",
+   "missing": "179 endings. The walk did not reach one.",
+   "screens": [],
+   "count": "21 of 200 Heroines",
+   "test": "uma-quest apps/web relationship-scenes.test.tsx"
+  },
+  {
+   "id": "ladder",
+   "area": "relationships",
+   "name": "Met to True Love",
+   "should": "Five tiers with the same names in every game, each earned by a scene (UC55)",
+   "grade": 2,
+   "gap": 3,
+   "now": "Courtship comes in the first chapter, right after you meet. Her page then shows \"Rank 1\".",
+   "missing": "The five tier names are not on her page, and four numbered ranks stand in for them.",
+   "screens": [
+    "courtship",
+    "heroine-dating",
+    "bond-scene"
+   ],
+   "count": "rank scenes for 21 of 200 Heroines"
+  },
+  {
+   "id": "everyday",
+   "area": "relationships",
+   "name": "Talks, meals and visits",
+   "should": "Everyday scenes that change with her tier, and gifts",
+   "grade": 0,
+   "gap": 3,
+   "now": "Nothing.",
+   "missing": "No talk, meal or gift on her page or in town. Between dates there is nothing to do with her.",
+   "screens": [
+    "heroine"
+   ]
+  },
+  {
+   "id": "dates",
+   "area": "relationships",
+   "name": "Dates and the night",
+   "should": "You pick it, she makes the move, it ends in an Ember night (UC48)",
+   "grade": 3,
+   "gap": 2,
+   "now": "Played from Book to her invitation, Stay, and the morning. Short, and it lands.",
+   "missing": "One place in the first districts. A handful of lines per date.",
+   "screens": [
+    "date-booked",
+    "date",
+    "date-invite",
+    "date-morning"
+   ],
+   "count": "66 dates for 43 women"
+  },
+  {
+   "id": "date-every-day",
+   "area": "relationships",
+   "name": "A date every day",
+   "should": "Once you are dating, one is open today (UC57)",
+   "grade": 1,
+   "gap": 2,
+   "now": "The rule is in the code.",
+   "missing": "No date in the live book uses it. Every date waits for a rest day, one day in six.",
+   "screens": [
+    "calendar-dates"
+   ],
+   "count": "0 of 66 dates"
+  },
+  {
+   "id": "bar-perks",
+   "area": "relationships",
+   "name": "Vow and her perks",
+   "should": "A bar that lights her perks in battle, filled by time with her (UC34)",
+   "grade": 2,
+   "gap": 2,
+   "now": "A date filled Vow to 100, and her page shows a perk line.",
+   "missing": "The page never says what Vow does. Its four battle perks were not seen working.",
+   "screens": [
+    "heroine-dating"
+   ],
+   "count": "21 Heroines have rank scenes"
+  },
+  {
+   "id": "married",
+   "area": "relationships",
+   "name": "After the promise",
+   "should": "Life together after True Love",
+   "grade": 1,
+   "gap": 2,
+   "now": "21 follow-up scenes.",
+   "missing": "Not reached by the walk.",
+   "screens": [],
+   "count": "21 follow-ups",
+   "test": "uma-quest apps/web relationship-scenes.test.tsx"
+  },
+  {
+   "id": "her-page",
+   "area": "relationships",
+   "name": "Her page",
+   "should": "Portrait, tier, what is next with her, her road, dates, journal, battle",
+   "grade": 2,
+   "gap": 3,
+   "now": "Vow, dates, her next scene, a weapon and a technique.",
+   "missing": "A 40-pixel picture. No tier, no story of who she is, no journal of what you did together.",
+   "screens": [
+    "heroine",
+    "heroine-dating"
+   ]
+  },
+  {
+   "id": "calendar",
+   "area": "calendar",
+   "name": "The Crownwheel",
+   "should": "Days, seasons, bells and what is on today",
+   "grade": 2,
+   "gap": 3,
+   "now": "A date, a Next rest day button and a list of dates.",
+   "missing": "No wheel, no month, no days to look at. On the first day it is empty.",
+   "screens": [
+    "calendar-new",
+    "calendar-dates"
+   ]
+  },
+  {
+   "id": "festivals",
+   "area": "calendar",
+   "name": "Festivals and birthdays",
+   "should": "Five Crown Days, the Tourney of Five, the Harvest Oath, Veilnight (UC33)",
+   "grade": 0,
+   "gap": 3,
+   "now": "Nothing.",
+   "missing": "All of them.",
+   "screens": [],
+   "count": "0 festivals"
+  },
+  {
+   "id": "date-names",
+   "area": "calendar",
+   "name": "Date names",
+   "should": "A name for each date",
+   "grade": 2,
+   "gap": 1,
+   "now": "Every date is listed.",
+   "missing": "Dates show their internal ids: \"tuskbridge date hi3 fenghuang of vicissitude\". The Journal does it too.",
+   "screens": [
+    "calendar-dates",
+    "journal"
+   ],
+   "count": "66 of 66 dates"
+  },
+  {
+   "id": "battle-rules",
+   "area": "rpg",
+   "name": "Shields, Breaks and Focus",
+   "should": "Break a shield with the right weapon, save Focus for one big turn (UC23)",
+   "grade": 3,
+   "gap": 2,
+   "now": "Turn order, weapon weakness, shields, Focus and intents all worked.",
+   "missing": "Fights are too short to use them. Four Strikes won the first one before the foe moved.",
+   "screens": [
+    "battle",
+    "battle-target",
+    "battle-won",
+    "sister-fight"
+   ],
+   "count": "64 encounters",
+   "test": "uma-quest domain campaign.test.ts"
+  },
+  {
+   "id": "battle-screen",
+   "area": "rpg",
+   "name": "The battle screen",
+   "should": "A place, fighters and foes you can see, and hits that land",
+   "grade": 3,
+   "gap": 3,
+   "now": "It fits the phone, and shows who can act and what the foe plans.",
+   "missing": "Cards in rows with grey silhouettes. No stage, no movement, no hit.",
+   "screens": [
+    "battle",
+    "battle-target",
+    "sister-fight"
+   ]
+  },
+  {
+   "id": "foes",
+   "area": "rpg",
+   "name": "The foes",
+   "should": "Ten powers, each a face you remember",
+   "grade": 2,
+   "gap": 3,
+   "now": "Named foes with weak weapons and plans.",
+   "missing": "Pictures are switched off on purpose (textOnlyFoes). 24 of 64 encounters have one foe.",
+   "screens": [
+    "battle",
+    "sister-fight"
+   ],
+   "count": "0 pictures; 24 of 64 encounters have one foe"
+  },
+  {
+   "id": "castle",
+   "area": "rpg",
+   "name": "Castles: build, muster, defend",
+   "should": "Claim a castle, build it up, hold it against an attack",
+   "grade": 1,
+   "gap": 3,
+   "now": "Build, muster, defence and assault exist and pass their test.",
+   "missing": "No chapter in the live book opens them, so nobody can reach them.",
+   "screens": [],
+   "count": "0 of 48 encounter chapters",
+   "test": "uma-quest domain campaign.test.ts"
+  },
+  {
+   "id": "growth",
+   "area": "rpg",
+   "name": "Growth and gear",
+   "should": "Jobs, levels, weapons that improve",
+   "grade": 2,
+   "gap": 3,
+   "now": "Swap a weapon and a technique on her page.",
+   "missing": "No levels, jobs, gear, drops or rewards. Winning gives nothing but the next chapter.",
+   "screens": [
+    "heroine",
+    "battle-won"
+   ]
+  },
+  {
+   "id": "party",
+   "area": "rpg",
+   "name": "Choosing your five",
+   "should": "Pick who fights and why",
+   "grade": 2,
+   "gap": 2,
+   "now": "The five of a district fight together. A shared mission names three.",
+   "missing": "No choice in the fights played.",
+   "screens": [
+    "shared-mission"
+   ]
+  },
+  {
+   "id": "hub",
+   "area": "world",
+   "name": "Mirrorgate, the Hub",
+   "should": "A capital to walk through, with people in it",
+   "grade": 3,
+   "gap": 2,
+   "now": "A painted map with six places. The best-looking screen in the game.",
+   "missing": "Its labels overlap, and most places hold nothing to do.",
+   "screens": [
+    "hub"
+   ],
+   "count": "6 places"
+  },
+  {
+   "id": "places",
+   "area": "world",
+   "name": "Walking a town",
+   "should": "HD-2D towns with people to talk to",
+   "grade": 2,
+   "gap": 3,
+   "now": "A small stage with arrow buttons.",
+   "missing": "The five Heroines are identical stand-in figures, stacked on one spot of a tiled floor.",
+   "screens": [
+    "hub-walk",
+    "district-walk"
+   ]
+  },
+  {
+   "id": "road",
+   "area": "world",
+   "name": "Roads and districts",
+   "should": "Travel between towns, with something on the way",
+   "grade": 3,
+   "gap": 2,
+   "now": "Painted district maps with places to press.",
+   "missing": "Maps for 5 of 8 districts. No travel: you press a place and you are there.",
+   "screens": [
+    "district"
+   ],
+   "count": "5 of 8 districts have a map"
+  },
+  {
+   "id": "shops",
+   "area": "economy",
+   "name": "Shops, stores and money",
+   "should": "Something to earn and spend",
+   "grade": 0,
+   "gap": 2,
+   "now": "Nothing a player can reach.",
+   "missing": "Provisions exist only inside the castle screens.",
+   "screens": []
+  },
+  {
+   "id": "title",
+   "area": "ui",
+   "name": "Title and start",
+   "should": "A title that says what game this is",
+   "grade": 3,
+   "gap": 3,
+   "now": "Play, Settings, a name and pronouns. The tidiest of the three.",
+   "missing": "A gradient and two buttons. No art, no music.",
+   "screens": [
+    "title",
+    "name",
+    "reload"
+   ]
+  },
+  {
+   "id": "navigation",
+   "area": "ui",
+   "name": "Getting around",
+   "should": "Always know where you are and what is next",
+   "grade": 3,
+   "gap": 2,
+   "now": "Four tabs and a menu. Few screens run far past the phone.",
+   "missing": "Eight district buttons sit on every page, six of them locked for hours.",
+   "screens": [
+    "chapters",
+    "calendar-new"
+   ]
+  },
+  {
+   "id": "heroine-list",
+   "area": "ui",
+   "name": "The Heroines list",
+   "should": "Faces you want to meet",
+   "grade": 2,
+   "gap": 3,
+   "now": "The women of one district, by name.",
+   "missing": "Empty on the first day. No faces, no sign that 200 exist.",
+   "screens": [
+    "heroines-new",
+    "heroines"
+   ]
+  },
+  {
+   "id": "settings",
+   "area": "ui",
+   "name": "Settings",
+   "should": "Sound, text size, motion, saves",
+   "grade": 3,
+   "gap": 1,
+   "now": "Reduce motion, sync and wardrobes.",
+   "missing": "No sound or text size.",
+   "screens": [
+    "settings",
+    "profile"
+   ]
+  },
+  {
+   "id": "saves",
+   "area": "saves",
+   "name": "Saves",
+   "should": "Close it anywhere and lose nothing",
+   "grade": 3,
+   "gap": 1,
+   "now": "A reload goes straight back into play, with everything kept.",
+   "missing": "The live cloud copy was not tested: it needs a sign-in.",
+   "screens": [
+    "reload",
+    "journal"
+   ],
+   "test": "uma-quest apps/web save.test.ts"
+  },
+  {
+   "id": "art-people",
+   "area": "art",
+   "name": "Pictures of her",
+   "should": "Portraits, expressions and outfits everywhere she appears",
+   "grade": 2,
+   "gap": 3,
+   "now": "A portrait and ten looks for 40 Heroines.",
+   "missing": "They show at 40 pixels, and most scenes have none.",
+   "screens": [
+    "heroine",
+    "date-invite"
+   ],
+   "count": "40 of 200 Heroines"
+  },
+  {
+   "id": "art-battle",
+   "area": "art",
+   "name": "Battle art",
+   "should": "Her fighting, the foe, the field",
+   "grade": 0,
+   "gap": 3,
+   "now": "Nothing in the live book: it binds no encounter picture.",
+   "missing": "Every fighter, foe and field.",
+   "screens": [
+    "battle"
+   ],
+   "count": "0 of 64 encounters"
+  },
+  {
+   "id": "audio",
+   "area": "audio",
+   "name": "Sound and music",
+   "should": "Music, hits and a sound when something happens",
+   "grade": 0,
+   "gap": 3,
+   "now": "No audio code.",
+   "missing": "All of it.",
+   "screens": []
+  },
+  {
+   "id": "teaching",
+   "area": "onboarding",
+   "name": "Teaching the player",
+   "should": "Learn each system the first time it matters",
+   "grade": 0,
+   "gap": 3,
+   "now": "Nothing explains itself. Shields, Focus, Vow and Prism sides all appear without a word.",
+   "missing": "All of it.",
+   "screens": []
+  }
+ ],
+ "screens": {
+  "title": [
+   "web",
+   "Clean, with a dusk gradient. Nothing says Elarion."
+  ],
+  "name": [
+   "web",
+   "A tidy form."
+  ],
+  "opening": [
+   "mixed",
+   "Good writing in a card, under a thin strip of a good painting."
+  ],
+  "opening-choice": [
+   "web",
+   "Two buttons."
+  ],
+  "hub": [
+   "mixed",
+   "A real painted map. The nearest any of the three gets to a place, though its labels collide."
+  ],
+  "hub-walk": [
+   "web",
+   "Five identical stand-in figures stacked in a column."
+  ],
+  "calendar-new": [
+   "web",
+   "\"No dates available.\" on an empty page."
+  ],
+  "heroines-new": [
+   "web",
+   "\"Meet the fives on the road.\" on an empty page."
+  ],
+  "chapters": [
+   "web",
+   "An itinerary of titles, with counters for things you have not met. \"0/250 restored Queens\" is out of date: the canon has 10 Queens."
+  ],
+  "district": [
+   "mixed",
+   "Another good map, beside a panel of tiny portraits."
+  ],
+  "district-walk": [
+   "web",
+   "The same column of figures."
+  ],
+  "her-opening": [
+   "web",
+   "Her whole introduction is two passages with no picture."
+  ],
+  "heroines": [
+   "web",
+   "A search box over four names."
+  ],
+  "heroine": [
+   "web",
+   "She is a thumbnail and two drop-downs."
+  ],
+  "chapter-choice": [
+   "web",
+   "A choice that matters later, with no hint that it does."
+  ],
+  "courtship": [
+   "web",
+   "She asks to court you in the first chapter, as two plain buttons."
+  ],
+  "mission": [
+   "web",
+   "A briefing and Set out."
+  ],
+  "battle": [
+   "web",
+   "Rows of cards. Five fighters against one name and a green bar."
+  ],
+  "battle-target": [
+   "web",
+   "Everything greys out, and a line says to choose a target."
+  ],
+  "battle-won": [
+   "web",
+   "\"Victory\" and Continue."
+  ],
+  "calendar-dates": [
+   "web",
+   "Date names are raw ids."
+  ],
+  "date-booked": [
+   "web",
+   "Meet or Decline, on an empty page."
+  ],
+  "date": [
+   "web",
+   "A date in a card at the top of the Calendar."
+  ],
+  "date-invite": [
+   "mixed",
+   "Her portrait at last, and a line worth reading."
+  ],
+  "date-morning": [
+   "mixed",
+   "The morning after, in one line."
+  ],
+  "heroine-dating": [
+   "web",
+   "Vow is full and Rank is 1. The word Dating appears nowhere."
+  ],
+  "journal": [
+   "web",
+   "Every scene kept. The date is filed under its id."
+  ],
+  "settings": [
+   "web",
+   "Reduce motion and sync."
+  ],
+  "profile": [
+   "web",
+   "Works."
+  ],
+  "reload": [
+   "web",
+   "Straight back to the Hub, nothing lost."
+  ],
+  "bond-scene": [
+   "web",
+   "A rank scene in a card."
+  ],
+  "chapters-stuck": [
+   "web",
+   "\"No kingdom chapters available in this district.\" The way on is the other district, and it does not say so."
+  ],
+  "sister-district": [
+   "web",
+   "Four more names to open."
+  ],
+  "sister-fight": [
+   "web",
+   "The same fight, with other names."
+  ],
+  "shared-mission": [
+   "web",
+   "Two fives share a mission, and the game picks who goes."
+  ]
+ },
+ "older": [
+  {
+   "name": "The animated fight stage",
+   "what": "Travelers swing, cast, guard and fall on an HD-2D set, with speed, Auto and Skip. Unfinished: foes are drawn as shapes.",
+   "where": [
+    "apps/web/src/fight/stage.ts",
+    "apps/web/src/fight/FightScreen.tsx",
+    "apps/web/src/fight/keyActor.ts",
+    "apps/web/src/fight/playback.ts"
+   ],
+   "test": "playback.test.ts",
+   "for": "Quest's RPG"
+  },
+  {
+   "name": "The deep battle engine",
+   "what": "Shields and Breaks, charged moves, Limit Breaks, summons, boss phases and waves.",
+   "where": [
+    "packages/domain/src/rpg/battle/engine.ts",
+    "packages/domain/src/rpg/battle/limit.ts",
+    "packages/domain/src/rpg/battle/auto.ts"
+   ],
+   "test": "engine.test.ts",
+   "for": "Quest's RPG"
+  },
+  {
+   "name": "Dungeons you walk",
+   "what": "Five floors with chests, springs, bosses you can see, a danger meter and auto-explore. Unfinished: every dungeon uses the forest's foes.",
+   "where": [
+    "apps/web/src/dungeon/DungeonScreen.tsx",
+    "apps/web/src/dungeon/director.ts",
+    "packages/domain/src/dungeon/generate.ts"
+   ],
+   "test": "dungeon/director.test.ts",
+   "for": "Quest's RPG"
+  },
+  {
+   "name": "Towns you walk",
+   "what": "An inn, a shop, a lodge, townsfolk and a gate, in six layouts.",
+   "where": [
+    "apps/web/src/town/TownScreen.tsx",
+    "packages/domain/src/town/towns.ts"
+   ],
+   "test": "towns.test.ts",
+   "for": "Quest's RPG"
+  },
+  {
+   "name": "Classes and skills",
+   "what": "Level to 50, spend points on ranks and classes, equip up to seven skills. Unfinished: two late tiers.",
+   "where": [
+    "packages/domain/src/rpg/class-tree.ts",
+    "packages/domain/src/growth/build.ts",
+    "apps/web/src/party/TravelerSheet.tsx"
+   ],
+   "test": "growth/build.test.ts",
+   "for": "Quest's RPG"
+  },
+  {
+   "name": "Shop, smith and drops",
+   "what": "Boss materials raise weapons; gold buys armor and items. Prices are untuned.",
+   "where": [
+    "apps/web/src/town/ShopPanel.tsx",
+    "packages/domain/src/economy/smith.ts"
+   ],
+   "test": "smith.test.ts",
+   "for": "Quest's RPG"
+  },
+  {
+   "name": "The world disc",
+   "what": "Travel a ring map and recruit travelers where they wait. Unfinished: one band of places is open.",
+   "where": [
+    "apps/web/src/map/WorldMap.tsx",
+    "apps/web/src/map/RecruitPanel.tsx"
+   ],
+   "test": "WorldMap.test.ts",
+   "for": "Quest's RPG"
+  }
+ ]
+}

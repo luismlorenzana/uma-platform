@@ -1,0 +1,139 @@
+import type { Game, HeroineId, Moment, PieceId } from '@luismlorenzana/uma-engine'
+import { hasTier, lightsOf } from './bond.js'
+import { dateOf, DAYS_A_YEAR, festivalOn, type DayPart, type Festival } from './calendar.js'
+import { closeTo, type DateOffer } from './cast.js'
+import { roll, shuffled } from './dice.js'
+import { bondOf, habitOf, mayMeet, mayTake, nextWith, skyOf, type LifeState, type Plan } from './life.js'
+import { CHANNEL, MAPS } from './places.js'
+import { TUNINGS, type DayMood } from './tuning.js'
+import { isOff, moodOf, sinceBirthday, whereIs, type Whereabouts } from './world.js'
+
+/** Something worth doing today (LF6). The screen words it. */
+export type Thread =
+  | { kind: 'road'; heroine: HeroineId }
+  | { kind: 'plan'; heroine: HeroineId; plan: Plan }
+  | { kind: 'festival'; festival: Festival }
+  | { kind: 'birthday'; heroine: HeroineId; late: number }
+  | { kind: 'talk-about'; heroine: HeroineId; moment: Moment }
+  | { kind: 'asks'; heroine: HeroineId }
+  | { kind: 'off'; heroine: HeroineId }
+  | { kind: 'mood'; heroine: HeroineId; mood: DayMood }
+  /** `first` is the woman whose opening you played: you know her name, and she's looking for you. */
+  | { kind: 'new'; heroine: HeroineId; through?: HeroineId; first?: true; asked?: true }
+
+const known = (state: LifeState) => Object.keys(state.bonds).filter((id) => state.bonds[id]!.tier && state.cast[id]).sort()
+
+/** Someone you haven't met: whoever you asked for, or a friend of someone you know. */
+export function newFace(state: LifeState, game: Game): { heroine: HeroineId; through?: HeroineId; first?: true; asked?: true } | undefined {
+  const met = known(state)
+  const unmet = (id: HeroineId) => state.cast[id] && !state.cast[id]!.unwritten && !bondOf(state, id).tier
+  if (state.asked && unmet(state.asked)) return { heroine: state.asked, asked: true }
+  if (state.first && unmet(state.first)) return { heroine: state.first, first: true }
+  // The woman whose opening you played may have no story here yet. Her friends do.
+  const through = met.length || !state.first ? met : [state.first]
+  // Half the days bring nobody, until you know a few people.
+  if (met.length > 4 && roll(state.seed, state.day, 'new') < 0.5) return undefined
+  for (const friend of shuffled(through, state.seed, state.day, 'through')) {
+    const near = closeTo(state.cast, friend).filter((id) => unmet(id) && mayMeet(state, game, [friend, id]))
+    if (near.length) return { heroine: shuffled(near, state.seed, 'near')[0]!, through: friend }
+  }
+  const anyone = Object.keys(state.cast).filter(unmet)
+  return anyone.length ? { heroine: shuffled(anyone, state.seed, Math.floor(state.day / 3), 'any')[0]! } : undefined
+}
+
+/** Up to four things worth doing. The first day has one. */
+export function today(state: LifeState, game: Game): Thread[] {
+  const sky = skyOf(state, game), met = known(state), { day } = state, { threads, lateBirthday } = TUNINGS[game]
+  const free = met.filter((id) => !state.visited.includes(id))
+  const out: Thread[] = [], used = new Set<HeroineId>()
+  const add = (thread: Thread) => { const who = 'heroine' in thread ? thread.heroine : ''; if (out.length < threads && !used.has(who)) { out.push(thread); if (who) used.add(who) } }
+  const face = newFace(state, game)
+  if (!met.length) return face ? [{ kind: 'new', ...face }] : []
+
+  const festival = festivalOn(game, day)
+  if (festival) add({ kind: 'festival', festival })
+  const booked = state.plans.find((p) => p.day === day)
+  if (booked) add({ kind: 'plan', heroine: booked.heroine, plan: booked })
+  // Longest since you saw her first, so nobody's scene is buried under a favourite's.
+  const ready = free.filter((id) => nextWith(state, game, id)?.ready).sort((a, b) => (bondOf(state, a).seen ?? 0) - (bondOf(state, b).seen ?? 0) || (a < b ? -1 : 1))
+  if (ready[0]) add({ kind: 'road', heroine: ready[0] })
+  const year = Math.ceil(day / DAYS_A_YEAR)
+  for (const id of free) {
+    const late = sinceBirthday(game, id, day)
+    if (hasTier(bondOf(state, id).tier, 'friend') && late <= lateBirthday && late < day && (bondOf(state, id).birthday ?? 0) < year) { add({ kind: 'birthday', heroine: id, late }); break }
+  }
+  for (const moment of state.toTalkAbout) if (free.includes(moment.by)) { add({ kind: 'talk-about', heroine: moment.by, moment }); break }
+  // One place is always kept for someone new.
+  const room = threads - (face ? 1 : 0)
+  const rest: Thread[] = []
+  if (ready[1]) rest.push({ kind: 'road', heroine: ready[1] })
+  for (const id of shuffled(free, state.seed, day, 'who')) {
+    if (lightsOf(bondOf(state, id).bar) === 4) rest.push({ kind: 'asks', heroine: id })
+    else if (isOff(sky, id, day) && whereIs(sky, id, day, state.part).area !== CHANNEL) rest.push({ kind: 'off', heroine: id })
+    else rest.push({ kind: 'mood', heroine: id, mood: moodOf(sky, id, day) })
+  }
+  for (const thread of rest) if (out.length < room) add(thread)
+  if (face) add({ kind: 'new', ...face })
+  return out
+}
+
+/** You know who she is: you've met, or you played her opening. */
+export const knowsHer = (state: LifeState, heroine: HeroineId): boolean => !!bondOf(state, heroine).tier || state.first === heroine
+export interface Seen extends Whereabouts { met: boolean; known: boolean }
+/** Everyone in a place now, the ones you know and the ones you're looking for first. */
+export function whoIsAt(state: LifeState, game: Game, area: string, part: DayPart = state.part): Seen[] {
+  const sky = skyOf(state, game), wanted = newFace(state, game)?.heroine
+  return Object.keys(state.cast).sort().map((id) => whereIs(sky, id, state.day, part)).filter((w) => w.area === area)
+    .map((w) => ({ ...w, met: !!bondOf(state, w.heroine).tier, known: !!bondOf(state, w.heroine).tier || w.heroine === wanted }))
+    .sort((a, b) => Number(b.known) - Number(a.known) || (bondOf(state, b.heroine).tier ? bondOf(state, b.heroine).steps : 0) - (bondOf(state, a.heroine).tier ? bondOf(state, a.heroine).steps : 0) || (a.heroine < b.heroine ? -1 : 1))
+}
+/** Where you can go now. Once you've called on someone, you're there for the rest of the part, or the day. */
+export function openAreas(state: LifeState, game: Game) {
+  const { areas, moves } = MAPS[game]
+  const channel = game === 'cyberpunk' && Object.keys(state.cast).some((id) => !bondOf(state, id).aboard)
+  return areas.filter((a) => (a.id === CHANNEL ? channel : true)).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
+}
+
+/** How much of her you can read (LF9). The closer you are, the plainer she is. */
+export type Reading = 'tell' | 'name' | 'reason' | 'told'
+export function readingOf(state: LifeState, heroine: HeroineId): Reading {
+  const { tier } = bondOf(state, heroine)
+  if (hasTier(tier, 'dating')) return 'told'
+  if (hasTier(tier, 'trusted')) return 'reason'
+  return hasTier(tier, 'friend') || state.read.includes(heroine) ? 'name' : 'tell'
+}
+
+/** Which of these to play next: never heard first, then longest ago. Nothing repeats while something new fits (LF24). */
+export function choosePiece(state: LifeState, ids: readonly PieceId[]): PieceId | undefined {
+  return [...ids].sort((a, b) => (state.heard[a] ?? 0) - (state.heard[b] ?? 0) || a.localeCompare(b, 'en', { numeric: true }))[0]
+}
+
+/** The dates she's got in mind: different kinds, the longest ago first, one for any day always among them. */
+export function datesWith(state: LifeState, game: Game, heroine: HeroineId, count = 3): DateOffer[] {
+  if (!mayTake(state, heroine, 'date')) return []
+  const { season } = dateOf(game, state.day)
+  const all = (state.cast[heroine]!.dates ?? []).filter((d) => d.season === undefined || d.season === season)
+  const times = (d: DateOffer) => state.habits[habitOf(heroine, d.kind, 'date')] ?? 0
+  const sorted = [...all].sort((a, b) => times(a) - times(b) || roll(state.seed, state.day, heroine, a.n) - roll(state.seed, state.day, heroine, b.n))
+  const kinds = new Set<string>()
+  const varied = sorted.filter((d) => !kinds.has(d.kind) && kinds.add(d.kind))
+  return [...varied, ...sorted.filter((d) => !varied.includes(d))].slice(0, count)
+}
+/** She plans every other one, and you find out when you get there. */
+export const herTurn = (state: LifeState, heroine: HeroineId): boolean => bondOf(state, heroine).dates % 2 === 1
+
+/** Who could have tonight. Someone you're dating always can (UC57). */
+export function freeTonight(state: LifeState, game: Game): HeroineId[] {
+  // The first evening always has somebody in it.
+  return known(state).filter((id) => state.day === 1 || hasTier(bondOf(state, id).tier, 'dating') || roll(state.seed, state.day, id, 'tonight') < 0.75)
+    .sort((a, b) => bondOf(state, b).steps - bondOf(state, a).steps || (a < b ? -1 : 1))
+}
+/** The kind of evening she'd come to. */
+export const eveningWith = (state: LifeState, heroine: HeroineId): Plan['as'] => (mayTake(state, heroine, 'date') ? 'date' : mayTake(state, heroine, 'out') ? 'out' : 'supper')
+export type TieLevel = 'strangers' | 'know' | 'friends' | 'close'
+/** How two women are with each other: what the Ranker says, and every supper you've sat them at. */
+export function tieOf(state: LifeState, a: HeroineId, b: HeroineId): TieLevel {
+  const born = state.cast[a]?.party !== undefined && state.cast[a]!.party === state.cast[b]?.party ? 6 : closeTo(state.cast, a).includes(b) || closeTo(state.cast, b).includes(a) ? 5 : 0
+  const n = born + (state.ties[[a, b].sort().join('+')] ?? 0)
+  return n >= 9 ? 'close' : n >= 4 ? 'friends' : n >= 1 ? 'know' : 'strangers'
+}

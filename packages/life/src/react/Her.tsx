@@ -1,0 +1,59 @@
+import type { HeroineId } from '@luismlorenzana/uma-engine'
+import { heroinesOf, Picture } from '@luismlorenzana/uma-engine/react'
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { birthdayOf, bondOf, CALENDARS, closeTo, dateOf, eveningWith, freeTonight, hasTier, isOff, moodOf, nextWith, PERK_ORDER, perksOf, readingOf, skyOf, tieOf, whereIs, areaOf, type LifeState } from '../index.js'
+import { Beads, Face, FACES, Lights } from './bits.js'
+import { say, type Life } from './life.js'
+import { useMoments } from './sound.js'
+
+const LIFE_TABS = ['her', 'road', 'ties'] as const
+/** Her page: how is she today, what's next with her, when can I see her. No scrolling for any of it. */
+export function Her({ it, her }: { it: Life; her: HeroineId }) {
+  const { game, name, go, state: life, story, config, person, library } = it, state = life!, sky = useMemo(() => skyOf(state, game), [state, game])
+  const onLine = it.away(her), words = it.wordsFor(her), entry = state.cast[her]
+  const bond = bondOf(state, her), next = nextWith(state, game, her), mood = moodOf(sky, her, state.day), reading = readingOf(state, her), at = whereIs(sky, her, state.day, state.part)
+  const theirs = useMemo(() => config.extensions.flatMap((e) => e.heroineTabs ?? []).map((t) => ({ ...t, View: lazy(t.load) })), [config.extensions])
+  const [tab, setTab] = useState<string>('her'), [standIn, setStandIn] = useState(false)
+  useEffect(() => { void library.list(`heroine/${her}`).then((rows) => setStandIn(rows.some((r) => r.source === 'stand-in')), () => undefined) }, [library, her])
+  const tier = bond.tier, perks = tier && perksOf(tier, bond.bar), known = tier && reading !== 'tell', { weekdays, seasons } = CALENDARS[game]
+  const played = story?.played.filter((p) => p.heroine === her) ?? [], booked = state.plans.find((p) => p.heroine === her), birthday = birthdayOf(game, her)
+  const Extra = theirs.find((t) => t.id === tab), moment = useMoments()
+  const tonight = tier && !state.evening && !state.plans.some((p) => p.day === state.day) && freeTonight(state, game).includes(her) ? eveningWith(state, her) : undefined
+  const soon = tier && !tonight && !hasEveningLeft(state) && !state.plans.some((p) => p.day === state.day + 1) ? eveningWith(state, her) : undefined
+  return (
+    <section className="ul-page">
+      <Picture slot={{ kind: 'place', subject: at.spot }} className="ul-place" /><div className="ul-warm" aria-hidden />
+      <Picture slot={{ kind: 'portrait', subject: her, mood: known ? FACES[mood] : 'neutral' }} className="ul-page-her" alt={name(her)} />
+      {standIn && <span className="ue-mark ul-standin">Stand-in story</span>}
+      <div className="ul-name"><h1>{tier || entry?.unwritten ? name(her) : 'Somebody new'}</h1><p>{[tier && config.words.tiers[tier], tier && person(her)?.work].filter(Boolean).join(' · ')}</p></div>
+      <div className="ul-tabs" role="tablist">{[...LIFE_TABS.map((id) => ({ id: id as string, title: { her: 'Her', road: 'Road', ties: 'Ties' }[id] })), ...theirs].map((t) => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.title}</button>)}
+        <button type="button" onClick={() => go('home')} aria-label="Close">✕</button></div>
+      <div className="ul-sheet">
+        {tab === 'her' && !tier && entry?.unwritten && <div className="ul-unwritten"><b>{words.held.none}</b><p>{words.held.noneLine}</p></div>}
+        {tab === 'her' && (tier || !entry?.unwritten) && <div className="ul-four">
+          <div><small>Today</small><b>{known ? words.moods[mood] : 'Hard to say yet'}</b><p>{reading === 'reason' || reading === 'told' ? words.reasons[mood] : words.tells[mood][0]}</p></div>
+          <div><small>{words.bar}</small><Lights bar={bond.bar} name={words.bar} /><p>{perks && PERK_ORDER.some((p) => perks[p]) ? `${PERK_ORDER.filter((p) => perks[p]).length} of her perks lit` : bond.bar ? 'Good company. Nothing to light yet' : 'Resting'}</p></div>
+          <div><small>Next with her</small>{next ? <><b>{next.ready ? say('She has {what}', { what: words.steps[next.step] }) : words.steps[next.step]}</b><Beads done={next.done} of={next.of} />
+            <p>{next.ready ? 'Go and find her' : next.waits ? words.waits[next.waits] : `${next.of - next.done} more time${next.of - next.done > 1 ? 's' : ''} together`}</p></> : entry?.unwritten ? <><b>{words.held.none}</b><p>{words.held.noneLine}</p></> : hasTier(tier, 'true-love') ? <><b>Nothing to wait for</b><p>Every day’s yours now</p></> : <><b>{words.held.friend}</b><p>{words.held.friendLine}</p></>}</div>
+          <div><small>When you can see her</small>{onLine ? <><b>{words.when}</b><p>{booked ? (booked.day === state.day ? 'Tonight’s booked' : 'You’ve got something booked') : words.whenLine}</p></> : <><span className="ul-days">{Array.from({ length: weekdays.length }, (_, i) => { const day = state.day + i; return <i key={day} data-off={isOff(sky, her, day) || undefined} data-booked={booked?.day === day || undefined}>{weekdays[dateOf(game, day).weekday]![0]}</i> })}</span>
+            <p>{booked ? (booked.day === state.day ? 'Tonight’s booked' : 'You’ve got something booked') : `${areaOf(game, at.area)?.name}, just now`}{hasTier(tier, 'friend') && ` · birthday ${seasons[birthday.season]} ${birthday.day}`}</p></>}</div>
+        </div>}
+        {tab === 'road' && <ol className="ul-road-list">{played.length ? played.map((p, i) => <li key={i}><Titled it={it} scene={p.scene} /></li>) : <li>It starts with hello.</li>}{next && <li data-next><Beads done={next.done} of={next.of} />{words.steps[next.step]}</li>}</ol>}
+        {tab === 'ties' && <div className="ul-tie-list">{closeTo(state.cast, her).slice(0, 8).map((id) => { const met = !!bondOf(state, id).tier; return <button key={id} type="button" onClick={() => go(`life/her/${id}`)} disabled={!met}>{met ? <Face id={id} size={3} /> : <span className="ul-unknown">?</span>}<span><b>{met ? name(id) : 'Someone you haven’t met'}</b><small>{words.ties[tieOf(state, her, id)]}</small></span></button> })}</div>}
+        {Extra && <Suspense fallback={<div className="ue-wait"><i /></div>}><Extra.View heroine={her} /></Suspense>}
+      </div>
+      <div className="ul-acts">{tonight && <button type="button" className="ul-main" autoFocus onClick={() => { if (it.act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
+        {soon && <button type="button" className="ul-main" autoFocus onClick={() => { if (it.act({ type: 'life/plan', plan: { day: state.day + 1, heroine: her, as: soon } })) moment('plan-pin') }}>{words.acts.tomorrow}</button>}
+        {booked?.day === state.day && <span className="ul-pinned">Tonight, it’s the two of you</span>}<button type="button" className={tonight || soon ? 'ul-small' : 'ul-main'} onClick={() => go('home')}>{state.part === 'evening' ? 'Back to the evening' : state.visited.includes(her) ? 'Back to the day' : 'Find her'}</button><button type="button" className="ul-small" onClick={() => go('life/calendar')}>Plan a day</button>{!tonight && !soon && <button type="button" className="ul-small" onClick={() => go('life/book')}>Everyone</button>}</div>
+      <span hidden>{heroinesOf(library).length}</span>
+    </section>
+  )
+}
+function Titled({ it, scene }: { it: Life; scene: string }) {
+  const [title, setTitle] = useState('')
+  useEffect(() => { void it.library.find(scene, 'scene').then((p) => setTitle(p?.data.title ?? ''), () => undefined) }, [it.library, scene])
+  return <>{title || '…'}</>
+}
+/** Tonight's still there to be spent. */
+const hasEveningLeft = (state: LifeState) => !state.evening
+export type { LifeState }

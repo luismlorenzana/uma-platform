@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-server
 
+## 0.3.0
+
+### Minor Changes
+
+- `/next`: the new edition's save and content routes, the same in all three games. SVG files are served with their type.
+
 ## 0.2.0
 
 ### Minor Changes

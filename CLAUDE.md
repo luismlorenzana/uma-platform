@@ -30,7 +30,7 @@ holds for it:
 - **The rebuild (P260):** eight parallel sessions put the three games on one engine, with stand-in story and art.
   [The board](docs/ecosystem/program.md) says who owns what; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
   Read both before touching a game, and write only in your track's folders.
-- **The story canon (UC1–UC62):** [docs/canon](docs/canon/README.md) is its home, in git, since 21 December 2026 (UC59, P255).
+- **The story canon (UC1–UC68):** [docs/canon](docs/canon/README.md) is its home, in git, since 21 December 2026 (UC59, P255).
   The Uma Story Canon session changes it: the call, the pages, `node docs/canon/build.mjs`, `names-check.mjs`,
   `fronts.mjs`, commit, push, tell the books. The books themselves stay in `../uma-story-authoring/content/`, never in git.
 - **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps
@@ -44,7 +44,7 @@ holds for it:
   the handoff the story tree and the art albums read.
 - **One roster (UC60, P258):** the 200 Heroines are the Ranker's five groups, UMA, GEN, HSR, WUWA and ZZZ, filed by stable
   actor id. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
-  (AP161–AP166, P262). The art repo's roster check refuses a path that says so.
+  (AP161–AP166, P271). The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the

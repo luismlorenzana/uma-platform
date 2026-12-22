@@ -6,6 +6,7 @@ Start with what you need. The visual sets are served at http://127.0.0.1:4401 (t
 |---|---|
 | **How everything fits together**: games, story, art, sessions, releases, every path | [ecosystem](ecosystem/README.md) · [pages](ecosystem/site/index.html) |
 | **The story canon** the three books share | [canon](canon/README.md) · [pages](canon/site/index.html) · http://127.0.0.1:4327 |
+| **How relationships and the calendar will play** in all three games | [life](life/definition.md) · [pages](life/site/index.html) |
 | **What is being worked on** | [initiatives](ecosystem/initiatives.md), then the [roadmap](roadmap.md) |
 | **A path, port, bucket or command** | [paths](ecosystem/paths.md), built from [paths.json](ecosystem/paths.json) |
 | **What was decided, and why** | [decisions](decisions.md) (P1 onward, append-only) |

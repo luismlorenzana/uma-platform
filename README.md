@@ -29,9 +29,10 @@ order of work is the [roadmap](docs/roadmap.md).
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
 | `uma-kit` | 0.20.1 | The shared app: theme, shell, sign-in, content (P48, P56) |
 | `uma-stage` | 0.10.0 | The HD-2D stage and full-frame dialogue |
-| `uma-server` | 0.2.0 | The NestJS guard and content proxy (P54) |
+| `uma-server` | 0.3.0 | The NestJS guard, the content proxy and the new edition's save and content routes (P54, P263) |
 | `uma-work` | 0.1.0 | The work engine (P53) |
-| `uma-engine` | 0.1.0 | The rebuild's shared engine: contracts first, then packs, scenes, saves and art (P260, P261) |
+| `uma-engine` | 0.2.0 | The rebuild's shared engine: contracts, packs, scenes, saves, art and the `/next` shell (P260, P261, P263) |
+| `uma-life` | 0.2.0 | Relationships and the calendar in all three games: the rules, and the Farm's day on screen (P260, P264) |
 
 ## Layout
 
@@ -45,7 +46,9 @@ order of work is the [roadmap](docs/roadmap.md).
 | `packages/kit` | `@luismlorenzana/uma-kit`: the shared app, theme, shell, Hub map, sign-in and place frames ([README](packages/kit/README.md), [sibling plan](docs/sibling/README.md)) |
 | `packages/server` | `@luismlorenzana/uma-server`: the NestJS pieces both game APIs share, starting with the auth guard ([README](packages/server/README.md)) |
 | `packages/work` | `@luismlorenzana/uma-work`: the work engine both games run, jobs, queues, tickets and building levels ([README](packages/work/README.md)) |
+| `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
+| `packages/life` | `@luismlorenzana/uma-life`: the day, the bond and its four lights ([README](packages/life/README.md), [definition](docs/life/definition.md)) |
 | `scripts/data` | GameTora importer and the release publisher ([README](scripts/data/README.md)) |
 | `scripts/authored-art` | Original full-colour props: committed masters → deterministic held/emote atlases (`pnpm art:props`) |
 | `apps/web`, `apps/api` | **The Uma Platform app** at https://uma-platform.web.app: one signed-in site with a tile for each sub-app ([design](docs/platform-app/README.md), [infrastructure](docs/platform-app/infrastructure.md), P127) |

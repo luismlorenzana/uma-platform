@@ -7,6 +7,7 @@ shouldn't install React, so server code ships here, one subpath per area:
 |---|---|---|
 | `/auth` | The Firebase ID token and owner allowlist guard, `CurrentUid`, `@Public()` | 0.1.0 (SD1) |
 | `/content` | The master data release proxy and a game's private packs | 0.2.0 (SE2) |
+| `/next` | The new edition's saves and content, the same in all three games | 0.3.0 (P263) |
 
 CommonJS (both APIs build with `nest build` to CommonJS), with types. Peer dependencies: `@nestjs/common` and
 `@nestjs/core` 11, `firebase-admin` 13, `rxjs` 7, and optionally `@google-cloud/storage` 7 for `/content`'s bucket:
@@ -102,3 +103,23 @@ import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-serve
 **What changed from the games' guards:** a valid token for someone else was 401 there and is **403** here; the bearer
 header must be exactly `Bearer <token>`; a Firebase start-up failure is a 500 instead of a 401. Everything else is the
 same (uma-rpg's and uma-racer's guards were identical).
+
+## `/next`
+
+```ts
+import { NextModule } from '@luismlorenzana/uma-server/next'
+
+NextModule.forRoot({
+  game: 'farm',
+  content: { bucket: process.env.STORY_BUCKET, dir: resolve(process.cwd(), '../../content/next') },
+  saves: process.env.PERSISTENCE === 'firestore' ? { database: process.env.FIRESTORE_DATABASE } : { file: resolve(process.cwd(), '.data/save.json.next') },
+})
+```
+
+- **`GET` and `PUT /api/next/save`:** one save per account. A `PUT` names the revision it read. If the save has moved on it
+  answers **409** and changes nothing. A save for another account, game or family is a **400**.
+- **`/api/next/content/…`:** the two layers' pointers, their manifests and hash-named files, from `next/` in the bucket or from
+  the local folder. Anything else is a 404.
+- **In Firestore:** `nextSaves/{uid}`, gzipped. A playthrough that another one replaces is kept in `nextSaveCopies`. No live
+  collection is named.
+- **Both controllers carry the guard,** like `/content`.

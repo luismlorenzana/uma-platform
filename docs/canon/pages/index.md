@@ -8,7 +8,8 @@
 > notes followed (UC44–UC47): a hub and five homes in every game, one fan-service heat at the Farm's notch, dates that
 > end in a night in every game (Ember every time, and she makes the move, UC48), and "Heroines" as the word for the playable women.
 > On 21 December the owner matched the road with each Heroine across the games (UC54–UC57) and locked the first full
-> release on two parties (UC58), and moved this canon's home into uma-platform (UC59).
+> release on two parties (UC58), and moved this canon's home into uma-platform (UC59). The three games are being rebuilt, and
+> UC63–UC68 settle what that needed.
 
 <div class="pillars">
 <div class="pillar farm"><div class="kicker">Pillar 1 · Uma Farm</div><div class="big">Lanternwell</div><div class="line">A modern city by day, magical girls by night</div><ul><li>You're the <b>Mayor</b> by day and the <b>Lamplighter</b> by night</li><li>Life sim, dates and nights, marriage, a city to run</li><li>Five cities by train: <b>Silverbank</b>, <b>Harbourlight</b>, <b>Amberdune</b>, <b>Whitepeak</b>, <b>Fernbrook</b></li><li><b>Elemental turn-based battles</b> in the Hollow: hit a weakness, act again</li><li>Foes in <b>masks</b>: ten Hollowed covens, one per element</li></ul><div class="state">Live: Lanternwell's first release. The two-party release is next (UC58)</div></div>
@@ -21,7 +22,7 @@
 - **Three pillars, three books, three story sessions (UC1).** One shared canon, copied into every game's folder (UC39).
 - **One cast, one party list, one web (UC3–UC5).** The same 200 **Heroines** (UC47; Uma is their people), the same 40
   parties, the same relationship picks and sisters in every book. **Every woman is a romance route,** by her own yes,
-  and every one is an adult (UC37).
+  and every one is an adult (UC37). In the new editions, the ten drawn as girls in their source games are friends only (UC68).
 - **Three voices (UC61).** The Farm is a fond, nosy neighbour, Quest a tavern storyteller, Cyberpunk an open channel
   ([voices](voice.md)). She stays herself in all three.
 - **One roster in five groups (UC60).** The 200 are the Ranker's **UMA, GEN, HSR, WUWA and ZZZ**, 40 each. No Heroine is a
@@ -33,7 +34,8 @@
   the calendar (UC57), and **every date ends in an Ember night she starts**, before marriage too. Her Ember night refills her
   romance bar.
 - **One road with each Heroine (UC54–UC57).** She has her own opening, then five tiers with the same names and meanings
-  in every game (**Met, Friend, Trusted, Dating, True Love**), then her ending ([her road](bonds.md)).
+  in every game (**Met, Friend, Trusted, Dating, True Love**), then her ending ([her road](bonds.md)). You can love more than
+  one, openly (UC63), and life goes on after an ending (UC65).
 - **One release target (UC58).** Parties 1 and 2, the same ten women, all the way through in all three games
   ([the first release](release.md)).
 - **One enemy roster (UC28–UC30).** It has 90 slots on one ladder, **Queen, Herald, Lieutenant**: five courts with two
@@ -74,8 +76,8 @@
 | **Combat** | Persona-style: elements, weaknesses, act again, Full Bloom | Turn-based, up to five against eight, shields, Breaks and shared Focus | Tactical grid, clocks, rig parts, Holds |
 | **Tone** | Warm, flirty, cosy by day, sparkling by night | Chaotic, sexy, comic | Sharper stakes, steamy aboard |
 | **Heat** | Ember: fan-service first, at the notch | Ember: fan-service first, at the notch | Ember: fan-service first, at the notch |
-| **Her opening** | The Hollow breaks in; she blooms | Her town is attacked; she answers the call | Her home under occupation; her Errand |
-| **The ladder** | Met, Friend, Trusted, Dating, True Love (the wedding) | Met, Friend, Trusted, Dating, True Love (her promise) | Met, Friend, Trusted, Dating, True Love (her True Love scene) |
+| **Her opening** | The Hollow breaks in; she blooms | Her town is attacked; she answers the call | Her home under occupation; her Errand; your voice on her channel (UC66) |
+| **The ladder** | Met, Friend, Trusted, Dating, True Love (the wedding) | Met, Friend, Trusted, Dating, True Love (an oath on the Empty Crown) | Met, Friend, Trusted, Dating, True Love (a vow aboard) |
 | **Dates** | Any day from the calendar; every date an Ember night she starts | Any day from the Crownwheel; every date an Ember night she starts | Any day from the Captain's Calendar; every date an Ember night she starts |
 | **The ending** | Lantern night at the well | The Veil sealed by the forty new fives | The soft ending at Lark |
 | **The true ending** | The Prism whole, seen from Lanternwell | The Prism whole, seen from Elarion | The Prism whole, seen from the Homestretch |
@@ -105,11 +107,11 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | [Voices](voice.md) | How each book sounds: the narrator, the pace, the jokes, a model passage, and what to stop doing |
 | [Antagonists](antagonists.md) | The one roster: courts, ladder, acts; each book's foes; the three engines |
 | [Peoples](peoples.md) | The Umas everywhere; the Farm's fourteen peoples and covens, Quest's realm, Cyberpunk's Seraine |
-| [Combat](combat.md) | Three battle systems side by side; the Farm's elements; where they stay apart |
+| [Combat](combat.md) | Three battle systems side by side; the Farm's elements; the new editions; where they stay apart |
 | [Names](names.md) | Every proper name's owner book, the collisions, and the renames |
 | [Authoring](authoring.md) | The one folder layout, `BOOK.json`, the publishing path, and each book's moves |
 | [Sessions and paths](sessions.md) | Who writes which book where, sandboxes, gates, logs and sync items |
-| [All calls](calls.md) | UC1–UC62, and what to settle next |
+| [All calls](calls.md) | UC1–UC68, and what to settle next |
 
 ## What changes now, and what doesn't
 
@@ -118,4 +120,4 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | **Uma Farm** | Lanternwell's first release: teams 1–10 at home and their Act I | The two-party release: teams 1 and 2 (UC58) |
 | **Uma Quest** | Mirrorgate and Aldenmark's first four parties | The two-party release: Tuskbridge and Ribbonlock |
 | **Uma Cyberpunk** | The synced Campaign Edition | The two-party release: the Awning Line and the Landings |
-| **This canon** | UC1–UC62 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |
+| **This canon** | UC1–UC68 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |
