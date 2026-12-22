@@ -5,7 +5,7 @@ import { buildPack } from '@luismlorenzana/uma-engine'
 import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
 import { beats, friendBeats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
-import { HOLD, isFriend, isHeld } from './hold.ts'
+import { HOLD, isFriend, isHeld, isJudged, isRomance } from './hold.ts'
 import { walk } from './parse.ts'
 import { temperOf, type Temper } from './tempers.ts'
 import { ALLIES, type Ally } from './tokens.ts'
@@ -13,6 +13,9 @@ import { ALLIES, type Ally } from './tokens.ts'
 /** Who the road is made out to. `anyone` is the copy every Heroine can fall back to. */
 export interface RoadFor { id: HeroineId; temper?: Temper; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>> }
 export const ANYONE: RoadFor = { id: 'anyone' }
+
+/** An invented woman, for trying a pack out. She's nobody's character, so there's nobody to judge. */
+export const TRIAL = 'trial-'
 
 /** One Heroine in the private roster: names never sit in git, so they come from the machine that builds the pack. */
 export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string }
@@ -30,7 +33,9 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   const byId = new Map([...written, ...voiced(road, who)].map((piece) => [piece.id, piece.scene]))
   const at = (name: string) => `heroine/${who.id}/${name}`
   const fact = (name: string) => `fact/${who.id}.${name.replaceAll('/', '-')}` as const
-  const ally = (id: Ally) => who.allies?.[id]
+  // Her friends are her party, except in a romance scene, where a held one's part goes to somebody invented.
+  let courting = false
+  const ally = (id: Ally) => { const found = who.allies?.[id]; return courting && found && isFriend(found.id) ? undefined : found }
   const speaker = (id: string) => ally(id as Ally)?.id ?? id
   const words = (text: string) => text.replace(/\{(ally[1-4])\}/g, (_, id: Ally) => ally(id)?.name ?? book.silent.allies[id])
 
@@ -54,6 +59,7 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   })
   const scene = (name: string, extra: Step[] = []): Scene => {
     const { id: _, ...source } = byId.get(name)! as Scene & { id: string }
+    courting = isRomance(name)
     return {
       ...source, title: words(source.title), cast: source.cast.map((id) => (id === 'her' ? who.id : speaker(id))),
       steps: [...steps(source.steps), ...extra, ...(asked.has(name) ? [{ earn: fact(name) }] : [])],
@@ -83,11 +89,13 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
 /**
  * Every piece of one game's stand-in pack: its people, its places and the road. With a roster, everyone's name too, and with
  * `each` a road made out to each of them. Without `each`, the engine (0.3.0) makes `heroine/anyone` out to whoever has none,
- * and a Heroine carries only what's hers: the ten their friendship road, and the rest the scenes written for their temperament.
+ * and a Heroine carries only what's hers: the friendship road if she's held, or the scenes written for her temperament.
  */
 export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
   const { book } = road
   const source = 'stand-in' as const
+  const unjudged = roster.filter(({ id }) => !isJudged(id) && !id.startsWith(TRIAL)).map(({ id }) => id)
+  if (unjudged.length) throw new Error(`Nobody has judged ${unjudged.join(', ')}: put each in HELD or CLEARED in src/hold.ts first`)
   const people: Piece[] = [
     { id: 'person/anyone', kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
     ...ALLIES.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name: book.silent.allies[id] } })),

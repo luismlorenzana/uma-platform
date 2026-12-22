@@ -4,7 +4,7 @@ import { BOOKS } from '../src/books.ts'
 import { checkRoad, sharedLines } from '../src/check.ts'
 import { GAMES } from '../src/contracts.ts'
 import { parseDays } from '../src/days.ts'
-import { HOLD, isHeld } from '../src/hold.ts'
+import { CLEARED, HOLD, isHeld, whyHeld } from '../src/hold.ts'
 import { loadRoad, loadRoads } from '../src/load.ts'
 import { flatRuns, longest, measure } from '../src/measure.ts'
 import { parseRoad } from '../src/parse.ts'
@@ -116,8 +116,13 @@ describe('the small lines', () => {
   })
 })
 
-it('holds the romance from ten Heroines, and never their openings', () => {
-  expect(HOLD.heroines).toHaveLength(10)
+it('holds the romance from everyone on the list, and never their openings', () => {
+  const first = ['hi3-cosmic-expression', 'pc-105901', 'pc-100201', 'gbf-kaguya', 'pc-106401', 'pc-106101', 'pc-104401', 'pc-107001', 'pc-106001', 'gbf-djeeta']
+  expect(first.filter((id) => !HOLD.heroines.includes(id))).toEqual([])
+  expect(HOLD.heroines.filter((id) => /^\d+$/.test(id))).toHaveLength(32)   // the whole racing cast
+  expect(CLEARED.filter((id) => HOLD.heroines.includes(id))).toEqual([])
+  expect(HOLD.heroines.length + new Set(CLEARED).size).toBe(200)
+  expect(HOLD.heroines.every((id) => whyHeld(id))).toBe(true)
   const held = HOLD.heroines[0]!
   expect(isHeld(held, 'gathering')).toBe(false)
   expect(beats('farm').filter((beat) => beat.part !== 'opening').every((beat) => isHeld(held, beat.id) === (beat.part !== 'battle'))).toBe(true)

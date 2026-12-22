@@ -2,7 +2,7 @@
 // `bold` is the voice the roads were first written in. The other four have their own version of a scene in
 // `roads/<game>/voices/<temper>.road`, and borrow bold's until one is written.
 //
-// Who has which comes only from our own live books (docs/temperaments.md says how). The ten on the friendship road aren't here.
+// Who has which is for a person to say. Our data states it for 31 of the 200, and sorting the rest from the live books didn't work.
 export const TEMPERS = ['bold', 'cool', 'gentle', 'grand', 'sly'] as const
 export type Temper = (typeof TEMPERS)[number]
 export type Voiced = Exclude<Temper, 'bold'>

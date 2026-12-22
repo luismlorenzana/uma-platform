@@ -1,7 +1,7 @@
 # Stand-in stories
 
 > **Private, original text, never published as a package.** One complete road per game, from a Heroine's opening to life
-> after her ending, that any Heroine can play until her own story is written (UC62, P260). Ten of the 200 play a friendship road
+> after her ending, that any Heroine can play until her own story is written (UC62, P260). Most of the 200 play a friendship road
 > instead (UC68). Track 3 of [the rebuild](../../docs/ecosystem/program.md).
 
 ## Read them
@@ -11,7 +11,7 @@ node packages/stand-in-story/scripts/read.ts
 ```
 
 Then open http://127.0.0.1:6400. **Play** steps through a scene the way a game would. **Read** shows a whole road with every
-branch. Pick a Heroine, her work, the season and your pronouns at the top; one of the ten opens the friendship road by herself, and
+branch. Pick a Heroine, her work, the season and your pronouns at the top; anyone on the list in `src/hold.ts` opens the friendship road by herself, and
 **Road** does it with nobody picked. The real names come from the Farm's live book on
 this Mac, if it's there; they're never in git.
 
@@ -32,7 +32,7 @@ this Mac, if it's there; they're never in git.
 |---|---|
 | `node scripts/check.ts [game]` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met |
 | `node scripts/build.ts` | Checks, then writes one pack a game into `dist/<game>/`, in the layout [contracts version 1](../../docs/ecosystem/contracts.md) serves |
-| `… --names` | Adds the 200 names, so a game can offer them, and they share one road, and the ten get the friendship road: about 800 KB a game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
+| `… --names` | Adds the 200 names, so a game can offer them, and those who are cleared share one road, and everyone else gets the friendship road: about 8 MB a game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
 | `… --roster` | Makes a road out to each of them instead, with her four friends' real names: about 25 MB a game. For an engine that can't lend a road. **Private too** |
 | `… --out <folder>` | Writes somewhere else. Copy `<folder>/<game>` into a game's git-ignored `content/next/` to play it there |
 | `node scripts/shares.ts <game> [friends]` | Which scenes carry the most narration |
@@ -68,12 +68,12 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 |---|---|
 | `person/<id>`, `place/<id>` | This pack's own people and places, plus `person/anyone` and `person/ally1` to `ally4`, with invented names |
 | `heroine/anyone/<piece>` | The road, made out to nobody |
-| `heroine/<id>/<piece>` | The same road made out to her, with `--roster`. For the ten, the friendship road, with either flag |
+| `heroine/<id>/<piece>` | The same road made out to her, with `--roster`. For whoever is held, the friendship road, with either flag |
 | `…/date/<n>` | The calendar's card, with Life's `kind`. Beside it: `/together` (the evening), `/invite` (she asks), then `/night` and `/morning`, or `/not-tonight` |
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
-| `hold/stand-in` | The ten with no romance, and which pieces of `heroine/anyone` they may still borrow |
+| `hold/stand-in` | Everyone with no romance, and which pieces of `heroine/anyone` they may still borrow |
 
 uma-engine 0.3 does the three things a pack leans on: it makes `heroine/anyone` out to whoever has no piece of her own, honours the
 hold, and answers `tier/<tier>` from what her scenes have earned, stand-in or authored.
@@ -94,16 +94,18 @@ Somebody else always says the word, once, and never with a number. She never cou
 
 ## Who gets the road
 
-**190 of the 200.** The road flirts from her first scene, and every date ends in a night. The other ten are drawn as girls in the
-games they come from, and writing "every woman is an adult" doesn't change who the picture shows. So no new edition puts them in a
-romance (UC68). This file is the one place the list is kept; everyone else reads it.
+**68 of the 200.** The road flirts from her first scene, and every date ends in a night. So it's only for women who are clearly grown in
+the games they come from, in how they're written and how they're drawn. The other 132 are held.
 
-- `src/hold.ts` lists them by id: the ten the live Cyberpunk book moved from friends to routes.
+- **The test:** a school student, a child or a teenager in her source game, or drawn as one. An age written in our own text doesn't
+  change that. When it's unclear, or nobody here knows her well enough, she's held.
+- **`src/hold.ts` is the one list,** by id, with a reason for each. It also lists who is cleared. A pack won't build with anyone who's in
+  neither.
 - They share `opening-1`, `opening-2`, `gathering` and the `battle/` lines with everyone, which carry no romance.
 - After that they have **the friendship road**: 46 pieces a game, from `met` to life after her ending. Their bond stops at Trusted, and
   `ending` comes after it.
-- They have no `courtship`, `true-love`, `date/`, or any piece or perk for Dating or True Love. The checker refuses romance's words
-  in what they do have, and a person reads the rest.
+- They have no `courtship`, `true-love`, `date/`, or any piece or perk for Dating or True Love, and they're never cast as a friend in the
+  background of somebody else's. The checker refuses romance's words in what they do have, and a person reads the rest.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|

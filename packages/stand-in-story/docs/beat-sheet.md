@@ -89,7 +89,7 @@ The seven, so a week never repeats:
 
 ## The friendship road
 
-Ten Heroines have no romance (UC68), so their road is its own story and not this one with the kissing cut out. It lives in
+Most Heroines have no romance (UC68, and [who](../README.md#who-gets-the-road)), so their road is its own story and not this one with the kissing cut out. It lives in
 `roads/<game>/friends/`, and 46 pieces make it.
 
 | Piece | Its job | Words |
