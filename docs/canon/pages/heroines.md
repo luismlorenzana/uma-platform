@@ -1,8 +1,8 @@
 # Heroine identities
 
-UC73 establishes the shared roster for Uma Farm, Uma Quest and Uma Cyberpunk. [Edition 1](../heroines.json) covers all 200
-active souls. Seven existing in-world names carry forward and 193 names are newly authored. The three cast registers agree
-on the roster's identity coverage.
+UC73 establishes the shared roster for Uma Farm, Uma Quest and Uma Cyberpunk. [Revision 2](../heroines.json) covers all
+200 active souls. UC74 replaces seven display names with original Uma names. Their soul IDs, personality keywords, and
+placements carry forward from revision 1.
 
 ## Who belongs in the first roster
 
@@ -15,7 +15,7 @@ active casts. The 200 slots in the verified plan hold 200 distinct souls. All th
 | Field | Rule |
 |---|---|
 | Soul ID | Issue a random `soul-` UUID once. Use it for the same soul across worlds and outfits. Keep the ID if she leaves an active placement. |
-| Display name | Carry forward the in-world name the games have already authored for her. Author an original name for a soul without one. Take disputed names or identities to the owner before assigning the ID in canon. |
+| Display name | Use a name authored for Uma. Reuse an existing book name when its original authorship is established. A label carried in a working cast register can also be a source reference. Take disputed names or identities to the owner before assigning the ID in canon. |
 | Personality keywords | Use two to five brief traits from original Uma characterization or write fresh ones in the canon's direction. |
 
 A rerank changes placement. Story, art and saves use the soul ID for identity. Books keep authorship of their existing cast,

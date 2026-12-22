@@ -115,7 +115,7 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | [Names](names.md) | Every proper name's owner book, the collisions, and the renames |
 | [Authoring](authoring.md) | The one folder layout, `BOOK.json`, the publishing path, and each book's moves |
 | [Sessions and paths](sessions.md) | Who writes which book where, sandboxes, gates, logs and sync items |
-| [All calls](calls.md) | UC1–UC73, and what to settle next |
+| [All calls](calls.md) | UC1–UC74, and what to settle next |
 
 ## What changes now, and what doesn't
 
@@ -124,4 +124,4 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | **Uma Farm** | Lanternwell's first release: teams 1–10 at home and their Act I | The two-party release: teams 1 and 2 (UC58) |
 | **Uma Quest** | Mirrorgate and Aldenmark's first four parties | The two-party release: Tuskbridge and Ribbonlock |
 | **Uma Cyberpunk** | The synced Campaign Edition | The two-party release: the Awning Line and the Landings |
-| **This canon** | UC1–UC73 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |
+| **This canon** | UC1–UC74 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |

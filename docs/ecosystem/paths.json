@@ -43,7 +43,7 @@
     ] },
     { "group": "Platform's private content (never in git)", "rows": [
       { "path": "uma-platform/content/authoring/ranker/plan.json", "what": "The Ranker's plan: the official roster, the tiers, the parties, the enemy picks", "owner": "The owner, in the Ranker" },
-      { "path": "uma-platform/content/authoring/ranker/neutral-roster/v1.json", "what": "The private neutral roster feed mirrored by ranker:pull", "owner": "Uma Roster Identity Cutover" },
+      { "path": "uma-platform/content/authoring/ranker/neutral-roster/v2.json", "what": "The private neutral roster feed mirrored by ranker:pull", "owner": "Uma Roster Identity Cutover" },
       { "path": "uma-platform/content/authoring/sprites", "what": "Uma sprite sources and approvals", "owner": "uma-platform" },
       { "path": "uma-platform/content/release", "what": "The local master data release", "owner": "uma-platform" }
     ] }
