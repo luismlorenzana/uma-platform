@@ -44,7 +44,7 @@ async function directPortraits(source: FileSource, ranker: FileSource | undefine
       const id = positions.get([group, actor.tier, actor.spot].join('/'))
       return typeof id === 'string' && newSoul.test(id) ? [[id, actor.identity] as const] : []
     }))
-    const best = new Map<string, { identity: string; world: string; path: string; score: number }>()
+    const best = new Map<string, { identity: string; world: typeof world; path: string; score: number }>()
     for (const entry of catalog.assets) {
       const { actorId, path, sha256, outfit } = record(entry)
       if (typeof actorId !== 'string' || typeof path !== 'string' || typeof sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(sha256)) continue
