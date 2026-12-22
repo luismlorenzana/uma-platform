@@ -39,11 +39,12 @@ pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/next?g
 ```
 
 `at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five.
-`at=festival`, `at=birthday` and `at=late` (two days after hers) are days that come once a year. Its ten
+`at=festival`, `at=birthday` and `at=late` (two days after hers) are days that come once a year, `at=love` has her promise and
+her ending ahead, and `at=friend` and `at=friend-ending` are the friendship road of the ten. Its ten
 women, their lines and their pictures are invented. For Uma Cyberpunk, `friends` has the ship about to reach her, and `dating`
 has the first five aboard.
 
-It plays its own short road unless you give it the stand-in story's (`demo/roads.mjs` says how; git ignores the copy). In the
+It plays its own short road until `node packages/life/demo/roads.mjs` copies in the stand-in story's (git ignores the copy). In the
 browser's console, `await tap(/Go on/)` and `await read()` play it for you, and `await live(1)` lives a day and says what
 happened.
 
@@ -58,14 +59,18 @@ happened.
 ## Relationship content eligibility
 
 `HELD` in `src/held.ts` enforces the current content eligibility for authored portrayals (UC68). Friendship progresses through
-Trusted when courtship content is unavailable. The story’s `src/hold.ts` maintains the eligibility list, and a test keeps both lists in sync.
+Trusted when courtship content is unavailable, whatever a pack, a scene or a save says. The friendship route is offered like any
+other, with an ending after Trusted. If any layer has a courtship or a date for one of them, that road was written as a romance, and
+Life offers none of it. The story’s `src/hold.ts` maintains the eligibility list, and a test keeps both lists in sync.
 
 ## What it reads from a pack
 
 | Piece | For |
 |---|---|
 | `person/<id>` with `party`, `area`, `job`, `ties` | Where she is and who she's close to |
-| `met` … `true-love` | Her road. **A tier whose scene isn't in her pack is never offered** |
+| `met` … `true-love`, `ending` | Her road. **A tier whose scene isn't in her pack is never offered** |
+| `perk/<name>` | What she says when a tier lights it, on the tier's own screen |
+| `season/<n>`, `after/<n>` | A talk once each season from Friend, and life after her ending |
 | `talk/<tier>/<n>`, `meal/<n>`, `birthday` | Everyday scenes. Nothing repeats while something new fits. In Uma Cyberpunk, one whose `place` is `channel` plays before the ship comes, and the rest after |
 | `friend-2` in Uma Cyberpunk, or anything that earns `fact/aboard` | Her five come aboard |
 | `tell/<mood>` | How she is: `see` until you're close, `why` from Trusted, `told` once you're together. On Uma Cyberpunk's channel, Life's own lines |

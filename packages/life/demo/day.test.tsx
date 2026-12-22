@@ -24,17 +24,22 @@ async function tap(what: RegExp) {
   for (let i = 0; i < 150; i++) { const b = find(what); if (b) { await act(async () => { b.click() }); await nap(); return } await nap() }
   throw new Error(`No button says ${what}. There were: ${[...document.querySelectorAll('button')].map(labelled).join(' | ')}`)
 }
+/** Any of Life's own screens. A scene is over when the game's next one is up, however long that took to fetch. */
+const NEXT = '.ul-day, .ul-page, .ul-visit, .ul-evening, .ul-done, .ul-door, .ul-first'
 /** Reads a scene to its end, taking the first answer each time, and past whatever it earned. */
 async function read() {
   for (let i = 0; i < 40 && !document.querySelector('.ue-scene'); i++) await nap()
-  for (let i = 0; i < 200; i++) {
-    const next = document.querySelector<HTMLButtonElement>('.ue-choices button, .ue-tap, .ue-earned')
-    if (!next && !document.querySelector('.ue-scene')) return
+  for (let i = 0; i < 1500; i++) {
+    const next = document.querySelector<HTMLButtonElement>('.ue-choices button, .ue-tap, .ue-earned, .ul-tier')
+    if (!next && document.querySelector(NEXT)) return
     if (next) await act(async () => { next.click() })
     await nap(document.querySelector('.ue-choices') ? 360 : 5)
   }
+  throw new Error(`The scene never ended. On screen: ${document.body.textContent?.slice(0, 200)}`)
 }
 
+// The tier's screen is fetched when it's first needed, which can take a phone a moment. It does here too, every time.
+const slowly: typeof lifeExtension = { ...lifeExtension, earned: { load: async () => { await new Promise((r) => { setTimeout(r, 400) }); return lifeExtension.earned!.load() } } }
 const heard = vi.fn()
 async function start(game: Game, her: RegExp, road?: Piece[]) {
   heard.mockClear()
@@ -45,7 +50,7 @@ async function start(game: Game, her: RegExp, road?: Piece[]) {
   const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   await act(async () => { root!.render(<MemoryRouter initialEntries={['/next/new']}><Routes><Route path="/next/*" element={
-    <NextApp game={game} words={words} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[lifeExtension, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+    <NextApp game={game} words={words} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
   for (let i = 0; i < 100 && !document.querySelector('input'); i++) await nap()
   await type('input', 'Ren')
   await tap(/That’s me/); await tap(her); await read()

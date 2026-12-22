@@ -5,6 +5,7 @@ import { life } from '../index.js'
 export const lifeExtension: Extension = {
   id: 'life',
   module: life,
+  earned: { load: () => import('./Tier.js') },
   screens: [{ path: 'life', title: 'Today', load: () => import('./Home.js'), home: true, menu: false }],
 }
 export default lifeExtension

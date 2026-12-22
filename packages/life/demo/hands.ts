@@ -13,8 +13,8 @@ async function tap(what: RegExp) {
 async function read(pick?: RegExp) {
   for (let i = 0; i < 40 && !document.querySelector('.ue-scene'); i++) await nap(80)
   for (let i = 0; i < 600; i++) {
-    const answers = [...document.querySelectorAll<HTMLButtonElement>('.ue-choices button')], next = answers.find((b) => pick?.test(labelled(b))) ?? answers[0] ?? document.querySelector<HTMLButtonElement>('.ue-tap, .ue-earned')
-    if (!next && !document.querySelector('.ue-scene')) return `read, ${i} steps`
+    const answers = [...document.querySelectorAll<HTMLButtonElement>('.ue-choices button')], next = answers.find((b) => pick?.test(labelled(b))) ?? answers[0] ?? document.querySelector<HTMLButtonElement>('.ue-tap, .ue-earned, .ul-tier')
+    if (!next && document.querySelector('.ul-day, .ul-page, .ul-visit, .ul-evening, .ul-done, .ul-door, .ul-first')) return `read, ${i} steps`
     next?.click()
     await nap(answers.length ? 380 : 15)
   }
@@ -82,3 +82,15 @@ async function live(days = 1, answer?: RegExp) {
   return log
 }
 Object.assign(window, { nap, tap, read, begin, live, seen: () => document.body.innerText.replace(/\n+/g, ' / ').slice(0, 900) })
+// Looking at a moment frame by frame, even in a window nobody's looking at: `await hold(() => tap(/On to/), 400)`, then
+// `frame(900)`, and `release()`.
+const clock = window.setTimeout
+/** Does something, then stops every animation at `ms`, and keeps timed screens from moving on. */
+async function hold(what: () => unknown, ms: number) {
+  window.setTimeout = ((f: () => void, t = 0, ...a: unknown[]) => clock(f, t > 250 && t < 3000 ? t + 20_000 : t, ...a)) as typeof window.setTimeout
+  await what(); await new Promise((r) => { clock(r, 140) })
+  return frame(ms)
+}
+const frame = (ms: number) => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ms } return all.length }
+const release = () => { window.setTimeout = clock; document.getAnimations().forEach((a) => { try { a.finish() } catch { a.play() } }) }
+Object.assign(window, { hold, frame, release })

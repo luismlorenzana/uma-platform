@@ -83,17 +83,18 @@ export function demoPieces(): Piece[] {
     ]),
   ]
 }
-/** A sample portrayal with restricted relationship content: her opening and fights come from the pack. */
+/** A sample portrayal with restricted relationship content: the friendship route if the pack has one, or her opening and her fights. */
 export const HELD = 'petra'
-/** The same ten women on the stand-in story's own road, written for anyone (roads.mjs). */
+/** The same ten women on the stand-in story's own roads, one written for anyone and one for a friend (roads.mjs). */
 export function roadPieces(road: Piece[]): Piece[] {
   const own = demoPieces().filter((p) => p.kind === 'person'), serves = ['opening-1', 'opening-2', 'gathering', 'battle/*']
-  const hers = road.filter((p) => p.id.startsWith('heroine/anyone/'))
+  const of = (who: string, id: string): Piece[] => JSON.parse(JSON.stringify(road.filter((p) => p.id.startsWith(`heroine/${who}/`))).replaceAll(`heroine/${who}/`, `heroine/${id}/`).replaceAll(`fact/${who}.`, `fact/${id}.`).replaceAll(`"${who}"`, `"${id}"`)) as Piece[]
+  const served = (id: string) => (p: Piece) => serves.some((s) => p.id === `heroine/${id}/${s}` || (s.endsWith('*') && p.id.startsWith(`heroine/${id}/${s.slice(0, -1)}`)))
+  const friend = of('friend', HELD), openings = of('anyone', HELD).filter(served(HELD)).filter((p) => !friend.some((f) => f.id === p.id))
   return [
     ...own, ...road.filter((p) => !p.id.startsWith('heroine/') && p.id !== 'person/anyone'),
-    ...CAST.flatMap(([id]) => (JSON.parse(JSON.stringify(hers).replaceAll('heroine/anyone/', `heroine/${id}/`).replaceAll('fact/anyone.', `fact/${id}.`).replaceAll('"anyone"', `"${id}"`)) as Piece[])
-      .filter((p) => id !== HELD || serves.some((s) => p.id === `heroine/${id}/${s}` || (s.endsWith('*') && p.id.startsWith(`heroine/${id}/${s.slice(0, -1)}`))))),
-    { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: [HELD], serves } } as Piece,
+    ...CAST.flatMap(([id]) => (id === HELD ? [...friend, ...openings] : of('anyone', id))),
+    { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: [HELD], serves, why: 'A friend, and no more.' } } as Piece,
   ]
 }
 export async function demoPack(game: Game, road?: Piece[]) {

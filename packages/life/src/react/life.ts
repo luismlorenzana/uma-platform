@@ -94,13 +94,30 @@ async function newsIn(library: Library): Promise<Paper[] | undefined> {
   return all.length ? all : undefined
 }
 
-/** Everyone the loaded packs hold, and whether each has a first meeting anyway. */
-async function heldIn(library: Library): Promise<Map<HeroineId, boolean>> {
+const ROMANCE = /^heroine\/[^/]+\/(?:courtship|true-love|date\/|talk\/(?:dating|true-love)|perk\/(?:dating|true-love))/
+/** Whether a pack has a friendship written for her. A road with a courtship in any layer is a romance from its first scene, so none of it is. */
+async function friendly(library: Library, id: HeroineId): Promise<boolean> {
+  const part = `heroine/${id}`
+  if (!(await library.list(part).catch(() => [])).some((r) => r.id === `${part}/met`)) return false
+  for (const layer of library.layers) if (Object.hasOwn(layer.pack.parts, part)) {
+    const road = await layer.part(part).catch(() => undefined)
+    if (!road || [...road.keys()].some((piece) => ROMANCE.test(piece))) return false
+  }
+  return true
+}
+
+/**
+ * Everyone who's held, and whether her own part has a first meeting in it. The pack's `serves` says only what she gets of the
+ * road anyone can borrow; the ten have a friendship road of their own (UC68).
+ */
+export async function heldIn(library: Library, ids: readonly HeroineId[]): Promise<Map<HeroineId, boolean>> {
   const rows = await library.list('hold').catch(() => []), held = new Map<HeroineId, boolean>()
   for (const row of rows) {
     const data = (await library.find(row.id, 'hold').catch(() => undefined))?.data
-    for (const id of data?.heroines ?? []) held.set(id, !!data!.serves.includes('met'))
+    for (const id of data?.heroines ?? []) held.set(id, false)
   }
+  for (const id of HELD) held.set(id, false)
+  await Promise.all(ids.filter((id) => held.has(id)).map(async (id) => held.set(id, await friendly(library, id))))
   return held
 }
 
@@ -108,14 +125,14 @@ async function heldIn(library: Library): Promise<Map<HeroineId, boolean>> {
 export function useCast({ library, person, state, act, save, refresh, setPapers }: Life) {
   const ids = useMemo(() => heroinesOf(library), [library])
   const [held, setHeld] = useState<Map<HeroineId, boolean>>()
-  useEffect(() => { let here = true; void heldIn(library).then((found) => { if (here) setHeld(found) }); return () => { here = false } }, [library])
+  useEffect(() => { let here = true; void heldIn(library, ids).then((found) => { if (here) setHeld(found) }); return () => { here = false } }, [library, ids])
   useEffect(() => { let here = true; void newsIn(library).then((found) => { if (here) setPapers(found) }); return () => { here = false } }, [library, setPapers])
-  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === (held.has(id) || HELD.has(id)))
+  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === held.has(id) && (!held.has(id) || !!state.cast[id]!.unwritten === !held.get(id)))
   useEffect(() => {
     if (!state || !save || !ids.length || !held || told) return
     act({ type: 'life/cast', cast: Object.fromEntries(ids.map((id) => {
       const p = person(id), { held: _, unwritten: __, ...was } = state.cast[id] ?? {}
-      return [id, { ...was, ...((held.has(id) || HELD.has(id)) && { held: true as const, ...(held.get(id) === false && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
+      return [id, { ...was, ...(held.has(id) && { held: true as const, ...(!held.get(id) && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
     })) })
   }, [ids, state, save, person, act, held, told])
   // Whoever you've only just met, and the dozen you saw last. The rest are read when you go to them, so a save that knows

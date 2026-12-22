@@ -63,7 +63,7 @@ export const quest: Words = {
     outing: 'You only meant to be an hour. There was a river, and a goat, and a misunderstanding. You’re back by dark, and {her} is wearing your hat.',
     birthday: 'You say it. {her} makes you say it again, louder, for the people in the next field.',
   },
-  steps: { met: 'hello', 'friend-1': 'something she wants your opinion on', 'friend-2': 'something she’s been meaning to ask', 'friend-3': 'somewhere that she goes', trusted: 'a verse that nobody else has heard', courtship: 'a question', 'true-love': 'an oath' },
+  steps: { met: 'hello', 'friend-1': 'something she wants your opinion on', 'friend-2': 'something she’s been meaning to ask', 'friend-3': 'somewhere that she goes', trusted: 'a verse that nobody else has heard', courtship: 'a question', 'true-love': 'an oath', ending: 'the big finish, and she wants you in it' },
   threads: {
     road: '{her} has something for you',
     plan: 'Tonight: you promised {her}',
@@ -160,12 +160,20 @@ export const quest: Words = {
     you: 'You owe {her} supper', her: '{her} owes you supper', paid: 'That’s the supper paid for. She’s already thinking of the next one.',
   },
   friends: {
+    tier: { friend: { battle: 'One knot of her {bar}, and she’s got a trick for you', you: 'You’ll know what sort of mood she’s in before she’s through the door. There’s always a place at her table.' }, trusted: { battle: 'Two knots, and she’s got another', you: 'You’ll know *why*. She’s told you the verse that she doesn’t sing for anybody.' } },
     landed: { 'fired-up': ['“*Ha!*” says {her}, and she’s off, and so are you, and nobody’s said where.', '“You’re *on*!” says {her}, and she spits on her hand to shake on it, and then she can’t find a cloth.'], 'worn-out': ['She sits down all at once, like a tent. “Good,” says {her}. “Is there any of that pie?”', '“You’re the only person today,” says {her}, “who hasn’t asked me to lift something.” She’s asleep before you can answer.'] },
     spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', tonight: 'There’s a place laid, tonight',
   },
   held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”',
   waits: { evening: 'She’d like an evening with you first', aboard: 'When the road gets there' },
+  tier: {
+    met: { you: 'She’s in the song now. It’s only the one line. It’s a good line.' },
+    friend: { battle: 'One knot of her {bar}, and she’s got a trick for you', you: 'You’ll know what sort of mood she’s in before she’s through the door, and she’ll come out of an evening. Bring a helmet.' },
+    trusted: { battle: 'Two knots, and she’s got another', you: 'You’ll know *why*. That’s rarer than you’d think, in a song.' },
+    dating: { battle: 'Three knots, and she’s somebody to get home to', you: 'Any evening’s yours to ask for, or hers. She’ll shout how she is from the far side of the valley.' },
+    'true-love': { battle: 'All four, and I’d move that barrel', you: 'That’s an oath, that is. There’s a big finish coming, and she wants you in it.' },
+  },
   road: {
     ask: 'Where will you spend the day?', beside: 'On the road with you', alone: 'By yourself', go: 'Set out', nobody: 'Just you and the Crown, this morning.', to: 'On the road',
     lines: ['{her} bets that she’ll be there first. She’s already walking.', '{her} has packed. It’s mostly pies.', '{her} knows a short cut. You’ve met her short cuts.', '{her} says it isn’t far. It’s never far, when she says it.'],
