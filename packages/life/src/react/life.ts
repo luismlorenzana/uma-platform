@@ -1,9 +1,9 @@
-import { bondOf, DATE_KINDS, DAY_MOODS, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
+import { bondOf, DATE_KINDS, DAY_MOODS, HELD, isHeld, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
 import type { HeroineId, Library, PieceId, PieceKinds, StoryState } from '@luismlorenzana/uma-engine'
 import { heroinesOf, useNext } from '@luismlorenzana/uma-engine/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hash } from '../dice.js'
-import { onAir, wordsOf, say } from '../words/index.js'
+import { asFriends, onAir, wordsOf, say } from '../words/index.js'
 
 declare module '@luismlorenzana/uma-engine' {
   interface Person { area?: string; job?: string; ties?: HeroineId[] }
@@ -25,7 +25,9 @@ export function useLife() {
   const words = useMemo(() => wordsOf(game), [game]), air = useMemo(() => onAir(words), [words])
   /** Still a voice on the channel, so the words are the ones you'd say down a line (UC66). */
   const away = useCallback((id: HeroineId | undefined) => game === 'cyberpunk' && !!id && !!state && !bondOf(state, id).aboard, [game, state])
-  const wordsFor = useCallback((id: HeroineId | undefined) => (away(id) ? air : words), [away, air, words])
+  const friends = useMemo(() => [asFriends(words), asFriends(air)] as const, [words, air])
+  /** What's said to her: down the line, and only ever as a friend when that's what she is. */
+  const wordsFor = useCallback((id: HeroineId | undefined) => (id && isHeld(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
   const name = useCallback((id: HeroineId | undefined) => { const p = id ? next.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [next.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   /** Her own tells once her part is open, and the street's news. The book's lines until then, and whenever a pack has none. */
   const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly Paper[]>()
@@ -108,12 +110,12 @@ export function useCast({ library, person, state, act, save, refresh, setPapers 
   const [held, setHeld] = useState<Map<HeroineId, boolean>>()
   useEffect(() => { let here = true; void heldIn(library).then((found) => { if (here) setHeld(found) }); return () => { here = false } }, [library])
   useEffect(() => { let here = true; void newsIn(library).then((found) => { if (here) setPapers(found) }); return () => { here = false } }, [library, setPapers])
-  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === held.has(id))
+  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === (held.has(id) || HELD.has(id)))
   useEffect(() => {
     if (!state || !save || !ids.length || !held || told) return
     act({ type: 'life/cast', cast: Object.fromEntries(ids.map((id) => {
       const p = person(id), { held: _, unwritten: __, ...was } = state.cast[id] ?? {}
-      return [id, { ...was, ...(held.has(id) && { held: true as const, ...(!held.get(id) && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
+      return [id, { ...was, ...((held.has(id) || HELD.has(id)) && { held: true as const, ...(held.get(id) === false && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
     })) })
   }, [ids, state, save, person, act, held, told])
   // Whoever you've only just met, and the dozen you saw last. The rest are read when you go to them, so a save that knows

@@ -136,7 +136,7 @@ function After({ it, onTurn }: { it: Life; onTurn: () => void }) {
           {id !== night.guest && last?.lit[id] && <Lights name={words.bar} from={last.lit[id][0]} bar={last.lit[id][1]} onLight={(n) => { if (i === 0) moment(`light-${n}`) }} />}</span>
       ))}</span>
       <span className="ul-told">{lines.map((l) => <p key={l}><Said>{l}</Said></p>)}<p><Said>{closing}</Said></p>
-        {night.guest && <p>{say(words.evening.guest, { her: name(who[0]) })}</p>}{teach && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, { her: name(teach) })}</Said></p>}{last?.tradition && <p className="ul-yours">{words.evening.yours}</p>}</span>
+        {night.guest && <p>{say(words.evening.guest, { her: name(who[0]) })}</p>}{teach && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, { her: name(teach) })}</Said></p>}{last?.tradition && <p className="ul-yours">{it.wordsFor(who[0]).evening.yours}</p>}</span>
       <span className="ul-go">{state.plans.some((p) => p.day === state.day + 1) ? words.evening.till : words.evening.goodnight}</span>
       <span hidden data-game={game} />
     </button>

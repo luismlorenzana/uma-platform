@@ -18,10 +18,7 @@ export interface CastEntry {
   /** Smaller scenes her pack doesn't have. Her road goes past them. */
   missing?: RoadStep[]
   dates?: DateOffer[]
-  /**
-   * A friend and never more, whichever pack is loaded: no flirting, no dates, no courtship. The story track holds the women
-   * who are drawn as girls in the games they come from, and Life keeps to it.
-   */
+  /** The pack holds her back from any romance (UC68). `HELD` is Life's own list, and either one is enough. */
   held?: true
   /** There's no first scene for her yet, so nobody offers to introduce her. */
   unwritten?: boolean

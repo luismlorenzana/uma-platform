@@ -40,9 +40,11 @@ export interface Words {
   news: readonly (readonly [string, string, string, string])[]
   table: Record<TieLevel, readonly [string, string]>
   kinds: Record<DateKind, { name: string; line: string }>
-  evening: Record<'ask' | 'planned' | 'supper' | 'out' | 'early' | 'outDone' | 'supperDone' | 'earlyDone' | 'festivalDone' | 'herTurn' | 'door' | 'waved' | 'date' | 'goOut' | 'many' | 'together' | 'off' | 'skip' | 'goodnight' | 'till' | 'nobody' | 'guest' | 'yours', string>
+  evening: Record<'ask' | 'planned' | 'supper' | 'out' | 'early' | 'outDone' | 'supperDone' | 'earlyDone' | 'festivalDone' | 'herTurn' | 'door' | 'waved' | 'date' | 'goOut' | 'many' | 'together' | 'off' | 'skip' | 'goodnight' | 'till' | 'nobody' | 'guest' | 'yours' | 'two', string>
   /** The three ways a date plays so far, in this game's places. */
   plays: { hold: readonly [string, string, string, string]; corners: readonly [Corner, Corner, Corner]; passed: string; last: string; wins: string; loses: string }
+  /** For the ten who are friends and no more (UC68): these take over wherever a line could be read another way. */
+  friends: { landed: Partial<Record<DayMood, string>>; spark: string; yours: string; tonight: string }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   held: { none: string; noneLine: string; friend: string; friendLine: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
@@ -62,6 +64,8 @@ export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | '
 
 const WORDS: Record<Game, Words> = { farm, quest, cyberpunk }
 export const wordsOf = (game: Game): Words => WORDS[game]
+/** The same words, for a friend. */
+export const asFriends = (words: Words): Words => ({ ...words, landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark, evening: { ...words.evening, yours: words.friends.yours } })
 /** The same words as they're said down a line. */
 export function onAir(words: Words): Words {
   const { channel } = words

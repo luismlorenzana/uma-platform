@@ -2,6 +2,7 @@ import { refuse, TIERS, type BondView, type GameEvent, type HeroineId, type Modu
 import { fill, FULL_BAR, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
 import { festivalOn, PARTS, type DayPart } from './calendar.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
+import { HELD, HELD_TIER, isHeld } from './held.js'
 import { lands, moodOf, sinceBirthday, waysFor, whereIs, type Sky } from './world.js'
 import { MAPS } from './places.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
@@ -104,7 +105,11 @@ declare module '@luismlorenzana/uma-engine' {
 export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
-export const bondOf = (state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond => state.bonds[heroine] ?? STRANGER
+export function bondOf(state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond {
+  const bond = state.bonds[heroine] ?? STRANGER
+  // Everything reads her through here, so even a save from somewhere else shows a held Heroine as a friend (UC68).
+  return HELD.has(heroine) && bond.tier && !hasTier(HELD_TIER, bond.tier) ? { ...bond, tier: HELD_TIER } : bond
+}
 export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds })
 /** Her bond, as a battle may see it. */
 export const bondView = (state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId): BondView => viewOf(heroine, bondOf(state, heroine), closeTo(state.cast, heroine))
@@ -116,7 +121,7 @@ export const TIERS_BY_STEP: Partial<Record<RoadStep, Tier>> = { met: 'met', 'fri
 /** Scenes that keep the tier they're in still belong to it, so a road that stops at Friend stops before `trusted`. */
 const NEEDS: Record<RoadStep, Tier> = { met: 'met', 'friend-1': 'friend', 'friend-2': 'friend', 'friend-3': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
 
-const ABOARD = STEPS.indexOf('friend-2')
+const ABOARD = STEPS.indexOf('friend-2'), COURTSHIP = STEPS.indexOf('courtship')
 
 export interface NextWithHer {
   step: RoadStep
@@ -130,7 +135,7 @@ export interface NextWithHer {
 /** What's next on her road. Nothing when it's all behind you, or when nothing more is written for her. */
 export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], heroine: HeroineId): NextWithHer | undefined {
   const bond = bondOf(state, heroine), entry = state.cast[heroine], step = STEPS.find((s, i) => i >= bond.steps && !entry?.missing?.includes(s))
-  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, NEEDS[step])) || (entry.held && !hasTier('friend', NEEDS[step]))) return undefined
+  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, NEEDS[step])) || (isHeld(state.cast, heroine) && !hasTier(HELD_TIER, NEEDS[step]))) return undefined
   const pace = TUNINGS[game].pace[step]
   const [have, of] = pace.dates ? [bond.dates, pace.dates] : [bond.together, pace.together]
   const done = Math.min(have, of)
@@ -147,7 +152,7 @@ export const seat = (state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game
 /** Whether a kind of evening is open with her. */
 export function mayTake(state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId, as: 'date' | 'out'): boolean {
   const { tier } = bondOf(state, heroine)
-  if (state.cast[heroine]?.held) return false
+  if (isHeld(state.cast, heroine)) return false
   return as === 'date' ? hasTier(tier, 'dating') && !!state.cast[heroine]?.dates?.length : hasTier(tier, 'friend') && !hasTier(tier, 'dating')
 }
 
@@ -211,6 +216,7 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   if (MAPS[game].moves !== 'free' && state.at && state.at !== area) return refuse('She’s across town. You’d have to go there first.')
   const bonds = who.map((id) => bondOf(state, id))
   if (as === 'meet') { if (bonds[0]!.tier) return refuse('You’ve met.') } else if (bonds.some((b) => !b.tier)) return refuse('You haven’t met yet.')
+  if (as === 'outing' && isHeld(state.cast, her)) return refuse('She’s got plans with her friends.')
   if (as === 'introduce' && !hasTier(bonds[0]!.tier, 'friend')) return refuse('Get to know her a little first.')
   if (as === 'road' && !nextWith(state, game, her)?.ready) return refuse('It isn’t the moment yet.')
   if (as === 'birthday' && !(sinceBirthday(game, her, state.day) <= tuning.lateBirthday)) return refuse('It isn’t her birthday.')
@@ -279,6 +285,19 @@ function plan(state: LifeState, wanted: Plan, world: World): LifeState {
   return { ...state, plans: [...state.plans.filter((p) => p.day !== day), { day, heroine, as, ...(early && { early }) }].sort((a, b) => a.day - b.day) }
 }
 
+/** Whatever a scene, an older save or another pack gave a held Heroine, she's a friend: no tier past Trusted, and nothing planned. */
+function asFriends(state: LifeState): LifeState {
+  const past = Object.entries(state.bonds).filter(([id, b]) => isHeld(state.cast, id) && (b.night !== undefined || b.dates > 0 || b.steps > COURTSHIP || (b.tier && !hasTier(HELD_TIER, b.tier))))
+  const plans = state.plans.filter((p) => p.as === 'supper' || !isHeld(state.cast, p.heroine)), out = state.evening && (state.evening.as === 'date' || state.evening.as === 'out') && state.evening.with.some((id) => isHeld(state.cast, id))
+  const woke = state.morning && isHeld(state.cast, state.morning.heroine)
+  if (!past.length && plans.length === state.plans.length && !out && !woke) return state
+  const { evening, morning, ...rest } = state
+  return {
+    ...rest, plans, ...(evening && !out && { evening }), ...(morning && !woke && { morning }),
+    bonds: { ...state.bonds, ...Object.fromEntries(past.map(([id, { night: _, ...b }]) => [id, { ...b, dates: 0, steps: Math.min(b.steps, COURTSHIP), tier: b.tier && !hasTier(HELD_TIER, b.tier) ? HELD_TIER : b.tier }])) },
+  }
+}
+
 const isTier = (word: string): word is Tier => (TIERS as readonly string[]).includes(word)
 const without = (list: readonly string[], one: string): string[] => { const at = list.indexOf(one); return at < 0 ? [...list] : list.filter((_, i) => i !== at) }
 
@@ -292,8 +311,8 @@ export const life: Module<LifeState, LifeCommand> = {
   }),
   apply(state, command, world) {
     switch (command.type) {
-      case 'life/cast': return { state: { ...state, cast: checkCast(command.cast) } }
-      case 'life/know': return { state: { ...state, cast: { ...state.cast, ...checkCast({ [command.heroine]: { ...state.cast[command.heroine], ...command.entry } }) } } }
+      case 'life/cast': return { state: asFriends({ ...state, cast: checkCast(command.cast) }) }
+      case 'life/know': return { state: asFriends({ ...state, cast: { ...state.cast, ...checkCast({ [command.heroine]: { ...state.cast[command.heroine], ...command.entry } }) } }) }
       case 'life/visit': return { state: visit(state, command, world) }
       case 'life/go': mayGo(state, world.game, command.to); return { state: { ...state, at: command.to } }
       case 'life/evening': {
@@ -338,7 +357,7 @@ export const life: Module<LifeState, LifeCommand> = {
     }
   },
   hear(state, event, world) {
-    if (event.type === 'story/done') return heard(state, event, world)
+    if (event.type === 'story/done') return asFriends(heard(state, event, world))
     if (event.type === 'battle/done') {
       const { barSpent, moments } = event.report
       const bonds = { ...state.bonds }

@@ -114,7 +114,7 @@ export const quest: Words = {
     herTurn: 'It’s her turn to choose. She says to bring a rope', door: 'The door shuts. I’m a storyteller, not a *spy*. We’ll pick it up at breakfast.',
     waved: 'She waves you off from the step, and then she walks into the door. I’m leaving that in.',
     date: 'Go and get her', goOut: 'Knock on her door', many: 'Pull up a bench', together: 'Go together', off: 'Off you go', skip: 'Skip the evening', goodnight: 'Goodnight', till: 'Till tomorrow', nobody: 'Nobody’s about. It happens, in the quiet verses.',
-    guest: '{her} brought somebody. She’s asked which road you’ll be on tomorrow.', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.',
+    guest: '{her} brought somebody. She’s asked which road you’ll be on tomorrow.', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', two: 'Tonight, it’s the two of you',
   },
   plays: {
     hold: ['She’s looking at something. You could ask.', 'You don’t.', '“That one’s a bear,” she says, after a while. “That one’s the same bear, later on.”', 'Her shoulder finds yours. I don’t add anything to that bit.'],
@@ -127,6 +127,10 @@ export const quest: Words = {
     last: 'Here’s the inn',
     wins: '“You *beat* me!” She picks you up. She tells the whole street, and she puts a bear in it.',
     loses: '“I *win*!” She carries you home anyway. She says that it’s what a champion does.',
+  },
+  friends: {
+    landed: { 'fired-up': '“*Ha!*” says {her}, and she’s off, and so are you, and nobody’s said where.', 'worn-out': 'She sits down all at once, like a tent. “Good,” says {her}. “Is there any of that pie?”' },
+    spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', tonight: 'There’s a place laid, tonight',
   },
   held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”',

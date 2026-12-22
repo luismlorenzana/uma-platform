@@ -1,7 +1,7 @@
 import { TIERS, type HeroineId, type PieceId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState } from 'react'
-import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, knowsHer, mayMeet, moodOf, nextWith, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, type Plan, type VisitKind, type Way } from '../index.js'
+import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, type Plan, type VisitKind, type Way } from '../index.js'
 import { Beads, FACES, Lights, Said } from './bits.js'
 import { piecesOf, say, variant, type Life } from './life.js'
 import { Hull, Wave } from './Ship.js'
@@ -16,7 +16,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
   // Today's mood and ways, fixed as you walk in.
   const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : whereIs(sky, her, state.day, state.part), bar: bondOf(state, her).bar }))
   // Down a line, you see her and she only hears you (LF29).
-  const call_ = now.at.area === CHANNEL, words = call_ ? it.air : it.words, on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
+  const call_ = now.at.area === CHANNEL, words = it.wordsFor(her), friend = isHeld(state.cast, her), on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
   const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean }>()
   const [helping, setHelping] = useState(false)
   const bond = bondOf(state, her), next = nextWith(state, game, her), tier = bond.tier, spot = spotOf(game, now.at.spot)
@@ -62,7 +62,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
       {back}<div className="ul-warm" aria-hidden />
       {call_ && <div className="ul-far-side" aria-hidden><Hull far lit={new Set(Object.values(state.bonds).some((b) => b.aboard) || done?.as === 'eat' ? ['mess'] : [])} /></div>}
       {call_ && <Wave live />}
-      <Picture slot={{ kind: 'portrait', subject: her, mood: landed && now.mood === 'worn-out' ? 'tender' : face }} className="ul-her" alt={knowsHer(state, her) ? name(her) : ''} />
+      <Picture slot={{ kind: 'portrait', subject: her, mood: landed && now.mood === 'worn-out' && !friend ? 'tender' : face }} className="ul-her" alt={knowsHer(state, her) ? name(her) : ''} />
 
       <div className="ul-tell ul-paper">
         <p><Said>{tier && told && !done ? sees.told : variant(sees.see, her, state.day)}</Said></p>
@@ -87,7 +87,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
             {birthday && <button type="button" onClick={() => { void call('birthday') }}>{words.acts.happy}</button>}
             {table && <button type="button" onClick={() => { void call('eat', now.ways[0]) }}>{words.acts.eat}{company.length > 0 && <small> with {company.map(name).join(' and ')}</small>}</button>}
             {now.at.doing === 'work' && <button type="button" onClick={() => { moment('play-tick'); setHelping(true) }}>{words.acts.hand}</button>}
-            {!to && state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
+            {!to && !friend && state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
             {tonight && <button type="button" onClick={() => { if (act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
           </div>
           <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small><Said>{variant(words.ways[way].say, her, state.day, way)}</Said></button>)}</div>

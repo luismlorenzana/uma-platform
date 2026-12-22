@@ -116,7 +116,7 @@ export const cyberpunk: Words = {
     herTurn: 'It’s her turn to choose. She isn’t saying', door: 'The hatch closes. The light over it goes from green to blue.',
     waved: 'You go back round the ring the long way. The log’s got you down as *smiling*.',
     date: 'Go and find her', goOut: 'Knock on her hatch', many: 'Get the big pot out', together: 'Go together', off: 'Off you go', skip: 'Skip the night', goodnight: 'Lights out', till: 'Till tomorrow', nobody: 'Everybody’s on watch. It happens.',
-    guest: '{her} brought somebody. She’s asked how to find you tomorrow.', yours: 'That’s three times now. The log’s given it a name.',
+    guest: '{her} brought somebody. She’s asked how to find you tomorrow.', yours: 'That’s three times now. The log’s given it a name.', two: 'Tonight, it’s the two of you',
   },
   plays: {
     hold: ['She’s looking at something. You could ask.', 'You don’t.', '“That one’s home,” she says, after a while. “The dull one.”', 'Her shoulder finds yours. Neither of you mentions it.'],
@@ -129,6 +129,10 @@ export const cyberpunk: Words = {
     last: 'Here’s her hatch',
     wins: '“You *beat* me.” She’s delighted. It’ll be all over the ship by breakfast.',
     loses: '“I win! I win, I *win*. Log, write that down.” She does her own mending anyway. She only wanted to win.',
+  },
+  friends: {
+    landed: { 'worn-out': 'She slides down the wall and sits there. “Don’t get up,” says {her}. You both have your feet in the corridor for a while.', elsewhere: 'It’s a while before she says anything. When she does, it’s all of it, and it’s mostly about a bicycle.', restless: 'She grins at you. It’s the first time that she’s stood still all day.' },
+    spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* Morale, one of four. It goes up with company, and it goes down in a fight. The log recommends friends.', yours: 'That’s three times now. The log’s given it a name.', tonight: 'Supper’s on the bill, tonight',
   },
   held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still take the rig next to yours. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   first: {

@@ -114,7 +114,7 @@ export const farm: Words = {
     herTurn: 'It’s her turn to choose. She won’t say where', door: 'The door closes. The light under it stays on a while.',
     waved: 'You walk home the long way. You’re humming, and so’s the lamp-post.',
     date: 'Go and get her', goOut: 'Knock on her door', many: 'Put the kettle on', together: 'Go together', off: 'Off you go', skip: 'Skip the evening', goodnight: 'Goodnight', till: 'Till tomorrow', nobody: 'Nobody’s free. It happens.',
-    guest: '{her} brought somebody. She’s asked where to find you tomorrow.', yours: 'That’s three times now. It’s yours, the two of you.',
+    guest: '{her} brought somebody. She’s asked where to find you tomorrow.', yours: 'That’s three times now. It’s yours, the two of you.', two: 'Tonight, it’s the two of you',
   },
   plays: {
     hold: ['She’s looking at something. You could ask.', 'You don’t.', '“That one’s mine,” she says, after a while. “The little one, over the gasworks.”', 'Her shoulder finds yours. Neither of you mentions it.'],
@@ -127,6 +127,10 @@ export const farm: Words = {
     last: 'Here’s her door',
     wins: '“You *beat* me.” She’s delighted. She’s going to tell absolutely everybody.',
     loses: '“I win! I win, I *win*.” She buys the chips anyway, and eats most of them.',
+  },
+  friends: {
+    landed: { sunny: 'That does it. She laughs until she’s got the hiccups, and the whole street looks round to see what it missed.', 'worn-out': 'Her shoulders come down about an inch. You hadn’t noticed they were up. “Ta,” she says. “I needed that.”', elsewhere: 'It takes a minute. Then she’s back, and she tells you the lot, starting in the middle.', restless: 'She’s got her coat on before you’ve finished. “I thought nobody was *ever* going to ask.”' },
+    spark: 'The charm on her coat has caught. “It does that,” says {her}, “when I’ve had good company. Friends count. Friends count *double*.”', yours: 'That’s three times now. That’s a tradition, that is.', tonight: 'Supper’s on, tonight',
   },
   held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still fight beside you. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   spark: 'The charm at her throat has caught. “It does that,” says {her}, “when I’ve had good company.” She looks down at it. “It doesn’t usually go on *this* long.”',
