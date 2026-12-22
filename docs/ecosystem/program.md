@@ -147,16 +147,26 @@ request.
 | Track | State | Now | Waits on |
 |---|---|---|---|
 | **1. The atlas** | [Its pages](../atlas/README.md) are in: what each game has, graded from playing it, and the ranked gaps | A run after every merge | Nothing |
-| **2. The engine** | 0.3.1 has merged ([contracts](contracts.md)): relationship content eligibility (UC68), a road for everyone, and the picture fix below. Its release is running | `/next` in Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), with each first fight at `/next/rpg` | Nothing |
-| **3. Stand-in story** | One road per game is merged, opening to ending, and complete friendship routes (UC68) | Asks, moods and barks for the fights | Nothing |
-| **4. Stand-in art** | A picture for every slot ([the page](../stand-in-art/index.html)), with relationship art eligibility (UC68), and arms that break on the side she was hit | The art queue against the live books | Nothing |
-| **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). A whole week is built, and it ships silent | The tier moment, and her ending | Nothing |
-| **6. The Farm's RPG** | Merged and unlinked: the first fight and the fight with all five. **The Herald** is played and merges when its checks pass ([243](https://github.com/luismlorenzana/uma-farm/pull/243)) | Exploring a region | Nothing |
-| **7. Quest's RPG** | Merged and unlinked: the first fight, and **the Toll Road** with its fire and two more fights | The town, the cellar and the boss | Nothing |
-| **8. Cyberpunk's RPG** | Merged and unlinked: The last lift, and **Shift change** | The dry lock, with all five | Nothing |
+| **2. The engine** | **`/next` plays in all three games,** from the title through two scenes and the first fight into Life’s days (below) | Landing Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185), the Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241) and Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51) together | **The owner:** a yes to put `/next` on the live games |
+| **3. Stand-in story** | One road per game is merged, opening to ending, and a friendship road for the ten (UC68) | Temperaments, so 190 women don’t share one voice | Nothing |
+| **4. Stand-in art** | uma-stand-in-art 0.3.0 is out: a picture for every slot ([the page](../stand-in-art/index.html)), and arms that break on the side she was hit. Its queue against the live books is done | Whatever the tracks find missing | Nothing |
+| **5. Relationships and calendar** | uma-life 0.6.0 is out: a full week in each game, the tier moment, her ending, and it ships silent ([the definition](../life/definition.md)) | Festival dates from the books (UC69), and layout fixes | Nothing |
+| **6. The Farm's RPG** | Merged and unlinked: the first fight, all five, the Herald, and **a night out:** three streets, lamps and things to do that aren’t a fight | Asking, then flourishes and petals | Nothing |
+| **7. Quest's RPG** | Merged and unlinked: the first fight, the Toll Road, **the town** with its path actions, and **the cellar** | The boss | Nothing |
+| **8. Cyberpunk's RPG** | Merged and unlinked: The last lift, Shift change, **The dry lock, the Hangar and signature moves** | The bridge, the last piece of the slice | Nothing |
 
 **The access the games need** is on for uma-engine: at 00:53 UTC on 22 December uma-farm's CI installed it. uma-stand-in-art,
 uma-life and the other two games are proven when the `/next` pull requests run.
+
+**The new edition, played by the program session** on 22 December, in Chrome at 844×390, on this Mac, with the stand-in story:
+
+| By | What the player has done | The bar |
+|---|---|---|
+| **About 20 seconds** | Named themselves, picked a Heroine, and answered a choice in a full-screen scene | Minute 2 |
+| **About a minute and a half to two and a half** | Won the RPG's own first fight, opened from inside her story | Minute 5 |
+| **A minute later** | Met her, seen her page, and had supper with her or called her back | Minute 8 |
+
+A script pressed the buttons, so a person takes longer. It closed each game partway and came back to the same place.
 
 **Checked by the program session,** in Chrome at 844×390, on the version that was merged. Not checked: a real iPhone.
 
@@ -165,10 +175,14 @@ uma-life and the other two games are proven when the `/next` pull requests run.
 | **Uma Farm · the first fight** | Won in seven turns, about 30 seconds from the grey street | Only striking: lost on the second turn |
 | **Uma Farm · all five** | Won in three rounds, with two Full Blooms and nobody down | Only striking: lost in the fourth round |
 | **Uma Farm · the Herald** | Won in six rounds after an evening in, and in seven after supper for six | Only striking: lost at her second mask |
+| **Uma Farm · a night out** | Two streets, four fights, a lamp lit, closed and resumed. The square wasn’t reached | Not tried |
 | **Uma Quest · the first fight** | Won in six rounds, about 20 seconds | One button: lost on the fourth turn |
 | **Uma Quest · the Toll Road** | The second fight won in three rounds | The third, with no Skills or Guard: lost twice, then won by following the move that glows |
+| **Uma Quest · the town** | Seven people met, three cracks’ worth of deals tried, a fair bout won for the key | Not tried |
+| **Uma Quest · the cellar** | Both floors won, eel included | Not tried |
 | **Uma Cyberpunk · The last lift** | Won in the five taught turns | Only holding: lost on the count |
 | **Uma Cyberpunk · Shift change** | The dockhand reached the skiff in 17 turns, with the game closed and resumed partway | Only holding: all three down |
+| **Uma Cyberpunk · The dry lock** | Won with an Order, the cable and four signatures, closed and resumed | A muddled run lost the gate in the last round |
 
 **A bug in a live game.** None of Uma Cyberpunk's own 186 pictures load: the shared server refuses a file named only by its hash.
 The engine session has the fix.
