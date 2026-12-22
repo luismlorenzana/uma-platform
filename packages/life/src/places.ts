@@ -48,7 +48,7 @@ export const MAPS: Readonly<Record<Game, Map>> = {
     moves: 'free',
     areas: [
       { id: SHIP, name: 'The Homestretch', spots: [s('mess', 'The mess', 'in', 'table'), s('engine-room', 'Engine room', 'in', 'work'), s('bridge', 'The bridge', 'in', 'work'), s('gym', 'The gym', 'in'), s('observation', 'Observation', 'in'), s('workshop', 'The workshop', 'in', 'work'), s('garden', 'The garden', 'in'), s('medbay', 'Medbay', 'in', 'work')] },
-      { id: CHANNEL, name: 'The channel', spots: [s('night-channel', 'The night channel', 'in', 'table')] },
+      { id: CHANNEL, name: 'The channel', spots: [s('channel', 'The night channel', 'in', 'table')] },
     ],
   },
 }

@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
-// Plays the Farm's first day the way a player does, in the engine's own shell, from the title to the second morning.
+// Plays the first day the way a player does, in the engine's own shell, from the title to the second morning: the Farm's,
+// which opens in the morning, and Uma Cyberpunk's, which opens on a call at 0140.
 import 'fake-indexeddb/auto'
+import type { Game, Piece } from '@luismlorenzana/uma-engine'
 import { NextApp } from '@luismlorenzana/uma-engine/react'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
@@ -8,7 +10,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension } from '../src/react/index.js'
 import { drawnLayer } from './draw.js'
-import { demoPack } from './pack.js'
+import { demoPack, demoPieces, HELD } from './pack.js'
 
 let root: Root | undefined
 afterEach(() => { act(() => root?.unmount()); document.body.innerHTML = '' })
@@ -32,18 +34,25 @@ async function read() {
   }
 }
 
-it('gives a new player someone to meet, her page, an evening and a second morning', { timeout: 30_000 }, async () => {
+async function start(game: Game, her: RegExp, road?: Piece[]) {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
-  const { ref, read: file } = await demoPack('farm'), box = document.body.appendChild(document.createElement('div'))
+  const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   await act(async () => { root!.render(<MemoryRouter initialEntries={['/next/new']}><Routes><Route path="/next/*" element={
-    <NextApp game="farm" words={words} owner="test" headers={async () => ({})} sample={{ ref, read: file }} extensions={[lifeExtension, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+    <NextApp game={game} words={words} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[lifeExtension, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
   for (let i = 0; i < 100 && !document.querySelector('input'); i++) await nap()
-  const input = document.querySelector('input')!
-  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Ren'); input.dispatchEvent(new Event('input', { bubbles: true })) })
-  await tap(/That’s me/); await tap(/^Hanne/); await read()
+  await type('input', 'Ren')
+  await tap(/That’s me/); await tap(her); await read()
+}
+async function type(where: string, what: string) {
+  const input = document.querySelector<HTMLInputElement>(where)!
+  await act(async () => { Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, what); input.dispatchEvent(new Event('input', { bubbles: true })) })
+}
+const shown = (where: string) => document.querySelector(where)?.textContent ?? ''
 
+it('gives a new player someone to meet, her page, an evening and a second morning', { timeout: 30_000 }, async () => {
+  await start('farm', /^Hanne/)
   // One thing to do on the first morning, and she's already on the street.
   await tap(/^Hanne, /); await tap(/Say hello/); await read()
   // Her page opens by itself, and says what's next.
@@ -61,5 +70,31 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
   const list = document.querySelector('.ul-today')!.textContent!
   expect(list).toContain('Hanne has something to show you')
   expect(list).toContain('asking for you')
+  vi.unstubAllGlobals()
+})
+
+it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a story is missing', { timeout: 30_000 }, async () => {
+  const road = JSON.parse(JSON.stringify(demoPieces().filter((p) => p.id.startsWith('heroine/hanne/'))).replaceAll('"hanne"', '"anyone"').replaceAll('heroine/hanne/', 'heroine/anyone/')) as Piece[]
+  // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
+  for (const p of road) if (/\/(met|friend-1|meal|talk\/met)/.test(p.id)) (p.data as { place: string }).place = 'channel'
+  await start('cyberpunk', /^Runa/, road)
+
+  // It's the middle of the night, and nobody's aboard but you.
+  expect(shown('.ul-first')).toContain('0140')
+  await tap(/^Answer$/); await read()
+  expect(shown('.ul-page')).toContain('She leaves the channel open')
+  await tap(/Same time tomorrow/); await tap(/Back to the evening/); await tap(/Till tomorrow/)
+  for (let i = 0; i < 100 && !/Keel 2/.test(shown('.ul-ribbon')); i++) await nap(30)
+  expect(shown('.ul-today')).toContain('you promised Runa')
+  expect(document.querySelectorAll('.ul-room[data-lit]')).toHaveLength(1)
+
+  await tap(/^Runa, The night channel/); await tap(/^Eat with her/)
+  expect(shown('.ul-after')).toContain('It seats forty')
+  await tap(/^MoraleThere|Go on/); await read()
+
+  // One of the ten is held: no hello, no hint, and the book says so.
+  await tap(/^Everyone$/); await type('.ul-find input', HELD); await tap(/^Petra/)
+  expect(shown('.ul-page')).toContain('Her story isn’t here yet')
+  expect(shown('.ul-page')).not.toContain('Same time tomorrow')
   vi.unstubAllGlobals()
 })

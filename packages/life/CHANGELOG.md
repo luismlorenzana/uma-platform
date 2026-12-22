@@ -1,5 +1,17 @@
 # @luismlorenzana/uma-life
 
+## 0.3.0
+
+### Minor Changes
+
+- Uma Cyberpunk has its own day, look and words. It opens at 0140 on a call. The channel is where you talk, eat and spend a night
+  before the ship comes; the ship is a dark cutaway that lights up as each five comes aboard; the week is its watch bill.
+  Import `@luismlorenzana/uma-life/cyberpunk.css` after `life.css`.
+- A Heroine the pack holds back is a friend at most, by the rules (LF32), and her page says that her story isn't here yet.
+- Two of a five are never on one line before the ship reaches them (UC66), and they all come aboard together.
+- A contest to play on a date, and tools as well as kitchen things to pass. Eating, helping and an outing have their own lines.
+- Fixed: after "not tonight", the evening ended on the line for staying.
+
 ## 0.2.0
 
 ### Minor Changes

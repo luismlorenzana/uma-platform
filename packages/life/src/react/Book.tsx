@@ -30,11 +30,11 @@ export function Book({ it }: { it: Life }) {
         {ASKS.map((q, i) => <button key={q} type="button" aria-pressed={ask === i && !typed} onClick={() => { moment('play-tick'); setTyped(''); setAsk(i); if (i === 4) setLuck(luck + 1) }}>{q}</button>)}</header>
       <div className="ul-find"><input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Or say a name" aria-label="Say a name" autoComplete="off" spellCheck={false} /><span>{met.length} you know · {all.length - met.length} still to meet</span></div>
       <div className="ul-wall">{list.slice(0, 40).map((id) => {
-        const known = !!bondOf(state, id).tier, asked = state.asked === id
+        const known = !!bondOf(state, id).tier, asked = state.asked === id, blank = !known && !!state.cast[id]!.unwritten
         return (
-          <button key={id} type="button" className="ul-port" data-known={known || undefined} disabled={asked} onClick={() => { if (known) { moment('visit-open'); go(`life/her/${id}`) } else if (act({ type: 'life/ask', heroine: id })) moment('plan-pin') }}>
+          <button key={id} type="button" className="ul-port" data-known={known || undefined} disabled={asked} onClick={() => { if (known || blank) { moment('visit-open'); go(`life/her/${id}`) } else if (act({ type: 'life/ask', heroine: id })) moment('plan-pin') }}>
             <Picture slot={{ kind: 'portrait', subject: id, mood: known ? 'happy' : 'neutral' }} />
-            <span><b>{known || typed ? name(id) : 'Someone'}</b><small>{asked ? 'She’ll be about tomorrow' : known ? words.tells[moodOf(sky, id, state.day)][0] : `Often in ${areaOf(game, at(id).area)?.name}. Ask around`}</small></span>
+            <span><b>{known || typed || blank ? name(id) : 'Someone'}</b><small>{asked ? 'She’ll be about tomorrow' : blank ? words.held.none : known ? it.wordsFor(id).tells[moodOf(sky, id, state.day)][0] : `Often in ${areaOf(game, at(id).area)?.name}. Ask around`}</small></span>
           </button>
         )
       })}{!list.length && <p>{typed ? 'Nobody by that name.' : 'Nobody just now. Ask something else.'}</p>}</div>

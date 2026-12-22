@@ -21,11 +21,13 @@ export function Calendar({ it }: { it: Life }) {
     onPointerMove: (e: PointerEvent) => { if (!held || !e.buttons) return; moved.current = true; const r = box.current!.getBoundingClientRect(); setGhost({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); setOver(dayAt(e.clientX, e.clientY)) },
     onPointerUp: (e: PointerEvent) => { if (held && moved.current) { const day = dayAt(e.clientX, e.clientY); if (day) plan(day); else setHeld(undefined) } moved.current = false; setGhost(undefined); setOver(undefined) },
   }
+  // The watch bill also shows who's off duty (LF5).
+  const crew = game === 'cyberpunk' && people.some((id) => bondOf(state, id).aboard)
   const { festival, inDays } = nextFestival(game, state.day), at = dateOf(game, state.day)
   const first = whole ? state.day - at.day + 1 : state.day, days = Array.from({ length: whole ? DAYS_A_SEASON : ahead }, (_, i) => first + i)
   return (
     <section className="ul-week" ref={box} data-whole={whole || undefined} {...drag}>
-      <header><button type="button" className="ul-back" onClick={() => go('home')} aria-label="Back to the day">‹</button><h2>{seasons[at.season]}{!whole && `, week ${Math.ceil(at.day / weekdays.length)}`}</h2>
+      <header><button type="button" className="ul-back" onClick={() => go('home')} aria-label="Back to the day">‹</button><h2>{game === 'cyberpunk' && 'Watch bill · '}{seasons[at.season]}{!whole && `, week ${Math.ceil(at.day / weekdays.length)}`}</h2>
         <p>{inDays === 0 ? `${festival.name} is today` : `${festival.name} is ${inDays} day${inDays > 1 ? 's' : ''} off`}</p>
         <button type="button" className="ul-small" onClick={() => { moment('play-tick'); setWhole(!whole) }}>{whole ? 'This week' : 'The whole season'}</button></header>
       <div className="ul-notes">{days.map((day) => {
@@ -40,6 +42,7 @@ export function Calendar({ it }: { it: Life }) {
             aria-label={`${weekdays[d.weekday]} ${d.day}${booked ? `, ${name(booked.heroine)}` : ''}${party ? `, ${party.name}` : ''}`}>
             <span className="ul-date">{!whole && weekdays[d.weekday]!.slice(0, 3)}<b>{d.day}</b>{!whole && near < 3 && <svg viewBox="0 0 24 24" data-of={weatherOn(sky, day)}><path d={SKIES[weatherOn(sky, day)]} /></svg>}</span>
             <span className="ul-slot">{booked ? <Face id={booked.heroine} size={whole ? 1.7 : 2.9} lit={booked.as === 'date'} /> : cake ? <span className="ul-cake"><Face id={cake} size={whole ? 1.5 : 2.7} faint /></span> : likely && !whole ? <Face id={likely} size={2.7} faint /> : null}</span>
+            {crew && !whole && <span className="ul-off" aria-hidden>{people.filter((id) => bondOf(state, id).aboard && isOff(sky, id, day)).slice(0, 3).map((id) => <Face key={id} id={id} size={1.35} />)}</span>}
             {!whole && <small>{party ? party.name : booked ? { date: words.evening.herTurn && 'A date', out: 'An evening out', supper: 'Supper' }[booked.as] : cake ? `${name(cake)}’s birthday` : likely ? `${name(likely)}, probably` : d.weekday === CALENDARS[game].rest ? 'Nobody works' : ''}</small>}
             {whole && party && <i className="ul-flag" title={party.name} />}
           </button>
