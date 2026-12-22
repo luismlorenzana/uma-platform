@@ -2,7 +2,6 @@ import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { test } from 'vitest'
-import { initialStorage } from './install-initial-roster.mjs'
 import { GROUPS, neutralRosterExport, validateRoster } from './neutral-roster.mjs'
 import { rosterCoverage } from './roster-coverage.mjs'
 
@@ -98,34 +97,4 @@ test('legacy audit returns only counts and keeps non-active records separate', (
   assert.equal(result.parties.covered, 1)
   assert.equal(result.additionalOutfitsOfOfficialIdentities, 1)
   assert.doesNotMatch(JSON.stringify(result), /fictional/)
-})
-
-test('registry installation uses a create-only upload and verifies metadata without downloading data', async () => {
-  const calls = []
-  let metadata
-  const cloud = initialStorage('synthetic-token', (url, options) => {
-    calls.push({ method: options.method, url })
-    if (options.method === 'POST') {
-      const md5Hash = createHash('md5').update(options.body).digest('base64')
-      assert.equal(options.headers['X-Goog-Hash'], `md5=${md5Hash}`)
-      metadata = { generation: '1', md5Hash, size: String(options.body.length) }
-    }
-    return new Response(JSON.stringify(metadata))
-  })
-  assert.equal(await cloud.installRegistry({ schemaVersion: 1, records: [] }), '1')
-  assert.equal(calls.length, 2)
-  assert.equal(calls[0].url.searchParams.get('ifGenerationMatch'), '0')
-  assert.match(calls[0].url.searchParams.get('name'), /^ranker-private\//)
-  assert.equal(calls[1].url.searchParams.has('alt'), false)
-  assert.equal(calls[1].url.searchParams.get('fields'), 'generation,md5Hash,size')
-})
-
-test('a competing install stops at the precondition response without reading the registry', async () => {
-  let requests = 0
-  const cloud = initialStorage('synthetic-token', () => {
-    requests++
-    return new Response(null, { status: 412 })
-  })
-  await assert.rejects(cloud.installRegistry({ schemaVersion: 1, records: [] }), /already exists/)
-  assert.equal(requests, 1)
 })

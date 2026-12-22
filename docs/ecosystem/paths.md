@@ -125,7 +125,6 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | `gs://uma-platform-master-data` | `uma-platform-lm` | Master data releases, read by every game | pnpm release:publish |
 | `gs://uma-platform-authoring` | `uma-platform-lm` | Backups: the books' snapshots under authoring/<game>-story/, the canon's under authoring/story-canon/, sprite sources | node docs/canon/snapshot.mjs, pnpm sprites:backup |
 | `gs://uma-platform-content` | `uma-rpg` | The Platform app's data and every published look, portrait and splash | The app, and uma-art-authoring's publish |
-| `gs://uma-platform-content/ranker-private/identity-registry/` | `uma-rpg` | The private Ranker crosswalk outside the mirrored prefix. Owner approval is required for agent row reads | Ranker initial roster installer |
 | `gs://uma-platform-content/ranker/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | Ranker initial roster installer |
 | `gs://uma-farm-content` | `uma-rpg` | The Farm's story releases and art bindings | uma-farm's story publishers |
 | `gs://uma-quest-content` | `uma-rpg` | Quest's campaign releases and keys | uma-quest's tools/story-delivery |
@@ -175,7 +174,6 @@ Run in `uma-platform`.
 | `pnpm ranker:pull --neutral` | Mirrors the canon roster and release bindings for Story and Art Authoring |
 | `node scripts/ranker/roster-coverage.mjs [story-content]` | Counts official, DLC, excluded, outfit, enemy and cast coverage from a Ranker plan on stdin |
 | `node scripts/ranker/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
-| `node scripts/ranker/install-initial-roster.mjs --story-content <books> --names <drafts>` | Checks first-install coverage. The explicit --install flag performs the create-only install |
 | `pnpm release:publish --channel candidate` | Publishes master data for a read-back; then latest |
 | `pnpm art:release uma-farm` | Packs, checks and promotes the Farm's portraits in master data |
 
