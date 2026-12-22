@@ -1,8 +1,7 @@
 # Stand-in stories
 
 > **Private, original text, never published as a package.** One complete road per game, from a Heroine's opening to life
-> after her ending, that any Heroine can play until her own story is written (UC62, P260). Track 3 of
-> [the rebuild](../../docs/ecosystem/program.md).
+> after her ending, that any Heroine can play until her own story is written (UC62, P260). The pack also supplies a friendship road where current relationship content eligibility applies (UC68). Track 3 of [the rebuild](../../docs/ecosystem/program.md).
 
 ## Read them
 
@@ -11,7 +10,8 @@ node packages/stand-in-story/scripts/read.ts
 ```
 
 Then open http://127.0.0.1:6400. **Play** steps through a scene the way a game would. **Read** shows a whole road with every
-branch. Pick a Heroine, her work, the season and your pronouns at the top. The real names come from the Farm's live book on
+branch. Pick a Heroine, her work, the season and your pronouns at the top; the reader selects the route appropriate to her current portrayal, and
+**Road** does it with nobody picked. The real names come from the Farm's live book on
 this Mac, if it's there; they're never in git.
 
 ## What's here
@@ -20,6 +20,7 @@ this Mac, if it's there; they're never in git.
 |---|---|
 | `roads/<game>/*.road` | The stories, in plain text |
 | `roads/<game>/9-days.lines` | The small lines: her six moods, and forty four-day stories |
+| `roads/<game>/friends/` | The friendship road and its six moods. `# talk/met/3 = talk/met/1` takes a piece of the main road that has no romance in it |
 | [docs/beat-sheet.md](docs/beat-sheet.md) | Every piece of a road, what it must do, and its length |
 | [Farm](docs/write-farm.md) · [Quest](docs/write-quest.md) · [Cyberpunk](docs/write-cyberpunk.md) | One page each: how to write her real story |
 | [docs/milestone-2.md](docs/milestone-2.md) | What to write next |
@@ -30,10 +31,10 @@ this Mac, if it's there; they're never in git.
 |---|---|
 | `node scripts/check.ts [game]` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met |
 | `node scripts/build.ts` | Checks, then writes one pack a game into `dist/<game>/`, in the layout [contracts version 1](../../docs/ecosystem/contracts.md) serves |
-| `… --names` | Adds the 200 names, so a game can offer them, and they share one road: about 180 KB a game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
+| `… --names` | Adds the 200 names, so a game can offer them, and they share the courtship and friendship road templates according to current eligibility: about 800 KB a game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
 | `… --roster` | Makes a road out to each of them instead, with her four friends' real names: about 25 MB a game. Works on 0.2.0. **Private too** |
 | `… --out <folder>` | Writes somewhere else. Copy `<folder>/<game>` into a game's git-ignored `content/next/` to play it there |
-| `node scripts/shares.ts <game>` | Which scenes carry the most narration |
+| `node scripts/shares.ts <game> [friends]` | Which scenes carry the most narration |
 
 ## The format
 
@@ -66,12 +67,12 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 |---|---|
 | `person/<id>`, `place/<id>` | This pack's own people and places, plus `person/anyone` and `person/ally1` to `ally4`, with invented names |
 | `heroine/anyone/<piece>` | The road, made out to nobody |
-| `heroine/<id>/<piece>` | The same road made out to her, with `--roster` |
+| `heroine/<id>/<piece>` | The same road made out to her, with `--roster`. The friendship road is included when relevant, with either flag |
 | `…/date/<n>` | The calendar's card, with Life's `kind`. Beside it: `/together` (the evening), `/invite` (she asks), then `/night` and `/morning`, or `/not-tonight` |
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
-| `hold/stand-in` | Who the road isn't served to |
+| `hold/stand-in` | The current relationship eligibility list and the shared pieces that remain available |
 
 What I've asked the Engine and Life tracks for is in the group's shared notes, `stand-in-story-how-to.md`. The three that matter:
 fall back to `heroine/anyone`, honour the hold, and answer `tier/<tier>` as a condition.
@@ -96,8 +97,17 @@ The stand-in courtship route follows the canon’s adult portrayal and consent s
 applies to the character as authored and depicted in the game.
 
 - `src/hold.ts` records current stand-in eligibility. The compiler honours it.
-- `opening-1`, `opening-2`, `gathering` and the `battle/` lines remain available, so every Heroine can start her story and fight.
-- A complete age-appropriate bond route with its own ending is planned for portrayals whose courtship content is unavailable.
+- They share `opening-1`, `opening-2`, `gathering` and the `battle/` lines with everyone, which carry no romance.
+- Where courtship content is unavailable, **the friendship road** follows: 46 pieces a game, from `met` to life after her ending. Their bond stops at Trusted, and
+  `ending` comes after it.
+- They have no `courtship`, `true-love`, `date/`, or any piece or perk for Dating or True Love. The checker refuses romance's words
+  in what they do have, and a person reads the rest.
+
+| | Uma Farm | Uma Quest | Uma Cyberpunk |
+|---|---|---|---|
+| **What you two start** | A club for no reason, on Thursdays | Taking back a library book, 304 years late | A radio programme with nobody listening |
+| **What she trusts you with** | There were five Thursdays before you came, and nobody was there | She's never finished a book, so that it isn't over | She asked people to click, and thinks one of them was caught for it |
+| **How it ends** | Every chair's taken, and you've saved her one | There's a volume two | She asks again, and five worlds click |
 
 ## Uma Cyberpunk before the ship arrives
 
@@ -108,5 +118,5 @@ fight and a fourth evening out, that makes 123 pieces. The Farm has 104 and Ques
 
 ## Where it's thin
 
-She's quick, proud, funny and direct, for everyone. The shared scenes serve many Heroines. Her voice varies least and fits worst on the
+She's quick, proud, funny and direct, for everyone. The shared scenes serve many Heroines. Her voice fits worst on the
 reserved, the gentle and the grand. Temperaments are the first step of milestone 2.

@@ -63,6 +63,7 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'harpy', name: 'Bronwyn', who: 'A harpy who sells armour, or most of it' },
       { id: 'player-queen', name: 'The leading lady', who: 'Plays {her} on stage, and has never met her' },
       { id: 'hill', name: 'The hill', who: 'Not a hill' },
+      { id: 'librarian', name: 'The librarian', who: 'Keeps the Mirrorgate Library, and a gap on a shelf' },
       { id: 'ghost', name: 'The ghost', who: 'Works nights at the most haunted house in the realm' },
       ...allies,
     ],
@@ -106,7 +107,7 @@ export const BOOKS: Record<Game, Book> = {
       { id: 'lark', name: 'Lark' },
     ],
     silent: { her: 'Marigold', name: 'Ash', work: 'the pump room', home: 'lowgate', allies: ALLY_NAMES },
-    refrains: ['thank you for walking'],
+    refrains: ['thank you for walking', 'this is the late', 'is the late programme', "if there's anyone there"],
     dates: ['table', 'hands', 'quiet', 'night-out', 'quiet', 'dance', 'walk'],
   },
 }
