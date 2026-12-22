@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { ANYONE, artResolver, asFriends, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, memoryFiles,
+import { ANYONE, artResolver, asFriends, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
   lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
   type ArtIndex, type CloudSave, type Hold, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
@@ -210,6 +210,29 @@ describe('the art resolver', () => {
     expect(card.url).toMatch(/^data:image\/svg/)
     art.resolve({ kind: 'foe', subject: "a'<b>&c" })
     expect(art.wanted()[0]).toEqual({ key: "foe/a'<b>&c/-/-", count: 2 })
+  })
+  it('gets no courting, bedroom or beach picture of a held Heroine, from any layer, in any words', () => {
+    const wrong = /date|night|morning|wedding|bridal|love|vow|oath|swim|beach|bath|pajama|sleep|outing|garden-party|dress|kimono|dinner|confession|ending|something-new/
+    /** Her clothes or her moment, and her face, checked apart: a yawn in her day clothes is fine. */
+    const romantic = (key: string) => { const [, , look, mood] = key.split('/'); return wrong.test(look!) || ['tender', 'loving', 'flustered', 'shy'].includes(mood!) }
+    const asked: string[] = []
+    // Two layers that would answer anything at all, as a full album does.
+    const everything = (source: 'authored' | 'stand-in') => ({ source, find: (key: string) => { asked.push(key); return { url: `${source}:${key}`, width: 1, height: 1 } } })
+    const art = artResolver([everything('stand-in'), everything('authored')], { friendsOnly: (id) => id === 'ines' })
+    const looks = [...LOOKS, undefined, 'date-1', 'date-look-swimsuit', 'date-1/night', 'date-1/morning', 'pajamas-playful', 'night-dress', 'swimsuit', 'garden-party', 'kimono', 'true-love', 'wedding-night', 'confession', 'ending', 'something-new', 'swimwear/hit']
+    for (const kind of ['portrait', 'expression', 'splash', 'sprite', 'battle'] as const) for (const look of looks) for (const mood of [...MOODS, undefined]) {
+      const slot = { kind, subject: 'ines', ...(look && { look }), ...(mood && { mood }) }
+      const got = art.resolve(slot)
+      expect(romantic(got.key), `${JSON.stringify(slot)} gave ${got.key}`).toBe(false)
+      expect(got.url).toBe(`authored:${got.key}`)
+    }
+    expect(asked.filter(romantic)).toEqual([])
+    // The rest of the wardrobe is hers, and nobody else is touched.
+    expect(art.resolve({ kind: 'portrait', subject: 'ines', look: 'winter', mood: 'laughing' }).key).toBe('portrait/ines/winter/laughing')
+    expect(art.resolve({ kind: 'splash', subject: 'ines', look: 'festival' }).key).toBe('splash/ines/festival/-')
+    expect(art.resolve({ kind: 'battle', subject: 'ines', look: 'hit' }).key).toBe('battle/ines/hit/-')
+    expect(art.resolve({ kind: 'splash', subject: 'mara', look: 'date-1' }).key).toBe('splash/mara/date-1/-')
+    expect(art.resolve({ kind: 'place', subject: 'ines', look: 'night' }).key).toBe('place/ines/night/-')
   })
   it('never tries the same slot twice', () => {
     const keys = nearest({ kind: 'portrait', subject: 'mara', look: 'spring', mood: 'neutral' })

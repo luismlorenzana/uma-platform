@@ -101,7 +101,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const art = artResolver([
     ...layers.flatMap(([index]) => (index ? [indexLayer(index, (path) => path)] : [])),
     ...extensions.flatMap((e, i) => [...(extra[i]?.art ?? []), ...(e.art ?? [])]),
-  ])
+  ], { friendsOnly: about.friendsOnly })
   const sound = createSound([...layers.flatMap(([, index]): SoundLayer[] => (index ? [{ index, read }] : [])), ...extra.flatMap((e) => e?.sounds ?? [])])
   await Promise.all(([['person', people], ['place', places]] as const).map(async ([kind, into]) => {
     for (const row of await library.list(kind).catch(() => [])) {

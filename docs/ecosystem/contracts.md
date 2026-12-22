@@ -89,7 +89,8 @@ with a `person/<id>` piece and a `party` can then be met.
   still get. With no such piece, or one that can't be read, nobody borrows. A layer that draws asks `about.friendsOnly(id)`, so their
   stand-in pictures hold the same line.
 - **They stay friends whoever wrote the scene** (UC68). For a held Heroine the library never finds a courtship, a date or anything past
-  Trusted, in either layer, and no scene can give her those tiers or perks.
+  Trusted, in either layer, and no scene can give her those tiers or perks. Whatever a screen asks for, no art layer is
+  asked for a picture of her on a date, at a wedding, or in swimwear or sleepwear.
 
 | Kind | Shape | Ids |
 |---|---|---|
