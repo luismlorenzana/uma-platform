@@ -56,8 +56,12 @@ coverage. It has no access to source records. Export revision pins identify the 
 
 | Active reader | Switch still pending |
 |---|---|
-| Ranker local mirrors and handoff producer | `ranker:pull`, the local tier plan mirror, and `ranker:authoring` still use the source-bearing plan. Replace the consumer inputs with the neutral export, plus neutral party and relationship data. |
+| Ranker local mirrors and handoff producer | `scripts/ranker/src/pull.ts` feeds both the legacy mirror and tier plan. `scripts/ranker/authoring-handoff.mjs` and `scripts/art-groups.mjs` consume the legacy rankings. Replace downstream inputs with the neutral export, plus neutral party and relationship data. |
 | Story Authoring and stand-in story builds | Move the `ranker-handoff` pointer and book cast readers by book. Change `packages/stand-in-story/scripts/roster.ts`, which reads the Farm cast for named builds. Preserve accepted scenes and receipts. |
-| Art Authoring and Character Art | Switch album metadata and checks, board index publishers and Character Art's board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
-| Farm, Quest and Cyberpunk | Switch current cast, roster and art importers to the neutral feed. Verify old saves, accepted cast membership and approved art bindings against each game's installed release before promotion. |
+| Art Authoring and Character Art | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the board index publishers and Platform's Character Art board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
+| Uma Farm | Change `scripts/roster/snapshot.mjs`, `scripts/story/official-valley.mjs` and `scripts/story/umas.mjs`. |
+| Uma Quest | Change `tools/story-delivery/import-ranker.mjs`, its model and `tools/story-delivery/stage-concord-art.mjs`. |
+| Uma Cyberpunk | Change `scripts/story/import-cast.mjs` and the art readers that depend on the legacy board or actor keys. |
 | Legacy Ranker tooling | The private authoring app still needs its source catalog. Remove source-bearing downstream paths after the reader switches. Historic decisions and already issued releases retain their own revision history. |
+
+Verify old saves, accepted cast membership and approved art bindings against each game's installed release before promotion.
