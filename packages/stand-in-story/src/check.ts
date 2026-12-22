@@ -110,6 +110,7 @@ function checkFriends({ game, book, pieces, friends = [] }: Road, report: (piece
     if (!beat) { add(piece.id, 'unknown', "isn't on the friendship road's beat sheet"); continue }
     checkPiece(piece, beat, book, byId, add)
     for (const step of walk(piece.scene.steps)) if ('say' in step && COURTING.includes(step.mood ?? '')) add(piece.id, 'romance', `[${step.mood}] has no place on this road`)
+      else if ('when' in step && step.when === 'tier' && ['dating', 'true-love'].includes(step.is ?? '')) add(piece.id, 'romance', `${step.is} is a tier this road never reaches`)
     for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) { const hit = ROMANCE.exec(text); if (hit) add(piece.id, 'romance', `"${hit[0]}" has no place on this road`) }
   }
 }
