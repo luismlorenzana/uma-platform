@@ -88,6 +88,9 @@ with a `person/<id>` piece and a `party` can then be met.
 - **It's lent to nobody unless the pack says who it isn't for.** The `hold/stand-in` piece lists those Heroines and the few pieces they
   still get. With no such piece, or one that can't be read, nobody borrows. A layer that draws asks `about.friendsOnly(id)`, so their
   stand-in pictures hold the same line.
+- **Friendship is the default** (UC68). The same piece can list who has been `cleared`: checked, and passed as an adult in her source
+  and in how she's drawn. Anyone it doesn't name is then a friend and never more, so a Heroine nobody has looked at is never
+  courted. Being held wins over being cleared, and a pack with no such piece courts nobody.
 - **They stay friends whoever wrote the scene** (UC68). For a held Heroine the library never finds a courtship, a date or anything past
   Trusted, in either layer, and no scene can give her those tiers or perks. Whatever a screen asks for, no art layer is
   asked for a picture of her on a date, at a wedding, or in swimwear or sleepwear.
@@ -319,9 +322,9 @@ pnpm next:publish --yes        # the same, then uploads
 pnpm next:publish quest --yes  # one game
 ```
 
-It builds the stand-in stories with the 200 names, refuses a pack where a Heroine has no opening or one of the ten friends (UC68)
-would be courted, uploads the new files and writes the pointer last. The game plays it on the next reload, with no deploy. Files
-from before stay, because a save may still be on them. Uma Life's list of the ten and the story's have to agree, or nothing goes up.
+It builds the stand-in stories with the 200 names, refuses a pack where a Heroine has no opening or a friend (UC68) would be
+courted, uploads the new files and writes the pointer last. The game plays it on the next reload, with no deploy. Files
+from before stay, because a save may still be on them. Uma Life's list of friends and the story's have to agree, or nothing goes up.
 
 | Game | Where |
 |---|---|
