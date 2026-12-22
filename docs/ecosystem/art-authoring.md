@@ -93,7 +93,7 @@ Spring is then the base for its other looks.
 
 ```text
 the owner moves someone in the Ranker
-→  uma-platform: pnpm ranker:pull, then pnpm ranker:authoring    (the export, with its revision)
+→  uma-platform: pnpm ranker:pull --neutral    (the canon roster and installed release bindings)
 →  uma-art-authoring: pnpm ranker:albums --universe <universe> --dry-run, then for real; pnpm roster:check
 →  ChatGPT takes one outfit and a batch: brief, pinned references with their hashes, a new version folder
 →  a review page in the gallery, beside the references

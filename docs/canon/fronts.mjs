@@ -143,7 +143,7 @@ const sync = {
 const gameSync = {
   farm: { repo: 'uma-farm', rows: [
     ['UC28–UC30', 'One roster of 90 slots (per coven 1 Queen, 3 Heralds, 5 Lieutenants), ten covens; the label is Herald, never General'],
-    ['UC31', 'Persona-style battles, five a side: ten elements in opposed pairs, a weakness hit leaves her Dazzled, the striker Kindles or passes the light, Full Bloom, Duo Bloom at the top bond, Guttered; each heroine\'s `element` is in the registers'],
+    ['UC31', 'Turn-based battles, five a side: ten elements in opposed pairs, a weakness hit leaves her Dazzled, the striker Kindles or passes the light, Full Bloom, Duo Bloom at the top bond, Guttered; each heroine\'s `element` is in the registers'],
     ['UC32, UC33', 'Two halves: the calendar runs only the bond half (Lanternwell); battles happen off the calendar'],
     ['UC34', 'Spark, her romance bar: the Hollow draws it down; a talk or a meal refills a little, a date and its night the most; every bond rank unlocks a perk with a line of hers (`bible.perks`: early, middle, romance, top). The story never names the bar'],
     ['UC35', 'The player is "you": the player sets the pronouns; story text has no pronoun token for the player, only `{farmer}` for the name'],

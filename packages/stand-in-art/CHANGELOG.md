@@ -26,7 +26,7 @@
 
 - Music and sounds, at `/sound`: every moment the three RPG definitions and the relationships design name, a tune a game in the key its RPG chose, and music in layers that join on the beat. `createStandInSounds(game)` is the engine's sound index with its reader.
 - `createStandIns` gives portraits as cut-outs, for uma-engine 0.2.0's scenes, and goes straight into an extension's `art`.
-- `friendsOnly` keeps a Heroine whose story holds no romance out of every date, wedding, beach and bedroom, in what's drawn and in the queue.
+- Portrayal eligibility applies to relationship artwork in the renderer and the queue.
 - Ids are read the way the live books write them: `arclight-outer-lieutenant-3`, `iron-horde-herald`, `radiance-coven-lieutenant-1`. `placeOf` lets a game say what a place is.
 
 ## 0.1.0

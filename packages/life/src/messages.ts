@@ -2,7 +2,7 @@ import type { Game, HeroineId } from '@luismlorenzana/uma-engine'
 import { hasTier, lightsOf } from './bond.js'
 import { roll, shuffled } from './dice.js'
 import { wishOf } from './gifts.js'
-import { isHeld } from './held.js'
+import { isCourtshipRestricted } from './portrayal.js'
 import { bondOf, mayMeet, mayTake, type LifeState } from './life.js'
 import { freeTonight, tieOf } from './today.js'
 
@@ -41,5 +41,5 @@ export function messages(state: LifeState, game: Game): Message[] {
     const b = today.find((id) => id !== a && ['friends', 'close'].includes(tieOf(state, a, id)) && mayMeet(state, game, [a, id]))
     if (b) { add({ kind: 'chat', from: a, and: b }); break }
   }
-  return out.filter((m) => !isHeld(state.cast, m.from) || m.kind === 'wish' || m.kind === 'chat')
+  return out.filter((m) => !isCourtshipRestricted(state.cast, m.from) || m.kind === 'wish' || m.kind === 'chat')
 }

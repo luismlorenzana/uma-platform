@@ -85,12 +85,8 @@ Each game has two packs, one per layer. A pack is a manifest (`Pack`) and its pa
 gets it, made out to her: her id in the cast, the questions, the facts and the pictures. Hers takes over piece by piece. Everyone
 with a `person/<id>` piece and a `party` can then be met.
 
-- **It's lent to nobody unless the pack says who it isn't for.** The `hold/stand-in` piece lists those Heroines and the few pieces they
-  still get. With no such piece, or one that can't be read, nobody borrows. A layer that draws asks `about.friendsOnly(id)`, so their
-  stand-in pictures hold the same line.
-- **They stay friends whoever wrote the scene** (UC68). For a held Heroine the library never finds a courtship, a date or anything past
-  Trusted, in either layer, and no scene can give her those tiers or perks. Whatever a screen asks for, no art layer is
-  asked for a picture of her on a date, at a wedding, or in swimwear or sleepwear.
+- **The pack records explicit courtship approval.** The `eligibility/stand-in` piece lists approved identities and the shared pieces available while review is pending. A missing or unreadable policy grants no borrowing or courtship. A drawing layer reads `about.restrictsCourtship(id)` before choosing relationship art.
+- **Both content layers apply the same approval** (UC68). A portrayal still awaiting review can reach Trusted. Courtship, dates, endings, their rewards, and relationship art require approval.
 
 | Kind | Shape | Ids |
 |---|---|---|
@@ -98,7 +94,7 @@ with a `person/<id>` piece and a `party` can then be met.
 | `line` | `Line`: one line in her voice | `heroine/<id>/perk/<friend, trusted, dating or true-love>` (`perkPiece` builds it) |
 | `person`, `place`, `foe` | `Person`, `Place`, `Foe` | `person/<id>`, `place/<id>`, `foe/<slot>` |
 | `date` | `DateCard`: what the calendar offers. A card, never a scene | `heroine/<id>/date/<n>` |
-| `hold` | `Hold`: who the borrowed road isn't for | `hold/stand-in` |
+| `eligibility` | `CourtshipEligibility`: approved identities and shared scenes | `eligibility/stand-in` |
 
 Need another kind? Declare it, and it's checked and typed like the rest:
 

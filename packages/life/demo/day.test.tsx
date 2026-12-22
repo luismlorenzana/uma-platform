@@ -90,7 +90,7 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
 })
 
 it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a story is missing', { timeout: 30_000 }, async () => {
-  const road = forAnyone({ 'hold/stand-in': ['hold', { heroines: ['petra'], serves: [] }] })
+  const road = [...forAnyone(), ...demoPieces(['petra']).filter(piece => piece.kind === 'eligibility')]
   // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
   for (const p of road) if (/\/(met|friend-1|meal|talk\/met)/.test(p.id)) (p.data as { place: string }).place = 'channel'
   await start('cyberpunk', /^Runa/, road)

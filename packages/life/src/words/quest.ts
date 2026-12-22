@@ -164,7 +164,7 @@ export const quest: Words = {
     landed: { 'fired-up': ['“*Ha!*” says {her}, and she’s off, and so are you, and nobody’s said where.', '“You’re *on*!” says {her}, and she spits on her hand to shake on it, and then she can’t find a cloth.'], 'worn-out': ['She sits down all at once, like a tent. “Good,” says {her}. “Is there any of that pie?”', '“You’re the only person today,” says {her}, “who hasn’t asked me to lift something.” She’s asleep before you can answer.'] },
     spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', tonight: 'There’s a place laid, tonight',
   },
-  held: { none: 'Her story isn’t here yet', noneLine: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
+  restricted: { none: 'Her story isn’t here yet', noneLine: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “That’s the *Vow*,” she says. “It does that when I’ve had good company. It goes up to four. In a fight I let one go, and you want to be standing back.”',
   waits: { evening: 'She’d like an evening with you first', aboard: 'When the road gets there' },
   tier: {

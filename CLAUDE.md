@@ -55,10 +55,9 @@ holds for it:
   (parked, P150). Claude owns the app and Uma Studio.
 - **The Ranker's authoring:** four official tiers and four DLC tiers (P251), 40 parties
   ([party casting](docs/platform-app/party-casting.md), P252), and one enemy ranking for all three games
-  ([enemy authoring](docs/platform-app/enemy-authoring.md), P253, P254). `pnpm ranker:pull`, then `pnpm ranker:authoring`, writes
-  the handoff the story tree and the art albums read.
-- **One roster (UC60, P258):** the 200 Heroines are the Ranker's five groups, UMA, GEN, HSR, WUWA and ZZZ, filed by stable
-  actor id. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
+  ([enemy authoring](docs/platform-app/enemy-authoring.md), P253, P254). `pnpm ranker:pull --neutral` refreshes the roster and release bindings for
+  Story and Art Authoring.
+- **One roster (UC60, P258):** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
   (AP161–AP167, P271). The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the

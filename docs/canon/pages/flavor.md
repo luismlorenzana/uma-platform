@@ -11,7 +11,7 @@
 |---|---|---|---|
 | **In one line** | Run a city by day; light the magical girls by night | Fifty empty thrones, ten monster-girl powers, and forty fives on the road to their crowns | Free five occupied star systems with a ship full of heroines who grew up together |
 | **Three words** | Warm · flirty · sparkling | Chaotic · sexy · funny | Bold · loyal · bittersweet |
-| **Genre neighbours** | Town-life sims, magical-girl anime, Persona-style RPGs | HD-2D travelers RPGs, monster-girl comedy | Mecha tactics, space opera, crew-romance RPGs |
+| **Genre neighbours** | Town-life sims, magical-girl anime, turn-based RPGs | HD-2D travelers RPGs, monster-girl comedy | Mecha tactics, space opera, crew-romance RPGs |
 
 <div class="trio">
 <div class="office farm"><div class="kicker">Uma Farm</div><div class="big">Warm by day, sparkling by night</div><p>Cafés, festivals, the radio, trams, a council that bickers. Her project is hers, and the mayor opens the door. At night the city's wells open on a grey mirror, and she blooms in a burst of colour with your lantern raised behind her.</p></div>

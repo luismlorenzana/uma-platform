@@ -9,7 +9,7 @@ import { Refusal, type Command } from '../rules.js'
 import type { CloudSave, Save } from '../save.js'
 import { askStory, type Played, type StoryState } from '../story.js'
 import type { BattleReport } from '../battle.js'
-import { asFriends } from '../scene.js'
+import { eligibleRewards } from '../scene.js'
 import type { Cloud } from './cloud.js'
 import type { SaveCopy, Store } from './store.js'
 
@@ -313,8 +313,8 @@ export function createSession(o: SessionOptions): Session {
       const { piece } = found
       const now_ = () => { const r = storyOf()?.run; return r && r.scene === piece.id ? r : undefined }
       const reading = () => { const r = now_(); return r ? readScene(piece.data, r.answers, r.heroine, askStory(storyOf(), r.heroine)) : null }
-      /** A held Heroine stays a friend, whatever a scene says it gives. */
-      const gives = ({ earned }: Reading, heroine?: HeroineId) => (heroine && library.friendsOnly(heroine) ? asFriends(earned) : earned)
+      /** Apply portrayal eligibility to rewards from an opened scene. */
+      const gives = ({ earned }: Reading, heroine?: HeroineId) => (heroine && library.restrictsCourtship(heroine) ? eligibleRewards(earned) : earned)
       const gone: Reply = { ok: false, reason: 'This scene has ended.', code: 'closed' }
       const move = (to: (r: Reading, at: number) => number): Reply => {
         const r = reading(), run = now_()

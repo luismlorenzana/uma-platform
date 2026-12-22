@@ -1,7 +1,7 @@
 import { TIERS, type HeroineId, type PieceId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState } from 'react'
-import { bondOf, CHANNEL, choosePiece, dateOf, DAYS_A_YEAR, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, placeOf, readingOf, sinceBirthday, skyOf, spotOf, STEPS, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
+import { bondOf, CHANNEL, choosePiece, dateOf, DAYS_A_YEAR, eveningWith, freeTonight, hasTier, isCourtshipRestricted, knowsHer, mayMeet, moodOf, nextWith, placeOf, readingOf, sinceBirthday, skyOf, spotOf, STEPS, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
 import { Beads, FACES, Lights, Said } from './bits.js'
 import { piecesOf, say, variant, type Life } from './life.js'
 import { Hull, Wave } from './Ship.js'
@@ -16,7 +16,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
   // Today's mood and ways, fixed as you walk in.
   const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : placeOf(state, game, her), bar: bondOf(state, her).bar }))
   // Down a line, you see her and she only hears you (LF29).
-  const call_ = now.at.area === CHANNEL, words = it.wordsFor(her), friend = isHeld(state.cast, her), on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
+  const call_ = now.at.area === CHANNEL, words = it.wordsFor(her), friend = isCourtshipRestricted(state.cast, her), on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
   const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean; gift?: string }>()
   const [helping, setHelping] = useState(false)
   const bond = bondOf(state, her), next = nextWith(state, game, her), tier = bond.tier, spot = spotOf(game, now.at.spot)

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { ANYONE, artResolver, asFriends, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
+import { ANYONE, artResolver, eligibleRewards, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
   lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
-  type ArtIndex, type CloudSave, type Hold, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
+  type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
 const REF = { release: 'r1', sha256: 'a'.repeat(64) }
 const player = { name: 'Rook', pronouns: 'they' } as const
@@ -22,11 +22,6 @@ const bridge: Scene = {
     { say: 'her', line: 'Home.' },
     { earn: 'fact/walked-home' },
   ],
-}
-
-// As the tracks that use it do.
-declare module './index.js' {
-  interface PieceKinds { hold: Hold }
 }
 
 describe('reading a scene', () => {
@@ -131,7 +126,7 @@ describe('the road anyone can borrow', () => {
     title: name, place: 'here', cast: ['anyone', 'odo'], steps: [
       { say: 'her', line: 'anyone' }, { show: { kind: 'splash', subject: 'anyone', look: 'met' } },
       { when: 'heroine/anyone/met#help', is: 'yes', then: [{ narrate: 'She remembers.' }] }, { when: 'fact/anyone.met', then: [{ earn: 'fact/anyone.twice' }] }, { earn: 'fact/anyone.met' }] } })
-  const hold: Piece = { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: ['ines'], serves: ['opening-1', 'battle/*'], why: 'Not for her.' } }
+  const policy: Piece<'eligibility'> = { id: 'eligibility/stand-in', kind: 'eligibility', source: 'stand-in', data: { approved: ['mara'], shared: ['opening-1', 'battle/*'] } }
   const names = ['opening-1', 'met', 'courtship', 'battle/cry']
   const open = async (pieces: Piece[], authored?: Piece[]) => {
     const low = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces })
@@ -143,7 +138,7 @@ describe('the road anyone can borrow', () => {
   const people = [who('mara', 1), who('ines', 1), who('odo')]
 
   it('is made out to whoever walks it, and only where it named somebody', async () => {
-    const library = await open([...people, hold, ...names.map(road)])
+    const library = await open([...people, policy, ...names.map(road)])
     expect(library.heroines()).toEqual(['ines', 'mara'])
     const met = (await library.find('heroine/mara/met', 'scene'))!
     expect(met).toMatchObject({ id: 'heroine/mara/met', heroine: 'mara', source: 'stand-in', data: { cast: ['mara', 'odo'], steps: [
@@ -151,40 +146,40 @@ describe('the road anyone can borrow', () => {
     expect(lend(road('met'), 'mara')).toEqual(met)
     expect((await library.list('heroine/mara')).map((r) => r.id)).toEqual(names.map((n) => `heroine/mara/${n}`).sort())
   })
-  it('gives a held Heroine only what the hold serves, however it is asked for', async () => {
-    const library = await open([...people, hold, ...names.map(road)])
+  it('gives an unapproved Heroine only shared scenes from the sample road', async () => {
+    const library = await open([...people, policy, ...names.map(road)])
     expect(await library.find('heroine/ines/courtship', 'scene')).toBeUndefined()
     expect(await library.versions('heroine/ines/met')).toEqual([])
     expect(await library.find('heroine/ines/opening-1', 'scene')).toMatchObject({ heroine: 'ines' })
     expect((await library.list('heroine/ines')).map((r) => r.id)).toEqual(['heroine/ines/battle/cry', 'heroine/ines/opening-1'])
-    expect(['ines', 'mara'].map(library.friendsOnly)).toEqual([true, false])
+    expect(['ines', 'mara'].map(library.restrictsCourtship)).toEqual([true, false])
   })
   it('lends to nobody when the pack never says who it is not for, or that part is damaged', async () => {
-    const without = await open([...people, road('met')])
+    const without = await open([...people, road('met')], [piece('heroine/mara/courtship', 'authored')])
     expect(await without.find('heroine/mara/met', 'scene')).toBeUndefined()
-    const built = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces: [...people, hold, road('met')] })
-    const spoiled = new Map([...built.files].map(([p, b]) => [p, p.startsWith('files/hold') ? new Uint8Array([1]) : b]))
+    expect(await without.find('heroine/mara/courtship', 'scene')).toBeUndefined()
+    const built = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces: [...people, policy, road('met')] })
+    const spoiled = new Map([...built.files].map(([p, b]) => [p, p.startsWith('files/eligibility') ? new Uint8Array([1]) : b]))
     const library = openLibrary(await openLayer(built.ref, memoryFiles(spoiled), 'farm'), undefined)
     await library.meet()
     await expect(library.find('heroine/mara/met', 'scene')).rejects.toThrow()
     expect(await library.versions('heroine/mara/met')).toEqual([])
-    // Nobody can say who is held, so everybody is.
-    expect(library.friendsOnly('mara')).toBe(true)
-    expect(without.friendsOnly('mara')).toBe(false)
+    expect(library.restrictsCourtship('mara')).toBe(true)
+    expect(without.restrictsCourtship('mara')).toBe(true)
   })
-  it('keeps a held Heroine a friend whoever wrote the scene, and says so to everything that asks', async () => {
+  it('applies the same courtship policy to authored and sample scenes', async () => {
     const written = ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love', 'trusted', 'ending'].flatMap((n) => ['ines', 'mara'].map((who_) => piece(`heroine/${who_}/${n}`, 'authored')))
-    const library = await open([...people, hold, ...names.map(road)], written)
-    for (const n of ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love']) {
+    const library = await open([...people, policy, ...names.map(road)], written)
+    for (const n of ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love', 'ending']) {
       expect(await library.find(`heroine/ines/${n}`, 'scene'), n).toBeUndefined()
       expect(await library.versions(`heroine/ines/${n}`), n).toEqual([])
       expect(await library.find(`heroine/mara/${n}`, 'scene'), n).toMatchObject({ source: 'authored' })
     }
-    expect((await library.list('heroine/ines')).map((r) => r.id.slice(13)).sort()).toEqual(['battle/cry', 'ending', 'opening-1', 'trusted'])
-    expect(asFriends(['tier/trusted', 'tier/dating', 'perk/true-love', 'fact/x'])).toEqual(['tier/trusted', 'fact/x'])
+    expect((await library.list('heroine/ines')).map((r) => r.id.slice(13)).sort()).toEqual(['battle/cry', 'opening-1', 'trusted'])
+    expect(eligibleRewards(['tier/trusted', 'tier/dating', 'perk/true-love', 'ending', 'fact/x'])).toEqual(['tier/trusted', 'fact/x'])
   })
   it('steps aside piece by piece as hers is written', async () => {
-    const library = await open([...people, hold, ...names.map(road)], [piece('heroine/mara/met', 'authored', 'Real')])
+    const library = await open([...people, policy, ...names.map(road)], [piece('heroine/mara/met', 'authored', 'Real')])
     expect(await library.find('heroine/mara/met', 'scene')).toMatchObject({ source: 'authored', data: { title: 'Real' } })
     expect(await library.find('heroine/mara/courtship', 'scene')).toMatchObject({ source: 'stand-in' })
     expect((await library.versions('heroine/mara/met')).map((p) => p.source)).toEqual(['authored', 'stand-in'])
@@ -211,14 +206,14 @@ describe('the art resolver', () => {
     art.resolve({ kind: 'foe', subject: "a'<b>&c" })
     expect(art.wanted()[0]).toEqual({ key: "foe/a'<b>&c/-/-", count: 2 })
   })
-  it('gets no courting, bedroom or beach picture of a held Heroine, from any layer, in any words', () => {
+  it('applies portrayal restrictions to every art layer', () => {
     const wrong = /date|night|morning|wedding|bridal|love|vow|oath|swim|beach|bath|pajama|sleep|outing|garden-party|dress|kimono|dinner|confession|ending|something-new/
     /** Her clothes or her moment, and her face, checked apart: a yawn in her day clothes is fine. */
     const romantic = (key: string) => { const [, , look, mood] = key.split('/'); return wrong.test(look!) || ['tender', 'loving', 'flustered', 'shy'].includes(mood!) }
     const asked: string[] = []
     // Two layers that would answer anything at all, as a full album does.
     const everything = (source: 'authored' | 'stand-in') => ({ source, find: (key: string) => { asked.push(key); return { url: `${source}:${key}`, width: 1, height: 1 } } })
-    const art = artResolver([everything('stand-in'), everything('authored')], { friendsOnly: (id) => id === 'ines' })
+    const art = artResolver([everything('stand-in'), everything('authored')], { restrictsCourtship: (id) => id === 'ines' })
     const looks = [...LOOKS, undefined, 'date-1', 'date-look-swimsuit', 'date-1/night', 'date-1/morning', 'pajamas-playful', 'night-dress', 'swimsuit', 'garden-party', 'kimono', 'true-love', 'wedding-night', 'confession', 'ending', 'something-new', 'swimwear/hit']
     for (const kind of ['portrait', 'expression', 'splash', 'sprite', 'battle'] as const) for (const look of looks) for (const mood of [...MOODS, undefined]) {
       const slot = { kind, subject: 'ines', ...(look && { look }), ...(mood && { mood }) }

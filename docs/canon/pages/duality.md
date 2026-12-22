@@ -129,7 +129,6 @@ Life owns the numbers. The live editions keep their own days.
 | **Getting closer** | Time together opens her next scene. Playing every day, Dating comes in about two weeks and True Love in about three |
 | **Being away** | Costs nothing. A birthday you missed is a late one, for a week. A wish you missed was met by somebody else, and it's a story now |
 | **From the first evening** | The calendar, the Heroines and her page are open at once. No chapter unlocks the bond half |
-| **Friends only** | A setting in all three games now, not Cyberpunk's alone |
 
 | Its own flavor | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|

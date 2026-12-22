@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto'
-import { officialAuthoringData } from './authoring-handoff.mjs'
+import { readSourcePlan } from './source-plan.mjs'
 import { GROUPS, neutralRosterExport } from './neutral-roster.mjs'
 import { rosterCoverage } from './roster-coverage.mjs'
 
@@ -20,7 +20,7 @@ function shuffled(items) {
 }
 
 export function reviewInitialRoster(plan, books) {
-  const { boards, actors, links, cast } = officialAuthoringData(plan)
+  const { boards, actors, links, cast } = readSourcePlan(plan)
   const coverage = rosterCoverage(plan, books)
   if (actors.size !== 200 || coverage.official.ambiguousReferences || coverage.parties.covered !== actors.size ||
       !coverage.official.placementsPerGroupTier.every(count => count === 10) ||
