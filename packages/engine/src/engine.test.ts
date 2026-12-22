@@ -168,9 +168,26 @@ describe('the road anyone can borrow', () => {
     await library.meet()
     await expect(library.find('heroine/mara/met', 'scene')).rejects.toThrow()
     expect(await library.versions('heroine/mara/met')).toEqual([])
-    // Nobody can say who is held, so everybody is.
+    // Nobody can say who may be courted, so nobody is, whoever wrote it.
     expect(library.friendsOnly('mara')).toBe(true)
-    expect(without.friendsOnly('mara')).toBe(false)
+    const written = await open([...people, road('met')], [piece('heroine/mara/courtship', 'authored'), piece('heroine/mara/trusted', 'authored')])
+    expect(written.friendsOnly('mara')).toBe(true)
+    expect(await written.find('heroine/mara/courtship', 'scene')).toBeUndefined()
+    expect(await written.find('heroine/mara/trusted', 'scene')).toMatchObject({ source: 'authored' })
+  })
+  it('courts only who has been cleared, once a pack says who that is (UC68)', async () => {
+    const rule = (data: object): Piece => ({ ...hold, data: { ...hold.data as object, ...data } } as Piece)
+    const three = [...people, who('noa', 1)], theirs = ['ines', 'mara', 'noa'].map((id) => piece(`heroine/${id}/date/1/night`, 'authored'))
+    const library = await open([...three, rule({ cleared: ['mara', 'ines'] }), ...names.map(road)], theirs)
+    // Noa is on neither list: nobody has looked at her yet. Ines is on both, and the friends' list wins.
+    expect(['ines', 'mara', 'noa'].map(library.friendsOnly)).toEqual([true, false, true])
+    for (const id of ['ines', 'noa']) {
+      expect((await library.list(`heroine/${id}`)).map((r) => r.id)).toEqual([`heroine/${id}/battle/cry`, `heroine/${id}/opening-1`])
+      expect(await library.find(`heroine/${id}/date/1/night`, 'scene')).toBeUndefined()
+    }
+    expect(await library.find('heroine/mara/date/1/night', 'scene')).toMatchObject({ source: 'authored' })
+    // A list that isn't a list clears nobody.
+    expect((await open([...three, rule({ cleared: 'everyone' }), road('met')])).friendsOnly('mara')).toBe(true)
   })
   it('keeps a held Heroine a friend whoever wrote the scene, and says so to everything that asks', async () => {
     const written = ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love', 'trusted', 'ending'].flatMap((n) => ['ines', 'mara'].map((who_) => piece(`heroine/${who_}/${n}`, 'authored')))

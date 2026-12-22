@@ -6,6 +6,7 @@
 
 - Her last scene stays on screen until the fight is ready, in place of a bare spinner, and the fight is read from her first chapter on, so it's usually there already. A small mark shows only if it takes longer than a second and a half.
 - The picker and her page say where she works only when it's hers (`workOf`). Everyone on the borrowed road had the same job under her name.
+- **Friendship is the default (UC68).** A pack's `hold` can name who has been `cleared`, and then anyone it doesn't name is a friend and never more, in story, saves and pictures, whoever wrote them. A pack with no hold courts nobody; before, it courted everybody.
 - `playFirstScene` accepts a track's own screen for a new tier, such as uma-life 0.6.0's.
 
 ## 0.3.1

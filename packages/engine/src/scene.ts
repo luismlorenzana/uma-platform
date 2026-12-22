@@ -89,14 +89,20 @@ export const perkPiece = (heroine: HeroineId, perk: PerkName): PieceId => `heroi
 /**
  * Who the borrowed road isn't for, and the few pieces of it they still get. Without this piece in a pack, nobody borrows.
  * `serves` names a piece, or a folder of them: `battle/*`. The tracks that write and read it add `hold` to `PieceKinds`.
+ *
+ * `heroines` are friends and never more (UC68). `cleared` are the ones somebody has checked and passed as adults in their source
+ * and in how they're drawn. With `cleared` in the pack, anyone it doesn't name is a friend too, so a Heroine nobody has looked at
+ * yet is never courted. Being in `heroines` wins over being in `cleared`.
  */
-export interface Hold { heroines: HeroineId[]; serves: string[]; why?: string }
+export interface Hold { heroines: HeroineId[]; cleared?: HeroineId[]; serves: string[]; why?: string }
+/** She's a friend and never more. */
+export const isFriendOnly = (hold: Hold, heroine: HeroineId): boolean => hold.heroines.includes(heroine) || (!!hold.cleared && !hold.cleared.includes(heroine))
 /** A piece of a road that's courting or past it. A Heroine who's a friend and never more has none, whoever wrote it (UC68). */
 export const isRomance = (name: string): boolean => /^(?:courtship$|true-love$|date\/|[a-z-]+\/(?:dating|true-love)(?:\/|$))/.test(name)
 /** What a scene may give a friend. */
 export const asFriends = (earned: readonly Earned[]): Earned[] => earned.filter((e) => !/^(?:tier|perk)\/(?:dating|true-love)$/.test(e))
 export const isHeld = (hold: Hold, heroine: HeroineId, name: string): boolean =>
-  hold.heroines.includes(heroine) && !hold.serves.some((s) => s === name || (s.endsWith('/*') && name.startsWith(s.slice(0, -1))))
+  isFriendOnly(hold, heroine) && !hold.serves.some((s) => s === name || (s.endsWith('/*') && name.startsWith(s.slice(0, -1))))
 
 /** The pieces a complete road has. A checker counts these; a stand-in covers them all. */
 export const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship',

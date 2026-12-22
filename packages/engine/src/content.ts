@@ -3,7 +3,7 @@ import { ANYONE, isGame, isPieceId, personPiece, placePiece, SOURCES, type CastI
 import { partOf, type Pack, type PackRef, type PartFile, type Piece, type PieceKind } from './pack.js'
 import { checkScene, type Problem } from './read.js'
 import { unknownTokens } from './player.js'
-import { isHeld, isRomance, type Hold, type Person, type Place } from './scene.js'
+import { isFriendOnly, isHeld, isRomance, type Hold, type Person, type Place } from './scene.js'
 import type { SoundIndex } from './sound.js'
 
 /** Reads a file by its path. The device's reads through the signed-in API and keeps what it read. */
@@ -141,7 +141,7 @@ export interface Library {
   place(id: PlaceId): Promise<Place | undefined>
   /** Everyone who can be met. Known once {@link Library.meet} has read the names. */
   heroines(): readonly HeroineId[]
-  /** She's a friend and never more: a pack holds her. True for everyone when a hold can't be read. */
+  /** She's a friend and never more: the pack says so, or hasn't cleared her. True for everyone when a pack has no rule. */
   friendsOnly(heroine: HeroineId): boolean
   meet(): Promise<void>
 }
@@ -156,17 +156,18 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
     if (!standIn) return undefined
     const piece = await standIn.find(HOLD) as { kind: string; data: unknown } | undefined
     const data = piece?.kind === 'hold' ? piece.data as Partial<Hold> : undefined
-    return Array.isArray(data?.heroines) && Array.isArray(data.serves) ? data as Hold : undefined
+    // A list that isn't one is the same as no list: nobody borrows, and nobody is courted.
+    return Array.isArray(data?.heroines) && Array.isArray(data.serves) && (data.cleared === undefined || Array.isArray(data.cleared)) ? data as Hold : undefined
   }
-  /** Who is held, read once. Undefined when it can't be, and then it's tried again next time. */
-  let reading: Promise<ReadonlySet<HeroineId> | undefined> | undefined
-  const keeps = () => (reading ??= hold().then((rule) => new Set(rule?.heroines ?? []), () => { reading = undefined; return undefined }))
-  /** Nothing past friendship is ever found for a held Heroine, in either layer (UC68). Not knowing who is held keeps it from all. */
+  /** The rule, read once. Undefined when a pack has none, or when it can't be read, and then it's tried again next time. */
+  let reading: Promise<Hold | undefined> | undefined
+  const rules = () => (reading ??= hold().catch(() => { reading = undefined; return undefined }))
+  /** Nothing past friendship is ever found for a friend, in either layer (UC68). With no rule to go by, that's everyone. */
   async function kept(id: PieceId): Promise<boolean> {
     const her = split(id)
     if (!her || !isRomance(her.name)) return false
-    const held = await keeps()
-    return !held || held.has(her.who)
+    const rule = await rules()
+    return !rule || isFriendOnly(rule, her.who)
   }
   async function borrowed(id: PieceId): Promise<Piece | undefined> {
     const her = split(id)
@@ -209,18 +210,18 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
 
   const withRoads = new Set(layers.flatMap((l) => Object.keys(l.pack.parts).flatMap((n) => split(n)?.who ?? [])))
   let met: readonly HeroineId[] = [...withRoads].sort()
-  /** Undefined until the hold has been read, and while it can't be. */
-  let held: ReadonlySet<HeroineId> | undefined
+  /** Undefined until the rule has been read, and while it can't be. */
+  let rule: Hold | undefined
   return {
     layers, find, list,
     versions: async (id) => (await kept(id) ? [] : await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
     person: async (id) => (await find(personPiece(id), 'person'))?.data,
     place: async (id) => (await find(placePiece(id), 'place'))?.data,
     heroines: () => met,
-    friendsOnly: (heroine) => !held || held.has(heroine),
+    friendsOnly: (heroine) => !rule || isFriendOnly(rule, heroine),
     meet: async () => {
       const all = new Set(withRoads)
-      held = await keeps()
+      rule = await rules()
       if (lends && await hold().catch(() => undefined)) {
         for (const { id, kind } of await list('person').catch(() => [])) {
           const who = id.slice(7)
