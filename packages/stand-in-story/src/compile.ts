@@ -1,7 +1,8 @@
-// Turns a road into the pack the games load: contracts.md version 1, "Content packs". Every file is named by its hash, so
-// the same road always gives the same bytes. When uma-engine 0.2.0 is on main, `writeLayout` becomes its `buildPack`.
+// Turns a road into the pack the games load (contracts.md, "Content packs"). The engine writes the files, so a pack here is
+// a pack there.
 import { createHash } from 'node:crypto'
-import type { DateCard, Game, HeroineId, Hold, Pack, PackRef, Piece, Scene, Step } from './contracts.ts'
+import { buildPack } from '@luismlorenzana/uma-engine'
+import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
 import { beats } from './beats.ts'
 import type { Road } from './check.ts'
 import { HOLD, isHeld } from './hold.ts'
@@ -14,8 +15,6 @@ export const ANYONE: RoadFor = { id: 'anyone' }
 
 /** One Heroine in the private roster: names never sit in git, so they come from the machine that builds the pack. */
 export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string }
-
-type AnyPiece = Piece | { id: string; kind: 'hold'; source: 'stand-in'; data: Hold }
 
 /** Her whole road, as the engine's pieces. A held Heroine gets only what the hold serves. */
 export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
@@ -78,7 +77,7 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
 }
 
 /** Every piece of one game's stand-in pack: its people, its places, the road, and a road each when there's a roster. */
-export function packPieces(road: Road, roster: readonly RosterEntry[] = []): AnyPiece[] {
+export function packPieces(road: Road, roster: readonly RosterEntry[] = []): Piece[] {
   const { book } = road
   const source = 'stand-in' as const
   const people: Piece[] = [
@@ -95,31 +94,8 @@ export function packPieces(road: Road, roster: readonly RosterEntry[] = []): Any
   return [...people, ...places, { id: 'hold/stand-in', kind: 'hold', source, data: HOLD }, ...roadFor(road), ...roads.flat()]
 }
 
-const sha256 = (body: string) => createHash('sha256').update(body).digest('hex')
-
-export function writeLayout(game: Game, pieces: readonly AnyPiece[], previous?: PackRef): { ref: PackRef; pack: Pack; files: Map<string, string> } {
-  const files = new Map<string, string>()
-  const parts: Pack['parts'] = {}
-  const groups = new Map<string, AnyPiece[]>()
-  for (const piece of [...pieces].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
-    const [first, second] = piece.id.split('/')
-    const name = first === 'heroine' ? `${first}/${second}` : first!
-    groups.set(name, [...(groups.get(name) ?? []), piece])
-  }
-  for (const [name, list] of groups) {
-    const body = `${JSON.stringify({ schema: 1, pieces: list })}\n`
-    const hash = sha256(body)
-    const path = `files/${name.replaceAll('/', '-')}.${hash}.json`
-    files.set(path, body)
-    parts[name] = { path, sha256: hash, bytes: Buffer.byteLength(body), pieces: list.length }
-  }
-  const release = `stand-in-${game}-${sha256(JSON.stringify(parts)).slice(0, 12)}`
-  const pack: Pack = { schema: 1, game, source: 'stand-in', release, ...(previous && { previous }), parts }
-  const manifest = `${JSON.stringify(pack)}\n`
-  const ref = { release, sha256: sha256(manifest) }
-  files.set(`packs/${release}.${ref.sha256}.json`, manifest)
-  files.set('stand-in.json', `${JSON.stringify({ schema: 1, pack: ref })}\n`)
-  return { ref, pack, files }
+export async function compile(road: Road, roster: readonly RosterEntry[] = []) {
+  const pieces = packPieces(road, roster)
+  const release = `stand-in-${road.game}-${createHash('sha256').update(JSON.stringify(pieces)).digest('hex').slice(0, 12)}`
+  return buildPack({ game: road.game, source: 'stand-in', release, pieces })
 }
-
-export const compile = (road: Road, roster: readonly RosterEntry[] = []) => writeLayout(road.game, packPieces(road, roster))

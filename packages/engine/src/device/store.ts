@@ -1,0 +1,78 @@
+import { Dexie, type Table } from 'dexie'
+import type { Game } from '../ids.js'
+import type { Piece } from '../pack.js'
+import type { Save } from '../save.js'
+import { SaveTrouble, type Synced } from '../game.js'
+
+interface SaveRow { owner: string; save: Save; synced?: Synced }
+/** A save that was put aside: by a new game, an update, or a choice between two devices. */
+export interface SaveCopy { id: string; owner: string; why: 'new-game' | 'update' | 'other-device'; at: number; save: Save }
+interface PieceRow { hash: string; piece: Piece }
+interface NoteRow { key: string; value: unknown }
+
+/** The new edition's own database. No live save is in it, and it never opens theirs. */
+export class NextDatabase extends Dexie {
+  declare saves: Table<SaveRow, string>
+  declare copies: Table<SaveCopy, string>
+  declare pieces: Table<PieceRow, string>
+  /** This device's own things: its id, how fast lines appear. Never part of a save. */
+  declare notes: Table<NoteRow, string>
+  constructor(game: Game, name = `uma-${game}-next`) {
+    super(name)
+    this.version(1).stores({ saves: 'owner', copies: 'id, owner', pieces: 'hash', notes: 'key' })
+  }
+}
+
+export interface Store {
+  load(): Promise<{ save: Save; synced?: Synced } | undefined>
+  /** Writes only over the save it was made from. Another tab's newer one wins, and this throws `stale`. */
+  write(from: Pick<Save, 'id' | 'seq'> | undefined, save: Save, options?: { synced?: Synced; keep?: SaveCopy['why'] }): Promise<void>
+  agree(synced: Synced): Promise<void>
+  copies(): Promise<SaveCopy[]>
+  keepCopy(save: Save, why: SaveCopy['why']): Promise<void>
+  /** The words of a scene being played or already played, by hash. */
+  piece(hash: string): Promise<Piece | undefined>
+  keepPiece(hash: string, piece: Piece): Promise<void>
+}
+
+/** Copies kept per owner. The oldest go first. */
+export const COPY_LIMIT = 10
+
+export function openStore(db: NextDatabase, owner: string, now: () => number = Date.now): Store {
+  const copyOf = (save: Save, why: SaveCopy['why']): SaveCopy => ({ id: `${save.id}:${save.seq}`, owner, why, at: now(), save })
+  async function keep(copy: SaveCopy) {
+    await db.copies.put(copy)
+    const all = (await db.copies.where('owner').equals(owner).toArray()).sort((a, b) => b.at - a.at)
+    await db.copies.bulkDelete(all.slice(COPY_LIMIT).map((c) => c.id))
+  }
+  return {
+    load: async () => {
+      const row = await db.saves.get(owner)
+      return row && { save: row.save, ...(row.synced && { synced: row.synced }) }
+    },
+    write: (from, save, { synced, keep: why } = {}) => db.transaction('rw', db.saves, db.copies, async () => {
+      const row = await db.saves.get(owner)
+      if (row ? row.save.id !== from?.id || row.save.seq !== from.seq : !!from) throw new SaveTrouble('This game moved on somewhere else.', 'stale')
+      if (row && why) await keep(copyOf(row.save, why))
+      const agreed = synced ?? row?.synced
+      await db.saves.put({ owner, save, ...(agreed && { synced: agreed }) })
+    }),
+    agree: (synced) => db.transaction('rw', db.saves, async () => {
+      const row = await db.saves.get(owner)
+      if (row) await db.saves.put({ ...row, synced })
+    }),
+    copies: async () => (await db.copies.where('owner').equals(owner).toArray()).sort((a, b) => b.at - a.at),
+    keepCopy: (save, why) => db.transaction('rw', db.copies, () => keep(copyOf(save, why))),
+    piece: async (hash) => (await db.pieces.get(hash))?.piece,
+    keepPiece: async (hash, piece) => { await db.pieces.put({ hash, piece }) },
+  }
+}
+
+/** A name for this device, made once. The server keeps it beside the save, never anything about the phone. */
+export const deviceId = (db: NextDatabase): Promise<string> => db.transaction('rw', db.notes, async () => {
+  const row = await db.notes.get('device')
+  if (typeof row?.value === 'string') return row.value
+  const value = crypto.randomUUID()
+  await db.notes.put({ key: 'device', value })
+  return value
+})

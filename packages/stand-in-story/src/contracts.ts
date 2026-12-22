@@ -18,11 +18,12 @@ export type { Earned as EarnedWord, Line as SpokenLine }
 /** Heroines a road isn't served to, and the pieces they still get. See README, "Who gets the road". */
 export interface Hold { heroines: string[]; serves: string[]; why: string }
 
-/** The engine's sound step (its 0.2.0). Its `Step` on main doesn't list it yet, so it's named here and read with `soundOf`. */
-export type Sound = `${'music' | 'place' | 'effect' | 'ui'}/${string}` | 'quiet'
 export const SOUND = /^(?:quiet|(?:music|place|effect|ui)\/[a-z0-9]+(?:[.-][a-z0-9]+)*)$/
-export const soundStep = (sound: string): Step => ({ sound }) as unknown as Step
-export const soundOf = (step: Step): string | undefined => (step as unknown as { sound?: string }).sound
+
+// The one kind of piece this pack adds.
+declare module '@luismlorenzana/uma-engine' {
+  interface PieceKinds { hold: Hold }
+}
 
 /** What the Life track calls a date (its definition, "Seven kinds of date"). */
 export type DateKind = 'table' | 'walk' | 'contest' | 'dance' | 'quiet' | 'hands' | 'night-out'

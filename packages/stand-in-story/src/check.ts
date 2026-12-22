@@ -1,7 +1,7 @@
 // The checker: every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine
 // can see, and voice.md's numbers are met. A person still reads it: see docs/reading.md.
 import { readFileSync } from 'node:fs'
-import { GAMES, soundOf, type Game, type Step } from './contracts.ts'
+import { GAMES, type Game, type Step } from './contracts.ts'
 import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import type { Book } from './books.ts'
 import { before, flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
@@ -90,7 +90,7 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
   if (place !== 'here' && !book.places.some((entry) => entry.id === place)) add(piece.id, 'place', `no place called ${place}`)
 
   // The engine plays an effect with the next line, so one after the last line is never heard.
-  if (soundOf(steps.at(-1)!)) add(piece.id, 'sound', 'a sound after the last line is never heard')
+  if ('sound' in steps.at(-1)!) add(piece.id, 'sound', 'a sound after the last line is never heard')
   if (beat.battle && !all.some((step) => 'battle' in step)) add(piece.id, 'battle', 'the first fight is missing')
 
   // Choices: every option is a different thing to do, and every one is answered.

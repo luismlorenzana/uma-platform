@@ -2,10 +2,12 @@
 // Checks the roads, then writes one pack a game, in the folder layout a game serves: <out>/<game>/stand-in.json and what it
 // points at. Copy <out>/<game> into a game's git-ignored content/next/ to play it.
 // --roster also writes a road made out to each Heroine, with her four friends' names. It holds franchise names: private.
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { rmSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { checkPieces } from '@luismlorenzana/uma-engine'
+import { writePack } from '@luismlorenzana/uma-engine/node'
 import { checkRoad, sharedLines } from '../src/check.ts'
-import { compile } from '../src/compile.ts'
+import { compile, packPieces } from '../src/compile.ts'
 import { loadRoads, ROOT } from '../src/load.ts'
 import { roster } from './roster.ts'
 
@@ -21,12 +23,11 @@ const everyone = process.argv.includes('--roster') ? roster() : []
 if (process.argv.includes('--roster') && !everyone.length) { console.error('No roster on this machine: it comes from the Farm’s live book.'); process.exit(1) }
 if (at < 0) rmSync(out, { recursive: true, force: true })
 for (const road of roads) {
-  const { ref, pack, files } = compile(road, everyone.map(({ home, ...her }) => (road.game === 'farm' ? { ...her, home } : her)))
-  for (const [path, body] of files) {
-    const to = join(out, road.game, path)
-    mkdirSync(dirname(to), { recursive: true })
-    writeFileSync(to, body)
-  }
-  const bytes = Object.values(pack.parts).reduce((sum, part) => sum + part.bytes, 0)
-  console.log(`${ref.release}: ${road.pieces.length} pieces, ${everyone.length || 'no'} Heroines by name, ${Math.round(bytes / 1024)} KB`)
+  const names = everyone.map(({ home, ...her }) => (road.game === 'farm' ? { ...her, home } : her))
+  const problems = checkPieces(packPieces(road, names))
+  if (problems.length) { for (const { piece, at: where, says } of problems) console.error(`✗ ${piece} · ${where} · ${says}`); process.exit(1) }
+  const { ref, files } = await compile(road, names)
+  await writePack(join(out, road.game), files)
+  const bytes = [...files.values()].reduce((sum, body) => sum + body.byteLength, 0)
+  console.log(`${ref.release}: ${road.pieces.length} pieces, ${names.length || 'no'} Heroines by name, ${Math.round(bytes / 1024)} KB`)
 }

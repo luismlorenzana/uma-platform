@@ -48,6 +48,16 @@
       "port": 4410
     },
     {
+      "name": "engine",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@luismlorenzana/uma-engine",
+        "review"
+      ],
+      "port": 6200
+    },
+    {
       "name": "docs",
       "runtimeExecutable": "node",
       "runtimeArgs": [

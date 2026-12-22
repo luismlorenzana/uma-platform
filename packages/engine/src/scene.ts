@@ -1,5 +1,6 @@
 import type { ArtSlot, Look, Mood } from './art.js'
 import type { CastId, FoeSlot, HeroineId, PlaceId } from './ids.js'
+import type { SoundSlot } from './sound.js'
 
 /** Where someone stands in the frame. `away` leaves it. */
 export type Spot = 'left' | 'center' | 'right' | 'away'
@@ -20,6 +21,8 @@ export type Step =
   | { move: CastId | 'her'; to: Spot; look?: Look }
   /** The scene goes on somewhere else. */
   | { place: PlaceId; time?: string }
+  /** Music and place sounds go on until the next one; `quiet` stops them. An effect plays once, with the next line. */
+  | { sound: SoundSlot | 'quiet' }
   /** Hands over to the game's battle and waits for its report. */
   | { battle: string; won?: Step[]; lost?: Step[] }
   /** Counted when the scene ends, and only if this step was reached. */

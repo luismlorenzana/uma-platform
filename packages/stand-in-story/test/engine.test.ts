@@ -1,49 +1,54 @@
-// The packs against the engine they're made for.
-import { LOOKS, MOODS as ENGINE_MOODS, partOf, TOKENS as ENGINE_TOKENS, unknownTokens } from '@luismlorenzana/uma-engine'
+// The packs against the engine they're made for: its loader opens them, its checker reads them, and its player plays them.
+import { checkPieces, memoryFiles, MOODS as ENGINE_MOODS, openLayer, openLibrary, readPointer, readScene, SOUND_KINDS, TOKENS as ENGINE_TOKENS, type Answers } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import { beats } from '../src/beats.ts'
 import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
-import { GAMES, MOODS, SOUND, soundOf, type Scene, type Step } from '../src/contracts.ts'
+import { GAMES, MOODS, SOUND, type Scene } from '../src/contracts.ts'
 import { HOLD } from '../src/hold.ts'
 import { loadRoad } from '../src/load.ts'
 import { walk } from '../src/parse.ts'
 import { ALLIES, TOKENS } from '../src/tokens.ts'
 
-const ID = /^[a-z0-9]+(?:[._-][a-z0-9]+)*$/
-const roster: RosterEntry[] = [...Array.from({ length: 5 }, (_, i) => ({ id: `actor-${i}`, name: `Invented ${i}`, party: 1 })), { id: HOLD.heroines[0]!, name: 'Held', party: 2 }]
-const linesOf = (steps: readonly Step[]) => [...walk(steps)].flatMap((step) => ('say' in step ? [step.line] : 'narrate' in step ? [step.narrate] : 'choice' in step ? step.options.map((option) => option.label) : []))
+const held = HOLD.heroines[0]!
+const roster: RosterEntry[] = [...Array.from({ length: 5 }, (_, i) => ({ id: `actor-${i}`, name: `Invented ${i}`, party: 1 })), { id: held, name: 'Held', party: 2 }]
 
-it('uses the engine’s own moods and tokens', () => {
+it('uses the engine’s own moods, tokens and kinds of sound', () => {
   expect(MOODS).toEqual(ENGINE_MOODS)
   expect(TOKENS.filter((token) => !(ALLIES as readonly string[]).includes(token)).sort()).toEqual([...ENGINE_TOKENS].sort())
-  expect(LOOKS.length).toBeGreaterThan(0)
+  expect(SOUND_KINDS.every((kind) => SOUND.test(`${kind}/a-name`))).toBe(true)
 })
 
 describe.each(GAMES)('%s', (game) => {
   const road = loadRoad(game)
-  const { pack, files, ref } = compile(road, roster)
   const pieces = packPieces(road, roster)
 
-  it('builds the same bytes every time, in the layout a game serves', () => {
-    expect(compile(road, roster).ref).toEqual(ref)
-    const pointer = JSON.parse(files.get('stand-in.json')!) as { pack: { release: string; sha256: string } }
-    expect(JSON.parse(files.get(`packs/${pointer.pack.release}.${pointer.pack.sha256}.json`)!)).toEqual(pack)
-    for (const part of Object.values(pack.parts)) expect(files.has(part.path)).toBe(true)
-    expect(partOf('heroine/actor-0/date/1/night', pack.parts)).toBe('heroine/actor-0')
+  it('has nothing wrong with it, by the engine’s own check', () => { expect(checkPieces(pieces)).toEqual([]) })
+
+  it('opens in the engine, the same bytes every time', async () => {
+    const { ref, files } = await compile(road, roster)
+    expect((await compile(road, roster)).ref).toEqual(ref)
+    const read = memoryFiles(files)
+    expect(await readPointer(read, 'stand-in')).toEqual(ref)
+    const library = openLibrary(await openLayer(ref, read, game), undefined)
+    expect((await library.find('heroine/actor-0/date/1/night', 'scene'))?.source).toBe('stand-in')
+    expect(await library.find('heroine/actor-0/perk/true-love', 'line')).toBeDefined()
+    expect((await library.person('actor-0'))?.name).toBe('Invented 0')
+    expect(await library.find(`heroine/${held}/met`, 'scene')).toBeUndefined()
+    expect(await library.find(`heroine/${held}/opening-2`, 'scene')).toBeDefined()
   })
-  it('has only ids the engine accepts, each once', () => {
-    expect(pieces.filter((piece) => !piece.id.split('/').every((part) => ID.test(part))).map((piece) => piece.id)).toEqual([])
-    expect(new Set(pieces.map((piece) => piece.id)).size).toBe(pieces.length)
-  })
-  it('leaves no token the engine can’t fill, and names everyone who speaks', () => {
-    const people = new Set(pieces.filter((piece) => piece.kind === 'person').map((piece) => piece.id.slice(7)))
-    const places = new Set(pieces.filter((piece) => piece.kind === 'place').map((piece) => piece.id.slice(6)))
-    for (const piece of pieces) if (piece.kind === 'scene') {
-      const scene = piece.data as Scene
-      expect(linesOf(scene.steps).flatMap(unknownTokens)).toEqual([])
-      for (const id of scene.cast) expect(people.has(id), `${piece.id} casts ${id}`).toBe(true)
-      expect(scene.place === 'here' || places.has(scene.place), `${piece.id} is at ${scene.place}`).toBe(true)
+
+  it('reaches an end down every branch of every scene', () => {
+    let ends = 0
+    const play = (scene: Scene, her: string, answers: Answers) => {
+      const { whole, beats: read } = readScene(scene, answers, her)
+      const last = read.at(-1)!
+      if (whole) { ends++; expect(read.length).toBeGreaterThan(1) }
+      else if (last.kind === 'choice') for (const option of last.options) play(scene, her, { ...answers, [last.id]: option.id })
+      else if (last.kind === 'battle') play(scene, her, { ...answers, [`battle:${last.encounter}`]: 'won' })
+      else throw new Error('stuck')
     }
+    for (const piece of roadFor(road)) if (piece.kind === 'scene') play(piece.data as Scene, 'anyone', {})
+    expect(ends).toBeGreaterThan(150)
   })
   it('makes her road out to her: her four friends, and facts of her own', () => {
     const gathering = pieces.find((piece) => piece.id === 'heroine/actor-0/gathering')!.data as Scene
@@ -52,7 +57,7 @@ describe.each(GAMES)('%s', (game) => {
     expect(JSON.stringify(pieces.filter((piece) => piece.id.startsWith('heroine/actor-0/')))).not.toContain('fact/anyone')
   })
   it('gives a held Heroine her opening and nothing after', () => {
-    expect(roadFor(road, { id: HOLD.heroines[0]! }).map((piece) => piece.id.split('/').slice(2).join('/')).filter((id) => !id.startsWith('battle/'))).toEqual(HOLD.serves.filter((id) => !id.endsWith('*')))
+    expect(roadFor(road, { id: held }).map((piece) => piece.id.split('/').slice(2).join('/')).filter((id) => !id.startsWith('battle/'))).toEqual(HOLD.serves.filter((id) => !id.endsWith('*')))
     expect(roadFor(road)).toHaveLength(beats(game).length)
   })
   it('hands the opening to the fight and picks it up again, with its key word named by somebody else', () => {
@@ -64,11 +69,6 @@ describe.each(GAMES)('%s', (game) => {
     const named = [...walk(opening.steps)].filter((step) => 'say' in step && step.line.includes(word))
     expect(named.length).toBeGreaterThan(0)
     expect(named.every((step) => 'say' in step && step.say !== 'her')).toBe(true)
-  })
-  it('asks for sounds the engine can look up', () => {
-    const sounds = pieces.flatMap((piece) => (piece.kind === 'scene' ? [...walk((piece.data as Scene).steps)].flatMap((step) => soundOf(step) ?? []) : []))
-    expect(sounds.length).toBeGreaterThan(20)
-    expect(sounds.filter((sound) => !SOUND.test(sound))).toEqual([])
   })
   it('opens a date on its day, and asks at the end of it', () => {
     const invite = roadFor(road).find((piece) => piece.id === 'heroine/anyone/date/1/invite')!.data as Scene

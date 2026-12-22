@@ -1,0 +1,270 @@
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import type { HeroineId } from '../ids.js'
+import { fill, type Words } from '../player.js'
+import { comingArt, type Beat, type Reading, type Stage } from '../read.js'
+import { useNext, usePlayer } from './context.js'
+import { Picture, usePreload } from './picture.js'
+import { autoWait, useTyping } from './typing.js'
+
+export interface PresenterProps {
+  /** The scene as it's been answered so far, and how many beats in. */
+  reading: Reading
+  at: number
+  title: string
+  heroine?: HeroineId
+  words: Words
+  /** `replay` answers itself with what was picked then. */
+  mode: 'play' | 'replay'
+  onNext(): void
+  onBack(): void
+  onSkip(): void
+  onAnswer(option: string): void
+  onLeave(): void
+  /** What a `battle` beat shows. */
+  battle?: (encounter: string) => ReactNode
+}
+
+/** Long enough that a tap meant for the last line can't pick an answer. */
+const GUARD = 320
+
+export function Presenter({ reading, at, title, heroine, words, mode, onNext, onBack, onSkip, onAnswer, onLeave, battle }: PresenterProps) {
+  const next = useNext()
+  const player = usePlayer()
+  const { settings, sound, person, place, set } = next
+  const [open, setOpen] = useState<'log' | 'menu'>()
+  const beat = reading.beats[Math.min(at, reading.beats.length - 1)]!
+  const say = useCallback((line: string) => fill(line, player, words), [player, words])
+  const name = useCallback((id: string) => person(id)?.name ?? '', [person])
+
+  const asking = beat.kind === 'choice' && (mode === 'play' ? !beat.picked : false)
+  const fighting = beat.kind === 'battle' && mode === 'play' && !beat.outcome
+  const line = useMemo(() => lineOf(beat, say, name), [beat, say, name])
+  // While an answer is wanted, what she just said stays up unless the choice asks something of its own.
+  const before = useMemo(() => (asking && !beat.prompt ? [...reading.beats.slice(0, at)].reverse().find((b) => b.kind === 'say' || b.kind === 'narrate') : undefined), [asking, beat, reading, at])
+  const shown = before ? lineOf(before, say, name) : line
+  const typing = useTyping(shown.text, before ? `kept:${at}` : `${title}:${at}`, before ? 'whole' : settings.text, settings.still)
+  usePreload(useMemo(() => comingArt(reading, at), [reading, at]))
+
+  // Sound follows the stage.
+  const { stage } = beat
+  useEffect(() => { sound.music(stage.music); sound.air(stage.air) }, [sound, stage.music, stage.air])
+  useEffect(() => () => { sound.music(undefined); sound.air(undefined) }, [sound])
+  useEffect(() => { for (const s of beat.sounds ?? []) sound.play(s) }, [sound, beat])
+
+  const waiting = asking || fighting
+  const advance = useCallback(() => {
+    if (waiting) return
+    if (!typing.done) { typing.finish(); return }
+    sound.play('ui/next')
+    onNext()
+  }, [waiting, typing, sound, onNext])
+  const go = useRef(advance)
+  go.current = advance
+  useEffect(() => {
+    if (!settings.auto || waiting || open || !typing.done) return
+    const timer = setTimeout(() => { if (document.visibilityState === 'visible') go.current() }, autoWait(shown.text))
+    return () => clearTimeout(timer)
+  }, [settings.auto, waiting, open, typing.done, shown.text, at])
+
+  const skip = () => { if (!waiting) { sound.play('ui/next'); onSkip() } }
+  const toggle = (what: 'log' | 'menu') => { sound.play(open === what ? 'ui/back' : 'ui/move'); setOpen(open === what ? undefined : what) }
+  const keys = useRef<(e: KeyboardEvent) => void>(() => {})
+  keys.current = (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return
+    if (e.key === 'Escape') { toggle(open ?? 'menu'); return }
+    if (open || (e.target as HTMLElement | null)?.closest?.('input, textarea, select')) return
+    if (e.key === 'ArrowRight') advance()
+    else if (e.key === 'ArrowLeft' && !fighting) onBack()
+    else if (e.key === 'l') toggle('log')
+    else if (e.key === 'a') set({ auto: !settings.auto })
+    else if (e.key === 's') skip()
+  }
+  useEffect(() => { const on = (e: KeyboardEvent) => keys.current(e); window.addEventListener('keydown', on); return () => window.removeEventListener('keydown', on) }, [])
+  const tap = useRef<HTMLButtonElement>(null)
+  useEffect(() => { if (!waiting && !open) tap.current?.focus({ preventScroll: true }) }, [waiting, open, at])
+
+  const speaker = beat.kind === 'say' ? beat.who : before?.kind === 'say' ? before.who : undefined
+  const where = stage.place === 'here' ? words.place : place(stage.place)?.name
+  const chars = [...shown.text]
+  return (
+    <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined}>
+      <Backdrop stage={stage} />
+      <Figures stage={stage} speaker={speaker} name={name} />
+      {stage.show && <Picture slot={stage.show} className="ue-show" alt={title} />}
+      <div className="ue-shade" aria-hidden />
+      <TitleCard title={say(title)} where={where} quiet={at > 0} />
+      {!waiting && <button ref={tap} type="button" className="ue-tap" onClick={advance} aria-label={typing.done ? 'Next' : 'Show the whole line'} />}
+
+      {!fighting && (
+        <div className="ue-box" data-kind={shown.kind} data-side={speaker ? sideOf(stage, speaker) : undefined} style={plate(person(speaker ?? '')?.colour)}>
+          {shown.who && <div className="ue-name">{shown.who}{shown.kind === 'thought' && <small> · thinking</small>}</div>}
+          <p className="ue-line" aria-hidden>{chars.slice(0, typing.count).join('')}<span className="ue-rest">{chars.slice(typing.count).join('')}</span></p>
+          <p className="ue-hear" aria-live="polite">{shown.who ? `${shown.who}: ` : ''}{shown.text}</p>
+          {!waiting && <span className="ue-more" data-on={typing.done || undefined} aria-hidden />}
+        </div>
+      )}
+      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); onAnswer(id) }} />}
+      {fighting && battle?.(beat.encounter)}
+
+      <div className="ue-tools" role="toolbar" aria-label="Scene">
+        {mode === 'replay' && <span className="ue-mark">Replay</span>}
+        <button type="button" onClick={() => toggle('log')} aria-expanded={open === 'log'}>Log</button>
+        <button type="button" aria-pressed={settings.auto} onClick={() => { sound.play('ui/move'); set({ auto: !settings.auto }) }}>Auto</button>
+        <button type="button" onClick={skip} disabled={waiting}>Skip</button>
+        <button type="button" onClick={() => toggle('menu')} aria-expanded={open === 'menu'} aria-label="Menu" className="ue-dots"><i /><i /><i /></button>
+      </div>
+      {open === 'log' && <Log reading={reading} at={at} say={say} name={name} onClose={() => toggle('log')} />}
+      {open === 'menu' && (
+        <Sheet title="Paused" onClose={() => toggle('menu')}>
+          <div className="ue-row">
+            <button type="button" className="ue-button" onClick={() => { setOpen(undefined); onBack() }} disabled={at === 0}>Back one line</button>
+            <button type="button" className="ue-button" onClick={onLeave}>{mode === 'replay' ? 'Close the replay' : 'Save and go to the title'}</button>
+          </div>
+          <SettingsRows />
+        </Sheet>
+      )}
+      <span hidden data-heroine={heroine} data-at={at} data-beats={reading.beats.length} />
+    </section>
+  )
+}
+
+interface Shown { kind: 'say' | 'thought' | 'narrate' | 'you'; who: string; text: string }
+function lineOf(beat: Beat, say: (s: string) => string, name: (id: string) => string): Shown {
+  switch (beat.kind) {
+    case 'say': return { kind: beat.thought ? 'thought' : 'say', who: name(beat.who), text: say(beat.line) }
+    case 'narrate': return { kind: 'narrate', who: '', text: say(beat.line) }
+    case 'choice': {
+      const picked = beat.options.find((o) => o.id === beat.picked)
+      return picked ? { kind: 'you', who: 'You', text: say(picked.label) } : { kind: 'narrate', who: '', text: beat.prompt ? say(beat.prompt) : '' }
+    }
+    case 'battle': return { kind: 'narrate', who: '', text: beat.outcome === 'lost' ? 'The fight is lost.' : 'The fight is won.' }
+  }
+}
+const plate = (colour?: string) => (colour ? { '--ue-her': colour } as CSSProperties : undefined)
+const sideOf = (stage: Stage, id: string) => stage.cast.find((p) => p.id === id)?.spot
+
+function Backdrop({ stage }: { stage: Stage }) {
+  return (
+    <div className="ue-back" data-place={stage.place}>
+      <Picture key={stage.place} slot={{ kind: 'place', subject: stage.place, ...(stage.time && { look: stage.time }) }} className="ue-place" />
+      <div className="ue-air" aria-hidden>{Array.from({ length: 14 }, (_, i) => <i key={i} style={{ '--n': i } as CSSProperties} />)}</div>
+    </div>
+  )
+}
+
+function Figures({ stage, speaker, name }: { stage: Stage; speaker?: string; name: (id: string) => string }) {
+  // Someone who leaves stays for as long as it takes to walk off.
+  const [leaving, setLeaving] = useState<Stage['cast']>([])
+  const last = useRef(stage.cast)
+  useEffect(() => {
+    const gone = last.current.filter((p) => !stage.cast.some((q) => q.id === p.id))
+    last.current = stage.cast
+    if (!gone.length) return
+    setLeaving(gone)
+    const timer = setTimeout(() => setLeaving([]), 420)
+    return () => clearTimeout(timer)
+  }, [stage.cast])
+  const alone = stage.cast.length === 1
+  const out = leaving.filter((p) => !stage.cast.some((q) => q.id === p.id))
+  return (
+    <div className="ue-figures" data-hidden={stage.show ? true : undefined}>
+      {[...stage.cast.map((p) => ({ ...p, out: false })), ...out.map((p) => ({ ...p, out: true }))].map((p) => (
+        <div key={p.id} className="ue-figure" data-spot={p.spot} data-alone={alone || undefined} data-out={p.out || undefined}
+          data-lit={!speaker || speaker === p.id || undefined}>
+          <Picture slot={{ kind: 'portrait', subject: p.id, mood: p.mood, ...(p.look && { look: p.look }) }} alt={name(p.id)} />
+        </div>
+      ))}
+    </div>
+  )
+}
+
+function TitleCard({ title, where, quiet }: { title: string; where?: string; quiet: boolean }) {
+  const [show, setShow] = useState(!quiet)
+  useEffect(() => { if (quiet) setShow(false) }, [quiet])
+  return show ? <div className="ue-titlecard" aria-hidden onAnimationEnd={(e) => { if (e.target === e.currentTarget) setShow(false) }}><b>{title}</b>{where && <span>{where}</span>}</div> : null
+}
+
+function Choices({ beat, say, still, onPick }: { beat: Extract<Beat, { kind: 'choice' }>; say: (s: string) => string; still: boolean; onPick: (id: string) => void }) {
+  const box = useRef<HTMLDivElement>(null)
+  const born = useRef(performance.now())
+  const [picked, setPicked] = useState<string>()
+  const pick = (id: string) => {
+    if (picked || performance.now() - born.current < GUARD) return
+    setPicked(id)
+    // The picked plate lights up before the scene goes on.
+    if (still) onPick(id); else setTimeout(() => onPick(id), 260)
+  }
+  useEffect(() => { box.current?.querySelector('button')?.focus({ preventScroll: true }) }, [])
+  const key = (e: React.KeyboardEvent) => {
+    const all = [...box.current!.querySelectorAll('button')], i = all.indexOf(document.activeElement as HTMLButtonElement)
+    const to = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : undefined
+    if (to !== undefined) { e.preventDefault(); all[(to + all.length) % all.length]?.focus() }
+    const n = Number(e.key)
+    if (n >= 1 && n <= beat.options.length) pick(beat.options[n - 1]!.id)
+  }
+  return (
+    <div ref={box} className="ue-choices" role="group" aria-label={beat.prompt ? say(beat.prompt) : 'Your answer'} onKeyDown={key}>
+      {beat.options.map((o, i) => (
+        <button key={o.id} type="button" data-tone={o.tone} data-picked={picked === o.id || undefined} data-passed={(picked && picked !== o.id) || undefined}
+          style={{ '--n': i } as CSSProperties} onClick={() => pick(o.id)}><span>{say(o.label)}</span></button>
+      ))}
+    </div>
+  )
+}
+
+function Log({ reading, at, say, name, onClose }: { reading: Reading; at: number; say: (s: string) => string; name: (id: string) => string; onClose: () => void }) {
+  const end = useRef<HTMLLIElement>(null)
+  useEffect(() => { end.current?.scrollIntoView({ block: 'end' }) }, [])
+  const rows = reading.beats.slice(0, at + 1).filter((b) => b.kind !== 'choice' || b.picked).filter((b) => b.kind !== 'battle' || b.outcome)
+  return (
+    <Sheet title="So far" onClose={onClose} wide>
+      <ol className="ue-log">
+        {rows.map((b, i) => { const l = lineOf(b, say, name); return <li key={i} data-kind={l.kind} ref={i === rows.length - 1 ? end : undefined}>{l.who && <b>{l.who}</b>}<span>{l.text}</span></li> })}
+      </ol>
+    </Sheet>
+  )
+}
+
+export function Sheet({ title, onClose, wide, children }: { title: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const from = document.activeElement as HTMLElement | null
+    box.current?.querySelector<HTMLElement>('.ue-close')?.focus({ preventScroll: true })
+    return () => from?.focus?.({ preventScroll: true })
+  }, [])
+  const hold = (e: React.KeyboardEvent) => {
+    if (e.key !== 'Tab') return
+    const all = [...box.current!.querySelectorAll<HTMLElement>('button:not(:disabled), input, select, a[href]')]
+    const first = all[0], last = all.at(-1)
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus() } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
+  }
+  return (
+    <div className="ue-veil" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+      <div ref={box} className="ue-sheet" role="dialog" aria-modal aria-label={title} data-wide={wide} onKeyDown={hold}>
+        <header><h2>{title}</h2><button type="button" className="ue-close" onClick={onClose} aria-label="Close" /></header>
+        <div className="ue-sheet-body">{children}</div>
+      </div>
+    </div>
+  )
+}
+
+export function SettingsRows() {
+  const { settings: s, set, sound } = useNext()
+  const pick = <T extends string>(label: string, now: T, all: readonly (readonly [T, string])[], onPick: (v: T) => void) => (
+    <div className="ue-setting"><span>{label}</span><div className="ue-segments" role="group" aria-label={label}>
+      {all.map(([value, text]) => <button key={value} type="button" aria-pressed={now === value} onClick={() => { sound.play('ui/move'); onPick(value) }}>{text}</button>)}
+    </div></div>
+  )
+  const slide = (label: string, value: number, onChange: (v: number) => void) => (
+    <label className="ue-setting"><span>{label}</span><input type="range" min="0" max="1" step="0.05" value={value} disabled={s.muted} onChange={(e) => onChange(Number(e.target.value))} /></label>
+  )
+  return (
+    <div className="ue-settings">
+      {pick('Words appear', s.text, [['slow', 'Slowly'], ['normal', 'Normally'], ['fast', 'Quickly'], ['whole', 'At once']], (text) => set({ text }))}
+      {pick('Movement', s.still ? 'less' : 'full', [['full', 'Full'], ['less', 'Less']], (v) => set({ still: v === 'less' }))}
+      {pick('Sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}
+      {slide('Music', s.music, (music) => set({ music }))}
+      {slide('Effects', s.effects, (effects) => set({ effects }))}
+    </div>
+  )
+}

@@ -29,9 +29,9 @@ order of work is the [roadmap](docs/roadmap.md).
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
 | `uma-kit` | 0.20.1 | The shared app: theme, shell, sign-in, content (P48, P56) |
 | `uma-stage` | 0.10.0 | The HD-2D stage and full-frame dialogue |
-| `uma-server` | 0.2.0 | The NestJS guard and content proxy (P54) |
+| `uma-server` | 0.3.0 | The NestJS guard, the content proxy and the new edition's save and content routes (P54, P263) |
 | `uma-work` | 0.1.0 | The work engine (P53) |
-| `uma-engine` | 0.1.0 | The rebuild's shared engine: contracts first, then packs, scenes, saves and art (P260, P261) |
+| `uma-engine` | 0.2.0 | The rebuild's shared engine: contracts, packs, scenes, saves, art and the `/next` shell (P260, P261, P263) |
 | `uma-life` | 0.1.0 | Relationships and the calendar in all three games: the first rules, with the screens to come (P260, P264) |
 
 ## Layout

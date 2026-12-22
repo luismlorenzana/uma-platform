@@ -1,6 +1,6 @@
 # Contracts · what the three games share
 
-> **Status: version 1, 21 December 2026 (P260, P261).** The shapes every track of [the rebuild](program.md) builds against.
+> **Status: version 1, 21 December 2026 (P260, P261, P263); uma-engine 0.2.0.** The shapes every track of [the rebuild](program.md) builds against.
 > **The code is the truth:** `@luismlorenzana/uma-engine`, in [packages/engine](../../packages/engine/README.md). This page
 > explains it. The Uma Engine session owns both. Want a change? Message that session with the reason.
 
@@ -10,8 +10,16 @@
 NODE_AUTH_TOKEN=$(gh auth token) pnpm add -E @luismlorenzana/uma-engine
 ```
 
-Inside uma-platform, a package depends on `"@luismlorenzana/uma-engine": "workspace:*"`. It works in the browser, in Node and
-in the games' CommonJS APIs. If you copied shapes from version 0 into your own `contracts.ts`, delete that file and import.
+Inside uma-platform, a package depends on `"@luismlorenzana/uma-engine": "workspace:*"`. The main entry works in the browser,
+in Node and in the games' CommonJS APIs. If you copied shapes from version 0 into your own `contracts.ts`, delete that file and import.
+
+| Import | For |
+|---|---|
+| `@luismlorenzana/uma-engine` | The shapes, the scene reader, packs and their checks, the art resolver, the rules runner. Pure |
+| `…/react` | `NextApp`, `useNext()`, `Extension`, `Picture`, `Presenter`, `Sheet` |
+| `…/device` | The save on the device, the content reader, the online save |
+| `…/node` | `writePack(folder, files)` and the version check |
+| `…/testing` | `playFirstScene`: plays `/next` like a player, for a game's own test |
 
 ## What changed from version 0
 
@@ -24,11 +32,12 @@ in the games' CommonJS APIs. If you copied shapes from version 0 into your own `
 | **Names** | Not said | `person/<id>`, `place/<id>` and `foe/<slot>` pieces, and nowhere else | uma-farm and uma-cyberpunk are public |
 | **Moods and looks** | Free words | 16 moods and 12 outfit slots, from the art team's own lists | Stand-ins and real art match one for one |
 | **`portrait` and `expression`** | Overlapped | A portrait is head to thigh and takes a mood. An expression is her face, square | Both exist in the real art |
-| **Scene steps** | 8 | 9, all settled: `place` is new, `battle` can branch on won and lost, `earn` has fixed words | See [scenes](#scenes) |
+| **Scene steps** | 8 | 10, all settled: `place` and `sound` are new, `battle` can branch on won and lost, `earn` has fixed words | See [scenes](#scenes) |
 | **Where a scene is up to** | Not said | One number: how many lines in, given the answers so far | From Uma Quest. It survives a reload and drives the log and replay |
 | **A save's journal** | Commands only, replayed on load | Commands, their checkpoint **and** the current state, kept together | Opens at once, and an old journal can't break on new rules |
 | **`revision`** | Inside the save | Beside it, in `CloudSave` | It belongs to the server's copy |
 | **Rules** | `(state, command) → state` | A `Module` per track, with events between them | Life and each RPG share a save without touching each other's state |
+| **Sound** | Not there | A slot, like art: `music/tender`, `effect/hit-heavy` | [The first ten minutes](program.md#the-first-ten-minutes) |
 | **`moments`** | Sentences | `{ kind, by, whom }` | A battle has no names or words to write one with |
 
 ## The decisions
@@ -36,7 +45,7 @@ in the games' CommonJS APIs. If you copied shapes from version 0 into your own `
 | | All three games | Why |
 |---|---|---|
 | **Language** | TypeScript, strict, everywhere: client, API, tools | Already true |
-| **Client** | React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme | Already true; the versions move together from one shared list |
+| **Client** | React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme | Already true; the versions move together from [one shared list](moving-over.md#one-list-of-library-versions) |
 | **Rules** | Pure functions with no input or output. Seeded randomness only | Tests, replays and undo come free |
 | **Screens** | Menus in React. Places, dungeons and battles on `uma-stage` (HD-2D, Three.js), one version in all three | One look, one set of fixes. No more card-only places |
 | **Dialogue** | One player and one full-frame presenter for every scene in every game | Three players became three sets of bugs |
@@ -70,7 +79,7 @@ Each game has two packs, one per layer. A pack is a manifest (`Pack`) and its pa
 | `person`, `place`, `foe` | Every name in the game: people, places, foes |
 | `heroine/<id>` | Her whole road |
 | `party/<n>` | A party's pieces |
-| `art` | This layer's picture index (`ArtIndex`), not pieces |
+| `art`, `sound` | This layer's index of pictures (`ArtIndex`) and of sounds (`SoundIndex`), not pieces |
 
 | Kind | Shape | Ids |
 |---|---|---|
@@ -86,6 +95,10 @@ declare module '@luismlorenzana/uma-engine' {
   interface PieceKinds { festival: { day: number; title: string } }
 }
 ```
+
+**Making one:** `checkPieces(pieces)` says everything wrong in words an author can act on. `buildPack({ game, source, release,
+pieces, art, sound })` gives the files, the same bytes for the same input. `writePack(folder, files)` puts them where a game
+serves them.
 
 ### The pieces of a Heroine's road
 
@@ -119,11 +132,15 @@ Party pieces (`party/<n>/strike`, `lost`, `lieutenant`, `crossing`…) and foes 
 | `narrate` | The world speaks |
 | `choice`, `prompt?`, `options` | The player answers. The one way the player speaks |
 | `when`, `is?`, `then`, `else?` | Branches on a choice in this scene, on `<piece id>#<choice>` from an earlier one, or on `fact/<id>` |
-| `show` | A full picture over the place. `null` takes it down |
+| `show` | A full picture over the place. `null` takes it down. Its subject can be `her` |
 | `move`, `to`, `look?` | Someone comes to the `left`, `center` or `right`, or goes `away` |
 | `place`, `time?` | The scene goes on somewhere else |
+| `sound` | `music/…` and `place/…` go on until the next one, and `quiet` stops them. `effect/…` plays once, with the next line |
 | `battle`, `won?`, `lost?` | Hands over to the game's battle and waits for its report |
 | `earn` | `tier/<tier>`, `perk/<name>`, `ending` or `fact/<id>`. Counted when the scene ends, and only if it was reached |
+
+Nobody needs placing: one person stands in the middle, two face each other, three share the frame. A `move` keeps someone
+where you put them. A fourth takes the first one's place.
 
 **Tokens:** `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player (UC35); `{her}` for
 the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` picks the verb
@@ -143,7 +160,15 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
   when real art lands.
 - `MOODS` and `LOOKS` are the art team's own lists. A game's outfit fills the slot: `workwear` is Farm Work, Mining Work or
   Mechanic Work.
+- `cutout: true` on a file says it's a figure on nothing. Without it, a painted background is melted into the place.
 - The resolver counts the stand-ins it served. That list is the art queue.
+- A layer can also be code: an extension's `art` draws what it's asked for.
+
+## Sound
+
+Ask for a moment, never a file: `music/title`, `place/rain`, `effect/hit-heavy`, `ui/choose`. `music/tender-night` falls back to
+`music/tender`. The player sets music, effects and mute once, for the whole game. Until real ones land, the interface has
+soft made-up sounds and everything else is silent. In a screen: `useNext().sound.play('effect/hit-heavy')`.
 
 ## Rules and saves
 
@@ -170,6 +195,8 @@ export const life: Module<LifeState, LifeCommand> = {
   `battle/done` with its report. Life hears both.
 - **Two tabs or two phones can't both win.** A write names the revision it read. When two devices really differ, the player
   sees both, with the day and the time of each, and picks. The other one is kept.
+- **`story/done` says `again`** when a scene has already given everything it gave this time. A "not yet" that becomes a yes another
+  day still counts.
 - **A running scene or battle finishes on the pack it started with.**
 - **New saves have their own family** (`<game>-next`). Live saves are never read, moved or written by `/next`.
 - **Changing your slice's shape?** Raise `version` and add `upgrade`. The old save is kept as a copy first.
@@ -184,6 +211,10 @@ The Life track owns the left side. Each RPG owns the right. They meet at `BondVi
 | `Battle<State, Move>` | Each RPG | `prepare(order)`, `step(state, move)`, `result(state)`: pure and seeded |
 | `BattleReport` | Each RPG | Won or not, who fought, how much of each bar it used, and `moments` |
 
+- **Which perks are lit is Life's,** the same in all three games: her bar is four lights, and each perk needs one more. Read
+  `perks`, don't work them out. Life also adds `ties` and `lights` to `BondView`.
+- **A night, a road or a mission in progress** lives in the RPG's own slice of the save. `Battle` covers one fight.
+- `BattleReport` can also say what was `found` and which foes were `freed`.
 - `moments` are things worth talking about later: `{ kind: 'covered', by, whom }`. Life turns them into scenes. No battle writes
   a bond.
 - Perks have one meaning everywhere (UC34): **friend** follows up or covers, **trusted** hands on a turn, **dating** lifts her
@@ -206,7 +237,7 @@ The shell finds your screens by itself. You never edit its files. In a game, an 
 
 ```tsx
 // apps/web/src/rpg/next.tsx
-import type { Extension } from '@luismlorenzana/uma-engine/react'      // from 0.2.0
+import type { Extension } from '@luismlorenzana/uma-engine/react'
 
 export default {
   id: 'rpg',
@@ -217,8 +248,16 @@ export default {
 } satisfies Extension
 ```
 
-Inside a screen, `useNext()` gives the save, `send(command)`, the art resolver and the names. The Life package exports the same
-`Extension`, and the engine session adds it to all three games.
+Inside a screen, `useNext()` gives the save, `send(command)`, your slice (`state('rpg')`), the art resolver, sound and the names.
+`path` is the address below `/next`, and `go('rpg/map')` moves there. The Life package exports the same `Extension`, and the
+engine session adds it to all three games. A screen marked `home: true` becomes the main screen.
+
+| Rule | Why |
+|---|---|
+| **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the live game already loads lands in the live game's first load |
+| **`load` every screen on demand** | The same |
+| **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does, and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
+| **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
 
 ## Where content is served
 
@@ -231,7 +270,14 @@ The same routes in all three games, signed in, from each game's own private buck
 | `/api/next/content/files/<name>.<hash>.<json, webp, png or avif>` | A part or a picture |
 | `/api/next/save` | `GET` and `PUT`, by revision |
 
-Locally, put a built pack in the game's git-ignored `content/next/`. The engine's pack builder writes that layout.
+The routes are `NextModule` in uma-server 0.3.0. In a bucket, everything sits under `next/`. Locally, `writePack` puts a pack in
+the game's git-ignored `content/next/`, and the game plays it on the next reload. With no stand-in published, `/next` plays a
+small invented scene.
+
+## What the player sees when two saves differ
+
+Only one side moved: the newer one is taken, quietly. Both moved: a card for each, with the name, the day, the scenes finished
+and when it was played. The one not picked is kept under **Saves**, with the save from before every new game and every update.
 
 ## Where code goes
 
