@@ -29,7 +29,13 @@ export interface StoryBattleProps { encounter: string; heroine?: HeroineId; onDo
 export interface EarnedProps { heroine: HeroineId; tier: Tier; played: Played; onDone: () => void }
 
 /** What a layer may ask about who and what it draws. Asked as it draws, not before. */
-export interface About { game: Game; person: (id: CastId) => Person | undefined; place: (id: PlaceId) => Place | undefined }
+export interface About {
+  game: Game
+  person: (id: CastId) => Person | undefined
+  place: (id: PlaceId) => Place | undefined
+  /** Draw her as a friend and never more: no courting pictures, nothing for the bedroom or the beach. */
+  friendsOnly: (id: HeroineId) => boolean
+}
 
 /** What a track adds to the game. A game's RPG exports one as the default of `apps/web/src/rpg/next.tsx`. */
 export interface Extension {

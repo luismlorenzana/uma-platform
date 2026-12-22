@@ -157,6 +157,7 @@ describe('the road anyone can borrow', () => {
     expect(await library.versions('heroine/ines/met')).toEqual([])
     expect(await library.find('heroine/ines/opening-1', 'scene')).toMatchObject({ heroine: 'ines' })
     expect((await library.list('heroine/ines')).map((r) => r.id)).toEqual(['heroine/ines/battle/cry', 'heroine/ines/opening-1'])
+    expect(['ines', 'mara'].map(library.friendsOnly)).toEqual([true, false])
   })
   it('lends to nobody when the pack never says who it is not for, or that part is damaged', async () => {
     const without = await open([...people, road('met')])
@@ -167,6 +168,9 @@ describe('the road anyone can borrow', () => {
     await library.meet()
     await expect(library.find('heroine/mara/met', 'scene')).rejects.toThrow()
     expect(await library.versions('heroine/mara/met')).toEqual([])
+    // Nobody can say who is held, so everybody is.
+    expect(library.friendsOnly('mara')).toBe(true)
+    expect(without.friendsOnly('mara')).toBe(false)
   })
   it('steps aside piece by piece as hers is written', async () => {
     const library = await open([...people, hold, ...names.map(road)], [piece('heroine/mara/met', 'authored', 'Real')])

@@ -141,6 +141,8 @@ export interface Library {
   place(id: PlaceId): Promise<Place | undefined>
   /** Everyone who can be met. Known once {@link Library.meet} has read the names. */
   heroines(): readonly HeroineId[]
+  /** She's a friend and never more: a pack holds her. True for everyone when a hold can't be read. */
+  friendsOnly(heroine: HeroineId): boolean
   meet(): Promise<void>
 }
 
@@ -149,16 +151,16 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
   const split = (id: PieceId) => { const [kind, who, ...rest] = id.split('/'); return kind === 'heroine' && who && who !== ANYONE ? { who, name: rest.join('/') } : undefined }
   const lends = !!standIn && Object.hasOwn(standIn.pack.parts, `heroine/${ANYONE}`)
 
-  /** The hold, or undefined when this pack has no road to borrow. A pack that doesn't say who it's not for lends to nobody. */
+  /** Who the stand-ins are held back from. A pack that doesn't say who its road isn't for lends it to nobody. */
   async function hold(): Promise<Hold | undefined> {
-    if (!lends) return undefined
-    const piece = await standIn!.find(HOLD) as { kind: string; data: unknown } | undefined
+    if (!standIn) return undefined
+    const piece = await standIn.find(HOLD) as { kind: string; data: unknown } | undefined
     const data = piece?.kind === 'hold' ? piece.data as Partial<Hold> : undefined
     return Array.isArray(data?.heroines) && Array.isArray(data.serves) ? data as Hold : undefined
   }
   async function borrowed(id: PieceId): Promise<Piece | undefined> {
     const her = split(id)
-    const rule = her && await hold()
+    const rule = her && lends && await hold()
     if (!her || !rule || isHeld(rule, her.who, her.name)) return undefined
     const piece = await standIn!.find(`heroine/${ANYONE}/${her.name}`)
     return piece && lend(piece, her.who)
@@ -186,7 +188,7 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
       for (const name of names) for (const piece of (await layer.part(name)).values()) add(piece)
     }
     const her = split(prefix)
-    const rule = her && await hold()
+    const rule = her && lends && await hold()
     if (her && rule) for (const piece of (await standIn!.part(`heroine/${ANYONE}`)).values()) {
       if (!isHeld(rule, her.who, piece.id.slice(9 + ANYONE.length))) add({ ...piece, id: `heroine/${her.who}/${piece.id.slice(9 + ANYONE.length)}` })
     }
@@ -195,15 +197,20 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
 
   const withRoads = new Set(layers.flatMap((l) => Object.keys(l.pack.parts).flatMap((n) => split(n)?.who ?? [])))
   let met: readonly HeroineId[] = [...withRoads].sort()
+  /** Undefined until the hold has been read, and for good if it can't be. */
+  let held: ReadonlySet<HeroineId> | undefined
   return {
     layers, find, list,
     versions: async (id) => (await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
     person: async (id) => (await find(personPiece(id), 'person'))?.data,
     place: async (id) => (await find(placePiece(id), 'place'))?.data,
     heroines: () => met,
+    friendsOnly: (heroine) => !held || held.has(heroine),
     meet: async () => {
       const all = new Set(withRoads)
-      if (await hold().catch(() => undefined)) {
+      const rule = await hold().catch(() => null)
+      held = rule === null ? undefined : new Set(rule?.heroines ?? [])
+      if (lends && rule) {
         for (const { id, kind } of await list('person').catch(() => [])) {
           const who = id.slice(7)
           if (kind === 'person' && who !== ANYONE && (await find(id, 'person').catch(() => undefined))?.data.party !== undefined) all.add(who)

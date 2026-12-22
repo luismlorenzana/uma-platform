@@ -93,7 +93,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const { library } = content
   const read: ReadFile = content.sample ? sample.read : files.read
   const people = new Map<string, Person>(), places = new Map<string, Place>()
-  const about: About = { game, person: (id) => people.get(id), place: (id) => places.get(id) }
+  const about: About = { game, person: (id) => people.get(id), place: (id) => places.get(id), friendsOnly: (id) => library.friendsOnly(id) }
   // A track's pictures or sounds that won't load leave the rest, and the plain card.
   const drawn = Promise.all(extensions.map((e) => e.layers?.(about).catch((error: unknown) => { console.error(`Loading ${e.id}:`, error); return undefined })))
   const layers = await Promise.all(library.layers.map((l) => Promise.all([l.art().catch(() => undefined), l.sound().catch(() => undefined)])))

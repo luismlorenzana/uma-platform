@@ -86,7 +86,8 @@ gets it, made out to her: her id in the cast, the questions, the facts and the p
 with a `person/<id>` piece and a `party` can then be met.
 
 - **It's lent to nobody unless the pack says who it isn't for.** The `hold/stand-in` piece lists those Heroines and the few pieces they
-  still get. With no such piece, or one that can't be read, nobody borrows.
+  still get. With no such piece, or one that can't be read, nobody borrows. A layer that draws asks `about.friendsOnly(id)`, so their
+  stand-in pictures hold the same line.
 
 | Kind | Shape | Ids |
 |---|---|---|
