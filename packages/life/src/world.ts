@@ -110,14 +110,14 @@ export function sinceBirthday(game: Game, heroine: HeroineId, day: number): numb
 export interface Happening { story: number; stage: number; a: HeroineId; b: HeroineId }
 export const STORIES = 8
 export const STORY_DAYS = 4
-export function happenings(sky: Sky, day: number, count = 3): Happening[] {
+export function happenings(sky: Sky, day: number, count = 3, stories = STORIES): Happening[] {
   const ids = Object.keys(sky.cast).sort()
   if (ids.length < 2) return []
   const seen = new Set<string>()
   return Array.from({ length: count }, (_, line) => {
     // Each line's story starts on its own day, so the page never turns over all at once.
     const at = day + line + (sky.seed % STORY_DAYS), run = Math.floor(at / STORY_DAYS)
-    const story = (hash(sky.seed, 'order', line) + run * count + line) % STORIES
+    const story = (hash(sky.seed, 'order', line) + run * count + line) % stories
     for (let n = 0; ; n++) {
       const a = pick(ids, sky.seed, run, line, 'a', n)
       const near = closeTo(sky.cast, a)

@@ -8,6 +8,7 @@ import { Evening } from './Evening.js'
 import { Her } from './Her.js'
 import { useCast, useLife } from './life.js'
 import { Turn } from './Turn.js'
+import { Wheel } from './Wheel.js'
 
 /**
  * The game's main screen. It has no steps of its own to lose: it looks at the save and shows what comes next, so an app
@@ -40,7 +41,7 @@ export default function Home() {
   if (turning) return <Turn it={it} to={turning} onHalf={() => act({ type: 'life/turn' })} onDone={() => setTurning(undefined)} />
 
   const [, page, one] = path.split('/')
-  if (path.startsWith('life/') && page === 'calendar') return <Calendar it={it} />
+  if (path.startsWith('life/') && page === 'calendar') return it.game === 'quest' ? <Wheel it={it} /> : <Calendar it={it} />
   if (path.startsWith('life/') && page === 'book') return <Book it={it} />
   if (path.startsWith('life/') && page === 'her' && one && state.cast[one]) return <Her it={it} her={one as HeroineId} />
   return state.part === 'evening' ? <Evening it={it} onTurn={turn} /> : <Day it={it} onTurn={turn} />

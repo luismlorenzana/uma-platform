@@ -2,7 +2,7 @@ import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { heroinesOf, Picture } from '@luismlorenzana/uma-engine/react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { birthdayOf, bondOf, CALENDARS, closeTo, dateOf, eveningWith, freeTonight, hasTier, isOff, moodOf, nextWith, PERK_ORDER, perksOf, readingOf, skyOf, tieOf, whereIs, areaOf, type LifeState } from '../index.js'
-import { Beads, Face, FACES, Lights } from './bits.js'
+import { Beads, Face, FACES, Lights, Said } from './bits.js'
 import { say, type Life } from './life.js'
 import { useMoments } from './sound.js'
 
@@ -13,6 +13,7 @@ export function Her({ it, her }: { it: Life; her: HeroineId }) {
   const onLine = it.away(her), words = it.wordsFor(her), entry = state.cast[her]
   const bond = bondOf(state, her), next = nextWith(state, game, her), mood = moodOf(sky, her, state.day), reading = readingOf(state, her), at = whereIs(sky, her, state.day, state.part)
   const theirs = useMemo(() => config.extensions.flatMap((e) => e.heroineTabs ?? []).map((t) => ({ ...t, View: lazy(t.load) })), [config.extensions])
+  useEffect(() => { if (bond.tier) it.refresh(her) }, [bond.tier, it.refresh, her]) // eslint-disable-line react-hooks/exhaustive-deps -- as her page opens
   const [tab, setTab] = useState<string>('her'), [standIn, setStandIn] = useState(false)
   useEffect(() => { void library.list(`heroine/${her}`).then((rows) => setStandIn(rows.some((r) => r.source === 'stand-in')), () => undefined) }, [library, her])
   const tier = bond.tier, perks = tier && perksOf(tier, bond.bar), known = tier && reading !== 'tell', { weekdays, seasons } = CALENDARS[game]
@@ -31,7 +32,7 @@ export function Her({ it, her }: { it: Life; her: HeroineId }) {
       <div className="ul-sheet">
         {tab === 'her' && !tier && entry?.unwritten && <div className="ul-unwritten"><b>{words.held.none}</b><p>{words.held.noneLine}</p></div>}
         {tab === 'her' && (tier || !entry?.unwritten) && <div className="ul-four">
-          <div><small>Today</small><b>{known ? words.moods[mood] : 'Hard to say yet'}</b><p>{reading === 'reason' || reading === 'told' ? words.reasons[mood] : words.tells[mood][0]}</p></div>
+          <div><small>Today</small><b>{known ? words.moods[mood] : 'Hard to say yet'}</b><p><Said>{reading === 'reason' || reading === 'told' ? it.tell(her, mood).why : it.tell(her, mood).see[0]}</Said></p></div>
           <div><small>{words.bar}</small><Lights bar={bond.bar} name={words.bar} /><p>{perks && PERK_ORDER.some((p) => perks[p]) ? `${PERK_ORDER.filter((p) => perks[p]).length} of her perks lit` : bond.bar ? 'Good company. Nothing to light yet' : 'Resting'}</p></div>
           <div><small>Next with her</small>{next ? <><b>{next.ready ? say('She has {what}', { what: words.steps[next.step] }) : words.steps[next.step]}</b><Beads done={next.done} of={next.of} />
             <p>{next.ready ? 'Go and find her' : next.waits ? words.waits[next.waits] : `${next.of - next.done} more time${next.of - next.done > 1 ? 's' : ''} together`}</p></> : entry?.unwritten ? <><b>{words.held.none}</b><p>{words.held.noneLine}</p></> : hasTier(tier, 'true-love') ? <><b>Nothing to wait for</b><p>Every day’s yours now</p></> : <><b>{words.held.friend}</b><p>{words.held.friendLine}</p></>}</div>
