@@ -7,14 +7,18 @@ import { type Outfit, type Shield, type Traits, type Weapon } from './body.js'
 import { creature } from './creatures.js'
 import { dress } from './wardrobe.js'
 import { ACTIONS, FOE_ACTIONS } from './poses.js'
-import { buildSet, figure, type BuiltSet, type SetRequest } from './set.js'
+import { buildSet, figure, type BuiltSet, type Facing, type Hand, type SetRequest } from './set.js'
 import type { Colours } from './palette.js'
 
 export type { BuiltSet, StandInPage, StandInSet, SetAction, SetFrame } from './set.js'
 export type { Shield, Weapon } from './body.js'
+export type { Facing, Hand } from './set.js'
 export const WEAPONS = ['sword', 'greatsword', 'katana', 'axe', 'lance', 'bow', 'staff', 'tome', 'gun', 'cannon', 'wand', 'fan', 'hammer', 'trough'] as const satisfies readonly Weapon[]
-/** A rig's parts. A broken one is drawn dark, stripped of its plate and sparking. */
-export const RIG_PARTS = ['core', 'nearArm', 'farArm', 'legs', 'visor'] as const
+/**
+ * A rig's parts. A broken one is drawn dark, stripped of its plate and sparking; a broken arm hangs, and drops what it held.
+ * `left` and `right` are her own, whichever way she looks. `nearArm` and `farArm` are the viewer's.
+ */
+export const RIG_PARTS = ['core', 'left', 'right', 'legs', 'visor', 'nearArm', 'farArm'] as const
 export type RigPart = (typeof RIG_PARTS)[number]
 
 const FIGHT = ['idle', 'walk', 'run', 'hop', 'swing', 'thrust', 'shoot', 'cast', 'guard', 'hurt', 'broken', 'kneel', 'rise', 'down', 'victory', 'limit', 'weary', 'leave', 'windup-swing', 'windup-thrust', 'windup-shoot', 'windup-cast'] as const
@@ -43,9 +47,13 @@ export interface SpriteRequest {
   weapon?: Weapon
   /** Held before her: a plate shield, or a door with this many of its four planks left. */
   shield?: Shield
-  /** Which way fight frames look. Party members face image-left and foes image-right unless told. */
-  faces?: 'left' | 'right'
-  /** From behind, for the near side of a tactical board. */
+  /** What each of her own arms carries: a weapon, a `shield`, or a game's own word (`rifle`, `machine-gun`). It wins over `weapon` and `shield`. */
+  arms?: Readonly<{ left?: string | null; right?: string | null }>
+  /** Which of her own hands fights. With `arms` it's the right one, or the left when only that has a weapon; else the one nearer the viewer. */
+  hand?: Hand
+  /** Which way fight frames look. Party members face image-left and foes image-right unless told. `front` and `back` are a board's other two. */
+  faces?: Facing
+  /** From behind, for the near side of a tactical board. Only for `left` and `right`. */
   from?: 'front' | 'rear'
   /** Cyberpunk: rig parts already broken. */
   broken?: readonly RigPart[]
@@ -62,7 +70,25 @@ const KIN: Readonly<Record<People, Omit<Traits, 'hair'> & { skin?: string }>> = 
   orc: { ears: 'long', tail: 'none', horns: 'small', skin: '#93b173' }, fox: { ears: 'fox', tail: 'fox' }, wolf: { ears: 'wolf', tail: 'wolf' }, cat: { ears: 'cat', tail: 'cat' }, dragon: { ears: 'none', tail: 'lizard', horns: 'dragon' }, dryad: { ears: 'long', tail: 'none', horns: 'antler', skin: '#dbe6bd' }, siren: { ears: 'fin', tail: 'fin' }, rabbit: { ears: 'uma', tail: 'none' }, harpy: { ears: 'none', tail: 'none', wings: 'fairy' },
 }
 
-const actionsOf = (r: SpriteRequest, fallback: readonly string[]): readonly string[] => !r.actions ? fallback : typeof r.actions === 'string' ? ACTION_GROUPS[r.actions] : r.still ? r.actions : ['idle', ...r.actions.filter((n) => n !== 'idle')]
+/** Weapons by the names games give them. */
+const CALLED: Readonly<Record<string, Weapon>> = { rifle: 'gun', pistol: 'gun', 'machine-gun': 'cannon', launcher: 'cannon', blade: 'katana', spear: 'lance' }
+const isShield = (name: string | null | undefined): boolean => name === 'shield' || name === 'plate'
+/** What she holds and in which hand. An arm that's broken fights no more, so the other takes over. */
+function wielded(r: SpriteRequest, fallback?: Weapon): { hand?: Hand; weapon?: Weapon; second?: Weapon; shield?: Shield } {
+  if (!r.arms) return { ...(r.hand ? { hand: r.hand } : {}), ...(r.weapon ?? fallback ? { weapon: r.weapon ?? fallback! } : {}), ...(r.shield ? { shield: r.shield } : {}) }
+  const held = (side: Hand): Weapon | undefined => { const name = r.arms![side]; return !name || isShield(name) ? undefined : CALLED[name] ?? (WEAPONS as readonly string[]).find((w) => w === name) as Weapon | undefined ?? 'gun' }
+  const fights = (side: Hand): boolean => !!held(side) && !r.broken?.includes(side), shielded = (side: Hand): boolean => isShield(r.arms![side])
+  const hand = r.hand ?? (fights('right') ? 'right' : fights('left') ? 'left' : held('right') || shielded('left') ? 'right' : held('left') || shielded('right') ? 'left' : 'right'), other = hand === 'right' ? 'left' : 'right'
+  const weapon = held(hand), second = held(other)
+  return { hand, ...(weapon ? { weapon } : {}), ...(second ? { second } : {}), ...(shielded(other) ? { shield: r.shield ?? { kind: 'plate' } } : {}) }
+}
+
+/** The actions to draw. A list may use a game's own words: `attack` is whatever her weapon does. */
+const actionsOf = (r: SpriteRequest, weapon: Weapon, fallback: readonly string[]): readonly string[] => {
+  if (!r.actions || typeof r.actions === 'string') return r.actions ? ACTION_GROUPS[r.actions as ActionGroup] : fallback
+  const also = ALIASES(weapon), names = r.actions.map((n) => (n in ACTIONS ? n : also[n] ?? n))
+  return [...new Set(r.still ? names : ['idle', ...names])]
+}
 
 export function heroineTraits(subject: string, theme: Theme | undefined, people: SpriteRequest['people'] = 'uma'): { traits: Traits; colours: Colours } {
   const p = personOf(subject, theme)
@@ -73,22 +99,23 @@ export function heroineTraits(subject: string, theme: Theme | undefined, people:
 /** A Heroine or anyone else on the party's side of the stage. */
 export function castSet(r: SpriteRequest): BuiltSet {
   const asked: Look = isLook(r.look) ? lookOf(r.look) : r.actions === 'field' || r.actions === 'townsfolk' ? 'spring' : 'combat', look = isFriend(r.subject) ? friendLook(asked) : asked, { outfit, wings } = dress(r.game, look), who = heroineTraits(r.subject, r.theme, r.people)
-  const weapon = r.weapon, damaged: Outfit = r.broken?.length ? { ...outfit, broken: r.broken } : outfit
+  const { hand, ...held } = wielded(r), { weapon } = held, damaged: Outfit = r.broken?.length ? { ...outfit, broken: r.broken } : outfit
   const colours: Colours = look === 'wedding' ? { ...who.colours, cloth: '#f1ebe4', accent: who.colours.theme } : who.colours
   return buildSet({
-    id: 910_000_000 + hash(`${r.game}/${r.subject}/${look}`) % 9_000_000, game: r.game, subject: figure({ traits: { ...who.traits, ...(wings ? { wings } : {}) }, outfit: damaged, ...(weapon ? { weapon } : {}), ...(r.shield ? { shield: r.shield } : {}) }), colours, actions: ACTIONS,
-    names: actionsOf(r, ACTION_GROUPS.all), alias: ALIASES(weapon ?? 'sword'), faces: r.faces ?? 'left', from: r.from ?? 'front', ...(weapon || r.shield ? { cell: 384 } : {}), profile: 'stand-in',
+    id: 910_000_000 + hash(`${r.game}/${r.subject}/${look}`) % 9_000_000, game: r.game, subject: figure({ traits: { ...who.traits, ...(wings ? { wings } : {}) }, outfit: damaged, ...held }), colours, actions: ACTIONS,
+    names: actionsOf(r, weapon ?? 'sword', ACTION_GROUPS.all), alias: ALIASES(weapon ?? 'sword'), faces: r.faces ?? 'left', from: r.from ?? 'front', ...(hand ? { hand } : {}), ...(weapon || held.second || held.shield ? { cell: 384 } : {}), profile: 'stand-in',
   } satisfies SetRequest)
 }
 
 /** A foe: one of the 90, or a game's rank and file. Her weapon is drawn in her hand. */
 export function foeSet(r: SpriteRequest): BuiltSet {
-  const look = foeLook(r.game, r.subject), style = look.kind === 'creature' ? (look.spec.plan === 'floater' ? 'staff' : (look.spec.plan === 'crawler' && look.spec.variant === 2) || (look.spec.plan === 'hulk' && look.spec.make === 'machine') ? 'gun' : 'sword') : r.weapon ?? look.weapon
+  const look = foeLook(r.game, r.subject), { hand, ...held } = wielded(r, look.kind === 'woman' ? look.weapon : undefined), style: Weapon = look.kind === 'creature' ? (look.spec.plan === 'floater' ? 'staff' : (look.spec.plan === 'crawler' && look.spec.variant === 2) || (look.spec.plan === 'hulk' && look.spec.make === 'machine') ? 'gun' : 'sword') : held.weapon ?? look.weapon
   // Only her own wind-up: the other three would never play.
-  const names = actionsOf(r, FOE_ACTIONS.filter((n) => !n.startsWith('windup') || n === `windup-${ATTACK[style]}`)), common = { id: 920_000_000 + hash(`${r.game}/${r.subject}`) % 9_000_000, game: r.game, actions: ACTIONS, names, faces: r.faces ?? 'right', from: r.from ?? 'front', cell: look.size > 1.3 ? 512 : 384, size: look.size, colours: look.colours, profile: 'foe-stand-in' } as const
+  const names = actionsOf(r, style, FOE_ACTIONS.filter((n) => !n.startsWith('windup') || n === `windup-${ATTACK[style]}`)), common = { id: 920_000_000 + hash(`${r.game}/${r.subject}`) % 9_000_000, game: r.game, actions: ACTIONS, names, faces: r.faces ?? 'right', from: r.from ?? 'front', cell: look.size > 1.3 ? 512 : 384, size: look.size, colours: look.colours, profile: 'foe-stand-in' } as const
   if (look.kind === 'creature') return buildSet({ ...common, subject: creature(look.spec), alias: ALIASES(style) })
-  const weapon = style
-  return buildSet({ ...common, subject: figure({ ...look.spec, weapon, ...(r.shield ? { shield: r.shield } : {}) }), alias: ALIASES(weapon) })
+  const outfit: Outfit = r.broken?.length ? { ...look.spec.outfit, broken: r.broken } : look.spec.outfit
+  const { weapon: _usual, ...bare } = look.spec
+  return buildSet({ ...common, ...(hand ? { hand } : {}), subject: figure({ ...bare, outfit, ...held }), alias: ALIASES(style) })
 }
 
 /** A page as a canvas, for a texture or `drawImage`. Browser only. */

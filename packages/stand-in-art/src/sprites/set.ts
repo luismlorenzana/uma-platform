@@ -28,12 +28,18 @@ export interface BuiltSet { set: StandInSet; pages: StandInPage[] }
 export const TEXEL = 3
 /** Units to texture pixels: a standing figure, ears and shoes, is 208 of the 256 cell. */
 const TALL = 208 / 114
-const YAWS: Record<View, number> = { battle: -56, left: -76, right: 76, front: 0, back: 180 }
+const YAWS: Record<Exclude<View, 'battle'>, number> = { left: -76, right: 76, front: 0, back: 180 }
 
 /** Anything the builder can draw: it sculpts one frame and says where its hands and head are. */
 export interface Subject { sculpt(out: Raster, frame: Drawable): Points }
-export interface Drawable { readonly action: string; readonly index: number; readonly count: number; readonly posed: PosedAction['frames'][number] }
+export interface Drawable {
+  readonly action: string; readonly index: number; readonly count: number; readonly posed: PosedAction['frames'][number]
+  /** The picture is flipped after it's drawn, so the arm drawn as `near` is her right one, not her left. */
+  readonly flipped: boolean
+}
 
+export type Facing = 'left' | 'right' | 'front' | 'back'
+export type Hand = 'left' | 'right'
 export interface SetRequest {
   readonly id: number; readonly game: Game; readonly subject: Subject; readonly colours: Colours
   readonly actions: Readonly<Record<string, PosedAction>>; readonly names: readonly string[]
@@ -41,7 +47,9 @@ export interface SetRequest {
   readonly alias?: Readonly<Record<string, string>>
   readonly cell?: number; readonly size?: number
   /** Which way the fight frames look: a party member faces image-left, a foe image-right. */
-  readonly faces?: 'left' | 'right'
+  readonly faces?: Facing
+  /** Which of her own hands fights. Left out, it's the one nearer the viewer, whichever way she looks. */
+  readonly hand?: Hand
   /** Seen from in front or from behind (a tactical board's far side). */
   readonly from?: 'front' | 'rear'
   readonly profile?: string
@@ -54,10 +62,14 @@ export function buildSet(q: SetRequest): BuiltSet {
   const grid = Math.ceil(cell * 1.5 / TEXEL), ox = Math.floor(grid / 2), oy = Math.floor(grid * 0.84), rear = q.from === 'rear'
   const limit = Math.floor(cell / TEXEL) - 2
   const draw = (action: string, index: number): Drawn => {
-    const posed = q.actions[action]!.frames[index]!, fight = posed.view === 'battle', mirror = (fight && q.faces === 'right') || posed.view === 'right'
-    const yaw = posed.view === 'right' ? YAWS.left : fight && rear ? -124 : YAWS[posed.view]
+    const posed = q.actions[action]!.frames[index]!, fight = posed.view === 'battle', faces = q.faces ?? 'left'
+    // The figure is built left-handed. Flipping the picture makes her right-handed, and turns her round; the camera turns her back.
+    const flipped = fight ? (q.hand ? q.hand === 'right' : faces === 'right') : posed.view === 'right', mirror = flipped
+    // Straight on, a blade held forward is a line: a front or a back is turned a little, so what she holds clears her body.
+    const aside = faces === 'front' ? 22 : faces === 'back' ? -158 : ((faces === 'left') === !flipped ? -1 : 1) * (rear ? 124 : 56)
+    const yaw = posed.view === 'right' ? YAWS.left : fight ? aside : YAWS[posed.view]
     const out = new Raster({ scale: units, yaw, pitch: 9, w: grid, h: grid, ox, oy, light: [mirror ? 0.5 : -0.5, 0.75, 0.6], rim: [mirror ? -0.85 : 0.85, 0.3, -0.4] })
-    const points = q.subject.sculpt(out, { action, index, count: q.actions[action]!.frames.length, posed }), g = out.texels({ glow: GLOWING })
+    const points = q.subject.sculpt(out, { action, index, count: q.actions[action]!.frames.length, posed, flipped }), g = out.texels({ glow: GLOWING })
     let l = grid, r = -1, t = grid, b = -1
     for (let y = 0; y < grid; y++) for (let x = 0; x < grid; x++) if (g.px[y * grid + x]) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; b = y }
     if (r < 0) { l = r = ox; t = b = oy }
@@ -161,12 +173,20 @@ export function buildSet(q: SetRequest): BuiltSet {
 
 /** Long things she leans on when she's down on one knee; a blade is planted point first instead. */
 const LEANS: ReadonlySet<string> = new Set(['lance', 'staff', 'axe', 'hammer', 'wand', 'bow', 'fan'])
-/** The figure as a subject: a weapon is drawn only in fight frames that show one. */
+/** A broken arm hangs: nothing in its hand, and it takes no part in what she's doing. */
+const LIMP = { swing: 2, out: 7, bend: 9, twist: 0 }
+/** The figure as a subject: a weapon is drawn only in fight frames that show one, in a hand that can hold it. */
 export const figure = (spec: FigureSpec): Subject => ({
-  sculpt: (out, { posed, action }) => {
-    const armed = posed.view === 'battle' && posed.hold !== 'none', gun = spec.weapon === 'gun' || spec.weapon === 'cannon'
+  sculpt: (out, { posed, action, flipped }) => {
+    const sides: Readonly<Record<string, string>> = flipped ? { left: 'farArm', right: 'nearArm' } : { left: 'nearArm', right: 'farArm' }
+    const broken = spec.outfit.broken?.map((part) => sides[part] ?? part), lost = (part: string): boolean => broken?.includes(part) ?? false
+    const fight = posed.view === 'battle', armed = fight && posed.hold !== 'none', gun = spec.weapon === 'gun' || spec.weapon === 'cannon'
+    const weapon = armed && !lost('nearArm') ? spec.weapon : undefined, second = armed && !lost('farArm') ? spec.second : undefined
+    const shield = fight && !['leave', 'down', 'kneel'].includes(action) && !lost('farArm') ? spec.shield : undefined
     // A gun follows the forearm: level when she fires, low when she doesn't.
-    return sculpt(out, armed || (spec.shield && action !== 'leave' && posed.view === 'battle' && action !== 'down' && action !== 'kneel') ? { ...spec, ...(armed ? {} : { weapon: undefined }) } as FigureSpec : { traits: spec.traits, outfit: spec.outfit }, armed && gun ? { ...posed.pose, grip: action.endsWith('shoot') ? 4 : -18 } : armed && action === 'broken' && LEANS.has(spec.weapon!) ? { ...posed.pose, grip: 134 } : posed.pose)
+    let pose = weapon && gun ? { ...posed.pose, grip: action.endsWith('shoot') ? 4 : -18 } : weapon && action === 'broken' && LEANS.has(weapon) ? { ...posed.pose, grip: 134 } : posed.pose
+    if (!pose.fall && (lost('nearArm') || lost('farArm'))) pose = { ...pose, ...(lost('nearArm') ? { nearArm: LIMP } : {}), ...(lost('farArm') ? { farArm: LIMP } : {}) }
+    return sculpt(out, { traits: spec.traits, outfit: broken ? { ...spec.outfit, broken } : spec.outfit, ...(weapon ? { weapon } : {}), ...(second ? { second } : {}), ...(shield ? { shield } : {}) }, pose)
   },
 })
 export { ACTIONS }

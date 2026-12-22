@@ -45,6 +45,13 @@ describe('standIn', () => {
     for (const game of ['farm', 'quest'] as const) for (const id of [...PLACES[game], 'ring', 'lark', 'star-road', 'cargo-dock', 'moon-gate']) expect(['colony', 'orbit', 'bridge-deck', 'hangar', 'corridor'], `${game} ${id}`).not.toContain(placeKind(game, id))
     expect(new Set(['morning', 'day', 'evening', 'night', 'hollow', 'rain'].map((look) => url({ kind: 'place', subject: 'plaza', look }))).size).toBe(6)
   })
+  it('takes a book’s own word for a place, but only when the id says nothing', () => {
+    const drawn = (id: string, word?: string) => standIn({ kind: 'place', subject: id, game: 'farm', mark: false, ...(word ? { placeOf: () => word } : {}) }).url
+    const as = (id: string, kind: 'workshop' | 'cafe') => standIn({ kind: 'place', subject: id, game: 'farm', mark: false, as: kind }).url
+    expect(drawn('amber-glass', 'work')).toBe(as('amber-glass', 'workshop'))
+    expect(drawn('amber-glass', 'cafe')).toBe(as('amber-glass', 'cafe'))
+    expect(drawn('gull-market', 'work')).toBe(drawn('gull-market'))
+  })
   it('lets a game say what a place is when its id doesn’t', () => { const layer = createStandIns({ game: 'farm', mark: false, placeOf: (id) => id === 'the-blue-door' ? 'tavern' : undefined }); expect(layer.find('k', { kind: 'place', subject: 'the-blue-door' }).url).toBe(url({ kind: 'place', subject: 'the-blue-door', as: 'tavern', mark: false })) })
   it('finds a picture for a thing by its words', () => {
     expect(['tool/watering-can', 'seed-turnip', 'tome-fire', 'armor-break', 'back-thruster', 'heirloom/necklace', 'who-knows'].map(glyphOf)).toEqual(['can', 'seeds', 'tome', 'broken', 'ship', 'necklace', 'parcel'])

@@ -12,6 +12,7 @@ export const INTERIORS = ['bedroom', 'kitchen', 'cafe', 'tavern', 'office', 'bri
 export const EXTERIORS = ['square', 'street', 'market', 'station', 'harbour', 'beach', 'park', 'farm', 'forest', 'river', 'mountain', 'castle', 'gate', 'dungeon', 'well', 'road', 'tower', 'rooftop', 'arena', 'desert', 'snowfield', 'orbit', 'colony', 'skyline', 'camp', 'mine', 'marsh', 'volcano'] as const
 export type PlaceKind = (typeof INTERIORS)[number] | (typeof EXTERIORS)[number]
 export const PLACE_KINDS: readonly PlaceKind[] = [...INTERIORS, ...EXTERIORS]
+export const isPlaceKind = (kind: string): kind is PlaceKind => (PLACE_KINDS as readonly string[]).includes(kind)
 
 /** Words in a place's id, and the kind they mean. The first match wins, so the particular comes before the general. */
 /** Exported for a check against the live books' ids. */
@@ -31,6 +32,8 @@ export const WORDS_FOR_TEST: readonly (readonly [RegExp, PlaceKind])[] = [
 ]
 /** Outside Cyberpunk nothing is a ship or a star: the same word means something on the ground. */
 const EARTHLY: Partial<Record<PlaceKind, PlaceKind>> = { colony: 'mountain', orbit: 'arena', 'bridge-deck': 'river', hangar: 'workshop', corridor: 'street' }
+/** Whether an id says what the place is. When it doesn't, `placeKind` picks one of the game's three plainest. */
+export const saysPlace = (id: string): boolean => WORDS_FOR_TEST.some(([w]) => w.test(id))
 export function placeKind(game: Game, id: string): PlaceKind {
   if (game === 'cyberpunk' && /bridge/.test(id)) return 'bridge-deck'
   const said = WORDS_FOR_TEST.find(([w]) => w.test(id))?.[1]
