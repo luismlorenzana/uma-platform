@@ -123,7 +123,10 @@ it('takes Uma Quest down the road with company, on the story’s own tells, news
   }))
   // Nobody to walk with yet, and she's in one of the four towns.
   expect(shown('.ul-beside')).toContain('Just you and the Crown')
-  await tap(/^Set out$/); await tap(/^Bryn, /); await tap(/Say hello/); await read()
+  // She's why you chose the place, so she's who you meet when you get there.
+  await tap(/^Set out$/)
+  expect(shown('.ul-visit')).toContain('There she is')
+  await tap(/Say hello/); await read()
   expect(shown('.ul-page')).toContain('She’s told a horse it’s lovely')
   await tap(/Supper tonight/); await tap(/Back to the day/)
   expect(shown('.ul-news')).toMatch(/caught a fish/)

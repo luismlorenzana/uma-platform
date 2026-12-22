@@ -47,10 +47,10 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
   }
   // Uma Quest hasn't gone anywhere yet today: the crossroads comes first.
   const setting = !!words.road && !state.at, beside = state.beside
-  const stacked = new Map<string, number>(), person = (w: Seen, size: number) => <Person key={w.heroine} it={it} sky={sky} w={w} size={size} onVisit={visit} />
+  const stacked = new Map<string, number>(), person = (w: Seen, size: number) => <Person key={w.heroine} it={it} sky={sky} w={w} size={size} calls={list.some((t) => 'heroine' in t && t.heroine === w.heroine && (t.kind === 'road' || t.kind === 'birthday' || t.kind === 'new'))} onVisit={visit} />
   return (
     <section className="ul-day" data-part={state.part} data-setting={setting || undefined}>
-      {setting ? <Crossroads it={it} sky={sky} list={list} wanted={wanted} tell={(t) => told(t, it)} onWalk={(her, town) => { setTo(town); setCalling(her) }} /> : game === 'cyberpunk' ? <Aboard it={it} wanted={wanted} person={person} /> : <Street area={place} part={state.part} weather={weatherOn(sky, state.day)} seed={state.seed} game={game} />}
+      {setting ? <Crossroads it={it} sky={sky} list={list} wanted={wanted} tell={(t) => told(t, it)} onWalk={(her, town) => { setTo(town); setCalling(her) }} onMeet={setCalling} /> : game === 'cyberpunk' ? <Aboard it={it} wanted={wanted} person={person} /> : <Street area={place} part={state.part} weather={weatherOn(sky, state.day)} seed={state.seed} game={game} />}
       <header className="ul-ribbon"><b>{first ? words.firstMorning : `${weekdays[at.weekday]} · ${seasons[at.season]} ${at.day}`}</b>{(first || !setting) && <span>{first ? `${seasons[at.season]} ${at.day}` : words.weather[weatherOn(sky, state.day)]}</span>}</header>
 
       {!setting && <div className="ul-paper ul-today">
@@ -73,7 +73,7 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
       {game !== 'cyberpunk' && !setting && <><div className="ul-people">{here.map((w) => {
         const n = stacked.get(w.spot) ?? 0
         stacked.set(w.spot, n + 1)
-        return <span key={w.heroine} className="ul-stand" style={{ left: `${spotX(place, w.spot) * 100 + n * 5.4}%`, top: `${46 + (n % 2) * 9}%` } as CSSProperties}>{person(w, 3.1)}</span>
+        return <span key={w.heroine} className="ul-stand" data-left={spotX(place, w.spot) < 0.5 || undefined} style={{ left: `${spotX(place, w.spot) * 100 + n * 6.6}%`, top: `${47 - (n % 2) * 8}%` } as CSSProperties}>{person(w, 3.1)}</span>
       })}</div>
       <div className="ul-signs" aria-hidden>{place.spots.map((s) => <span key={s.id} style={{ left: `${spotX(place, s.id) * 100}%` }}>{s.name}</span>)}</div>
 
@@ -101,10 +101,10 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
 }
 
 /** Someone about, wherever this game puts her: her face if you know it. */
-function Person({ it, sky, w, size, onVisit }: { it: Life; sky: Sky; w: Seen; size: number; onVisit: (id: HeroineId) => void }) {
+function Person({ it, sky, w, size, calls, onVisit }: { it: Life; sky: Sky; w: Seen; size: number; /** She's one of today's reasons to come. */ calls: boolean; onVisit: (id: HeroineId) => void }) {
   const { game, name } = it, state = it.state!, knows = knowsHer(state, w.heroine), seen = state.visited.includes(w.heroine)
   return (
-    <button type="button" className="ul-person" disabled={seen || !state.visitsLeft} data-new={(!w.met && !knows) || undefined} data-wants={(!w.met && knows) || undefined} data-seen={seen || undefined} onClick={() => onVisit(w.heroine)}
+    <button type="button" className="ul-person" disabled={seen || !state.visitsLeft} data-new={(!w.met && !knows) || undefined} data-wants={(!w.met && knows) || undefined} data-seen={seen || undefined} data-hail={calls && !seen && state.visitsLeft > 0 ? it.wordsFor(w.heroine).acts[knows ? 'there' : 'new'] : undefined} onClick={() => onVisit(w.heroine)}
       aria-label={knows ? `${name(w.heroine)}, ${areaOf(game, w.area)?.spots.find((s) => s.id === w.spot)?.name}` : 'Someone new'}>
       {knows ? <Face id={w.heroine} mood={w.met && readingOf(state, w.heroine) !== 'tell' ? moodOf(sky, w.heroine, state.day) : undefined} lit={lightsOf(bondOf(state, w.heroine).bar) === 4} size={size} label={name(w.heroine)} /> : <span className="ul-unknown">?</span>}
     </button>

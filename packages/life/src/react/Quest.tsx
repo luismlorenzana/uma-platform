@@ -31,7 +31,7 @@ function Country() {
 }
 
 /** Uma Quest's morning: a town for the day, and one place beside you on the way (LF4). */
-export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; sky: Sky; list: readonly Thread[]; wanted: HeroineId | undefined; tell: (t: Thread) => string; onWalk: (her: HeroineId, to: string) => void }) {
+export function Crossroads({ it, sky, list, wanted, tell, onWalk, onMeet }: { it: Life; sky: Sky; list: readonly Thread[]; wanted: HeroineId | undefined; tell: (t: Thread) => string; onWalk: (her: HeroineId, to: string) => void; /** Who you came for. */ onMeet: (her: HeroineId) => void }) {
   const { game, name, act, words } = it, state = it.state!, road = words.road!, moment = useMoments(), { areas } = MAPS[game]
   const near = (id: HeroineId) => whereIs(sky, id, state.day, state.part).area
   // Whoever has something for you walks first, then whoever you know best.
@@ -41,7 +41,11 @@ export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; 
   const [town, setTown] = useState(() => { const t = list.find((x) => 'heroine' in x && x.heroine !== walkers[0]); return t && 'heroine' in t ? near(t.heroine) : areas[0]!.id })
   const general = list.filter((t) => t.kind === 'festival' || t.kind === 'plan'), others = walkers.filter((id) => id !== mate).slice(0, 4)
   const hers = list.find((t) => 'heroine' in t && t.heroine === mate && (t.kind === 'road' || t.kind === 'birthday' || t.kind === 'talk-about'))
-  const go = () => { moment('visit-open'); if (mate) onWalk(mate, town); else act({ type: 'life/go', to: town }) }
+  const go = () => { moment('visit-open'); if (mate) { onWalk(mate, town); return }
+    // She's why you chose the place, so meeting her is what happens when you get there.
+    const why = list.find((t) => 'heroine' in t && t.kind !== 'plan' && near(t.heroine) === town)
+    if (act({ type: 'life/go', to: town }) && why && 'heroine' in why) onMeet(why.heroine)
+  }
   return (
     <>
       <Country />

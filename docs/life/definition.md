@@ -1,7 +1,7 @@
 # Life · bonds on the calendar, in all three games
 
 > **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** A whole week
-> of each game plays from a new game, in [`uma-life`](../../packages/life/README.md) 0.6.0, with the tier moment and her ending. The five picks
+> of each game plays from a new game, in [`uma-life`](../../packages/life/README.md) 0.6.1, with the tier moment and her ending. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
 > The calls are [LF1–LF35](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
@@ -308,9 +308,15 @@ promised, what tonight could be.** You drag a face onto a day to plan it. You ne
 everyone does together at dusk. You go with one woman, or your five, or alone and see who you run into. The women take part
 without you: they enter the contest, lose badly, and blame the judge.
 
+Each is on its book's own date (UC69), and a test holds Life's calendar to the canon's table.
+
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **The big ones** | The Glasshouse Parade, the Silverfloat Fair, lantern night, and one more for the empty season | Five Crown Days, the Tourney of Five, the Harvest Oath, Veilnight | The Charter Table, and the rest of the Captain's Calendar |
+| **First season** | The Glasshouse Parade, Spring 22 | Aldenmark's Crown Day, Greenwake 12 | The Charter Table, Keel 1 |
+| **Second** | The Silverfloat Fair, Summer 13 | The Tourney of Five, Highsun 15 | Open Channel, Signal 16 |
+| **Third** | The Bright Basket Cup, Autumn 24 | The Harvest Oath, Goldfall 20 | The Long Watch, Longlight 15 |
+| **Fourth** | Lantern night, Winter 19 | Veilnight, Deepfrost 30 | Engines Down, Farwake 29 |
+| **Smaller** | The Five-Farm Table, Summer 26; the Bell and Ribbon Show, Autumn 8 | The other four Crown Days: Highsun 6, Goldfall 8 and 26, Deepfrost 12 | None yet |
 | **What you do** | Judge, cut the ribbon, get dragged onto a float | Back a favourite, enter something stupid, dance | Sit forty people at one table, on a ship that seats thirty |
 | **At dusk** | Everyone lights something | Everyone swears something | Everyone names someone |
 
@@ -649,7 +655,7 @@ declare module '@luismlorenzana/uma-engine' {                    // mine to add,
 | **Uma Stand-in Story** | For any Heroine: `tell/<mood>` (2 each), `out/<n>` (an evening out, 3), `news/<n>` (small stories for two or three women, about 40 a game), `late-birthday`. A `way` on talk choices, and a `kind` on each date. For Cyberpunk, `met` and `friend-1` on the channel, and the book's "Meet the Captain" filed as `friend-2` | Short plain lines of my own, marked |
 | **Uma Stand-in Art** | An `expression` that still reads at 40 pixels. Places at three times of day. The [first six sounds](#how-it-feels-in-the-hand). The six moods use faces already on the list: happy, determined, sleepy, thinking, pouting, tender | The drawings on this page |
 | **The three RPGs** | Read `perks` and `lights` from `BondView`, send `barSpent` in the bar's own points, and `moments` as they've proposed. Their ids already make good talk: covered, carried, last standing, took a dare | Made-up reports |
-| **Uma Story Canon** | A yes or no on [choices 1 and 5](#what-needs-your-eye), and dated festivals for the Farm and Cyberpunk | The canon's recommendations |
+| **Uma Story Canon** | A yes or no on [choices 1 and 5](#what-needs-your-eye). The festival dates are in (UC69) | The canon's recommendations |
 
 **Taken from the Farm's RPG, which asked who owns it:** the Mayor's work by day (the lost list, mended lamps, meeting the coven
 women in public). It's the Farm's desk, so it's mine to show. That RPG supplies what's on it.

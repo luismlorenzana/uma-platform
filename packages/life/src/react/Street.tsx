@@ -12,7 +12,7 @@ const GREY: [string, string, string] = ['#8a9ba4', '#b4bdb8', '#d6d0bc']
 
 const roll = (...p: (string | number)[]) => hash(...p) / 4294967296
 /** Where each place stands on the street, as a share of its width. The screen puts its people there. */
-export const spotX = (area: Area, id: string): number => { const i = Math.max(0, area.spots.findIndex((s) => s.id === id)); return 0.365 + (i * 0.525) / Math.max(1, area.spots.length - 1) }
+export const spotX = (area: Area, id: string): number => { const i = Math.max(0, area.spots.findIndex((s) => s.id === id)); return 0.4 + (i * 0.49) / Math.max(1, area.spots.length - 1) }
 
 // Uma Quest's are timbered, with banners for awnings.
 const PLASTER = ['#f0e0bd', '#e6cfa0', '#efd9b4', '#dcc296'], TILES = ['#9c3b45', '#7c4630', '#6b3f55', '#8a5a34']
@@ -50,7 +50,7 @@ export function Street({ area, part, weather, seed, game }: { area: Area; part: 
       <g fill={night ? '#3a3f5c' : '#93a5a3'}>{Array.from({ length: 27 }, (_, i) => { const x = i * 33 - 10, h = 46 + roll(area.id, 'far', i) * 76; return <path key={i} d={`M${x} ${236 - h}l17-13l17 13v${h + 10}h-34z`} opacity={0.5 + roll('fo', i) * 0.32} /> })}</g>
       {area.spots.map((s) => <House key={s.id} spot={s} x={spotX(area, s.id) * W} area={area.id} night={night} old={old} />)}
       <path d={`M0 268H${W}V${H}H0Z`} fill={night ? '#4b4452' : weather === 'snow' ? '#d9dcd8' : old ? '#b89b6c' : '#a79a84'} /><path d={`M0 268H${W}v8H0z`} opacity=".14" /><path d={old ? `M0 326Q210 318 422 327T844 324M0 346Q210 338 422 347T844 344` : `M0 330H${W}M0 342H${W}`} stroke={old ? '#7a5c36' : '#3b3a38'} strokeOpacity=".45" strokeWidth={old ? 4 : 2} fill="none" />
-      {[0.275, 0.4525, 0.6275, 0.8025, 0.965].map((x) => <g key={x}><path d={`M${x * W} 300V222`} stroke="#2f3431" strokeWidth="3" /><circle cx={x * W} cy="218" r="30" fill="url(#ul-lamp)" /><circle cx={x * W} cy="218" r="6" fill="#ffd98a" /></g>)}
+      {[0.318, 0.4817, 0.645, 0.8083, 0.965].map((x) => <g key={x}><path d={`M${x * W} 300V222`} stroke="#2f3431" strokeWidth="3" /><circle cx={x * W} cy="218" r="30" fill="url(#ul-lamp)" /><circle cx={x * W} cy="218" r="6" fill="#ffd98a" /></g>)}
       {(weather === 'rain' || weather === 'snow') && <g className="ul-falls" data-snow={weather === 'snow' || undefined}>{Array.from({ length: 80 }, (_, i) => weather === 'snow'
         ? <circle key={i} cx={roll(seed, 'x', i) * W} cy={roll(seed, 'y', i) * H} r={1 + roll(seed, 'z', i) * 1.6} fill="#fff" opacity=".85" />
         : <path key={i} d={`M${roll(seed, 'x', i) * W} ${roll(seed, 'y', i) * H}l-5 15`} stroke="#dbe8ee" strokeOpacity=".42" strokeWidth="1.2" />)}</g>}

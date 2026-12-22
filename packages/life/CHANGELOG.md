@@ -1,5 +1,16 @@
 # @luismlorenzana/uma-life
 
+## 0.6.1
+
+### Patch Changes
+
+- Every festival is on its book's date (UC69), and a test reads the canon's own table. The Farm gains the Bright Basket Cup, the
+  Five-Farm Table and the Bell and Ribbon Show; Quest its five Crown Days; Cyberpunk Open Channel and Engines Down.
+- Uma Quest: when she's why you chose the place, setting out takes you to her.
+- Whoever's waiting for you in town is called out over her face, and lit on the ship.
+- Layout, checked for unreadable words on every screen at 740×360, 844×390 and 932×430: her page once supper's booked, the weather
+  over Quest's towns, "Have a quiet day" over a roof, the ship's channel and its card, and the evening's two cards.
+
 ## 0.6.0
 
 ### Minor Changes

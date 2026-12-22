@@ -93,4 +93,61 @@ async function hold(what: () => unknown, ms: number) {
 }
 const frame = (ms: number) => { const all = document.getAnimations(); for (const a of all) { a.pause(); a.currentTime = ms } return all.length }
 const release = () => { window.setTimeout = clock; document.getAnimations().forEach((a) => { try { a.finish() } catch { a.play() } }) }
-Object.assign(window, { hold, frame, release })
+/** Whether it hides what's behind it. A button's empty corner doesn't. */
+const paints = (e: Element) => { const css = getComputedStyle(e); return /^(IMG|svg|path|rect|circle)$/i.test(e.tagName) || css.backgroundImage !== 'none' || !/rgba\(.*, 0\)|transparent/.test(css.backgroundColor) || (!!e.textContent?.trim() && !e.children.length) }
+/** Every word you can't read: off the screen, cut by its own box, under something else, or wrapped where it shouldn't be. */
+function slips(): string[] {
+  const out = new Set<string>(), root = document.querySelector('.ue-root')!, walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
+  const ONE_LINE = '.ul-acts button, .ul-acts span, .ul-calls > small, .ul-tools button, .ul-corner > button, .ul-ticket small, .ul-ticket b, .ul-tabs button, .ul-ribbon b, .ul-ribbon span, .ul-where, .ul-where small, .ul-town > b, .ul-room > small, .ul-signs span, .ul-skips button, .ul-tram button'
+  for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+    const text = node.textContent!.trim(), el = node.parentElement!
+    if (!text || el.closest('svg, .ue-hear, [hidden]') || getComputedStyle(el).visibility === 'hidden') continue
+    const range = document.createRange(); range.selectNodeContents(node)
+    const lines = [...range.getClientRects()].filter((r) => r.width > 2 && r.height > 4), say = (what: string) => out.add(`${what}: "${text.slice(0, 44)}" (${el.closest('[class]')?.className})`)
+    if (new Set(lines.map((r) => Math.round(r.top / 6))).size > 1 && el.closest(ONE_LINE)) say('wraps')
+    let scrolls = false
+    for (let up: HTMLElement | null = el; up && up !== document.body; up = up.parentElement) {
+      const css = getComputedStyle(up)
+      if (/auto|scroll/.test(css.overflowX + css.overflowY)) {
+        // A long list may scroll. Her page's first tab is meant to be read at a glance.
+        if (up.closest('.ul-page') && document.querySelector('.ul-tabs [aria-selected="true"], .ul-tabs [aria-pressed="true"]')?.textContent === 'Her' && up.scrollHeight > up.clientHeight + 4) out.add(`her page needs a scroll, by ${up.scrollHeight - up.clientHeight}px`)
+        scrolls = true; break
+      }
+      if (css.overflowX === 'visible' && css.overflowY === 'visible' && css.clipPath === 'none' && (css.webkitMaskImage ?? 'none') === 'none') continue
+      const box = up.getBoundingClientRect()
+      if (lines.some((r) => r.left < box.left - 2 || r.right > box.right + 2 || r.top < box.top - 3 || r.bottom > box.bottom + 3)) { say(`cut by ${up.className}`); break }
+    }
+    if (scrolls || getComputedStyle(el).pointerEvents === 'none') continue
+    for (const r of lines) {
+      if (r.left < -1 || r.top < -1 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) { say('off the screen'); break }
+      const over = [0.28, 0.5, 0.74].flatMap((at) => [r.left + 3, r.left + r.width / 4, r.left + r.width / 2, r.left + (r.width * 3) / 4, r.right - 3].map((x) => document.elementFromPoint(x, r.top + r.height * at))).find((e) => e && !el.contains(e) && !e.contains(el) && paints(e))
+      if (over) { say(`under ${over.className || over.tagName}`); break }
+    }
+  }
+  return [...out]
+}
+/** Her page, by name. */
+async function page(name: string) {
+  await tap(/^Everyone$/); await nap(300)
+  const input = document.querySelector<HTMLInputElement>('.ul-find input')!
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, name); input.dispatchEvent(new Event('input', { bubbles: true })); await nap(300)
+  await tap(new RegExp(`^${name}`)); await nap(900); release()
+}
+/** Every one of Life's screens in turn, and what can't be read on each. */
+async function tour(): Promise<Record<string, string[]>> {
+  const found: Record<string, string[]> = {}, look = async (where: string) => { await nap(1000); release(); await nap(60); const s = slips(); if (s.length) found[where] = s }
+  const back = async () => { await tap(/Back to the day|Back to the evening|Find her/); await nap(300) }
+  await look('morning')
+  const names = [...document.querySelectorAll('.ul-person[aria-label*=","]')].map((b) => b.getAttribute('aria-label')!.split(',')[0]!)
+  for (const [button, where] of [[/^(Calendar|Crownwheel|Watch bill)/, 'calendar'], [/^(Phone|Notes|Channel)/, 'messages'], [/^Everyone/, 'everyone']] as const) if (has(button)) { await tap(button); await look(where); await back() }
+  if (has(/^Desk/)) { await tap(/^Desk/); await look('desk'); document.querySelector<HTMLButtonElement>('.ul-form .ul-main')!.click(); await look('desk, done'); await tap(/Out you go|Back/); await nap(300) }
+  await page('Hanne'); await look('her page'); for (const t of [/^Road$/, /^Ties$/]) { await tap(t); await look(`her page, ${t.source}`) } await tap(/^Her$/)
+  if (has(/tonight\?/i)) { await tap(/tonight\?/i); await look('her page, booked') } await back()
+  if (has(/^Set out/)) { await tap(/^Set out/); await look('on the road'); if (document.querySelector('.ul-visit')) { document.querySelector<HTMLButtonElement>('.ul-ways button')!.click(); await look('on the road, after'); document.querySelector<HTMLButtonElement>('.ul-after')?.click(); await nap(500); if (document.querySelector('.ue-scene')) await read() } await look('in town') }
+  if (!document.querySelector('.ul-visit')) { document.querySelector<HTMLButtonElement>('.ul-person:not(:disabled)')?.click(); await nap(400) }
+  if (document.querySelector('.ul-visit')) { await look('a visit'); document.querySelector<HTMLButtonElement>('.ul-ways button')!.click(); await look('a visit, after'); document.querySelector<HTMLButtonElement>('.ul-after')?.click(); await nap(500); if (document.querySelector('.ue-scene')) await read(); await nap(500); if (document.querySelector('.ul-page')) await back() }
+  await tap(/^On to /); await nap(1700); await look('afternoon'); await tap(/^On to /); await nap(1700); await look('evening')
+  await tap(/An early night/); await look('night')
+  return { ...found, seen: [names.join(', ')] }
+}
+Object.assign(window, { tour, page, hold, frame, release, slips })

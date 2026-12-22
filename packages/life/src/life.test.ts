@@ -37,12 +37,22 @@ function game(which: Game, bonds: Record<string, Bond>) {
 }
 
 describe('the calendar', () => {
-  it('is four seasons of thirty days in every game, with its own week and one festival a season', () => {
+  it('keeps every festival on the date the canon takes from its book (UC69)', () => {
+    const page = new URL('../../../docs/canon/pages/duality.md', import.meta.url)
+    const table = readFileSync(page, 'utf8').split('## Festivals (UC69)')[1]!.split('\n| What changes')[0]!.replace(/’/g, "'").replace(/\*\*/g, '')
+    for (const g of GAMES) for (const f of CALENDARS[g].festivals) {
+      const name = f.name.replace(/’/g, "'"), date = `${CALENDARS[g].seasons[f.season]} ${f.day}`
+      // The big ones and the Farm's by name, and Quest's smaller Crown Days by kingdom.
+      const short = f.small && g === 'quest' ? name.replace("'s Crown Day", '').replace(/^The /, 'the ') : f.small ? name.replace(/^The /, 'the ') : name
+      expect(table.toLowerCase(), `${name}, ${date}`).toContain(`${short}, ${date}`.toLowerCase())
+    }
+  })
+  it('is four seasons of thirty days in every game, with its own week and one big festival a season', () => {
     for (const g of GAMES) {
       expect(dateOf(g, 1)).toMatchObject({ year: 1, season: 0, day: 1, week: 1, weekday: 0 })
       expect(dateOf(g, 120)).toMatchObject({ year: 1, season: 3, day: 30 })
       expect(dateOf(g, 121)).toMatchObject({ year: 2, season: 0, day: 1 })
-      expect(CALENDARS[g].festivals.map((f) => f.season)).toEqual([0, 1, 2, 3])
+      expect(CALENDARS[g].festivals.filter((f) => !f.small).map((f) => f.season)).toEqual([0, 1, 2, 3])
       expect(nextFestival(g, 119).inDays).toBeGreaterThanOrEqual(0)
     }
     expect(dateOf('quest', 44)).toMatchObject({ season: 1, day: 14, week: 8, weekday: 1 })
@@ -305,16 +315,17 @@ describe('her road', () => {
     expect(nextWith({ ...g.state(), cast: { ...cast, 'actor-0': { ...cast['actor-0'], missing: ['ending'] } } }, 'farm', 'actor-0')).toBeUndefined()
   })
   describe('current relationship eligibility (UC68)', () => {
-    const ten = [...HELD]
-    // The program keeps one list, in the stand-in story. If that file's here, it has to be the same ten.
-    const theirs = new URL('../../stand-in-story/src/hold.ts', import.meta.url)
-    it('are the program’s ten', () => {
-      expect(ten).toHaveLength(10)
+    const friends = [...HELD]
+    it('holds everyone the program’s list holds', async () => {
+      expect(friends).toHaveLength(132)
+      // The list is the stand-in story's. Whichever package gets a name first, nobody on that list may be missing here.
+      const theirs = new URL('../../stand-in-story/src/hold.ts', import.meta.url)
       if (!existsSync(theirs)) return
-      const listed = [...(/heroines: \[([^\]]+)\]/.exec(readFileSync(theirs, 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]!)
-      expect(listed.sort()).toEqual([...ten].sort())
+      const { HOLD } = (await import(/* @vite-ignore */ theirs.href)) as { HOLD: { heroines: string[] } }
+      expect(HOLD.heroines.length).toBeGreaterThan(0)
+      expect(HOLD.heroines.filter((id) => !HELD.has(id))).toEqual([])
     })
-    for (const which of GAMES) it.each(ten)(`${which}: %s is a friend, whatever a pack, a scene or a save says`, (her) => {
+    for (const which of GAMES) it.each(friends)(`${which}: %s is a friend, whatever a pack, a scene or a save says`, (her) => {
       // The worst case: nothing in the pack marks her, it has a whole romance for her, and the save says it's happened.
       const loud: Cast = { ...cast, [her]: { upTo: 'true-love', dates: DATE_KINDS.map((kind, i) => ({ n: i + 1, kind })), ties: ['actor-0'] } }
       const g = game(which, { [her]: bond({ tier: 'true-love', steps: 7, bar: 100, dates: 6, evenings: 9, together: 9, night: 1, aboard: true }), 'actor-0': bond({ tier: 'friend', steps: 2 }) })
@@ -346,7 +357,7 @@ describe('her road', () => {
       expect(go({ ...base, part: 'evening' }, { type: 'life/evening', as: 'supper', with: [her] }, which).evening!.as).toBe('supper')
     })
     it.each(GAMES)('%s: can be trusted, once those scenes are written', (which) => {
-      const her = ten[0]!, g = game(which, { [her]: bond({ tier: 'friend', steps: 4, together: 4, aboard: true }) })
+      const her = friends[0]!, g = game(which, { [her]: bond({ tier: 'friend', steps: 4, together: 4, aboard: true }) })
       g.send({ type: 'life/cast', cast: { ...cast, [her]: { held: true, upTo: 'trusted' } } })
       expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'trusted', ready: true })
       g.scene(her, 'trusted', ['tier/trusted'])
@@ -363,7 +374,7 @@ describe('her road', () => {
       expect(nextWith({ ...later, cast: { ...cast, [her]: { held: true } } }, which, her)).toBeUndefined()
     })
     it.each(GAMES)('%s: ninety days with nobody else in mind end in friendship', (which) => {
-      const all = madeCast(40), one = ten[3]!, { ['actor-0']: first, ...others } = all
+      const all = madeCast(40), one = friends[3]!, { ['actor-0']: first, ...others } = all
       const { told, state } = simulate(which, 'devoted', 7, 90, { [one]: { ...first, party: first!.party! }, ...others }, one)
       expect(state.bonds[one]!.tier).toBe('trusted'); expect(told.nights).toBe(0); expect(told.stuck).toEqual([])
     })
@@ -377,8 +388,8 @@ describe('her road', () => {
       post.forEach((m) => kinds.add(m.kind))
     }
     expect([...kinds].sort()).toEqual(['asks-out', 'chat', 'eve', 'how', 'wish'])
-    const [ten] = HELD
-    for (let day = 2; day < 120; day++) for (const m of messages(at({ day, cast: { ...dated, [ten!]: { ...dated['actor-0'], upTo: 'true-love' } }, bonds: { [ten!]: { ...DATING, bar: 100 }, 'actor-1': bond({ tier: 'friend', steps: 2 }) } }), 'farm')) if (m.from === ten) expect(['wish', 'chat']).toContain(m.kind)
+    const [friend] = HELD
+    for (let day = 2; day < 120; day++) for (const m of messages(at({ day, cast: { ...dated, [friend!]: { ...dated['actor-0'], upTo: 'true-love' } }, bonds: { [friend!]: { ...DATING, bar: 100 }, 'actor-1': bond({ tier: 'friend', steps: 2 }) } }), 'farm')) if (m.from === friend) expect(['wish', 'chat']).toContain(m.kind)
   })
   it('turns up things she’s after, keeps them, and never fills her bar with one', () => {
     let state = at({ bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } }), found = 0

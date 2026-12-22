@@ -13,8 +13,8 @@ export interface Festival {
   name: string
   season: number
   day: number
-  /** Its day is mine until the book's session names one. */
-  standIn?: true
+  /** One of the smaller days, beside the season's big one. */
+  small?: true
 }
 export interface Calendar {
   seasons: readonly [string, string, string, string]
@@ -26,25 +26,31 @@ export interface Calendar {
   festivals: readonly Festival[]
 }
 
-/** Three calendars, one shape: four seasons of thirty days (UC33). */
+/** Three calendars, one shape: four seasons of thirty days (UC33). A festival's date is its book's date (UC69). */
 export const CALENDARS: Readonly<Record<Game, Calendar>> = {
   farm: {
     seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], parts: { first: 'Morning', second: 'Afternoon', evening: 'Evening' },
     weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], rest: 6,
     festivals: [
-      { id: 'glasshouse-parade', name: 'The Glasshouse Parade', season: 0, day: 7, standIn: true },
-      { id: 'silverfloat-fair', name: 'The Silverfloat Fair', season: 1, day: 14, standIn: true },
-      { id: 'lantern-night', name: 'Lantern night', season: 2, day: 21, standIn: true },
-      { id: 'the-slide', name: 'The Slide', season: 3, day: 12, standIn: true },
+      { id: 'glasshouse-parade', name: 'The Glasshouse Parade', season: 0, day: 22 },
+      { id: 'silverfloat-fair', name: 'The Silverfloat Fair', season: 1, day: 13 },
+      { id: 'five-farm-table', name: 'The Five-Farm Table', season: 1, day: 26, small: true },
+      { id: 'bell-and-ribbon', name: 'The Bell and Ribbon Show', season: 2, day: 8, small: true },
+      { id: 'bright-basket-cup', name: 'The Bright Basket Cup', season: 2, day: 24 },
+      { id: 'lantern-night', name: 'Lantern night', season: 3, day: 19 },
     ],
   },
   quest: {
     seasons: ['Greenwake', 'Highsun', 'Goldfall', 'Deepfrost'], parts: { first: 'Dawnbell', second: 'Highbell', evening: 'Starbell' },
     weekdays: ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Rest'], rest: 5,
     festivals: [
-      { id: 'crown-day', name: 'Crown Day', season: 0, day: 6, standIn: true },
+      { id: 'crown-day-aldenmark', name: 'Aldenmark’s Crown Day', season: 0, day: 12 },
+      { id: 'crown-day-sunreach', name: 'Sunreach’s Crown Day', season: 1, day: 6, small: true },
       { id: 'tourney-of-five', name: 'The Tourney of Five', season: 1, day: 15 },
+      { id: 'crown-day-sylvane', name: 'Sylvane’s Crown Day', season: 2, day: 8, small: true },
       { id: 'harvest-oath', name: 'The Harvest Oath', season: 2, day: 20 },
+      { id: 'crown-day-corvenna', name: 'Corvenna’s Crown Day', season: 2, day: 26, small: true },
+      { id: 'crown-day-northmarch', name: 'The Northmarch’s Crown Day', season: 3, day: 12, small: true },
       { id: 'veilnight', name: 'Veilnight', season: 3, day: 30 },
     ],
   },
@@ -53,9 +59,9 @@ export const CALENDARS: Readonly<Record<Game, Calendar>> = {
     weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     festivals: [
       { id: 'charter-day', name: 'The Charter Table', season: 0, day: 1 },
-      { id: 'dead-air', name: 'Dead Air', season: 1, day: 16, standIn: true },
-      { id: 'long-watch', name: 'The Long Watch', season: 2, day: 15, standIn: true },
-      { id: 'last-light', name: 'Last Light', season: 3, day: 29, standIn: true },
+      { id: 'open-channel', name: 'Open Channel', season: 1, day: 16 },
+      { id: 'long-watch', name: 'The Long Watch', season: 2, day: 15 },
+      { id: 'engines-down', name: 'Engines Down', season: 3, day: 29 },
     ],
   },
 }
