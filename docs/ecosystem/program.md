@@ -113,7 +113,9 @@ request.
 1. **Read first:** this page, [contracts](contracts.md), and the canon pages your brief names. Your own folder is yours;
    anything else belongs to its track. Need a change there? Message that session, or the main one.
 2. **Work in your worktree, on a branch, through a pull request.** Merge your own once CI is green. Keep them small and
-   whole.
+   whole. **The three RPG tracks don't merge:** a merge redeploys a live game, so the program session plays each piece and
+   merges it, on the owner's word (22 December), while it stays hidden from players. Anything players would see goes to the
+   owner first. Don't wait for the merge: build the next piece on top.
 3. **Never break what's live.** A push to a game's `main` deploys it. New code is loaded on demand under `/next`, isn't
    linked from the live game, and never touches a live save. The first load stays under 180 KB.
 4. **Private stays private.** uma-farm and uma-cyberpunk are public repos: no names, story lines, art or captures in them.
@@ -149,21 +151,22 @@ request.
 | **3. Stand-in story** | One road per game is merged, opening to ending, with moods, evenings out, news and a late birthday | A friendship road for the ten (UC68) | Nothing |
 | **4. Stand-in art** | uma-stand-in-art 0.2.1 is out: a picture for every slot ([the page](../stand-in-art/index.html)), with UC68 built in | Broken arms by her own left and right, then the art queue against the live books | Nothing |
 | **5. Relationships and calendar** | [The definition](../life/definition.md) stands (LF1–LF33). uma-life 0.4.0 is out with a full day in each game; a whole week of the Farm is in [pull request 190](https://github.com/luismlorenzana/uma-platform/pull/190) | A week each of Quest and Cyberpunk, then the tier moment | Nothing |
-| **6. The Farm's RPG** | The first fight is live, unlinked. **The five-Heroine fight plays** ([pull request 242](https://github.com/luismlorenzana/uma-farm/pull/242)): the program session won it in three rounds with two Full Blooms, and lost it by only striking | The boss with masks, and bonds in a fight | The owner: a yes to merge 242 |
-| **7. Quest's RPG** | **The first fight is merged,** for all five Ways | The road, and the second and third fights | Nothing |
+| **6. The Farm's RPG** | Merged and unlinked: the first fight, and **the fight with all five** | The boss with masks, and bonds in a fight | Nothing |
+| **7. Quest's RPG** | Merged and unlinked: the first fight, and **the Toll Road** with its fire and two more fights | The town, the cellar and the boss | Nothing |
 | **8. Cyberpunk's RPG** | **The last lift is merged** | Shift change, then the rest of the slice | Nothing |
 
 **The access the games need** is on for uma-engine: at 00:53 UTC on 22 December uma-farm's CI installed it. uma-stand-in-art,
 uma-life and the other two games are proven when the `/next` pull requests run.
 
-**The three first fights, checked by the program session** on 22 December, in Chrome at 844×390. Not checked: a real iPhone, or
-how they sound.
+**Checked by the program session,** in Chrome at 844×390, on the version that was merged. Not checked: a real iPhone.
 
 | | Played well | Played badly |
 |---|---|---|
-| **Uma Farm** | Won in seven turns, about 30 seconds from the grey street | Only striking: lost on the second turn |
-| **Uma Quest** | Won in six rounds, about 20 seconds | One button: lost on the fourth turn |
-| **Uma Cyberpunk** | Won in the five taught turns | Only holding: lost on the count |
+| **Uma Farm · the first fight** | Won in seven turns, about 30 seconds from the grey street | Only striking: lost on the second turn |
+| **Uma Farm · all five** | Won in three rounds, with two Full Blooms and nobody down | Only striking: lost in the fourth round |
+| **Uma Quest · the first fight** | Won in six rounds, about 20 seconds | One button: lost on the fourth turn |
+| **Uma Quest · the Toll Road** | The second fight won in three rounds | The third, with no Skills or Guard: lost twice, then won by following the move that glows |
+| **Uma Cyberpunk · The last lift** | Won in the five taught turns | Only holding: lost on the count |
 
 **A bug in a live game.** None of Uma Cyberpunk's own 186 pictures load: the shared server refuses a file named only by its hash.
 The engine session has the fix.
