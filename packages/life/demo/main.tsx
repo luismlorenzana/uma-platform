@@ -1,4 +1,5 @@
-// The bond half on its own, for looking at.   ?game=farm   &at=new (a new game), friends (a few days in) or dating
+// The bond half on its own, for looking at.   ?game=farm   &at=new (a new game), friends (a few days in), dating,
+// festival (the one with a scene), birthday (hers, today) or late (two days after it)
 // It plays the stand-in story's roads once demo/roads.mjs has fetched them, and its own short one until then (&road=own).
 import { isGame, type Game, type Piece } from '@luismlorenzana/uma-engine'
 import { NextApp, type GameWords } from '@luismlorenzana/uma-engine/react'
@@ -9,7 +10,7 @@ import '@luismlorenzana/uma-engine/themes/cyberpunk.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
-import { STRANGER, type Bond, type LifeState } from '../src/index.js'
+import { birthdayOf, CALENDARS, STRANGER, type Bond, type LifeState } from '../src/index.js'
 import { lifeExtension } from '../src/react/index.js'
 import { lifeModule as life } from '../src/react/life.js'
 import '../src/react/life.css'
@@ -36,8 +37,13 @@ const words: Record<Game, GameWords> = {
   quest: { title: 'Uma Quest', tagline: 'Five kingdoms, one crown, no plan', office: 'the Crownbearer', askName: 'What name goes in the song?', askHeroine: 'Who do you meet first?', begin: 'New game', tiers },
   cyberpunk: { title: 'Uma Cyberpunk', tagline: 'Rigs up. Lights out.', office: 'Captain', askName: 'Captain on record?', askHeroine: 'Who do you hear first?', begin: 'New game', tiers },
 }
+// Days that come round once a year, so they can be looked at without waiting for them.
+const FESTIVALS: Record<Game, string> = { farm: 'lantern-night', quest: 'tourney-of-five', cyberpunk: 'charter-day' }
+const dayOf = ({ season, day }: { season: number; day: number }) => season * 30 + day
+if (at === 'festival') { const day = dayOf(CALENDARS[game].festivals.find((f) => f.id === FESTIVALS[game])!); STARTS.festival = { ...STARTS.dating, day: day === 1 ? 121 : day } }
+if (at === 'birthday' || at === 'late') STARTS[at] = { ...STARTS.dating, day: dayOf(birthdayOf(game, 'hanne')) + (at === 'late' ? 2 : 0) }
 // On the ship, the first five have come aboard in `dating`. In `friends` it's about to reach them.
-if (game === 'cyberpunk' && at === 'dating') for (const id of ['hanne', 'odile', 'bryn', 'maren', 'sunniva']) STARTS.dating!.bonds![id] = { ...(STARTS.dating!.bonds![id] ?? STRANGER), aboard: true }
+if (game === 'cyberpunk' && !['new', 'friends'].includes(at)) for (const id of ['hanne', 'odile', 'bryn', 'maren', 'sunniva']) STARTS[at]!.bonds![id] = { ...(STARTS[at]!.bonds![id] ?? STRANGER), aboard: true }
 const start = { ...lifeExtension, module: { ...life, start: (world: Parameters<typeof life.start>[0]) => ({ ...life.start(world), ...STARTS[at] }) } }
 if (asked.has('road')) sessionStorage.setItem('road', asked.get('road')!)
 const road = sessionStorage.getItem('road') === 'own' ? undefined : await fetch(`/roads/${game}.json`).then((r) => r.json() as Promise<Piece[]>).catch(() => undefined)

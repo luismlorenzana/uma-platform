@@ -28,11 +28,12 @@ export function useLife() {
   const wordsFor = useCallback((id: HeroineId | undefined) => (away(id) ? air : words), [away, air, words])
   const name = useCallback((id: HeroineId | undefined) => { const p = id ? next.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [next.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   /** Her own tells once her part is open, and the street's news. The book's lines until then, and whenever a pack has none. */
-  const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly (readonly string[])[]>()
+  const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly Paper[]>()
   const tell = useCallback((id: HeroineId, mood: DayMood) => {
     const own = away(id) ? undefined : tells[id]?.[mood], { tells: seen, reasons, told } = wordsFor(id)
     return own ? { see: own.see, why: own.why, told: `“${own.told}”` } : { see: seen[mood], why: reasons[mood], told: told[mood] }
   }, [away, tells, wordsFor])
+  const own = useMemo(() => words.news.map((days): Paper => ({ days })), [words])
   const { send: raw, session, go } = next
   const [trouble, setTrouble] = useState('')
   const act = useCallback((command: LifeCommand) => {
@@ -59,7 +60,7 @@ export function useLife() {
       if (JSON.stringify(was) !== JSON.stringify(now)) act({ type: 'life/know', heroine: id, entry })
     }, () => asked.current.delete(id))
   }, [next.library, act])
-  return { ...next, tell, refresh, news: papers ?? words.news, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
+  return { ...next, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
 }
 export type Life = ReturnType<typeof useLife>
 
@@ -78,14 +79,16 @@ export async function entryOf(library: Library, heroine: HeroineId): Promise<Cas
   return { unwritten: has.size > 0 && !has.has('met'), missing: STEPS.filter((s) => !TIERS_BY_STEP[s] && !has.has(s)), ...(upTo && { upTo }), ...(hasTier(upTo ?? null, 'dating') && { dates }) }
 }
 
+/** A small story and its four days. The stand-in story's have a title, so a line makes sense on its third day too. */
+interface Paper { title?: string; days: readonly string[] }
 type Tells = Record<HeroineId, Partial<Record<DayMood, PieceKinds['tell']>>>
 async function tellsOf(library: Library, heroine: HeroineId): Promise<Tells[HeroineId]> {
   const found = await Promise.all(DAY_MOODS.map(async (mood) => [mood, (await library.find(`heroine/${heroine}/tell/${mood}`, 'tell').catch(() => undefined))?.data] as const))
   return Object.fromEntries(found.filter(([, data]) => data))
 }
-async function newsIn(library: Library): Promise<(readonly string[])[] | undefined> {
+async function newsIn(library: Library): Promise<Paper[] | undefined> {
   const rows = (await library.list('news').catch(() => [])).filter((r) => r.kind === 'news').sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
-  const all = (await Promise.all(rows.map((r) => library.find(r.id, 'news').catch(() => undefined)))).flatMap((p) => (p && p.data.days.length === STORY_DAYS ? [p.data.days] : []))
+  const all = (await Promise.all(rows.map((r) => library.find(r.id, 'news').catch(() => undefined)))).flatMap((p) => (p && p.data.days.length === STORY_DAYS ? [p.data] : []))
   return all.length ? all : undefined
 }
 

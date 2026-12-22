@@ -3,7 +3,7 @@ import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { areaOf, bondOf, choosePiece, datesWith, festivalOn, freeTonight, herTurn, mayMeet, mayTake, newFace, seat, skyOf, tieOf, TUNINGS, weatherOn, type EveningKind } from '../index.js'
 import { Face, Lights, Said } from './bits.js'
-import { piecesOf, say, variant, type Life } from './life.js'
+import { piecesOf, say, type Life } from './life.js'
 import { Play } from './plays/Play.js'
 import { Tavern } from './Quest.js'
 import { Hull, Space, Wave } from './Ship.js'
@@ -124,7 +124,7 @@ function After({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const lines = useMemo(() => {
     if (night.as === 'date') return []
     const pairs = seats.slice(1).map((b, i) => [seats[i]!, b] as const).filter(([, b]) => b !== night.guest)
-    return pairs.slice(0, 2).map(([a, b]) => say(variant(words.table[tieOf(state, a, b)], a, b, state.day), { a: name(a), b: name(b) }))
+    return pairs.slice(0, 2).map(([a, b], i) => say(words.table[tieOf(state, a, b)][(state.day + i) % 2]!, { a: name(a), b: name(b) }))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- as the evening went
   useEffect(() => { if (lines.length) moment('bond-grows') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once
   const closing = say({ meet: words.first?.done ?? '', date: bondOf(state, who[0]!).night === state.day ? words.evening.door : words.evening.waved, out: words.evening.outDone, supper: words.evening.supperDone, festival: words.evening.festivalDone, early: words.evening.earlyDone }[night.as], { her: name(who[0]) })

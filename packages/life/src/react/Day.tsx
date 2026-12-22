@@ -14,7 +14,8 @@ const DOT: Record<Thread['kind'], string> = { road: 'way', plan: 'said', festiva
 export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const { game, words, name, act, go, trouble } = it, state = it.state!, moment = useMoments()
   const sky = useMemo(() => skyOf(state, game), [state.seed, state.cast, state.bonds, game]) // eslint-disable-line react-hooks/exhaustive-deps -- only what the world is made of
-  const list = useMemo(() => today(state, game), [state, game])
+  // One town a day in Uma Quest, so once you're there the page is about who's in it.
+  const list = useMemo(() => today(state, game).filter((t) => game !== 'quest' || !state.at || !('heroine' in t) || t.kind === 'plan' || whereIs(sky, t.heroine, state.day, state.part).area === state.at), [state, game, sky])
   const areas = openAreas(state, game)
   const where = (id: HeroineId) => whereIs(sky, id, state.day, state.part)
   const [area, setArea] = useState(() => state.at ?? (list.flatMap((t) => ('heroine' in t ? [where(t.heroine).area] : []))[0] ?? areas[0]!.area.id))
@@ -58,7 +59,7 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
             </button></li>
           )
         })}</ul>
-        {news.map((h) => <p key={h.a} className="ul-news"><Said>{say(it.news[h.story]![h.stage]!, { a: name(h.a), b: name(h.b) })}</Said></p>)}
+        {news.map((h) => <p key={h.a} className="ul-news">{it.news[h.story]!.title && <b>{it.news[h.story]!.title}. </b>}<Said>{say(it.news[h.story]!.days[h.stage]!, { a: name(h.a), b: name(h.b) })}</Said></p>)}
       </div>}
 
       {beside && !setting && <p className="ul-with"><Face id={beside} size={2.1} />{say(words.road!.here, { her: name(beside) })}</p>}
@@ -77,7 +78,7 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
         })}
       </nav>}</>}
       <div className="ul-corner">
-        <span className="ul-visits" role="status" aria-label={`${state.visitsLeft} visits left`}>{Array.from({ length: TUNINGS[game].visits }, (_, i) => <i key={i} data-on={i < state.visitsLeft || undefined} />)}{others > 2 && !first && game !== 'cyberpunk' ? `and ${others} more about` : ''}</span>
+        <span className="ul-visits" role="status" aria-label={`${state.visitsLeft} visits left`}>{Array.from({ length: TUNINGS[game].visits }, (_, i) => <i key={i} data-on={i < state.visitsLeft || undefined} />)}{others > 2 && !first && game === 'farm' ? `and ${others} more about` : ''}</span>
         {!first && <div className="ul-tools"><button type="button" onClick={() => go('life/calendar')}>{{ farm: 'Calendar', quest: 'Crownwheel', cyberpunk: 'Watch bill' }[game]}</button><button type="button" onClick={() => go('life/book')}>Everyone</button><button type="button" onClick={() => go('journal')}>Journal</button></div>}
         {!first && <button type="button" className="ul-quiet" onClick={() => { act({ type: 'life/quiet-day' }) }}>{words.quietDay}</button>}
       </div>

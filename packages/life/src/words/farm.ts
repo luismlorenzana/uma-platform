@@ -110,7 +110,7 @@ export const farm: Words = {
     outDone: 'You walk {her} home the long way, and then you walk past her door by accident, twice.',
     supperDone: 'Nobody leaves until the lamps go out. Somebody’s left a hat.',
     earlyDone: 'In bed by nine. Whoever’s practising that trombone is getting better.',
-    festivalDone: 'You’ll be finding confetti till summer.',
+    festivalDone: 'The whole city walks home at once, very slowly, holding one another’s coats.',
     herTurn: 'It’s her turn to choose. She won’t say where', door: 'The door closes. The light under it stays on a while.',
     waved: 'You walk home the long way. You’re humming, and so’s the lamp-post.',
     date: 'Go and get her', goOut: 'Knock on her door', many: 'Put the kettle on', together: 'Go together', off: 'Off you go', skip: 'Skip the evening', goodnight: 'Goodnight', till: 'Till tomorrow', nobody: 'Nobody’s free. It happens.',
