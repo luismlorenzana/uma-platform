@@ -84,7 +84,7 @@ RPG has designed and picks it up on a win. If she loses, the RPG tries again bef
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **The fight** | Two lost things: a small one that hops, a big one in a wedding cake | One raider captain, behind whatever her kingdom's shield is. The storyteller has heard it was a door, a wheel or a rowing boat | The last lift: a cannon on people in a stuck lift, two rigs, you on the handset |
-| **The word, after the deed** | **Spark:** it's written on the bottom of the lantern | **Vow:** the Crown won't go back in its box until she's said it | **Morale:** the ship's log reads it off her voice |
+| **The word, after the deed** | **Spark:** it's written round the top of the lantern | **Vow:** the Crown won't go back in its box until she's said it | **Morale:** the ship's log reads it off her voice |
 | **How it's explained** | "It'll go down when you use it, and come up when you're happy. Like anybody's" | "It wears thin with fighting, so come in of an evening, have your supper, and say it again" | "Morale, spent. It comes back. The log recommends soup, and company" |
 
 Somebody else always says the word, once, and never with a number. She never counts it (UC34).

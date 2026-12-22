@@ -11,29 +11,24 @@ her: I *walked*.
 noor: Six, they've taken, since Sunday. Two for running. Three for *brisk*.
 her: That's five.
 noor: One of them jumped a puddle.
-Four stools, one burner. Nobody laughs.
+That's Noor. Four stools, one burner. Nobody laughs.
 dace: Morning, slowcoaches! Who wants post?
-her: Those socks are going to get you arrested. I mean it, Dace. They can see you from *orbit*.
-dace: I looked it up! There's nothing about socks. There's four whole pages on *skipping*. And that clock on the old track's still going. All zeros. Somebody ought to tell it.
+her: Those socks are going to get you arrested, Dace. They can see you from *orbit*.
+dace: I looked it up! There's nothing about socks. There's four whole pages on *skipping*. And the race clock on the old track's still lit. All zeros. Somebody ought to tell it.
 @sound effect/drum.loose
 Two levels up, something gives.
-her: Cable drum. It's off its cradle. *Hey!* You with the trolley! Behind you!
-noor: She can't hear you.
-her: Dace—
+her: It's a cable drum. *Hey!* You with the trolley! Behind you!
 Dace *runs*.
 She takes the woman round the waist and over the rail. The drum goes by, into the wall.
 dace: Are you all right, love? Good. Worth it.
-On her ankle, the light's gone red.
-desk: Citizen. You have exceeded walking pace. Please remain where you are.
-dace: What did I do?
-desk: Thirty-one point four kilometres an hour.
-dace [happy]: *Thirty-one?* From a standing start? {her}! Did you hear that?
+On Dace's ankle, the light's gone red.
+desk: Citizen. You have exceeded walking pace. Please remain exactly where you are. Thirty-one point four kilometres an hour.
+dace [happy]: *Thirty-one?* From a standing start?
 Two Mutes come off the wall. No faces. They don't hurry.
 ? rail
-- go | Go to her.
-  noor: Not now. {her}. Not with nine hundred people on this ramp and nowhere to put them.
+- go | Go after Dace.
   her: Let go of my jacket.
-  noor: I lift gas bottles for a living. Sit *down*.
+  noor: Not with nine hundred people on this ramp. I lift gas bottles for a living. *Sit*.
 - stay | Stay at the counter. Count the Mutes.
   her: Two here. Two on the stair. One at the top, and it's looking this way.
   noor: Then don't point.
@@ -52,22 +47,22 @@ desk: Bay Three. Four minutes. Thank you for walking.
 A bench, a drain, a pair of orange socks.
 dace: You came in the *front*?
 her: It was open. Get up. It's four hundred metres to the ramp, and we're walking it.
-her: At six and a half it blinks, and at seven the doors shut. You're *bouncing*.
+her: Six and a half an hour, your light blinks. Seven, the doors shut. You're *bouncing*.
 dace: That's my natural gait!
 desk: Bay Three. Count.
 ? pace
 - hold | Hold the pace.
   her: Eyes front. Talk to me about the plant.
-  dace: It's a fern. It's called Admiral. I think it's lonely.
+  dace: It's a fern. I think it's lonely.
 - slow | Slow down.
-  her: Slower. Nobody who's escaping stops to read a notice. Read the notice.
+  her: Nobody who's escaping stops to read a notice. *Read the notice.*
   dace: It's the one about skipping.
-desk: Bay Three. Recount. All citizens. Please walk.
+desk: Bay Three. Recount.
 her: Give me your foot. These are Noor's snips, they're only meant for tin.
 The band goes. So do the snips.
 dace: What about yours?
-her: It's only a light. Drain's on your left. Go on. *Run.*
-Over the fence. Lane one. Her ankle goes red.
+her: It's only a light. They'll all be looking at *me*. That drain comes out in the yard. Go on. *Run.*
+Over the fence, on to the old running track. Lane one. Her ankle goes red.
 desk: Citizen. You are not walking.
 @sound music/run
 She runs.
@@ -75,10 +70,10 @@ The clock starts. Nobody ever told it not to. She comes up the straight as if so
 *23.6.*
 @sound quiet
 Then the far fence, and the loading yard. There's a freight lift, stuck halfway up the wall. There are hands at the bars.
-dace: They've put them in the *lift*! Everybody who stopped to look!
+dace: They've put them in the *lift*! That's this morning's lot! Everybody who stopped to look at *me*!
 dace: What's that machine doing?
 It's got a cannon for an arm, and it's pointing at the lift.
-There's a handset on the side of an old rig.
+Two old loading rigs, the sort you climb into. There's a handset on the side of one.
 her: Hello? *Hello?* Oh, please, somebody be on this. I'm not fussy.
 @sound effect/radio.open
 Hiss. And a long way off, in the dark, a chair, a light on a board, and you.
@@ -88,7 +83,7 @@ log: Unknown station. One speaker. Morale, low.
   log: Morale, rising.
   her: You sound very calm. Is that because you're calm, or because you're a long way *off*?
 - who | "Who is this?"
-  her: I'm the one looking at a cannon! Who's *this*? You sound like somebody reading out a bus timetable.
+  her: I'm the one looking at a *cannon*! You sound like somebody reading out a bus timetable!
   log: Morale, rising.
 her: I've got two rigs, and Dace, who's driven the crane.
 dace: *Twice!*
@@ -97,14 +92,14 @@ her: You can see more than me. Tell me where to stand.
 The lift starts to move.
 dace: Did we do that? Is that what it's like? Why's my leg doing that?
 her: They're all *out*. Every single one of them, Dace, look, that one's *waving*. I can't feel my hands.
-log: Morale, spent. It comes back. The log recommends soup, and company.
+log: Morale, spent. Fighting does that. It comes back. The log recommends soup, and company.
 her: Hello? You never said. Who *are* you?
 @sound effect/radio.close
 Hiss. Then one click.
 
 # gathering | Behind the tank
 @sound place/ramp-night
-2215. There's a space behind the water tank. {her}'s in it, with an orange sock pulled up over her ankle. It's red underneath.
+2215. There's a space behind the water tank. {her}'s in it, with the handset off that rig, and an orange sock pulled up to hide the light. It's still red.
 ally1: Twenty-three six.
 her: Hello to you, too.
 ally1: You went wide on the second bend.
@@ -113,7 +108,7 @@ ally1: I'm only saying what I saw. It's up there in lights. They can't find the 
 ally3: Noor says eat this. She went up the ramp to see the time, and she went a bit too fast, and so did everyone. Nine hundred lights. They ran out of *forms*.
 ally2: That's four of us. Where's—
 ally4: Here. I've been here for an hour. There are eleven of them at the top of the ramp, by the way. I'm only mentioning it.
-So that's five. They grew up on the same stairs. Nobody says how long it's been.
+So that's five. Noor's only got four stools. Nobody says how long it's been.
 ally2: You've got to go. With *that* on your leg? Up, and off, and out. Tonight.
 ally3: And who's here, then? If everyone who can run goes?
 ally2: I didn't say *everyone*.
@@ -121,7 +116,7 @@ ally3: You were about to. I know your face. You had that face when you were goin
 Nobody shouts. {ally3} takes the lid off the soup, and doesn't give it to anyone.
 her: There's a voice.
 ally1: There's a what?
-her: On the old frequency. I called for anyone, and somebody was *there*. Dace heard it. Don't look at me like that. Give me that handset.
+her: On the old frequency. I called for anyone, and somebody was *there*. Dace heard it. Don't look at me like that. *Listen.*
 Hiss.
 her: It's me. From the yard. I've got four people here who think I've had a bang on the head.
 ? voice
@@ -130,7 +125,7 @@ her: It's me. From the yard. I've got four people here who think I've had a bang
   ally1: That's what you'd say if you were a trap.
 - ship | "I've got a ship. I'm coming."
   ally2: A *ship*? How big? Is it a *good* ship?
-her: It's got a ship, and it's coming. How far off are you? ...Oh. That's quite far.
+her: Shush, it's talking. It's got a ship, and it's coming. How far off are you? ...Oh. That's quite far.
 ally3: So we wait. We sit behind a tank and wait for a *voice*.
 her: No.
 You can see the counter from here. The burner's still lit.

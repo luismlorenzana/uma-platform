@@ -57,14 +57,14 @@ The cat has been promoted. It has asked for {b}'s bunk.
 # news/4 | Paint
 {b} has painted a stripe on her door, so she can find it in the dark.
 {a} has painted the same stripe on nine other doors.
-{b} has been in nine wrong beds. All were very understanding.
-{a} woke up with a stripe on.
+{b} has been in nine wrong cabins. She was given tea in four.
+{b} has painted a stripe on {a}, so she can find her in the dark.
 
 # news/5 | A bet
-{a} has bet {b} that the third pump will go before supper.
+{a} has bet {b} her pudding that the third pump will go before supper.
 The third pump is being watched.
 The third pump has never run better.
-It went during pudding. Both parties claim the pudding.
+It went *during* supper. Both of them claim the pudding.
 
 # news/6 | Hiccups
 {a} has hiccups. This is day one.
@@ -82,7 +82,7 @@ They have played together. Two people stayed. One was asleep.
 {a} has planted a bean in a mug.
 It has a leaf. The whole watch came down to look.
 {b} moved it nearer to the light. {a} has moved it back. It is confused.
-It has a bean. Nobody will say who ate it. It was {b}.
+It had a bean. Nobody will say who ate it. It was {b}.
 
 # news/9 | Lost
 One left boot. Deck five. {a} says it is not hers.
@@ -147,8 +147,8 @@ It has signalled back. It says *thank you, who is this*.
 # news/19 | Cards
 {a} owes {b} four hundred soups.
 {a} has won back a hundred and ten.
-{b} has put up the soups for the good pillow.
-{a} has the pillow. She has lent it to {b}. {b} was sad without it.
+{b} has staked the good pillow.
+{a} won the pillow. She has lent it to {b}, who was sad without it.
 
 # news/20 | Smoke
 There was smoke on deck two. {a} was making toast.
@@ -184,7 +184,7 @@ They have both signed the pipe.
 Somebody is leaving biscuits outside cabin twelve.
 {a} says that it is not her. She lives in twelve.
 {b} has started to leave them as well, so {a} will not feel watched.
-Nobody has found the first one. There is a rota.
+Six people are now doing it. {a} cannot open her door.
 
 # news/26 | Fishing
 {b} has made a rod. She is fishing for spanners, down the back of the boiler.

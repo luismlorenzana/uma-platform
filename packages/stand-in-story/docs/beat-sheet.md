@@ -28,7 +28,7 @@ These ten carry the story. A player who plays nothing else should still have a w
 
 | Piece | Its job | Needs | Words |
 |---|---|---|---|
-| **opening-1** | Her place and the trouble. Make them want to protect this street before anything happens to it | A want in the first ten lines. A choice inside 220 words. Ends on the worst moment | 300–540 |
+| **opening-1** | Her place and the trouble. Make them want to protect this street before anything happens to it | A want in the first ten lines. A choice inside 220 words. Ends on the worst moment | 280–540 |
 | **opening-2** | What she does about it. She acts, and it costs her something | One minute where the jokes stop. The fight, inside 640 words of the title. Then somebody names the book's word: Spark, Vow or Morale | 300–580 |
 | **gathering** | Five women who disagree, and leave together | Someone wants to go, someone wants to wait, someone's distracted, someone says what the others won't | 340–620 |
 | **met** | You two meet. She wants something small, and you're in the way of it | Works whether or not her opening's been played. A reason to come back tomorrow. Earns Met | 250–480 |
@@ -96,5 +96,7 @@ The seven, so a week never repeats:
    skipped scene. Play each option once, and if a line leans on another scene, put it behind `@if`.
 3. **Give the other people wants, too.** The moth's owner, the raider captain, the cook. They're why it feels lived in.
 4. **Nobody's jealous, and nobody's the only one** (UC63). They compare notes about you.
-5. **The best choice has no right answer.** Two ways to be kind, or two ways to be silly, each with its own reply.
-6. **Stop one line earlier than you want to.**
+5. **Cut a whole beat, never the join.** When an opening ran long, trimming words took out who, where and why, and a reader got
+   lost. Take out a joke instead.
+6. **The best choice has no right answer.** Two ways to be kind, or two ways to be silly, each with its own reply.
+7. **Stop one line earlier than you want to.**

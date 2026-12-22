@@ -60,7 +60,7 @@ export function beats(game: 'farm' | 'quest' | 'cyberpunk'): Beat[] {
   const more: Partial<Record<string, number>> = MORE[game]
   const aboard = game === 'cyberpunk'
   return [
-    { id: 'opening-1', part: 'opening', does: 'Her place and the trouble. Make the player want to protect this street before anything happens to it', words: [300, 540], choice: true },
+    { id: 'opening-1', part: 'opening', does: 'Her place and the trouble. Make the player want to protect this street before anything happens to it', words: [280, 540], choice: true },
     { id: 'opening-2', part: 'opening', does: 'What she does about it. She acts, and it costs her something', words: [300, 580], battle: true },
     { id: 'gathering', part: 'opening', does: 'Five women who disagree, and leave together', words: [340, 620] },
 

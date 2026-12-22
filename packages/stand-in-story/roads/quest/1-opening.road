@@ -7,7 +7,7 @@
 Now, the gate doesn't fall down yet. I know you've heard that it does. You'll get your gate. First, there's a ham.
 It's fair day in {place}, and you've come in off the road with the Empty Crown in a hatbox. It rings. Crowns don't, but this one does, and it sounds pleased with itself.
 reeve: Last throw, ladies! Nearest the post takes the ham! Look at her! Eleven weeks in honey, and she's never been *kissed*!
-I've told this in forty taverns and there's never been a table big enough. It had a *ribbon* on.
+I've shown people the size of it in forty taverns, and there's never been a table big enough. It had a *ribbon* on.
 And there's {her}, from {work}, with her sleeves shoved up and one horseshoe left. She wants that ham. People have wanted thrones less.
 her: Nobody breathe. Nobody cough. Whoever's got that baby, *swap it for a quiet one*.
 *Ting,* says the hatbox.
@@ -45,15 +45,15 @@ reeve: Right! Everyone down the well!
 her: We can't all get down the *well*! What have we got? Somebody shout out what we've *got*!
 reeve: Forty pies! Nine rakes! A pig! She's very *upset*!
 her: Good, I can use that. Pies on the wall! Lamp oil down the hill! No, *all* of it!
-They hit the oil, and they go back down it.
+Two hundred raiders hit the oil, and they go straight back down the hill.
 gall: Get up! What are you all lying down for? It's a *village*! Is this *rhubarb*?
 And then the ram gets there. There. *That's* your gate.
 @sound quiet
 reeve: It's *down*! Leave the pies! Everybody down the well!
 I'll tell this bit straight, if you don't mind.
-There's a hole in the wall as wide as a road, and {her}'s standing in it by herself. She looks round, once, to see who's coming, and nobody is. She gets the ham up on her shoulder. Her hands aren't good.
+There's a hole in the wall as wide as a road, and {her}'s standing in it by herself. She looks round, once, to see who's coming, and nobody is. She gets the ham up on her shoulder. Her hands are shaking.
 gall: Just you, is it? Well, fair's fair. *Nobody help!*
-And she picks up something to hide behind. It depends who's telling it. I've heard the pub's own door, and a cart wheel, and a rowing boat. She's got something much sillier in mind for after.
+And the captain picks up something to hide behind. It depends who's telling it. I've heard the pub's own door, and a cart wheel, and a rowing boat.
 ? gap
 - stand | Go and stand behind her.
   You walk over all that broken gate and you stand there.
@@ -75,8 +75,8 @@ And up the hill, against all the cheering, comes a bailiff. She's a bunnywoman, 
 thrupp: Are you the lady with the ham? Bailiff Thrupp. I've got your Bill. One gate. Forty pies. One pig, startled. One ham, *misused*.
 her: I saved the *town*!
 thrupp: You did, and it's on there, look, under *mitigating*. It comes to four thousand, one hundred and twelve crowns.
-*Ting.* The Crown's got out. It's fallen over on her foot. So you tell her about it: fifty empty thrones, five to a castle, and one Crown that can't abide anybody.
-thrupp: It won't go back in the box until you've said the Vow. *I'll hold it, and I'll come when I'm called.* You say it to {them}. It wears thin with fighting, so you'll want to come in of an evening, and have your supper, and say it again.
+*Ting.* The Crown's got out. It's fallen over on {her}'s foot. So you tell her about it: fifty empty thrones, five to a castle, and one Crown that can't abide anybody.
+thrupp: It won't go back in the box until you've said the Vow. It's in the small print. *I'll hold it, and I'll come when I'm called.* You say it to whoever's got the hatbox. The Vow wears thin with fighting, so you'll want to come in of an evening, and have your supper, and say it again.
 her: I'll hold it, and I'll come when I'm called. Is that all? Do I get a *hat*?
 It goes gold, right round the rim, like a cup that somebody's filled.
 her: A queen. *Me*. What does a queen *make*?
@@ -116,7 +116,7 @@ ally2: What's it want? Why's it looking at us? Has it got *eyes*?
   her: Nobody said there was a big chair! Is there? Is there a *big chair*?
 - pie | Tell them it probably wants pie.
   They give it some crust. I'm not saying it ate it. I'm saying that there was crust, and later there wasn't.
-  her: That's us, then. That's five of us and a hat that *bites*.
+  her: It's after five *queens*. That's five of us, and a hat that bites.
 ally1: Fine. I'll lead.
 ally2: You couldn't lead a goat to a *cabbage*.
 ally3: Can I say something? I haven't got a plan. I've been walking for days, and I was hoping I'd meet somebody with a plan, and I've met *you lot*.

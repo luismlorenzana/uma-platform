@@ -51,8 +51,8 @@ her: Are you any good with maps?
 - plan | "I've got a port plan. It's old."
   her: How old? It's got a *cinema* on it? Oh, you're going to be useful.
 - fair | "I'm fair."
-  her: Fair'll do. I've got sixty letters, no torch, and a roof I don't like the look of.
-her: It's Dace's round. She can't do it, she's under Noor's floor with her feet up. So I'm doing it. I can't use the ramp, not with this leg, so I'm going over the top. You're my eyes. What's in front of me?
+  her: Fair'll do. I've got no torch, and a roof I don't like the look of.
+her: It's Dace's post round. Sixty letters, and she's under Noor's floor with her feet up. So I'm doing it. I can't use the ramp, not with this light on my leg, so I'm going over the top. You're my eyes. What's in front of me?
 You tell her what the plan says. There's a bridge.
 her: There isn't.
 There's a *covered* bridge, with a kiosk.
@@ -85,7 +85,7 @@ her: I've got one left. It's not got a name on. I wrote it. I wrote it Tuesday, 
   She says it again, to see how it goes. You can hear a pencil.
   her: {name}. Right. That's sixty-one. I'll have to bring it myself.
 There's grey coming up behind the chimneys. She ought to be in.
-her: I don't usually take anyone. On that round. I didn't think that I'd want to. Go to bed, Timetable. You've been up all night with a strange woman.
+her: I don't usually take anyone. Up here. I didn't think that I'd want to. Go to bed, Timetable. You've been up all night with a strange woman.
 @earn tier/friend
 
 # friend-2 | Lap forty
@@ -134,7 +134,10 @@ her: I know. I did the sum, and I sat there for a bit, and then I did a lap.
   her: *Eleven?* You always did count slow.
 She does one stroke on the wall. She does a very small one next to it.
 her: That's yours. Oh, and here. It's got a bit of coffee on it.
-It's an envelope. It's got your name on.
+@if choice/friend-1/letter = name
+  It's an envelope. It's got your name on, in pencil.
+@else
+  It's an envelope. It says *Timetable*, in pencil.
 her: Not while I'm *stood* here! Same time tomorrow, Captain. Bring a lid.
 You open it by hatch nine. It's one line, and the spelling's dreadful. *Dear Timetable. I don't know where you live. I'd like to.*
 
