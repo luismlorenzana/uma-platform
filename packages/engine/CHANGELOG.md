@@ -6,6 +6,7 @@
 
 - Her last scene stays on screen until the fight is ready, in place of a bare spinner, and the fight is read from her first chapter on, so it's usually there already. A small mark shows only if it takes longer than a second and a half.
 - The picker and her page say where she works only when it's hers (`workOf`). Everyone on the borrowed road had the same job under her name.
+- `playFirstScene` accepts a track's own screen for a new tier, such as uma-life 0.6.0's.
 
 ## 0.3.1
 

@@ -50,10 +50,11 @@ export async function playFirstScene({ open, settle, act }: Stage, name = 'Rook'
     const answer = document.querySelector<HTMLButtonElement>('.ue-choices button')
     if (answer) { await settle(340); await act(() => answer.click()); await settle(300) } else await on()
   }
-  const end = await wait('What it gave', () => document.querySelector<HTMLButtonElement>('.ue-earned'))
+  // The shell's own card, or a track's in its place: the one button there is once the scene has gone, with the tier in bold.
+  const end = await wait('What it gave', () => { const [only, more] = scene() || document.querySelector('.ue-wait') ? [] : all<HTMLButtonElement>('.ue-root button'); return only && !more && only.querySelector('b') ? only : undefined })
   const given = end.querySelector('b')?.textContent ?? ''
   await act(() => end.click())
   // Whichever track's main screen it is: something to read, once the card is gone and nothing is loading.
-  const home = await wait('The main screen', () => !document.querySelector('.ue-earned, .ue-scene, .ue-wait') && document.querySelector('.ue-root')?.textContent?.trim())
+  const home = await wait('The main screen', () => !end.isConnected && !document.querySelector('.ue-scene, .ue-wait') && document.querySelector('.ue-root')?.textContent?.trim())
   return { title, leftAt, cameBackAt, end: given, home }
 }
