@@ -1,7 +1,7 @@
 import { TIERS, type HeroineId, type PieceId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState } from 'react'
-import { bondOf, CHANNEL, choosePiece, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, placeOf, readingOf, sinceBirthday, skyOf, spotOf, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
+import { bondOf, CHANNEL, choosePiece, dateOf, DAYS_A_YEAR, eveningWith, freeTonight, hasTier, isHeld, knowsHer, mayMeet, moodOf, nextWith, placeOf, readingOf, sinceBirthday, skyOf, spotOf, STEPS, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
 import { Beads, FACES, Lights, Said } from './bits.js'
 import { piecesOf, say, variant, type Life } from './life.js'
 import { Hull, Wave } from './Ship.js'
@@ -42,6 +42,11 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
   }
   /** Talks for the tier you're in, and the older ones once you've heard those. */
   const talks = async () => {
+    // Each season has a piece of its own, once a year, and life after her ending has a few (UC33, UC65).
+    const { season, day } = dateOf(game, state.day), now_ = hasTier(tier, 'friend') ? (await piecesOf(library, her, 'season', on)).filter((id) => id.endsWith(`/season/${season + 1}`) && state.day - (state.heard[id] ?? -DAYS_A_YEAR) >= day) : []
+    if (now_.length) return now_
+    const after = bond.steps >= STEPS.length ? (await piecesOf(library, her, 'after', on)).filter((id) => !state.heard[id]) : []
+    if (after.length) return after
     const mine = await piecesOf(library, her, `talk/${tier}`, on)
     if (mine.some((id) => !state.heard[id])) return mine
     return (await Promise.all(TIERS.filter((t) => hasTier(tier, t)).map((t) => piecesOf(library, her, `talk/${t}`, on)))).flat()
@@ -101,6 +106,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
             {now.at.doing === 'work' && <button type="button" onClick={() => { moment('play-tick'); setHelping(true) }}>{words.acts.hand}</button>}
             {!to && !friend && state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
             {pocket.map((gift) => <button key={gift} type="button" className="ul-give" onClick={() => { void give(gift) }}>{say(words.gift.give, { what: words.gifts[gift] })}</button>)}
+            {state.plans.some((p) => p.day === state.day && p.heroine === her) && <span className="ul-pinned" role="status">{state.plans.some((p) => p.day === state.day && p.heroine === her && p.as === 'supper') ? words.friends.tonight : words.evening.two}</span>}
             {tonight && <button type="button" onClick={() => { if (act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
           </div>
           <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small><Said>{variant(words.ways[way].say, her, state.day, way)}</Said></button>)}</div>

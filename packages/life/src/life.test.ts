@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, HELD, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
-  raise, readingOf, seat, skyOf, spend, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState,
+  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, TUNINGS, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
 
@@ -283,13 +283,26 @@ describe('her road', () => {
   it('keeps a held Heroine a friend, whatever a pack holds', () => {
     const only: Cast = { ...cast, 'actor-0': { ...cast['actor-0'], held: true, upTo: 'true-love' } }
     const friend = at({ cast: only, bonds: { 'actor-0': bond({ tier: 'friend', steps: 4, together: 9, evenings: 3 }) } })
-    expect(nextWith(friend, 'farm', 'actor-0')).toMatchObject({ step: 'trusted' })
-    expect(nextWith({ ...friend, bonds: { 'actor-0': bond({ tier: 'trusted', steps: 5, together: 9, evenings: 3 }) } }, 'farm', 'actor-0')).toBeUndefined()
+    // Her pack's road goes to True Love, so it's a romance from its first scene, and none of it is offered.
+    expect(nextWith(friend, 'farm', 'actor-0')).toBeUndefined()
+    expect(nextWith({ ...friend, cast: { ...only, 'actor-0': { ...only['actor-0'], upTo: 'trusted' } } }, 'farm', 'actor-0')).toMatchObject({ step: 'trusted' })
     expect(() => go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'out', with: ['actor-0'] })).toThrow()
     // Even a save that somehow says "dating" opens nothing.
     expect(() => go({ ...friend, part: 'evening', bonds: { 'actor-0': DATING } }, { type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 })).toThrow()
     for (let day = 1; day < 90; day++) { expect(waysFor(skyOf(friend, 'farm'), 'actor-0', day)).not.toContain('flirt'); expect(moodOf(skyOf(friend, 'farm'), 'actor-0', day)).not.toBe('soft') }
     expect(go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'supper', with: ['actor-0'] }).evening!.as).toBe('supper')
+  })
+  it('opens her ending with True Love, with nothing more to fill, and life goes on after it', () => {
+    const g = game('farm', { 'actor-0': bond({ tier: 'dating', steps: 6, dates: 5 }) })
+    // Not before it's hers, however it's reached.
+    g.scene('actor-0', 'ending', ['ending']); expect(bondOf(g.state(), 'actor-0').steps).toBe(6)
+    g.scene('actor-0', 'true-love', ['tier/true-love'])
+    expect(nextWith(g.state(), 'farm', 'actor-0')).toMatchObject({ step: 'ending', ready: true, of: 0 })
+    const played = { ...g.state(), bonds: { 'actor-0': { ...g.state().bonds['actor-0']!, steps: STEPS.length } }, part: 'evening' as const }
+    expect(nextWith(played, 'farm', 'actor-0')).toBeUndefined()
+    expect(mayTake(played, 'actor-0', 'date')).toBe(true)
+    // A pack without one doesn't promise one.
+    expect(nextWith({ ...g.state(), cast: { ...cast, 'actor-0': { ...cast['actor-0'], missing: ['ending'] } } }, 'farm', 'actor-0')).toBeUndefined()
   })
   describe('current relationship eligibility (UC68)', () => {
     const ten = [...HELD]
@@ -337,7 +350,17 @@ describe('her road', () => {
       g.send({ type: 'life/cast', cast: { ...cast, [her]: { held: true, upTo: 'trusted' } } })
       expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'trusted', ready: true })
       g.scene(her, 'trusted', ['tier/trusted'])
-      expect(bondOf(g.state(), her).tier).toBe('trusted'); expect(nextWith(g.state(), which, her)).toBeUndefined()
+      expect(bondOf(g.state(), her).tier).toBe('trusted')
+      // Then an ending of her own, some time later, and it's the end of the scenes but not of her.
+      expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'ending', done: 0, of: TUNINGS[which].friendEnding.together, ready: false })
+      const later = { ...g.state(), bonds: { ...g.state().bonds, [her]: { ...g.state().bonds[her]!, together: 5 } } }
+      expect(nextWith(later, which, her)).toMatchObject({ step: 'ending', ready: true })
+      g.scene(her, 'ending', ['ending'])
+      expect(g.state().bonds[her]).toMatchObject({ tier: 'trusted', steps: STEPS.length }); expect(nextWith(g.state(), which, her)).toBeUndefined()
+      g.send({ type: 'life/cast', cast: g.state().cast })
+      expect(nextWith(g.state(), which, her)).toBeUndefined()
+      // Without knowing that her road stops at Trusted, no ending is offered: it might be a romance's.
+      expect(nextWith({ ...later, cast: { ...cast, [her]: { held: true } } }, which, her)).toBeUndefined()
     })
     it.each(GAMES)('%s: ninety days with nobody else in mind end in friendship', (which) => {
       const all = madeCast(40), one = ten[3]!, { ['actor-0']: first, ...others } = all

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useNext } from '@luismlorenzana/uma-engine/react'
+import { levelOf, useNext } from '@luismlorenzana/uma-engine/react'
 
 /** The bond half's moments (definition, "How it feels in the hand"). A real sound under the same name takes over. */
 export type Moment = 'day-turn' | 'morning' | 'visit-open' | 'visit-lands' | 'visit-fine' | 'light-1' | 'light-2' | 'light-3' | 'light-4' | 'plan-pin' | 'supper-sit' | 'bond-grows' | 'hush' | 'door-close' | 'tier' | 'play-tick' | 'play-good' | 'call-in' | 'call-open' | 'gift'
@@ -42,11 +42,12 @@ function ring(notes: Note[], volume: number) {
     }
   } catch { /* No sound on this device. */ }
 }
-/** Sound is parked, on the owner's word (P273). What's built stays, and this is the one line that turns it on again. */
-const SOUND: boolean = false
 const silent = (_: Moment): void => undefined
-/** Drawn in code, at the player's own volume. Asks the engine too, so a real one plays. Silent for now. */
+/**
+ * Drawn in code, at the player's own volume. Asks the engine too, so a real one plays. Sound is parked (P273), so this is silent
+ * until the engine's one switch, `SOUND_ON`, says otherwise.
+ */
 export function useMoments() {
-  const { settings, sound } = useNext()
-  return useMemo(() => (SOUND ? (moment: Moment) => { sound.play(`effect/${moment}`); if (!settings.muted && settings.effects > 0) ring(NOTES[moment], settings.effects) } : silent), [settings.muted, settings.effects, sound])
+  const { settings, sound, hasSound } = useNext(), level = levelOf(settings, 'effect')
+  return useMemo(() => (hasSound ? (moment: Moment) => { sound.play(`effect/${moment}`); if (level > 0) ring(NOTES[moment], level) } : silent), [hasSound, level, sound])
 }

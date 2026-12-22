@@ -17,6 +17,8 @@ import { Wheel } from './Wheel.js'
  * closed halfway through a date opens on that date.
  */
 export default function Home() {
+  // The tier's screen is the one that mustn't open on a spinner, so it's fetched while there's nothing to wait for.
+  useEffect(() => { const idle = setTimeout(() => { void import('./Tier.js').catch(() => undefined) }, 1200); return () => clearTimeout(idle) }, [])
   const it = useLife(), { state, story, view, save, go, path, play, act } = it
   const ready = useCast(it)
   const [turning, setTurning] = useState<'day' | 'evening'>()

@@ -131,7 +131,9 @@ export const habitOf = (heroine: HeroineId, what: string, where: string): string
 /** The steps that earn a tier. The two between Friend and Trusted don't. */
 export const TIERS_BY_STEP: Partial<Record<RoadStep, Tier>> = { met: 'met', 'friend-1': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
 /** Scenes that keep the tier they're in still belong to it, so a road that stops at Friend stops before `trusted`. */
-const NEEDS: Record<RoadStep, Tier> = { met: 'met', 'friend-1': 'friend', 'friend-2': 'friend', 'friend-3': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
+const NEEDS: Record<RoadStep, Tier> = { met: 'met', 'friend-1': 'friend', 'friend-2': 'friend', 'friend-3': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love', ending: 'true-love' }
+/** What a step asks for. A friend and no more has no courtship on her road, and her ending asks only for her trust (UC68). */
+const needs = (step: RoadStep, held: boolean): Tier | undefined => (!held ? NEEDS[step] : step === 'courtship' || step === 'true-love' ? undefined : step === 'ending' ? HELD_TIER : NEEDS[step])
 
 const ABOARD = STEPS.indexOf('friend-2'), COURTSHIP = STEPS.indexOf('courtship')
 
@@ -146,9 +148,13 @@ export interface NextWithHer {
 }
 /** What's next on her road. Nothing when it's all behind you, or when nothing more is written for her. */
 export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], heroine: HeroineId): NextWithHer | undefined {
-  const bond = bondOf(state, heroine), entry = state.cast[heroine], step = STEPS.find((s, i) => i >= bond.steps && !entry?.missing?.includes(s))
-  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, NEEDS[step])) || (isHeld(state.cast, heroine) && !hasTier(HELD_TIER, NEEDS[step]))) return undefined
-  const pace = TUNINGS[game].pace[step]
+  const bond = bondOf(state, heroine), entry = state.cast[heroine], held = isHeld(state.cast, heroine), step = STEPS.find((s, i) => i >= bond.steps && needs(s, held) && !entry?.missing?.includes(s))
+  // A road that goes past Trusted was written as a romance from its first scene, so none of it is hers. And her ending has to be
+  // a friendship's, which only a road that stops at Trusted has.
+  if (held && entry?.upTo && !hasTier(HELD_TIER, entry.upTo)) return undefined
+  if (held && step === 'ending' && entry?.upTo !== HELD_TIER) return undefined
+  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, needs(step, held)!))) return undefined
+  const pace = held && step === 'ending' ? TUNINGS[game].friendEnding : TUNINGS[game].pace[step]
   const [have, of] = pace.dates ? [bond.dates, pace.dates] : [bond.together, pace.together]
   const done = Math.min(have, of)
   // In Uma Cyberpunk `friend-2` is when she comes aboard (UC66). Everything after it happens on the ship.
@@ -315,7 +321,7 @@ function plan(state: LifeState, wanted: Plan, world: World): LifeState {
 
 /** Whatever a scene, an older save or another pack gave a held Heroine, she's a friend: no tier past Trusted, and nothing planned. */
 function asFriends(state: LifeState): LifeState {
-  const past = Object.entries(state.bonds).filter(([id, b]) => isHeld(state.cast, id) && (b.night !== undefined || b.dates > 0 || b.steps > COURTSHIP || (b.tier && !hasTier(HELD_TIER, b.tier))))
+  const past = Object.entries(state.bonds).filter(([id, b]) => isHeld(state.cast, id) && (b.night !== undefined || b.dates > 0 || (b.steps > COURTSHIP && b.steps < STEPS.length) || (b.tier && !hasTier(HELD_TIER, b.tier))))
   const plans = state.plans.filter((p) => p.as === 'supper' || !isHeld(state.cast, p.heroine)), out = state.evening && (state.evening.as === 'date' || state.evening.as === 'out') && state.evening.with.some((id) => isHeld(state.cast, id))
   const woke = state.morning && isHeld(state.cast, state.morning.heroine)
   if (!past.length && plans.length === state.plans.length && !out && !woke) return state
@@ -436,7 +442,7 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
   }
   // A road scene counts when it gave what it's for. "Not yet" leaves everything as it was, and she can be asked again.
   const step = STEPS.indexOf(name as RoadStep), wants = TIERS_BY_STEP[name as RoadStep]
-  if (step >= 0 && step >= bond.steps && (!wants || hasTier(after.tier, wants))) after = { ...after, steps: step + 1, together: 0, evenings: 0 }
+  if (step >= 0 && step >= bond.steps && (!wants || hasTier(after.tier, wants)) && (name !== 'ending' || nextWith(next, world.game, heroine)?.step === 'ending')) after = { ...after, steps: step + 1, together: 0, evenings: 0 }
   const bonds = after === bond ? next.bonds : { ...next.bonds, [heroine]: after }
   // Her whole five comes aboard together: when their chapters say so, or in the scene where you finally meet.
   const came = earned.includes('fact/aboard') || (world.game === 'cyberpunk' && name === 'friend-2'), party = next.cast[heroine]?.party

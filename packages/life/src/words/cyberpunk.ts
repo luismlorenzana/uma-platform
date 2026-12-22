@@ -63,7 +63,7 @@ export const cyberpunk: Words = {
     outing: 'A whole watch, and neither of you did a thing. The log’s put it down as *maintenance*.',
     birthday: 'You say it. *Log:* happy birthday. “It’s *programmed* to,” says {her}. The log says that it isn’t.',
   },
-  steps: { met: 'hello', 'friend-1': 'something she wants a hand with', 'friend-2': 'a ship at her door, and it’s yours', 'friend-3': 'somewhere on board that she goes', trusted: 'something that she hasn’t told the log', courtship: 'a question', 'true-love': 'a promise' },
+  steps: { met: 'hello', 'friend-1': 'something she wants a hand with', 'friend-2': 'a ship at her door, and it’s yours', 'friend-3': 'somewhere on board that she goes', trusted: 'something that she hasn’t told the log', courtship: 'a question', 'true-love': 'a promise', ending: 'somewhere to be, and she wants you there' },
   threads: {
     road: '{her} has something for you',
     aboard: 'The ship’s there. {her} is looking for whoever’s driving',
@@ -154,6 +154,7 @@ export const cyberpunk: Words = {
   },
   ashore: { title: 'Ashore', line: 'In port till morning, at {port}' },
   friends: {
+    tier: { friend: { battle: 'One strip of her {bar}, and she’s got something for you', you: 'You’ll know what sort of watch she’s had, and there’s a seat kept for you in the mess.' }, trusted: { battle: 'Two strips, and she’s got another', you: 'You’ll know why. She’s stopped saying “fine”, and she’s started telling you when you’re wrong.' } },
     landed: { 'worn-out': ['She slides down the wall and sits there. “Don’t get up,” says {her}. You both have your feet in the corridor for a while.', 'She gives you her mug to hold, and slides down the wall. “Two minutes,” says {her}. It’s eleven. You don’t say so.'], elsewhere: ['It’s a while before she says anything. When she does, it’s all of it, and it’s mostly about a bicycle.', '“It’s the smell of rain,” says {her}. “I can’t remember if it comes before or after.” You work it out between you. It’s both.'], restless: ['She grins at you. It’s the first time that she’s stood still all day.', '“Show me,” says {her}. It’s only a hatch that you’ve never opened. It’s the best hatch that either of you’s ever seen.'] },
     spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* Morale, one of four. It goes up with company, and it goes down in a fight. The log recommends friends.', yours: 'That’s three times now. The log’s given it a name.', tonight: 'Supper’s on the bill, tonight',
   },
@@ -165,6 +166,13 @@ export const cyberpunk: Words = {
   },
   spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* Morale, one of four. It goes up with company, and it goes down in a fight. The log recommends company.',
   waits: { evening: 'She’d like a night with you first', aboard: 'When the ship reaches her' },
+  tier: {
+    met: { you: '*Log:* one contact added. She’s in the crew book, in pencil.' },
+    friend: { battle: 'One strip of her {bar}, and she’s got something for you', you: 'You’ll know what sort of watch she’s had, and she’ll spend a free one with you. *Log:* noted.' },
+    trusted: { battle: 'Two strips, and she’s got another', you: 'You’ll know why. She’s stopped saying “fine”.' },
+    dating: { battle: 'Three strips, and she’s somebody to get home to', you: 'Any night’s yours to ask for, or hers. She’ll tell you how she is before the log does.' },
+    'true-love': { battle: 'All four. *Log:* clear the deck', you: '*Log:* no further entries required. She’s got somewhere to be, and she wants you there.' },
+  },
   channel: {
     tells: {
       sunny: ['She’s humming. She’s forgotten that the line’s open.', 'She’s said good evening before the click’s finished.'],

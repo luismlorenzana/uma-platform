@@ -1,5 +1,17 @@
 # @luismlorenzana/uma-life
 
+## 0.6.0
+
+### Minor Changes
+
+- **Needs uma-engine 0.3.0.** Life shows a new tier itself, through the engine's `earned`: light pours into her frame, the next mark
+  sets, and she says what it means in a fight. On the friendship route (UC68) there are three marks, and nothing past Trusted.
+- Her ending is on her road: at once after True Love, and some time after Trusted for a friend (LF35). Then `after` pieces join her
+  talks, and `season` pieces come round once a year.
+- The friendship route (UC68) is offered in full, and a road that has a courtship in it never is where courtship is unavailable.
+- Every moment reads in silence: the day turns with shutters and a sunrise, a gold day clunking under the pointer, or a strip that
+  lights the ship; and a plan says so where you made it. Sound follows the engine's one switch.
+
 ## 0.5.1
 
 ### Patch Changes

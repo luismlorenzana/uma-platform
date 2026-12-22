@@ -1,6 +1,7 @@
 import type { Game } from '@luismlorenzana/uma-engine'
 import type { TieLevel } from '../today.js'
 import type { DateKind, DayMood, RoadStep, Way } from '../tuning.js'
+import type { Tier } from '@luismlorenzana/uma-engine'
 import type { Weather } from '../world.js'
 import { cyberpunk } from './cyberpunk.js'
 import { farm } from './farm.js'
@@ -59,14 +60,16 @@ export interface Words {
   wagers?: { list: readonly { bet: string; you: string; her: string }[]; you: string; her: string; paid: string }
   /** Uma Cyberpunk's shore leave. */
   ashore?: { title: string; line: string }
-  /** For portrayals with current relationship content restrictions (UC68). */
-  friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string }
+  /** For portrayals with current relationship content restrictions (UC68): these take over wherever a line could be read another way. */
+  friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string; tier: Pick<Record<Tier, { battle?: string; you: string }>, 'friend' | 'trusted'> }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   held: { none: string; noneLine: string; friend: string; friendLine: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
   first?: Record<'time' | 'line' | 'ring' | 'go' | 'done', string>
   spark: string
   waits: { evening: string; aboard: string }
+  /** What a new tier means: in a fight, by her lights, and between the two of you. */
+  tier: Record<Tier, { battle?: string; you: string }>
   /** Uma Quest's mornings: which town, and who walks there with you. */
   road?: Record<'ask' | 'beside' | 'alone' | 'go' | 'nobody' | 'to' | 'here', string> & { lines: readonly string[]; towns: Record<string, readonly [string, string]> }
   /** On her channel, before the ship reaches her: these take over. */
@@ -81,7 +84,7 @@ export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | '
 const WORDS: Record<Game, Words> = { farm, quest, cyberpunk }
 export const wordsOf = (game: Game): Words => WORDS[game]
 /** The same words, for a friend. What's said down a line already suits one, so only what's said in a room changes. */
-export const asFriends = (words: Words, air = false): Words => ({ ...words, ...(!air && { landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark }), evening: { ...words.evening, yours: words.friends.yours } })
+export const asFriends = (words: Words, air = false): Words => ({ ...words, ...(!air && { landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark }), evening: { ...words.evening, yours: words.friends.yours }, tier: { ...words.tier, ...words.friends.tier } })
 /** The same words as they're said down a line. */
 export function onAir(words: Words): Words {
   const { channel } = words
