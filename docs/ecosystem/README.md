@@ -22,9 +22,8 @@
   to the private Platform storage the games read ([art authoring](art-authoring.md)).
 - **Four things ship separately:** code, story, art and master data. A game's story goes live only with an accepted
   story receipt and a separate art approval ([releases](delivery.md)).
-- **Two things at once:** the [rebuild](program.md), a new edition of all three games on one engine, played with stand-in story and
-  art; and the two-party release, the first real stories to fill it: the same ten women, from first meeting to ending
-  ([initiatives](initiatives.md)).
+- **Release priority.** Parties 1 and 2 come first in all three games. The [shared-engine rebuild](program.md) is paused under
+  P276. Current release work is tracked in [initiatives](initiatives.md).
 
 ## How it flows
 

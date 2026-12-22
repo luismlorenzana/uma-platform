@@ -76,10 +76,22 @@ them; `BOOK.json` maps them.
 | **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs`, `rl-check.mjs`, `uc43-check.mjs` |
 | **Slice tool** | `kit/nb2-slice.mjs` | `kit/qs1-slice.mjs` | `kit/uc43-slice.mjs` |
 | **Receipts** | Four accepted | Five accepted | UC43 accepted; one older slice superseded |
-| **Read it** | The Valley preview, http://127.0.0.1:4325, shows the frozen old book; the new book has no Sandbox yet | http://127.0.0.1:4322 | http://127.0.0.1:4326/cyberpunk/ |
+| **Read it** | The [Farm Sandbox](http://127.0.0.1:4322/farm/) | The [Quest Sandbox](http://127.0.0.1:4322/quest/) | The [Cyberpunk Sandbox](http://127.0.0.1:4322/cyberpunk/) |
 | **Snapshots** | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
 
 Snapshots go to `gs://uma-platform-authoring`.
+
+### Working canon manuscripts
+
+Use the shared `uma-story-authoring/content` directory for current authoring. From a Story Authoring checkout,
+`pnpm canon:check-books` checks all 200 current names and Soul IDs against each game's actual working text and
+registers. Linked worktrees resolve the owning checkout's authoring tree. Set `UMA_STORY_CONTENT` to select another tree.
+
+The verified private checkpoint is
+`gs://uma-platform-authoring/authoring/story-canon/working/canon-r2-working-20261222t211340z/index.json`.
+It lists the three manuscript backups and the reader Git bundle, with content checksums. This is a working-draft
+checkpoint. The release table below is the authority for accepted game editions and their selectors. Historical
+review indexes can still use earlier labels. Check their revision before treating a finding as current.
 
 ## How a packet runs
 

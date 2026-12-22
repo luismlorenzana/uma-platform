@@ -26,17 +26,17 @@
 
 ## One moment, three ways
 
-The same beat in each world: **the way is shut, someone wants a price, and Almond Eye answers.** These are models written
+The same beat in each world: **the way is shut, someone wants a price, and Vera Reedgate answers.** These are models written
 for this page. They aren't story text, and no book uses them.
 
 <div class="trio">
-<div class="office farm"><div class="kicker">Uma Farm · the market lane</div><p>The riders' club has parked eleven motorcycles across the market lane, polished, in order of size. Their owner is sitting on the last one in a coat worth more than the street.</p><p>“Mayor,” she says. “Lovely morning. I'm told you can be bought with breakfast.”</p><p>“That's slander,” says Almond Eye. One ear goes flat. “It was a very good breakfast, and you weren't invited.”</p><p>You look at the permit in your hand. It says <i>no vehicles</i>. Under that is a small drawing of a motorcycle, crossed out, because last year somebody argued.</p><p>“Eleven bikes. That's eleven stalls.” Almond Eye leans in until you can smell the oranges she's been inspecting. “Say something official. I like it when you do that.”</p></div>
-<div class="office quest"><div class="kicker">Uma Quest · the toll bridge</div><p>The orc on the bridge is seven feet tall and wearing most of a breastplate.</p><p>“Toll!” she says happily. “One coin, one kiss or one fall.”</p><p>“We haven't got a coin.”</p><p>“I was <i>hoping</i> you'd say that.”</p><p>You turn round for advice. Behind you, four grown women are already holding Almond Eye's coat, her boots and her lunch. Somebody is taking bets. Somebody, and you will find out who, has bet on the orc.</p><p>Almond Eye rolls up a sleeve that was never going to stay up. “If I win, we cross, and you buy supper.”</p><p>“And if I win?”</p><p>“Then you've met me,” she says, “and you still buy supper.”</p><p>The Empty Crown gives one small, unhelpful ring.</p></div>
-<div class="office cyber"><div class="kicker">Uma Cyberpunk · the gate</div><p>“Gate's down,” says Almond Eye. “There's a woman behind it with a list.”</p><p>“Long list?” That's Danjin.</p><p>“We're on it.”</p><p>“Spelled right?”</p><p>“No.”</p><p>The lieutenant comes through the speaker, clean as a form. “Registered crews may pass. Unregistered crews may register.”</p><p>Nicole laughs once, the short one. “How much?”</p><p>“One of you. Until the next bell.”</p><p>Nobody on the channel says anything. You count five of them breathing.</p><p>“Captain,” says Almond Eye. “That's my street behind her. I'd like to be rude.”</p></div>
+<div class="office farm"><div class="kicker">Uma Farm · the market lane</div><p>The riders' club has parked eleven motorcycles across the market lane, polished, in order of size. Their owner is sitting on the last one in a coat worth more than the street.</p><p>“Mayor,” she says. “Lovely morning. I'm told you can be bought with breakfast.”</p><p>“That's slander,” says Vera Reedgate. One ear goes flat. “It was a very good breakfast, and you weren't invited.”</p><p>You look at the permit in your hand. It says <i>no vehicles</i>. Under that is a small drawing of a motorcycle, crossed out, because last year somebody argued.</p><p>“Eleven bikes. That's eleven stalls.” Vera Reedgate leans in until you can smell the oranges she's been inspecting. “Say something official. I like it when you do that.”</p></div>
+<div class="office quest"><div class="kicker">Uma Quest · the toll bridge</div><p>The orc on the bridge is seven feet tall and wearing most of a breastplate.</p><p>“Toll!” she says happily. “One coin, one kiss or one fall.”</p><p>“We haven't got a coin.”</p><p>“I was <i>hoping</i> you'd say that.”</p><p>You turn round for advice. Behind you, four grown women are already holding Vera Reedgate's coat, her boots and her lunch. Somebody is taking bets. Somebody, and you will find out who, has bet on the orc.</p><p>Vera Reedgate rolls up a sleeve that was never going to stay up. “If I win, we cross, and you buy supper.”</p><p>“And if I win?”</p><p>“Then you've met me,” she says, “and you still buy supper.”</p><p>The Empty Crown gives one small, unhelpful ring.</p></div>
+<div class="office cyber"><div class="kicker">Uma Cyberpunk · the gate</div><p>“Gate's down,” says Vera Reedgate. “There's a woman behind it with a list.”</p><p>“Long list?” asks the scout.</p><p>“We're on it.”</p><p>“Spelled right?”</p><p>“No.”</p><p>The lieutenant comes through the speaker, clean as a form. “Registered crews may pass. Unregistered crews may register.”</p><p>The quartermaster laughs once, the short one. “How much?”</p><p>“One of you. Until the next bell.”</p><p>Nobody on the channel says anything. You count five of them breathing.</p><p>“Captain,” says Vera Reedgate. “That's my street behind her. I'd like to be rude.”</p></div>
 </div>
 
 **What changes:** who tells it, how long the lines run, where the joke sits, and what the foe thinks she's doing. **What
-doesn't:** Almond Eye. She counts, she'd rather win than wait, and she answers first in all three.
+doesn't:** Vera Reedgate. She counts, she'd rather win than wait, and she answers first in all three.
 
 ## Side by side
 
@@ -67,7 +67,7 @@ Three things make a line, in this order:
 2. **The book.** The narrator, the pace and the kind of joke, from this page.
 3. **The moment.** A joke at a funeral is a choice, so make it one.
 
-| Almond Eye | Uma Farm | Uma Quest | Uma Cyberpunk |
+| Vera Reedgate | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **Always** | She measures before she moves, she likes to be first, and she wants no audience for anything that matters | The same | The same |
 | **So here** | She corrects your awning in front of the whole market, then asks you out where nobody can hear | She takes the bet, wins it with a crowd cheering, and hides behind the boat to ask for a walk | She calls the distance, gives the order, and waits until the channel's closed |
@@ -93,7 +93,7 @@ scene, someone disagrees, someone's distracted, and someone says the thing the o
 
 | Book | Scene | What it gets right |
 |---|---|---|
-| **Uma Farm** | Almond Eye's first meeting on her Home route (`1129`, `first`) | Short lines, a real argument, and a flirt inside a correction |
+| **Uma Farm** | Vera Reedgate’s first meeting on her Home route | Short lines, a real argument, and a flirt inside a correction |
 | **Uma Quest** | `tuskbridge-plan` and `blushmill-plan` | Showing off and dares in the first, a foe who can flirt in the second |
 | **Uma Cyberpunk** | `ne-p01-lieutenant` | A foe whose threat is paperwork, and answers that refuse it |
 
