@@ -97,7 +97,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const { library } = content
   const read: ReadFile = content.sample ? sample.read : files.read
   const people = new Map<string, Person>(), places = new Map<string, Place>()
-  const about: About = { game, hasSound, person: (id) => people.get(id), place: (id) => places.get(id), friendsOnly: (id) => library.friendsOnly(id) }
+  const about: About = { game, hasSound, person: (id) => people.get(id), place: (id) => places.get(id), restrictsCourtship: (id) => library.restrictsCourtship(id) }
   // A track's pictures or sounds that won't load leave the rest, and the plain card.
   const drawn = Promise.all(extensions.map((e) => e.layers?.(about).catch((error: unknown) => { console.error(`Loading ${e.id}:`, error); return undefined })))
   const layers = await Promise.all(library.layers.map((l) => Promise.all([l.art().catch(() => undefined), hasSound ? l.sound().catch(() => undefined) : undefined])))
@@ -105,7 +105,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   const art = artResolver([
     ...layers.flatMap(([index]) => (index ? [indexLayer(index, (path) => path)] : [])),
     ...extensions.flatMap((e, i) => [...(extra[i]?.art ?? []), ...(e.art ?? [])]),
-  ], { friendsOnly: about.friendsOnly })
+  ], { restrictsCourtship: about.restrictsCourtship })
   const sound = !hasSound ? SILENT : createSound([...layers.flatMap(([, index]): SoundLayer[] => (index ? [{ index, read }] : [])), ...extra.flatMap((e) => e?.sounds ?? [])])
   await Promise.all(([['person', people], ['place', places]] as const).map(async ([kind, into]) => {
     for (const row of await library.list(kind).catch(() => [])) {

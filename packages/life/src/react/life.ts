@@ -1,5 +1,5 @@
-import { bondOf, DATE_KINDS, DAY_MOODS, isHeld, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
-import type { HeroineId, Library, PieceId, PieceKinds, StoryState } from '@luismlorenzana/uma-engine'
+import { bondOf, DATE_KINDS, DAY_MOODS, isCourtshipRestricted, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
+import { requiresCourtship, type HeroineId, type Library, type PieceId, type PieceKinds, type StoryState } from '@luismlorenzana/uma-engine'
 import { heroinesOf, useNext } from '@luismlorenzana/uma-engine/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hash } from '../dice.js'
@@ -9,8 +9,6 @@ declare module '@luismlorenzana/uma-engine' {
   interface Person { area?: string; job?: string; ties?: HeroineId[] }
   // The stand-in story's own shapes, word for word: TypeScript refuses two that differ.
   interface PieceKinds {
-    /** Women a pack keeps out of the bond half, and the few pieces they do get. */
-    hold: { heroines: string[]; serves: string[]; why: string }
     /** How she is today: two things you'd notice, why, and how she'd say it once you're together. */
     tell: { see: [string, string]; why: string; told: string }
     /** A small story about two of them, a line a day. */
@@ -27,7 +25,7 @@ export function useLife() {
   const away = useCallback((id: HeroineId | undefined) => game === 'cyberpunk' && !!id && !!state && !bondOf(state, id).aboard, [game, state])
   const friends = useMemo(() => [asFriends(words), asFriends(air, true)] as const, [words, air])
   /** What's said to her: down the line, and only ever as a friend when that's what she is. */
-  const wordsFor = useCallback((id: HeroineId | undefined) => (id && isHeld(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
+  const wordsFor = useCallback((id: HeroineId | undefined) => (id && isCourtshipRestricted(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
   const name = useCallback((id: HeroineId | undefined) => { const p = id ? next.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [next.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   /** Her own tells once her part is open, and the street's news. The book's lines until then, and whenever a pack has none. */
   const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly Paper[]>()
@@ -94,46 +92,36 @@ async function newsIn(library: Library): Promise<Paper[] | undefined> {
   return all.length ? all : undefined
 }
 
-const ROMANCE = /^heroine\/[^/]+\/(?:courtship|true-love|date\/|talk\/(?:dating|true-love)|perk\/(?:dating|true-love))/
-/** A courtship scene in any layer makes this character’s scenes ineligible for this portrayal. */
-async function friendly(library: Library, id: HeroineId): Promise<boolean> {
+/** A restricted portrayal can use its own social scenes when it has a meeting and a neutral road. */
+async function hasSocialRoad(library: Library, id: HeroineId): Promise<boolean> {
   const part = `heroine/${id}`
   if (!(await library.list(part).catch(() => [])).some((r) => r.id === `${part}/met`)) return false
   for (const layer of library.layers) if (Object.hasOwn(layer.pack.parts, part)) {
     const road = await layer.part(part).catch(() => undefined)
-    if (!road || [...road.keys()].some((piece) => ROMANCE.test(piece))) return false
+    if (!road || [...road.keys()].some((piece) => requiresCourtship(piece.slice(part.length + 1)))) return false
   }
   return true
 }
 
-/**
- * Everyone who's held, and whether her own part has a first meeting in it. The pack's `serves` says only what she gets of the
- * road for every portrayal. Use each character’s authored scenes when eligible (UC68).
- */
-export async function heldIn(library: Library, ids: readonly HeroineId[]): Promise<Map<HeroineId, boolean>> {
-  const rows = await library.list('hold').catch(() => []), held = new Map<HeroineId, boolean>()
-  for (const row of rows) {
-    const data = (await library.find(row.id, 'hold').catch(() => undefined))?.data
-    for (const id of data?.heroines ?? []) held.set(id, false)
-  }
-  await Promise.all(ids.filter((id) => held.has(id)).map(async (id) => held.set(id, await friendly(library, id))))
-  return held
+export async function restrictedCast(library: Library, ids: readonly HeroineId[]): Promise<Map<HeroineId, boolean>> {
+  const restricted = ids.filter((id) => library.restrictsCourtship(id))
+  return new Map(await Promise.all(restricted.map(async (id) => [id, await hasSocialRoad(library, id)] as const)))
 }
 
 /** Tells the rules who's in the pack, once, and opens each woman's own part when you meet her. */
 export function useCast({ library, person, state, act, save, refresh, setPapers }: Life) {
   const ids = useMemo(() => heroinesOf(library), [library])
-  const [held, setHeld] = useState<Map<HeroineId, boolean>>()
-  useEffect(() => { let here = true; void heldIn(library, ids).then((found) => { if (here) setHeld(found) }); return () => { here = false } }, [library, ids])
+  const [restricted, setRestricted] = useState<Map<HeroineId, boolean>>()
+  useEffect(() => { let here = true; void restrictedCast(library, ids).then((found) => { if (here) setRestricted(found) }); return () => { here = false } }, [library, ids])
   useEffect(() => { let here = true; void newsIn(library).then((found) => { if (here) setPapers(found) }); return () => { here = false } }, [library, setPapers])
-  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === held.has(id) && (!held.has(id) || !!state.cast[id]!.unwritten === !held.get(id)))
+  const told = !!state && !!restricted && ids.every((id) => state.cast[id] && !!state.cast[id]!.courtshipRestricted === restricted.has(id) && (!restricted.has(id) || !!state.cast[id]!.unwritten === !restricted.get(id)))
   useEffect(() => {
-    if (!state || !save || !ids.length || !held || told) return
+    if (!state || !save || !ids.length || !restricted || told) return
     act({ type: 'life/cast', cast: Object.fromEntries(ids.map((id) => {
-      const p = person(id), { held: _, unwritten: __, ...was } = state.cast[id] ?? {}
-      return [id, { ...was, ...(held.has(id) && { held: true as const, ...(!held.get(id) && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
+      const p = person(id), { courtshipRestricted: _, unwritten: __, ...was } = state.cast[id] ?? {}
+      return [id, { ...was, ...(restricted.has(id) && { courtshipRestricted: true as const, ...(!restricted.get(id) && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
     })) })
-  }, [ids, state, save, person, act, held, told])
+  }, [ids, state, save, person, act, restricted, told])
   // Whoever you've only just met, and the dozen you saw last. The rest are read when you go to them, so a save that knows
   // everyone doesn't open two hundred parts at once.
   const met = state && told ? Object.keys(state.bonds).filter((id) => state.bonds[id]!.tier && state.cast[id]).sort((a, b) => (state.bonds[b]!.seen ?? 0) - (state.bonds[a]!.seen ?? 0)) : []

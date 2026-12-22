@@ -234,7 +234,7 @@
    "id": "battle-rules",
    "area": "rpg",
    "name": "Elements, Dazzle and Kindle",
-   "should": "Persona-style: hit a weakness, act again, all strike together (UC31)",
+   "should": "Hit a weakness, act again, all strike together (UC31)",
    "grade": 3,
    "gap": 1,
    "now": "Weakness, Dazzle, Kindle, Focus and the lantern all worked in a fight.",

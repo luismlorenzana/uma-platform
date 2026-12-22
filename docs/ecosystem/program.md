@@ -50,7 +50,7 @@ What each RPG aims at, from the [canon](../canon/pages/combat.md) and [flavor](.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **The feel** | Persona-style: hit a weakness and go again, pass the turn, all strike together, friends who power it | Octopath-style: shields and Breaks, points saved for one big turn, jobs, roads and towns in HD-2D | Front Mission and Triangle Strategy: rigs that break part by part, on a grid with height and facing |
+| **The feel** | Hit a weakness and go again, pass the turn, all strike together, friends who power it | Shields and Breaks, points saved for one big turn, jobs, roads and towns in HD-2D | Turn-based tactics: rigs that break part by part, on a grid with height and facing |
 | **Where you play it** | The Hollow: a city's grey mirror, explored by night | Roads, towns, dungeons and castles | Missions on the ground, and the ship's bridge |
 
 ## The first ten minutes

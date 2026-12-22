@@ -24,15 +24,14 @@ export * from './slots.js'
 export { PLACE_KINDS, saysPlace, type PlaceKind } from './draw/place.js'
 export { artQueue, queueMarkdown, type QueueRow } from './queue.js'
 
-/** Who someone is, when the game knows: her own colours, which people she is, and whether her story is a friendship only. */
+/** Who someone is, when the game knows: her own colours, which people she is, and the eligibility of her portrayal. */
 export interface Known {
   theme?: Theme
   people?: SpriteRequest['people']
   /**
-   * No romance for her. She's never drawn on a date, at a wedding, in swimwear or in sleepwear, whatever a screen asks: she
-   * gets her day clothes, and a moment among friends. Current content eligibility (UC68) is enforced in this layer.
+   * Apply the current portrayal eligibility policy (UC68). Restricted relationship artwork resolves to shared scenes.
    */
-  friendsOnly?: boolean
+  courtshipRestricted?: boolean
 }
 export interface StandInOptions extends Known {
   game: Game
@@ -71,7 +70,7 @@ const PARTY_ARMS: Readonly<Record<Game, readonly Weapon[]>> = { farm: ['wand', '
 export const usualWeapon = (game: Game, id: string): Weapon => chooser('arms/' + id).pick(PARTY_ARMS[game])
 
 /** The slot she's drawn for. The layer honours the eligibility list together with the game’s own restrictions. */
-const kept = (slot: ArtSlot, o: StandInOptions): ArtSlot => (o.friendsOnly || o.known?.(slot.subject)?.friendsOnly ? friendly(slot) : slot)
+const kept = (slot: ArtSlot, o: StandInOptions): ArtSlot => (o.courtshipRestricted || o.known?.(slot.subject)?.courtshipRestricted ? friendly(slot) : slot)
 /** The stand-in story's townsfolk, by id. A game's own `known` comes first. */
 const TOWN: Readonly<Record<string, SpriteRequest['people']>> = { ockley: 'elf', tibbett: 'dryad', crake: 'elf', bristow: 'orc', teacher: 'siren', steward: 'human', chandler: 'human', thrupp: 'rabbit', gall: 'orc', landlady: 'human', reeve: 'human', harpy: 'harpy', 'player-queen': 'human', hill: 'dragon', dace: 'human', noor: 'human', cook: 'human', constable: 'human', noodles: 'human', docker: 'human' }
 /** Speakers that aren't anyone: a loudspeaker, a recorder. */
@@ -122,7 +121,7 @@ function paint(slot: ArtSlot, o: StandInOptions): StandIn {
       if (RABBLE.test(slot.subject)) return of(address(rabble(o, slot.subject, face, tag)), k.frame.width, k.frame.height)
       return face ? of(address(expression(sitterOf(o, slot.subject, look, mood), o.mark === false ? '' : corner(192))), 192, 192) : of(address(portrait(sitterOf(o, slot.subject, look, mood), o.backdrop === false ? '' : tag, { backdrop: o.backdrop ?? true })), PORTRAIT.width, PORTRAIT.height, o.backdrop === false)
     }
-    case 'splash': { const theme = o.theme ?? o.known?.(slot.subject)?.theme; return of(address(splash({ game: o.game, subject: slot.subject, name: slot.look ?? '', ...(theme ? { theme } : {}), ...(slot.mood ? { mood: slot.mood } : {}), sitter: (look, mood) => sitterOf(o, slot.subject, look, mood), others: (o.with ?? []).map((id) => { const { theme: _own, people: _hers, friendsOnly: _kept, ...rest } = o; return sitterOf(rest, id, 'spring', 'happy') }) }, tag)), PLACE.width, PLACE.height) }
+    case 'splash': { const theme = o.theme ?? o.known?.(slot.subject)?.theme; return of(address(splash({ game: o.game, subject: slot.subject, name: slot.look ?? '', ...(theme ? { theme } : {}), ...(slot.mood ? { mood: slot.mood } : {}), sitter: (look, mood) => sitterOf(o, slot.subject, look, mood), others: (o.with ?? []).map((id) => { const { theme: _own, people: _hers, courtshipRestricted: _kept, ...rest } = o; return sitterOf(rest, id, 'spring', 'happy') }) }, tag)), PLACE.width, PLACE.height) }
     case 'place': { const told = o.placeOf?.(slot.subject), kind = o.as ?? (told ? isPlaceKind(told) ? told : saysPlace(slot.subject) ? undefined : placeKind(o.game, told) : undefined); return of(address(place({ game: o.game, id: slot.subject, ...(kind ? { kind } : {}), hour: hourOf(`${slot.look ?? ''}`, /hollow|breach/.test(slot.subject) ? 'hollow' : 'day'), weather: weatherOf(slot.look) }, tag)), PLACE.width, PLACE.height) }
     case 'map': return of(address(map(o.game, slot.look ? `${slot.subject}-${slot.look}` : slot.subject, tag)), PLACE.width, PLACE.height)
     case 'sprite': return walker(o, slot)

@@ -172,7 +172,7 @@ Run in `uma-platform`.
 | Command | What it does |
 |---|---|
 | `pnpm ranker:pull` | Mirrors the live Ranker to content/authoring/ranker |
-| `pnpm ranker:authoring` | Writes the cast handoff into the story and art repos |
+| `pnpm ranker:pull --neutral` | Mirrors the canon roster and release bindings for Story and Art Authoring |
 | `node scripts/ranker/roster-coverage.mjs [story-content]` | Counts official, DLC, excluded, outfit, enemy and cast coverage from a Ranker plan on stdin |
 | `node scripts/ranker/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
 | `node scripts/ranker/install-initial-roster.mjs --story-content <books> --names <drafts>` | Checks first-install coverage. The explicit --install flag performs the create-only install |

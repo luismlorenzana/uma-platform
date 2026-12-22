@@ -49,7 +49,7 @@
   Losing never costs you anything that lasts, and one level serves all 200. A day is four small visits and one evening, and every
   season has one big festival.
 - **Three battle systems (UC23, UC31).** Quest has shields and Breaks; Cyberpunk has a tactical grid with rigs; the
-  Farm goes **Persona-style**: ten elements, and a hit on a weakness means acting again.
+  Farm uses **turn-based combat**: ten elements, and a hit on a weakness means acting again.
 - **One soul: the Prism (UC36).** Each world lights two of its six sides: **Heart** (bonds and romance) and **Deed**
   (battles and quests). All six lit is the true ending. The one truth holds everywhere: the dark can bind an Uma, never
   turn her (UC7).
@@ -76,7 +76,7 @@
 | **The foes (90 slots)** | Ten Hollowed covens, one per element | Ten fantasy-race powers | The Seraine: ten animal-kin peoples |
 | **Their engine** | Masks | Conquest | Occupation |
 | **Power** | The Bloom: transform in her element | Arms and arts on the five Ways | Rigs, Tech, Charge, Resonance |
-| **Combat** | Persona-style: elements, weaknesses, act again, Full Bloom | Turn-based, up to five against eight, shields, Breaks and shared Focus | Tactical grid, clocks, rig parts, Holds |
+| **Combat** | Turn-based: elements, weaknesses, act again, Full Bloom | Turn-based, up to five against eight, shields, Breaks and shared Focus | Tactical grid, clocks, rig parts, Holds |
 | **Tone** | Warm, flirty, cosy by day, sparkling by night | Chaotic, sexy, comic | Sharper stakes, steamy aboard |
 | **Heat** | Ember: fan-service first, at the notch | Ember: fan-service first, at the notch | Ember: fan-service first, at the notch |
 | **Her opening** | The Hollow breaks in; she blooms | Her town is attacked; she answers the call | Her home under occupation; her Errand; your voice on her channel (UC66) |

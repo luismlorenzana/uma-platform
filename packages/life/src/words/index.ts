@@ -63,7 +63,7 @@ export interface Words {
   /** For portrayals with current relationship content restrictions (UC68): these take over wherever a line could be read another way. */
   friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string; tier: Pick<Record<Tier, { battle?: string; you: string }>, 'friend' | 'trusted'> }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
-  held: { none: string; noneLine: string; friend: string; friendLine: string }
+  restricted: { none: string; noneLine: string; friend: string; friendLine: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
   first?: Record<'time' | 'line' | 'ring' | 'go' | 'done', string>
   spark: string

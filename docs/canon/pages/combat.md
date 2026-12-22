@@ -10,7 +10,7 @@
 ## The short answer
 
 - **Three games, three fights** (UC23). Quest is a **turn-based party battler with shields and Breaks**. Cyberpunk is
-  a **tactical grid with rigs**. The Farm is **Persona-style**: turn-based, with ten elements and a weakness for each.
+  a **tactical grid with rigs**. The Farm uses **turn-based combat**, with ten elements and a weakness for each.
   Hit one, and you act again.
 - **Romance powers every battle** (UC34). Every bond rank gives her a perk, and her romance bar (Spark, Vow, Morale) drains
   in battle and fills with time together ([two halves](duality.md)).
@@ -61,7 +61,7 @@ Whitepeak. Fernbrook's two covens are each other's weakness, so they feud.
 
 | | Uma Farm (Lanternwell) | Uma Quest (Elarion) | Uma Cyberpunk |
 |---|---|---|---|
-| **Kind** | Turn-based, Persona-style: menus, elements, weaknesses | Turn-based party battle, HD-2D, menus | Tactical grid: position, height, facing |
+| **Kind** | Turn-based: menus, elements, weaknesses | Turn-based party battle, HD-2D, menus | Tactical grid: position, height, facing |
 | **Where** | Only in the Hollow, or in a breach (a real place gone grey, time stopped) | District roads, a castle to claim and then defend, an assault on the camp behind the attack, and a front two sister districts share. Concord has the five-floor dungeons | Missions on maps with terrain, props and terminals |
 | **Side size** | One to five Umas against one to five foes; a bigger battle has two fronts | Up to five Umas, the seats a mission names, against up to eight foes in one wave. Concord fights up to three waves | Party sorties; Act III expeditions of ten |
 | **Turn order** | A round: each standing Uma acts once, in any order, and a Kindle or a passed light adds one move; then the foes, whose targets show | A round: foes show intents, each standing Uma acts once, then the foes | Each unit's clock fills by Speed; move, act, face |

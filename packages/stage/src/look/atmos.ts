@@ -55,7 +55,7 @@ export function windy(mat: Material, strength: number): void {
   m.needsUpdate = true
 }
 
-/** The characters' staged light (Octopath's spotlight, LK1 layer 3): a warm rim on the side the key comes from, read off
+/** The characters' staged light (LK1 layer 3): a warm rim on the side the key comes from, read off
  * the silhouette normal map in texture space, so it sits on the outline whatever the camera does. */
 export const RIM = { strength: { value: 0.75 }, dir: { value: [-0.62, 0.78] }, colour: { value: new Color('#ffd9a0') } }
 export function rimmed(mat: MeshStandardMaterial): void {

@@ -71,7 +71,7 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
-| `hold/stand-in` | Portrayal restrictions for the named roster |
+| `eligibility/stand-in` | Explicit courtship approval and shared scenes for the named roster |
 
 uma-engine 0.3 does the three things a pack leans on: it makes `heroine/anyone` out to whoever has no piece of her own, honours the
 hold, and answers `tier/<tier>` from what her scenes have earned, stand-in or authored.

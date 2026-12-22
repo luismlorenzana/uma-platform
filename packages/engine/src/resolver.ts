@@ -68,15 +68,15 @@ export function placeholder(slot: ArtSlot): Art {
 }
 
 /**
- * Layers in order: authored first, then stand-ins. `friendsOnly` says who is a friend and never more: whatever a screen
+ * Layers in order: authored first, then stand-ins. `restrictsCourtship` applies the relationship eligibility policy. Whatever a screen
  * asks for, no layer is ever asked for a picture of her on a date, at a wedding, or in swimwear or sleepwear.
  */
-export function artResolver(layers: readonly ArtLayer[], { friendsOnly }: { friendsOnly?: (id: string) => boolean } = {}): ArtResolver {
+export function artResolver(layers: readonly ArtLayer[], { restrictsCourtship }: { restrictsCourtship?: (id: string) => boolean } = {}): ArtResolver {
   const order = [...layers].sort((a, b) => Number(a.source === 'stand-in') - Number(b.source === 'stand-in'))
   const missing = new Map<string, number>()
   const known = new Map<string, Art>()
   const look = (asked: ArtSlot): Art => {
-    const slot = HER_PICTURES.includes(asked.kind) && friendsOnly?.(asked.subject) ? friendSlot(asked) : asked
+    const slot = HER_PICTURES.includes(asked.kind) && restrictsCourtship?.(asked.subject) ? friendSlot(asked) : asked
     for (const layer of order) for (const near of nearest(slot)) {
       const key = artKey(near)
       try {

@@ -81,8 +81,7 @@ and nothing is overwritten. A change that removes or renames something a live ga
 | Step | Where |
 |---|---|
 | The owner edits the Ranker online | https://uma-platform.web.app/ranker |
-| `pnpm ranker:pull` | Mirrors it to `content/authoring/ranker/` |
-| `pnpm ranker:authoring` | Writes the handoff to the story tree and to each game's art roster |
+| `pnpm ranker:pull --neutral` | Mirrors the canon roster and installed release bindings into the local authoring cache |
 | Each book, album and game | Pins the revision it took. The first release pins 1664, and party revision 575 |
 
 A tier move changes nothing live by itself. Each reader takes a newer revision on purpose.

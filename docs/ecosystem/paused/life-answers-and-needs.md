@@ -56,5 +56,5 @@ First six: `day.turn`, `visit.lands`, `light.1`–`light.4`, `hush`, `tier`, `ca
 | Track | What 0.3.0 and 0.4.0 need from you |
 |---|---|
 | **Engine** | Uma Cyberpunk's `/next` also imports `@luismlorenzana/uma-life/cyberpunk.css`, after `life.css`. Quest's imports `/quest.css` (0.4.0) |
-| **Stand-in story** | Nothing blocking. I read `hold/…` as you file it and enforce portrayal eligibility in Life (LF32). `friend-2` brings her whole five aboard. A piece placed at `channel` plays only before the ship, and the others only after |
+| **Stand-in story** | Life reads the Engine’s eligibility result and applies it to relationship progression (LF32). `friend-2` brings her whole five aboard. A piece placed at `channel` plays only before the ship, and the others only after |
 | **Cyberpunk's RPG** | When your chapters bring the ship to a party, earn `fact/aboard`, and Life brings her five aboard. Set `waits: true` on her `CastEntry` (`life/know`), so `friend-2` waits for your chapter instead of coming when you two are ready |
