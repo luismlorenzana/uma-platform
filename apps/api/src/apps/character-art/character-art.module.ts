@@ -174,8 +174,110 @@ function publishedByCategory(world: string, category: string) {
     readAlbum(characters, 'character-art', [world, folder, category])))))
 }
 
+const canonAlbumStore = new CatalogCache<Awaited<ReturnType<typeof readNeutralPack>>>()
+const groups = Array.from({ length: 5 }, (_, i) => 'group-' + (i + 1))
+const editionMedia = publishedArtMedia('character-art', imageRoute(characters))
+
+async function readNeutralPack() {
+  const file = await ranker.read('neutral-roster/editions-v2.json')
+  if (!file) throw new NotFoundException('The canon roster is unavailable.')
+  const pack = row(JSON.parse(new TextDecoder().decode(file.bytes)))
+  const albums = row(pack.albums)
+  if (pack.schemaVersion !== 1 || !Array.isArray(albums.groups) || albums.groups.length !== groups.length ||
+      groups.some(group => !(albums.groups as unknown[]).includes(group)) ||
+      !Array.isArray(pack.souls) || !Array.isArray(pack.placements) ||
+      pack.souls.length !== 200 || pack.placements.length !== 200) {
+    throw new Error('Invalid canon album binding.')
+  }
+  return { pack, albums, order: albums.groups as string[] }
+}
+
+async function canonBoard(world: string, group: string) {
+  if (!groups.includes(group)) throw new NotFoundException()
+  const { pack, albums, order } = await canonAlbumStore.get(readNeutralPack)
+  const source = ART_GROUPS[order.indexOf(group)]
+  if (!source) throw new NotFoundException()
+  const original = await readBoard(world, source.id)
+  if (original.revision !== albums.sourceRevision) throw new NotFoundException('The canon album revision is unavailable.')
+  const names = new Map((pack.souls as unknown[]).map(value => {
+    const { id, displayName } = row(value)
+    return [id, displayName]
+  }))
+  const positions = new Map((pack.placements as unknown[]).map(row).filter(slot => slot.group === group)
+    .map(slot => ['T' + slot.tier + '/' + slot.slot, slot.soulId]))
+  const originalActors = original.actors.filter(actor => /^T[1-4]$/.test(actor.tier))
+  if (originalActors.length !== 40 || positions.size !== 40) throw new Error('Incomplete canon album.')
+  const actors = originalActors.map(actor => {
+    const identity = positions.get(actor.tier + '/' + actor.spot)
+    const name = names.get(identity)
+    if (typeof identity !== 'string' || !/^soul-[a-f0-9-]{36}$/.test(identity) || typeof name !== 'string') {
+      throw new Error('Invalid canon album placement.')
+    }
+    return { identity, name, tier: actor.tier, tierLabel: actor.tierLabel, spot: actor.spot }
+  })
+  return { original, originalActors, actors, revision: pack.rosterRevision }
+}
+
+async function canonArt(world: string, group: string, category: string, id?: string) {
+  if (!categoryIds.has(category)) throw new NotFoundException()
+  const { original, originalActors, actors } = await canonBoard(world, group)
+  if (id && !actors.some(actor => actor.identity === id)) throw new NotFoundException()
+  const assets = await publishedBoardCatalog(world, original.id, category, original.revision) ?? await publishedByCategory(world, category)
+  const lookup = new Map(originalActors.map((actor, index) => [actor.identity, actors[index]!]))
+  const label = ART_CATEGORIES.find(entry => entry.id === category)?.label ?? 'Art'
+  const counts = new Map<string, number>()
+  return boardArtAssets(originalActors, assets).flatMap(asset => {
+    const actor = lookup.get(asset.actorId)
+    if (!actor || (id && id !== actor.identity)) return []
+    const number = (counts.get(actor.identity) ?? 0) + 1
+    counts.set(actor.identity, number)
+    const ext = asset.url.endsWith('.webp') ? '.webp' : '.png'
+    const file = asset.sha256 + ext
+    return [{ source: asset.url.slice('/api/character-art/media/'.length), asset: {
+      actorId: actor.identity, name: actor.name, title: label + ' ' + number,
+      sha256: asset.sha256, bytes: asset.bytes, width: asset.width, height: asset.height,
+      url: '/api/character-art/canon-media/' + [world, group, category, actor.identity, file].join('/'),
+    } }]
+  })
+}
+
+const canonMedia = {
+  async read(key: string) {
+    const [world, group, category, id, file] = key.split('/')
+    if (!world || !group || !category || !id || !file) return null
+    const rows = await canonArt(world, group, category, id).catch(error => {
+      if (error instanceof NotFoundException) return []
+      throw error
+    })
+    const target = rows.find(item => item.asset.url.endsWith('/' + file))
+    return target ? editionMedia.read(target.source) : null
+  },
+}
+
 @Controller('character-art')
 class CharacterArtController {
+  @Get('canon-roster')
+  @Header('Cache-Control', 'private, no-cache')
+  async neutralRoster() {
+    const { pack } = await canonAlbumStore.get(readNeutralPack)
+    const { schemaVersion, rosterRevision, placementRevision, groups, souls, placements, parties, gameCasts, relationships } = pack
+    return { schemaVersion, rosterRevision, placementRevision, groups, souls, placements, parties, gameCasts, relationships }
+  }
+
+  @Get(':world/canon/:group')
+  @Header('Cache-Control', 'private, no-cache')
+  async canonRoster(@Param('world') world: string, @Param('group') group: string) {
+    const { actors, revision } = await canonBoard(world, group)
+    return { actors, revision }
+  }
+
+  @Get(':world/canon/:group/:category')
+  @Header('Cache-Control', 'private, no-cache')
+  async canonCatalog(@Param('world') world: string, @Param('group') group: string,
+    @Param('category') category: string, @Query('actor') actor?: string) {
+    return (await canonArt(world, group, category, actor)).map(row => row.asset)
+  }
+
   @Get(':world/boards/:board')
   @Header('Cache-Control', 'private, no-cache')
   roster(@Param('world') world: string, @Param('board') board: string) {
@@ -225,6 +327,8 @@ class RankedEnemyArtController {
 
 @Module({
   imports: [
+    PrivatePackModule.forRoot({ route: 'character-art/canon-media', source: canonMedia,
+      allow: [new RegExp(`(?:${universePattern})/group-[1-5]/(?:${categoryPattern})/soul-[a-f0-9-]{36}/[a-f0-9]{64}\\.(?:png|webp)`)] }),
     PrivatePackModule.forRoot({ route: 'character-art/media', source: publishedArtMedia('character-art', imageRoute(characters)),
       allow: [
         new RegExp(`(?:${universePattern})/(?:${foldersPattern})/(?:${categoryPattern})/images/${filePattern}`),

@@ -44,6 +44,16 @@ registry checksum metadata. [Cloud Storage request preconditions](https://docs.c
 The ordinary Ranker API, plan, downstream feeds, mirrors and backups exclude the registry. Checkout files and logs from
 the first install contain only aggregate counts, neutral data or cloud metadata.
 
+## Installed releases
+
+The release binding matches roster revision 2, placement revision 1, Ranker revision 1664 and party revision 575. The canon party seat order and tier positions establish a unique group correspondence. The check includes all four party registers, their leaders and all 480 directed relationships.
+
+The private `ranker/neutral-roster/editions-v2.json` object holds the verified roster and installed release positions. The three game readers add canon names and soul IDs only to the exact matching release. Stable native save references, original release bytes and approved media hashes are still used by the games. Build a new audited binding when publishing an edition with a different release digest.
+
+Run `node scripts/ranker/neutral-cutover.mjs --story-content <content> --out <ignored-path>` to verify and stage the initial snapshot. Add `--publish` to create the private Platform and game bindings. Each destination verifies the stored checksum and refuses to overwrite a different object. Downstream sessions can read the signed-in feed at `/api/character-art/canon-roster`.
+
+Character Art lists the five canon groups and serves their approved art using canon soul IDs. Its same-origin media route streams the already approved bytes. The transitional binding requires the original Ranker placement revision. Archived links and historical release data have independent retention. Story Authoring's Canon Roster view and JSON endpoint use the neutral roster's game-specific party lists. The exact count of present actors in a released story can differ from the full 200-soul editorial roster.
+
 ## Neutral export and reader switch
 
 `node scripts/ranker/roster-coverage.mjs [story-content]` reads the existing Ranker plan on stdin and returns counts. Use the
@@ -63,7 +73,7 @@ relationships.
 |---|---|
 | Ranker local mirrors and handoff producer | `scripts/ranker/src/pull.ts` feeds both the legacy mirror and tier plan. `scripts/ranker/authoring-handoff.mjs` and `scripts/art-groups.mjs` consume the legacy rankings. Replace downstream inputs with the neutral export, plus neutral party and relationship data. |
 | Story Authoring and stand-in story builds | Named stand-in builds support the neutral feed through `UMA_NEUTRAL_ROSTER` and take each game's cast from it. The installed book handoff and legacy preview input still need their reader switches. Preserve accepted scenes and receipts. |
-| Art Authoring and Character Art | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the board index publishers and Platform's Character Art board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
+| Authoring and art publication tools | Switch `src/ranker-album-data.ts`, `src/ranker-albums.ts`, `src/franchise-tiers.ts`, `tools/check-shared-roster.ts`, the board index publishers and Platform's Character Art board reader to approved neutral group and soul keys. Bind approved assets without changing their bytes or approval hashes. Preserve existing media while testing consumers. |
 | Uma Farm | Change `scripts/roster/snapshot.mjs`, `scripts/story/official-valley.mjs` and `scripts/story/umas.mjs`. |
 | Uma Quest | Change `tools/story-delivery/import-ranker.mjs`, its model and `tools/story-delivery/stage-concord-art.mjs`. |
 | Uma Cyberpunk | Change `scripts/story/import-cast.mjs` and the art readers that depend on the legacy board or actor keys. |
