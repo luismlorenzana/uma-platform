@@ -28,9 +28,9 @@ async function directPortraits(source: FileSource, ranker: FileSource | undefine
   const decode = (bytes: Uint8Array) => JSON.parse(new TextDecoder().decode(bytes)) as unknown
   const binding = record(decode(handoff))
   const albums = record(binding.albums)
-  const source = record(decode(plan))
-  if (!Number.isSafeInteger(albums.sourceRevision) || record(source.rankerCanon).revision !== albums.sourceRevision) return []
-  const old = readArtFranchiseBoards(source)
+  const planRecord = record(decode(plan))
+  if (!Number.isSafeInteger(albums.sourceRevision) || record(planRecord.rankerCanon).revision !== albums.sourceRevision) return []
+  const old = readArtFranchiseBoards(planRecord)
   if (albums.sourceRevision !== old.revision || !Array.isArray(albums.groups) || !Array.isArray(binding.placements)) return []
   const positions = new Map(binding.placements.map(record).map(slot => [[slot.group, 'T' + slot.tier, slot.slot].join('/'), slot.soulId]))
   const groups = albums.groups as string[]
