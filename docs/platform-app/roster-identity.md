@@ -90,3 +90,12 @@ relationships.
 | Legacy Ranker tooling | The private authoring app still needs its source catalog. Remove source-bearing downstream paths after the reader switches. Historic decisions and already issued releases retain their own revision history. |
 
 Verify old saves, accepted cast membership and approved art bindings against each game's installed release before promotion.
+
+## Canon Character Art storage
+
+The canon gallery resolves placements directly from the neutral roster. Its content is indexed at
+`character-art/<game>/<group>/<category>/board-index.json`, and images use
+`character-art/<game>/<group>/<soul-id>/<category>/<sha256>.<ext>`. The authenticated media route
+checks the selected group's catalog and the soul's exact media pin before serving it.
+Run `node scripts/stage-canon-art.mjs` for a read-only coverage check. With `--apply`, it verifies
+the copied approved objects and records source and destination object generations during the write.

@@ -103,6 +103,11 @@ export function portraitCatalog(worlds: PublishedWorld[], quest: QuestPortraitIn
     if (world === 'uma-farm' && /^farm-spring-portraits\/images\/spring\.[a-f0-9]{64}\.webp$/.test(path)) {
       return [[world + '/' + identity, { url: '/api/ranker/content/' + path }] as const]
     }
+    if (path.startsWith(world + '/') &&
+        /^uma-(?:cyberpunk|farm|quest)\/group-[1-5]\/soul-[a-f0-9-]{36}\/base-art\/[a-f0-9]{64}\.(?:png|webp)$/.test(path)) {
+      const crop = path.replace(/([a-f0-9]{64})\.(png|webp)$/, '$2.$1.webp')
+      return [[world + '/' + identity, { url: '/api/ranker/content/portraits/v1/face/character-art/' + crop }] as const]
+    }
     if (!path.startsWith(world + '/') ||
         !/^uma-(?:cyberpunk|farm|quest)\/(?:uma|gen|hsr|wuwa|zzz|human|elf|devil|angel)\/base-art\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.(?:png|webp)$/.test(path)) return []
     const crop = path.replace(/\.([a-f0-9]{16})\.(png|webp)$/, '-$2.$1.webp')
