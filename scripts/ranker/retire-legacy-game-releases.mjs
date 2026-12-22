@@ -4,6 +4,7 @@ import { parseArgs } from 'node:util'
 import { bucketURL, cloudClient, listObjects, mapLimit, query } from '../storage/cloud.mjs'
 
 const rankerBucket = 'uma-platform-content'
+const questArt = /^elarion\/art\/[a-z][a-z0-9-]{0,63}\.([a-f0-9]{64})\.(?:png|webp|json)$/
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 const reserved = /(?:owner-only|owner-private|private-variants|private-art-outbox|art-private|\.private\.)/i
 const config = {
@@ -24,7 +25,7 @@ const config = {
   },
 }
 
-async function archive(world, expected, apply) {
+async function archive({ world, release: expected, media }, apply) {
   const { bucket, prefix, selector, old, scopes } = config[world]
   const cloud = cloudClient()
   const url = (b, p) => bucketURL(b) + '/o/' + encodeURIComponent(p)
@@ -33,7 +34,13 @@ async function archive(world, expected, apply) {
   const release = world === 'uma-farm' ? pointer.release :
     world === 'uma-quest' ? pointer.selected.manifest.sha256 : sha(selected)
   if (release !== expected || !/^[a-f0-9]{64}$/.test(expected)) throw new Error('The verified canon edition is not selected.')
-  const keep = new Set()
+  async function metadata(path) {
+    return cloud(query(url(bucket, prefix + path), { fields: 'name,generation,size,md5Hash' })).catch(error => {
+      if (error.status === 404) return null
+      throw error
+    })
+  }
+  const keep = new Set(), mediaAliases = new Map()
   const add = path => {
     if (typeof path !== 'string' || reserved.test(path) || !old.some(pattern => pattern.test(path))) {
       throw new Error('The selected release refers to an unexpected document.')
@@ -48,16 +55,35 @@ async function archive(world, expected, apply) {
     add(manifest.story.manifest.path)
     add(manifest.presentation.path)
     add(JSON.parse(await read(manifest.story.manifest.path)).campaign.path)
+    const presentation = JSON.parse(await read(manifest.presentation.path))
+    const assets = new Map(Object.values(presentation.files).map(pin => [pin.path, pin]))
+    if (!Array.isArray(media) || assets.size !== media.length) throw new Error('The active Quest art set differs from the cutover.')
+    await mapLimit(media, 16, async reference => {
+      const { before, after, sha256, bytes } = reference
+      const pin = assets.get(after)
+      if (questArt.exec(before)?.[1] !== sha256 || questArt.exec(after)?.[1] !== sha256 ||
+          !after.startsWith('elarion/art/asset.') || pin?.sha256 !== sha256 || pin.bytes !== bytes || reserved.test(before)) {
+        throw new Error('An obsolete Quest picture has no verified canon replacement.')
+      }
+      if (assets.has(before)) return
+      const [original, replacement] = await Promise.all([metadata(before), metadata(after)])
+      if (Number(replacement?.size) !== bytes || !replacement.md5Hash ||
+          original && (original.size !== replacement.size || original.md5Hash !== replacement.md5Hash)) {
+        throw new Error('A replacement Quest picture failed readback.')
+      }
+      if (original) mediaAliases.set(before, original)
+    })
   } else {
     add('edition/releases/' + pointer.release + '.json')
     for (const page of pointer.pages) add(page.path)
   }
   const inventory = (await Promise.all(scopes.map(path => listObjects(cloud, bucket, { prefix: prefix + path })))).flat()
-  const candidates = inventory.filter(item => {
+  const documents = inventory.filter(item => {
     const path = item.name.slice(prefix.length)
     return !reserved.test(path) && old.some(pattern => pattern.test(path)) && !keep.has(path)
   })
-  console.log(JSON.stringify({ world, obsoleteDocuments: candidates.length, canonDocuments: keep.size, apply }))
+  const candidates = [...documents, ...mediaAliases.values()]
+  console.log(JSON.stringify({ world, obsoleteDocuments: documents.length, obsoleteMediaAliases: mediaAliases.size, canonDocuments: keep.size, apply }))
   if (!apply) return
   await mapLimit(candidates, 24, async item => {
     const target = 'ranker/archive/retired-game-releases/' + world + '/' + item.name.slice(prefix.length)
@@ -79,14 +105,14 @@ async function archive(world, expected, apply) {
   })
   if (!(await read(selector)).equals(selected)) throw new Error('The selected canon release changed during retirement.')
   await mapLimit(candidates, 24, item => cloud(query(url(bucket, item.name), { ifGenerationMatch: item.generation }), { method: 'DELETE' }))
-  console.log(JSON.stringify({ world, archivedObsoleteDocuments: candidates.length }))
+  console.log(JSON.stringify({ world, archivedObsoleteDocuments: documents.length, archivedMediaAliases: mediaAliases.size }))
 }
 
 const { values } = parseArgs({ options: { candidate: { type: 'string' }, apply: { type: 'boolean' } } })
 if (!values.candidate) throw new Error('Supply the verified game candidate handoff.')
 const candidate = JSON.parse(await readFile(values.candidate, 'utf8'))
 if (!Object.hasOwn(config, candidate?.world)) throw new Error('The game candidate has an unknown world.')
-await archive(candidate.world, candidate.release, values.apply).catch(error => {
+await archive(candidate, values.apply).catch(error => {
   console.error(error.status ? 'Cloud archive operation failed with HTTP ' + error.status + '.' : error.message)
   process.exitCode = 1
 })

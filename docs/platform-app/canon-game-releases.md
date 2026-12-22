@@ -26,4 +26,4 @@ The old release tools each check the selected canon revision before moving super
 to Ranker storage. Run `scripts/retire-legacy-character-art.mjs` or
 `scripts/ranker/retire-legacy-game-releases.mjs --candidate <cutover.json>` to see counts first.
 `--apply` archives the exact old object generations before removing them from the former routes.
-Save storage is outside the cutover.
+Quest also archives the former aliases for approved media after verifying the selected presentation and the replacement checksums. The games start from fresh save slots for the soul roster. Previous save records are left in their former slots.
