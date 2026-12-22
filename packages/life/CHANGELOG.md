@@ -1,5 +1,15 @@
 # @luismlorenzana/uma-life
 
+## 0.4.0
+
+### Minor Changes
+
+- Uma Quest has its own day, look and words. Each morning you pick a town and who walks there with you (LF33), the evening's in a
+  tavern, and the calendar is the Crownwheel. Import `@luismlorenzana/uma-life/quest.css` after `life.css`.
+- Reads the stand-in story's `tell`, `news`, `out`, `late-birthday` and `festival` pieces. A new pack now reaches a save that
+  already knows her.
+- Seats at supper can be swapped. The women next to each other end up closest.
+
 ## 0.3.0
 
 ### Minor Changes

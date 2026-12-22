@@ -125,7 +125,8 @@ export const herTurn = (state: LifeState, heroine: HeroineId): boolean => bondOf
 /** Who could have tonight. Someone you're dating always can (UC57). */
 export function freeTonight(state: LifeState, game: Game): HeroineId[] {
   // The first evening always has somebody in it.
-  return known(state).filter((id) => state.day === 1 || hasTier(bondOf(state, id).tier, 'dating') || roll(state.seed, state.day, id, 'tonight') < 0.75)
+  // So does whoever walked here with you.
+  return known(state).filter((id) => state.day === 1 || state.beside === id || hasTier(bondOf(state, id).tier, 'dating') || roll(state.seed, state.day, id, 'tonight') < 0.75)
     .sort((a, b) => bondOf(state, b).steps - bondOf(state, a).steps || (a < b ? -1 : 1))
 }
 /** The kind of evening she'd come to. */

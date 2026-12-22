@@ -76,7 +76,9 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     const target = [...mine, ...threads, ...reach.filter((id) => bondOf(now, id).tier)].find((id) => reach.includes(id))
     if (!target) return false
     const bond = bondOf(now, target)
-    const visit = (as: VisitKind, more: object = {}) => send({ type: 'life/visit', with: [target], as, ...more } as Command)
+    // In Quest the first thing each morning is who walks with you, and where to: towards somebody else, half the time.
+    const onRoad = moves === 'day' && !now.at && !!bond.tier && roll() < 0.6 ? whereIs(sky, threads.find((id) => id !== target) ?? target, now.day, now.part).area : undefined
+    const visit = (as: VisitKind, more: object = {}) => send({ type: 'life/visit', with: [target], as, ...more, ...(onRoad && { to: onRoad }) } as Command)
     if (!bond.tier) { visit('meet'); scene(target, 'met', ['tier/met']); note('met'); return true }
     const next = nextWith(now, game, target)
     if (next?.ready) {
@@ -90,7 +92,7 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     const ways = waysFor(sky, target, now.day), way = ways[Math.floor(roll() * ways.length)]!
     told.offered++
     if (lands(moodOf(sky, target, now.day), way)) told.landed++
-    visit(roll() < 0.3 ? 'eat' : roll() < 0.3 ? 'hand' : 'talk', { way, piece })
+    visit(onRoad ? 'talk' : roll() < 0.3 ? 'eat' : roll() < 0.3 ? 'hand' : 'talk', { way, piece })
     return true
   }
   function spendEvening() {

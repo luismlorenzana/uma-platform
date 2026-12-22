@@ -1,10 +1,11 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { areaOf, bondOf, datesWith, festivalOn, freeTonight, herTurn, mayMeet, mayTake, newFace, seat, skyOf, tieOf, TUNINGS, weatherOn, type EveningKind } from '../index.js'
+import { areaOf, bondOf, choosePiece, datesWith, festivalOn, freeTonight, herTurn, mayMeet, mayTake, newFace, seat, skyOf, tieOf, TUNINGS, weatherOn, type EveningKind } from '../index.js'
 import { Face, Lights, Said } from './bits.js'
-import { say, variant, type Life } from './life.js'
+import { piecesOf, say, variant, type Life } from './life.js'
 import { Play } from './plays/Play.js'
+import { Tavern } from './Quest.js'
 import { Hull, Space, Wave } from './Ship.js'
 import { useMoments } from './sound.js'
 import { Street } from './Street.js'
@@ -20,7 +21,8 @@ export function Evening({ it, onTurn }: { it: Life; onTurn: () => void }) {
 function Back({ it }: { it: Life }) {
   const state = it.state!, sky = skyOf(state, it.game)
   if (it.game === 'cyberpunk') return <><Space night /><Hull far lit={new Set([...(Object.values(state.bonds).some((b) => b.aboard) ? ['mess', 'quarters'] : []), ...(state.evening?.as === 'supper' ? ['mess'] : [])])} /><div className="ul-dusk" aria-hidden /></>
-  return <><Street area={areaOf(it.game, it.game === 'farm' ? 'willowmere' : '') ?? { id: it.game, name: '', spots: [] }} part="evening" weather={weatherOn(sky, state.day)} seed={state.seed} /><div className="ul-dusk" aria-hidden /></>
+  if (it.game === 'quest') return <><Tavern /><div className="ul-dusk" aria-hidden /></>
+  return <><Street area={areaOf(it.game, 'willowmere')!} part="evening" weather={weatherOn(sky, state.day)} seed={state.seed} game={it.game} /><div className="ul-dusk" aria-hidden /></>
 }
 
 /** Uma Cyberpunk's first night: an old frequency, and somebody using it (UC66). */
@@ -36,7 +38,7 @@ function FirstCall({ it, her }: { it: Life; her: HeroineId }) {
 }
 
 function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
-  const { game, name, act, trouble, away, wordsFor } = it, state = it.state!, moment = useMoments()
+  const { game, name, act, play, library, trouble, away, wordsFor } = it, state = it.state!, moment = useMoments()
   const free = useMemo(() => freeTonight(state, game), [state, game]), festival = festivalOn(game, state.day), seats = TUNINGS[game].supperSeats
   const planned = state.plans.find((p) => p.day === state.day)
   // With nobody aboard yet, the whole evening's on the line.
@@ -49,9 +51,21 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const dates = useMemo(() => (her && one === 'date' ? datesWith(state, game, her) : []), [her, one, state, game]), [date, setDate] = useState(0)
   const mine = !!her && herTurn(state, her), offer = dates[mine ? 0 : date]
   useEffect(() => setDate(0), [her])
-  const begin = (as: EveningKind, more: object) => { if (act({ type: 'life/evening', as, with: [], ...more })) moment(as === 'date' ? 'hush' : as === 'early' ? 'door-close' : 'supper-sit') }
+  const begin = (as: EveningKind, more: object) => { if (!act({ type: 'life/evening', as, with: [], ...more })) return false; moment(as === 'date' ? 'hush' : as === 'early' ? 'door-close' : 'supper-sit'); return true }
+  /** An evening with someone you're not with yet has scenes of its own, the longest unheard first. */
+  const goOut = async (id: HeroineId) => {
+    const piece = choosePiece(state, await piecesOf(library, id, 'out', game !== 'cyberpunk' ? undefined : away(id) ? 'air' : 'ship'))
+    if (begin('out', { with: [id], ...(piece && { piece }) }) && piece) void play(piece, id)
+  }
   const toggle = (id: HeroineId) => { moment('play-tick'); setPick('many'); setTable((t) => (t.includes(id) ? t.filter((x) => x !== id) : t.length < seats && mayMeet(state, game, [...t, id]) ? [...t, id] : t)) }
   const comes = guest && table.length < seats && mayMeet(state, game, [...table, guest]) ? guest : undefined, hers = wordsFor(her)
+  // Who sits by whom is yours to say: the ones next to each other end up closest. Tap one, then where she goes.
+  const [up, setUp] = useState<HeroineId>()
+  const swap = (id: HeroineId) => {
+    setPick('many'); moment('play-tick')
+    if (!up || up === id || !table.includes(up)) { setUp(up === id ? undefined : id); return }
+    setTable(table.map((x) => (x === up ? id : x === id ? up : x))); setUp(undefined)
+  }
   const pairs = table.slice(1).map((b, i) => [table[i]!, b] as const)
   return (
     <section className="ul-evening" data-pick={pick}>
@@ -62,15 +76,15 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
           <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: 'outing' }} className="ul-card-art" />
           <div><b>{name(her)}</b>
             {one === 'date' ? (mine ? <p>{words.evening.herTurn}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={i === date} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
-            <button type="button" className="ul-main" onClick={() => begin(one, { with: [her], ...(offer && { date: offer.n }) })}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
+            <button type="button" className="ul-main" onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
         </div>
       )}
       <div className="ul-card ul-many" data-on={pick === 'many' || undefined}>
-        <div className="ul-table" aria-hidden>{table.map((id) => <Face key={id} id={id} size={3.3} label={name(id)} />)}{comes && <span className="ul-unknown">?</span>}
+        <div className="ul-table">{table.map((id) => <button key={id} type="button" className="ul-seat" aria-pressed={up === id} aria-label={up && up !== id ? `Swap ${name(up)} and ${name(id)}` : `Move ${name(id)}`} onClick={() => swap(id)}><Face id={id} size={3.3} lit={up === id} label={name(id)} /></button>)}{comes && <span className="ul-unknown">?</span>}
           {!table.length && <p>{words.evening.nobody}</p>}</div>
         <div><b>{festival ? words.evening.together : words.evening.supper}</b>
           {pairs.length > 0 && <p className="ul-ties">{pairs.slice(0, 2).map(([a, b]) => <span key={a + b}>{name(a)} and {name(b)}: {words.ties[tieOf(state, a, b)]}</span>)}</p>}
-          {table.length > 0 && <button type="button" className="ul-main" onClick={() => { setPick('many'); begin(festival ? 'festival' : 'supper', { with: table, ...(comes && !festival && { guest: comes }) }) }}>{festival ? words.evening.off : words.evening.many}</button>}</div>
+          {table.length > 0 && <button type="button" className="ul-main" onClick={() => { setPick('many'); if (begin(festival ? 'festival' : 'supper', { with: table, ...(comes && !festival && { guest: comes }) }) && festival) void play(`heroine/${table[0]}/festival/${festival.id}`, table[0]!) }}>{festival ? words.evening.off : words.evening.many}</button>}</div>
       </div>
       <div className="ul-free"><small>Free tonight</small>{free.slice(0, 7).map((id) => (
         <button key={id} type="button" onClick={() => { if (mayTake(state, id, 'date') || mayTake(state, id, 'out')) { moment('play-tick'); setHer(id); setPick('one') } else toggle(id) }} onDoubleClick={() => toggle(id)} aria-pressed={table.includes(id) || her === id}><Face id={id} size={2.5} lit={her === id && pick === 'one'} label={name(id)} /></button>
