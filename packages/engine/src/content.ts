@@ -141,7 +141,7 @@ export interface Library {
   place(id: PlaceId): Promise<Place | undefined>
   /** Everyone who can be met. Known once {@link Library.meet} has read the names. */
   heroines(): readonly HeroineId[]
-  /** She's a friend and never more: the pack says so, or hasn't cleared her. True for everyone when a pack has no rule. */
+  /** She's a friend and never more, unless the pack clears her by name. True for everyone when a pack has no rule. */
   friendsOnly(heroine: HeroineId): boolean
   meet(): Promise<void>
 }
@@ -156,8 +156,9 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
     if (!standIn) return undefined
     const piece = await standIn.find(HOLD) as { kind: string; data: unknown } | undefined
     const data = piece?.kind === 'hold' ? piece.data as Partial<Hold> : undefined
-    // A list that isn't one is the same as no list: nobody borrows, and nobody is courted.
-    return Array.isArray(data?.heroines) && Array.isArray(data.serves) && (data.cleared === undefined || Array.isArray(data.cleared)) ? data as Hold : undefined
+    if (!Array.isArray(data?.heroines) || !Array.isArray(data.serves)) return undefined
+    // A pack that doesn't say who is cleared clears nobody.
+    return { ...data, cleared: Array.isArray(data.cleared) ? data.cleared : [] } as Hold
   }
   /** The rule, read once. Undefined when a pack has none, or when it can't be read, and then it's tried again next time. */
   let reading: Promise<Hold | undefined> | undefined

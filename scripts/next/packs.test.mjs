@@ -4,8 +4,8 @@ import { packProblems, PLACES, planOf, POINTER } from './packs.mjs'
 
 const H = 'a'.repeat(64), bytes = (text) => new TextEncoder().encode(text), pack = new Map([[POINTER, bytes('{"pointer":1}')], [`packs/r1.${H}.json`, bytes('{}')], [`files/hold.${H}.json`, bytes('{}')]])
 /** A library that answers like the engine's, for these Heroines and what each has. */
-const engineOf = (roads, held) => ({
-  readPointer: async () => ({}), openLayer: async () => ({ find: async () => held && { data: { heroines: held } } }),
+const engineOf = (roads, held, cleared = Object.keys(roads).filter((id) => !held?.includes(id))) => ({
+  readPointer: async () => ({}), openLayer: async () => ({ find: async () => held && { data: { heroines: held, cleared } } }),
   openLibrary: () => ({ meet: async () => {}, heroines: () => Object.keys(roads), list: async (at) => roads[at.split('/')[1]].map((name) => ({ id: `${at}/${name}` })) }),
 })
 
@@ -20,6 +20,13 @@ test('refuses courtship for a friend, whatever it’s called', async () => {
 })
 test('refuses a pack whose list is missing, short or different', async () => {
   for (const held of [undefined, [], ['mara'], ['ines', 'mara']]) assert.match((await packProblems(engineOf({ mara: ['opening-1'], ines: ['opening-1'] }, held), 'farm', pack, new Set(['ines'])))[0], /UC68/)
+})
+test('refuses a pack from before anybody was cleared, and one with somebody on both lists or on neither', async () => {
+  const roads = { mara: ['opening-1'], noa: ['opening-1'], ines: ['opening-1'] }, says = (cleared) => packProblems(engineOf(roads, ['ines'], cleared), 'farm', pack, new Set(['ines']))
+  assert.match((await says([])).join(), /before the list/)
+  assert.match((await says(['mara'])).join(), /1 are neither/)
+  assert.match((await says(['mara', 'noa', 'ines'])).join(), /1 Heroines are both/)
+  assert.deepEqual(await says(['mara', 'noa']), [])
 })
 test('refuses names left out, a missing opening, and files no game would serve', async () => {
   assert.match((await packProblems(engineOf({ anyone: ['opening-1'] }, ['ines']), 'farm', pack, new Set(['ines'])))[0], /--names/)

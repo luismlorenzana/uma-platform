@@ -131,7 +131,7 @@ describe('the road anyone can borrow', () => {
     title: name, place: 'here', cast: ['anyone', 'odo'], steps: [
       { say: 'her', line: 'anyone' }, { show: { kind: 'splash', subject: 'anyone', look: 'met' } },
       { when: 'heroine/anyone/met#help', is: 'yes', then: [{ narrate: 'She remembers.' }] }, { when: 'fact/anyone.met', then: [{ earn: 'fact/anyone.twice' }] }, { earn: 'fact/anyone.met' }] } })
-  const hold: Piece = { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: ['ines'], serves: ['opening-1', 'battle/*'], why: 'Not for her.' } }
+  const hold: Piece = { id: 'hold/stand-in', kind: 'hold', source: 'stand-in', data: { heroines: ['ines'], cleared: ['mara'], serves: ['opening-1', 'battle/*'], why: 'Not for her.' } }
   const names = ['opening-1', 'met', 'courtship', 'battle/cry']
   const open = async (pieces: Piece[], authored?: Piece[]) => {
     const low = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces })
@@ -175,7 +175,7 @@ describe('the road anyone can borrow', () => {
     expect(await written.find('heroine/mara/courtship', 'scene')).toBeUndefined()
     expect(await written.find('heroine/mara/trusted', 'scene')).toMatchObject({ source: 'authored' })
   })
-  it('courts only who has been cleared, once a pack says who that is (UC68)', async () => {
+  it('courts only who has been cleared by name (UC68)', async () => {
     const rule = (data: object): Piece => ({ ...hold, data: { ...hold.data as object, ...data } } as Piece)
     const three = [...people, who('noa', 1)], theirs = ['ines', 'mara', 'noa'].map((id) => piece(`heroine/${id}/date/1/night`, 'authored'))
     const library = await open([...three, rule({ cleared: ['mara', 'ines'] }), ...names.map(road)], theirs)
@@ -186,8 +186,12 @@ describe('the road anyone can borrow', () => {
       expect(await library.find(`heroine/${id}/date/1/night`, 'scene')).toBeUndefined()
     }
     expect(await library.find('heroine/mara/date/1/night', 'scene')).toMatchObject({ source: 'authored' })
-    // A list that isn't a list clears nobody.
-    expect((await open([...three, rule({ cleared: 'everyone' }), road('met')])).friendsOnly('mara')).toBe(true)
+    // A list that isn't a list clears nobody, and neither does a pack from before there was one.
+    for (const cleared of ['everyone', undefined]) {
+      const old = await open([...three, rule({ cleared }), ...names.map(road)], theirs)
+      expect(['ines', 'mara', 'noa'].map(old.friendsOnly)).toEqual([true, true, true])
+      expect((await old.list('heroine/mara')).map((r) => r.id)).toEqual(['heroine/mara/battle/cry', 'heroine/mara/opening-1'])
+    }
   })
   it('keeps a held Heroine a friend whoever wrote the scene, and says so to everything that asks', async () => {
     const written = ['courtship', 'true-love', 'date/1/night', 'talk/dating/1', 'perk/true-love', 'trusted', 'ending'].flatMap((n) => ['ines', 'mara'].map((who_) => piece(`heroine/${who_}/${n}`, 'authored')))

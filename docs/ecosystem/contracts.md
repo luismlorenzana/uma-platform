@@ -88,9 +88,9 @@ with a `person/<id>` piece and a `party` can then be met.
 - **It's lent to nobody unless the pack says who it isn't for.** The `hold/stand-in` piece lists those Heroines and the few pieces they
   still get. With no such piece, or one that can't be read, nobody borrows. A layer that draws asks `about.friendsOnly(id)`, so their
   stand-in pictures hold the same line.
-- **Friendship is the default** (UC68). The same piece can list who has been `cleared`: checked, and passed as an adult in her source
-  and in how she's drawn. Anyone it doesn't name is then a friend and never more, so a Heroine nobody has looked at is never
-  courted. Being held wins over being cleared, and a pack with no such piece courts nobody.
+- **Friendship is the default** (UC68). The same piece lists who is `cleared`: checked, and passed as an adult in her source and in how
+  she's drawn. Only they can be courted. Anyone it doesn't name is a friend and never more, so a Heroine nobody has looked at is
+  safe, and so is a pack with no list. Being held wins over being cleared.
 - **They stay friends whoever wrote the scene** (UC68). For a held Heroine the library never finds a courtship, a date or anything past
   Trusted, in either layer, and no scene can give her those tiers or perks. Whatever a screen asks for, no art layer is
   asked for a picture of her on a date, at a wedding, or in swimwear or sleepwear.

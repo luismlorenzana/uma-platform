@@ -32,13 +32,16 @@ export async function packProblems(engine, game, files, held) {
   try {
     const layer = await engine.openLayer(await engine.readPointer(read, 'stand-in'), read, game), library = engine.openLibrary(layer)
     await library.meet()
-    const everyone = library.heroines(), rule = await layer.find('hold/stand-in'), listed = new Set(rule?.data.heroines), problems = []
+    const everyone = library.heroines(), rule = await layer.find('hold/stand-in'), listed = new Set(rule?.data.heroines), cleared = new Set(rule?.data.cleared), problems = []
     if (everyone.length < 2) problems.push('no Heroines by name: build it with --names')
     if (listed.size !== held.size || [...held].some((id) => !listed.has(id))) problems.push(`its friendship list has ${listed.size} Heroines and Uma Life's has ${held.size}, or they differ (UC68)`)
+    if (!cleared.size) problems.push('nobody is cleared, so it was built before the list was (UC68)')
+    const both = everyone.filter((id) => listed.has(id) && cleared.has(id)).length, neither = everyone.filter((id) => !listed.has(id) && !cleared.has(id)).length
+    if (both || neither) problems.push(`${both} Heroines are both held and cleared, and ${neither} are neither (UC68)`)
     for (const id of everyone) {
       const has = (await library.list(`heroine/${id}`)).map((row) => row.id.split('/').slice(2).join('/'))
       if (!has.includes('opening-1')) problems.push(`${id} has no opening`)
-      if (held.has(id) && has.some((name) => ROMANCE.test(name))) problems.push(`${id} is a friend, and the pack courts her (UC68)`)
+      if ((held.has(id) || !cleared.has(id)) && has.some((name) => ROMANCE.test(name))) problems.push(`${id} is a friend, and the pack courts her (UC68)`)
     }
     return problems
   } catch (error) { return [error.message] }
