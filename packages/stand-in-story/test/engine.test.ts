@@ -66,6 +66,16 @@ describe.each(GAMES)('%s', (game) => {
     expect(shared.filter((piece) => piece.kind === 'person' && 'party' in piece.data)).toHaveLength(roster.length)
     expect(new Set(shared.filter((piece) => piece.id.startsWith('heroine/')).map((piece) => piece.id.split('/')[1]))).toEqual(new Set(['anyone', held]))
   })
+  it('asks the engine about her tier, so her real story’s tiers count as well', () => {
+    const season = roadFor(road).filter((piece) => piece.kind === 'scene' && JSON.stringify(piece.data).includes('"when":"tier/dating"'))
+    expect(season.length).toBeGreaterThan(0)
+    const lines = (tier?: string, answers: Answers = {}): unknown[] => {
+      const { whole, beats: read } = readScene(season[0]!.data as Scene, answers, 'anyone', (question) => (question === tier ? 'yes' : undefined)), last = read.at(-1)!
+      return whole || last.kind !== 'choice' ? read : lines(tier, { ...answers, [last.id]: last.options[0]!.id })
+    }
+    expect(lines('tier/dating')).not.toEqual(lines())
+    expect(JSON.stringify(roadFor(road)).includes('fact/anyone.dating')).toBe(false)
+  })
   it('gives a held Heroine her opening and the friendship road, and nothing of the romance', () => {
     const hers = roadFor(road, { id: held }), ids = hers.map((piece) => piece.id.split('/').slice(2).join('/'))
     expect(ids.filter((id) => !id.startsWith('battle/'))).toEqual([...HOLD.serves.filter((id) => !id.endsWith('*')), ...friendBeats(game).map(({ id }) => id), ...DAY_MOODS.map((mood) => `tell/${mood}`)])

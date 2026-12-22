@@ -33,7 +33,7 @@ this Mac, if it's there; they're never in git.
 | `node scripts/check.ts [game]` | Every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met |
 | `node scripts/build.ts` | Checks, then writes one pack a game into `dist/<game>/`, in the layout [contracts version 1](../../docs/ecosystem/contracts.md) serves |
 | `… --names` | Adds the 200 names, so a game can offer them, and they share one road, and the ten get the friendship road: about 800 KB a game. Needs uma-engine 0.3.0. **Private: it holds the real names.** Never commit it |
-| `… --roster` | Makes a road out to each of them instead, with her four friends' real names: about 25 MB a game. Works on 0.2.0. **Private too** |
+| `… --roster` | Makes a road out to each of them instead, with her four friends' real names: about 25 MB a game. For an engine that can't lend a road. **Private too** |
 | `… --out <folder>` | Writes somewhere else. Copy `<folder>/<game>` into a game's git-ignored `content/next/` to play it there |
 | `node scripts/shares.ts <game> [friends]` | Which scenes carry the most narration |
 
@@ -75,8 +75,8 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
 | `hold/stand-in` | The ten with no romance, and which pieces of `heroine/anyone` they may still borrow |
 
-What I've asked the Engine and Life tracks for is in the group's shared notes, `stand-in-story-how-to.md`. The three that matter:
-fall back to `heroine/anyone`, honour the hold, and answer `tier/<tier>` as a condition.
+uma-engine 0.3 does the three things a pack leans on: it makes `heroine/anyone` out to whoever has no piece of her own, honours the
+hold, and answers `tier/<tier>` from what her scenes have earned, stand-in or authored.
 
 ## The first five minutes
 

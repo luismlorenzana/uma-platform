@@ -3,7 +3,7 @@
 import { createHash } from 'node:crypto'
 import { buildPack } from '@luismlorenzana/uma-engine'
 import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
-import { beats, friendBeats } from './beats.ts'
+import { beats, friendBeats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
 import { HOLD, isFriend, isHeld } from './hold.ts'
 import { walk } from './parse.ts'
@@ -38,14 +38,13 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
     if ('choice' in step) return [{ ...step, options: step.options.map((option) => ({ ...option, label: words(option.label), ...(option.then && { then: steps(option.then) }) })) }]
     if ('when' in step) {
       const inside = { then: steps(step.then), ...(step.else && { else: steps(step.else) }) }
-      if (step.when === 'tier') return [{ when: fact(step.is!), ...inside }]
+      if (step.when === 'tier') return [{ when: `tier/${step.is as Tier}`, ...inside }]
       if (step.when.startsWith('piece/')) return [{ when: fact(step.when.slice(6)), ...inside }]
       const [, ...path] = step.when.split('/')
       const choice = path.pop()
       return [{ when: `${at(path.join('/'))}#${choice}`, is: step.is!, ...inside }]
     }
     if ('show' in step && step.show) return [{ show: { ...step.show, look: 'opening-2' } }]
-    if ('earn' in step && step.earn.startsWith('tier/')) return [step, { earn: fact(step.earn.slice(5)) }]
     return [step]
   })
   const scene = (name: string, extra: Step[] = []): Scene => {
