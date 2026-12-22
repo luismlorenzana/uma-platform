@@ -52,13 +52,15 @@ export function palette(c: Colours, game: Game): string[] {
     [MAT.glow]: c.glow ?? (cyber ? hsl(h, 1, 0.68) : mix(accent, '#fff6d8', 0.6)),
     [MAT.ink]: LIGHT[game].ink,
     [MAT.blade]: cyber ? '#aebfd6' : '#d3d9e4',
+    // What's broken sparks in no colour of hers, so it shows on a phone.
+    [MAT.spark]: '#ff8a4d',
     [MAT.wing]: mix(accent, hsl(h, sat, 0.34), cyber ? 0.55 : 0.5),
   }
   const out = ['']
-  for (let m = 1; m <= 11; m++) {
+  for (let m = 1; m <= MAT.spark; m++) {
     const r = ramp(rows[m]!, game, c.rim)
     if (m === MAT.ink) out.push(...Array.from({ length: TONE_COUNT }, () => rows[m]!))
-    else if (m === MAT.glow) out.push(r[0]!, rows[m]!, rows[m]!, rows[m]!, rows[m]!, rows[m]!)
+    else if (m === MAT.glow || m === MAT.spark) out.push(r[0]!, rows[m]!, rows[m]!, rows[m]!, rows[m]!, rows[m]!)
     else if (m === MAT.skin) out.push(r[0]!, mix(rows[m]!, rows[MAT.hair]!, 0.5), mix(rows[m]!, rows[MAT.hair]!, 0.2), r[3]!, r[4]!, r[5]!)
     else out.push(...r)
   }

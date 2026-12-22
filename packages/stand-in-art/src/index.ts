@@ -9,7 +9,7 @@ import { address, Defs, svg } from './draw/svg.js'
 import { corner } from './draw/corner.js'
 import { creatureCard, expression, portrait, PORTRAIT } from './draw/portrait.js'
 import type { Sitter } from './draw/person.js'
-import { place, PLACE, type PlaceKind } from './draw/place.js'
+import { isPlaceKind, place, placeKind, PLACE, saysPlace, type PlaceKind } from './draw/place.js'
 import { hourOf, weatherOf } from './draw/look.js'
 import { map } from './draw/map.js'
 import { splash } from './draw/splash.js'
@@ -22,7 +22,7 @@ export { ART_KINDS, GAMES, isLook, lookOf, LOOKS, moodOf, MOODS, type ArtKind, t
 export { isFriend } from './friends.js'
 export { personOf, type Person, type Theme } from './person.js'
 export * from './slots.js'
-export { PLACE_KINDS, type PlaceKind } from './draw/place.js'
+export { PLACE_KINDS, saysPlace, type PlaceKind } from './draw/place.js'
 export { artQueue, queueMarkdown, type QueueRow } from './queue.js'
 
 /** Who someone is, when the game knows: her own colours, which people she is, and whether her story is a friendship only. */
@@ -48,12 +48,14 @@ export interface StandInOptions extends Known {
   /** Portraits and faces: this id is a foe, though it isn't one of the 90. */
   foe?: boolean
   weapon?: Weapon; shield?: Shield; broken?: readonly RigPart[]
+  /** What each of her own arms carries (a rig's). It wins over `weapon` and `shield`. */
+  arms?: SpriteRequest['arms']
   /** Splashes: others in the picture with her, by id. */
   with?: readonly string[]
   /** Everyone's colours, for a picture with more than one person in it. */
   known?: (id: string) => Known | undefined
-  /** The kind of any place, by id, for a game whose ids don't say. */
-  placeOf?: (id: string) => PlaceKind | undefined
+  /** The kind of any place, by id. One of `PLACE_KINDS` decides; a book's own word (`office`, `hollow`) is used when the id says nothing. */
+  placeOf?: (id: string) => PlaceKind | (string & {}) | undefined
 }
 export interface Sheet { columns: number; rows: string[]; frames: number; fps: number }
 /** A stand-in: the engine's `Art`, always from the stand-in layer. */
@@ -91,7 +93,7 @@ function sitterOf(o: StandInOptions, subject: string, look: Look, mood: Mood): S
 function battler(o: StandInOptions, slot: ArtSlot, foe: boolean): string {
   const w = wears(slot.look, 'combat'), [action, at] = POSE_FRAMES[w.pose]!, who = o.known?.(slot.subject), weapon = o.weapon ?? (foe ? undefined : usualWeapon(o.game, slot.subject)), theme = o.theme ?? who?.theme, people = o.people ?? who?.people ?? TOWN[slot.subject]
   const beast = foe ? foeLook(o.game, slot.subject) : null, strike = action !== 'attack' ? action : beast?.kind === 'creature' ? 'swing' : ATTACK[weapon ?? (beast?.kind === 'woman' ? beast.weapon : 'sword')]
-  const request: SpriteRequest = { game: o.game, subject: slot.subject, look: w.look, actions: [strike], still: true, ...(weapon ? { weapon } : {}), ...(theme ? { theme } : {}), ...(people ? { people } : {}), ...(o.broken ? { broken: o.broken } : {}), ...(o.shield ? { shield: o.shield } : {}) }
+  const request: SpriteRequest = { game: o.game, subject: slot.subject, look: w.look, actions: [strike], still: true, ...(weapon ? { weapon } : {}), ...(theme ? { theme } : {}), ...(people ? { people } : {}), ...(o.broken ? { broken: o.broken } : {}), ...(o.arms ? { arms: o.arms } : {}), ...(o.shield ? { shield: o.shield } : {}) }
   const set = foe ? foeSet(request) : castSet(request), frames = set.set.actions[strike]!.frames, f = frames[at < 0 ? TELLING[strike]! : Math.min(at, frames.length - 1)]!
   // One size for every pose, in whole pixels a texel, standing on the same line; only a woman lying down is a step smaller.
   const scale = Math.max(4, Math.min(strike === 'down' || (beast?.kind === 'creature' && beast.size > 1.3) ? 6 : 7, Math.floor(748 / (f.h / 3)))), middle = (f.dx + f.w / 2 - set.set.foot.x) / 3 * scale
@@ -122,7 +124,7 @@ function paint(slot: ArtSlot, o: StandInOptions): StandIn {
       return face ? of(address(expression(sitterOf(o, slot.subject, look, mood), o.mark === false ? '' : corner(192))), 192, 192) : of(address(portrait(sitterOf(o, slot.subject, look, mood), o.backdrop === false ? '' : tag, { backdrop: o.backdrop ?? true })), PORTRAIT.width, PORTRAIT.height, o.backdrop === false)
     }
     case 'splash': { const theme = o.theme ?? o.known?.(slot.subject)?.theme; return of(address(splash({ game: o.game, subject: slot.subject, name: slot.look ?? '', ...(theme ? { theme } : {}), ...(slot.mood ? { mood: slot.mood } : {}), sitter: (look, mood) => sitterOf(o, slot.subject, look, mood), others: (o.with ?? []).map((id) => { const { theme: _own, people: _hers, friendsOnly: _kept, ...rest } = o; return sitterOf(rest, id, 'spring', 'happy') }) }, tag)), PLACE.width, PLACE.height) }
-    case 'place': { const kind = o.as ?? o.placeOf?.(slot.subject); return of(address(place({ game: o.game, id: slot.subject, ...(kind ? { kind } : {}), hour: hourOf(`${slot.look ?? ''}`, /hollow|breach/.test(slot.subject) ? 'hollow' : 'day'), weather: weatherOf(slot.look) }, tag)), PLACE.width, PLACE.height) }
+    case 'place': { const told = o.placeOf?.(slot.subject), kind = o.as ?? (told ? isPlaceKind(told) ? told : saysPlace(slot.subject) ? undefined : placeKind(o.game, told) : undefined); return of(address(place({ game: o.game, id: slot.subject, ...(kind ? { kind } : {}), hour: hourOf(`${slot.look ?? ''}`, /hollow|breach/.test(slot.subject) ? 'hollow' : 'day'), weather: weatherOf(slot.look) }, tag)), PLACE.width, PLACE.height) }
     case 'map': return of(address(map(o.game, slot.look ? `${slot.subject}-${slot.look}` : slot.subject, tag)), PLACE.width, PLACE.height)
     case 'sprite': return walker(o, slot)
     case 'battle': return of(battler(o, slot, foeParts(slot.subject) !== null), 512, 768, true)
