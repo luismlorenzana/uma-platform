@@ -15,6 +15,7 @@ export default function NewGame() {
   const [trouble, setTrouble] = useState('')
   const heroines = useMemo(() => heroinesOf(library), [library])
   const good = playerName(name)
+  useEffect(() => { sound.music('music/title'); return () => sound.music(undefined) }, [sound])
 
   const begin = async (heroine: string) => {
     if (!good) { setStep('you'); return }

@@ -34,6 +34,8 @@ const NOTES: Record<string, { hz: number[]; gap: number; length: number; gain: n
   'ui/no': { hz: [196], gap: 0, length: 0.12, gain: 0.07, shape: 'triangle' },
   'ui/earned': { hz: [523, 659, 784, 1047], gap: 0.09, length: 0.5, gain: 0.09, shape: 'triangle' },
 }
+/** How long silence waits, in ms: one screen lets go of a tune just before the next one asks for the same. */
+const LINGER = 250
 /** A hit heard this late, in ms, is worse than one not heard. */
 const LATE = 400
 /** What Safari counts as a touch that may start sound. A finger's `pointerdown` isn't one. */
@@ -52,6 +54,7 @@ export function createSound(layers: readonly SoundLayer[]): Sound {
   let closed = false
   const buffers = new Map<string, Promise<AudioBuffer>>()
   const loops: { music?: Loop; place?: Loop } = {}
+  const leaving: { music?: ReturnType<typeof setTimeout>; place?: ReturnType<typeof setTimeout> } = {}
   const shelves = layers.map(({ index, read }) => ({ read, files: index.files, plain: new Map(Object.entries(index.files).map(([slot, file]) => [plain(slot), file])) }))
 
   function find(slot: SoundSlot): Found | undefined {
@@ -117,10 +120,11 @@ export function createSound(layers: readonly SoundLayer[]): Sound {
     for (const v of loop.voices) ramp(v.gain, !v.name || !loop.on || loop.on.includes(v.name) ? v.full : 0, at, loop.beat ? 0.04 : 0.2)
   }
   function start(line: 'music' | 'place', slot: SoundSlot | undefined, on?: readonly string[]) {
+    clearTimeout(leaving[line])
+    if (!slot) { leaving[line] = setTimeout(() => stop(line), LINGER); return }
     const now = loops[line]
-    if (now?.slot === slot) { if (now) { now.on = on; mix(now) } return }
+    if (now?.slot === slot) { now.on = on; mix(now); return }
     stop(line)
-    if (!slot) return
     const loop: Loop = { slot, voices: [], startedAt: 0, ...(on && { on }) }
     loops[line] = loop
     const layered = parts(slot), whole = layered.length ? undefined : find(slot)
@@ -182,6 +186,7 @@ export function createSound(layers: readonly SoundLayer[]): Sound {
     },
     close() {
       closed = true
+      clearTimeout(leaving.music); clearTimeout(leaving.place)
       for (const touch of TOUCHES) document.removeEventListener(touch, wake, true)
       document.removeEventListener('visibilitychange', hush)
       void context?.close().catch(() => undefined)

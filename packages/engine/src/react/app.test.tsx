@@ -7,7 +7,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { buildPack, checkPieces, GAMES, memoryFiles, type Game, type Piece, type StoryState } from '../index.js'
 import { NextDatabase, openStore } from '../device/index.js'
 import { samplePack, samplePieces, SAMPLES } from '../sample.js'
-import { frameLayout, NextApp, type Extension, type GameWords } from './index.js'
+import { frameLayout, NextApp, useNext, type Extension, type GameWords } from './index.js'
 import { autoWait, beatsOf, emphasis, unstarred } from './typing.js'
 
 const words: GameWords = { title: 'Uma Test', tagline: 'A test', office: 'the Mayor', askName: 'What do they call you?', askHeroine: 'Who first?', begin: 'New game',
@@ -165,6 +165,28 @@ describe('the shell', () => {
     expect(text()).toContain('You two have met')
     await settle(20)
     expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).played.map((p) => p.answers)).toEqual([{}, { 'battle:opening': 'won' }])
+  })
+  it('plays music on the title, and hands it back after a fight', async () => {
+    const asked: (string | undefined)[] = []
+    class Quiet { state = 'running'; currentTime = 0; destination = {}; createGain() { return { gain: { value: 0, setTargetAtTime() {}, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} } } createOscillator() { return { frequency: {}, connect() {}, start() {}, stop() {} } }
+      createBufferSource() { return { connect() {}, start() {}, stop() {} } } async decodeAudioData(b: ArrayBuffer) { asked.push(new TextDecoder().decode(b)); return {} } async resume() {} async suspend() {} async close() {} }
+    vi.stubGlobal('AudioContext', Quiet)
+    const files = Object.fromEntries(['music/title', 'music/tender', 'music/fight'].map((slot) => [slot, { path: slot, sha256: '', bytes: 1, seconds: 1 }]))
+    const tunes: Extension = { id: 'tunes', layers: async () => ({ sounds: [{ index: { schema: 1, game: 'farm', source: 'stand-in', release: 'r', files }, read: async (p) => new TextEncoder().encode(p) }] }) }
+    let heard: (slot: string | undefined) => void = () => {}
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => {
+      const { sound } = useNext()
+      heard = (slot) => sound.music(slot as `music/${string}`)
+      return createElement('button', { onClick: () => { sound.music('music/fight'); onDone({ encounter, won: true, fought: [], barSpent: {}, moments: [] }) } }, 'Strike')
+    } }) } }
+    await open('farm', { files: await packed(hers('met', [{ sound: 'music/tender' }, { battle: 'b' }, { say: 'her', line: 'Quiet again.' }])), extensions: [tunes, rpg] })
+    expect(asked).toEqual(['music/title'])
+    await start(); await press('Strike')
+    expect(line()).toContain('Quiet again.')
+    // The scene never touched the fight's music while it was on, and took its own back at the end.
+    expect(asked).toEqual(['music/title', 'music/fight', 'music/tender'])
+    heard(undefined)
+    vi.unstubAllGlobals()
   })
   it('goes on from a lost fight when the scene has words for it', async () => {
     const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => createElement('button', { onClick: () => onDone({ encounter, won: false, fought: [], barSpent: {}, moments: [] }) }, 'Fall') }) } }

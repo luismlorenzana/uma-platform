@@ -47,9 +47,9 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   const typing = useTyping(words_, before ? `kept:${at}` : `${title}:${at}`, before ? 'whole' : settings.text, settings.still)
   usePreload(useMemo(() => comingArt(reading, at), [reading, at]))
 
-  // Sound follows the stage.
+  // Sound follows the stage. A fight brings its own, and hands back when it's over.
   const { stage } = beat
-  useEffect(() => { sound.music(stage.music); sound.air(stage.air) }, [sound, stage.music, stage.air])
+  useEffect(() => { if (!fighting) { sound.music(stage.music); sound.air(stage.air) } }, [sound, stage.music, stage.air, fighting])
   useEffect(() => () => { sound.music(undefined); sound.air(undefined) }, [sound])
   useEffect(() => { for (const s of beat.sounds ?? []) sound.play(s) }, [sound, beat])
 

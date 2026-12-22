@@ -25,6 +25,7 @@ const layer = (source: 'authored' | 'stand-in', slots: Record<string, object>): 
 })
 const loud: Volume = { music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
 const settle = () => new Promise((r) => setTimeout(r, 0))
+const linger = () => new Promise((r) => setTimeout(r, 270))
 const touch = (type = 'pointerup') => document.dispatchEvent(new Event(type, { bubbles: true }))
 const see = (state: 'visible' | 'hidden') => { Object.defineProperty(document, 'visibilityState', { value: state, configurable: true }); document.dispatchEvent(new Event('visibilitychange')) }
 
@@ -131,13 +132,24 @@ describe('music', () => {
     expect(context().sources).toHaveLength(1)
     s.air('place/rain'); s.music('music/won'); await settle()
     expect(context().sources.map((x) => [x.buffer, x.loop, x.stoppedAt !== undefined])).toEqual([['stand-in:music/title', true, true], ['stand-in:place/rain', true, false], ['stand-in:music/won', false, false]])
-    s.music(undefined); s.air(undefined)
+    s.music(undefined); s.air(undefined); await linger()
     expect(context().sources.every((x) => x.stoppedAt !== undefined)).toBe(true)
   })
   it('never starts a piece the scene has already left', async () => {
     const s = make(fight()); touch()
-    s.music('music/title'); s.music(undefined); await settle()
+    let arrive!: (b: Uint8Array) => void
+    const arriving = new Promise<Uint8Array>((r) => { arrive = r })
+    const late = make({ ...fight(), read: () => arriving }); touch()
+    late.music('music/title'); late.music(undefined); await linger()
+    arrive(new TextEncoder().encode('late')); await settle()
     expect(context().sources).toHaveLength(0)
+    s.close()
+  })
+  it('does not start a tune over when one screen hands it to the next', async () => {
+    const s = make(fight()); touch()
+    s.music('music/title'); await settle()
+    s.music(undefined); s.music('music/title'); await linger()
+    expect(context().sources.map((x) => x.stoppedAt)).toEqual([undefined])
   })
   it('is ready before the first touch, and sounds with it', async () => {
     const s = make(fight())
