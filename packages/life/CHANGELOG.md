@@ -1,5 +1,17 @@
 # @luismlorenzana/uma-life
 
+## 0.5.0
+
+### Minor Changes
+
+- A whole week. Messages (three a day at most, free), things you find and give, and a date with seven ways to play it: the dance
+  and the night out have their own now. The Farm has a desk, Quest has wagers, and Uma Cyberpunk puts into port (LF34).
+- **The ten Heroines of UC68 are friends, up to Trusted, in Life's own rules** (`HELD`), whatever a pack, a scene or a save says:
+  no courtship, date, evening out, outing for two, night or flirting. A save that says otherwise is put right.
+- The simulator uses Quest's new battle costs: 1 a fight, 2 a hard one, 4 a boss.
+- In Quest, whoever's walking with you brings her own news, so her birthday isn't missed, and a town's page is about that town.
+- News from a pack shows its title. Two pairs at one table never get the same line.
+
 ## 0.4.0
 
 ### Minor Changes

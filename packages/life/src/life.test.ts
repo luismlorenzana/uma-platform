@@ -1,10 +1,11 @@
 import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
+import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
-  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, festivalOn, freeTonight, happenings, LANDS, lands, life, lightsOf, MAPS, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, PARTS, perksOf,
-  raise, readingOf, seat, skyOf, spend, STRANGER, today, waysFor, whereIs, whoIsAt, type Bond, type Cast, type LifeCommand, type LifeState,
+  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, HELD, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
+  raise, readingOf, seat, skyOf, spend, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState,
 } from './index.js'
-import { madeCast } from './sim.js'
+import { madeCast, simulate } from './sim.js'
 
 const cast = madeCast(40)
 const REF = { release: 'test', sha256: 'a'.repeat(64) }
@@ -282,12 +283,113 @@ describe('her road', () => {
   it('keeps a held Heroine a friend, whatever a pack holds', () => {
     const only: Cast = { ...cast, 'actor-0': { ...cast['actor-0'], held: true, upTo: 'true-love' } }
     const friend = at({ cast: only, bonds: { 'actor-0': bond({ tier: 'friend', steps: 4, together: 9, evenings: 3 }) } })
-    expect(nextWith(friend, 'farm', 'actor-0')).toBeUndefined()
+    expect(nextWith(friend, 'farm', 'actor-0')).toMatchObject({ step: 'trusted' })
+    expect(nextWith({ ...friend, bonds: { 'actor-0': bond({ tier: 'trusted', steps: 5, together: 9, evenings: 3 }) } }, 'farm', 'actor-0')).toBeUndefined()
     expect(() => go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'out', with: ['actor-0'] })).toThrow()
     // Even a save that somehow says "dating" opens nothing.
     expect(() => go({ ...friend, part: 'evening', bonds: { 'actor-0': DATING } }, { type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 })).toThrow()
     for (let day = 1; day < 90; day++) { expect(waysFor(skyOf(friend, 'farm'), 'actor-0', day)).not.toContain('flirt'); expect(moodOf(skyOf(friend, 'farm'), 'actor-0', day)).not.toBe('soft') }
     expect(go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'supper', with: ['actor-0'] }).evening!.as).toBe('supper')
+  })
+  describe('the ten who are friends and no more (UC68)', () => {
+    const ten = [...HELD]
+    // The program keeps one list, in the stand-in story. If that file's here, it has to be the same ten.
+    const theirs = new URL('../../stand-in-story/src/hold.ts', import.meta.url)
+    it('are the program’s ten', () => {
+      expect(ten).toHaveLength(10)
+      if (!existsSync(theirs)) return
+      const listed = [...(/heroines: \[([^\]]+)\]/.exec(readFileSync(theirs, 'utf8'))?.[1] ?? '').matchAll(/'([^']+)'/g)].map((m) => m[1]!)
+      expect(listed.sort()).toEqual([...ten].sort())
+    })
+    for (const which of GAMES) it.each(ten)(`${which}: %s is a friend, whatever a pack, a scene or a save says`, (her) => {
+      // The worst case: nothing in the pack marks her, it has a whole romance for her, and the save says it's happened.
+      const loud: Cast = { ...cast, [her]: { upTo: 'true-love', dates: DATE_KINDS.map((kind, i) => ({ n: i + 1, kind })), ties: ['actor-0'] } }
+      const g = game(which, { [her]: bond({ tier: 'true-love', steps: 7, bar: 100, dates: 6, evenings: 9, together: 9, night: 1, aboard: true }), 'actor-0': bond({ tier: 'friend', steps: 2 }) })
+      expect(bondOf(g.state(), her).tier).toBe('trusted')
+      g.send({ type: 'life/cast', cast: loud })
+      expect(g.state().bonds[her]).toMatchObject({ tier: 'trusted', dates: 0 }); expect(g.state().bonds[her]!.night).toBeUndefined()
+      // No scene can take her further, by any name.
+      for (const scene of ['courtship', 'true-love', 'date/1/invite', 'ending']) g.scene(her, scene, ['tier/dating', 'tier/true-love'])
+      expect(bondOf(g.state(), her).tier).toBe('trusted')
+      expect(bondView(g.state(), her).perks).toMatchObject({ dating: false, trueLove: false })
+      const base = { ...g.state(), day: 3 }, tries = (over: Partial<LifeState>, command: LifeCommand) => expect(() => life.apply({ ...base, ...over }, command, world(which))).toThrow()
+      expect(nextWith(base, which, her)).toBeUndefined()
+      for (const as of ['date', 'out'] as const) {
+        expect(mayTake(base, her, as)).toBe(false)
+        tries({}, { type: 'life/plan', plan: { day: 4, heroine: her, as } })
+        for (let date = 1; date < 8; date++) tries({ part: 'evening' }, { type: 'life/evening', as, with: [her], date })
+        tries({ part: 'second' }, { type: 'life/evening', as, with: [her], date: 1, early: true })
+      }
+      expect(datesWith(base, which, her)).toEqual([]); expect(eveningWith(base, her)).toBe('supper')
+      tries({}, { type: 'life/visit', with: [her], as: 'outing' }); tries({ part: 'evening' }, { type: 'life/answer', answer: 'stay' })
+      for (let day = 1; day < 60; day++) {
+        const sky = skyOf(base, which)
+        expect(moodOf(sky, her, day)).not.toBe('soft'); expect(waysFor(sky, her, day)).not.toContain('flirt'); expect(waysFor(sky, her, day).some((w) => lands(moodOf(sky, her, day), w))).toBe(true)
+      }
+      // A plan or an evening left over from before is let go.
+      const left = life.apply({ ...base, plans: [{ day: 5, heroine: her, as: 'date' }], part: 'evening', evening: { as: 'date', with: [her], date: 1, stage: 'invite' }, morning: { heroine: her, date: 1 } }, { type: 'life/cast', cast: loud }, world(which)).state
+      expect(left.plans).toEqual([]); expect(left.evening).toBeUndefined(); expect(left.morning).toBeUndefined()
+      // And she's still good company.
+      expect(go({ ...base, part: 'evening' }, { type: 'life/evening', as: 'supper', with: [her] }, which).evening!.as).toBe('supper')
+    })
+    it.each(GAMES)('%s: can be trusted, once those scenes are written', (which) => {
+      const her = ten[0]!, g = game(which, { [her]: bond({ tier: 'friend', steps: 4, together: 4, aboard: true }) })
+      g.send({ type: 'life/cast', cast: { ...cast, [her]: { held: true, upTo: 'trusted' } } })
+      expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'trusted', ready: true })
+      g.scene(her, 'trusted', ['tier/trusted'])
+      expect(bondOf(g.state(), her).tier).toBe('trusted'); expect(nextWith(g.state(), which, her)).toBeUndefined()
+    })
+    it.each(GAMES)('%s: ninety days with nobody else in mind end in friendship', (which) => {
+      const all = madeCast(40), one = ten[3]!, { ['actor-0']: first, ...others } = all
+      const { told, state } = simulate(which, 'devoted', 7, 90, { [one]: { ...first, party: first!.party! }, ...others }, one)
+      expect(state.bonds[one]!.tier).toBe('trusted'); expect(told.nights).toBe(0); expect(told.stuck).toEqual([])
+    })
+  })
+  it('brings three messages a day at most, and none that asks anything of the ten', () => {
+    const five = { 'actor-0': { ...DATING, bar: 100 }, 'actor-1': DATING, 'actor-2': bond({ tier: 'friend', steps: 2 }), 'actor-3': bond({ tier: 'friend', steps: 2 }) }, dated: Cast = Object.fromEntries(Object.entries(cast).map(([id, c]) => [id, { ...c, dates: [{ n: 1, kind: 'walk' as const }] }]))
+    const kinds = new Set<string>()
+    for (let day = 1; day < 120; day++) {
+      const post = messages(at({ day, cast: dated, bonds: five, plans: day % 9 ? [] : [{ day: day + 1, heroine: 'actor-1', as: 'date' }] }), 'farm')
+      expect(post.length).toBeLessThanOrEqual(day === 1 ? 0 : 3); expect(new Set(post.map((m) => m.from)).size).toBe(post.length)
+      post.forEach((m) => kinds.add(m.kind))
+    }
+    expect([...kinds].sort()).toEqual(['asks-out', 'chat', 'eve', 'how', 'wish'])
+    const [ten] = HELD
+    for (let day = 2; day < 120; day++) for (const m of messages(at({ day, cast: { ...dated, [ten!]: { ...dated['actor-0'], upTo: 'true-love' } }, bonds: { [ten!]: { ...DATING, bar: 100 }, 'actor-1': bond({ tier: 'friend', steps: 2 }) } }), 'farm')) if (m.from === ten) expect(['wish', 'chat']).toContain(m.kind)
+  })
+  it('turns up things she’s after, keeps them, and never fills her bar with one', () => {
+    let state = at({ bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } }), found = 0
+    for (let day = 1; day < 60; day++) {
+      const next = go({ ...state, day, part: 'evening', plans: [], bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } }, { type: 'life/evening', as: 'out', with: ['actor-0'] })
+      if (next.last!.found) { found++; expect(GIFTS.farm).toContain(next.last!.found); expect(next.pocket).toContain(next.last!.found) }
+      const { evening: _, ...rest } = next; state = { ...rest, pocket: [] }
+    }
+    expect(found).toBeGreaterThan(8); expect(found).toBeLessThan(30)
+    const gift = wishOf('farm', state.seed, 'actor-0'), given = go({ ...state, pocket: [gift] }, { type: 'life/give', gift, to: 'actor-0' })
+    expect(given.bonds['actor-0']!.bar).toBe(state.bonds['actor-0']!.bar); expect(given.keepsakes).toHaveLength(1)
+    expect(() => go({ ...given, pocket: [gift], day: state.day + 1 }, { type: 'life/give', gift, to: 'actor-0' })).toThrow(/still pleased/)
+  })
+  it('settles a wager over supper, and gives nothing extra for it', () => {
+    const walks = Array.from({ length: 40 }, (_, seed) => go(at({ seed, bonds: { 'actor-0': bond() } }, 'quest'), { type: 'life/visit', with: ['actor-0'], as: 'talk', to: 'mill-town' }, 'quest'))
+    const bet = walks.filter((s) => s.owes?.['actor-0'])
+    expect(bet.length).toBeGreaterThan(10); expect(new Set(bet.map((s) => s.owes!['actor-0'])).size).toBe(2)
+    expect(new Set(walks.map((s) => s.bonds['actor-0']!.bar)).size).toBe(1)
+    const fed = go({ ...bet[0]!, part: 'evening' }, { type: 'life/evening', as: 'supper', with: ['actor-0'] }, 'quest')
+    expect(fed.owes).toEqual({}); expect(fed.last!.paid).toEqual(['actor-0'])
+  })
+  it('puts one matter a day on the Mayor’s desk, and nobody else’s', () => {
+    const done = go(at({ day: 2 }), { type: 'life/desk', matter: 3, choice: 1 })
+    expect(done.desk).toEqual({ day: 2, matter: 3, choice: 1 }); expect(done.bonds).toEqual({})
+    expect(() => go(done, { type: 'life/desk', matter: 4, choice: 0 })).toThrow(); expect(() => go(at({ day: 2 }, 'quest'), { type: 'life/desk', matter: 3, choice: 1 }, 'quest')).toThrow()
+  })
+  it('puts in twice a week, once somebody’s aboard', () => {
+    const days = Array.from({ length: 28 }, (_, i) => i + 1).filter((day) => portOn('cyberpunk', day))
+    expect(days).toHaveLength(8); expect(portOn('farm', days[0]!)).toBeUndefined()
+    const crew = Object.fromEntries(Object.keys(cast).slice(0, 10).map((id) => [id, bond({ aboard: true })])), ashore = at({ day: days[0]!, part: 'second', bonds: crew }, 'cyberpunk')
+    expect(whoIsAt(ashore, 'cyberpunk', PORT).length).toBeGreaterThan(1)
+    expect(whoIsAt({ ...ashore, day: days[0]! + 1 }, 'cyberpunk', PORT)).toEqual([]); expect(whoIsAt({ ...ashore, part: 'first' }, 'cyberpunk', PORT)).toEqual([])
+    expect(openAreas(ashore, 'cyberpunk').map((a) => a.area.id)).toContain(PORT)
+    expect(openAreas(at({ day: days[0]!, part: 'second', bonds: { 'actor-0': bond() } }, 'cyberpunk'), 'cyberpunk').map((a) => a.area.id)).not.toContain(PORT)
   })
   it('never offers to introduce someone with no first scene', () => {
     const none: Cast = Object.fromEntries(Object.entries(cast).map(([id, c]) => [id, { ...c, ...(id !== 'actor-0' && { unwritten: true }) }]))

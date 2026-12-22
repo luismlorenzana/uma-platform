@@ -1,10 +1,10 @@
 import type { Game, HeroineId, Moment, PieceId } from '@luismlorenzana/uma-engine'
 import { hasTier, lightsOf } from './bond.js'
-import { dateOf, DAYS_A_YEAR, festivalOn, type DayPart, type Festival } from './calendar.js'
+import { dateOf, DAYS_A_YEAR, festivalOn, PARTS, portOn, type DayPart, type Festival } from './calendar.js'
 import { closeTo, type DateOffer } from './cast.js'
 import { roll, shuffled } from './dice.js'
 import { bondOf, habitOf, mayMeet, mayTake, nextWith, skyOf, type LifeState, type Plan } from './life.js'
-import { CHANNEL, MAPS } from './places.js'
+import { CHANNEL, MAPS, PORT } from './places.js'
 import { TUNINGS, type DayMood } from './tuning.js'
 import { isOff, moodOf, sinceBirthday, whereIs, type Whereabouts } from './world.js'
 
@@ -91,7 +91,8 @@ export function whoIsAt(state: LifeState, game: Game, area: string, part: DayPar
 export function openAreas(state: LifeState, game: Game) {
   const { areas, moves } = MAPS[game]
   const channel = game === 'cyberpunk' && Object.keys(state.cast).some((id) => !bondOf(state, id).aboard)
-  return areas.filter((a) => (a.id === CHANNEL ? channel : true)).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
+  const ashore = state.part === PARTS[1] && !!portOn(game, state.day) && Object.values(state.bonds).some((b) => b.aboard)
+  return areas.filter((a) => (a.id === CHANNEL ? channel : a.id === PORT ? ashore : true)).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
 }
 
 /** How much of her you can read (LF9). The closer you are, the plainer she is. */
@@ -114,7 +115,9 @@ export function datesWith(state: LifeState, game: Game, heroine: HeroineId, coun
   const { season } = dateOf(game, state.day)
   const all = (state.cast[heroine]!.dates ?? []).filter((d) => d.season === undefined || d.season === season)
   const times = (d: DateOffer) => state.habits[habitOf(heroine, d.kind, 'date')] ?? 0
-  const sorted = [...all].sort((a, b) => times(a) - times(b) || roll(state.seed, state.day, heroine, a.n) - roll(state.seed, state.day, heroine, b.n))
+  // A port has a night market in it.
+  const here = (d: DateOffer) => Number(!!portOn(game, state.day) && d.kind === 'night-out')
+  const sorted = [...all].sort((a, b) => here(b) - here(a) || times(a) - times(b) || roll(state.seed, state.day, heroine, a.n) - roll(state.seed, state.day, heroine, b.n))
   const kinds = new Set<string>()
   const varied = sorted.filter((d) => !kinds.has(d.kind) && kinds.add(d.kind))
   return [...varied, ...sorted.filter((d) => !varied.includes(d))].slice(0, count)

@@ -1,9 +1,10 @@
 import type { Game, HeroineId, PlaceId } from '@luismlorenzana/uma-engine'
 import type { Bond } from './bond.js'
-import { CALENDARS, dateOf, DAYS_A_YEAR, PARTS, type DayPart } from './calendar.js'
+import { CALENDARS, dateOf, DAYS_A_YEAR, PARTS, portOn, type DayPart } from './calendar.js'
 import { closeTo, type Cast } from './cast.js'
 import { hash, pick, roll, shuffled } from './dice.js'
-import { areaOf, CHANNEL, MAPS, SHIP, spotOf, type Spot } from './places.js'
+import { isHeld } from './held.js'
+import { areaOf, CHANNEL, MAPS, PORT, SHIP, spotOf, type Spot } from './places.js'
 import { LANDS, TUNINGS, WAYS, type DayMood, type Way } from './tuning.js'
 
 /**
@@ -37,13 +38,15 @@ const works = (sky: Sky, heroine: HeroineId, day: number, part: DayPart): boolea
   return part === (sky.game === 'cyberpunk' || hash(heroine, 'shift') % 2 === 0 ? PARTS[0] : PARTS[1])
 }
 
-const homeOf = ({ game, cast }: Sky, heroine: HeroineId) => areaOf(game, cast[heroine]?.area ?? '') ?? pick(MAPS[game].areas.filter((a) => a.id !== CHANNEL), heroine, 'home')
+const homeOf = ({ game, cast }: Sky, heroine: HeroineId) => areaOf(game, cast[heroine]?.area ?? '') ?? pick(MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT), heroine, 'home')
 /** Aboard, or still a voice on the channel. */
 const isAway = ({ game, bonds }: Sky, heroine: HeroineId) => game === 'cyberpunk' && !bonds[heroine]?.aboard
 
 function alone(sky: Sky, heroine: HeroineId, day: number, part: DayPart): Whereabouts {
   const { game, seed, cast } = sky
   if (isAway(sky, heroine)) return { heroine, area: CHANNEL, spot: areaOf(game, CHANNEL)!.spots[0]!.id, doing: 'free' }
+  // Off watch, in port: most of them have gone ashore.
+  if (part === PARTS[1] && portOn(game, day) && roll(seed, heroine, day, 'ashore') < 0.6) return { heroine, area: PORT, spot: pick(areaOf(game, PORT)!.spots, seed, heroine, day, 'ashore at').id, doing: 'free' }
   const home = game === 'cyberpunk' ? areaOf(game, SHIP)! : homeOf(sky, heroine)
   if (works(sky, heroine, day, part)) {
     const spots = home.spots.filter((s) => s.work)
@@ -51,7 +54,7 @@ function alone(sky: Sky, heroine: HeroineId, day: number, part: DayPart): Wherea
     return { heroine, area: home.id, spot: home.spots.find((s) => s.id === job)?.id ?? pick(spots, heroine, 'job').id, doing: 'work' }
   }
   // Two places she's fond of: one near home, one that isn't. Bad weather sends her indoors.
-  const areas = MAPS[game].areas.filter((a) => a.id !== CHANNEL)
+  const areas = MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT)
   const other = pick(areas, heroine, 'other')
   const area = roll(seed, heroine, day, part, 'near') < 0.65 ? home : other
   const wet = weatherOn(sky, day) !== 'fair' && weatherOn(sky, day) !== 'heat'
@@ -76,7 +79,7 @@ export function moodOf(sky: Sky, heroine: HeroineId, day: number): DayMood {
   const { moods } = TUNINGS[sky.game]
   if (sky.bonds[heroine]?.night === day - 1) return moods.includes('sunny') ? 'sunny' : moods[0]!
   // A friend's days are a friend's: no "soft" for a held Heroine, and no flirting below.
-  const hers = sky.cast[heroine]?.held ? moods.filter((m) => m !== 'soft') : moods
+  const hers = isHeld(sky.cast, heroine) ? moods.filter((m) => m !== 'soft') : moods
   const own = shuffled(hers, heroine, 'temper').slice(0, 2)
   const bag: DayMood[] = [...hers, ...own, ...own]
   if (!isOff(sky, heroine, day) && moods.includes('worn-out')) bag.push('worn-out')
@@ -86,7 +89,7 @@ export const lands = (mood: DayMood, way: Way): boolean => LANDS[mood].includes(
 
 /** The ways offered today. One of them always lands, so a good answer is never missing. */
 export function waysFor(sky: Sky, heroine: HeroineId, day: number): Way[] {
-  const mood = moodOf(sky, heroine, day), { waysOffered } = TUNINGS[sky.game], ways: readonly Way[] = sky.cast[heroine]?.held ? WAYS.filter((w) => w !== 'flirt') : WAYS
+  const mood = moodOf(sky, heroine, day), { waysOffered } = TUNINGS[sky.game], ways: readonly Way[] = isHeld(sky.cast, heroine) ? WAYS.filter((w) => w !== 'flirt') : WAYS
   const good = pick(LANDS[mood].filter((w) => ways.includes(w)), sky.seed, heroine, day, 'good')
   const rest = shuffled(ways.filter((w) => w !== good), sky.seed, heroine, day, 'ways').slice(0, waysOffered - 1)
   return shuffled([good, ...rest], sky.seed, heroine, day, 'order')

@@ -1,10 +1,11 @@
 # Life · bonds on the calendar, in all three games
 
-> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** All the rules and a
-> full day of each game are built, in [`uma-life`](../../packages/life/README.md) 0.4.0; the rest of the week is next. The five picks
+> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** A whole week
+> of the Farm plays from a new game, and Quest's and Cyberpunk's run on the same rules, in
+> [`uma-life`](../../packages/life/README.md) 0.5.0. The tier moment waits for uma-engine 0.3.0. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
-> The calls are [LF1–LF33](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
+> The calls are [LF1–LF34](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
 > of them can be tapped. Every number is a starting number.
 
@@ -341,15 +342,15 @@ out from the top, as the canon says (UC34).
 A light with no perk behind it yet still burns: it's more time before the next goes out.
 
 **One rule here, and each RPG sets its own price.** When a light is lit is the same in all three games, so it only has to be
-learnt once. What a battle uses belongs to that game's RPG. Their first proposals, from their notes of 21 December:
+learnt once. What a battle uses belongs to that game's RPG. From their notes of 21 December, with Quest's halved on the 22nd:
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **What a battle uses, each** | 2 a fight, 10 a boss, 20 a Duo Bloom | 2 a fight, 4 a hard one, 8 a boss | 10, 15 or 25 a mission, and 20 more for Resonance |
-| **So one light lasts** | A dozen street fights, or two bosses | A dozen fights, or three bosses | One or two missions |
+| **What a battle uses, each** | 2 a fight, 10 a boss, 20 a Duo Bloom | 1 a fight, 2 a hard one, 4 a boss | 10, 15 or 25 a mission, and 20 more for Resonance |
+| **So one light lasts** | A dozen street fights, or two bosses | Two dozen fights, or six bosses | One or two missions |
 
 **One day at home pays for one big outing.** By hand arithmetic, a day spent with your five gives back about 190 between
-them. A night in the Hollow with ten fights and a boss uses about 150, a run to a castle's throne room about 170, and an
+them. A night in the Hollow with ten fights and a boss uses about 150, a run to a castle's throne room about 85, and an
 Operation 125. That balance is the target in all three games, and the simulator will hold it.
 
 **You feel it before you read it:**
@@ -690,8 +691,9 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF29** | In Cyberpunk, you're a voice on her night channel until the ship reaches her. Met and Friend can happen there; Trusted waits for her to come aboard. It needs two rows of the canon changed (below) |
 | **LF30** | Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn |
 | **LF31** | Each word of the system is said once by somebody in the world, the first time it does something |
-| **LF32** | A Heroine the story holds back is a friend at most, in the rules and whichever pack is loaded: no flirting, no evening out, no date. Her page and the book say plainly that her story isn't here yet, and nobody offers to introduce her |
+| **LF32** | The ten Heroines of UC68 are friends, up to Trusted, in Life's own rules and whichever pack is loaded: no courtship, date, evening out, night, outing for two, flirting or soft day, and no line that hints at one. A save that says otherwise is put right. Where her story isn't written, her page and the book say so, and nobody offers to introduce her |
 | **LF33** | Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing |
+| **LF34** | What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore |
 
 ## What the canon took
 

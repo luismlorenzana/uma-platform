@@ -1,9 +1,9 @@
-import { bondOf, DATE_KINDS, DAY_MOODS, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
+import { bondOf, DATE_KINDS, DAY_MOODS, HELD, isHeld, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
 import type { HeroineId, Library, PieceId, PieceKinds, StoryState } from '@luismlorenzana/uma-engine'
 import { heroinesOf, useNext } from '@luismlorenzana/uma-engine/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hash } from '../dice.js'
-import { onAir, wordsOf, say } from '../words/index.js'
+import { asFriends, onAir, wordsOf, say } from '../words/index.js'
 
 declare module '@luismlorenzana/uma-engine' {
   interface Person { area?: string; job?: string; ties?: HeroineId[] }
@@ -25,14 +25,17 @@ export function useLife() {
   const words = useMemo(() => wordsOf(game), [game]), air = useMemo(() => onAir(words), [words])
   /** Still a voice on the channel, so the words are the ones you'd say down a line (UC66). */
   const away = useCallback((id: HeroineId | undefined) => game === 'cyberpunk' && !!id && !!state && !bondOf(state, id).aboard, [game, state])
-  const wordsFor = useCallback((id: HeroineId | undefined) => (away(id) ? air : words), [away, air, words])
+  const friends = useMemo(() => [asFriends(words), asFriends(air)] as const, [words, air])
+  /** What's said to her: down the line, and only ever as a friend when that's what she is. */
+  const wordsFor = useCallback((id: HeroineId | undefined) => (id && isHeld(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
   const name = useCallback((id: HeroineId | undefined) => { const p = id ? next.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [next.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   /** Her own tells once her part is open, and the street's news. The book's lines until then, and whenever a pack has none. */
-  const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly (readonly string[])[]>()
+  const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly Paper[]>()
   const tell = useCallback((id: HeroineId, mood: DayMood) => {
     const own = away(id) ? undefined : tells[id]?.[mood], { tells: seen, reasons, told } = wordsFor(id)
     return own ? { see: own.see, why: own.why, told: `“${own.told}”` } : { see: seen[mood], why: reasons[mood], told: told[mood] }
   }, [away, tells, wordsFor])
+  const own = useMemo(() => words.news.map((days): Paper => ({ days })), [words])
   const { send: raw, session, go } = next
   const [trouble, setTrouble] = useState('')
   const act = useCallback((command: LifeCommand) => {
@@ -59,7 +62,7 @@ export function useLife() {
       if (JSON.stringify(was) !== JSON.stringify(now)) act({ type: 'life/know', heroine: id, entry })
     }, () => asked.current.delete(id))
   }, [next.library, act])
-  return { ...next, tell, refresh, news: papers ?? words.news, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
+  return { ...next, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
 }
 export type Life = ReturnType<typeof useLife>
 
@@ -78,14 +81,16 @@ export async function entryOf(library: Library, heroine: HeroineId): Promise<Cas
   return { unwritten: has.size > 0 && !has.has('met'), missing: STEPS.filter((s) => !TIERS_BY_STEP[s] && !has.has(s)), ...(upTo && { upTo }), ...(hasTier(upTo ?? null, 'dating') && { dates }) }
 }
 
+/** A small story and its four days. The stand-in story's have a title, so a line makes sense on its third day too. */
+interface Paper { title?: string; days: readonly string[] }
 type Tells = Record<HeroineId, Partial<Record<DayMood, PieceKinds['tell']>>>
 async function tellsOf(library: Library, heroine: HeroineId): Promise<Tells[HeroineId]> {
   const found = await Promise.all(DAY_MOODS.map(async (mood) => [mood, (await library.find(`heroine/${heroine}/tell/${mood}`, 'tell').catch(() => undefined))?.data] as const))
   return Object.fromEntries(found.filter(([, data]) => data))
 }
-async function newsIn(library: Library): Promise<(readonly string[])[] | undefined> {
+async function newsIn(library: Library): Promise<Paper[] | undefined> {
   const rows = (await library.list('news').catch(() => [])).filter((r) => r.kind === 'news').sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }))
-  const all = (await Promise.all(rows.map((r) => library.find(r.id, 'news').catch(() => undefined)))).flatMap((p) => (p && p.data.days.length === STORY_DAYS ? [p.data.days] : []))
+  const all = (await Promise.all(rows.map((r) => library.find(r.id, 'news').catch(() => undefined)))).flatMap((p) => (p && p.data.days.length === STORY_DAYS ? [p.data] : []))
   return all.length ? all : undefined
 }
 
@@ -105,12 +110,12 @@ export function useCast({ library, person, state, act, save, refresh, setPapers 
   const [held, setHeld] = useState<Map<HeroineId, boolean>>()
   useEffect(() => { let here = true; void heldIn(library).then((found) => { if (here) setHeld(found) }); return () => { here = false } }, [library])
   useEffect(() => { let here = true; void newsIn(library).then((found) => { if (here) setPapers(found) }); return () => { here = false } }, [library, setPapers])
-  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === held.has(id))
+  const told = !!state && !!held && ids.every((id) => state.cast[id] && !!state.cast[id]!.held === (held.has(id) || HELD.has(id)))
   useEffect(() => {
     if (!state || !save || !ids.length || !held || told) return
     act({ type: 'life/cast', cast: Object.fromEntries(ids.map((id) => {
       const p = person(id), { held: _, unwritten: __, ...was } = state.cast[id] ?? {}
-      return [id, { ...was, ...(held.has(id) && { held: true as const, ...(!held.get(id) && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
+      return [id, { ...was, ...((held.has(id) || HELD.has(id)) && { held: true as const, ...(held.get(id) === false && { unwritten: true }) }), ...(p?.party !== undefined && { party: p.party }), ...(p?.ties && { ties: p.ties.filter((t) => ids.includes(t)) }), ...(p?.area && { area: p.area }), ...(p?.job && { work: p.job }) }]
     })) })
   }, [ids, state, save, person, act, held, told])
   // Whoever you've only just met, and the dozen you saw last. The rest are read when you go to them, so a save that knows

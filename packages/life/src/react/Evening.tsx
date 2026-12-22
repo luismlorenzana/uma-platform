@@ -3,11 +3,12 @@ import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { areaOf, bondOf, choosePiece, datesWith, festivalOn, freeTonight, herTurn, mayMeet, mayTake, newFace, seat, skyOf, tieOf, TUNINGS, weatherOn, type EveningKind } from '../index.js'
 import { Face, Lights, Said } from './bits.js'
-import { piecesOf, say, variant, type Life } from './life.js'
+import { piecesOf, say, type Life } from './life.js'
 import { Play } from './plays/Play.js'
 import { Tavern } from './Quest.js'
 import { Hull, Space, Wave } from './Ship.js'
 import { useMoments } from './sound.js'
+import { Extras } from './Visit.js'
 import { Street } from './Street.js'
 
 /** Who gets the evening, and then the evening itself (LF3). */
@@ -75,6 +76,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
         <div className="ul-card" data-on={pick === 'one' || undefined} onClickCapture={() => setPick('one')}>
           <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: 'outing' }} className="ul-card-art" />
           <div><b>{name(her)}</b>
+            {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
             {one === 'date' ? (mine ? <p>{words.evening.herTurn}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={i === date} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
             <button type="button" className="ul-main" onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
         </div>
@@ -83,6 +85,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
         <div className="ul-table">{table.map((id) => <button key={id} type="button" className="ul-seat" aria-pressed={up === id} aria-label={up && up !== id ? `Swap ${name(up)} and ${name(id)}` : `Move ${name(id)}`} onClick={() => swap(id)}><Face id={id} size={3.3} lit={up === id} label={name(id)} /></button>)}{comes && <span className="ul-unknown">?</span>}
           {!table.length && <p>{words.evening.nobody}</p>}</div>
         <div><b>{festival ? words.evening.together : words.evening.supper}</b>
+          {table.some((id) => state.owes?.[id]) && words.wagers && <p className="ul-owes">{table.filter((id) => state.owes?.[id]).slice(0, 1).map((id) => say(words.wagers![state.owes![id]!], { her: name(id) }))}</p>}
           {pairs.length > 0 && <p className="ul-ties">{pairs.slice(0, 2).map(([a, b]) => <span key={a + b}>{name(a)} and {name(b)}: {words.ties[tieOf(state, a, b)]}</span>)}</p>}
           {table.length > 0 && <button type="button" className="ul-main" onClick={() => { setPick('many'); if (begin(festival ? 'festival' : 'supper', { with: table, ...(comes && !festival && { guest: comes }) }) && festival) void play(`heroine/${table[0]}/festival/${festival.id}`, table[0]!) }}>{festival ? words.evening.off : words.evening.many}</button>}</div>
       </div>
@@ -124,10 +127,10 @@ function After({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const lines = useMemo(() => {
     if (night.as === 'date') return []
     const pairs = seats.slice(1).map((b, i) => [seats[i]!, b] as const).filter(([, b]) => b !== night.guest)
-    return pairs.slice(0, 2).map(([a, b]) => say(variant(words.table[tieOf(state, a, b)], a, b, state.day), { a: name(a), b: name(b) }))
+    return pairs.slice(0, 2).map(([a, b], i) => say(words.table[tieOf(state, a, b)][(state.day + i) % 2]!, { a: name(a), b: name(b) }))
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- as the evening went
   useEffect(() => { if (lines.length) moment('bond-grows') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once
-  const closing = say({ meet: words.first?.done ?? '', date: bondOf(state, who[0]!).night === state.day ? words.evening.door : words.evening.waved, out: words.evening.outDone, supper: words.evening.supperDone, festival: words.evening.festivalDone, early: words.evening.earlyDone }[night.as], { her: name(who[0]) })
+  const closing = say({ meet: words.first?.done ?? '', date: bondOf(state, who[0]!).night === state.day ? words.evening.door : words.evening.waved, out: words.evening[state.day % 2 ? 'outAgain' : 'outDone'], supper: words.evening[state.day % 2 ? 'supperDone' : 'supperAgain'], festival: words.evening.festivalDone, early: words.evening.earlyDone }[night.as], { her: name(who[0]) })
   return (
     <button type="button" className="ul-done" autoFocus onClick={() => { if (teach) act({ type: 'life/taught', word: 'bar' }); onTurn() }} data-as={night.as}>
       <Back it={it} />
@@ -135,8 +138,8 @@ function After({ it, onTurn }: { it: Life; onTurn: () => void }) {
         <span key={id} className="ul-guest">{id === night.guest ? <span className="ul-unknown">?</span> : <Face id={id} size={who.length === 1 ? 6 : 4.4} mood="sunny" lit label={name(id)} />}
           {id !== night.guest && last?.lit[id] && <Lights name={words.bar} from={last.lit[id][0]} bar={last.lit[id][1]} onLight={(n) => { if (i === 0) moment(`light-${n}`) }} />}</span>
       ))}</span>
-      <span className="ul-told">{lines.map((l) => <p key={l}><Said>{l}</Said></p>)}<p><Said>{closing}</Said></p>
-        {night.guest && <p>{say(words.evening.guest, { her: name(who[0]) })}</p>}{teach && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, { her: name(teach) })}</Said></p>}{last?.tradition && <p className="ul-yours">{words.evening.yours}</p>}</span>
+      <span className="ul-told">{lines.map((l) => <p key={l}><Said>{l}</Said></p>)}<p><Said>{closing}</Said></p><Extras it={it} />
+        {night.guest && <p>{say(words.evening.guest, { her: name(who[0]) })}</p>}{teach && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, { her: name(teach) })}</Said></p>}{last?.tradition && <p className="ul-yours">{it.wordsFor(who[0]).evening.yours}</p>}</span>
       <span className="ul-go">{state.plans.some((p) => p.day === state.day + 1) ? words.evening.till : words.evening.goodnight}</span>
       <span hidden data-game={game} />
     </button>
