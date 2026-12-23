@@ -13,8 +13,8 @@
 
 ## The short answer
 
-- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. [Ranker](https://uma-platform.web.app/ranker) organizes their placements, parties, and relationships. Follow the [original authoring rule](../canon/pages/heroines.md#original-art-and-story).
-- **One canon.** What all three stories share lives in [docs/canon](../canon/README.md), here, in git (UC59).
+- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. [Ranker](https://uma-platform.web.app/ranker) organizes their placements, parties, and relationships. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
+- **One canon.** What the stories share lives in the sibling uma-canon workspace. [Platform tools and release data](../canon/README.md) support the books.
 - **Three books.** Each game's story is its own book in the private story tree, with its own session, gate and receipts
   ([story authoring](story-authoring.md)).
 - **One art checkout.** Every look, face, splash and sprite is made and approved in `uma-art-authoring`, then published
@@ -72,7 +72,7 @@
 | [Releases](delivery.md) | How code, story, art, data and packages each go live, and how to go back |
 | [Sessions](sessions.md) | Every Claude and ChatGPT session: what it owns, where it works, what it hands over |
 | [Paths](paths.md) | Every repo, folder, link, site, port, bucket, package and command |
-| [The canon](../canon/pages/index.md) | The story canon itself |
+| [The canon](http://127.0.0.1:4327/index.html) | The story canon itself |
 
 ## Rules that hold everywhere
 
@@ -80,7 +80,7 @@
   private (UC59, P255). Books, drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
 - **uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code, paths and call ids:
   never a story line, a character's name or a picture.
-- **Every character is an adult.** The lines are in the canon ([flavor](../canon/pages/flavor.md)).
+- **Every character is an adult.** The lines are in the canon ([flavor](http://127.0.0.1:4327/flavor.html)).
 - **Owner-private art is off limits to every agent.** Never open, search or describe it; the rule is in both authoring
   repos' `AGENTS.md`.
 - **Never change the active Google Cloud account.** Scope each command, as [CLAUDE.md](../../CLAUDE.md) says.

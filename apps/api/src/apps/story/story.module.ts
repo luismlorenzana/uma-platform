@@ -1,22 +1,25 @@
 // Uma Story's API (US1, P141), under /api/story, behind the owner guard like every route: the home's numbers, the cast
 // by batch, each book's drafts and check report, one draft's text, and the owner's verdicts (its only write).
 // A book is `story/<book>/` in the app's bucket; run locally it is the writer's own drafts folder, read in place (AP61):
-// STORY_CAST_DIR, STORY_QUEST_DIR and STORY_FARM_DIR, defaulting to this repo's authoring folder and the two games'.
+// STORY_CAST_DIR selects the local cast reader. Game books use their canon readers.
 import { resolve } from 'node:path'
 import { BucketFileSource, DirectoryFileSource } from '@luismlorenzana/uma-server/content'
-import { BadRequestException, Body, ConflictException, Controller, Get, Inject, Module, NotFoundException, Param, Put, Query } from '@nestjs/common'
+import { BadRequestException, Body, ConflictException, Controller, Get, GoneException, Inject, Module, NotFoundException, Param, Put, Query } from '@nestjs/common'
 import { blobStore, type BlobStore } from '../../store/blob-store'
-import { BOOK_TITLES, BOOKS, isBook, StoryInvalid, type Book } from './story.model'
+import { BOOKS, isBook, StoryInvalid, type Book } from './story.model'
 import { StoryConflict, StoryMissing, StoryStore, type RankerFiles } from './story.store'
 
 const cwd = process.cwd()
-const FOLDERS: Record<Book, { env: string; fallback: string }> = {
-  cast: { env: 'STORY_CAST_DIR', fallback: '../../../uma-story-authoring/content/cast' },
-  quest: { env: 'STORY_QUEST_DIR', fallback: '../../../uma-story-authoring/content/quest/stories' },
-  farm: { env: 'STORY_FARM_DIR', fallback: '../../../uma-story-authoring/content/farm/story' },
-}
-export const storyBlobs = (book: Book): BlobStore =>
-  blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: `story/${book}/`, dir: resolve(cwd, process.env[FOLDERS[book].env] ?? FOLDERS[book].fallback) })
+const retiredBook = (book: 'farm' | 'quest') => new GoneException({
+  error: book === 'farm' ? 'Use the Lanternwell canon reader.' : 'Use the Quest canon reader in the Story Sandbox.',
+})
+const retiredBlobs = (book: 'farm' | 'quest'): BlobStore => ({
+  read: async () => null,
+  list: async () => [],
+  write: async () => { throw retiredBook(book) },
+})
+export const storyBlobs = (book: Book): BlobStore => book !== 'cast' ? retiredBlobs(book) :
+  blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'story/cast/', dir: resolve(cwd, process.env.STORY_CAST_DIR ?? '../../../uma-story-authoring/content/cast') })
 /** The Ranker's files: `ranker/…` in the app's bucket, or its local copy in dev. */
 function ranker(): RankerFiles {
   if (process.env.CONTENT_BUCKET) { const bucket = new BucketFileSource(process.env.CONTENT_BUCKET); return { read: (p) => bucket.read(`ranker/${p}`) } }
@@ -35,6 +38,7 @@ async function guarded<T>(work: () => Promise<T>): Promise<T> {
 }
 const bookOf = (value: string): Book => {
   if (!isBook(value)) throw new NotFoundException({ error: 'No such book' })
+  if (value === 'farm' || value === 'quest') throw retiredBook(value)
   return value
 }
 
@@ -46,17 +50,14 @@ export class StoryController {
   @Get()
   async home() {
     const [books, cast] = await Promise.all([this.store.summaries(), this.store.castSize()])
-    return { cast, books }
+    return { cast, books: books.filter(b => b.book === 'cast') }
   }
 
   /** A few numbers for the tile (AP4). */
   @Get('summary')
   async summary() {
-    const [books, cast] = await Promise.all([this.store.summaries(), this.store.castSize()])
-    return [
-      { label: 'Umas in the cast', value: cast === null ? '—' : String(cast) },
-      ...books.filter((b) => b.book !== 'cast').map((b) => ({ label: `${BOOK_TITLES[b.book]} drafts`, value: String(b.files) })),
-    ]
+    const cast = await this.store.castSize()
+    return [{ label: 'Umas in the cast', value: cast === null ? '—' : String(cast) }]
   }
 
   /** The Ranker's Umas by batch, and which books hold each. */

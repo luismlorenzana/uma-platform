@@ -14,15 +14,12 @@ const books = {
     },
     gates: ['farm/book/kit/nb2-check.mjs'],
     sliceTool: 'farm/book/kit/nb2-slice.mjs',
-    sandbox: { env: 'farm/book/sandbox.env', url: null, note: 'None yet for the new book (sandbox.env says so); the Valley preview (farm/archives/old-book/sandbox-valley.env, http://127.0.0.1:4325) reads the frozen old book' },
-    game: { repo: 'uma-farm', tool: 'scripts/story', variable: 'UMA_FARM_CONTENT', default: 'farm/story' },
-    live: [
-      { path: 'farm/story', reader: "the released old book (release 25): uma-farm's scripts/story, uma-platform's Studio and Story app read it until the game cuts over to this book" },
-      { path: 'farm/candidates/night-preview', reader: "the Valley preview (:4325, its env in farm/archives/old-book/); never moved, its pack never touched" },
-    ],
+    sandbox: { env: 'farm/book/sandbox.env', url: 'http://127.0.0.1:4322/farm/story-notes', note: 'The Story Sandbox serves Farm canon notes' },
+    game: { repo: 'uma-farm', tool: 'pnpm lanternwell:compile-checked', variable: '--source', default: 'farm/book' },
+    live: [{ path: 'farm/book', reader: 'the Lanternwell compiler reads the current book' }],
     links: [],
-    archives: { path: 'farm/archives', holds: 'old-book/: the W1–W115 book\'s working folders (candidates, packets, plans, duo-reviews, session-start.md, sandbox-valley.env) and its 71 dated snapshots (snapshots/). This book\'s own accepted states and its NB1 packets are in farm/book/archives/' },
-    move: 'Moved on 18 December 2026, at the re-pin (W131). The old book went to farm/archives/old-book/ the same day (UC49); farm/story stays until the game cuts over.',
+    archives: { path: 'farm/book/archives', holds: "The current Lanternwell book's own accepted states and packets" },
+    move: 'Lanternwell is the current Farm book.',
     state: 'Re-pinned to the canon on 18 December (W131). Lanternwell\'s first release (teams 1–10, W134) is accepted and live. The local slice list is cleared. New story work for teams 1 and 2 (UC58) is paused.',
   },
   quest: {
@@ -33,14 +30,12 @@ const books = {
     },
     gates: ['quest/book/kit/qs1-check.mjs'],
     sliceTool: 'quest/book/kit/qs1-slice.mjs',
-    sandbox: { env: 'quest/book/sandbox.env', url: 'http://127.0.0.1:4322', note: 'The Story Sandbox hub (it reads quest/stories, the link)' },
-    game: { repo: 'uma-quest', tool: 'tools/story-delivery', variable: 'UMA_QUEST_CONTENT', default: 'quest' },
-    live: [
-      { path: 'quest/book/setting.json, world.json, tags.json, relationships.json, counts-notes.json, game/, bundles/, packs/, roadmap.md', reader: "the first direction's live registers and text: the Story Sandbox parses them strictly (parseWorld) and uma-quest's export reads them, so they stay at the book's root" },
-    ],
-    links: [{ path: 'quest/stories', target: 'quest/book', reader: "uma-quest's tools/story-delivery, the Quest Story Sandbox, uma-farm's import-pack, uma-cyberpunk's import-cast and uma-platform's Story app all read content/quest/stories" }],
-    archives: { path: 'quest/archives', holds: 'library-passes/: QW1–QW4\'s packets, prompts, reviews, reports, the game handover and its reply, the two intakes, and their gates. The book\'s own snapshots are in quest/book/archives/' },
-    move: 'Moved on 18 December 2026 (UC49); quest/stories is a link to it. QS1 sorted its inside the same day (kit/moves/): the canon\'s registers, kit, packets and text in their folders, the first direction\'s live files at the root.',
+    sandbox: { env: 'quest/book/sandbox.env', url: 'http://127.0.0.1:4322/quest/', note: 'Quest canon backstories' },
+    game: { repo: 'uma-quest', tool: 'pnpm stories:stage-elarion --canon', variable: '--campaign', default: 'Compiled canon campaign' },
+    live: [{ path: 'quest/canon/backstories.json', reader: 'the Quest canon reader resolves names and parties by soul ID' }],
+    links: [],
+    archives: { path: 'quest/book/archives', holds: 'Future accepted states of the current book' },
+    move: 'Quest authoring lives in quest/book/.',
     state: 'The local slice list is cleared. New story work for Tuskbridge and Ribbonlock (UC58) is paused.',
   },
   cyberpunk: {
@@ -51,18 +46,14 @@ const books = {
       kit: ['cyberpunk/book/kit'], packets: ['cyberpunk/book/packets'], text: ['cyberpunk/book/stories/chapters', 'cyberpunk/book/stories/worlds', 'cyberpunk/book/relationships'],
       archives: ['cyberpunk/book/kit/snapshots', 'cyberpunk/book/archives/packets'],
     },
-    gates: ['cyberpunk/book/kit/ne-check.mjs', 'cyberpunk/book/kit/rl-check.mjs', 'cyberpunk/book/kit/uc43-check.mjs'],
+    gates: ['cyberpunk/book/kit/ne-check.mjs'],
     sliceTool: 'cyberpunk/book/kit/uc43-slice.mjs',
     sandbox: { env: 'cyberpunk/book/sandbox.env', url: 'http://127.0.0.1:4326/cyberpunk/', note: 'The edition sandbox' },
-    game: { repo: 'uma-cyberpunk', tool: 'scripts/story', variable: 'UMA_CYBER_STORIES', default: 'cyberpunk/stories' },
-    live: [
-      { path: 'cyberpunk/stories', reader: "the four-act book: the game's check, pack and import-cast default, the :4322 sandbox's cyberpunk/server.ts, and ne-check's E2" },
-      { path: 'cyberpunk-four-pillars', reader: "the four-pillars handoff: the game's art prompts read its README" },
-      { path: 'cyberpunk-four-pillars-handoff.json', reader: 'the old status file; nothing writes it now (the status is cyberpunk/book/status.json)' },
-    ],
-    links: [{ path: 'cyberpunk-edition', target: 'cyberpunk/book', reader: "the game's scripts/story/edition.ts --dir default, until GH8 reads BOOK.json" }],
-    archives: { path: 'cyberpunk/archives', holds: 'edition-428/ (the edition before the re-cut), restructure-kit/ (RS1 and the four-act era\'s tools), fa4-9191582930b9/, rw-retired/. The held plan canon/moves/2026-12-18-uc43-archive.json adds four-pillars/, four-pillars-handoff.json and four-act/ (cyberpunk/stories), with links, once no ChatGPT process holds them' },
-    move: 'Moved on 18 December 2026, after the game reported GH6 phase B and GH7 live (plan canon/moves/2026-12-18-uc43.json); cyberpunk-edition is a link to it, and its finished packets are in book/archives/packets/.',
+    game: { repo: 'uma-cyberpunk', tool: 'pnpm campaign:edition check', variable: '--book', default: 'cyberpunk/BOOK.json' },
+    live: [{ path: 'cyberpunk/book/stories', reader: 'the Story Sandbox reads the current Campaign Edition stories' }],
+    links: [{ path: 'cyberpunk-edition', target: 'cyberpunk/book', reader: 'the Campaign Edition tools' }],
+    archives: { path: 'cyberpunk/book/archives', holds: 'Future accepted states of the current book' },
+    move: 'The current Campaign Edition book is cyberpunk/book/.',
     state: 'UC43 is installed. The local approval was retired. New story work for the Awning Line and the Landings (UC58) is paused.',
   },
 }
@@ -77,17 +68,17 @@ const sync = {
     ['UC39–UC41, UC44', '**Carried (W131):** the move to farm/book/, the five homes and the hub; NB2 restarted'],
     ['UC45, UC46, UC48', '**NB2 Part S:** every date a date night (you pick it; she makes the move; Ember at the notch; "not tonight" taken lightly); married nights at Ember'],
     ['UC47', 'Heroines everywhere (already the Farm\'s word)'],
-    ['UC49', '**Done:** the old book\'s folders and snapshots in farm/archives/old-book/, the NB1 packets in book/archives/packets/'],
+    ['UC49', 'Lanternwell uses farm/book/, with its active packets and its book archives'],
     ['UC52', '**Conforms (W133):** slice receipts in book/kit/slices/, nb2-slice.mjs, Part F locks; NB2\'s --accept supersedes them'],
     ['UC54', 'Her opening is her first Bloom chapter: the Hollow breaks in, she blooms. Written for teams 1–10; NB2 writes the rest to the same shape'],
     ['UC55', 'The tiers on her Home route: arrival, f1, f3, the confession, the wedding. No text changes'],
     ['UC56', 'Spouse 5 stops being the endings\' gate: Team 1\'s receipt is reissued with the wedding and the move-in, and Team 2\'s is issued that way. No line changes'],
-    ['UC57', 'Replaces W129-3\'s weekly rule. a-night-in is the date that fits any day; date-crafting and the other work dates start in her shift. The release calendar rules are in canon/release.html'],
+    ['UC57', 'Replaces W129-3\'s weekly rule. a-night-in is the date that fits any day; date-crafting and the other work dates start in her shift. The release calendar rules are in http://127.0.0.1:4401/canon/site/release.html'],
     ['UC58', 'Teams 1 and 2 first: ten openings, ten endings, and the pair\'s story past Act I once the owner settles whether a pair stands on its own'],
     ['UC61', 'The neighbour\'s voice (voice.md) for all new and revised text, NB2 included: its column, its model passage and its numbers go in the next packet. Check the bibles against it and report where they differ. Fewer shared phrases on date nights. Accepted text stays locked'],
     ['UC63–UC65', 'For new text: more than one love, openly; the wedding is the Farm\'s rite; life goes on after her ending'],
     ['UC69', 'Nothing to change: the world file\'s festival dates are the canon\'s. The new edition takes them'],
-    ['UC70–UC72', 'The new edition\'s battles and days: each coven\'s one rule, a coven woman\'s offer, losing costs nothing, four visits and an evening. Stand-ins cover them today (UC62); what the book writes later is listed in canon/combat.html'],
+    ['UC70–UC72', 'The new edition\'s battles and days: each coven\'s one rule, a coven woman\'s offer, losing costs nothing, four visits and an evening. Stand-ins cover them today (UC62); what the book writes later is listed in http://127.0.0.1:4327/combat.html'],
   ],
   quest: [
     ['UC4', 'Re-cut from the 50 (revision 428) to the Ranker\'s 40: 40 castles crowned, 10 held as the powers\' strongholds'],
@@ -98,7 +89,7 @@ const sync = {
     ['UC37', 'Every Heroine has a relationship route under UC10 and UC68.'],
     ['UC38', 'The Hollow Night to the Silencing, the Pale Court to the Dimmed, Keeper titles to Mistress; keep the capitals and the ten powers'],
     ['UC7', 'The vanished queens: bound by the Gloaming, never turned'],
-    ['UC39, UC40, UC49', '**Done:** moved to quest/book/ (quest/stories is a link), QW1–QW4 archived, the inside sorted by QS1; snapshots with snapshot.mjs to authoring/quest-story/'],
+    ['UC39, UC40, UC49', 'Quest uses quest/book/ for authoring and the canon backstory export for reading'],
     ['UC44', 'The Hub and five kingdoms, one court each'],
     ['UC45, UC46', 'Fan-service first at the notch; dates at the Hub or an inn, each ending in a night; Vow refilled by dates and nights'],
     ['UC47', 'Heroines everywhere'],
@@ -107,12 +98,12 @@ const sync = {
     ['UC54', 'Her opening: her town is attacked, she defends it, and she answers the call. Ten drafted for Tuskbridge and Ribbonlock; every later Prologue takes the same shape'],
     ['UC55', 'Met, Friend, Trusted, Dating, True Love on her authored scenes; her four rank scenes are steps inside Dating'],
     ['UC56', 'True Love opens her ending; her town defended is its one story beat'],
-    ['UC57', 'Replaces QN26\'s rest-day rule and updates registers/crownwheel.json\'s weekly note. The sixth day stays the rest day. Every Heroine has a Mirrorgate date that fits any day. The release calendar rules are in canon/release.html'],
+    ['UC57', 'Replaces QN26\'s rest-day rule and updates registers/crownwheel.json\'s weekly note. The sixth day stays the rest day. Every Heroine has a Mirrorgate date that fits any day. The release calendar rules are in http://127.0.0.1:4401/canon/site/release.html'],
     ['UC58', 'Tuskbridge and Ribbonlock first: ten openings, both towns held, ten endings'],
     ['UC61', 'The tavern storyteller\'s voice (voice.md), the furthest from today\'s text. Review new slices against it before acceptance. Its column, model passage and numbers go in every packet. Check the style bible against it and report where they differ'],
     ['UC63–UC65', 'For new text: more than one love, openly; an oath on the Empty Crown, never called a wedding; life goes on after her ending'],
     ['UC69', 'Nothing to change: the Crownwheel\'s festival dates are the canon\'s, five Crown Days included'],
-    ['UC70–UC72', 'The new edition\'s battles and days: each power\'s one hook, her flirt and her losing scene, one town a day, wagers. Stand-ins cover them today (UC62); what the book writes later is listed in canon/combat.html'],
+    ['UC70–UC72', 'The new edition\'s battles and days: each power\'s one hook, her flirt and her losing scene, one town a day, wagers. Stand-ins cover them today (UC62); what the book writes later is listed in http://127.0.0.1:4327/combat.html'],
   ],
   cyberpunk: [
     ['UC29', 'Generals become Heralds, in the registers, the bibles and the delivered text (a rename pass; the game renames its label)'],
@@ -121,7 +112,7 @@ const sync = {
     ['UC34', 'Morale over CN32\'s edge; a perk line in her voice per rank'],
     ['UC35', 'The player rule (already the Captain\'s: they by default)'],
     ['UC13, UC38', 'Quest\'s signature words in E9 and R7 beside the Farm\'s'],
-    ['UC39, UC40, UC49', '**Moved** to cyberpunk/book/ (cyberpunk-edition is a link), finished packets archived. **Held:** the four-pillars handoff and cyberpunk/stories go to cyberpunk/archives/ by canon/moves/2026-12-18-uc43-archive.json once no ChatGPT process holds them'],
+    ['UC39, UC40, UC49', 'The Campaign Edition book and story tools use cyberpunk/book/'],
     ['UC44', 'The Homestretch and five systems, one court each'],
     ['UC45, UC46', 'Fan-service first at the notch; dates on Free watches and shore leave, each ending in a night; Morale refilled by dates and nights'],
     ['UC47', 'Officers become Heroines in the docs and the game\'s label (aboard, a heroine can still hold an officer\'s post)'],
@@ -130,13 +121,13 @@ const sync = {
     ['UC54', '**Carried:** the 200 Homes and Errands are the canon\'s model'],
     ['UC55', 'Aboard, the bond chapter, Deep Trust, Romance and True Love carry the five tiers. Her personal night (Ember) opens at Dating'],
     ['UC56', 'True Love opens her ending; Lark is its one story beat until the owner settles whether a pair stands on its own'],
-    ['UC57', 'Replaces CN43\'s weekly rule. Each Heroine needs one date aboard that fits any day, wherever the ship is: dates 1 to 3 all need a port. In port, same-day shore leave counts when her duty takes the only Free watch. The release calendar rules are in canon/release.html'],
+    ['UC57', 'Replaces CN43\'s weekly rule. Each Heroine needs one date aboard that fits any day, wherever the ship is: dates 1 to 3 all need a port. In port, same-day shore leave counts when her duty takes the only Free watch. The release calendar rules are in http://127.0.0.1:4401/canon/site/release.html'],
     ['UC58', 'The Awning Line and the Landings first: ten openings, the pair\'s story, ten endings'],
     ['UC61', 'The open channel\'s voice (voice.md) for all new and revised text: short lines, and the 160-character limit is a ceiling, never a target. Its column, model passage and numbers go in the next packet. Check the edition direction against it and report where they differ. Accepted text stays locked'],
     ['UC63–UC65', 'For new text: more than one love, openly; a vow aboard, never called a wedding; life goes on after her ending'],
     ['UC66', 'In the new edition the Captain is a voice on her channel until the ship reaches her home: that call is Met, Friend can be earned there, Trusted waits until she\'s aboard'],
     ['UC69', '**Settled (CN53):** the Charter Table (Keel 1), Open Channel (Signal 16), The Long Watch (Longlight 15) and Engines Down (Farwake 29)'],
-    ['UC70–UC72', 'The new edition\'s battles and days: each people\'s one habit (checked against edition-peoples), a Lieutenant who remembers the arm you broke, the watch bill and two port days a week. Stand-ins cover them today (UC62); what the book writes later is listed in canon/combat.html'],
+    ['UC70–UC72', 'The new edition\'s battles and days: each people\'s one habit (checked against edition-peoples), a Lieutenant who remembers the arm you broke, the watch bill and two port days a week. Stand-ins cover them today (UC62); what the book writes later is listed in http://127.0.0.1:4327/combat.html'],
   ],
 }
 // UC51: what each game's code carries from the canon (read by the game's sessions through content/story-authoring/)
@@ -151,11 +142,11 @@ const gameSync = {
     ['UC37', 'The relationship routes follow UC37 and UC68.'],
     ['UC44', 'Lanternwell is the hub; five cities are the homes, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day: an evening, a day off, or a work date in her shift; the player picks the date; every date event is a date night with her move, a yes and a "not tonight"; a date night fills Spark to full'],
-    ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
+    ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (http://127.0.0.1:4327/bonds.html, http://127.0.0.1:4401/canon/site/release.html)'],
     ['UC47', 'Heroines in every menu and label'],
     ['UC40, UC49', 'The import reads the new book\'s `text/` (its path in BOOK.json) at the cutover; today `farm/story` (release 25)'],
     ['UC52', 'A slice of the book ships before the whole book only on a slice receipt (BOOK.json `slices`, `book/kit/slices/<id>.json`): stage exactly its pieces and strings, run the book\'s slice tool first (it must print pass), and move to the whole book when its acceptance supersedes the receipt. Story builds no partial registers for a slice'],
-    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (canon/combat.html, canon/duality.html, canon/antagonists.html)'],
+    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (http://127.0.0.1:4327/combat.html, http://127.0.0.1:4327/duality.html, http://127.0.0.1:4327/antagonists.html)'],
   ] },
   quest: { repo: 'uma-quest', rows: [
     ['UC28–UC30', 'One roster of 90 slots under Quest\'s ten powers (Queen, Herald, Lieutenant), from the re-sync (UC42)'],
@@ -165,11 +156,11 @@ const gameSync = {
     ['UC37', 'Every Heroine has a relationship route under UC10 and UC68.'],
     ['UC44', 'The Hub and five kingdoms, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day: at the Hub or an inn; the player picks the date; every date ends in a night she asks for; Vow full after'],
-    ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
+    ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (http://127.0.0.1:4327/bonds.html, http://127.0.0.1:4401/canon/site/release.html)'],
     ['UC47', 'Heroines in every menu and label'],
-    ['UC40, UC49', 'The import reads `content/quest/stories` (a link to `quest/book`), whose root keeps the first direction\'s live files; QS1\'s text lands in `book/text/` for the game\'s next handoff'],
+    ['UC40, UC49', 'Quest authors in `book/text/` and stages compiled canon campaigns through the Elarion release workflow'],
     ['UC52', 'A slice of the book ships before the whole book only on a slice receipt (BOOK.json `slices`, `book/kit/slices/<id>.json`): stage exactly its pieces and strings, run the book\'s slice tool first (it must print pass), and move to the whole book when its acceptance supersedes the receipt. Story builds no partial registers for a slice'],
-    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (canon/combat.html, canon/duality.html, canon/antagonists.html)'],
+    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (http://127.0.0.1:4327/combat.html, http://127.0.0.1:4327/duality.html, http://127.0.0.1:4327/antagonists.html)'],
   ] },
   cyberpunk: { repo: 'uma-cyberpunk', rows: [
     ['UC29', 'Generals become Heralds in labels and data'],
@@ -179,11 +170,11 @@ const gameSync = {
     ['UC37', 'The relationship routes follow UC37 and UC68.'],
     ['UC44', 'The Homestretch and five systems, one court each'],
     ['UC46, UC48', 'Once she\'s dating you, a date is open every day (UC57), one a day, on a Free watch or shore leave on the Captain\'s Calendar; the player picks the date; every date ends in a night she asks for (she keys her hatch open); Morale full after'],
-    ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (canon/bonds.html, canon/release.html)'],
+    ['UC54–UC56, UC58', 'Her opening from Chapters → Party → Heroine and from her page. The same five tier names everywhere: Met, Friend, Trusted, Dating, True Love, each earned by a scene. True Love opens her ending, with one named story beat at most. Parties 1 and 2 are the first full release (http://127.0.0.1:4327/bonds.html, http://127.0.0.1:4401/canon/site/release.html)'],
     ['UC47', 'Officers become Heroines in the docs and labels (aboard, a heroine can still hold an officer\'s post)'],
     ['UC40, UC49', 'The import reads `content/cyberpunk-edition` (a link to `cyberpunk/book`) today; GH8 reads its paths from BOOK.json'],
     ['UC52', 'A slice of the book ships before the whole book only on a slice receipt (BOOK.json `slices`, `book/kit/slices/<id>.json`): stage exactly its pieces and strings, run the book\'s slice tool first (it must print pass), and move to the whole book when its acceptance supersedes the receipt. Story builds no partial registers for a slice'],
-    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (canon/combat.html, canon/duality.html, canon/antagonists.html)'],
+    ['UC67–UC72', 'The new edition (`/next`): its own RPG definition; one rule for each enemy people; one level for the cast; losing costs nothing; four visits and an evening; festivals on the book\'s dates (http://127.0.0.1:4327/combat.html, http://127.0.0.1:4327/duality.html, http://127.0.0.1:4327/antagonists.html)'],
   ] },
 }
 for (const [game, b] of Object.entries(books)) {
@@ -192,7 +183,7 @@ for (const [game, b] of Object.entries(books)) {
     book: { now: b.book, standard: `${game}/book`, move: b.move },
     front: { readme: `${game}/README.md`, canon: `${game}/CANON.md`, canonCopy: `${game}/canon` },
     ...(b.status ? { status: b.status } : {}), roles: b.roles, gates: b.gates, sandbox: b.sandbox,
-    canon: 'uma-platform/docs/canon/ (UC59; linked at content/canon/)',
+    canon: 'uma-canon (private workspace, http://127.0.0.1:4327/); Platform tools at content/canon/',
     publish: { game: b.game, snapshot: `${BUCKET}/${game}-story/`, tool: 'node content/canon/snapshot.mjs ' + game + ' <what>' },
     live: b.live, links: b.links, archives: b.archives,
     paths: 'Every path is relative to uma-story-authoring/content/.',
@@ -209,8 +200,7 @@ for (const [game, b] of Object.entries(books)) {
   const readme = `# ${b.title} · story authoring
 
 > **The game's front page (UC39).** Every game's folder has the same front: this page, \`BOOK.json\` (the map of every
-> role's path), \`CANON.md\` (what this book still has to carry from the shared canon) and \`canon/\` (a read-only copy
-> of the canon pages). Paths are relative to \`uma-story-authoring/content/\`.
+> role’s path) and the local canon pointer in CANON.md.
 
 ## The book
 
@@ -225,7 +215,7 @@ for (const [game, b] of Object.entries(books)) {
 
 | | |
 |---|---|
-| **The shared canon** | Home: \`uma-platform/docs/canon/\` (UC59), linked at \`content/canon/\`. \`${game}/canon/index.html\` is a copy; live at http://127.0.0.1:4327 |
+| **The shared canon** | Private sibling uma-canon workspace and the [local reading view](http://127.0.0.1:4327/). Platform provides book tools at content/canon. |
 | **The whole workspace** | \`uma-platform/docs/ecosystem/\`: every repo, path, session and release route |
 | **The Sandbox** | ${b.sandbox.url ? b.sandbox.url + ' · ' : ''}${b.sandbox.note} |
 | **In the game repo** | \`${gameSync[game].repo}/content/story-authoring/\`: a local link to this folder (UC51), git-ignored there; the repo's \`CLAUDE.md\` and \`AGENTS.md\` point to it |
@@ -261,15 +251,20 @@ ${b.live.map((l) => '- **Live:** `' + l.path + '`: ' + l.reader + '. Stays where
 ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + l.reader + '. A junction; never delete it while a reader looks there.').join('\n')}
 `
   writeFileSync(join(content, game, 'README.md'), readme)
-  const canon = `# ${b.title} and the shared canon
+  const canon = `# ${b.title} and Uma Canon
 
-> **Read before any new packet.** The three story books share one canon. Its home is \`uma-platform/docs/canon/\` (UC59),
-> linked here as \`content/canon/\`; a copy is in this folder's \`canon/\`, or read it at http://127.0.0.1:4327.
-> UC1–UC75 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
+The creative canon lives in the private sibling workspace **uma-canon**. Read the
+[original authoring guide](http://127.0.0.1:4327/heroines.html#original-art-and-story)
+and [adult Heroine roster](http://127.0.0.1:4327/roster.html) before starting a new packet.
+The owner ideates the roster. Build each character’s adult life, voice and visual
+design from Uma’s own setting and the owner’s new brief.
+
+Use the book’s current manuscript and the neutral Uma Platform identifiers and
+cast for continuity. This book’s JSON data lives in its usual location.
 
 ## Shared by every book
 
-**Original Uma characters, story, and artwork (UC75).** The owner conceives every character in our roster and we develop them from scratch for Uma. Ranker organizes the cast. Use the [current authoring rule](canon/heroines.html#original-art-and-story) for every character, story, artwork, and piece proposed for reuse.
+**Original Uma characters, story, and artwork (UC75).** The owner conceives every character in our roster and we develop them from scratch for Uma. Ranker organizes the cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) for every character, story, artwork, and piece proposed for reuse.
 
 One cast (UC3), one party list (UC4), one web (UC5) with a relationship route for every Heroine (UC37) and
 consistent adult portrayals in text and art (UC68); the Prism (UC36) and the one truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35); one enemy roster of 90 slots, Queen,
@@ -300,7 +295,7 @@ ${gameSync[game].rows.map(([c, w]) => '| ' + c + ' | ' + w + ' |').join('\n')}
   const ptr = `# ${b.title} and the shared canon
 
 > **Moved (UC39, 18 December 2026).** This book's canon sync list is now \`${game === 'cyberpunk' ? 'content/cyberpunk/CANON.md' : 'content/' + game + '/CANON.md'}\`, beside the
-> game's \`README.md\`, \`BOOK.json\` and \`canon/\` (a copy of the shared canon). Read those before any new packet.
+> game’s README.md, BOOK.json and CANON.md. Read those before any new packet.
 `
   const bookCanon = join(content, b.book, 'CANON.md')
   if (existsSync(bookCanon)) writeFileSync(bookCanon, ptr)

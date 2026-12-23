@@ -6,7 +6,7 @@
 
 ## Fix these first
 
-1. **Keep the rebuild paused.** Apply the [original authoring rule](../../canon/pages/heroines.md#original-art-and-story) to everything proposed for reuse.
+1. **Keep the rebuild paused.** Apply the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) to everything proposed for reuse.
 2. **Keep the published packages out of live games.**
 3. **Replace the existing story packs** in the three private buckets before using the rebuild.
 

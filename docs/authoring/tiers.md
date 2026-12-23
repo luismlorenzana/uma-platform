@@ -190,9 +190,8 @@ indicator, so they come in **unfiltered** and the owner sorts them (P120):
 | the battlesuit catalog | Catalog category, Category:Battlesuits | None: every battlesuit, its valkyrie, rank and type on the card | 111 |
 | the retired frame catalog | Catalog category, Category:Character | None: every frame, its rank, class and element on the card; collaborations tagged | 86 |
 
-The battlesuit catalog and the retired frame catalog get **one card a battlesuit or frame**, not a character: each has its own
-art, and a valkyrie's Herrscher forms are bosses in their own story. The search finds a valkyrie or construct by name,
-so her battlesuits sit together.
+The battlesuit catalog and the retired frame catalog get **one card per battlesuit or frame**. Each variant has its own
+art. Search by character name to see her variants together.
 
 **Left out (P121).** Any imported unit's card has **Leave out of every board**, on whichever board it shows. A male
 character from an unfiltered import leaves this way, and so does anyone who doesn't fit. It goes to its own board's

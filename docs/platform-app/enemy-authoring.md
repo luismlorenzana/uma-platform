@@ -1,6 +1,6 @@
 # Shared enemy authoring
 
-Ranker organizes the [original Uma enemy roster](../canon/pages/heroines.md#original-art-and-story). Create each game's enemy characters, lore, and artwork from the owner's world brief and Uma canon.
+Ranker organizes the [original Uma enemy roster](http://127.0.0.1:4327/heroines.html#original-art-and-story). Create each game's enemy characters, lore, and artwork from the owner's world brief and Uma canon.
 
 The Enemies Authoring page at /ranker/enemies uses the story canon roster (UC28–UC30). It has 90 stable slots shared by Farm, Quest and Cyberpunk. Each slot has one shared pick across all three games. World labels let authors review each game’s own courts and enemy variants. Five courts each have an outer and inner group with one Queen, three Heralds, and five Lieutenants. The 15 DLC slots appear when Show DLC is on.
 

@@ -290,7 +290,7 @@ the tools are [sprites/enemy-keys.md](sprites/enemy-keys.md).
 | Field | Type | Notes |
 |---|---|---|
 | `id` | integer | 700001–799999: numeric, opaque and stable (the ledger `content/authoring/tiers/enemy-ids.json`); never reused |
-| `franchise` | string | The boards' code: the configured catalog endpointnikke`, `the action RPG catalog`, `the resonator catalog`, `the space RPG catalog`, `zzz`, `the battlesuit catalog`, `the retired frame catalog` (lowercase, 2–16 characters) |
+| `franchise` | string | The private board's catalog code (lowercase, 2–16 characters). |
 | `tier` | `regular` \| `key` \| `boss` | The board group that cast her when the set was generated (boss boards, else Key enemies, else Regular enemies) |
 | `name` | string | Her name, as the boards give it; names never leave the private release |
 

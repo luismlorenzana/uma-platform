@@ -471,11 +471,11 @@ Why it's the right answer, and not a patch:
 
 - **No accepted line changes.** The openings, strikes and boardings stay as they are.
 - **It pays off a beat the canon already has:** a party knows the Captain a moment early when it comes aboard
-  ([the Prism](../canon/pages/soul.md)). Now there's a reason. She knows your voice.
+  ([the Prism](http://127.0.0.1:4327/soul.html)). Now there's a reason. She knows your voice.
 - **"Meet the Captain" is finally true.** The book's 200 chapters of that name play once she's aboard, as her second friend
   scene, when you've been friends for weeks and never stood in a room.
 - **An empty ship is a better start than a locked one.** Every woman who boards lights a room.
-- **It sounds like this game** and neither of the others ([voices](../canon/pages/voice.md): "an open channel").
+- **It sounds like this game** and neither of the others ([voices](http://127.0.0.1:4327/voice.html): "an open channel").
 
 One care: two women of the same five are never on one line before their Reunion, because that chapter is where they find each
 other again.
@@ -699,7 +699,7 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 
 ## What the canon took
 
-Two rows of [her road](../canon/pages/bonds.md), both Uma Cyberpunk's. **The canon has them since 21 December, as UC66,** with one
+Two rows of [her road](http://127.0.0.1:4327/bonds.html), both Uma Cyberpunk's. **The canon has them since 21 December, as UC66,** with one
 change: her Errand ends in a first fight with you on the line, and she calls back that night. That call is Met. No accepted
 chapter changes.
 

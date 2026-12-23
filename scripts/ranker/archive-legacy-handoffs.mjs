@@ -40,7 +40,7 @@ export async function archiveLegacyHandoffs({ platform = root, story = resolve(p
   const ranker = await realpath(join(platformContent, 'authoring/ranker'))
   if (!below(platformContent, ranker)) throw new Error('Ranker escaped its content directory.')
   const archive = join(ranker, 'archive/legacy-handoffs')
-  const packs = await realpath(join(storyContent, 'quest/stories/packs')).catch(error => {
+  const packs = await realpath(join(storyContent, 'quest/book/packs')).catch(error => {
     if (error.code !== 'ENOENT') throw error
     return null
   })

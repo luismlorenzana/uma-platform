@@ -1,6 +1,3 @@
-// The Quest book (US1): until its own pages land (US3), every draft uma-quest's story session pushed, in the plain reader.
-import { Files } from '../shell/Files'
-
 export default function QuestBook() {
-  return <Files book="quest" />
+  return <a href="http://127.0.0.1:4322/quest/">Open Quest in the local Story Sandbox</a>
 }

@@ -42,8 +42,7 @@ it lands (UC62).
 The five sessions in the first table open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude app, so each one can message
 the others.
 
-**Older sessions, idle since November or earlier:** a sprite session in `uma-art-authoring`, the CG viewer (`uma-cg`),
-the asset viewer (`uma-renderer`), and a Windows setup session. None owns anything in this map.
+The older sprite and Windows setup sessions have been idle since November or earlier.
 
 ## ChatGPT's threads
 

@@ -23,7 +23,7 @@
 
 | Path | What it holds | Who writes it |
 |---|---|---|
-| `uma-platform/docs/canon` | The Uma Story Canon's home: pages, site, roster, names register, tools (UC59) | Uma Story Canon |
+| `uma-platform/docs/canon` | Platform canon tooling and neutral release data. Creative canon is in the sibling uma-canon folder | Uma Story Canon |
 | `uma-platform/docs/canon/pages/calls.md` | Every canon call, UC1 onward, and what to settle next | Uma Story Canon |
 | `uma-platform/docs/canon/roster.json` | The 90 enemy slots every book fills (UC28) | Uma Story Canon |
 | `uma-platform/docs/canon/names.json` | The names register: each name's owner book (UC13) | Uma Story Canon |
@@ -41,8 +41,7 @@
 | `uma-story-authoring/content/farm/book` | The Farm book: Lanternwell | Uma Farm Story |
 | `uma-story-authoring/content/quest/book` | The Quest book: Elarion | Uma Quest Story |
 | `uma-story-authoring/content/cyberpunk/book` | The Cyberpunk book: the Homestretch edition | Uma Cyberpunk Story |
-| `uma-story-authoring/content/farm/story` | The Farm's released old book (release 25); stays until every reader moves | Uma Farm Story |
-| `uma-story-authoring/content/cyberpunk/stories` | Cyberpunk's four-act book; the ranked campaign reads it | Uma Cyberpunk Story |
+| `uma-story-authoring/content/cyberpunk/book/stories` | Cyberpunk Campaign Edition story source | Uma Cyberpunk Story |
 | `uma-story-authoring/content/ranker-handoff/current.json` | The Ranker's cast and party list, as the books read it | uma-platform |
 
 ### The art (private, never in git)
@@ -74,7 +73,6 @@ Each is a folder junction. Never delete one while a reader still looks there.
 | `uma-art-authoring/content` | `U:/workspace/uma-art-authoring/content` | Private art sits on the U: drive |
 | `uma-story-authoring/content` | `U:/workspace/uma-story-authoring/content` | The private books sit on the U: drive |
 | `uma-story-authoring/content/canon` | `uma-platform/docs/canon` | Every gate, packet and pointer that names content/canon keeps working (UC59) |
-| `uma-story-authoring/content/quest/stories` | `uma-story-authoring/content/quest/book` | Quest's importer, the Sandbox and two other games read the old path (UC49) |
 | `uma-story-authoring/content/cyberpunk-edition` | `uma-story-authoring/content/cyberpunk/book` | Cyberpunk's edition importer defaults to the old path (CN36) |
 | `uma-farm/content/story-authoring` | `uma-story-authoring/content/farm` | The game's session opens its book and canon from its own repo (UC51) |
 | `uma-quest/content/story-authoring` | `uma-story-authoring/content/quest` | As above, for Quest |
@@ -109,7 +107,6 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | http://127.0.0.1:6310 | `life` | uma-platform | This docs folder for the Life track; /life/site/ is its definition and screens |
 | http://127.0.0.1:4322 | `story-sandbox` | uma-platform | The Story Sandbox: Cyberpunk, Quest and Farm |
 | http://127.0.0.1:4326 | `story-sandbox-edition` | uma-platform | The Sandbox on Cyberpunk's edition book |
-| http://127.0.0.1:4325 | `story-sandbox-valley` | uma-platform | The Sandbox on the Farm's frozen old book |
 | http://127.0.0.1:4323 | `art-gallery` | uma-platform | The Local Art Gallery: every album and review |
 | http://127.0.0.1:4318 | `studio` | uma-platform | Uma Studio: the sprite tools |
 | http://127.0.0.1:4410 | `look` | uma-platform | uma-stage's look bench |
@@ -156,7 +153,7 @@ Run in `uma-platform`.
 
 | Command | What it does |
 |---|---|
-| `node docs/canon/build.mjs` | Builds the canon's pages and refreshes the copy in every game's folder |
+| `node docs/canon/build.mjs` | Builds the Platform canon tooling pages. Use --workspace ../uma-canon to build the creative site |
 | `node docs/canon/names-check.mjs` | Finds a name one book uses and another owns |
 | `node docs/canon/fronts.mjs` | Writes every game's BOOK.json, README.md and CANON.md |
 | `node docs/canon/slices.mjs` | Checks every slice receipt |
@@ -199,7 +196,6 @@ Run in `uma-farm`.
 | `pnpm lanternwell:prepare` | Builds an accepted book into private staging |
 | `pnpm lanternwell:readback` | Compares the candidate with what is being served |
 | `pnpm lanternwell:publish` | Stages, then selects, with the story and art receipts |
-| `pnpm story:ship` | The old book's numbered releases |
 
 ### Uma Quest's story
 

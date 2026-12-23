@@ -49,7 +49,7 @@ has them all, and the program session can log a canon call when a track needs on
 
 ## Each session's sync items
 
-Before planning, writing, drawing or reviewing a packet, every Story and Art session applies [UC75](heroines.md#original-art-and-story) to the work and its creative references. Carry this rule in each brief.
+Before planning, writing, drawing or reviewing a packet, every Story and Art session applies [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story) to the work and its creative references. Carry this rule in each brief.
 
 | Session | Its packet | What it carries |
 |---|---|---|

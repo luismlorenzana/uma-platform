@@ -1,6 +1,6 @@
 {
   "id": "2026-12-18-uc49",
-  "why": "UC49: one tree for every book. Earlier passes go to each game's archives/; Quest's library becomes quest/book (quest/stories stays as a link for the readers that look there). The Cyberpunk edition and its four-pillars handoff wait for the game's GH6/GH7 import report (UC43).",
+  "why": "UC49 moved each book to its own folder. This record retains the moves for the remaining paths.",
   "moves": [
     {
       "from": "farm/candidates",
@@ -76,25 +76,11 @@
       "to": "farm/book/archives/packets/NB1-R2"
     },
     {
-      "from": "quest/stories",
-      "to": "quest/book"
-    },
-    {
-      "from": "cyberpunk-edition-428",
-      "to": "cyberpunk/archives/edition-428"
-    },
-    {
       "from": "cyberpunk/restructure-kit",
       "to": "cyberpunk/archives/restructure-kit"
     }
   ],
-  "links": [
-    {
-      "path": "quest/stories",
-      "target": "quest/book",
-      "reader": "uma-quest tools/story-delivery, the Quest Story Sandbox (quest/server.mjs), uma-farm scripts/story/import-pack, uma-cyberpunk scripts/story/import-cast, uma-platform's story module"
-    }
-  ],
+  "links": [],
   "done": [
     {
       "from": "farm/candidates/adventure",
@@ -469,20 +455,8 @@
       "to": "farm/book/archives/packets/NB1-R2"
     },
     {
-      "from": "quest/stories",
-      "to": "quest/book"
-    },
-    {
-      "from": "cyberpunk-edition-428",
-      "to": "cyberpunk/archives/edition-428"
-    },
-    {
       "from": "cyberpunk/restructure-kit",
       "to": "cyberpunk/archives/restructure-kit"
-    },
-    {
-      "link": "quest/stories",
-      "target": "quest/book"
     }
   ],
   "ran": "2026-12-18T20:05:31.522Z"

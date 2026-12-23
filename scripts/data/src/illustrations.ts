@@ -105,7 +105,7 @@ export function momentsOf(splash: readonly UniverseArtEntry[], moments: Illustra
   return { moment, defaulted, unmapped }
 }
 
-/** A name as the art pipeline's key: "Kitasan Black" is `kitasan-black`. */
+/** Normalize a display name for matching illustration records by name. */
 export const keyOf = (name: string) => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
 
 const retainedPajamaSlots = ['01', '02', '05', '09', '10']
