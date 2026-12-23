@@ -6,7 +6,7 @@
 
 ## Fix these first
 
-1. **Keep the rebuild paused.** Apply the [original art and story rule](../../canon/pages/heroines.md#original-art-and-story) to everything proposed for reuse. Finish portrayal review and verify pack restrictions before resuming live-release work.
+1. **Keep the rebuild paused.** Apply the [original authoring rule](../../canon/pages/heroines.md#original-art-and-story) to everything proposed for reuse.
 2. **Keep the published packages out of live games.**
 3. **Replace the existing story packs** in the three private buckets before using the rebuild.
 
@@ -20,9 +20,9 @@ All three live games run the RPG work merged up to the pause, unlinked, so playe
 | Work | Branch | State | Left to do |
 |---|---|---|---|
 | **Stand-in story** | uma-platform `claude/stand-in-story-next` (`a7d6bbe`) | Temperament work for Uma Farm | Temperaments for the rest |
-| **Engine 0.3.2** | uma-platform `claude/engine-0.3.2` (`ae84ada`) | Only a cleared Heroine can be courted. 102 tests pass | Land it with the story branch, then release |
+| **Engine 0.3.2** | uma-platform `claude/engine-0.3.2` (`ae84ada`) | 102 tests passed at the pause | Land it with the story branch, then release |
 | **Life 0.6.1** | uma-platform `claude/life-fit` (`e8cf61e`) | Festival dates (UC69) and five layout fixes | Finish two layout fixes, then open a pull request |
-| **Stand-in art 0.3.1** | uma-platform `claude/stand-in-art-8b2a68`, [pull request 197](https://github.com/luismlorenzana/uma-platform/pull/197) | Restricts artwork for unreviewed portrayals | Merge once `main` builds |
+| **Stand-in art 0.3.1** | uma-platform `claude/stand-in-art-8b2a68`, [pull request 197](https://github.com/luismlorenzana/uma-platform/pull/197) | Package changes saved | Merge once `main` builds |
 | **`/next`** | Farm [241](https://github.com/luismlorenzana/uma-farm/pull/241), Quest [51](https://github.com/luismlorenzana/uma-quest/pull/51), Cyberpunk [185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185); newer work on `feat/next-life-and-stand-ins` in each | Played from the title into the first days in all three | Move to the packages above. The owner's yes to go live |
 | **The Farm's RPG** | uma-farm `feat/rpg-petals` (`9c64e2d`) | Flourishes and petals, unfinished. Everything before it is merged | Finish, play, merge |
 | **Quest's RPG** | All merged | The road, the town and the cellar | The boss |

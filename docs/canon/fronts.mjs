@@ -269,7 +269,7 @@ ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + 
 
 ## Shared by every book
 
-**Original art and story (UC75).** Conceive every piece for Uma without external creative references. Apply the [same rule](canon/heroines.html#original-art-and-story) to every new work, revision and existing piece proposed for reuse.
+**Original Uma characters, story, and artwork (UC75).** The owner conceives every character in our roster and we develop them from scratch for Uma. Ranker organizes the cast. Use the [current authoring rule](canon/heroines.html#original-art-and-story) for every character, story, artwork, and piece proposed for reuse.
 
 One cast (UC3), one party list (UC4), one web (UC5) with a relationship route for every Heroine (UC37) and
 consistent adult portrayals in text and art (UC68); the Prism (UC36) and the one truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35); one enemy roster of 90 slots, Queen,

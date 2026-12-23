@@ -47,7 +47,7 @@ uma-platform. It never consumes uma-platform.
 
 ### 2.1 Scope
 
-The shared data package defines schemas and release readers. Ranker owns the private source catalog and its import adapters. Farm, Quest, and Cyberpunk take their characters' names and soul IDs from the original story canon and use Ranker's neutral placements for cast order.
+The shared data package defines schemas and release readers. [Original authoring](canon/pages/heroines.md#original-art-and-story) governs Farm, Quest, and Cyberpunk. Canon supplies original character names and soul IDs. Ranker supplies neutral placements and keeps its catalog and import adapters private.
 
 | Set | Catalog family | Holds |
 |---|---|---|

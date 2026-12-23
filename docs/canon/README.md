@@ -1,5 +1,7 @@
 # The Uma Story Canon
 
+**[Original authoring](pages/heroines.md#original-art-and-story) is the starting point for every session.** Use it for the roster, story, art, and any Ranker handoff.
+
 > **This is the canon's home (UC59, 21 December 2026).** One canon for the three story books: Uma Farm, Uma Quest and Uma
 > Cyberpunk. Read it as pages at http://127.0.0.1:4327 (the launch configuration `story-canon`), or open
 > [site/index.html](site/index.html). [All calls](pages/calls.md) ends with what to settle next.

@@ -6,6 +6,7 @@
 
 ## The short answer
 
+- **Write the owner's original Uma characters.** Create their stories within current canon and use Ranker's neutral cast handoff for names and placements. Follow the [original authoring rule](../canon/pages/heroines.md#original-art-and-story).
 - **`uma-story-authoring` holds two things:** the Story Sandbox (code, in git, public) and `content/` (the books,
   private, never in git, on the U: drive).
 - **Each game has one book** at `content/<game>/book/`, worked by its own session. The canon they share is

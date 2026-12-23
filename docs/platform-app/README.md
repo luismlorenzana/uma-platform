@@ -1,6 +1,6 @@
 # The Uma Platform app
 
-> Uma Platform is live at https://uma-platform.web.app. Ranker owns the private source catalog. Character Art and Enemy Art show approved media for the authored casts. See [infrastructure.md](infrastructure.md) and the [visual page](previews/platform-app.html).
+> Uma Platform is live at https://uma-platform.web.app. Ranker organizes the owner's original Uma roster. Character Art and Enemy Art show approved original work for the authored casts. Follow the [original authoring rule](../canon/pages/heroines.md#original-art-and-story). See [infrastructure.md](infrastructure.md) and the [visual page](previews/platform-app.html).
 >
 > **The Ranker is one roster in five boards (P258, P271, 2026-12-21):** the five private boards, with Relationships,
 > Cyberpunk Parties and Enemies Authoring. The boss boards, both casting pages and the role rankings are retired, and so are
