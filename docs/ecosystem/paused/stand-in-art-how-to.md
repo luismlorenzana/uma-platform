@@ -18,7 +18,6 @@ const sounds = createStandInSounds('farm')                                      
   her first scene all fill in, and she stands in the place as a cut-out. Through `known(id)` you can pass:
   - `theme`: her colours, from `Person.colour`. Without it her id picks.
   - `people`, if you ever know it. The story's townsfolk are built in.
-- **Portrayal eligibility (UC68):** pass the engine’s portrayal restriction to the art layer. Review eligibility before offering date, wedding, swimwear, or sleepwear imagery.
 - **Engine, sounds:** `sounds.index` is a `SoundIndex`, and `sounds.read(path)` makes the WAV when it's first played. Your
   `openGame` only takes sound layers from packs, so it needs a small opening: add `sounds.index` to `createSound`'s layers, and read
   its paths with `sounds.owns(p) ? sounds.read(p) : read(p)`. I haven't run that half. Make music in a worker: a layer takes up to a

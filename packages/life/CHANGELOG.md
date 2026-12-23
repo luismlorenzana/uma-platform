@@ -11,10 +11,9 @@
 ### Minor Changes
 
 - **Needs uma-engine 0.3.0.** Life shows a new tier itself, through the engine's `earned`: light pours into her frame, the next mark
-  sets, and she says what it means in a fight. The tier marks end at Trusted when courtship content is unavailable (UC68).
+  sets, and she says what it means in a fight.
 - Her ending unlocks after True Love (LF35). Then `after` pieces join her
   talks, and `season` pieces come round once a year.
-- Life applies courtship eligibility across all layers of a character’s story (UC68).
 - Every moment reads in silence: the day turns with shutters and a sunrise, a gold day clunking under the pointer, or a strip that
   lights the ship; and a plan says so where you made it. Sound follows the engine's one switch.
 
@@ -35,8 +34,6 @@
 
 - A whole week. Messages (three a day at most, free), things you find and give, and a date with seven ways to play it: the dance
   and the night out have their own now. The Farm has a desk, Quest has wagers, and Uma Cyberpunk puts into port (LF34).
-- **Life enforces relationship content eligibility** (UC68) across packs, scenes, and saves.
-  no courtship, date, evening out, outing for two, night or flirting. A save that says otherwise is put right.
 - The simulator uses Quest's new battle costs: 1 a fight, 2 a hard one, 4 a boss.
 - In Quest, whoever's walking with you brings her own news, so her birthday isn't missed, and a town's page is about that town.
 - News from a pack shows its title. Two pairs at one table never get the same line.

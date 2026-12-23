@@ -55,18 +55,12 @@ happened.
 - **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
   each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
 
-## Relationship content eligibility
-
-Life reads the pack’s portrayal eligibility (UC68). When courtship content is unavailable,
-Life caps progression at Trusted. Any layer containing a courtship or date prevents
-Life from offering that character’s relationship scenes.
-
 ## What it reads from a pack
 
 | Piece | For |
 |---|---|
 | `person/<id>` with `party`, `area`, `job`, `ties` | Where she is and who she's close to |
-| `met` … `true-love`, `ending` | Her road. **A tier whose scene isn't in her pack is never offered** |
+| `met` … `true-love`, `ending` | Her road. A first meeting requires a `met` scene. **A tier whose scene isn't in her pack is never offered** |
 | `perk/<name>` | What she says when a tier lights it, on the tier's own screen |
 | `season/<n>`, `after/<n>` | A talk once each season from Friend, and life after her ending |
 | `talk/<tier>/<n>`, `meal/<n>`, `birthday` | Everyday scenes. Nothing repeats while something new fits. In Uma Cyberpunk, one whose `place` is `channel` plays before the ship comes, and the rest after |
@@ -76,7 +70,6 @@ Life from offering that character’s relationship scenes.
 | `out/<n>` | An evening out before you're together, the longest unheard first |
 | `gift/<n>` | When you give her something |
 | `late-birthday`, `festival/<id>` | From the day after her birthday, up to a week; and a festival's evening, with whoever sits first |
-| `eligibility/stand-in` | Life uses the Engine’s eligibility result. Progression reaches Trusted while review is pending. A first meeting requires a `met` scene (LF32). |
 | `date/<n>` (the card, with a `kind`), `date/<n>/together`, `/invite`, `/not-tonight`, `/morning`, and `/night` if there is one | An evening. Any but `/invite` can be missing: the whole evening may be in it |
 
 Private; personal use only. Published to GitHub Packages: each game needs **Read** access to this package (Package settings →
