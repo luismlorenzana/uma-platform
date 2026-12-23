@@ -204,8 +204,7 @@ hasn't ruled on them one by one.** They hold for new and stand-in text; accepted
 | **UC71** | **Losing never costs you a Heroine, a day, a bond or a thing you found,** and **one level serves the whole cast** ([what the three fights promise](combat.md#what-all-three-promise-uc71)). The Farm's lantern has it, Quest's Crown has it, Cyberpunk's crew has it. So you can take any woman into any fight, and no story ever says one is too weak to come |
 | **UC72** | **A day in the bond half is four small visits and one evening** ([the shape of a day](duality.md#the-shape-of-a-day-uc72)). A date gives one woman the whole evening, a supper shares it out, and from Friend you can go out together and walk her to her door. A date has something small to play that can't be failed and never decides her answer. **"Not tonight" counts the same as yes** towards her next scene. Being away costs nothing. Each game's week keeps its own flavor |
 
-**One question the handbacks asked is already answered.** All three two-party handbacks wait for the canon to allow a date every
-day and the shared tiers. **UC57 and UC55 are that permission.** They're the owner's, and they replace the weekly clause in UC46,
+UC57 allows a date every day, and UC55 sets the shared bond tiers. Together they replace the weekly clause in UC46,
 QN26, W129-3 and CN43 ([calendar and bond rules](release.md#calendar-and-bond-rules)).
 
 ## Shared Heroine identities (22 December)
