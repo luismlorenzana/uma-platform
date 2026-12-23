@@ -42,7 +42,7 @@ uma-art-authoring/content/
 │  │  ├─ actors/<actor-id>/          one album per character: identity, looks, faces, splashes, sprites
 │  │  ├─ ranker/character-index.json who is on which board, tier and spot, at which Ranker revision
 │  │  ├─ ranker/official-checklist.md   dlc-checklist.md
-│  │  └─ originals/<collection>/     casts that come from no franchise
+│  │  └─ originals/<collection>/     original Uma collections
 │  ├─ enemies/                       the ranked enemy boards, by slot
 │  ├─ work/                          shared studies, batches, reviews, the active references
 │  └─ archive/                       retired batches and audits
@@ -87,15 +87,17 @@ Spring is then the base for its other looks.
 | **Splash Art** | Full scenes: outfit dates, nights, duos | [Duos](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/duo-splash-authoring.md), [Cyberpunk](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-character-splash-art.md) |
 | **Sprites** | The Farm's walking sets; Cyberpunk's combat sets with loadouts and motion | [Farm](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-character-sprites.md), [Cyberpunk](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-combat-sprites.md) |
 | **Enemies** | Ranked foes, by slot | [Enemy authoring](../platform-app/enemy-authoring.md) |
-| **Original casts** | Characters from no franchise | [Original collections](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/original-character-authoring.md) |
+| **Original casts** | Independently conceived Uma characters | [Original collections](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/original-character-authoring.md) |
 
 ## How a picture is made and approved
+
+Every picture follows [UC75](../canon/pages/heroines.md#original-art-and-story). Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
 
 ```text
 the owner moves someone in the Ranker
 →  uma-platform: pnpm ranker:pull --neutral    (the canon roster and installed release bindings)
 →  uma-art-authoring: pnpm ranker:albums --universe <universe> --dry-run, then for real; pnpm roster:check
-→  ChatGPT takes one outfit and a batch: brief, pinned references with their hashes, a new version folder
+→  ChatGPT takes one outfit and a batch: Uma brief, pinned original Uma references when needed, a new version folder
 →  a review page in the gallery, beside the references
 →  the owner approves the exact file; the approval records its sha256
 →  the album's active version points at it; anything made from the old one is re-checked

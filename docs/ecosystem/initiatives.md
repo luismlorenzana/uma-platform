@@ -13,7 +13,7 @@
 | **1. The two-party release** | The game code is live and new story work is paused | The three book sessions, then the three games | Story and Standard Art approvals before a new release |
 | **2. The canon cutovers** | Every title opens the new edition; old save uploads are off or being switched off | The three game sessions | A signed-in check on the installed app |
 | **3. The three books** | Cyberpunk's sync is accepted; the Farm's and Quest's whole-book runs are open | ChatGPT writes; the book sessions review | Their open packets |
-| **4. The story canon** | UC1–UC74, with the new editions taken in; four items wait on the owner | Uma Story Canon | The owner |
+| **4. The story canon** | UC1–UC75, with the new editions taken in; four items wait on the owner | Uma Story Canon | The owner |
 | **5. Base art for the 200** | Quest and Cyberpunk complete; the Farm's albums complete, not all in the game | ChatGPT and the owner | Each game's release binding |
 | **6. Facial expressions** | Tiers 3 and 4 in progress | ChatGPT | The owner's approval, picture by picture |
 | **7. Enemies** | One ranking for all three games is open to the owner | The owner, in the Ranker | The 90 picks |

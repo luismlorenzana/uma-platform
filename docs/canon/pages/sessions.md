@@ -49,6 +49,8 @@ has them all, and the program session can log a canon call when a track needs on
 
 ## Each session's sync items
 
+Before planning, writing, drawing or reviewing a packet, every Story and Art session applies [UC75](heroines.md#original-art-and-story) to the work and its creative references. Carry this rule in each brief.
+
 | Session | Its packet | What it carries |
 |---|---|---|
 | **Uma Farm Story** | Done: the re-pin (W131). Open: NB2 with Part S first (UC41) | The roster: 130 to 90, factions to covens, General to Herald. Elements on every sheet; the elemental weakness battle steps; the Heroines’ relationship routes (UC37, UC68); the Relay to the Prism (with root-lore re-pinned); Spark; the player rule (no "he" in notes); the five city renames and Stillwell; the move to `farm/book/`; dates, each ending in a night, before marriage too (W10's first-kiss rule lifted), at the notch; Spark (UC44–UC47); every date night Ember, and she makes the move (UC48) |

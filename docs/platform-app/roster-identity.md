@@ -1,7 +1,7 @@
 # Ranker roster identity cutover
 
 UC73 and P278 established the shared Heroine roster. [Roster revision 2](../canon/heroines.json) covers 200 souls.
-UC74 and P280 replace seven display names inherited from working cast registers with original Uma names.
+UC74 and P280 define original Uma display names. Story and Art sessions follow the [original work rule](../canon/pages/heroines.md#original-art-and-story).
 
 ## Coverage
 

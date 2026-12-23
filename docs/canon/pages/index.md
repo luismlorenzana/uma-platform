@@ -10,7 +10,7 @@
 > On 21 December the owner matched the road with each Heroine across the games (UC54–UC57) and locked the first full
 > release on two parties (UC58), and moved this canon's home into uma-platform (UC59). A rebuild of the three games
 > began that day and has been paused since 22 December (P276); UC63–UC72 settle what it needed and bring in what it built.
-> UC73 and UC74 (22 December) give each Heroine one identity and an original name.
+> UC73 and UC74 give each Heroine one Uma identity and an original name. UC75 applies independent creation to all art and story.
 
 <div class="pillars">
 <div class="pillar farm"><div class="kicker">Pillar 1 · Uma Farm</div><div class="big">Lanternwell</div><div class="line">A modern city by day, magical girls by night</div><ul><li>You're the <b>Mayor</b> by day and the <b>Lamplighter</b> by night</li><li>Life sim, dates and nights, marriage, a city to run</li><li>Five cities by train: <b>Silverbank</b>, <b>Harbourlight</b>, <b>Amberdune</b>, <b>Whitepeak</b>, <b>Fernbrook</b></li><li><b>Elemental turn-based battles</b> in the Hollow: hit a weakness, act again</li><li>Foes in <b>masks</b>: ten Hollowed covens, one per element</li></ul><div class="state">Live: Lanternwell's first release. The two-party release is next (UC58)</div></div>
@@ -24,6 +24,7 @@
 - **One cast, one party list, one web (UC3–UC5).** The same 200 **Heroines** (UC47; Uma is their people), the same 40
   parties, the same relationship picks and sisters in every book. **Every Heroine has her own relationship route** (UC37). We author adult characters and original adult designs
   for each world (UC9, UC68). Courtship follows the character’s adult portrayal and consent (UC10).
+- **Original art and story (UC75).** Every work is conceived for Uma without external creative references. Apply the [same standard](heroines.md#original-art-and-story) to new work and every existing piece proposed for reuse.
 - **Three voices (UC61).** The Farm is a fond, nosy neighbour, Quest a tavern storyteller, Cyberpunk an open channel
   ([voices](voice.md)). She stays herself in all three.
 - **One roster in five groups (UC60, UC73).** The 200 are in five groups of 40. [Heroine identities](heroines.md) defines
@@ -116,7 +117,7 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | [Names](names.md) | Every proper name's owner book, the collisions, and the renames |
 | [Authoring](authoring.md) | The one folder layout, `BOOK.json`, the publishing path, and each book's moves |
 | [Sessions and paths](sessions.md) | Who writes which book where, sandboxes, gates, logs and sync items |
-| [All calls](calls.md) | UC1–UC74, and what to settle next |
+| [All calls](calls.md) | UC1–UC75, and what to settle next |
 
 ## What changes now, and what doesn't
 
@@ -125,4 +126,4 @@ The full list, slot by slot, is `docs/canon/roster.json` ([antagonists](antagoni
 | **Uma Farm** | Lanternwell's first release: teams 1–10 at home and their Act I | The two-party release: teams 1 and 2 (UC58) |
 | **Uma Quest** | Mirrorgate and Aldenmark's first four parties | The two-party release: Tuskbridge and Ribbonlock |
 | **Uma Cyberpunk** | The synced Campaign Edition | The two-party release: the Awning Line and the Landings |
-| **This canon** | UC1–UC74 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |
+| **This canon** | UC1–UC75 | [What to settle with the owner](calls.md#next-to-settle-with-the-owner). Each change is a UC call, and the sessions carry it |

@@ -6,7 +6,7 @@
 
 ## Fix these first
 
-1. **Keep the rebuild paused.** Finish portrayal review and verify the pack restrictions before resuming work on live releases.
+1. **Keep the rebuild paused.** Apply the [original art and story rule](../../canon/pages/heroines.md#original-art-and-story) to everything proposed for reuse. Finish portrayal review and verify pack restrictions before resuming live-release work.
 2. **Keep the published packages out of live games.**
 3. **Replace the existing story packs** in the three private buckets before using the rebuild.
 
