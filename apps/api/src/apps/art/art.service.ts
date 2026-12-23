@@ -28,7 +28,7 @@ const json = async (files: FileSource, path: string): Promise<unknown | null> =>
   return bytes === null ? null : JSON.parse(decoder.decode(bytes)) as unknown
 }
 
-/** A name as one key: letters and digits only, so "Kitasan Black" and "kitasan-black" are the same Uma. */
+/** Normalize spacing and punctuation when matching a character by name. */
 const nameKey = (name: string): string => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '')
 
 interface Loaded { catalog: TierCatalog; names: Map<string, number> }
@@ -43,7 +43,7 @@ export class ArtService {
       const client = createReleaseClient({ source: { read: async (p) => { const b = await this.release.read(p); if (!b) throw new ReleaseSourceError(p, 404, `Release file ${p} not found`); return b } } })
       const manifest = await client.manifest()
       const [characters, outfits, art] = await Promise.all([client.set(manifest, 'characters'), client.set(manifest, 'outfits'), client.art(manifest)])
-      // Every name master data has for a character, so an author's "Kitasan Black" finds her whichever text it is.
+      // Index each display name supplied by master data.
       const names = new Map<string, number>()
       for (const c of characters) for (const name of [c.name.global, c.name.en, c.name.ja]) { const key = name ? nameKey(name) : ''; if (key && !names.has(key)) names.set(key, c.id as number) }
       return { catalog: buildCatalog({ release: manifest.version, characters, outfits, art, enemies: null, imports: [], legacy: emptyLegacy() }), names }

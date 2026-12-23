@@ -1,6 +1,4 @@
-// How master data finds a character from the name an author wrote (P207): by the same key Uma Character Art matches with
-// (apps/api art.service.ts), so punctuation, case and accents never hide her. A splash scene signed "Curren Bouquetd’or"
-// (a curly apostrophe) is master data's "Curren Bouquetd'or", as it already is on her Character Art page.
+// Master data and Uma Character Art use the same name key (P207). It ignores punctuation, case and accents.
 
 /** A name reduced to its letters and digits, lowercased, accents dropped. */
 export const nameKey = (name: string): string => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '')

@@ -31,7 +31,7 @@ export interface UniversePortraitsIndex {
 export interface PortraitPlan {
   characterId: number
   outfitId?: number
-  /** The universe's id for her (`kitasan-black`). */
+  /** The character ID used by this universe's portrait manifest. */
   key: string
   bases: { outfit: string; path: string; sha256: string; width: number; height: number; face: { left: number; top: number } }[]
   faces: { expression: string; path: string; sha256: string; width: number; height: number }[]
