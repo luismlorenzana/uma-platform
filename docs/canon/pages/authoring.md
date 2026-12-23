@@ -152,7 +152,7 @@ A game can ship a closed slice of a book before ChatGPT's whole run lands. It's 
 |---|---|---|
 | Uma Farm | `farm/book/kit/nb2-slice.mjs` | Local slice list cleared |
 | Uma Quest | `quest/book/kit/qs1-slice.mjs` (QN40; the lock in Part F) | Local slice list cleared |
-| Uma Cyberpunk | `cyberpunk/book/kit/uc43-slice.mjs` (CN51; the lock in U0) | Local slice list cleared. Additions to UC43 come back in `kit/handback/` |
+| Uma Cyberpunk | `cyberpunk/book/kit/uc43-slice.mjs` (CN51; the lock in U0) | Local UC43 and slice approvals retired. A future release needs fresh Story approval |
 
 `node docs/canon/slices.mjs` lists every book's receipts, checks their fields, and runs each book's own slice tool.
 

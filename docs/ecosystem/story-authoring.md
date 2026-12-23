@@ -73,7 +73,7 @@ them; `BOOK.json` maps them.
 | **Text** | `text/home`, `text/chapters`, `text/world`, `text/foes.json` | `text/`, and the first direction's live files at the root | `stories/chapters`, `stories/worlds`, `relationships` |
 | **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs`, `rl-check.mjs`, `uc43-check.mjs` |
 | **Slice tool** | `kit/nb2-slice.mjs` | `kit/qs1-slice.mjs` | `kit/uc43-slice.mjs` |
-| **Receipt status** | Local slice list cleared | Local slice list cleared | UC43 accepted. Local slice list cleared |
+| **Receipt status** | Local slice list cleared | Local slice list cleared | Local UC43 and slice approvals retired |
 | **Read it** | The [Farm Sandbox](http://127.0.0.1:4322/farm/) | The [Quest Sandbox](http://127.0.0.1:4322/quest/) | The [Cyberpunk Sandbox](http://127.0.0.1:4322/cyberpunk/) |
 | **Snapshots** | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
 
