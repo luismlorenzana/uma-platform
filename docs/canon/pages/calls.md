@@ -206,7 +206,7 @@ hasn't ruled on them one by one.** They hold for new and stand-in text; accepted
 
 **One question the handbacks asked is already answered.** All three two-party handbacks wait for the canon to allow a date every
 day and the shared tiers. **UC57 and UC55 are that permission.** They're the owner's, and they replace the weekly clause in UC46,
-QN26, W129-3 and CN43 ([what the handbacks asked](release.md#what-the-handbacks-asked-the-canon)).
+QN26, W129-3 and CN43 ([calendar and bond rules](release.md#calendar-and-bond-rules)).
 
 ## Shared Heroine identities (22 December)
 
