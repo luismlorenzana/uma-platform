@@ -11,7 +11,7 @@
   Claude draws everything else in code, here: pixel art and the HD-2D kits (P126, P147).
 - **One checkout for character art:** `uma-art-authoring`. Its code and guides are in git, public; the art is in its
   git-ignored `content/`, on the U: drive.
-- **One original roster:** the canon's 200 Heroines, shared by the three games. Ranker supplies their placements. Use the owner's original Uma designs and the [original authoring rule](../canon/pages/heroines.md#original-art-and-story) for their art. Album paths use the stable soul ID.
+- **One original roster:** the canon's 200 Heroines, shared by the three games. Ranker supplies their placements. Use the owner's original Uma designs and the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) for their art. Album paths use the stable soul ID.
 - **The owner approves the exact picture,** by its hash. Only approved bytes are published, and only on the owner's word.
 - **The games never read the art checkout.** They read what was published to the private Platform storage and master data.
 
@@ -54,7 +54,7 @@ uma-art-authoring/content/
 | Uma Cyberpunk | `cyberpunk` | 311 |
 | Uma Quest | `high-fantasy` | 311 |
 
-Tiers 1 to 4 are official. The stored tiers `T5` to `T8` are DLC 1 to 4. The [Heroine roster](../canon/pages/heroines.md)
+Tiers 1 to 4 are official. The stored tiers `T5` to `T8` are DLC 1 to 4. The [Heroine roster](http://127.0.0.1:4327/heroines.html)
 uses Group 1 through Group 5 in the neutral export. The installed art index still uses the legacy Ranker plan.
 A character keeps her folder when her place changes.
 
@@ -90,7 +90,7 @@ Spring is then the base for its other looks.
 
 ## How a picture is made and approved
 
-Every picture follows [UC75](../canon/pages/heroines.md#original-art-and-story). Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
+Every picture follows [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story). Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
 
 ```text
 the owner moves someone in the Ranker

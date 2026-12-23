@@ -5,7 +5,7 @@
 > are in the layout: the Farm and Quest moved at the cleanup, Cyberpunk once the game reported its import (UC43). `BOOK.json` says where every role is today, and
 > `content/README.md` is the map.
 
-Every story packet follows [UC75](heroines.md#original-art-and-story). Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
+Every story packet follows [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story). Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
 
 ## The short answer
 

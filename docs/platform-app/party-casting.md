@@ -4,7 +4,7 @@
 
 ## Authoring
 
-Cast the [original Uma roster](../canon/pages/heroines.md#original-art-and-story). Use the canon names and character facts for party writing and use Ranker for seats and leaders.
+Cast the [original Uma roster](http://127.0.0.1:4327/heroines.html#original-art-and-story). Use the canon names and character facts for party writing and use Ranker for seats and leaders.
 
 - **AP149.** Choose a seat to see the unplaced Tier 1–4 characters on that board. The list follows tier and spot order. Filter by tier or marked leaders. Crossover candidates count for the board that ranks them. Seats combine tiers freely. A character can sit in one party.
 - **AP150.** Star favourites in the picker or the row. Arrows show the saved directed relationships among members. The picker marks candidates with a relationship in either direction to someone who would stay in the party. Move or swap seated characters within their board, clear a seat, or drag its portrait to another party. Use the row arrows to change writing order. Each successive ten party numbers make a wave.

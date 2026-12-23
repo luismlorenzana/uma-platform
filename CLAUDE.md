@@ -1,10 +1,10 @@
 # uma-platform — working notes for Claude
 
-**[Original authoring](docs/canon/pages/heroines.md#original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. Ranker organizes that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
+**[Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. Ranker organizes that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
 
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
   art, the sessions and every path; `docs/architecture.md` and `docs/roadmap.md` are the cross-game plan.
-- **Check your session's title** ([sessions](docs/ecosystem/sessions.md)). Uma Story Canon owns `docs/canon` and
+- **Check your session's title** ([sessions](docs/ecosystem/sessions.md)). Uma Story Canon owns the sibling uma-canon workspace and
   `docs/ecosystem`; Uma Farm Story, Uma Quest Story and Uma Cyberpunk Story each own one book in the sibling
   `uma-story-authoring/content/`. Any other session here works on the platform.
 - Claude drives the roadmap across the active repos (uma-platform, uma-farm, uma-quest, uma-cyberpunk, and the two
@@ -17,8 +17,7 @@
   pattern.
 - **Local gcloud has two accounts, and the active one is the owner's work account. Never change it.** Scope every
   command with `CLOUDSDK_ACTIVE_CONFIG_NAME` and `CLOUDSDK_CORE_PROJECT`. Never run `gcloud config set …`.
-- **Ranker identity crosswalk:** Claude must ask the owner directly and wait for explicit approval before reading any
-  stored mapping rows, including through a tool or delegated agent. Follow the [scope and handling rules in AGENTS.md](AGENTS.md#ranker-crosswalk-permission).
+- **Restricted Ranker identity data.** Obtain explicit owner approval before access. See [AGENTS.md](AGENTS.md#restricted-ranker-identity-data).
 - Never type credentials into sign-in pages.
 - **"Both apps:" requests run here** ([docs/change-protocol.md](docs/change-protocol.md)): change the kit, test it locally in
   the games that use it (their checks and dev servers; never the iOS Simulator, P60), release, then tell each game's
@@ -47,9 +46,7 @@ holds for it:
 - **The rebuild (P260, P276):** paused. The work toward one engine continues only when the owner restarts it.
   [The board](docs/ecosystem/program.md) says who owns what; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
   Read both before touching a game, and write only in your track's folders.
-- **The story canon (UC1–UC74):** [docs/canon](docs/canon/README.md) is its home, in git, since 21 December 2026 (UC59, P255).
-  The Uma Story Canon session changes it: the call, the pages, `node docs/canon/build.mjs`, `names-check.mjs`,
-  `fronts.mjs`, commit, push, tell the books. The books themselves stay in `../uma-story-authoring/content/`, never in git.
+- **The story canon.** Read the private sibling uma-canon workspace or the [local canon site](http://127.0.0.1:4327/). Platform retains the [book tools and neutral feeds](docs/canon/README.md).
 - **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps
   with packages and master data when a game asks.
 - **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (P127–P129, AP1–AP24): one signed-in

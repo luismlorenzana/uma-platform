@@ -90,7 +90,7 @@ A tier move changes nothing live by itself. Each reader takes a newer revision o
 
 | What | Where | How |
 |---|---|---|
-| **The canon and these docs** | Git, and `authoring/story-canon/` | A commit; `snapshot.mjs canon` for a second copy |
+| **Canon and Platform docs** | Private uma-canon workspace and Platform Git | Edit creative source in uma-canon and commit operational docs in Platform |
 | **The books** | `gs://uma-platform-authoring/authoring/<game>-story/` | `node docs/canon/snapshot.mjs <game> <what>`, at each acceptance |
 | **Platform's own authoring** (sprites, the Ranker's mirror) | `gs://uma-platform-authoring` | `pnpm sprites:backup` |
 | **Character art masters** | This machine only | By the owner's choice (P165, P177) |

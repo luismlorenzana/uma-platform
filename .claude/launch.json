@@ -135,7 +135,7 @@
       "runtimeExecutable": "node",
       "runtimeArgs": [
         "scripts/docs/serve.mjs",
-        "docs/canon/site",
+        "../uma-canon/site",
         "4327"
       ],
       "port": 4327

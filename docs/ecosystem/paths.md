@@ -23,7 +23,7 @@
 
 | Path | What it holds | Who writes it |
 |---|---|---|
-| `uma-platform/docs/canon` | The Uma Story Canon's home: pages, site, roster, names register, tools (UC59) | Uma Story Canon |
+| `uma-platform/docs/canon` | Platform canon tooling and neutral release data. Creative canon is in the sibling uma-canon folder | Uma Story Canon |
 | `uma-platform/docs/canon/pages/calls.md` | Every canon call, UC1 onward, and what to settle next | Uma Story Canon |
 | `uma-platform/docs/canon/roster.json` | The 90 enemy slots every book fills (UC28) | Uma Story Canon |
 | `uma-platform/docs/canon/names.json` | The names register: each name's owner book (UC13) | Uma Story Canon |
@@ -156,7 +156,7 @@ Run in `uma-platform`.
 
 | Command | What it does |
 |---|---|
-| `node docs/canon/build.mjs` | Builds the canon's pages and refreshes the copy in every game's folder |
+| `node docs/canon/build.mjs` | Builds the Platform canon tooling pages. Use --workspace ../uma-canon to build the creative site |
 | `node docs/canon/names-check.mjs` | Finds a name one book uses and another owns |
 | `node docs/canon/fronts.mjs` | Writes every game's BOOK.json, README.md and CANON.md |
 | `node docs/canon/slices.mjs` | Checks every slice receipt |

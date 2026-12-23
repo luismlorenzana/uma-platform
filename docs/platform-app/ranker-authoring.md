@@ -1,6 +1,6 @@
 # Neutral roster for Art and Story
 
-**Ranker authoring organizes the owner's original Uma characters.** Create every character, story, and artwork from scratch for our worlds. Use the [current authoring rule](../canon/pages/heroines.md#original-art-and-story) and canon roster as the source for creative facts.
+**Ranker authoring organizes the owner's original Uma characters.** Create every character, story, and artwork from scratch for our worlds. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) and canon roster as the source for creative facts.
 
 Story and Art Authoring use canon names, neutral group labels, and soul IDs. The roster contains the Tier 1–4 placements, directed relationships, and game-specific party assignments.
 

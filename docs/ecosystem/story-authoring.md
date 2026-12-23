@@ -6,11 +6,10 @@
 
 ## The short answer
 
-- **Write the owner's original Uma characters.** Create their stories within current canon and use Ranker's neutral cast handoff for names and placements. Follow the [original authoring rule](../canon/pages/heroines.md#original-art-and-story).
+- **Write the owner's original Uma characters.** Create their stories within current canon and use Ranker's neutral cast handoff for names and placements. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
 - **`uma-story-authoring` holds two things:** the Story Sandbox (code, in git, public) and `content/` (the books,
   private, never in git, on the U: drive).
-- **Each game has one book** at `content/<game>/book/`, worked by its own session. The canon they share is
-  [here](../canon/README.md), linked into the tree as `content/canon/`.
+- **Each game has one book** at `content/<game>/book/`, worked by its own session. Their creative canon lives in the private sibling uma-canon workspace. Platform tools stay linked at `content/canon/`.
 - **ChatGPT writes; the book's session plans, packets, reviews and accepts.** One big run with its own gate, then one
   review.
 - **Nothing ships on trust.** A story reaches a game only behind a gate that passes and a receipt that pins every file.
@@ -44,7 +43,7 @@ uma-story-authoring/content/
 │  ├─ README.md           the game's front page
 │  ├─ BOOK.json           every role's path, gate, receipt, link and live folder
 │  ├─ CANON.md            what this book, and this game's code, still carry from the canon
-│  ├─ canon/              a read-only copy of the canon's pages
+│  ├─ canon/              the book's neutral runtime and authoring data
 │  ├─ book/               THE BOOK
 │  └─ archives/           everything before it, read only, with an index
 ├─ archives/              cross-book snapshots, the canon's among them
@@ -94,7 +93,7 @@ review indexes can still use earlier labels. Check their revision before treatin
 
 ## How a packet runs
 
-Every brief and review applies [UC75](../canon/pages/heroines.md#original-art-and-story). Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
+Every brief and review applies [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story). Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
 
 ```text
 the owner says what they want
@@ -161,14 +160,14 @@ Each game repo has a git-ignored link, `content/story-authoring/`, to its folder
 |---|---|
 | `content/story-authoring/CANON.md` | The sync list: what the book and the game's code still carry, by call |
 | `content/story-authoring/BOOK.json` | Where everything is |
-| `content/story-authoring/canon/index.html` | The canon, as pages |
+| [Local Uma Canon](http://127.0.0.1:4327/) | The creative canon, as pages |
 
 Code and commits cite calls by id (UC57, not its words). uma-farm and uma-cyberpunk are public.
 
 ## Never
 
-- Commit a book, a draft, a receipt or a name list to any repo. Only the shared canon is in git, here.
+- Commit a book, a draft, a receipt or a name list to any repo. Keep the creative canon in the private sibling workspace.
 - Edit another book, or another session's open run.
-- Edit a game's `canon/` copy; the next build overwrites it.
+- Maintain shared creative rules in the sibling uma-canon workspace.
 - Move or delete a folder `BOOK.json` calls live, or a link, while something still reads it.
 - Search the whole tree. It sits on a slow drive; go through `BOOK.json`.

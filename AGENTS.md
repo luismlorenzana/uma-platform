@@ -1,12 +1,10 @@
 # AGENTS.md — guide for AI coding agents
 
-uma-platform is the shared foundation for the owner's personal Uma games, and the home of the story canon they share
-(`docs/canon`). **It is a private repo and stays private while the canon is in it** (P255). Read this before changing
-anything.
+uma-platform is the shared foundation for the owner's personal Uma games, and a private repository. The creative canon lives in the sibling uma-canon workspace.
 
 ## Original authoring
 
-**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. Ranker organizes that cast. Use the [current authoring rule](docs/canon/pages/heroines.md#original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
+**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. Ranker organizes that cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
 
 ## Read first
 
@@ -19,9 +17,8 @@ anything.
 
 ## Hard rules
 
-- **The one exception to "private content stays out of git" is `docs/canon`** (UC59, P255): the canon the owner wrote for
-  the three stories. Books, drafts, packets, receipts, cast data and art stay in the git-ignored `content/` folders.
-  Only the Uma Story Canon session changes `docs/canon`. Never copy its text into a public repo.
+- **Keep authoring private.** Creative canon lives in the private sibling uma-canon workspace. Books, drafts, packets,
+  receipts, cast data and art stay in ignored content. Never copy private creative content into a public repo.
 - **Original-game content never goes in git.** Extracted data, images, generated packs and caches live only in the
   gitignored `/content/` and `*/.cache/` folders. **Test fixtures are small and synthetic**: invented values in the right
   shape, never copied from real datasets.
@@ -40,18 +37,11 @@ anything.
 - **Docs stay true in the same change.** A moved path, port, bucket or command goes in `docs/ecosystem/paths.json`; after an
   edit in `docs/ecosystem` or `docs/canon`, run `pnpm docs:build` and commit the built pages. CI runs `pnpm docs:check`.
 
-## Ranker crosswalk permission
+## Restricted Ranker identity data
 
-**Before reading the stored mapping from source identities to canon character IDs, Claude, ChatGPT, and any agent they
-delegate to must ask the owner directly and wait for explicit approval.** Name the task, the smallest set of rows or
-fields needed, and what the task will return. Approval covers the stated task and scope. Cloud credentials and prior
-approval for a different task do not grant permission.
-
-Apply the rule before a direct lookup or any command, search, export, automation or delegated task that would expose
-the rows. It also applies to copies of the mapping. Keep raw rows in private Ranker cloud storage and out of downstream
-exports, local files, Git, logs and messages. After approval, use only the requested data and return only the approved
-result. The source-free canon, neutral roster IDs and object metadata such as existence or generation can be used
-without a crosswalk read. This is a rule for agents. Cloud IAM permissions are managed separately.
+Agents must ask the owner directly and wait for explicit, scoped approval before accessing restricted Ranker identity
+data or connecting private catalog records to canon identities. This covers tools, searches, exports, automation and
+delegation. Keep restricted data inside Ranker. For authoring, use the current Uma canon and neutral release feed.
 
 ## Conventions
 
