@@ -31,7 +31,7 @@
 | **The game** | All three, read only | uma-farm | uma-quest | uma-cyberpunk |
 | **Gates** | `names-check.mjs` | `book/kit/nb2-check.mjs` | `book/kit/qs1-check.mjs` | `kit/ne-check.mjs`, `kit/rl-check.mjs`, `kit/uc43-check.mjs` |
 | **Snapshots** | `authoring/story-canon/` | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
-| **Where it stands** | One road, one release target (UC54–UC58), a home in git (UC59), and what the new editions brought in (UC63–UC72) | Lanternwell's first release is installed. New Story work is paused. | The local slice list is cleared. New Story work is paused. | UC43 was accepted on 20 December. New Story work is paused. |
+| **Where it stands** | One road, one release target (UC54–UC58), a home in git (UC59), and what the new editions brought in (UC63–UC72) | Lanternwell's first release is installed. New Story work is paused. | The local slice list is cleared. New Story work is paused. | UC43 is installed. The local approval was retired. New Story work is paused. |
 
 **Eight more sessions were rebuilding the games** (P260), until the owner paused it on 22 December (P276): an atlas, the engine, stand-in story, stand-in art, relationships, and an
 RPG for each game. They write no book. [The board](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/program.md)

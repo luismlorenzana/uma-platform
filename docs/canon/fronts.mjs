@@ -63,7 +63,7 @@ const books = {
     links: [{ path: 'cyberpunk-edition', target: 'cyberpunk/book', reader: "the game's scripts/story/edition.ts --dir default, until GH8 reads BOOK.json" }],
     archives: { path: 'cyberpunk/archives', holds: 'edition-428/ (the edition before the re-cut), restructure-kit/ (RS1 and the four-act era\'s tools), fa4-9191582930b9/, rw-retired/. The held plan canon/moves/2026-12-18-uc43-archive.json adds four-pillars/, four-pillars-handoff.json and four-act/ (cyberpunk/stories), with links, once no ChatGPT process holds them' },
     move: 'Moved on 18 December 2026, after the game reported GH6 phase B and GH7 live (plan canon/moves/2026-12-18-uc43.json); cyberpunk-edition is a link to it, and its finished packets are in book/archives/packets/.',
-    state: 'UC43, the sync, was accepted on 20 December and is live. New story work for the Awning Line and the Landings (UC58) is paused.',
+    state: 'UC43 is installed. The local approval was retired. New story work for the Awning Line and the Landings (UC58) is paused.',
   },
 }
 const sync = {
