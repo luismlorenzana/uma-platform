@@ -6,7 +6,7 @@
 ## The short answer
 
 - **Four Claude sessions keep the story:** one for the canon, one per book.
-- **Eight Claude sessions are rebuilding the games** (P260), and a program session keeps their board.
+- **The rebuild is paused** (P276, 22 December). Eight Claude sessions were on it (P260), with a program session keeping their board.
 - **ChatGPT writes the books and draws the characters,** in its own threads. It also built the live editions; the program
   recommends it stops writing game code, and that word is the owner's.
 - **The uma-platform session** keeps the shared packages, the Platform app, the Ranker, master data and code-drawn art.
@@ -24,7 +24,7 @@
 
 ## The rebuild's sessions
 
-They run on the owner's Mac. [The board](program.md) is the live list, and only the program session edits it.
+**Paused since 22 December** ([where it stopped](paused/README.md)). They ran on the owner's Mac. [The board](program.md) is the live list, and only the program session edits it.
 
 | Session | Owns | Merges |
 |---|---|---|

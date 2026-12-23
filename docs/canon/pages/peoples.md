@@ -73,7 +73,7 @@ so the trades are the factions' own, and the outer coven of each city comes firs
 | **Umas** | Everyone in the realm's life: monarchs, the queens of the fifty castles, villagers, townsfolk, the academies (QN8) |
 | **The ten powers' peoples** | Orc amazons, succubi, dragon girls, vampires, beastgirls, dryads and fairy queens, dark elves, frost brides, lamia and sirens, kitsune. Sexy fantasy-race women, adult-proportioned; each power is ruled from its own land or works inside an Uma court |
 | **Neutral peoples** | Harpies, bunnyfolk, salamanders: traders, travellers, innkeepers (QN8) |
-| **The Gloaming's own** | Fallen celestials across the Veil (QN10), to be named in the re-sync ("the Dimmed", a draft) |
+| **The Gloaming's own** | The Dimmed: fallen celestials across the Veil (QN10, QN21) |
 | **Never** | Humans, elves, tieflings, aasimar (QN8); anyone child-sized |
 
 ## Uma Cyberpunk · Uma worlds and the Seraine

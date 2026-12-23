@@ -99,7 +99,7 @@ or joke, and even the narrator stops. Cyberpunk's Mutes are machines with one or
 | **Named** | 90 on the roster; the 130 re-cut at the re-pin | 90 on the roster; the 250 re-cut in the re-sync | 90 (its Generals become Heralds) |
 | **Rank and file** | The hollowborn, made of lost things | The powers' soldiers and courts | The Chorus, and the Mutes (machines) |
 | **The dark behind** | The Pale Court, made of what the Hollow Night lost; its face is Stillwell | The Gloaming across the Veil; its servants are fallen celestials (the Dimmed) | The Choir; Seraxis; the Concord of eleven thrones at Halcyon |
-| **What they want** | The well, and the lantern put out | The empty castles, and the Crown (draft) | The systems, held by song and Collar |
+| **What they want** | The well, and the lantern put out | The empty castles, and the Crown | The systems, held by song and Collar |
 | **Public life** | Yes: famous by day, a mask on both sides | Open war and court intrigue | Open occupation |
 | **In battle** | One element per coven: its weakness is the opposite element (UC31). In the new edition, [one rule each](#one-rule-each-uc70) too | The game's foe kinds; shields and weaknesses. In the new edition, one hook each | The Seraine ranks; each faction brings at most two mechanics. In the new edition, one habit each |
 | **Beaten** | Freed: the pact breaks, her lost thing comes back, she goes home a changed rival, an ally or a friend | Won over, sent home, or taken into a queen's court; some return as allies in Act IV | Ends, coming apart into light, never blood; she hears her own rhythm at the last |

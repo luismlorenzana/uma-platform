@@ -8,12 +8,13 @@
 > notes followed (UC44–UC47): a hub and five homes in every game, one fan-service heat at the Farm's notch, dates that
 > end in a night in every game (Ember every time, and she makes the move, UC48), and "Heroines" as the word for the playable women.
 > On 21 December the owner matched the road with each Heroine across the games (UC54–UC57) and locked the first full
-> release on two parties (UC58), and moved this canon's home into uma-platform (UC59). The three games are being rebuilt, and
-> UC63–UC72 settle what that needed and bring in what it built.
+> release on two parties (UC58), and moved this canon's home into uma-platform (UC59). A rebuild of the three games
+> began that day and has been paused since 22 December (P276); UC63–UC72 settle what it needed and bring in what it built.
+> UC73 and UC74 (22 December) give each Heroine one identity and an original name.
 
 <div class="pillars">
 <div class="pillar farm"><div class="kicker">Pillar 1 · Uma Farm</div><div class="big">Lanternwell</div><div class="line">A modern city by day, magical girls by night</div><ul><li>You're the <b>Mayor</b> by day and the <b>Lamplighter</b> by night</li><li>Life sim, dates and nights, marriage, a city to run</li><li>Five cities by train: <b>Silverbank</b>, <b>Harbourlight</b>, <b>Amberdune</b>, <b>Whitepeak</b>, <b>Fernbrook</b></li><li><b>Elemental turn-based battles</b> in the Hollow: hit a weakness, act again</li><li>Foes in <b>masks</b>: ten Hollowed covens, one per element</li></ul><div class="state">Live: Lanternwell's first release. The two-party release is next (UC58)</div></div>
-<div class="pillar quest"><div class="kicker">Pillar 2 · Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road trip to fifty empty thrones</div><ul><li>You're the <b>Crownbearer</b> (draft), carrying the Empty Crown</li><li>Villages, the academy, castles, a crowning, on <b>the Crownwheel</b></li><li>Five kingdoms round the <b>Hub</b></li><li>Turn-based party battles with shields and Breaks</li><li>Foes in <b>conquest</b>: ten fantasy-race powers</li></ul><div class="state">Live: Mirrorgate and Aldenmark's first parties. The two-party release is next (UC58)</div></div>
+<div class="pillar quest"><div class="kicker">Pillar 2 · Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road trip to fifty empty thrones</div><ul><li>You're the <b>Crownbearer</b>, carrying the Empty Crown</li><li>Villages, the academy, castles, a crowning, on <b>the Crownwheel</b></li><li>Five kingdoms round the <b>Hub</b></li><li>Turn-based party battles with shields and Breaks</li><li>Foes in <b>conquest</b>: ten fantasy-race powers</li></ul><div class="state">Live: Mirrorgate and Aldenmark's first parties. The two-party release is next (UC58)</div></div>
 <div class="pillar cyber"><div class="kicker">Pillar 3 · Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">A ship's family freeing five occupied systems</div><ul><li>You're the <b>Captain</b></li><li>Crew life on the Captain's Calendar; Operations off it</li><li>Five systems, one ship</li><li>A tactical grid with rigs, Tech and Charge</li><li>Foes in <b>occupation</b>: the Seraine, ten animal-kin peoples</li></ul><div class="state">Live: the synced Campaign Edition. The two-party release is next (UC58)</div></div>
 </div>
 
@@ -64,11 +65,11 @@
 |---|---|---|---|
 | **Genre** | Life sim and romance, with a magical-girl adventure | HD-2D travelers RPG: roads, dungeons, castles | Ship life and tactical battles, a space opera |
 | **World** | A modern country: Lanternwell and five cities by train | Elarion: five kingdoms, fifty castles, five academies | Five occupied star systems and the ship between them |
-| **You are** | The Mayor of Lanternwell by day, the Lamplighter by night | The Crownbearer (draft), who carries the Empty Crown | The Captain of the Homestretch |
+| **You are** | The Mayor of Lanternwell by day, the Lamplighter by night | The Crownbearer, who carries the Empty Crown | The Captain of the Homestretch |
 | **The hub** | Lanternwell and its five quarters | The Hub, at the centre of the disc | The Homestretch, the ship |
 | **The five homes** | Five cities: Silverbank, Harbourlight, Amberdune, Whitepeak, Fernbrook | Five kingdoms: Aldenmark, Corvenna, Sunreach, the Northmarch, Sylvane | Five systems: Arclight, Nacre, Cindervale, Far Meridian, Virelai |
 | **The Heroines** | 200 in five quarters; 40 teams; 200 relationship routes | 200 in 40 fives, from villagers to queens | 200 in 40 parties, childhood friends from home, officers aboard |
-| **The bond half** | City days on four 30-day seasons, festivals, dates, marriage | Hub, towns and academies on the Crownwheel (draft) | Crew life on the Captain's Calendar |
+| **The bond half** | City days on four 30-day seasons, festivals, dates, marriage | Hub, towns and academies on the Crownwheel | Crew life on the Captain's Calendar |
 | **The battle half** | The Hollow, by night, off the calendar | Roads, dungeons and castles, off the calendar | Operations, off the calendar (CN32) |
 | **The romance bar** | Spark | Vow | Morale |
 | **The dark in the past** | The Hollow Night, seven years ago: wells went dark, the last Keeper went down | The Silencing, seven years ago: fifty castles' queens vanished | The occupation: the Seraine took the five systems |

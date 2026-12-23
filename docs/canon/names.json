@@ -115,9 +115,12 @@
     "quest": {
       "label": "Uma Quest",
       "dirs": [
-        "quest/book/bibles"
+        "quest/book/bibles",
+        "quest/book/registers"
       ],
-      "deep": [],
+      "deep": [
+        "quest/book/text"
+      ],
       "writersNotes": [
         "qw1-review.md",
         "qw2-review.md",
