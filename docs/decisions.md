@@ -1,6 +1,6 @@
 # Decisions Log — cross-game
 
-Platform-wide decisions that bind every Uma repo. Game-specific decisions live in each game's `docs/decisions.md`.
+**For current Ranker, story, and art authoring, use the [original authoring rule](canon/pages/heroines.md#original-art-and-story).** This log records dated decisions. Follow the current task guide for active workflows.
 Newest entries at the bottom. To reverse a decision, add a new entry that supersedes it instead of editing history.
 
 | # | Date | Decision | Why / Notes |
@@ -242,17 +242,6 @@ Newest entries at the bottom. To reverse a decision, add a new entry that supers
 | P235 | 2026-11-30 | **Remove the Art Batches tab from the Ranker.** AP136 retains the batch data used by art-authoring tools and the Ranker export. | The read-only tab repeats the original batch data and has no authoring actions. |
 | P236 | 2026-11-30 | **Relationship edits save automatically.** AP137 uses the signed-in revision-checked save and retains the browser draft until it succeeds. Edits that depend on unpublished rankings travel with those rankings. | Relationship authoring should survive a refresh and confirm when the cloud has saved it. |
 | P237 | 2026-11-30 | **Small Ranker portraits read the current Base Art albums.** AP138 selects one approved base per game and stable actor ID through the signed-in media pack. Existing sources fill gaps. | A normal art publication makes new Ranker portraits available without a separate Ranker publication. |
-| P238 | 2026-12-03 | **Ranker has five private placement boards.** Keep stable identities when slot order changes. | Ranker manages placements and the neutral feed. |
-| P239 | 2026-12-03 | **Each private placement board has a Not Using view.** Apply a shared exclusion once across pools that share candidates. | Keep the placement boards focused on eligible candidates. |
-| P240 | 2026-12-03 | **Ranker saves Not Using flags and restores automatically.** Keep an unsynced browser draft until the write is confirmed. The viewer supports fit to window and 2× zoom. | A refresh keeps pending authoring changes available. |
-| P241 | 2026-12-03 | **Ranker saves moves on all five placement boards.** Review a conflicting move alongside later placements on that board. | Preserve the draft and let the owner resolve the conflict. |
-| P242 | 2026-12-03 | **Ranker can sort a shared shortlist by approved portrait availability, then by name.** | Keep the operator's shortlist easy to scan. |
-| P243 | 2026-12-03 | **A shared candidate may occupy one ranked slot across the five private boards.** Moving the candidate to Unranked releases the slot. | Keep placements unique. |
-| P245 | 2026-12-05 | **Every eligible ranked character can choose three directed relationships.** The picker shows how often a candidate is chosen. | The owner chooses connections independently of rank. |
-| P246 | 2026-12-10 | **Use the active roster in Ranker Relationships.** Align saved links and picker options with the main tiers of the five placement boards. | Keep the relationship graph aligned with the current roster. |
-| P247 | 2026-12-10 | **Author Cyberpunk party placements and leaders in the Ranker.** Use revision-checked saves for party assignments and pass neutral placements to the book. | The party roster supplies placement and writing order. |
-| P248 | 2026-12-10 | **Character Art uses the neutral canon roster across all three games.** Use the soul ID and canon group for albums and the published gallery. Enemy Art uses each world's roster. | Keep one Uma identity across outfits and worlds. |
-| P249 | 2026-12-14 | **Ranker catalog work stays inside private Ranker.** Story and Art Authoring consume the neutral canon handoff. | Keep the creative brief and authoring inputs in Uma canon. |
 | P250 | 2026-12-14 | **Show recorded rarity on private catalog cards.** Sort cards by rarity or name. Use larger reference illustrations in the catalog preview. | Support browsing by recorded rarity while preserving authored placements. |
 | P251 | 2026-12-16 | **Uma Ranker uses four official tiers and four DLC tiers.** AP153–AP155 keep the original spot numbers, limit relationships and Cyberpunk casting to Tier 1–4, and use the active approved Farm Spring bases for portraits. | Focus authoring on the first four tiers and preserve the authored order of the DLC and party rows. |
 | P252 | 2026-12-16 | **Cyberpunk authors 40 parties in four waves.** AP156–AP158 export the four official tiers and the 40 active parties with stable source IDs, directed relationships and local album references. | Give Art and Story the same 200-character roster while preserving the authored party order and canonical asset folders. |
@@ -285,5 +274,4 @@ Newest entries at the bottom. To reverse a decision, add a new entry that supers
 | P281 | 2026-12-22 | **Bind game presentations to their exact reviewed release.** Preserve the soul ID for each cast seat and save. | Separate identity, placement and release pins. |
 | P282 | 2026-12-22 | **Use the neutral canon feed in Story and Art Authoring.** Keep private Ranker catalog data within Ranker. | Give sessions the Uma identities and placements they need. |
 | P284 | 2026-12-22 | **Organize Character Art by canon group and soul ID.** Verify the approved files before publishing a board. | Keep publication tied to exact approvals. |
-| P285 | 2026-12-22 | **Serve Character Art through soul-keyed published catalogs.** Take names, soul IDs and placements from the neutral canon feed. | Give each world the same Uma identities. |
-| P286 | 2026-12-22 | **All Uma art and story is independently conceived for Uma, without external creative references (UC75).** Apply this to every new work, revision, stand-in and existing work considered for reuse. Draw creative briefs and references entirely from original Uma material. | [Original art and story](canon/pages/heroines.md#original-art-and-story) is the standard for all Story and Art sessions. P276 remains in effect. |
+| P286 | 2026-12-22 | **Every Uma roster character is an original character conceived by the owner and developed for our games. Author the characters, art, and story from scratch for Uma (UC75).** Apply this to every new work, revision, stand-in and existing work considered for reuse. Draw creative briefs and references entirely from original Uma material. | [Original art and story](canon/pages/heroines.md#original-art-and-story) is the standard for all Story and Art sessions. P276 remains in effect. |

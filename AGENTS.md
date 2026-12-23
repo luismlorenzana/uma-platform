@@ -4,13 +4,17 @@ uma-platform is the shared foundation for the owner's personal Uma games, and th
 (`docs/canon`). **It is a private repo and stays private while the canon is in it** (P255). Read this before changing
 anything.
 
+## Original authoring
+
+**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. Ranker organizes that cast. Use the [current authoring rule](docs/canon/pages/heroines.md#original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
+
 ## Read first
 
 1. `docs/ecosystem/README.md`: how the games, the story, the art and the sessions fit together, with every path. Then the
    page for your job: `games.md`, `story-authoring.md`, `art-authoring.md`, `delivery.md`, `sessions.md` or `paths.md`.
 2. `docs/architecture.md`: how shared code and master data work. **The docs are the source of truth.** Code follows docs.
 3. `docs/ecosystem/initiatives.md` and `docs/roadmap.md`: what is being worked on, and the order of work.
-4. `docs/decisions.md`: what's decided (append-only).
+4. Use the current task guide for operating rules. Consult `docs/decisions.md` for the history of a specific current decision.
 5. **Story-facing work:** `docs/canon/README.md`. Commands are in `README.md`; the packet queue is `docs/handoff/README.md`.
 
 ## Hard rules

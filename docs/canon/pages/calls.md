@@ -1,5 +1,7 @@
 # All calls · UC1–UC75
 
+**Start with [original authoring](heroines.md#original-art-and-story) for all Ranker, roster, story, and art work.** The current guides describe active workflows.
+
 > **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), what the rebuild needed settled (UC63–UC68), what its designs brought in (UC69–UC72), one identity and name for each Heroine (UC73, UC74), and independent creation for all art and story (UC75).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
 > player, the Prism, the Heroines’ relationship routes, and one authoring layout for every book. A replaced call stays listed with
@@ -218,7 +220,7 @@ QN26, W129-3 and CN43 ([calendar and bond rules](release.md#calendar-and-bond-ru
 
 | Call | What it says |
 |---|---|
-| **UC75** | **Every Uma artwork and story is independently conceived for Uma, without external creative references.** This is the [standard for canon work](heroines.md#original-art-and-story) in Farm, Quest and Cyberpunk. It applies to every brief, prompt, draft, revision, stand-in and existing piece proposed for reuse. Work from Uma's own canon, original creative material and the owner's Uma brief. Confirm the standard before carrying any work forward. |
+| **UC75** | **Every roster character is an original Uma character conceived by the owner. Author the characters, their stories, and their artwork from scratch for Uma.** This is the [standard for canon work](heroines.md#original-art-and-story) in Farm, Quest and Cyberpunk. It applies to every brief, prompt, draft, revision, stand-in and existing piece proposed for reuse. Work from Uma's own canon, original creative material and the owner's Uma brief. Confirm the standard before carrying any work forward. |
 
 ## Next to settle with the owner
 

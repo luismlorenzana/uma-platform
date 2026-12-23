@@ -13,8 +13,7 @@
 
 ## The short answer
 
-- **Three games, one cast.** The same 200 heroines, the same 40 parties, the same relationships and the same 90 enemy
-  slots in every game. The owner picks them once, in the [Ranker](https://uma-platform.web.app/ranker).
+- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. [Ranker](https://uma-platform.web.app/ranker) organizes their placements, parties, and relationships. Follow the [original authoring rule](../canon/pages/heroines.md#original-art-and-story).
 - **One canon.** What all three stories share lives in [docs/canon](../canon/README.md), here, in git (UC59).
 - **Three books.** Each game's story is its own book in the private story tree, with its own session, gate and receipts
   ([story authoring](story-authoring.md)).

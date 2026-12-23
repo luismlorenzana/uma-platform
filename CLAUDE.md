@@ -1,5 +1,7 @@
 # uma-platform — working notes for Claude
 
+**[Original authoring](docs/canon/pages/heroines.md#original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. Ranker organizes that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
+
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
   art, the sessions and every path; `docs/architecture.md` and `docs/roadmap.md` are the cross-game plan.
 - **Check your session's title** ([sessions](docs/ecosystem/sessions.md)). Uma Story Canon owns `docs/canon` and

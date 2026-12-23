@@ -1,5 +1,7 @@
 # The Uma Story Canon · three pillars, one cast
 
+**The roster, stories, and artwork are original to Uma.** Ranker organizes the owner's original characters. [Read the current authoring rule](heroines.md#original-art-and-story).
+
 > **Status: second pass, 18 December 2026.** It carries the owner's first notes (UC28–UC43). The three books now share
 > one enemy roster on one ladder: Queen, Herald, Lieutenant. Every game has two halves, and only the bond half runs on
 > the calendar. Romance powers battle through a romance bar. The player follows one rule. Single Soul Uma is the Prism,
