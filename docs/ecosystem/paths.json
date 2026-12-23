@@ -30,8 +30,7 @@
       { "path": "uma-story-authoring/content/farm/book", "what": "The Farm book: Lanternwell", "owner": "Uma Farm Story" },
       { "path": "uma-story-authoring/content/quest/book", "what": "The Quest book: Elarion", "owner": "Uma Quest Story" },
       { "path": "uma-story-authoring/content/cyberpunk/book", "what": "The Cyberpunk book: the Homestretch edition", "owner": "Uma Cyberpunk Story" },
-      { "path": "uma-story-authoring/content/farm/story", "what": "The Farm's released old book (release 25); stays until every reader moves", "owner": "Uma Farm Story" },
-      { "path": "uma-story-authoring/content/cyberpunk/stories", "what": "Cyberpunk's four-act book; the ranked campaign reads it", "owner": "Uma Cyberpunk Story" },
+      { "path": "uma-story-authoring/content/cyberpunk/book/stories", "what": "Cyberpunk Campaign Edition story source", "owner": "Uma Cyberpunk Story" },
       { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The Ranker's cast and party list, as the books read it", "owner": "uma-platform" }
     ] },
     { "group": "The art (private, never in git)", "rows": [
@@ -53,7 +52,6 @@
     { "path": "uma-art-authoring/content", "target": "U:/workspace/uma-art-authoring/content", "why": "Private art sits on the U: drive" },
     { "path": "uma-story-authoring/content", "target": "U:/workspace/uma-story-authoring/content", "why": "The private books sit on the U: drive" },
     { "path": "uma-story-authoring/content/canon", "target": "uma-platform/docs/canon", "why": "Every gate, packet and pointer that names content/canon keeps working (UC59)" },
-    { "path": "uma-story-authoring/content/quest/stories", "target": "uma-story-authoring/content/quest/book", "why": "Quest's importer, the Sandbox and two other games read the old path (UC49)" },
     { "path": "uma-story-authoring/content/cyberpunk-edition", "target": "uma-story-authoring/content/cyberpunk/book", "why": "Cyberpunk's edition importer defaults to the old path (CN36)" },
     { "path": "uma-farm/content/story-authoring", "target": "uma-story-authoring/content/farm", "why": "The game's session opens its book and canon from its own repo (UC51)" },
     { "path": "uma-quest/content/story-authoring", "target": "uma-story-authoring/content/quest", "why": "As above, for Quest" },
@@ -78,7 +76,6 @@
     { "port": 6310, "name": "life", "in": "uma-platform", "what": "This docs folder for the Life track; /life/site/ is its definition and screens" },
     { "port": 4322, "name": "story-sandbox", "in": "uma-platform", "what": "The Story Sandbox: Cyberpunk, Quest and Farm" },
     { "port": 4326, "name": "story-sandbox-edition", "in": "uma-platform", "what": "The Sandbox on Cyberpunk's edition book" },
-    { "port": 4325, "name": "story-sandbox-valley", "in": "uma-platform", "what": "The Sandbox on the Farm's frozen old book" },
     { "port": 4323, "name": "art-gallery", "in": "uma-platform", "what": "The Local Art Gallery: every album and review" },
     { "port": 4318, "name": "studio", "in": "uma-platform", "what": "Uma Studio: the sprite tools" },
     { "port": 4410, "name": "look", "in": "uma-platform", "what": "uma-stage's look bench" },
@@ -138,8 +135,7 @@
       ["pnpm lanternwell:compile-checked", "Compiles checked parts of the new book against its pinned predecessor"],
       ["pnpm lanternwell:prepare", "Builds an accepted book into private staging"],
       ["pnpm lanternwell:readback", "Compares the candidate with what is being served"],
-      ["pnpm lanternwell:publish", "Stages, then selects, with the story and art receipts"],
-      ["pnpm story:ship", "The old book's numbered releases"]
+      ["pnpm lanternwell:publish", "Stages, then selects, with the story and art receipts"]
     ] },
     { "group": "Uma Quest's story", "in": "uma-quest", "rows": [
       ["pnpm stories:stage-elarion", "Stages a campaign locally and reads it back"],

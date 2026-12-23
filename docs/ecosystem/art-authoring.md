@@ -11,7 +11,7 @@
   Claude draws everything else in code, here: pixel art and the HD-2D kits (P126, P147).
 - **One checkout for character art:** `uma-art-authoring`. Its code and guides are in git, public; the art is in its
   git-ignored `content/`, on the U: drive.
-- **One original roster:** the canon's 200 Heroines, shared by the three games. Ranker supplies their placements. Use the owner's original Uma designs and the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) for their art. Album paths use the stable soul ID.
+- **One original roster:** the canon's 200 Heroines, shared by the three games. Ranker supplies their placements. Get the soul ID for album paths, keys and bindings, and the display name for gallery labels, from the [canon roster](../canon/heroines.json). Use the owner's original Uma designs and follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
 - **The owner approves the exact picture,** by its hash. Only approved bytes are published, and only on the owner's word.
 - **The games never read the art checkout.** They read what was published to the private Platform storage and master data.
 

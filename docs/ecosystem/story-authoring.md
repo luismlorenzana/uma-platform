@@ -47,7 +47,7 @@ uma-story-authoring/content/
 │  ├─ book/               THE BOOK
 │  └─ archives/           everything before it, read only, with an index
 ├─ archives/              cross-book snapshots, the canon's among them
-└─ quest/stories, cyberpunk-edition    LINKS to the books, for readers of the old paths
+└─ cyberpunk-edition      links to the Campaign Edition book
 ```
 
 Inside every book:
@@ -70,8 +70,8 @@ them; `BOOK.json` maps them.
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **Session** | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
-| **Text** | `text/home`, `text/chapters`, `text/world`, `text/foes.json` | `text/`, and the first direction's live files at the root | `stories/chapters`, `stories/worlds`, `relationships` |
-| **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs`, `rl-check.mjs`, `uc43-check.mjs` |
+| **Text** | `text/home`, `text/chapters`, `text/world`, `text/foes.json` | `text/`, with canon backstories exported by soul ID | `stories/chapters`, `stories/worlds`, `relationships` |
+| **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs` |
 | **Slice tool** | `kit/nb2-slice.mjs` | `kit/qs1-slice.mjs` | `kit/uc43-slice.mjs` |
 | **Receipt status** | Local slice list cleared | Local slice list cleared | Local UC43 and slice approvals retired |
 | **Read it** | The [Farm Sandbox](http://127.0.0.1:4322/farm/) | The [Quest Sandbox](http://127.0.0.1:4322/quest/) | The [Cyberpunk Sandbox](http://127.0.0.1:4322/cyberpunk/) |
@@ -149,8 +149,7 @@ A game that changes its code but not the story reuses the receipt it has.
 | **Go back** | The archived previous pointer | `publish-elarion.mjs rollback` | Select the retained predecessor |
 | **Full steps** | [Release contract](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/lanternwell-release-contract.md) | [Releases](https://github.com/luismlorenzana/uma-quest/blob/main/docs/technical/elarion-release.md) | [Release boundary](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-release-boundary.md) |
 
-The older editions keep their own importers: the Farm's `pnpm story:ship`, Quest's `pnpm stories:import` and Cyberpunk's
-`pnpm story:pack`.
+Quest and Cyberpunk use their current edition importers. Farm uses Lanternwell delivery.
 
 ## How a game reads the canon
 

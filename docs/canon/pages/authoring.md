@@ -69,9 +69,9 @@ content/
 | **book/text/** | The story the game ships | The game's format only; the game's import tool reads it through the variable in `BOOK.json` |
 | **book/archives/** | Snapshots and finished packets | One per accepted state, made by `snapshot.mjs` or a gate's `--accept`; `packets/` takes each packet once it's accepted |
 | **book/sandbox.env** | The reader | Port and paths for the game's local Story Sandbox |
-| **archives/** | Everything before the book | Read only, with `README.md` as its index; one folder per era (`old-book/`, `library-passes/`, `edition-428/`) |
-| **Live paths** | `farm/story/` (release 25), `farm/candidates/night-preview/` (the Valley preview) | The first direction's files at `quest/book/`'s root | `cyberpunk/stories/`, `cyberpunk-four-pillars/` and its `-handoff.json` (to archives, held) |
-| **Links** | None | `quest/stories` → `quest/book/` | `cyberpunk-edition` → `cyberpunk/book/` |
+| **archives/** | Accepted book snapshots | Read-only inputs for any checks that require an exact retained revision |
+| **Live paths** | `farm/book/` for Lanternwell | `quest/canon/backstories.json` for the local canon reader | `cyberpunk/book/stories/` for the Campaign Edition |
+| **Links** | None | None | `cyberpunk-edition` → `cyberpunk/book/` |
 
 ## The publishing path (UC40)
 
@@ -98,16 +98,16 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 |---|---|---|---|
 | **The book** | `farm/book/` (moved at W131) | `quest/book/` (moved at UC49) | `cyberpunk/book/` (moved at UC43) |
 | **Bibles** | `book/bibles/` | `book/bibles/` | `stories/bibles/` |
-| **Registers** | `book/registers/` (the reading sheets in `book/kit/sheets/`) | `book/registers/` (the canon's: kingdoms, roster, parties, Heroines, the Crownwheel); the first direction's `setting.json`, `world.json`, `tags.json`, `relationships.json`, `counts-notes.json` and `game/` stay live at the root | `registers/`, `stories/casting.json` |
-| **Kit** | `book/kit/` | `book/kit/` (gate `qs1-check.mjs`) | `kit/` (gates `ne-check`, `rl-check`, `uc43-check`) |
+| **Registers** | `book/registers/` (the reading sheets in `book/kit/sheets/`) | `book/registers/` for kingdoms, roster, parties, Heroines, and the Crownwheel | `registers/`, `stories/casting.json` |
+| **Kit** | `book/kit/` | `book/kit/` (gate `qs1-check.mjs`) | `kit/` (gate `ne-check.mjs`) |
 | **Open packets** | `book/packets/NB2/` (ready) | `book/packets/QS1/` (ready) | `packets/UC43/` (ready, staged in its `work/`) |
-| **Text** | `book/text/` | `book/text/` (QS1's); the live `bundles/` and `packs/` stay at the root | `stories/chapters/`, `stories/worlds/`, `relationships/` |
+| **Text** | `book/text/` | `book/text/` | `stories/chapters/`, `stories/worlds/`, `relationships/` |
 | **The book's archives** | `book/archives/` (with `packets/`: NB1, NB1-R, NB1-R2) | `book/archives/` | `kit/snapshots/`, `archives/packets/` |
-| **The game's archives** | `farm/archives/old-book/` | `quest/archives/library-passes/` | `cyberpunk/archives/` |
-| **Live paths** | `farm/story/` (release 25), `farm/candidates/night-preview/` (the Valley preview) | None | `cyberpunk/stories/`, `cyberpunk-edition/`, `cyberpunk-four-pillars/` and its `-handoff.json` |
-| **Links** | None | `quest/stories` → `quest/book/` | None yet |
-| **Sandbox** | None yet for the new book; the Valley preview (:4325) reads the frozen book | The hub (:4322) | `cyberpunk/book/sandbox.env` (:4326) |
-| **Game import** | uma-farm `scripts/story`: `UMA_FARM_CONTENT` (default `farm/story`) | uma-quest `tools/story-delivery`: `UMA_QUEST_CONTENT` (default `quest`, then `stories/`) | uma-cyberpunk `scripts/story`: `UMA_CYBER_STORIES` (default `cyberpunk/stories`) |
+| **The game's archives** | `farm/book/archives/` | `quest/archives/library-passes/` | `cyberpunk/archives/` |
+| **Live paths** | `farm/book/` for Lanternwell | `quest/canon/backstories.json` | `cyberpunk/book/stories/` for the Campaign Edition |
+| **Links** | None | None | `cyberpunk-edition` → `cyberpunk/book/` |
+| **Sandbox** | Farm canon notes (:4322) | Quest canon backstories (:4322) | `cyberpunk/book/sandbox.env` (:4326) |
+| **Game import** | uma-farm `pnpm lanternwell:compile-checked --source <book>` | uma-quest `pnpm stories:stage-elarion --canon --campaign <file>` | uma-cyberpunk `pnpm campaign:edition check --book <BOOK.json>` |
 | **Bucket** | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
 | **Session** | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
 

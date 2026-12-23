@@ -11,7 +11,7 @@
 | Master data | The live v1 channel was `ad2ac3608ff1` at intake. Its eight existing `outfit-sprites` sets are the older traveler and townsfolk packs. | Add a separate optional family for character animation variants, composed over the live release. |
 | Uma Farm | The Field and Pond scene draws procedural work figures and its `LookAssets.sprite` callback returns null. F113's Town uses painted maps and tappable doors. Night scenes already have their own portraits, splash art and replays. | Load the shared runtime family through the existing authenticated content client and use it for in-world actors. |
 
-One Tier 1 exception needs a small compatibility rule. Kitasan Black's approved Farm Work front and back clips supply six 110 ms frames each and omit the redundant total-duration field. The packer can derive 660 ms from those exact frame times. Keep the approved PNG bytes and frame order. If any stated total disagrees with its frames, report the study and fail that selection.
+When an approved clip omits the total duration, derive it from the recorded frame durations. For six 110 ms frames, the total is 660 ms. Keep the approved PNG bytes and frame order. If a stated total disagrees with its frames, report the study and fail that selection.
 
 ## Exactly three sprite outfits
 
