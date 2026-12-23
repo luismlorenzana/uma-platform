@@ -4,6 +4,10 @@
   "private": true,
   "description": "Moves the Ranker's files between this Mac and its bucket (RK1, AP16–AP18): seed the local copy from the old boards and imports, push it, pull the live boards and plan back.",
   "type": "module",
+  "exports": {
+    "./catalog-data": "./src/catalog-data.ts",
+    "./catalog-art": "./src/catalog-art.ts"
+  },
   "scripts": {
     "push": "node --import tsx src/push.ts",
     "pull": "node --import tsx src/pull.ts",

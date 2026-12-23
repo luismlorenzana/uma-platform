@@ -68,7 +68,7 @@ export interface ServerFlags {
 /**
  * A text in the original's languages.
  * - `ja`: the Japanese original.
- * - `en`: GameTora's English. For most sets this is a translation of the Japanese; some fields hold the official name
+ * - `en`: the source catalog's English. For most sets this is a translation of the Japanese; some fields hold the official name
  *   (docs/master-data.md says which).
  * - `global`: the official Global-server English, only where the source gives it separately. Null doesn't mean the
  *   record is missing from Global; `release.global` says that.

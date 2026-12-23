@@ -1,4 +1,4 @@
-// Aggregate-only scenario freshness guard, ported from uma-racer. There it compared GameTora with a hand-written
+// Aggregate-only scenario freshness guard, ported from uma-racer. There it compared the source catalog with a hand-written
 // ladder; master data imports every scenario, so here it reports what's out in Japan and warns if a new import has
 // fewer released scenarios than the last local release (a source regression).
 
@@ -7,7 +7,7 @@ import type { Scenario } from '@luismlorenzana/uma-data'
 export interface ScenarioCoverage {
   /** Scenarios that have started in Japan by `today`. */
   released: number
-  /** Scenarios GameTora already lists with a later Japanese start. */
+  /** Scenarios the source catalog already lists with a later Japanese start. */
   upcoming: number
   /** The latest Japanese start date among the released ones, or null. */
   releasedThrough: string | null

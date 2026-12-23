@@ -1,4 +1,4 @@
-// GameTora `ura-objectives` → master career objectives, ported from uma-racer (docs/master-data.md#objectives).
+// The source catalog `ura-objectives` → master career objectives, ported from uma-racer (docs/master-data.md#objectives).
 // uma-racer kept only ordered race-family ids per character; master data keeps every objective as the source gives
 // it, and the racer adapter derives its signature races from them (docs/racer-mapping.md).
 

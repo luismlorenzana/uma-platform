@@ -47,18 +47,18 @@ uma-platform. It never consumes uma-platform.
 
 ### 2.1 Scope
 
-Master data describes the original game faithfully. It's imported once and reused by every game (P5).
+The shared data package defines schemas and release readers. Ranker owns the private source catalog and its import adapters. Farm, Quest, and Cyberpunk take their characters' names and soul IDs from the original story canon and use Ranker's neutral placements for cast order.
 
-| Set | Source today (the upstream catalog dataset) | Holds |
+| Set | Catalog family | Holds |
 |---|---|---|
-| Characters | `characters` | Identity and real-horse facts |
+| Characters | `characters` | Private catalog records used for Ranker authoring |
 | Outfits (trainee cards) | `character-cards` | Base stats, growth rates, aptitudes, rarity, skills, release dates |
 | Support cards | `support-cards` | Type, rarity, effects, unique effects, granted skills, how obtained |
 | Skills | `skills` | Kind, conditions, costs, icons |
 | Scenarios | `scenarios` | Release order, identity, icons |
 | Races and courses | `races`, `racetracks` | Grade, surface, distance, venue, course layout |
 | Career objectives | `ura-objectives` | Per character |
-| Art | the upstream catalog and wiki images | Uma icons, busts, faces, chibis, dresses, card art, icon atlases |
+| Art | Catalog previews | Icons, portraits, and other reference media for Ranker |
 
 **Not master data.** Each game owns its interpretations and authored overlays:
 

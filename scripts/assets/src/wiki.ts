@@ -1,6 +1,6 @@
 // Chibi, outfit-stand and face art from the owner's local copy of the original's files, named as on the wiki
 // (ported from uma-racer T059). Nothing here is fetched: `--source dir:<path>` stages the files into the gitignored
-// cache, and every later run builds from that cache. A chibi the files lack comes from GameTora (`missingChibis`).
+// cache, and every later run builds from that cache. A chibi the files lack comes from the source catalog (`missingChibis`).
 
 import { copyFile, mkdir, readFile, readdir, stat } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -79,7 +79,7 @@ export function selectWikiArt(
   return selection
 }
 
-/** The chibis no wiki file covers, such as the newest outfits'. GameTora has them by outfit id. */
+/** The chibis no wiki file covers, such as the newest outfits'. The source catalog has them by outfit id. */
 export function missingChibis(chibis: readonly WikiPick[], outfits: readonly { id: number }[]): { outfitId: number; pose: 'a' | 'b'; id: string }[] {
   const have = new Set(chibis.map((pick) => pick.id))
   return outfits.flatMap((outfit) => (['a', 'b'] as const)

@@ -8,7 +8,7 @@ export type MasterSets = { [N in SetName]: readonly SetItems[N][] }
 
 export interface WriteDataSetsOptions {
   sets: MasterSets
-  /** Source dataset versions, e.g. `{ "gametora/skills": "…" }`. Replaces the previous sources. */
+  /** Source dataset versions, e.g. `{ "catalog/skills": "…" }`. Replaces the previous sources. */
   sources: Record<string, string>
   releaseDir?: string
   now?: Date

@@ -1,4 +1,4 @@
-// Helpers shared by the GameTora normalizers (ported from uma-racer, plus server and text helpers).
+// Helpers shared by the source catalog normalizers (ported from uma-racer, plus server and text helpers).
 
 import type { LocalText, Server, ServerDates, ServerFlags, ServerTimes } from '@luismlorenzana/uma-data'
 
@@ -13,7 +13,7 @@ export function isRecord(value: unknown): value is RawRecord {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
-/** GameTora uses both arrays and id-keyed objects across its datasets. */
+/** The source catalog uses both arrays and id-keyed objects across its datasets. */
 export function records(value: unknown): RawRecord[] {
   if (Array.isArray(value)) return value.filter(isRecord)
   if (isRecord(value)) return Object.values(value).filter(isRecord)
@@ -21,7 +21,7 @@ export function records(value: unknown): RawRecord[] {
 }
 
 /**
- * The first of `keys` the row has. GameTora renames fields now and then (`jp_name` became `name_ja` in 2026), so
+ * The first of `keys` the row has. The source catalog renames fields now and then (`jp_name` became `name_ja` in 2026), so
  * normalizers name the current key first and the older ones after it.
  */
 export function pick(raw: RawRecord | null | undefined, ...keys: string[]): unknown {
@@ -43,7 +43,7 @@ export function integer(value: unknown): number | null {
   return Number.isSafeInteger(value) ? (value as number) : null
 }
 
-/** A positive integer id, also from a numeric string (a few GameTora lists mix the two). */
+/** A positive integer id, also from a numeric string (a few source lists mix the two). */
 export function id(value: unknown): number | null {
   if (Number.isSafeInteger(value) && (value as number) > 0) return value as number
   if (typeof value === 'string' && /^[1-9]\d{0,15}$/.test(value)) {
@@ -83,7 +83,7 @@ export function timestamp(value: unknown): string | null {
   return new Date((value as number) * 1000).toISOString()
 }
 
-/** GameTora's suffixes for the non-Japanese servers. */
+/** The source catalog's suffixes for the non-Japanese servers. */
 const SERVER_SUFFIXES = { global: 'en', kr: 'ko', tw: 'zh_tw' } as const
 
 /** Release dates from `<prefix>`, `<prefix>_en`, `<prefix>_ko` and `<prefix>_zh_tw`; null when Japan's is invalid. */
@@ -123,7 +123,7 @@ export function serverFlags(raw: RawRecord, prefix: string): ServerFlags {
 
 const SERVERS_BY_CODE: Record<string, Server> = { ja: 'jp', jp: 'jp', en: 'global', ko: 'kr', zh_tw: 'tw' }
 
-/** GameTora's server codes (`en`, `ko`, `zh_tw`) as master servers; unknown codes are reported through `unknown`. */
+/** The source catalog's server codes (`en`, `ko`, `zh_tw`) as master servers; unknown codes are reported through `unknown`. */
 export function servers(value: unknown, unknown?: (code: string) => void): Server[] {
   if (!Array.isArray(value)) return []
   const result: Server[] = []

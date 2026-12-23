@@ -1,4 +1,4 @@
-// GameTora `character-cards` → master outfits, ported from uma-racer's umas.ts (docs/master-data.md#outfits).
+// The source catalog `character-cards` → master outfits, ported from uma-racer's umas.ts (docs/master-data.md#outfits).
 // The racer-only parts (starter flag, growth as ratios, signature races, image URL) stay with uma-racer's adapter.
 
 import { APTITUDE_GRADES, type AptitudeGrade, type Aptitudes, type Outfit, type Stats } from '@luismlorenzana/uma-data'
@@ -16,7 +16,7 @@ function grade(value: unknown): AptitudeGrade | null {
   return typeof value === 'string' && (APTITUDE_GRADES as readonly string[]).includes(value) ? (value as AptitudeGrade) : null
 }
 
-/** GameTora's order: turf, dirt, sprint, mile, medium, long, front, pace, late, end. */
+/** The source catalog's order: turf, dirt, sprint, mile, medium, long, front, pace, late, end. */
 function aptitudes(value: unknown): Aptitudes | null {
   if (!Array.isArray(value) || value.length < 10) return null
   const values = value.slice(0, 10).map(grade)

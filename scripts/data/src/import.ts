@@ -1,7 +1,7 @@
-// CLI for `pnpm data:import`: GameTora → neutral master sets in content/release (scripts/data/README.md).
+// CLI for `pnpm data:import`: the source catalog → neutral master sets in content/release (scripts/data/README.md).
 
 import { findReferenceIssues, SET_NAMES, type MasterData, type SetName } from '@luismlorenzana/uma-data'
-import { DATASET_NAMES, loadGameToraData } from './gametora'
+import { catalogVersions, DATASET_NAMES, loadSourceCatalog } from '@uma-platform/ranker-scripts/catalog-data'
 import { writeDataSets } from './pack'
 import { DEFAULT_RELEASE_DIR, readLocalManifest, readLocalSet } from './release-dir'
 import { scenarioCoverage, scenarioCoverageWarning } from './scenario-coverage'
@@ -38,8 +38,8 @@ async function main(): Promise<void> {
   const refresh = process.argv.includes('--refresh')
   const offline = process.argv.includes('--offline')
   const releaseDir = DEFAULT_RELEASE_DIR
-  const { versions, datasets, cacheHits } = await loadGameToraData({ refresh, offline })
-  console.log(`GameTora: ${DATASET_NAMES.length} datasets (${cacheHits.length} cached, ${DATASET_NAMES.length - cacheHits.length} downloaded)`)
+  const { versions, datasets, cacheHits } = await loadSourceCatalog({ refresh, offline })
+  console.log(`Source catalog: ${DATASET_NAMES.length} datasets (${cacheHits.length} cached, ${DATASET_NAMES.length - cacheHits.length} downloaded)`)
 
   const { sets, data, warnings: normalizeWarnings } = normalizeSets(datasets)
   const { characters, outfits, supportCards, skills, scenarios, races, tracks, courses, objectives } = data
@@ -74,7 +74,7 @@ async function main(): Promise<void> {
     for (const line of references) console.warn(`  ${line}`)
   }
 
-  const sources = Object.fromEntries(DATASET_NAMES.map((name) => [`gametora/${name}`, versions[name]]))
+  const sources = catalogVersions(versions)
   const manifest = await writeDataSets({ sets, sources, releaseDir })
   console.log(`Release: ${manifest.version} (${manifest.files.length} files, art ${manifest.art ? 'kept' : 'not built yet'})`)
 }

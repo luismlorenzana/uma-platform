@@ -47,15 +47,15 @@ export interface RaceAlternative {
 }
 
 export interface Race {
-  /** The program-instance id (GameTora `id`). */
+  /** The program-instance id (the source catalog `id`). */
   id: RaceId
-  /** The race's own id, shared by every instance of the same race (GameTora `race_id`). */
+  /** The race's own id, shared by every instance of the same race (the source catalog `race_id`). */
   familyId: RaceFamilyId
-  /** `en` is GameTora's English name. */
+  /** `en` is the source catalog's English name. */
   name: LocalText
   /** Grade code, see `RACE_GRADES`. */
   grade: number
-  /** GameTora's `group` code. */
+  /** The source catalog's `group` code. */
   group: number
   /** Terrain code, see `TERRAINS`. */
   terrain: number
@@ -65,18 +65,18 @@ export interface Race {
   direction: number
   trackId: TrackId
   courseId: CourseId
-  /** GameTora's `course` code (inner/outer layout variant). */
+  /** The source catalog's `course` code (inner/outer layout variant). */
   courseCode: number
   /** Season code, see `SEASONS`. */
   season: number
-  /** GameTora's `time` code for the time of day. */
+  /** The source catalog's `time` code for the time of day. */
   timeOfDay: number
   /** Field size. */
   entries: number
   bannerId: number
   /** The race's spark effects as the source writes them (a stat or a Japanese skill name). */
   factor: { effect1: string; effect2: string } | null
-  /** GameTora's `list_ura` program ids. */
+  /** The source catalog's `list_ura` program ids. */
   programIds: string[]
   /** Other venues or layouts this race ran under in some periods. */
   alternatives: RaceAlternative[]

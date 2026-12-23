@@ -1,18 +1,6 @@
 # The Uma Platform app
 
-> **Status: 2026-11-11 (P127–P130): live at https://uma-platform.web.app** (SH1, SH2); the owner's two sign-in entries are in
-> and Google accepts the redirect. **Uma Ranker is live (RK1, P131)**: Playable Umas per outfit on ten tiers, one art batch
-> each, plus F for Umas not used, and 27 sisters ranked as Umas of their own (P131, P133, P138). **Uma Character Art is live (CA1, P135)**, laid out by the Ranker, with chibi sprites, support cards and source-art
-> records (CA2, P136). **An Uma's page also shows her universe looks (CA4, P162):** the approved pictures of her in another
-> world (Cyberpunk, Farm Life, High Fantasy), published from private authoring by `pnpm art:push`; 54 looks are live, 27
-> each on Kitasan Black's and Almond Eye's pages (Cyberpunk 10, Farm Life 24, High Fantasy 20; P173), and Satono Diamond's 12 Farm Life looks with her 27 portrait pieces (P174). Farm Life's splash
-> illustrations, 9 each for Kitasan Black, Almond Eye and Satono Diamond, show in a "Splash art" section on each one's page (P175, P182, P184). **Her dialogue portraits are published as pieces (CA5, P169):** each outfit's
-> neutral crop and each expression's face, with a recipe for the games; her page shows the pieces, and the games compose the
-> 384 Farm Life states. **Uma Enemy Art is live (EA1, P183):** the enemies' approved looks in a sub-app of their own,
-> game by game (Uma Cyberpunk, then Uma Quest) and faction by faction; each faction's bosses under their own names (P186); Uma Cyberpunk's 20 approved looks of five bosses are published, each boss's pilot suit (the base of both enemy albums) and three armour looks (P186, P191). Every cloud value: [infrastructure.md](infrastructure.md). The owner's direction: an Uma Platform
-> website in the `uma-rpg` project, with Google sign-in and the games' shell, where separate sub-apps open from tiles. It
-> starts with the **Uma Ranker** (today's Studio boards) and **Uma Character Art** (uma-quest's Album, moved here).
-> Visual page: [previews/platform-app.html](previews/platform-app.html).
+> Uma Platform is live at https://uma-platform.web.app. Ranker owns the private source catalog. Character Art and Enemy Art show approved media for the authored casts. See [infrastructure.md](infrastructure.md) and the [visual page](previews/platform-app.html).
 >
 > **The Ranker is one roster in five boards (P258, P271, 2026-12-21):** the five private boards, with Relationships,
 > Cyberpunk Parties and Enemies Authoring. The boss boards, both casting pages and the role rankings are retired, and so are

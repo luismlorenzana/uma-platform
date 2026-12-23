@@ -32,7 +32,7 @@ export interface RealHorse {
   wins: number
   /** Placings as `wins-seconds-thirds-other`, e.g. `10-4-2-1`. */
   record: string
-  /** GameTora's `win_stats`: four counts it doesn't document, kept as given. */
+  /** The source catalog's `win_stats`: four counts it doesn't document, kept as given. */
   winStats: number[]
 }
 
@@ -48,9 +48,9 @@ export interface Character {
   fictional: boolean
   /** For a fictional character modelled on a real horse: that horse's name. */
   realCounterpart: LocalText | null
-  /** GameTora's `race`: `uma`, `human` or `unknown`; null where it's unset. */
+  /** The source catalog's `race`: `uma`, `human` or `unknown`; null where it's unset. */
   kind: string | null
-  /** The real horse's sex from GameTora's `sex` (1 male, 2 female). Characters without a real horse still carry it. */
+  /** The real horse's sex from the source catalog's `sex` (1 male, 2 female). Characters without a real horse still carry it. */
   realHorseSex: 'male' | 'female' | null
   birthday: { month: number; day: number; year: number | null }
   heightCm: number | null

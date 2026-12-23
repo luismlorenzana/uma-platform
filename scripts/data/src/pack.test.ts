@@ -37,7 +37,7 @@ describe('writeDataSets', () => {
   it('writes deterministic, content-addressed sets sorted by id and a manifest versioned by their hashes', async () => {
     const dir = await releaseDir()
     const now = new Date('2099-01-01T00:00:00.000Z')
-    const manifest = await writeDataSets({ sets: sets(), sources: { 'gametora/skills': 'v1' }, releaseDir: dir, now })
+    const manifest = await writeDataSets({ sets: sets(), sources: { 'catalog/skills': 'v1' }, releaseDir: dir, now })
     expect(manifest.files).toHaveLength(9)
     expect(manifest.sets.skills).toMatch(/^data\/skills\.[a-f0-9]{16}\.json$/)
     expect(manifest.art).toBeNull()
@@ -49,11 +49,11 @@ describe('writeDataSets', () => {
     expect(manifest.sets.skills).toContain(sha256(bytes).slice(0, 16))
 
     // Same sources, same bytes, same version; a changed record moves only its own set.
-    const again = await writeDataSets({ sets: sets(), sources: { 'gametora/skills': 'v1' }, releaseDir: dir })
+    const again = await writeDataSets({ sets: sets(), sources: { 'catalog/skills': 'v1' }, releaseDir: dir })
     expect(again.version).toBe(manifest.version)
     const changed = sets()
     changed.races = [{ ...changed.races[0]!, entries: 12 }]
-    const next = await writeDataSets({ sets: changed, sources: { 'gametora/skills': 'v1' }, releaseDir: dir })
+    const next = await writeDataSets({ sets: changed, sources: { 'catalog/skills': 'v1' }, releaseDir: dir })
     expect(next.version).not.toBe(manifest.version)
     expect(next.sets.skills).toBe(manifest.sets.skills)
     expect(next.sets.races).not.toBe(manifest.sets.races)

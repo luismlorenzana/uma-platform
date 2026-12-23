@@ -59,7 +59,7 @@ export interface SupportCard {
   type: SupportCardType
   /** 1 R, 2 SR, 3 SSR. */
   rarity: number
-  /** As GameTora names it: `gacha`, `story_event`, `promo`, `limited_quest`, `shop`… */
+  /** As the source catalog names it: `gacha`, `story_event`, `promo`, `limited_quest`, `shop`… */
   obtain: string
   release: ServerDates
   effects: SupportCardEffect[]

@@ -1,10 +1,10 @@
-// GameTora `racetracks` → master tracks and course layouts, ported from uma-racer (docs/master-data.md#tracks-and-courses).
+// The source catalog `racetracks` → master tracks and course layouts, ported from uma-racer (docs/master-data.md#tracks-and-courses).
 
 import type { Course, Track } from '@luismlorenzana/uma-data'
 import { id, integer, isRecord, number, records, text, type NormalizeResult, type RawRecord } from './shared'
 
 /**
- * Venue names by the original's track id. GameTora's racetracks dataset carries no names; these are uma-racer's list
+ * Venue names by the original's track id. The source catalog's racetracks dataset carries no names; these are uma-racer's list
  * plus Santa Anita Park, where the game's only 10202 race (American Oaks) is run. A track missing here gets a null
  * name and a warning.
  */

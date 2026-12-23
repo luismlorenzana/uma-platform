@@ -84,7 +84,7 @@ describe('a sprite-only release', () => {
     expect(Object.keys(index.sprites!)).toEqual(['900101'])
   })
 
-  it("never takes the local release's master sets, so a GameTora refresh can't ride along", async () => {
+  it("never takes the local release's master sets, so a catalog refresh can't ride along", async () => {
     const { release, bucket } = await publishedBucket()
     const refreshed = syntheticMasterData()
     refreshed.races[0]!.entries = 12

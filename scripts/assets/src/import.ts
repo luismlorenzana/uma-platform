@@ -9,7 +9,7 @@ import { buildAtlas } from './atlas'
 import { downloadImages, type ImageSource } from './download'
 import { buildGlassFamily } from './glass'
 import { readAssetInputs, readBustCrops, readFaceCrops, readGlassPins, readScenarioIconOverrides, type AssetInputs } from './read'
-import { artSources, outfitChibiUrl } from './sources'
+import { artSources, outfitChibiUrl } from '@uma-platform/ranker-scripts/catalog-art'
 import { buildWikiFamily, encodeWikiArt, missingChibis, selectWikiArt, stageWikiFiles, stagedWikiFiles, WIKI_FAMILIES, type WikiKind, type WikiPick } from './wiki'
 import { writeArt, type AtlasDefinition, type ImageFamilyDefinition } from './write'
 
@@ -83,12 +83,12 @@ async function buildGlass(inputs: AssetInputs, sources: readonly ImageSource[]):
   return [{ family: 'outfit-glass', images: built.images }, { family: 'outfit-glass-order', images: built.orders }]
 }
 
-/** The chibis the wiki files don't cover, from GameTora: a new outfit needs no file saved by hand. */
-async function gameToraChibis(outfits: Parameters<typeof selectWikiArt>[1], have: readonly WikiPick[], refresh: boolean) {
+/** The chibis the wiki files don't cover, from the source catalog. */
+async function catalogChibis(outfits: Parameters<typeof selectWikiArt>[1], have: readonly WikiPick[], refresh: boolean) {
   const missing = missingChibis(have, outfits)
   const sources = missing.map(({ outfitId, pose, id }) => ({ id, url: outfitChibiUrl(outfitId, pose) }))
   const { images, failures } = await downloadImages(sources, { cacheDir, kind: 'outfit-chibis', refresh, concurrency: 8, optional: true })
-  if (sources.length > 0) console.log(`outfit-chibis: ${images.length} of ${sources.length} from GameTora`)
+  if (sources.length > 0) console.log(`outfit-chibis: ${images.length} of ${sources.length} from the source catalog`)
   if (failures.length > 0) console.warn(`  skipped ${failures.length} without a source: ${failures.map((failure) => failure.id).join(', ')}`)
   return Promise.all(images.map((image) => encodeWikiArt('chibi', image.id, image.bytes)))
 }
@@ -118,7 +118,7 @@ async function buildWiki(outfits: Parameters<typeof selectWikiArt>[1], dryRun: b
     const family = WIKI_FAMILIES[kind].family
     if (!wanted(family)) continue
     const images = await buildWikiFamily(kind, selection[kind], cacheDir)
-    if (kind === 'chibi') images.push(...(await gameToraChibis(outfits, selection.chibi, refresh)))
+    if (kind === 'chibi') images.push(...(await catalogChibis(outfits, selection.chibi, refresh)))
     console.log(`${family}: ${images.length} images, ${megabytes(images.reduce((sum, image) => sum + image.bytes.length, 0))}`)
     families.push({ family, images })
   }

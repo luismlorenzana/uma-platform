@@ -1,4 +1,4 @@
-// GameTora `skills` → master skills, ported from uma-racer (docs/master-data.md#skills). Every rarity is kept,
+// The source catalog `skills` → master skills, ported from uma-racer (docs/master-data.md#skills). Every rarity is kept,
 // evolved skills included, and each inherited (gene) version becomes its own record. uma-racer's kinds, Global term
 // rewriting and normal-skill links are game interpretations and stay in its adapter (docs/racer-mapping.md).
 
@@ -114,7 +114,7 @@ function build(raw: RawRecord, context: BuildContext): Skill | null {
 }
 
 /**
- * The inherited version nested in `gene_version`. GameTora gives it no Japanese name or translation of its own (the
+ * The inherited version nested in `gene_version`. The source catalog gives it no Japanese name or translation of its own (the
  * original shows the parent's name), so those come from the parent; its Global name, description, mechanics and
  * cost are its own.
  */

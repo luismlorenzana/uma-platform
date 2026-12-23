@@ -1,4 +1,4 @@
-// Small invented records shaped like GameTora data, ported from uma-racer and extended for the fields master data
+// Small invented records shaped like the source catalog data, ported from uma-racer and extended for the fields master data
 // keeps. Never replace these with source rows.
 
 export const syntheticCharacters = [
@@ -33,7 +33,7 @@ export const syntheticCharacters = [
     },
   },
   {
-    // GameTora's older field names, still accepted.
+    // The source catalog's older field names, still accepted.
     char_id: 902,
     jp_name: '試作ステイヤー',
     en_name: 'Synthetic Stayer',
