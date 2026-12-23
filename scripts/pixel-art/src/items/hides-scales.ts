@@ -263,7 +263,7 @@ export const HIDES_SCALES: ItemIcon[] = [
         if (!inner.get(x - 1, y - 1)) s.paint(x, y, id, 2)
         else if (!inner.get(x + 1, y + 1)) s.paint(x, y, id, 4)
       })
-      // An almond eye: the overlap of two circles, with a vertical slit pupil.
+      // Two overlapping circles form an almond-shaped eye with a vertical slit pupil.
       const almond = Mask.circle(16, 19.2, 6.4).subtract(Mask.from((px, py) => Math.hypot(px - 16, py - 12) > 6.4))
       almond.each((x, y) => {
         const t = x + 0.5 - 16 + (y + 0.5 - 15.6) * 0.6
