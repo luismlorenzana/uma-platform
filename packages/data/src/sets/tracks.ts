@@ -36,7 +36,7 @@ export interface Course {
   phases: (CourseSpan & { id: number })[]
   laps: (CourseSpan & { lap: number })[]
   noMansLand: CourseSpan[]
-  /** GameTora's overlap markers. */
+  /** The source catalog's overlap markers. */
   overlaps: string[]
   /** Metres at which position keeping ends. */
   positionKeepEnd: number

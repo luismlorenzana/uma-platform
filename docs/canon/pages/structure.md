@@ -35,7 +35,7 @@
 | **The ladder** | [Met, Friend, Trusted, Dating, True Love](bonds.md#one-ladder-uc55), then her ending: the same names and meanings in every game | UC55, UC56 |
 | **The map** | [A hub and five homes](homes.md), one court in each home | UC44 |
 | **The two halves** | [Bonds on the calendar, battles off it](duality.md); romance powers battle through the romance bar | UC32–UC34 |
-| **Our own stories** | The Ranker supplies identities and inspirations. Each world authors its own adult characters, visual designs and stories | UC9 |
+| **Our own stories** | The story canon owns the original roster. Ranker supplies neutral placements. Each world authors its own adult portrayals, visual designs and stories | UC9 |
 | **The lines** | Clearly adult portrayals in writing and art. Nothing explicit, her present yes, closed doors and affection freely given | UC10, UC68 |
 | **Nobody playable dies** | Defeat is a break or a kneel; foes are freed or sent home; only the true dark ends, into light | UC11 |
 | **Names** | Each proper name has one owner book | UC13, [the names](names.md) |

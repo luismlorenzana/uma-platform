@@ -17,13 +17,13 @@
 
 | Call | Rule |
 |---|---|
-| **UC3** | **One cast:** the Ranker’s 200 official Umas (Tiers 1–4), each an adult woman and an Uma authored for our worlds. The DLC tiers wait. Story order follows the Ranker’s tiers and boards. Each Heroine’s appearance, story and relationships follow UC9, UC10 and UC68 |
+| **UC3** | **One cast:** the original canon roster fills the 200 active Tier 1–4 slots. Ranker supplies the placement order. Each Heroine is an adult woman authored for these worlds. The DLC tiers wait. Each Heroine’s appearance, story and relationships follow UC9, UC10 and UC68 |
 | **UC4** | **One party list.** The Ranker has 40 parties, each with five equals, one from each group, and a Leader star. The Farm and Cyberpunk are on it. Quest re-cuts from 50 to 40 |
 | **UC5** | **One web:** the owner's Ranker relationship picks are the strong threads and sisters are sisters, in every book. |
 | **UC6** | *Replaced by UC36 (the Prism).* Was: Single Soul Uma as a relay, one leg per world in order |
 | **UC7** | **One truth in every world: the dark can bind an Uma, never turn her.** The Farm's Hollow can't take her colour; Cyberpunk's song slides off her, so the occupation built a Collar to hold her body; in Quest the Gloaming bound the vanished queens and never turned them |
 | **UC8** | **One player soul, three offices:** each world's light-bearer is chosen by the object of an office (the Farm's lantern, Cyberpunk's ship, Quest's Empty Crown). The women know the player a beat early, the player never remembers, and romance is chosen again, by her own yes. *(Pronouns: UC35.)* |
-| **UC9** | **Our own characters and stories:** the Ranker supplies stable identities and design inspirations. Each world authors its own adult version of each Heroine, with an original adult visual design, life, family and history. Story text stays within the world, without references to canon or source games |
+| **UC9** | **Our own characters and stories:** the story canon owns each Heroine’s original name, soul ID and personality keywords. Ranker supplies the neutral group, tier and slot. Each world authors her adult visual design, life, family and history. Her story stays within that world |
 | **UC10** | **The lines:** courtship and intimate scenes require characters clearly portrayed as adults, in both the writing and art. Nothing is explicit. Consent is her present yes, and doors close. Affection is never a price, a reward or an official’s favour |
 | **UC11** | **Battles never kill a playable woman.** Defeat is a break, a kneel or a ward giving out. Foes are freed or sent home. Only each book's true dark ends, and it comes apart into light, never blood |
 | **UC12** | **Who writes:** Claude writes the bases, structure, gates, packets and reviews. ChatGPT writes the bulk in one big self-gated run per packet. The owner reads and decides |
@@ -212,7 +212,7 @@ QN26, W129-3 and CN43 ([calendar and bond rules](release.md#calendar-and-bond-ru
 | Call | What it says |
 |---|---|
 | **UC73** | **One original in-world identity per Heroine.** The [shared roster](heroines.md) gives each soul an opaque ID, a display name and a few original personality keywords. The ID follows her through all three games and all her outfits. Ranker placements keep tier and slot separately and use Group 1 through Group 5 downstream. Edition 1 covers the 200 Tier 1–4 souls. |
-| **UC74** | **Seven display names become original Uma names.** Roster revision 2 replaces names inherited from working cast registers. The same souls retain their IDs, personality keywords, placements, and authored cast memberships. |
+| **UC74** | **Seven display names were corrected in canon roster revision 2.** The revision retained the roster’s soul IDs, personality keywords, placements and cast memberships. |
 
 ## Next to settle with the owner
 

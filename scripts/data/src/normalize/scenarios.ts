@@ -1,4 +1,4 @@
-// GameTora `scenarios` → master scenarios (docs/master-data.md#scenarios). uma-racer kept scenarios as a hand-written
+// The source catalog `scenarios` → master scenarios (docs/master-data.md#scenarios). uma-racer kept scenarios as a hand-written
 // ladder; master data imports them, so a new scenario reaches every game with its release.
 
 import type { Scenario, Stats } from '@luismlorenzana/uma-data'

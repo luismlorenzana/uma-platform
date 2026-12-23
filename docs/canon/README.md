@@ -17,7 +17,6 @@ and call ids only, never a line from these pages.
 | [heroines.json](heroines.json) | The shared original identities of the 200 playable Heroines (UC73) |
 | [names.json](names.json) | The names register (UC13): each proper name's owner book, the renames, the free words |
 | [moves/](moves) | Every folder move in the story tree, with its steps, so it can be undone |
-| [handovers/](handovers) | Handovers to ChatGPT's main session, dated |
 | `canon.css` | The pages' look, shared with [docs/ecosystem](../ecosystem/README.md) |
 
 | Tool (run from uma-platform) | What it does |

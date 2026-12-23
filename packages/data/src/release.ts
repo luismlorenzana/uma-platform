@@ -38,7 +38,7 @@ export interface ReleaseManifest {
   /** 12 hex characters of the SHA-256 over the sorted file hashes: the same content always gets the same version. */
   version: string
   createdAt: string
-  /** Source dataset versions, e.g. `{ "gametora/skills": "…" }`. */
+  /** Source dataset versions, e.g. `{ "catalog/skills": "…" }`. */
   sources: Record<string, string>
   /** Where each set's file is. A client ignores set names it doesn't know; the optional sets may be absent. */
   sets: Record<SetName, string> & Partial<Record<OptionalSetName, string>>

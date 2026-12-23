@@ -1,4 +1,4 @@
-// GameTora `support-cards` → master support cards, ported from uma-racer (docs/master-data.md#support-cards).
+// The source catalog `support-cards` → master support cards, ported from uma-racer (docs/master-data.md#support-cards).
 // Every rarity is kept with its raw effect table. uma-racer's SSR filter, eras, effect profile, starter flag and
 // obtain grouping are game interpretations and stay in its adapter (docs/racer-mapping.md).
 

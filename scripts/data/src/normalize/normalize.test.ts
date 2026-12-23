@@ -25,7 +25,7 @@ function expectValid<N extends SetName>(name: N, items: SetItems[N][]): void {
 }
 
 describe('normalizeCharacters', () => {
-  it('maps identity, real-horse facts and per-server flags, with old and new GameTora field names', () => {
+  it('maps identity, real-horse facts and per-server flags, with old and new the source catalog field names', () => {
     const result = normalizeCharacters(syntheticCharacters)
     expectValid('characters', result.items)
     expect(result.items[0]).toEqual({

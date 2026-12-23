@@ -2,7 +2,7 @@
 // that is the published `latest` plus the local release's per-character families (`pnpm portraits:pack`,
 // `pnpm illustrations:pack`). Every file of `latest` is carried byte for byte except its art index, which is replaced by
 // the same index with each family's map merged in; the sets never change. Earlier characters stay unless a newer pack
-// replaces them. A GameTora refresh, a sprite set or an enemy key in the local release never rides along, and older
+// replaces them. A catalog refresh, a sprite set or an enemy key in the local release never rides along, and older
 // uma-data clients ignore the maps, so the games stay pinned where they are.
 
 import { characterArtKey, characterSpritePaths, parseCharacterSprites, dialoguePortraitPaths, illustrationPaths, parseArtIndex, parseDialoguePortraits, parseIllustrations, type ReleaseFile, type ReleaseManifest } from '@luismlorenzana/uma-data'

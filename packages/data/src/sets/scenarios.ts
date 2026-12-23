@@ -13,7 +13,7 @@ import {
 import { arrayOf, fail, fields, id, integer, nonNegativeInteger, positiveInteger, type Parser } from '../parse.js'
 
 export interface ScenarioLinkedCharacter {
-  /** GameTora's link id. */
+  /** The source catalog's link id. */
   id: number
   characterId: CharacterId
   name: LocalText
@@ -23,7 +23,7 @@ export interface Scenario {
   id: ScenarioId
   /** Release order in Japan, from 1. */
   order: number
-  /** `en` is GameTora's English name; `global` is the official Global name. */
+  /** `en` is the source catalog's English name; `global` is the official Global name. */
   name: LocalText
   /** Global's full title, e.g. `The Beginning: URA Finale`. */
   globalFullName: string | null
@@ -33,9 +33,9 @@ export interface Scenario {
   color: string
   /** Hard caps in the source's order: the five stats, then skill points. */
   hardCaps: number[]
-  /** GameTora's per-stat `stats` values for the scenario, kept as given (docs/master-data.md#scenarios). */
+  /** The source catalog's per-stat `stats` values for the scenario, kept as given (docs/master-data.md#scenarios). */
   stats: Stats
-  /** GameTora's `special_program` code. */
+  /** The source catalog's `special_program` code. */
   specialProgram: number
   /** Scenario characters (trainers, rivals) linked to it. */
   linkedCharacters: ScenarioLinkedCharacter[]

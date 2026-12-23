@@ -1,7 +1,7 @@
 // `pnpm release:publish -- --add-families=<family,…>` (P137): a release that is the published `latest` plus image
 // families it doesn't have yet, taken from the local release. Every file of `latest` is carried byte for byte except its
 // art index, which is replaced by the same index with the new families added. Only additions: a family `latest`
-// already holds is refused, so a GameTora refresh of a published family never rides along, and nothing a game reads
+// already holds is refused, so a catalog refresh of a published family never rides along, and nothing a game reads
 // moves. Older uma-data parsers skip a family they don't know, so the games stay pinned where they are.
 
 import { IMAGE_FAMILIES, parseArtIndex, type ReleaseFile, type ReleaseManifest } from '@luismlorenzana/uma-data'

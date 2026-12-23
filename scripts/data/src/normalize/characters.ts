@@ -1,4 +1,4 @@
-// GameTora `characters` → master characters (docs/master-data.md#characters).
+// The source catalog `characters` → master characters (docs/master-data.md#characters).
 
 import type { Character, RealHorse } from '@luismlorenzana/uma-data'
 import { date, id, integer, isRecord, localText, number, pick, records, serverFlags, text, type NormalizeResult, type RawRecord } from './shared'

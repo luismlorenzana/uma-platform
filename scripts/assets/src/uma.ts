@@ -1,9 +1,9 @@
 // `pnpm uma:check` and `pnpm uma:report` (docs/new-umas.md).
-// check: GameTora against the local release, before anything changes. report: the local release against the published
+// check: the source catalog against the local release, before anything changes. report: the local release against the published
 // one, after the import, with a review sheet of the new outfits. Neither touches the release.
 
 import { createReleaseClient, parseArtIndex, type ArtIndex, type ImageFamily, type MasterData, type Outfit } from '@luismlorenzana/uma-data'
-import { DATASET_NAMES, loadGameToraData } from '@uma-platform/data-pipeline/gametora'
+import { catalogVersion, DATASET_NAMES, loadSourceCatalog } from '@uma-platform/ranker-scripts/catalog-data'
 import { DEFAULT_BUCKET, DEFAULT_PROJECT, GcloudStorageClient } from '@uma-platform/data-pipeline/gcloud-storage'
 import { DEFAULT_CONTENT_DIR, DEFAULT_RELEASE_DIR, readLocalManifest, readLocalSet, readVerifiedFile } from '@uma-platform/data-pipeline/release-dir'
 import { normalizeSets } from '@uma-platform/data-pipeline/sets'
@@ -50,9 +50,9 @@ function printSaveList(files: readonly string[], held: ReadonlySet<string>): voi
 
 async function check(): Promise<void> {
   const local = await localRelease()
-  const { versions, datasets } = await loadGameToraData()
-  const moved = DATASET_NAMES.filter((name) => local.sources[`gametora/${name}`] !== versions[name])
-  console.log(`Local release ${local.version} against GameTora: ${moved.length === 0 ? 'every dataset is current' : `${moved.length} of ${DATASET_NAMES.length} datasets moved (${moved.join(', ')})`}`)
+  const { versions, datasets } = await loadSourceCatalog()
+  const moved = DATASET_NAMES.filter((name) => catalogVersion(local.sources, name) !== versions[name])
+  console.log(`Local release ${local.version} against the source catalog: ${moved.length === 0 ? 'every dataset is current' : `${moved.length} of ${DATASET_NAMES.length} datasets moved (${moved.join(', ')})`}`)
 
   const { data, warnings } = normalizeSets(datasets)
   const news = newRecords(local.sets, data)

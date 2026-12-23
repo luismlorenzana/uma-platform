@@ -51,15 +51,15 @@ export interface Outfit {
   talentGroupId: number
   /** Stars the outfit starts at, 1–3. */
   rarity: number
-  /** GameTora's outfit-variant tag, e.g. `summer` or `wedding`; null for an original outfit. */
+  /** The source catalog's outfit-variant tag, e.g. `summer` or `wedding`; null for an original outfit. */
   variant: string | null
-  /** How it's obtained, as GameTora names it (today always `gacha`). */
+  /** How it's obtained, as the source catalog names it (today always `gacha`). */
   obtain: string
-  /** GameTora's `premium` flag. */
+  /** The source catalog's `premium` flag. */
   premium: boolean
-  /** GameTora's `preview_id`, kept as given; null when absent. */
+  /** The source catalog's `preview_id`, kept as given; null when absent. */
   previewId: number | null
-  /** Ids of the conditions (statuses) the outfit's events can give, GameTora's `event_statuses`. */
+  /** Ids of the conditions (statuses) the outfit's events can give, the source catalog's `event_statuses`. */
   eventStatusIds: number[]
   /** `ja` and `global` keep the source's brackets, e.g. `[Special Dreamer]`; `en` has none. */
   title: LocalText

@@ -69,7 +69,7 @@ export interface SkillEvolution {
 export interface Skill {
   id: SkillId
   rarity: number
-  /** `en` is GameTora's translation of the Japanese name; `global` is the official Global name. */
+  /** `en` is the source catalog's translation of the Japanese name; `global` is the official Global name. */
   name: LocalText
   description: LocalText
   /** Skill points to learn it; null when it can't be bought. */
@@ -77,7 +77,7 @@ export interface Skill {
   iconId: number
   /** 0 always activates when its condition holds; 1 rolls the original's Wit check. */
   activation: number
-  /** GameTora's category tags, e.g. `run`, `mil`, `cor` (docs/master-data.md#skill-tags). */
+  /** The source catalog's category tags, e.g. `run`, `mil`, `cor` (docs/master-data.md#skill-tags). */
   tags: string[]
   /** Japan's mechanics. */
   conditionGroups: SkillConditionGroup[]

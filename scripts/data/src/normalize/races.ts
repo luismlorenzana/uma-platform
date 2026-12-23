@@ -1,4 +1,4 @@
-// GameTora `races` → master races, ported from uma-racer (docs/master-data.md#races). Every grade and venue is kept
+// The source catalog `races` → master races, ported from uma-racer (docs/master-data.md#races). Every grade and venue is kept
 // with the original's codes; uma-racer's grade names, distance categories, venue keys, 18-runner cap and flair
 // overlay stay in its adapter (docs/racer-mapping.md).
 
@@ -56,7 +56,7 @@ export function normalizeRaces(value: unknown): NormalizeResult<Race> {
       warnings.push(`Race ${raceId ?? '<missing id>'} has invalid required fields and was skipped`)
       continue
     }
-    // GameTora lists a few races twice; the first row wins, as in uma-racer.
+    // The source catalog lists a few races twice; the first row wins, as in uma-racer.
     if (seen.has(raceId)) continue
     seen.add(raceId)
     const factor = isRecord(raw.factor) ? raw.factor : null

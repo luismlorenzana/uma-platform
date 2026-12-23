@@ -458,6 +458,9 @@ importers:
       '@uma-platform/data-pipeline':
         specifier: workspace:*
         version: link:../data
+      '@uma-platform/ranker-scripts':
+        specifier: workspace:*
+        version: link:../ranker
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
@@ -499,6 +502,9 @@ importers:
       '@luismlorenzana/uma-data':
         specifier: workspace:*
         version: link:../../packages/data
+      '@uma-platform/ranker-scripts':
+        specifier: workspace:*
+        version: link:../ranker
       '@uma-platform/tiers':
         specifier: workspace:*
         version: link:../../packages/tiers
