@@ -10,7 +10,7 @@
 | Initiative | State | Carried by | Waits on |
 |---|---|---|---|
 | **0. The rebuild** ([tracks and board](program.md)) | **Paused** on 22 December, on the owner’s word ([where it stopped](paused/README.md)) | Nobody | The owner |
-| **1. The two-party release** | Every game has the code live; all three books handed back on 21 December | The three book sessions, then the three games | A story review of 24 openings and endings, then Standard Art approval |
+| **1. The two-party release** | The game code is live and new story work is paused | The three book sessions, then the three games | Story and Standard Art approvals before a new release |
 | **2. The canon cutovers** | Every title opens the new edition; old save uploads are off or being switched off | The three game sessions | A signed-in check on the installed app |
 | **3. The three books** | Cyberpunk's sync is accepted; the Farm's and Quest's whole-book runs are open | ChatGPT writes; the book sessions review | Their open packets |
 | **4. The story canon** | UC1–UC74, with the new editions taken in; four items wait on the owner | Uma Story Canon | The owner |
@@ -29,14 +29,10 @@ pins the Ranker at revision 1664 and the party list at revision 575. The canon p
 |---|---|---|---|
 | **The two parties** | The Daybreak Five, the Scarlet Constellation | Tuskbridge, Ribbonlock | The Awning Line, the Landings |
 | **Live now** | All ten first Blooms, shared tiers, five endings | Ten endings | One ending, same-day shore leave |
-| **Checked, not live** | Five Team 2 endings; 80 daily-date runs; both Act I arcs | Ten defense-led openings, both town defenses, a date every day | Both parties to the Act III homecoming; nine endings; daily dates |
-| **Still open** | Receipts for the endings; the Road's closing chapters and Silverbank | The exact signed candidate, story acceptance, Standard Art | The nine receipts; the installed check; then the switch |
+| **Before a new release** | New Story approval, the Road's closing chapters and Silverbank | A new signed candidate, Story approval and Standard Art | New Story approval and verification on the installed app |
 | **The game's packet** | [Lanternwell's first two parties](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/lanternwell-two-party-release.md) | [Q100](https://github.com/luismlorenzana/uma-quest/blob/main/docs/tasks/Q100-elarion-first-two-parties.md) | [Canonical entry](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/tasks/canonical-campaign-entry.md) |
-| **The story handback** | `farm/book/packets/NB2/handback/lanternwell-two-party-release/` | `quest/book/packets/canon-launch/first-two-parties/` | `cyberpunk/book/packets/rainward-two-party-release/` |
 
-**No canon change is needed.** All three handbacks ask the canon to allow a date every day and the shared tiers. UC57 and UC55
-already do ([the answers](../canon/pages/release.md#what-the-handbacks-asked-the-canon)). What's left is a story review: five
-endings in the Farm, ten openings in Quest, nine endings in Cyberpunk.
+**The existing canon covers daily dates and shared tiers.** See UC57 and UC55 in the [release calendar rules](../canon/pages/release.md#calendar-and-bond-rules).
 
 **In the new editions** these become the first real stories to replace a stand-in, so no new features go into the live editions for
 them.
@@ -61,9 +57,9 @@ No old save is deleted without its own inventory and approval.
 
 | Book | Accepted | Open packets | Next |
 |---|---|---|---|
-| **Farm** | The foundation; four slices, with the first Lanternwell release | `NB2`, the whole book in one run (200 home files, 693 chapters) | The two parties' endings and daily dates, then Teams 11 to 13 |
-| **Quest** | Five slices; five kingdoms and 1,050 chapters in the game's reader | `EL1`, `QS1`, `QS2`, `canon-launch`, `relationships` | The first two parties, then the rest of the re-sync |
-| **Cyberpunk** | UC43, the canon sync: 600 dates, 200 nights, 200 perks, five Prism chapters | `UC43` (its additions), `canon-rebuild-01`, `edition-arclight-1` to `4`, `relationship-endings-01` to `04`, `rainward-two-party-release` | The ten endings and the daily dates |
+| **Farm** | The foundation and the installed first Lanternwell release | `NB2`, the whole book in one run (200 home files, 693 chapters) | The two parties' endings and daily dates, then Teams 11 to 13 |
+| **Quest** | Five kingdoms and 1,050 chapters in the game's reader | `EL1`, `QS1`, `QS2`, `canon-launch`, `relationships` | The first two parties, then the rest of the re-sync |
+| **Cyberpunk** | UC43, the canon sync: 600 dates, 200 nights, 200 perks, five Prism chapters | `UC43` (its additions), `canon-rebuild-01`, `edition-arclight-1` to `4`, `relationship-endings-01` to `04` | The ten endings and the daily dates |
 
 Each book's current queue is its `BOOK.json` and its open folders in `packets/`. How a packet runs is in
 [story authoring](story-authoring.md).
