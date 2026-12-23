@@ -13,7 +13,7 @@ describe('Character Art Ranker boards', () => {
   it('uses the five franchise board IDs and takes only their main-tier placements', () => {
     const read = readArtFranchiseBoards(plan())
     expect(read.revision).toBe(3)
-    expect(read.boards.map(board => board.label)).toEqual(['UMA', 'GEN', 'HSR', 'WUWA', 'ZZZ'])
+    expect(read.boards.map(board => board.label)).toEqual(['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5'])
     expect(read.boards[0]?.actors).toEqual([{ identity: 'uma-resident', name: 'Invented Name', tier: 'T1', tierLabel: 'First tier', spot: 2 }])
   })
 

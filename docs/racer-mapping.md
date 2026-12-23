@@ -1,7 +1,7 @@
 # uma-racer → master data mapping
 
 How every field of uma-racer's current content packs (`origin/main`, `packages/domain/src/content.ts`, written by
-`scripts/data` and `scripts/assets`) comes from master data. Phase 3 replaces uma-racer's GameTora pipeline with one
+`scripts/data` and `scripts/assets`) comes from master data. Phase 3 replaces uma-racer's the upstream catalog pipeline with one
 adapter module that reads a master release and produces these shapes (architecture §2.4). Field-level detail of the
 master sets is in [master-data.md](master-data.md).
 
@@ -51,7 +51,7 @@ evolved skills, full course geometry, objective details, Global mechanics side b
 | `id`, `charaId` | `card.id`, `card.characterId` | `String` |
 | `charName` | `card.characterName.en` | `?? ''` |
 | `title` | `card.title.en` | `?? ''` |
-| `type` | `card.type` | same vocabulary (`wit` for GameTora's `intelligence`) |
+| `type` | `card.type` | same vocabulary (`wit` for the upstream catalog's `intelligence`) |
 | `jpRelease` | `card.release.jp` | |
 | `era` | `card.release.jp` | `eraOf(jpRelease)` (racer rule, from its scenario ladder) |
 | `obtain` | `card.obtain` | `gacha` → `gacha`; `story_event` → `event`; `promo`, `limited_quest`, `shop` → `free`; else `unknown` |
@@ -128,7 +128,7 @@ scenarios with its ladder to notice a new scenario.
 
 | uma-racer | Master | Notes |
 |---|---|---|
-| `content/manifest.json` (`ContentManifest`) | `manifests/v1/<version>.json` (`ReleaseManifest`) | `version` uses the same algorithm (12 hex of SHA-256 over sorted file hashes); `generatedAt` → `createdAt`; `source` → `sources` (keys `gametora/<dataset>`); `files` same shape |
+| `content/manifest.json` (`ContentManifest`) | `manifests/v1/<version>.json` (`ReleaseManifest`) | `version` uses the same algorithm (12 hex of SHA-256 over sorted file hashes); `generatedAt` → `createdAt`; `source` → `sources` (keys `the upstream catalog/<dataset>`); `files` same shape |
 | Remote `manifest.json` overwritten on publish | `channels/v1/latest.json` → immutable manifests | games follow `latest`, can pin a version |
 | Pack `{ version, items }` | Set file `{ set, items }` | the dataset version moved to `manifest.sources`; items sorted by numeric id |
 | `data/<pack>.<hash8>.json` found by name pattern | `manifest.sets[<name>]` | hashes in names are 16 hex characters |

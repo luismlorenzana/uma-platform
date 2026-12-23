@@ -216,7 +216,7 @@ ChatGPT's scripts, which must give the same bytes for batch 1 (UA2's acceptance)
 
   It's available in uma-data 1.4.0 (UA4).
 - **A sprite publish changes nothing else** (CR27). The new manifest carries every other file of the latest release
-  byte for byte. A master-data refresh (GameTora) is its own publish, as today.
+  byte for byte. A master-data refresh (the upstream catalog) is its own publish, as today.
 - **How games load a set** (CR28):
   - only when the outfit is on screen (her party, a scene, a rival fight);
   - through the game's own logged-in content proxy (`uma-server/content`);
@@ -278,7 +278,7 @@ Approving a batch's sets in the Studio is the go (CR21). From the workspace root
 **Undo:** `pnpm release:publish -- --rollback <version>` points `latest` back at the previous release. Nothing is ever
 deleted, so every older release stays loadable.
 
-**Never** mix a GameTora refresh into a sprite publish: a refresh is `pnpm data:import`, `pnpm assets:import` and a
+**Never** mix a upstream catalog refresh into a sprite publish: a refresh is `pnpm data:import`, `pnpm assets:import` and a
 plain `pnpm release:publish`, its own release. A sprite-only publish never takes the local release's master sets.
 
 UA8 is delivered in uma-art **2.22.0**: 16 held textures and eight bubbles, with committed original masters and deterministic export (`pnpm art:props`). Studio uses them in `/props`, the animation desk and the scene preview. The six private placeholders remain for history. Character runtime art and its approvals are unchanged.

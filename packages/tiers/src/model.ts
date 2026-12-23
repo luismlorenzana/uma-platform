@@ -143,11 +143,11 @@ export function leadOutfit(outfits: readonly UmaOutfit[]): UmaOutfit | undefined
   return [...outfits].sort((a, b) => rank(a) - rank(b) || Number(b.original) - Number(a.original) || a.id - b.id)[0]
 }
 export const FRANCHISES = [
-  { id: 'azurlane', label: 'Azur Lane' }, { id: 'genshin', label: 'Genshin Impact' },
-  { id: 'wuwa', label: 'Wuthering Waves' }, { id: 'hsr', label: 'Honkai: Star Rail' }, { id: 'zzz', label: 'Zenless Zone Zero' },
-  { id: 'hi3', label: 'Honkai Impact 3rd' }, { id: 'nikke', label: 'NIKKE' },
-  { id: 'granblue', label: 'Granblue Fantasy' }, { id: 'arknights', label: 'Arknights' },
-  { id: 'priconne', label: 'Princess Connect! Re:Dive' },
+  { id: 'azurlane', label: 'Crossover catalog 2' }, { id: 'genshin', label: 'Group 2' },
+  { id: 'wuwa', label: 'Group 4' }, { id: 'hsr', label: 'Group 3' }, { id: 'zzz', label: 'Group 5' },
+  { id: 'hi3', label: 'Crossover catalog 1' }, { id: 'nikke', label: 'Enemy catalog' },
+  { id: 'granblue', label: 'Crossover catalog 3' }, { id: 'arknights', label: 'Crossover catalog 4' },
+  { id: 'priconne', label: 'Crossover catalog 5' },
 ] as const
 export type Franchise = typeof FRANCHISES[number]['id']
 export const CATEGORIES = [

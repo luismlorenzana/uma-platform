@@ -7,7 +7,7 @@ import { CATEGORIES, LEGACY_TIER, wayOf, type Category, type EnemyUnit, type Fra
 
 const object = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 
-// ---- The private enemy catalog (uma-rpg's enemy release, Azur Lane and NIKKE) ----
+// ---- The private enemy catalog (the legacy enemy release) ----
 
 export interface CatalogEnemy {
   id: string
@@ -97,7 +97,7 @@ export function parseEnemyImport(value: unknown): EnemyImport {
 // ---- Units removed for good (P196) ----
 
 /**
- * Units taken off the catalog for good, whatever an import or a push brings: the owner's cleanups (Honkai Impact 3rd's
+ * Units taken off the catalog for good, whatever an import or a push brings: the owner's cleanups (the battlesuit catalog's
  * lower-rarity and look-alike battlesuits, P196). Private, by id (`ranker/catalog/removed.json`): names stay out of git.
  */
 export interface RemovedUnits { schemaVersion: 1; kind: 'enemy-removed'; units: { id: string; reason: string; removedAt: string }[] }

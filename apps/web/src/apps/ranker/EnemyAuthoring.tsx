@@ -124,7 +124,7 @@ export function EnemyAuthoring() {
         }}>Retry</button></div> : !data ? <p role="status">Loading shared roster…</p> : <>
           <header className="ea-top">
             <div>
-              <h2>Nikke enemy roster</h2>
+              <h2>Enemy roster</h2>
               <p>{Object.keys(picks).length} of {data.board.roster.slots.length} assigned across all three games</p>
             </div>
             <div className="ea-toolbar">
@@ -191,7 +191,7 @@ export function EnemyAuthoring() {
                       Won’t Rank <span>{wontRank.length}</span>
                     </button>
                   </div>
-                  <input type="search" aria-label="Search Nikke candidates" placeholder="Search Nikke characters" value={search}
+                  <input type="search" aria-label="Search enemy candidates" placeholder="Search enemy candidates" value={search}
                     onChange={event => { setSearch(event.target.value); setLimit(pageSize) }} />
                 </div>
               </header>

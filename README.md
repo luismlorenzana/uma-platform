@@ -49,7 +49,7 @@ order of work is the [roadmap](docs/roadmap.md).
 | `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
 | `packages/life` | `@luismlorenzana/uma-life`: the day, the bond and its four lights ([README](packages/life/README.md), [definition](docs/life/definition.md)) |
-| `scripts/data` | GameTora importer and the release publisher ([README](scripts/data/README.md)) |
+| `scripts/data` | the upstream catalog importer and the release publisher ([README](scripts/data/README.md)) |
 | `scripts/authored-art` | Original full-colour props: committed masters → deterministic held/emote atlases (`pnpm art:props`) |
 | `apps/web`, `apps/api` | **The Uma Platform app** at https://uma-platform.web.app: one signed-in site with a tile for each sub-app ([design](docs/platform-app/README.md), [infrastructure](docs/platform-app/infrastructure.md), P127) |
 | `packages/tiers` | `@uma-platform/tiers` (private): the tier boards' model, shared by the Ranker, its scripts and the sprite queue |
@@ -114,7 +114,7 @@ It caches portrait variants under `content/ranker-preview/portraits/` and in bro
 ## Make a master data release
 
 ```bash
-pnpm data:import                 # GameTora datasets → content/release/data/*.json
+pnpm data:import                 # the upstream catalog datasets → content/release/data/*.json
 pnpm assets:import               # images → atlases, art and the art index
 pnpm release:publish -- --dry-run
 pnpm release:publish             # files → manifest → channels/v1/latest.json
@@ -167,7 +167,7 @@ pnpm profiles:push                                                   # the profi
 **A new art family** (an additive one, like `outfit-renders`, P137) publishes the same way, on top of `latest`:
 
 ```bash
-pnpm assets:import -- --families=outfit-renders                       # GameTora → content/release/
+pnpm assets:import -- --families=outfit-renders                       # the upstream catalog → content/release/
 pnpm release:publish -- --add-families=outfit-renders --channel candidate
 pnpm release:check -- --channel candidate --against latest --added-families=outfit-renders
 pnpm release:publish -- --promote <version>

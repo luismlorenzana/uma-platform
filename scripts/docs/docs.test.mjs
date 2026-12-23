@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
 import { once } from 'node:events'
 import { request } from 'node:http'
 import { join } from 'node:path'
@@ -68,4 +70,47 @@ test('the preview server serves the pages, and nothing outside its folder', asyn
   } finally {
     server.close()
   }
+})
+
+test('receipt verification reports counts without exposing labels or child output', t => {
+  const content = mkdtempSync(join(tmpdir(), 'uma-receipt-test-'))
+  t.after(() => rmSync(content, { recursive: true }))
+  const book = join(content, 'farm', 'book')
+  const receipts = join(book, 'kit', 'slices')
+  mkdirSync(receipts, { recursive: true })
+  const privateLabel = 'synthetic-private-label'
+  const write = (file, value) => writeFileSync(file, JSON.stringify(value))
+  write(join(content, 'farm', 'BOOK.json'), {
+    book: { now: 'farm/book' },
+    slices: { tool: 'farm/book/kit/verify.mjs' },
+  })
+  const receipt = {
+    id: privateLabel, kind: 'story-slice-receipt', call: 'S1', status: 'accepted',
+    reviewer: privateLabel, consumer: privateLabel, scope: {}, conditions: [], fullBook: false, issued: '2026-12-22',
+    pins: { storyCode: 'a', canon: 'b', ranker: 'c' },
+    handback: { sha256: 'a'.repeat(64) }, art: {},
+    pieces: [{ id: privateLabel, path: privateLabel + '.json', sha256: 'a'.repeat(64) }],
+  }
+  const receiptFile = join(receipts, privateLabel + '.json')
+  write(receiptFile, receipt)
+  const child = join(book, 'kit', 'verify.mjs')
+  const check = expectedExit => {
+    const run = spawnSync(process.execPath, [join(root, 'docs/canon/slices.mjs'), 'farm'], {
+      env: { ...process.env, UMA_STORY_CONTENT: content }, encoding: 'utf8',
+    })
+    assert.ifError(run.error)
+    assert.equal(run.status, expectedExit)
+    assert.equal(run.stderr, '')
+    assert.doesNotMatch(run.stdout, /synthetic-private-label|verify\.mjs/)
+    return run.stdout
+  }
+
+  writeFileSync(child, `console.log('${privateLabel}'); console.error('${privateLabel}')`)
+  assert.match(check(0), /receipt #1 · accepted · 1 pieces/)
+  writeFileSync(child, `console.error('${privateLabel}'); process.exit(1)`)
+  assert.match(check(1), /FAIL book receipt check/)
+  write(receiptFile, { ...receipt, pieces: [{ ...receipt.pieces[0], sha256: 'invalid' }] })
+  assert.match(check(1), /FAIL receipt #1 · invalid or missing: piece records/)
+  writeFileSync(receiptFile, `{ "${privateLabel}" }`)
+  assert.match(check(1), /FAIL receipt #1 · cannot read receipt JSON/)
 })

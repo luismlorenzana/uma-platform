@@ -1,4 +1,4 @@
-import { FRANCHISES, RANKER_BANDS, RANKER_SLOT, canPickRelationship, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources,
+import { FRANCHISES, FRANCHISE_RANKINGS, RANKER_BANDS, RANKER_SLOT, canPickRelationship, franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources,
   identityByOutfit, isCrossoverFranchise, pruneRelationshipState, relationshipKey, relationshipPicksFor, relationshipRoster,
   type CanonSlot, type CanonState, type Franchise, type FranchiseRanking, type RankerCanon, type RelationshipPick,
   type SourceRarity, type UmaTier } from '@uma-platform/tiers'
@@ -38,10 +38,12 @@ export interface Roster {
 }
 
 export const bandLabel = (band: UmaTier): string => BANDS.find((item) => item.id === band)?.label ?? band
-export const sourceLabel = (id: Source): string => FRANCHISES.find((source) => source.id === id)?.label ?? 'Uma Musume'
+export const boardLabel = (id: FranchiseRanking): string => FRANCHISE_RANKINGS.find(board => board.id === id)!.label
+export const sourceLabel = (id: Source): string => FRANCHISES.find((source) => source.id === id)?.label ?? 'Group 1'
 export const sourceTag: Record<Source, string> = {
-  uma: 'UMA', genshin: 'GEN', hsr: 'HSR', wuwa: 'WUWA', zzz: 'ZZZ', hi3: 'HI3', azurlane: 'AZL', nikke: 'NIKKE',
-  granblue: 'GBF', arknights: 'AK', priconne: 'PCR',
+  uma: 'Group 1', genshin: 'Group 2', hsr: 'Group 3', wuwa: 'Group 4', zzz: 'Group 5',
+  hi3: 'Crossover 1', azurlane: 'Crossover 2', granblue: 'Crossover 3', arknights: 'Crossover 4',
+  priconne: 'Crossover 5', nikke: 'Enemy catalog',
 }
 export const matchesEntry = (entry: Entry, query: string): boolean => !query ||
   `${entry.name} ${entry.subtitle} ${sourceLabel(entry.source)} ${sourceTag[entry.source]}`.toLowerCase().includes(query.toLowerCase())
@@ -67,7 +69,7 @@ export function seedRoster(data: Pick<RankerData, 'catalog' | 'profiles'>, canon
       subtitle: endfield ? unit.details[0] ?? sourceLabel(unit.franchise) : sourceLabel(unit.franchise),
       source: unit.franchise, rarity: unit.rarity,
       face: unit.images.face ?? unit.images.art ?? null, art: unit.images.art ?? unit.images.splash ?? null,
-      // Endfield imports carry a portrait crop as art and the larger operator illustration as splash.
+      // This catalog stores a portrait crop as art and the larger reference as splash.
       render: endfield ? unit.images.splash : undefined,
     })
   }

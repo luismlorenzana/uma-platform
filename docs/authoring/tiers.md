@@ -4,8 +4,8 @@
 > ([platform-app](../platform-app/README.md#one-roster-in-the-ranker-and-the-albums)); the boss boards and careers are retired.
 
 > **2026-11-16 (P192–P196):** the enemy boards rank **SS, S and F**, where F is "won't use" and never flows down (A and B
-> were retired to unranked, archived); the Azur Lane board holds **every** Azur Lane unit (the curated list is gone);
-> **Punishing: Gray Raven is removed** everywhere; Honkai Impact 3rd keeps **67** battlesuits (its lower-rarity and
+> were retired to unranked, archived); the naval catalog board holds **every** the naval catalog unit (the curated list is gone);
+> **The Retired Frame Catalog is removed** everywhere; the battlesuit catalog keeps **67** battlesuits (its lower-rarity and
 > look-alike ones removed). The boss boards' SS and S feed **Uma Cyberpunk's enemy casting** (P193, retired). The page below is history where it says otherwise.
 
 > **Moved online on 2026-11-11 as the Uma Ranker (P131,** [platform-app](../platform-app/README.md) **AP25–AP36).** Playable
@@ -15,8 +15,8 @@
 
 > **Status: 2026-11-09, the owner's direction (P113–P116), built as TA1; revised the same day (P117–P121) and on
 > 2026-11-10 (P122, P123).** The two local rankers (Umas by outfit, enemies by role) become one app with eleven tier
-> boards on one scale, a home with a dashboard, and a local import for six new franchises. Honkai Impact 3rd and
-> Punishing: Gray Raven come in unfiltered, and any imported unit can be left out of every board (P120, P121). On
+> boards on one scale, a home with a dashboard, and a local import for six new franchises. The battlesuit catalog and
+> the retired frame catalog come in unfiltered, and any imported unit can be left out of every board (P120, P121). On
 > 2026-11-10 the two Uma boards gained **SSS** above SS and dropped the playstyle split for plain tier rows, keeping
 > every rank (P122–P124); the other boards keep SS to F. On 2026-11-11 each Uma with two or more outfits got a
 > **default outfit** the owner locks in on her card (P125). [franchises.md](franchises.md) ranks the franchises to
@@ -35,15 +35,15 @@
   |---|---|---|---|
   | Umas | **Playable Umas** | Every Uma character with an outfit, ranked once for all her outfits | Uma NPCs |
   | | **Uma NPCs** | Every Uma outside Playable's cast (SSS to A) | — |
-  | Bosses | **Azur Lane bosses** | The Azur Lane units marked Boss on the old board | Key enemies |
-  | | **Genshin Impact bosses** | Female characters, imported locally | Key enemies |
-  | | **Wuthering Waves bosses** | Female resonators, imported locally | Key enemies |
-  | | **Honkai: Star Rail bosses** | Female characters, imported locally | Key enemies |
-  | | **Zenless Zone Zero bosses** | Female agents, imported locally | Key enemies |
-  | | **Honkai Impact 3rd bosses** | Every battlesuit, unfiltered, minus the ones left out | Key enemies |
-  | | **Punishing: Gray Raven bosses** | Every frame, unfiltered, minus the ones left out | Key enemies |
-  | Enemies | **Key enemies** | Every other Azur Lane unit, plus the boss boards' leftovers | Regular enemies |
-  | | **Regular enemies** | Every NIKKE unit, plus Key's leftovers | — |
+  | Bosses | **The Naval Catalog bosses** | The naval catalog units marked Boss on the old board | Key enemies |
+  | | **The Action RPG catalog bosses** | Female characters, imported locally | Key enemies |
+  | | **The Resonator Catalog bosses** | Female resonators, imported locally | Key enemies |
+  | | **The Space RPG catalog bosses** | Female characters, imported locally | Key enemies |
+  | | **The Agent Catalog bosses** | Female agents, imported locally | Key enemies |
+  | | **The Battlesuit Catalog bosses** | Every battlesuit, unfiltered, minus the ones left out | Key enemies |
+  | | **The Retired Frame Catalog bosses** | Every frame, unfiltered, minus the ones left out | Key enemies |
+  | Enemies | **Key enemies** | Every other the naval catalog unit, plus the boss boards' leftovers | Regular enemies |
+  | | **Regular enemies** | Every unit in the regular-enemy catalog, plus Key's leftovers | — |
 
 - **Umas are ranked per character**, not per outfit, in plain tier rows like every other board (P123). Each portrait
   carries a small count of her outfits; her playstyle is on her card and in the board's filter, not a column.
@@ -96,8 +96,7 @@ At the boards' first state (P113's seed, before the owner ranks the six new boss
 | **All** | **65** | **52** | | **195 boss fights** |
 
 For three bosses a career with no boss repeated, SS needs 120 bosses, S 57 and A 18: **195 in all, against 52 today.**
-The 432 imported units (Genshin Impact 82, Wuthering Waves 46, Honkai: Star Rail 59, Zenless Zone Zero 48, Honkai
-Impact 3rd 111 and Punishing: Gray Raven 86, before any are left out) cover that gap. S needs them most: it has 19
+The 432 imported units (the action RPG catalog 82, the resonator catalog 46, the space RPG catalog 59, the agent catalog 48, the battlesuit catalog 111 and the retired frame catalog 86, before any are left out) cover that gap. S needs them most: it has 19
 careers and only six bosses so far. The table updates as the owner ranks; the home's panel counts SSS Umas
 in its first row, with SS.
 
@@ -168,30 +167,30 @@ switch to characters is **TA2**, below.
 
 ### The enemy boards
 
-- **Azur Lane bosses** starts with the 53 units marked Boss on the old board (41 SS, 6 S, 5 A, 1 B). Its card can
-  take a unit off the board, and Key's card can make an Azur Lane unit a boss.
-- **Key enemies** got the old board's Azur Lane Elites with their tiers. The old Regulars sit unranked on Key, so they
+- **The Naval Catalog bosses** starts with the 53 units marked Boss on the old board (41 SS, 6 S, 5 A, 1 B). Its card can
+  take a unit off the board, and Key's card can make an the naval catalog unit a boss.
+- **Key enemies** got the old board's the naval catalog Elites with their tiers. The old Regulars sit unranked on Key, so they
   are on Regular with their old tiers. The *Old role* filter finds them, and **Rank the unranked shown as B or F** settles
   a filtered set in one undoable step.
-- **Regular enemies** got every NIKKE unit and the old Azur Lane Regulars, each with its old tier.
+- **Regular enemies** kept the imported regulars and the existing regular-enemy tiers.
 - A unit ranked on two boards keeps both. Only the board it's on now counts.
 
 ### The new franchises (P115)
 
-`pnpm tiers:import <genshin|wuwa|hsr|zzz|hi3|pgr>` reads each game's public character list. The first four keep the
-**female characters**, the owner's baseline (P115, P118). Honkai Impact 3rd and Punishing: Gray Raven have no such
+`pnpm tiers:import <catalog-key>` reads each game's public character list. The first four keep the
+**female characters**, the owner's baseline (P115, P118). The battlesuit catalog and the retired frame catalog have no such
 indicator, so they come in **unfiltered** and the owner sorts them (P120):
 
 | | Source | Filter | Imported |
 |---|---|---|---:|
-| Genshin Impact | Project Amber (`gi.yatta.moe`) | Body type GIRL, LADY or LOLI; released | 82 |
-| Wuthering Waves | Encore (`api.encore.moe`) | Playable resonators listed as female; the Rover once | 46 |
-| Honkai: Star Rail | Project Yatta (`sr.yatta.moe`) and StarRailRes | Pronouns in each character's own stories, eight checked by hand by id; the Trailblazer once | 59 |
-| Zenless Zone Zero | Enka's agent list (EnkaNetwork/API-docs) | The internal name says `Avatar_Female` | 48 |
-| Honkai Impact 3rd | The wiki's API (`honkaiimpact3.fandom.com`), Category:Battlesuits | None: every battlesuit, its valkyrie, rank and type on the card | 111 |
-| Punishing: Gray Raven | GRAY RAVENS' API (`grayravens.com`), Category:Character | None: every frame, its rank, class and element on the card; collaborations tagged | 86 |
+| the action RPG catalog | Catalog API | Body type GIRL, LADY or LOLI; released | 82 |
+| the resonator catalog | Catalog API | Playable resonators listed as female; the player character once | 46 |
+| the space RPG catalog | Catalog API and image feed | Pronouns in each character's own stories, eight checked by hand by id; the player character once | 59 |
+| the agent catalog | Catalog API | The internal name says `Avatar_Female` | 48 |
+| the battlesuit catalog | Catalog category, Category:Battlesuits | None: every battlesuit, its valkyrie, rank and type on the card | 111 |
+| the retired frame catalog | Catalog category, Category:Character | None: every frame, its rank, class and element on the card; collaborations tagged | 86 |
 
-Honkai Impact 3rd and Punishing: Gray Raven get **one card a battlesuit or frame**, not a character: each has its own
+The battlesuit catalog and the retired frame catalog get **one card a battlesuit or frame**, not a character: each has its own
 art, and a valkyrie's Herrscher forms are bosses in their own story. The search finds a valkyrie or construct by name,
 so her battlesuits sit together.
 
@@ -200,7 +199,7 @@ character from an unfiltered import leaves this way, and so does anyone who does
 **Left out** row and is on no board's list, so it never flows down to Key or Regular enemies. Dropping a portrait on that
 row does the same. Ranking a left-out unit, or dragging it to any row, brings it back, and undo covers every step.
 
-Each gets a 128 px face, a 480 × 720 figure and a splash, cut the way uma-rpg's enemy release cuts Azur Lane and NIKKE,
+Each gets a 128 px face, a 480 × 720 figure and a splash, cut the way uma-rpg's enemy release cuts the naval catalog and the regular-enemy catalog,
 as WebP beside them in `content/authoring/enemies/assets/`. The raw downloads stay in the ignored `.cache/` folder,
 which the backup skips. To add anyone the lists don't have (a female boss who isn't playable, say), the owner drops her
 images in `content/authoring/enemies/inbox/` with a line in `inbox/<franchise>.json`. The same command imports her.
@@ -209,7 +208,7 @@ images in `content/authoring/enemies/inbox/` with a line in `inbox/<franchise>.j
 
 | File (all in the ignored `content/authoring/`) | What it is |
 |---|---|
-| `tiers/<board>.json` | One board: its entries (`id`, `tier`, `note`, and on Playable Umas an Uma's `way` and `outfit` picks) in authoring order, and its revision. Azur Lane bosses also has `members`; an imported boss board has `out`, the units left out of every board. |
+| `tiers/<board>.json` | One board: its entries (`id`, `tier`, `note`, and on Playable Umas an Uma's `way` and `outfit` picks) in authoring order, and its revision. the naval catalog bosses also has `members`; an imported boss board has `out`, the units left out of every board. |
 | `tiers/archive/` | Copies of a board kept by hand, such as `umas.r49.2026-11-10.json` (P123, P124). The Studio doesn't read them; **Import board** does. |
 | `tiers/plan.json` | **The plan the later tools read**: every board in authoring order with names, Ways or franchises, where each entry came from, and the career numbers. Rewritten on every save. |
 | `enemies/imports/<franchise>.json` | A local import: its source, filter and units. |
@@ -225,9 +224,9 @@ These are the later decisions this work directs. Each is a packet or a request, 
 |---|---|---|---|
 | **TA2** | **The sprite queue reads Playable Umas.** Traveler batches follow the character tiers; batches already assigned (1, T1) stay. Her **default outfit** first (P125: the owner's pick, else her best-ranked outfit, which CM28 already uses as her look as a boss); the rest follow in tier order. Townsfolk batches follow **Uma NPCs** instead of B-before-F, each in her default outfit. | uma-platform | Claude, after the owner ranks NPCs |
 | **TA3** | **uma-quest's careers.** The campaign (CM1–CM36) turns on travelers being outfits and on 325 chapter bosses. This direction makes a career a character's, with at least three bosses from the boss boards (TS10). uma-quest revises its calls in its own repo, with this page as the brief. | uma-quest | uma-quest's session |
-| **TA4** | **Q39 reads the plan.** `enemies:candidates` offers Boss slots from the seven boss boards, Key from Key enemies and Regular from Regular enemies, in their authoring order, and never a left-out unit. EN1's subjects grow from NIKKE and Azur Lane to all eight franchises. | uma-quest, uma-platform | ChatGPT (Q39) |
+| **TA4** | **Q39 reads the plan.** `enemies:candidates` offers Boss slots from the seven boss boards, Key from Key enemies and Regular from Regular enemies, in their authoring order, and never a left-out unit. EN1's subjects grow from the regular-enemy catalog and the naval catalog to all eight franchises. | uma-quest, uma-platform | ChatGPT (Q39) |
 | TA5 | More imports when the owner wants them: male characters, or non-playable bosses through the inbox. | uma-platform | Claude |
-| TA6 | **The next franchise:** [franchises.md](franchises.md) ranks them. Honkai Impact 3rd and Punishing: Gray Raven are built (P120); Arknights: Endfield is next. One packet a franchise, on the owner's pick. | uma-platform | Claude |
+| TA6 | **The next franchise:** [franchises.md](franchises.md) ranks them. The battlesuit catalog and the retired frame catalog are built (P120); the operator catalog is next. One packet a franchise, on the owner's pick. | uma-platform | Claude |
 
 ## The calls
 
@@ -235,10 +234,10 @@ These are the later decisions this work directs. Each is a packet or a request, 
 |---|---|
 | TS1 | **One local Studio** (`pnpm studio`, loopback only) with a home: a tile for each of the eleven boards and five sprite tools, then a dashboard: the cast of each board, every board by tier, the career math and the sources |
 | TS2 | **One scale for every board: SS, S, A, B, F.** SS, S and A are the cast; B, F and unranked flow to the board below. SSS added on top of the Uma boards by TS20 |
-| TS3 | **The boards and their order:** Playable Umas → Uma NPCs; Azur Lane, Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone Zero, Honkai Impact 3rd and Punishing: Gray Raven bosses → Key enemies → Regular enemies (+ NIKKE) |
+| TS3 | **The boards and their order:** Playable Umas → Uma NPCs; the naval catalog, the action RPG catalog, the resonator catalog, the space RPG catalog, the agent catalog, the battlesuit catalog and the retired frame catalog bosses → Key enemies → Regular enemies (+ the regular-enemy catalog) |
 | TS4 | **Umas are ranked per character**; the tier list shows each face with her outfit count, and her card shows every outfit |
 | TS5 | **The first state keeps every old call:** a character takes her best outfit's tier; SS→SS, A1→S, A2→A, B→B, F→F; enemies keep tier and note on the board their old role points to |
-| TS6 | **Azur Lane bosses is a curated list** (the old Boss role); a card can add or remove a unit |
+| TS6 | **The Naval Catalog bosses is a curated list** (the old Boss role); a card can add or remove a unit |
 | TS7 | **The new franchises are imported locally, female characters only to start,** from public character lists, with uma-rpg's enemy cuts; owner images go through an inbox |
 | TS8 | **Everything stays private and local:** `content/authoring/` only, the existing backup, no git, no uma-art, no URL |
 | TS9 | **`tiers/plan.json` is the one output** the later tools read; each board's file is the state |
@@ -249,8 +248,8 @@ These are the later decisions this work directs. Each is a packet or a request, 
 | TS14 | **Tiers are authoring order, never game rules.** A game reads what was authored and released, not the boards |
 | TS15 | ~~The Uma boards keep the old playstyle grid~~ (P117): superseded by TS21 |
 | TS16 | **A character's playstyle is her lead outfit's** (best old tier, then original, then lowest id), unless the owner picks another of her outfits' playstyles. Since TS22, her default outfit's |
-| TS17 | **Honkai: Star Rail and Zenless Zone Zero are boss boards** (P118); [franchises.md](franchises.md) ranks the next (P119) |
-| TS18 | **Honkai Impact 3rd and Punishing: Gray Raven are boss boards, unfiltered** (P120): one card a battlesuit or frame, read from their wikis' APIs; the owner sorts them |
+| TS17 | **The Space RPG catalog and the agent catalog are boss boards** (P118); [franchises.md](franchises.md) ranks the next (P119) |
+| TS18 | **The Battlesuit Catalog and the retired frame catalog are boss boards, unfiltered** (P120): one card a battlesuit or frame, read from their wikis' APIs; the owner sorts them |
 | TS19 | **Any imported unit can be left out of every board** (P121): from its card on any board or its board's Left out row; ranking or dragging it brings it back |
 | TS20 | **SSS tops the scale on the two Uma boards only** (P122, P124): SSS, SS, S, A, B, F, keys 1 to 6; every other board keeps SS to F; an SSS Uma's career meets SS bosses |
 | TS21 | **No playstyle split on the Uma tier lists** (P123): plain tier rows; her playstyle stays on her card, in the filter and in the plan. Every rank carried over (P124) |
