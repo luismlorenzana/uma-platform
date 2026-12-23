@@ -8,34 +8,79 @@ import { spawnSync } from 'node:child_process'
 import { storyContent } from './content.mjs'
 
 const content = storyContent()
+const GAMES = ['farm', 'quest', 'cyberpunk']
 const STATUS = ['accepted', 'superseded', 'revoked']
+const REQUIRED = ['id', 'kind', 'call', 'status', 'reviewer', 'consumer', 'scope', 'pins', 'pieces', 'conditions', 'fullBook', 'issued']
 const only = process.argv[2]
-let bad = 0
-for (const game of ['farm', 'quest', 'cyberpunk']) {
-  if (only && only !== game) continue
-  const book = JSON.parse(readFileSync(join(content, game, 'BOOK.json'), 'utf8'))
-  const dir = join(content, book.book.now, 'kit', 'slices')
-  const files = existsSync(dir) ? readdirSync(dir).filter((f) => f.endsWith('.json')) : []
-  const tool = book.slices?.tool
-  console.log(`${game}: ${files.length} receipt${files.length === 1 ? '' : 's'} · tool ${tool ?? 'none yet'}`)
-  for (const f of files) {
-    const r = JSON.parse(readFileSync(join(dir, f), 'utf8'))
-    const miss = []
-    for (const k of ['id', 'kind', 'call', 'status', 'reviewer', 'consumer', 'scope', 'pins', 'pieces', 'conditions', 'fullBook', 'issued']) if (r[k] === undefined || r[k] === null || r[k] === '') miss.push(k)
-    if (r.kind && !/slice-receipt$/.test(r.kind)) miss.push('kind (…slice-receipt)')
-    if (r.id && r.id + '.json' !== f) miss.push('id matches the file name')
-    if (r.status && !STATUS.includes(r.status)) miss.push('status (' + STATUS.join('|') + ')')
-    for (const k of ['storyCode', 'canon', 'ranker']) if (!r.pins?.[k]) miss.push('pins.' + k)
-    if (!r.handback?.sha256) miss.push('handback.sha256')
-    if (!r.art) miss.push('art (the record, apart from Story acceptance)')
-    for (const p of r.pieces ?? []) if (!p.id || !p.path || !/^[0-9a-f]{64}$/.test(p.sha256 ?? '')) { miss.push('pieces[' + (p.id ?? '?') + '] id, path, sha256'); break }
-    console.log(`  ${miss.length ? 'FAIL' : 'ok  '} ${r.id ?? f} · ${r.status} · ${r.consumer ?? ''} · ${r.pieces?.length ?? 0} pieces${miss.length ? ' · missing: ' + miss.join(', ') : ''}`)
-    if (miss.length) bad++
+if (only && !GAMES.includes(only)) {
+  console.error('Choose farm, quest, or cyberpunk.')
+  process.exit(2)
+}
+
+function issues(receipt, file) {
+  if (!receipt || typeof receipt !== 'object' || Array.isArray(receipt)) return ['receipt object']
+  const missing = REQUIRED.filter(key => [undefined, null, ''].includes(receipt[key]))
+  if (receipt.id && receipt.id + '.json' !== file) missing.push('id matches file name')
+  if (receipt.kind && !/slice-receipt$/.test(receipt.kind)) missing.push('receipt kind')
+  if (receipt.status && !STATUS.includes(receipt.status)) missing.push('receipt status')
+  for (const key of ['storyCode', 'canon', 'ranker']) if (!receipt.pins?.[key]) missing.push('pins.' + key)
+  if (!receipt.handback?.sha256) missing.push('handback hash')
+  if (!receipt.art) missing.push('art record')
+  if (!Array.isArray(receipt.pieces) ||
+      receipt.pieces.some(piece => !piece?.id || !piece.path || !/^[0-9a-f]{64}$/.test(piece.sha256 ?? ''))) {
+    missing.push('piece records')
   }
-  if (files.length && tool) {
-    const run = spawnSync(process.execPath, [join(content, tool)], { cwd: join(content, book.book.now), encoding: 'utf8' })
-    for (const l of (run.stdout + run.stderr).trim().split('\n')) console.log('    ' + l)
-    if (run.status !== 0) bad++
-  } else if (files.length) { console.log('  FAIL receipts without a slice tool'); bad++ }
+  return missing
+}
+
+function verifyBook(game) {
+  const book = JSON.parse(readFileSync(join(content, game, 'BOOK.json'), 'utf8'))
+  const bookDir = join(content, book.book.now)
+  const dir = join(bookDir, 'kit', 'slices')
+  const files = existsSync(dir) ? readdirSync(dir).filter(file => file.endsWith('.json')).sort() : []
+  console.log(`${game}: ${files.length} receipt${files.length === 1 ? '' : 's'}`)
+  let bad = 0
+  for (const [index, file] of files.entries()) {
+    const label = 'receipt #' + (index + 1)
+    try {
+      const receipt = JSON.parse(readFileSync(join(dir, file), 'utf8'))
+      const missing = issues(receipt, file)
+      if (missing.length) {
+        console.log(`  FAIL ${label} · invalid or missing: ${missing.join(', ')}`)
+        bad++
+        continue
+      }
+      console.log(`  ok   ${label} · ${receipt.status} · ${receipt.pieces.length} pieces`)
+    } catch {
+      console.log(`  FAIL ${label} · cannot read receipt JSON`)
+      bad++
+    }
+  }
+  if (files.length) {
+    const tool = book.slices?.tool
+    if (typeof tool !== 'string' || !tool) {
+      console.log('  FAIL missing book receipt checker')
+      return bad + 1
+    }
+    // Check the private book without relaying anything its tool writes.
+    const run = spawnSync(process.execPath, [join(content, tool)], { cwd: bookDir, stdio: 'ignore' })
+    if (run.status !== 0) {
+      console.log('  FAIL book receipt check')
+      bad++
+    } else {
+      console.log('  ok   book receipt check')
+    }
+  }
+  return bad
+}
+
+let bad = 0
+for (const game of only ? [only] : GAMES) {
+  try {
+    bad += verifyBook(game)
+  } catch {
+    console.log(game + ': FAIL cannot read book configuration or receipts')
+    bad++
+  }
 }
 process.exit(bad ? 1 : 0)

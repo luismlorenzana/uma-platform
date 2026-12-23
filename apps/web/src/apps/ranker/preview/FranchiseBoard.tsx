@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { franchiseAssignments, franchiseExcluded, franchiseSlots, franchiseSources, isCrossoverFranchise, type FranchiseRanking, type UmaTier } from '@uma-platform/tiers'
-import { BANDS, bandLabel, sourceLabel, matchesEntry, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster, type BandSet } from './model'
+import { BANDS, bandLabel, boardLabel, sourceLabel, matchesEntry, type Entry, type FranchiseEdit, type Placement, type PreviewState, type Roster, type BandSet } from './model'
 import { ApprovedProfiles, CharacterAvatar, SourceArt, sortFranchiseCandidates, type PortraitCatalog } from './previews'
 
 type Slots = ReturnType<typeof franchiseSlots>
@@ -57,7 +57,7 @@ export function FranchiseBoard({ board, roster, state, portraits, query, bandSet
       </section>)}
       {excludedCount === 0 && <p className="rp-empty">{query ? 'No matches.' : 'No characters marked Not Using.'}</p>}
     </section> : <>
-    <section className="rp-tier-board" aria-label={`${board.toUpperCase()} rankings`}>
+    <section className="rp-tier-board" aria-label={`${boardLabel(board)} rankings`}>
       {bands.map(({ id: tier, label }) => {
         const count = spots(slots, tier)
         const filled = Object.entries(slots).filter(([at, id]) => at.startsWith(`${tier}:`) && id).length
@@ -140,7 +140,7 @@ export function FranchiseCharacter({ board, entry, target, excluded, slots, entr
     <div className="rp-dialog-body">
       <header className="rp-dialog-head">
         <CharacterAvatar entry={entry} portraits={portraits} />
-        <div><h2 id="rp-franchise-character">{entry.name}</h2><p>{[entry.subtitle, entry.rarity, board.toUpperCase()].filter(Boolean).join(' · ')}</p></div>
+        <div><h2 id="rp-franchise-character">{entry.name}</h2><p>{[entry.subtitle, entry.rarity, boardLabel(board)].filter(Boolean).join(' · ')}</p></div>
         <button className="rp-icon-button" type="button" onClick={close} aria-label="Close character">×</button>
       </header>
       <ApprovedProfiles entry={entry} portraits={portraits} />
@@ -155,7 +155,7 @@ export function FranchiseCharacter({ board, entry, target, excluded, slots, entr
               const next = destination.boards.find((id) => id === event.target.value)
               if (next) { destination.select(next); setTier('T1'); setSpot(1) }
             }}>
-              {destination.boards.map((id) => <option value={id} key={id}>{id.toUpperCase()}</option>)}
+              {destination.boards.map((id) => <option value={id} key={id}>{boardLabel(id)}</option>)}
             </select></label>}
             <label>Tier<select value={tier} onChange={(event) => { setTier(event.target.value as UmaTier); setSpot(1) }}>
               {BANDS.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}

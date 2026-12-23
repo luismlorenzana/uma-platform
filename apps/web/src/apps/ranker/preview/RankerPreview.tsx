@@ -9,7 +9,7 @@ import { CyberpunkParties } from './CyberpunkParties'
 import { FranchiseBoard } from './FranchiseBoard'
 import { CrossoverSources } from './CrossoverSources'
 import { Relationships } from './Relationships'
-import { applyEdit, automaticDraft, bandLabel, isExclusionEdit, isRelationshipEdit, reviewFranchiseMove, seedRoster,
+import { applyEdit, automaticDraft, bandLabel, boardLabel, isExclusionEdit, isRelationshipEdit, reviewFranchiseMove, seedRoster,
   type BandSet, type Edit, type FranchiseEdit, type PreviewState, type Roster } from './model'
 import { DEFAULT_PORTRAIT_MODE, PORTRAIT_MODES, portraitCatalog, type BaseArtPortraitIndex, type PortraitCatalog, type PortraitMode,
   type PublishedWorld, type QuestPortraitIndex } from './previews'
@@ -260,9 +260,9 @@ function Editor({ roster, portraits, canon, portraitMode, choosePortraits }: {
             const occupant = revised?.replace ? roster.entries.get(revised.replace)?.name : undefined
             const otherBoards = franchiseAssignments(automatic.state).get(move.id)?.filter((board) => board !== move.board)
             return <li key={move.board}>
-              <div><strong>{roster.entries.get(move.id)?.name ?? move.id}</strong> · {move.board.toUpperCase()} · {describeDestination(move.at)}
+              <div><strong>{roster.entries.get(move.id)?.name ?? move.id}</strong> · {boardLabel(move.board)} · {describeDestination(move.at)}
                 {occupant && <p>{occupant} currently occupies that spot.</p>}
-                {otherBoards?.length ? <p>Ranked on {otherBoards.map((board) => board.toUpperCase()).join(', ')}. Move to Unranked there to use this board.</p> : null}
+                {otherBoards?.length ? <p>Ranked on {otherBoards.map(boardLabel).join(', ')}. Move to Unranked there to use this board.</p> : null}
               </div>
               <button type="button" disabled={saving} onClick={() => resolveMove(move, null)}>Discard this draft move</button>
               {revised && <button type="button" className="rp-primary" disabled={saving} onClick={() => resolveMove(move, revised)}>

@@ -49,7 +49,7 @@ uma-platform. It never consumes uma-platform.
 
 Master data describes the original game faithfully. It's imported once and reused by every game (P5).
 
-| Set | Source today (GameTora dataset) | Holds |
+| Set | Source today (the upstream catalog dataset) | Holds |
 |---|---|---|
 | Characters | `characters` | Identity and real-horse facts |
 | Outfits (trainee cards) | `character-cards` | Base stats, growth rates, aptitudes, rarity, skills, release dates |
@@ -58,14 +58,14 @@ Master data describes the original game faithfully. It's imported once and reuse
 | Scenarios | `scenarios` | Release order, identity, icons |
 | Races and courses | `races`, `racetracks` | Grade, surface, distance, venue, course layout |
 | Career objectives | `ura-objectives` | Per character |
-| Art | GameTora and wiki images | Uma icons, busts, faces, chibis, dresses, card art, icon atlases |
+| Art | the upstream catalog and wiki images | Uma icons, busts, faces, chibis, dresses, card art, icon atlases |
 
 **Not master data.** Each game owns its interpretations and authored overlays:
 
 | Game | Owns |
 |---|---|
 | uma-racer | Flair overlay, card-focus overrides, Spark Rival rosters, release eras as tiers, card effects mapped to its training model |
-| uma-rpg | Chapters, class catalog, Princess Connect enemy art |
+| uma-rpg | Chapters, class catalog, the legacy guest catalog enemy art |
 | uma-puzzle | Cast, catalog, monster atlases |
 
 **Rule: master data stays neutral.** A field that only makes sense inside one game's rules belongs in that game's
@@ -75,7 +75,7 @@ Phase 0 replaces them with neutral master types instead of moving them as they a
 ### 2.2 Pipeline and releases
 
 ```text
-GameTora + owner overrides ── pnpm data:import ──▶ normalized packs     ─┐
+The upstream catalog + owner overrides ── pnpm data:import ──▶ normalized packs     ─┐
 image sources ─────────────── pnpm assets:import ▶ WebP art + atlases   ─┼─ pnpm release:publish ─▶ private bucket
 approved sprite revisions ─── pnpm sprites:pack ─▶ outfit-sprites (P91) ─┤
 enemy boards + approved keys ─ pnpm enemies:pack ▶ enemies, enemy-keys  ─┘

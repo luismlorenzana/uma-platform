@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { CROSSOVER_FRANCHISES, FRANCHISE_RANKINGS, compareSourceRarity, franchiseSlots, type CrossoverFranchise, type FranchiseRanking } from '@uma-platform/tiers'
 import { FranchiseCharacter } from './FranchiseBoard'
-import { sourceLabel, matchesEntry, type Entry, type FranchiseEdit, type PreviewState, type Roster } from './model'
+import { boardLabel, sourceLabel, matchesEntry, type Entry, type FranchiseEdit, type PreviewState, type Roster } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
 
 const statuses = ['Unranked', 'Ranked', 'Not Using'] as const
@@ -60,7 +60,7 @@ export function CrossoverSources({ source, roster, state, portraits, edit }: Pro
   const board = placement?.board ?? destination
   return <section className="rp-board" aria-label={sourceLabel(current.id)}>
     <header className="rp-board-head">
-      <div><Link className="rp-shortlist-link" to="?source=all">All franchises</Link><h2>{sourceLabel(current.id)}</h2></div>
+      <div><Link className="rp-shortlist-link" to="?source=all">All catalogs</Link><h2>{sourceLabel(current.id)}</h2></div>
     </header>
     <div className="rp-source-group">
       <div className="rp-toolbar">
@@ -84,7 +84,7 @@ export function CrossoverSources({ source, roster, state, portraits, edit }: Pro
             <CharacterAvatar entry={entry} portraits={portraits} />
             <span>
               <strong>{entry.name}</strong>
-              <small>{[entry.rarity, ranked ? ranked.board.toUpperCase() + ' · ' + ranked.slot.replace(':', ' · Spot ') : entry.subtitle].filter(Boolean).join(' · ')}</small>
+              <small>{[entry.rarity, ranked ? boardLabel(ranked.board) + ' · ' + ranked.slot.replace(':', ' · Spot ') : entry.subtitle].filter(Boolean).join(' · ')}</small>
             </span>
           </button>
         })}

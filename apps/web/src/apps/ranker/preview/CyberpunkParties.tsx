@@ -2,7 +2,7 @@ import { CYBERPUNK_SYSTEMS, CYBERPUNK_PARTY_TARGETS, CYBERPUNK_WAVE_SIZE, FRANCH
   relationshipPicksFor, type CyberpunkParties as Cast, type CyberpunkParty, type CyberpunkPartyRanks, type CyberpunkSystem,
   type FranchiseRanking, type RelationshipPick, type UmaTier } from '@uma-platform/tiers'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { bandLabel, sourceLabel, type Entry, type PreviewState, type Roster } from './model'
+import { bandLabel, boardLabel, sourceLabel, type Entry, type PreviewState, type Roster } from './model'
 import { CharacterAvatar, type PortraitCatalog } from './previews'
 import { canSwapPartySeat, editCyberpunkParties, partyChoices, partyHasRelationship, partyRelationshipLinks, type PartyEdit,
   type PartySeat } from './cyberpunk-party-model'
@@ -10,7 +10,6 @@ import { useCyberpunkParties } from './useCyberpunkParties'
 import './cyberpunk-parties.css'
 
 const waves = Array.from({ length: cyberpunkWave(CYBERPUNK_PARTY_TARGETS.parties) }, (_, index) => index + 1)
-const boardLabel = (board: FranchiseRanking) => FRANCHISE_RANKINGS.find(({ id }) => id === board)!.label
 type Entries = ReadonlyMap<string, Entry & { franchise: Entry['source'] }>
 type PartyPlan = ReturnType<typeof cyberpunkPartyPlan>
 type PartyPick = NonNullable<PartyPlan['parties'][number]['seats'][FranchiseRanking]>

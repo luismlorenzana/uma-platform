@@ -132,7 +132,8 @@ A game can ship part of a book before the whole is done, on a **slice receipt**:
 | `status` | `accepted`, or `superseded` when a newer receipt or the whole book replaces it |
 
 A closed, clean slice is accepted; an open one is held with its blockers. `node docs/canon/slices.mjs` checks every
-receipt in every book. A game that changes its code but not the story reuses the receipt it has.
+receipt in every book. The check reports counts and results by book without printing private labels or paths.
+A game that changes its code but not the story reuses the receipt it has.
 
 ## From a book to a game
 

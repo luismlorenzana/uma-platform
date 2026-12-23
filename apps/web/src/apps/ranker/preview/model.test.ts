@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { CANON_LANES, FRANCHISE_RANKINGS, UMA_TIERS, canonPlan, currentManualRelationships, emptyProfiles, franchiseAssignments, franchiseExcluded, franchiseSlots,
   franchiseSources, relationshipPickCounts, relationshipPicksFor, relationshipRoster, validateCanonRelationshipChanges,
   type CanonLaneValues, type EnemyUnit, type RankerCanon, type TierCatalog } from '@uma-platform/tiers'
-import { applyEdit, automaticDraft, bandLabel, reviewFranchiseMove, seedRoster, sortRelationshipCandidates, type PreviewState } from './model'
+import { applyEdit, automaticDraft, bandLabel, reviewFranchiseMove, seedRoster, sortRelationshipCandidates, sourceLabel, sourceTag, type PreviewState } from './model'
 
 const outfit = (id: number) => ({
   id, title: 'Base', original: true, way: 'front' as const, strategy: { front: 'A', pace: 'B', late: 'C', end: 'D' },
@@ -30,6 +30,14 @@ function fixture() {
   const data = { catalog, profiles }
   return { roster: { ...seedRoster(data, canon), baseline }, data, canon }
 }
+
+it('uses neutral display labels without changing source or board keys', () => {
+  const { roster } = fixture()
+  expect(FRANCHISE_RANKINGS.map(({ label }) => label)).toEqual(['Group 1', 'Group 2', 'Group 3', 'Group 4', 'Group 5'])
+  expect(roster.entries.get('foe-h')).toMatchObject({ source: 'genshin', subtitle: 'Group 2' })
+  expect(sourceLabel('hi3')).toBe('Crossover catalog 1')
+  expect(sourceTag.azurlane).toBe('Crossover 2')
+})
 
 it('keeps the Endfield list portrait and uses the larger illustration for source art', () => {
   const { data, canon } = fixture()

@@ -1,10 +1,10 @@
 /** Ranker placements are the art album groups. Role catalogs still supply the approved media. */
 export const ART_FRANCHISE_BOARDS = [
-  { id: 'uma', label: 'UMA' },
-  { id: 'gen', label: 'GEN' },
-  { id: 'hsr', label: 'HSR' },
-  { id: 'wuwa', label: 'WUWA' },
-  { id: 'zzz', label: 'ZZZ' },
+  { id: 'uma', label: 'Group 1' },
+  { id: 'gen', label: 'Group 2' },
+  { id: 'hsr', label: 'Group 3' },
+  { id: 'wuwa', label: 'Group 4' },
+  { id: 'zzz', label: 'Group 5' },
 ] as const
 
 export type ArtFranchiseBoard = typeof ART_FRANCHISE_BOARDS[number]['id']

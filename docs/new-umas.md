@@ -8,7 +8,7 @@ checkout's `content/` and caches are the private inputs a release is built from 
 
 | # | Step | Command | What it does | Stops if |
 |---|---|---|---|---|
-| 1 | Check | `pnpm uma:check` | GameTora against the local release: every new record, and any file to save by hand. Changes nothing | Nothing new |
+| 1 | Check | `pnpm uma:check` | the upstream catalog against the local release: every new record, and any file to save by hand. Changes nothing | Nothing new |
 | 2 | Import | `pnpm uma:import` | Data, then all art with the windows, then step 3's report | A parser rejects a set |
 | 3 | Review | `pnpm uma:report` | The local release against the published one, a completeness check, and `content/review/new-umas.png` | A required image is missing |
 | 4 | Try the games | Local previews | Each game reads the local release through its dev tools | A game breaks |
@@ -22,16 +22,16 @@ checkout's `content/` and caches are the private inputs a release is built from 
 
 | Site | What it gives | How | Rules |
 |---|---|---|---|
-| [GameTora data](https://gametora.com/data/manifests/umamusume.json) | Every record: characters, outfits, support cards, skills, races, tracks, scenarios, objectives | `pnpm data:import` reads the manifest and downloads changed datasets | The public JSON its own pages read. Cached by dataset version |
-| `gametora.com/images/umamusume/characters/…` | Outfit stands and thumbnails | `pnpm assets:import`, from record ids ([sources.ts](../scripts/assets/src/sources.ts)) | At most 8 at a time, each fetched once |
-| `media.gametora.com/umamusume/…` | Chibis (`characters/chibi/`), card art (`supports/full/`), skill icons (`skills/icon/`), scenario crests (`scenarios/hero/thumb/`) | Same | Same |
-| `gametora.com/images/umamusume/supports/…` | Card icons | Same | Same |
-| [Umamusume Wiki](https://umamusu.wiki) | A new character's school, gym, winter and casual stands (`Game_Asset_chara_stand_…`) | **By hand.** `pnpm uma:check` prints each file's page; save the image into `~/Documents/uma-content` | **Never fetched.** Its robots.txt closes `/w/`, where images sit, and it refuses scripted reads. The `File:` pages are open |
-| The [game's news](https://umamusume.jp/news/) | When a banner opens | Read by a person | — |
+| The upstream data catalog | Every record: characters, outfits, support cards, skills, races, tracks, scenarios, objectives | `pnpm data:import` reads the manifest and downloads changed datasets | The public JSON its own pages read. Cached by dataset version |
+| the configured catalog endpoint | Outfit stands and thumbnails | `pnpm assets:import`, from record ids ([sources.ts](../scripts/assets/src/sources.ts)) | At most 8 at a time, each fetched once |
+| the configured catalog endpoint | Chibis (`characters/chibi/`), card art (`supports/full/`), skill icons (`skills/icon/`), scenario crests (`scenarios/hero/thumb/`) | Same | Same |
+| the configured catalog endpoint | Card icons | Same | Same |
+| The catalog wiki | A new character's school, gym, winter and casual stands (`Game_Asset_chara_stand_…`) | **By hand.** `pnpm uma:check` prints each file's page; save the image into `~/Documents/uma-content` | **Never fetched.** Its robots.txt closes `/w/`, where images sit, and it refuses scripted reads. The `File:` pages are open |
+| The game's news | When a banner opens | Read by a person | — |
 
-**When a source moves.** GameTora moves images now and then: in 2026 it stopped adding `tex_support_card_<id>.png` and
+**When a source moves.** The upstream catalog moves images now and then: in 2026 it stopped adding `tex_support_card_<id>.png` and
 `utx_ico_skill_<id>.png`, and 32 cards and 8 icons went quietly missing until `uma:report` listed them. If the report
-shows a gap, open that record's page on GameTora, find the image its page uses, and change the one line in `sources.ts`.
+shows a gap, open that record's page on the upstream catalog, find the image its page uses, and change the one line in `sources.ts`.
 
 The files stay out of git and off public hosts, like everything in `content/` (P6). A window derives from original art,
 so it stays there too: it's a release family, not uma-art, and it's never published as a shareable page.
@@ -40,17 +40,17 @@ so it stays there too: it's a release family, not uma-art, and it's never publis
 
 | Family | Comes from | Without it |
 |---|---|---|
-| `outfits` record, its skills and cards | GameTora | Not in the game |
-| `outfit-icons`, `outfit-portraits` | GameTora | Required |
+| `outfits` record, its skills and cards | the upstream catalog | Not in the game |
+| `outfit-icons`, `outfit-portraits` | the upstream catalog | Required |
 | `outfit-busts`, `outfit-faces` | Cut from the portrait; pin in `bust-crops.json` or `face-crops.json` | Required |
 | `outfit-glass` | Baked from the bust; pin in `glass-pins.json` | Required |
 | `outfit-glass-order` | The same bake: the window's pane map, for the reveal | Required |
-| `outfit-chibis` | GameTora | Games show the icon |
+| `outfit-chibis` | the upstream catalog | Games show the icon |
 | `character-dresses`, `character-faces` | The wiki, by hand; only for a new character | Games fall back |
 
 ## Step by step
 
-**1. Check.** Read what `pnpm uma:check` lists. A row GameTora leaves incomplete is skipped with a warning, and the import
+**1. Check.** Read what `pnpm uma:check` lists. A row the upstream catalog leaves incomplete is skipped with a warning, and the import
 lists what pointed at it: both are reported rather than fatal, because games handle unknown ids. A new scenario is more
 than a row: see step 4.
 
@@ -98,9 +98,9 @@ in each game that reads it. Parsers drop what they don't know, so a game on an o
 
 ## The first run, 2026-11-01
 
-From a release two weeks old it brought in 2 outfits, Duramente \[Claret Nosferatu\] and a new Daiwa Scarlet, with 3 support
+From a release two weeks old it brought in two outfits, with three support
 cards, 29 skills and the Shuntaisai scenario. The whole import took 4 minutes 51 seconds, mostly the first bake of all 272
 windows. Both new windows needed no pin. It found three things the old pipeline hid: the moved card art and skill icons
 above, four outfits with no chibi, and a character with no birthday. Azuma, the Shuntaisai scenario's teacher, has none on
-GameTora, so she's skipped (P82), and her two cards keep her name as text. A JP-only outfit can also arrive without an
-English title, as Daiwa Scarlet's did: it shows the Japanese one until a later import brings the English.
+the upstream catalog, so she's skipped (P82), and her two cards keep her name as text. A JP-only outfit can also arrive without an
+English title: it shows the Japanese one until a later import brings the English.

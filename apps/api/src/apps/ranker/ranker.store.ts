@@ -116,7 +116,7 @@ export class RankerStore {
     const eligible = new Set(catalog.enemies.filter(unit => unit.franchise === 'nikke').map(unit => unit.id))
     if (Object.entries(picks).some(([slot, id]) => id !== current.board.sharedPicks[slot] && !eligible.has(id)) ||
         wontRank.some(id => !eligible.has(id) && !current.board.wontRank.includes(id))) {
-      throw new RankerInvalid('Only known Nikke candidates can be added to Enemies Authoring.')
+      throw new RankerInvalid('Only candidates in the enemy catalog can be added to Enemies Authoring.')
     }
     const board = withEnemyRanking({ ...current.board, revision: current.board.revision + 1 }, picks, wontRank)
     if (await this.previewBlobs.write(ENEMY_AUTHORING_PATH, json(board), current.generation) === null) {

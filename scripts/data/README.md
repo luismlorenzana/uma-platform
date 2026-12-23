@@ -1,6 +1,6 @@
 # Data pipeline
 
-Turns GameTora's public datasets into neutral master sets in the local release (`content/release/`), and publishes the
+Turns the upstream catalog's public datasets into neutral master sets in the local release (`content/release/`), and publishes the
 finished release to the private bucket. Ported from uma-racer's `scripts/data` (`origin/main`); the racer-only
 normalizers (flair, card focus, Spark Rivals, RPG, Puzzles) stayed behind. Field reference:
 [docs/master-data.md](../../docs/master-data.md).
@@ -8,7 +8,7 @@ normalizers (flair, card focus, Spark Rivals, RPG, Puzzles) stayed behind. Field
 ## Import
 
 ```bash
-pnpm data:import                 # fetch GameTora's manifest, download datasets whose version changed
+pnpm data:import                 # fetch the upstream catalog's manifest, download datasets whose version changed
 pnpm data:import -- --refresh    # download every dataset again
 pnpm data:import -- --offline    # no network: the last cached manifest and datasets
 ```
@@ -45,7 +45,7 @@ pnpm release:check -- --local <dir> --channel dry-run --against latest   # read 
 
 **Sprite-only releases** (`--sprites-only`, P100) build on the published `latest`, not on the local release: every
 file is carried byte for byte except the art index, which gains the `sprites` map of the sets `pnpm sprites:pack`
-wrote into `content/release/`. The local release's master sets are never taken, so a GameTora refresh can't ride
+wrote into `content/release/`. The local release's master sets are never taken, so an upstream catalog refresh can't ride
 along. Moving `latest` (a plain publish, `--sprites-only` or `--promote`) records the sprite revisions it serves in
 `content/authoring/sprites/published.json`. The steps for a batch are in
 [pipeline.md](../../docs/sprites/pipeline.md) §7, "Publishing a batch".

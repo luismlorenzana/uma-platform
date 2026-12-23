@@ -18,7 +18,7 @@ Pages:
 - **Tier boards: moved online (P131).** The boards are the Uma Ranker in the Uma Platform app,
   https://uma-platform.web.app/ranker ([design](../../docs/platform-app/README.md), AP25–AP36). `/tiers/<board>` opens the
   same board there, and `/api/tiers` answers 410. `pnpm ranker:pull` brings the live plan to
-  `content/authoring/ranker/plan.json`; `pnpm tiers:import <franchise>` still runs here, then `pnpm ranker:push` uploads it.
+  `content/authoring/ranker/plan.json`; `pnpm tiers:import <catalog-key>` still runs here, then `pnpm ranker:push` uploads it.
 - **Queue** (`/queue`, with `/authoring` retained): travelers and townsfolk, tier/Way/stage filters, next batch,
   drag ordering and accessible up/down buttons. Reset clears that profile's override.
 - **Animation desk** (`/sprites/`): stepping, speeds, holds/repeats/revive, face patches, held layers, anchors,
@@ -52,20 +52,14 @@ history. Tests use invented records/bytes only; the sprite pipeline's local name
 - **Umas:** the local master release (characters, outfits, art), grouped by character. The old outfit roster
   `content/authoring/uma-art-roster.json` is frozen (P114): the sprite queue still reads it until TA2, and each
   outfit's card shows its old tier.
-- **Azur Lane and NIKKE:** `content/authoring/enemies/catalog.json`, the private schema-1 catalog imported from
-  uma-rpg's enemy release (strict `assets/enemies/<id>-<kind>.<hash8>.webp` paths). The old enemy roster
-  `content/authoring/enemy-art-roster.json` is history; its roles and tiers seeded the boards and show on each card.
-- **Genshin Impact, Wuthering Waves, Honkai: Star Rail, Zenless Zone Zero and Honkai Impact 3rd** (P115, P118, P120;
-  Punishing: Gray Raven was removed, P195): `pnpm tiers:import <genshin|wuwa|hsr|zzz|hi3>` reads the public character lists
-  (Project Amber, Encore, Project Yatta with StarRailRes, Enka) and keeps the female characters (HSR by its stories'
-  pronouns plus a by-id list checked by hand); HI3 reads its wiki's MediaWiki API (honkaiimpact3.fandom.com's
-  battlesuits) and keeps every unit, unfiltered; the Ranker's private removed list (`ranker/catalog/removed.json`, P196)
-  keeps its cleanup off the boards whatever an import brings. Each import downloads each one's face,
-  portrait and splash once into the ignored `content/authoring/enemies/.cache/`, and writes WebP references beside the others plus
-  `content/authoring/enemies/imports/<franchise>.json`. Owner-supplied images go in `content/authoring/enemies/inbox/`
-  with `inbox/<franchise>.json` (`{ "units": [{ "key", "name", "category", "face", "art", "splash" }] }`).
-  `--offline` re-cuts from the cache. Restart the Studio after an import. The next franchises are ranked in
-  [docs/authoring/franchises.md](../../docs/authoring/franchises.md).
+- **Enemy catalog:** `content/authoring/enemies/catalog.json` is the private schema-1 catalog imported from
+  the existing enemy release. Preserve its release-relative image paths and stable unit IDs.
+- **Catalog imports:** `pnpm tiers:import <catalog-key>` refreshes the selected source using its configured
+  selection rules. Some catalogs are reviewed after import. The private removed list keeps exclusions
+  in effect across refreshes. Portraits and references live under `content/authoring/enemies/`, with raw
+  downloads in the ignored `.cache/` folder. `--offline` re-cuts from that cache.
+  Owner-supplied references use `inbox/<catalog-key>.json` with a `units` array. Restart the Studio after
+  an import. See [private source catalogs](../../docs/authoring/franchises.md) for intake guidance.
 
 The Studio serves only catalog images and release art, never arbitrary files. No tier, name or image is committed.
 

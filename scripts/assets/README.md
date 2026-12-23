@@ -2,7 +2,7 @@
 
 Builds the release's art from the master sets in `content/release/`: four icon atlases, per-record WebP art, the
 stained-glass windows, and the art index (`data/art.<hash16>.json`) the manifest points at. Ported from uma-racer's `scripts/assets`
-(`origin/main`); the Princess Connect and Puzzles importers stayed behind. Families and sizes are in
+(`origin/main`); the legacy guest catalog and Puzzles importers stayed behind. Families and sizes are in
 [docs/master-data.md](../../docs/master-data.md#art).
 
 ## Run it
@@ -15,25 +15,25 @@ pnpm assets:import                                          # every family
 pnpm assets:import -- --source dir:~/Documents/uma-content  # also stage the owner's wiki art folder
 pnpm assets:import -- --families=skill-icons,outfit-busts   # rebuild only these families
 pnpm assets:import -- --dry-run                             # report wiki coverage and gaps; write nothing
-pnpm assets:import -- --refresh                             # download every GameTora source again
+pnpm assets:import -- --refresh                             # redownload the upstream assets
 pnpm assets:bust-sheet                                      # review sheets in content/review/
 pnpm assets:face-sheet                                      # every 192 px outfit face, labelled for review
 pnpm assets:glass-sheet                                     # every window, labelled for review
-pnpm uma:check                                              # what GameTora has that the local release lacks
+pnpm uma:check                                              # what the upstream catalog has that the local release lacks
 pnpm uma:report                                             # what the local release adds to the published one
 ```
 
 A new Uma goes through all of this in order: [docs/new-umas.md](../../docs/new-umas.md).
 
-**GameTora sources** (outfit icons and portraits, card icons and illustrations, skill icons, scenario crests, chibis) are
+**Upstream catalog assets** (outfit icons and portraits, card icons and illustrations, skill icons, scenario crests, chibis) are
 derived from record ids (`src/sources.ts`), downloaded at most 8 at a time (6 for full-size art) and cached in
-`scripts/assets/.cache/<family>/`. A source GameTora lacks is skipped with a warning; games fall back to their own
+`scripts/assets/.cache/<family>/`. A source the upstream catalog lacks is skipped with a warning; games fall back to their own
 drawing (P24). Scenario crests can be overridden by scenario id in `content/overrides/scenario-icons.json`
 (`{ "icons": { "<scenarioId>": "https://…" } }`, P26).
 
 **Wiki art** (chibis, outfit stands, faces) comes from the owner's local copy of the original's files, never fetched.
 `--source dir:<path>` copies the roster's files into `scripts/assets/.cache/wiki/` once; later runs build from that
-cache. Chibis are matched through `Outfit.costumeId`, and a chibi the files lack is downloaded from GameTora by outfit
+cache. Chibis are matched through `Outfit.costumeId`, and a chibi the files lack is downloaded from the upstream catalog by outfit
 id, the same art at the same size. With nothing staged, these families keep what the release has.
 
 **Busts** are cut from the portraits around the head band's centroid. Pin a misread one in
@@ -68,7 +68,7 @@ families are kept as they are.
 ## Safety and tests
 
 Never commit anything under `content/` or `scripts/assets/.cache/`. Tests generate tiny synthetic images with invented
-ids and never contact GameTora. The bake's own output is checked by eye on `assets:glass-sheet`; tests stand in for
+ids and never contact the upstream provider. The bake's own output is checked by eye on `assets:glass-sheet`; tests stand in for
 Python, because CI has no original art to bake.
 
 ```bash

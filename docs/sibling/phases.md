@@ -162,7 +162,7 @@ the Account, the Warehouse, the Exchange and the Uma profile.
 
 | Element | Common | uma-rpg | uma-racer |
 |---|---|---|---|
-| Master data | uma-data, already shared | Already on it | **Its phase 5:** move to uma-data and its art families (`racer-mapping.md`), and delete its own GameTora pipeline |
+| Master data | uma-data, already shared | Already on it | **Its phase 5:** move to uma-data and its art families (`racer-mapping.md`), and delete its own the upstream catalog pipeline |
 | Art loading (`uma-kit/content`) | The release client wrapper, authenticated art fetch, a blob and Cache Storage cache, atlas sprites | Its `master/art.tsx` moves | Its content runtime retires |
 | Content proxy (`uma-server/content`) | The API's master data and content routes as one NestJS module | Moves; its enemy packs stay its own content | Moves |
 | Push (`uma-server/push` and a kit client) | Subscription, server tick, app badge | Moves | Only if the owner wants push in uma-racer |

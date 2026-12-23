@@ -14,7 +14,7 @@
 > starts with the **Uma Ranker** (today's Studio boards) and **Uma Character Art** (uma-quest's Album, moved here).
 > Visual page: [previews/platform-app.html](previews/platform-app.html).
 >
-> **The Ranker is one roster in five boards (P258, P271, 2026-12-21):** UMA, GEN, HSR, WUWA and ZZZ, with Relationships,
+> **The Ranker is one roster in five boards (P258, P271, 2026-12-21):** the five private boards, with Relationships,
 > Cyberpunk Parties and Enemies Authoring. The boss boards, both casting pages and the role rankings are retired, and so are
 > the art folders named after roles ([below](#one-roster-in-the-ranker-and-the-albums)).
 >
@@ -73,7 +73,7 @@ uma-platform.web.app   (Google sign-in, owner only)
  ranker/boards/*.json        traveler-keys/ (read only)     files/, manifests/, channels/
  ranker/plan.json                                           source-art/ (read only)
  ranker/assets/cast/ (portraits)
- character-art/<world>/<group>/<category>/   (AP164: uma, gen, hsr, wuwa, zzz)
+ character-art/<world>/<group>/<category>/   (AP164: uma, gen, the space RPG catalog, the resonator catalog, the agent catalog)
  art/universes/<universe>/   (CA4: index.json, images/<look>.<hash>.png)
    portraits/                (CA5: index.json, bases/ and faces/<piece>.<hash>.png)
  enemy-art/<game>/           (EA1: index.json, images/<look>.<hash>.png; /api/enemy-art/…)
@@ -124,7 +124,7 @@ All in project `uma-rpg`, following IN1–IN26, with app id `platform` (IN4's na
 | AP15 | **The tier model becomes a workspace package,** `packages/tiers` (`@uma-platform/tiers`, private, not published): `tier-model.ts` and its tests move there unchanged, and the web app, the API, the local Studio and the sprite queue (TA2) all import it. It has no Node imports, so the browser and the server run the same code |
 | AP16 | **The bucket becomes the source of truth.** RK1 uploads the eleven local boards at their current revisions once, then each save writes `ranker/boards/<board>.json` and rewrites `ranker/plan.json`. A rejected precondition returns 409, the same conflict the Studio raises today |
 | AP17 | **Local tools keep their copy.** `pnpm ranker:pull` writes the online boards and plan to `content/authoring/tiers/` (the sprite queue, uma-quest's story sandbox and its `enemies:candidates` read them there), and the authoring backup keeps them. After RK1, the local Studio's board pages show a read-only notice with a link to the Ranker; its sprite tools (desk, field, queue, gates) stay local until the Publish sub-app. **Since P155 the pull mirrors the whole `ranker/` folder** (boards, profiles, plan, the enemy catalog, imports, hints, pictures and archive) into `content/authoring/ranker/`, additively, so the local app and every session on the computer read the live Ranker |
-| AP18 | **Franchise imports stay local, then upload:** `pnpm tiers:import <franchise>` still downloads and cuts the images on this Mac, and `pnpm ranker:push` uploads the new images and lists to `ranker/assets/` and `ranker/imports/`, never overwriting an existing file. Uma art comes from master data |
+| AP18 | **Franchise imports stay local, then upload:** `pnpm tiers:import <catalog-key>` still downloads and cuts the images on this Mac, and `pnpm ranker:push` uploads the new images and lists to `ranker/assets/` and `ranker/imports/`, never overwriting an existing file. Uma art comes from master data |
 | AP19 | **Amended by AP25 (P131):** the outfit split and the new ranking came into RK1 at the owner's word; RK2 is the pass after the ranking (AP36) |
 | AP25 | **Playable Umas ranks every outfit on ten straight tiers, T1 to T10, each an art batch** (P131): schema 2, keys `1`–`9` and `0` for T1–T10, Backspace unranks |
 | AP26 | **Up and down:** one place up or down crosses into the next tier at its edge (`[` `]`, ▲ ▼); a whole-tier step lands next to the boundary (Shift+`[` `]`, ⇈ ⇊) |
@@ -141,22 +141,22 @@ All in project `uma-rpg`, following IN1–IN26, with app id `platform` (IN4's na
 | AP38 | **F on Playable Umas** (P133): Umas not used, after T10, in no batch and not the cast; key `F`; its row starts collapsed |
 | AP39 | **Eleven more sisters** (P133), named by Claude: 110602, 103103, 102602, 104002, 104003, 101602, 100402, 100602, 100603, 104502, 104503. Locked-in defaults stay the main Uma's; Royce and Royce has one outfit, so none; outfits keep their ranks |
 | AP40 | **Landing pages show numbers, not explanations** (P133); the little to know sits behind the (i) |
-| AP51 | **Five more sisters** (P138, P139), named by Claude: the alternates 100403, 103102, 101803, 109302, 107802, so every Uma in the ten batches is one card (100 Umas: 76 characters, 24 sisters; 27 sisters in all). **The base outfit is always the real Uma** (P139): a sister is an alternate outfit, so an owner's default-outfit lock on that outfit goes with it (Maruzensky's, Ines Fujin's); outfits keep their ranks |
+| AP51 | **Five more sisters** (P138, P139), named by Claude: the alternates 100403, 103102, 101803, 109302, 107802, so every Uma in the ten batches is one card (100 Umas: 76 characters, 24 sisters; 27 sisters in all). **The base outfit is always the real Uma** (P139): a sister is an alternate outfit, so an owner's default-outfit lock on that outfit goes with it; outfits keep their ranks |
 | AP52 | **`pnpm ranker:plan`** (P138) rebuilds the bucket's plan as the Ranker does, for a change that went around the API (Claude's profile pushes); the Ranker's scripts run on Windows too |
 | AP36 | **RK2, the pass after your ranking:** lock the ten batches as the art queue, revisit the sisters, point the sprite queue (TA2) at the plan. A later re-rank or a bigger change is a manual pass with Claude |
 
 ## One roster in the Ranker and the albums
 
 The owner, 2026-12-21: "there should be absolutely no folder path locally or in the albums that would still say bosses and
-render GEN heroines." The 200 Heroines are the five boards, 40 each, and none of them is a boss, a lieutenant or guest cast
+render the action RPG catalog heroines." The 200 Heroines are the five boards, 40 each, and none of them is a boss, a lieutenant or guest cast
 (UC60, P258). These calls make the app and the published art say so (P271).
 
 | Id | Call |
 |---|---|
-| AP161 | **The Ranker has five boards and three pages:** UMA, GEN, HSR, WUWA and ZZZ; Relationships, Cyberpunk Parties and Enemies Authoring. The boss, key and regular enemy boards, Cyberpunk's enemy casting (AP103–AP109), Quest casting (AP110–AP116), the two enemy ranking boards (AP127–AP133) and Role rankings are removed, with their routes and their code. An old link opens the Ranker |
+| AP161 | **The Ranker has five boards and three pages:** the five private boards; Relationships, Cyberpunk Parties and Enemies Authoring. The boss, key and regular enemy boards, Cyberpunk's enemy casting (AP103–AP109), Quest casting (AP110–AP116), the two enemy ranking boards (AP127–AP133) and Role rankings are removed, with their routes and their code. An old link opens the Ranker |
 | AP162 | **The plan carries only what is current:** `boards` (`umas`, `npcs`), `identities`, `batches`, `playstyles`, `partyCasts.cyberpunk`, `artTaxonomy`, `enemyAuthoring` and `rankerCanon` without `lanes`. It no longer has `careers`, `enemyCasts`, `enemyRanks` or `partyCasts.quest`. The old files (`boards/*-bosses.json`, `casts/`, `enemy-ranks/`) stay in the private bucket as history; nothing reads them |
 | AP163 | **Portraits are in `ranker/assets/cast/`,** no longer `assets/enemies/`. A saved file with the old prefix still loads and is written back with the new one |
-| AP164 | **Published character art is filed by group:** `character-art/<world>/<uma\|gen\|hsr\|wuwa\|zzz>/<category>/`. The five boards decide the group, parked characters included. `scripts/regroup-art.mjs` does the move: a dry run by default, server-side copies, every copy checked, then the indexes. Human, Elf, Devil and Angel folders are only read, until their old copies are deleted with `--clear` and the owner's yes |
+| AP164 | **Published character art is filed by group:** `character-art/<world>/<uma\|gen\|the space RPG catalog\|the resonator catalog\|the agent catalog>/<category>/`. The five boards decide the group, parked characters included. `scripts/regroup-art.mjs` does the move: a dry run by default, server-side copies, every copy checked, then the indexes. Human, Elf, Devil and Angel folders are only read, until their old copies are deleted with `--clear` and the owner's yes |
 | AP165 | **Uma Enemy Art shows the ranked enemies' albums only.** Its gallery by faction (EA1, EA3, EA4, AP93–AP102) had no picture left and is removed with `/api/enemy-art/games` |
 | AP166 | **A published picture keeps its owner.** Two characters can share a name, so a refresh reads the live albums first, then the name, then the id a file starts with. A picture that a later one replaced isn't listed again |
 | AP167 | **A published picture whose character is in no group is parked.** It moves to `character-art/<world>/parked/<category>/`, which no album reads, and comes back when a board places her. Nothing is deleted for being in no group. |
@@ -186,29 +186,29 @@ snapshot is archived under `ranker/archive/canon/`. Publish changes writes a new
 | AP136 | The Ranker removes the read-only Art Batches tab and count. The private canon snapshot, `plan.batches` and `rankerCanon.artBatches` continue to carry the existing batch data for art workflows and plan readers. |
 | AP137 | **Add relationship** and **Remove** save to the signed-in canon automatically. The browser keeps a draft until the revision-checked write succeeds. A relationship that depends on a pending ranking waits for **Publish changes**. |
 | AP138 | The portrait switcher reads the published Base Art albums by stable actor ID, across the five groups. It prefers Cyberpunk pilot suits, Quest villager bases, and Farm Work. Older approved portraits and the original source fill gaps. The Ranker refreshes its catalog on load without a separate portrait pack publication. |
-| AP139 | UMA, GEN, HSR, WUWA and ZZZ are the Ranker's primary tabs. Each keeps the five main tiers and five DLC tiers. The four new boards start empty, and UMA opens with its existing outfit placements. All five draw from the shared Honkai Impact 3rd and Azur Lane pools. Small portraits carry an origin tag. |
-| AP140 | **Not Using** is a separate view beside Tiers and DLC on each franchise board. Flag individual characters from their cards. An HI3 or AZL flag applies across all five franchise boards and clears only that character's ranked slots. Restoring the character makes them Unranked on all five. Primary-franchise flags apply on the home board. |
+| AP139 | the five private boards are the Ranker's primary tabs. Each keeps the five main tiers and five DLC tiers. The four new boards start empty, and UMA opens with its existing outfit placements. All five draw from the shared the battlesuit catalog and the naval catalog pools. Small portraits carry an origin tag. |
+| AP140 | **Not Using** is a separate view beside Tiers and DLC on each franchise board. Flag individual characters from their cards. An the battlesuit catalog or the naval catalog flag applies across all five franchise boards and clears only that character's ranked slots. Restoring the character makes them Unranked on all five. Primary-franchise flags apply on the home board. |
 | AP141 | Not Using flags and restores save automatically in the signed-in Ranker. The toolbar confirms the cloud save and offers a retry on failure. |
 | AP142 | **Expand source art** opens the original reference in a large viewer on the five boards and Enemies Authoring. Uma outfits use their full-body render when available. Use **2× zoom** for detail and scroll to inspect the full image. |
-| AP143 | Ranking moves auto-save on UMA, GEN, HSR, WUWA and ZZZ. The browser keeps pending moves until the cloud confirms. A move waits for review when its expected source or destination changed elsewhere, and other franchise boards can continue saving. |
-| AP144 | HI3 and AZL character lists on all five franchise boards show candidates with a published Uma Farm portrait first. Each group is alphabetical. The order is independent of the portrait source switcher. |
-| AP145 | Each HI3 and AZL character can hold one ranked slot across the five franchise boards. A pick drops out of every Unranked pool until it is moved to Unranked again. The saved plan uses the same availability rule. |
+| AP143 | Ranking moves auto-save on the five private boards. The browser keeps pending moves until the cloud confirms. A move waits for review when its expected source or destination changed elsewhere, and other franchise boards can continue saving. |
+| AP144 | shared-catalog candidates character lists on all five franchise boards show candidates with a published Uma Farm portrait first. Each group is alphabetical. The order is independent of the portrait source switcher. |
+| AP145 | Each shared-catalog candidates character can hold one ranked slot across the five franchise boards. A pick drops out of every Unranked pool until it is moved to Unranked again. The saved plan uses the same availability rule. |
 | AP147 | Each character in Tiers 1–5 can choose any three other eligible characters across the five boards. A pair has one direction, and any number of characters can pick the same target. Both portrait lists update the **Picked by** count from the current active graph. Existing manual and same-slot picks are editable starting picks. A ranking change can park a pick outside the current tiers while the saved identity stays attached. |
-| AP148 | Relationships uses Tiers 1–5 on UMA, GEN, HSR, WUWA and ZZZ. Both endpoints must be eligible. Saves remove links when either character leaves those tiers. The picker puts the selected character's board first, then the other boards together. Each section sorts by descending **Picked by** count, then by tier and spot. The current graph exports the franchise board IDs as its sections. |
+| AP148 | Relationships uses Tiers 1–5 on the five private boards. Both endpoints must be eligible. Saves remove links when either character leaves those tiers. The picker puts the selected character's board first, then the other boards together. Each section sorts by descending **Picked by** count, then by tier and spot. The current graph exports the franchise board IDs as its sections. |
 | AP149–AP152 | [Cyberpunk Parties](party-casting.md) adds hand-authored parties in five writing waves, one ranked character per franchise board, home systems, leader flags and balance warnings. The private autosave feeds the Story plan's `partyCasts.cyberpunk` section. |
 | AP153–AP155 | [Four official tiers and four DLC tiers](ranker-tiers.md) define the Ranker roster, the relationship and Cyberpunk party cutover, and the Farm Spring portrait source. |
 | AP156–AP158 | [Official authoring handoff](ranker-authoring.md) publishes the Tier 1–4 roster, 40 Cyberpunk parties, and revisioned folders for Art and Story sessions. |
 | AP159 | [Enemies Authoring](enemy-authoring.md) shares the canon 90 enemy slots across Farm, Quest and Cyberpunk, with local albums. |
-| AP160 | Author one Nikke enemy ranking for all three games, with a searchable shortlist, full source art and autosaving Won’t Rank flags. |
+| AP160 | Author one the regular-enemy catalog enemy ranking for all three games, with a searchable shortlist, full source art and autosaving Won’t Rank flags. |
 
-The Franchises view gives each crossover pool its own page. Open a character there to choose a rank on UMA, GEN,
-HSR, WUWA or ZZZ, or to mark her Not Using. The source pages use the same revisioned placements, flags and restore
+The Franchises view gives each crossover pool its own page. Open a character there to choose a rank on UMA, the action RPG catalog,
+the space RPG catalog, the resonator catalog or the agent catalog, or to mark her Not Using. The source pages use the same revisioned placements, flags and restore
 controls as those boards. Their older enemy source boards are retired (AP161).
-Granblue Fantasy includes Relink. Arknights includes Endfield. Princess Connect! Re:Dive follows the Japanese playable
+the fantasy catalog includes Relink. the operator catalog includes the operator catalog. the legacy guest catalog follows the Japanese playable
 roster. The three new pools contain one entry per verified female identity, with an original portrait and art reference.
 On franchise pages, Original rarity sorts the visible list highest first and Name sorts alphabetically.
 Verified base rarity comes from the optional private `catalog/source-rarities.json` index by stable Ranker ID.
-Entries with no verified rarity appear last in the rarity sort. Endfield compact lists keep the portrait while the
+Entries with no verified rarity appear last in the rarity sort. the operator catalog compact lists keep the portrait while the
 character card and expanded art viewer start with the larger operator illustration.
 
 Use `pnpm ranker:push-crossovers` to verify the source catalogs and exact image bytes, then run it with `--apply`
@@ -230,7 +230,7 @@ Current gallery (P218): Farm and Cyberpunk universe pictures appear beside maste
 | Id | Call |
 |---|---|
 | AP20 | **CA1 moves uma-quest's Album here, laid out by the Ranker** (AP32: the ten batches in order, each Uma and sister in ranking order, then the unranked): **Adult travelers** (each one's standing baseline stills, all twelve battle keys put together as the fight draws them, and her ten faces) and **Every Uma** (272 outfits by name, searchable, each with her portrait, bust, face, glass window, chibis A and B, and her character's face and four dresses). The code is copied from uma-quest at a recorded commit; the art is read at run time, hash-checked and kept on the device |
-| AP21 | **The stands are full size, but waist up** (corrected by AP49): `outfit-portraits` and `character-dresses` and the chibis come from GameTora and the wiki at 512 px, the size of the originals (`scripts/assets/.cache`, 272 stands, 540 dresses, 536 chibis). The stand is a waist-up 3D render, so no picture showed an outfit head to toe until CA3 |
+| AP21 | **The stands are full size, but waist up** (corrected by AP49): `outfit-portraits` and `character-dresses` and the chibis come from the upstream catalog and the wiki at 512 px, the size of the originals (`scripts/assets/.cache`, 272 stands, 540 dresses, 536 chibis). The stand is a waist-up 3D render, so no picture showed an outfit head to toe until CA3 |
 | AP22 | **CA2 adds what the Album doesn't show:** each outfit's chibi sprite set (`outfit-sprites`, played by action and facing, frame by frame); each character's support card art (`support-card-art`, by the card's `characterId`); and, for an adult traveler, her authoring inputs (the master data portrait and chibi, her approved chibi sprite, the shared references) with her source-art release (batch, date, approval, file count and hashes, from its manifest). The tar archives themselves aren't unpacked |
 | AP41 | **Every Uma in the Ranker's order** (P135): T1 to T10, each outfit by her place, then the unranked, then F collapsed; a sister by her own name and profile; Every Uma is the first tab |
 | AP42 | **The order is fresh on every load:** `/api/art/order` reads the Ranker's files in the bucket and master data, through the shared tier model |
@@ -240,7 +240,7 @@ Current gallery (P218): Farm and Cyberpunk universe pictures appear beside maste
 | AP46 | **Support cards:** her character's cards, SSR first, with their art; a sister's page lists her sister's |
 | AP47 | **Source art:** an adult set's release record from the master bucket's `source-art/` (release, approval, revision, personality, files, archive); archives never unpacked |
 | AP48 | **The inputs:** her master data portrait and chibis, her approved chibi sprite, and the shared references (counted, inside the archive) |
-| AP49 | **Full body** (CA3, P137): GameTora's full-body 3D render, head to toe, joins master data as `outfit-renders` (uma-data 1.5.0): 768×1024, transparent, lossless, every outfit. It's the first picture on an outfit's page. The still only: the idle animation stays out (your call) |
+| AP49 | **Full body** (CA3, P137): the upstream catalog's full-body 3D render, head to toe, joins master data as `outfit-renders` (uma-data 1.5.0): 768×1024, transparent, lossless, every outfit. It's the first picture on an outfit's page. The still only: the idle animation stays out (your call) |
 | AP50 | **No game reads it:** older uma-data parsers skip an unknown family, so the games stay pinned where they are; uma-quest's adult travelers take it as an authoring input |
 | AP73 | **CA4 puts an Uma's universe looks on her own page** (P162): a "Universes" section under her full-body render, universe by universe (its style, count, revision and publish date), each look a card that opens full size. Never on a sister's page, and her tiles count her looks. There is no separate tab (the owner: "visible on a per-uma basis, on the same menu that shows the full uma input data") |
 | AP74 | **The looks live in the app's own bucket,** `gs://uma-platform-content/art/universes/<universe>/`: an `index.json` and `images/<look>.<16 hex>.png`, the approved PNG byte for byte, so the published hash is the approved hash. Not master data (it stays neutral), not uma-art, not git |
@@ -300,7 +300,7 @@ both Uma Cyberpunk and Uma quest will have though." Live at https://uma-platform
 | SH2 | The cloud and the deploy: `infra/bootstrap.sh`, `deploy-app.yml`, the isolation checks, live | Claude | M | SH1 ✓, your go ✓, your console entries ✓ | **Done** (P130) |
 | RK1 | Uma Ranker: every board online, Playable Umas per outfit on ten tiers, sisters, the bucket store, `ranker:seed`, `ranker:push`, `ranker:pull`, the Studio's boards retired | Claude | L | SH2 ✓ | **Done** (P131) |
 | RK2 | The pass after your ranking: lock the ten batches as the art queue, revisit the sisters, TA2 reads the plan | Claude | M | RK1 ✓, your ranking | After your ranking |
-| EC1 | Uma Cyberpunk's enemy casting: the page, the casting file and route, the plan's `enemyCasts`; with the enemy boards on SS, S and F, Azur Lane's whole roster, Punishing: Gray Raven removed and Honkai Impact 3rd cleaned up | Claude | M | RK1 ✓, your ask ✓ | **Done** (P192–P196) |
+| EC1 | Uma Cyberpunk's enemy casting: the page, the casting file and route, the plan's `enemyCasts`; with the enemy boards on SS, S and F, the naval catalog's whole roster, the retired frame catalog removed and the battlesuit catalog cleaned up | Claude | M | RK1 ✓, your ask ✓ | **Done** (P192–P196) |
 | CA1 | Uma Character Art: uma-quest's Album moved here, laid out by the Ranker | Claude | M | SH2 ✓, RK1 ✓ | **Done** (P135) |
 | CA2 | Chibi sprite sets, support card art, authoring inputs and source-art releases | Claude | M | CA1 ✓ | **Done** (P136) |
 | CA3 | Full body: the 3D render as master data's `outfit-renders`, shown in Character Art | Claude | S | CA2 ✓, your ask ✓ | **Done** (P137) |

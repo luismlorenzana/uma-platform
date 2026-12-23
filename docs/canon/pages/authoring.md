@@ -150,7 +150,7 @@ A game can ship a closed slice of a book before ChatGPT's whole run lands. It's 
 
 | Book | Slice tool | Receipts today |
 |---|---|---|
-| Uma Farm | `farm/book/kit/nb2-slice.mjs` | Four accepted: `lw3-danjin`, `lw-team-01-w134`, `lw-release-1`, `lw-team-01-personal-endings` |
+| Uma Farm | `farm/book/kit/nb2-slice.mjs` | Four accepted: one individual slice, `lw-team-01-w134`, `lw-release-1`, `lw-team-01-personal-endings` |
 | Uma Quest | `quest/book/kit/qs1-slice.mjs` (QN40; the lock in Part F) | Five accepted: `elarion`, `elarion-phalaenopsis`, `elarion-mirrorgate`, `elarion-mirrorgate-hall-native-combat`, `elarion-aldenmark-broadscar-quillbank` |
 | Uma Cyberpunk | `cyberpunk/book/kit/uc43-slice.mjs` (CN51; the lock in U0) | `gh8c-almond-eye`, superseded by the accepted UC43. Additions to UC43 come back in `kit/handback/` |
 

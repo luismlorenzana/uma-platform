@@ -3,11 +3,11 @@ import { RANKER_SLOT } from './ranker-bands.js'
 import type { Franchise } from './model.js'
 
 export const FRANCHISE_RANKINGS = [
-  { id: 'uma', source: 'uma', label: 'UMA' },
-  { id: 'gen', source: 'genshin', label: 'GEN' },
-  { id: 'hsr', source: 'hsr', label: 'HSR' },
-  { id: 'wuwa', source: 'wuwa', label: 'WUWA' },
-  { id: 'zzz', source: 'zzz', label: 'ZZZ' },
+  { id: 'uma', source: 'uma', label: 'Group 1' },
+  { id: 'gen', source: 'genshin', label: 'Group 2' },
+  { id: 'hsr', source: 'hsr', label: 'Group 3' },
+  { id: 'wuwa', source: 'wuwa', label: 'Group 4' },
+  { id: 'zzz', source: 'zzz', label: 'Group 5' },
 ] as const
 
 export const CROSSOVER_FRANCHISES = ['hi3', 'azurlane', 'granblue', 'arknights', 'priconne'] as const
@@ -76,20 +76,20 @@ export function validateFranchiseRankings(state: CanonState, entries: ReadonlyMa
     const entry = entries.get(id)
     if (!entry || !isCrossoverFranchise(entry.franchise)) throw new Error('Shared exclusions only accept crossover characters.')
   }
-  for (const { id: board, source } of FRANCHISE_RANKINGS) {
+  for (const { id: board, source, label } of FRANCHISE_RANKINGS) {
     const sources = board === 'uma' ? CROSSOVER_FRANCHISES : franchiseSources(board)
     const slots = Object.entries(state.franchiseRankings?.[board] ?? {})
     for (const [slot, pick] of slots) {
       const entry = pick && entries.get(pick)
       if (!pick || !entry || !sources.some((source) => source === entry.franchise) || sharedExcluded.has(pick) ||
           (board === 'uma' && state.slots.uma[slot as CanonSlot])) {
-        throw new Error(`A ${board.toUpperCase()} ranking pick has an ineligible franchise, is excluded or occupies a reserved spot.`)
+        throw new Error(`A ${label} ranking pick has an ineligible franchise, is excluded or occupies a reserved spot.`)
       }
     }
     const ranked = new Set(slots.map(([, pick]) => pick))
     for (const id of state.franchiseExcluded?.[board] ?? []) {
       if (board === 'uma' || entries.get(id)?.franchise !== source || ranked.has(id)) {
-        throw new Error(`A ${board.toUpperCase()} exclusion has an ineligible franchise or is already ranked.`)
+        throw new Error(`A ${label} exclusion has an ineligible franchise or is already ranked.`)
       }
     }
   }
