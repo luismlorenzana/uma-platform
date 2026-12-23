@@ -1,8 +1,16 @@
 # Heroine identities
 
-UC73 establishes the shared roster for Uma Farm, Uma Quest and Uma Cyberpunk. [Revision 2](../heroines.json) covers all
-200 active souls. UC74 replaces seven display names with original Uma names. Their soul IDs, personality keywords, and
-placements carry forward from revision 1.
+The [shared roster](../heroines.json) gives the 200 active Heroines of Uma Farm, Uma Quest and Uma Cyberpunk their own Uma identities, display names and personality keywords.
+
+## Original art and story
+
+**Every story and every artwork in Uma canon must be conceived independently for Uma, without external creative references (UC75).** The rule covers new work, revisions, stand-ins and every existing piece a session proposes to reuse.
+
+- Build characters, dialogue, scenes, settings and plots from Uma's own worlds and the owner's Uma brief.
+- Design faces, silhouettes, outfits, motifs, settings and compositions from original Uma concepts. Use only independently conceived Uma material as a creative reference.
+- Apply the same standard to briefs, prompts, references, drafts and reviews. Before reusing a piece, confirm that it meets the rule. Set it aside until its originality is established or author an original replacement.
+
+Names, soul IDs, tiers and slots identify and organize the roster. Visual and story concepts come from the Uma canon and the original Uma brief.
 
 ## Who belongs in the first roster
 
@@ -15,7 +23,7 @@ active casts. The 200 slots in the verified plan hold 200 distinct souls. All th
 | Field | Rule |
 |---|---|
 | Soul ID | Issue a random `soul-` UUID once. Use it for the same soul across worlds and outfits. Keep the ID if she leaves an active placement. |
-| Display name | Use a name authored for Uma. Reuse an existing book name when its original authorship is established. A label carried in a working cast register can also be a source reference. Take disputed names or identities to the owner before assigning the ID in canon. |
+| Display name | Use a name authored for Uma. Reuse a book name whose Uma authorship is established. Take disputed names or identities to the owner before assigning the ID in canon. |
 | Personality keywords | Use two to five brief traits from original Uma characterization or write fresh ones in the canon's direction. |
 
 A rerank changes placement. Story, art and saves use the soul ID for identity. Books keep authorship of their existing cast,
@@ -28,6 +36,4 @@ has `id`, `displayName` and `keywords`. Keep the roster ordered by soul ID. The 
 revision and the soul's group, tier and slot. Its five groups appear as Group 1 through Group 5. The export checks the two
 documents together before handing their data to a reader.
 
-The crosswalk is stored in private Ranker cloud storage outside the mirrored prefix. An agent needs advance, explicit,
-scope-specific owner approval to read its rows. This is an agent conduct rule. The
-[cutover runbook](../../platform-app/roster-identity.md) records the audit and the active consumers.
+Story and Art Authoring take names, soul IDs and placements from the neutral canon feed. Use the canon and the book's original creative material to develop each Heroine.

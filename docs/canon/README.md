@@ -7,6 +7,8 @@
 **Private.** uma-platform is a private repo, and it stays private while the canon is in it. The public repos get paths
 and call ids only, never a line from these pages.
 
+The [original art and story rule](pages/heroines.md#original-art-and-story) applies to every session, every new work and every existing piece proposed for reuse (UC75).
+
 ## What's here
 
 | Path | What it is |

@@ -265,9 +265,11 @@ ${b.links.map((l) => '- **Link:** `' + l.path + '` → `' + l.target + '/`: ' + 
 
 > **Read before any new packet.** The three story books share one canon. Its home is \`uma-platform/docs/canon/\` (UC59),
 > linked here as \`content/canon/\`; a copy is in this folder's \`canon/\`, or read it at http://127.0.0.1:4327.
-> 18–22 December 2026: UC1–UC72 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
+> UC1–UC75 ([all calls](canon/calls.html)). This page lists what this book still has to carry.
 
 ## Shared by every book
+
+**Original art and story (UC75).** Conceive every piece for Uma without external creative references. Apply the [same rule](canon/heroines.html#original-art-and-story) to every new work, revision and existing piece proposed for reuse.
 
 One cast (UC3), one party list (UC4), one web (UC5) with a relationship route for every Heroine (UC37) and
 consistent adult portrayals in text and art (UC68); the Prism (UC36) and the one truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35); one enemy roster of 90 slots, Queen,

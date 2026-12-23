@@ -93,6 +93,8 @@ review indexes can still use earlier labels. Check their revision before treatin
 
 ## How a packet runs
 
+Every brief and review applies [UC75](../canon/pages/heroines.md#original-art-and-story). Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
+
 ```text
 the owner says what they want
 →  the book's session updates the registers and writes one packet: README.md (what and how), prompt.md (paste this)

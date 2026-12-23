@@ -1,6 +1,6 @@
-# All calls · UC1–UC74
+# All calls · UC1–UC75
 
-> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), what the rebuild needed settled (UC63–UC68), what its designs brought in (UC69–UC72), and one identity and name for each Heroine (UC73, UC74).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
+> **Status: second pass, 18 December 2026, with the owner's smaller notes (UC44–UC47), their heat note (UC48), their cleanup (UC49, UC50), the wiring (UC51), one slice rule (UC52), review ownership (UC53), the owner's notes to the three games on 21 December (UC54–UC58), the canon's home (UC59), one roster in five groups (UC60), how each book sounds (UC61), stand-in stories (UC62), what the rebuild needed settled (UC63–UC68), what its designs brought in (UC69–UC72), one identity and name for each Heroine (UC73, UC74), and independent creation for all art and story (UC75).** UC1–UC27 were the first pass. UC28–UC43 carry the owner's first notes: one
 > enemy roster, the Farm's elemental battles, two halves on one calendar, romance that powers battle, one rule for the
 > player, the Prism, the Heroines’ relationship routes, and one authoring layout for every book. A replaced call stays listed with
 > what replaced it. Every call is decided and open to change; each story session carries it in its next packet. "UC" is
@@ -172,7 +172,7 @@ own voice that any Heroine can use, marked on her page, and replaced when hers l
 
 | Call | What it says |
 |---|---|
-| **UC62** | **Every Heroine has a stand-in story until hers is written.** Each game has one complete road, from her opening to her ending, in its own voice (UC61), with her talks, perks and calendar moments, plus stand-ins for party chapters and foes. Courtship scenes and dates follow UC10 and UC68. It keeps every line (UC10, UC48) and the player rule (UC35). It says nothing only she would say: no history, family, job or tie that isn't in her data. Her page marks it as a stand-in. An accepted piece of her own replaces the matching piece, and nothing already earned is taken away (UC55). A stand-in is never accepted story: it needs no receipt, counts toward no book, and the owner may play it, judge it and use it as a model for the real one. Stand-ins are original text with no names from any franchise, so they may live in this repo's git |
+| **UC62** | **Every Heroine has a stand-in story until hers is written.** Each game has one complete road, from her opening to her ending, in its own voice (UC61), with her talks, perks and calendar moments, plus stand-ins for party chapters and foes. Courtship scenes and dates follow UC10 and UC68. It keeps every line (UC10, UC48) and the player rule (UC35). It says nothing only she would say: no history, family, job or tie that isn't in her data. Her page marks it as a stand-in. An accepted piece of her own replaces the matching piece, and nothing already earned is taken away (UC55). A stand-in is never accepted story: it needs no receipt, counts toward no book, and the owner may play it, judge it and use it as a model for the real one. Stand-ins use original Uma text and names conceived for Uma (UC75) |
 
 ## What the rebuild needed settled (21 December)
 
@@ -212,7 +212,13 @@ QN26, W129-3 and CN43 ([calendar and bond rules](release.md#calendar-and-bond-ru
 | Call | What it says |
 |---|---|
 | **UC73** | **One original in-world identity per Heroine.** The [shared roster](heroines.md) gives each soul an opaque ID, a display name and a few original personality keywords. The ID follows her through all three games and all her outfits. Ranker placements keep tier and slot separately and use Group 1 through Group 5 downstream. Edition 1 covers the 200 Tier 1–4 souls. |
-| **UC74** | **Seven display names were corrected in canon roster revision 2.** The revision retained the roster’s soul IDs, personality keywords, placements and cast memberships. |
+| **UC74** | **Use original Uma display names.** Use the canon roster's current display name for each soul. A display name change preserves the soul ID, personality keywords, placement and cast membership. |
+
+## Original art and story
+
+| Call | What it says |
+|---|---|
+| **UC75** | **Every Uma artwork and story is independently conceived for Uma, without external creative references.** This is the [standard for canon work](heroines.md#original-art-and-story) in Farm, Quest and Cyberpunk. It applies to every brief, prompt, draft, revision, stand-in and existing piece proposed for reuse. Work from Uma's own canon, original creative material and the owner's Uma brief. Confirm the standard before carrying any work forward. |
 
 ## Next to settle with the owner
 
