@@ -54,7 +54,6 @@ Inside every book:
 
 | Folder | Holds | Who writes it |
 |---|---|---|
-| `calls.md` | The owner's decisions for this book, numbered | The book's session |
 | `bibles/` | The world in prose | The book's session, or an accepted packet |
 | `registers/` | The world as data: heroines, parties, enemies, places, the plan | The book's session; frozen while a run is open |
 | `kit/` | The gate, the base builder, the slice tool, reading sheets | The book's session |
@@ -71,7 +70,6 @@ them; `BOOK.json` maps them.
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **Session** | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
-| **Calls** | `farm/book/calls.md` (W) | `quest/book/calls.md` (QN) | `cyberpunk/book/stories/bibles/edition-direction.md` (CN) |
 | **Text** | `text/home`, `text/chapters`, `text/world`, `text/foes.json` | `text/`, and the first direction's live files at the root | `stories/chapters`, `stories/worlds`, `relationships` |
 | **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs`, `rl-check.mjs`, `uc43-check.mjs` |
 | **Slice tool** | `kit/nb2-slice.mjs` | `kit/qs1-slice.mjs` | `kit/uc43-slice.mjs` |
@@ -97,7 +95,7 @@ review indexes can still use earlier labels. Check their revision before treatin
 
 ```text
 the owner says what they want
-→  the book's session writes calls, registers and one packet: README.md (what and how), prompt.md (paste this)
+→  the book's session updates the registers and writes one packet: README.md (what and how), prompt.md (paste this)
 →  ChatGPT runs it to the end, over as many sessions as it takes, writing in work/ and text/
 →  the gate runs with --partial during the run and --all at the end
 →  ChatGPT hands back: handback/ with a progress log, its own review and the gate's output

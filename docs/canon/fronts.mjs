@@ -7,7 +7,7 @@ const content = process.argv[2] ?? storyContent()
 const BUCKET = 'gs://uma-platform-authoring/authoring'
 const books = {
   farm: {
-    title: 'Uma Farm', session: 'Uma Farm Story', book: 'farm/book', calls: 'farm/book/calls.md',
+    title: 'Uma Farm', session: 'Uma Farm Story', book: 'farm/book',
     roles: {
       bibles: ['farm/book/bibles'], registers: ['farm/book/registers'], kit: ['farm/book/kit'], packets: ['farm/book/packets'],
       text: ['farm/book/text'], archives: ['farm/book/archives'],
@@ -26,7 +26,7 @@ const books = {
     state: 'Re-pinned to the canon on 18 December (W131). Lanternwell\'s first release (teams 1–10, W134) is accepted and live. Next is the two-party release (UC58): teams 1 and 2, handed back on 21 December. Team 2\'s five endings wait for a review; the daily dates need no canon change (UC57). NB2, the whole book, goes on.',
   },
   quest: {
-    title: 'Uma Quest', session: 'Uma Quest Story', book: 'quest/book', calls: 'quest/book/calls.md',
+    title: 'Uma Quest', session: 'Uma Quest Story', book: 'quest/book',
     roles: {
       bibles: ['quest/book/bibles'], registers: ['quest/book/registers'], kit: ['quest/book/kit'], packets: ['quest/book/packets'],
       text: ['quest/book/text'], archives: ['quest/book/archives'],
@@ -41,10 +41,10 @@ const books = {
     links: [{ path: 'quest/stories', target: 'quest/book', reader: "uma-quest's tools/story-delivery, the Quest Story Sandbox, uma-farm's import-pack, uma-cyberpunk's import-cast and uma-platform's Story app all read content/quest/stories" }],
     archives: { path: 'quest/archives', holds: 'library-passes/: QW1–QW4\'s packets, prompts, reviews, reports, the game handover and its reply, the two intakes, and their gates. The book\'s own snapshots are in quest/book/archives/' },
     move: 'Moved on 18 December 2026 (UC49); quest/stories is a link to it. QS1 sorted its inside the same day (kit/moves/): the canon\'s registers, kit, packets and text in their folders, the first direction\'s live files at the root.',
-    state: 'Five slice receipts are accepted, Mirrorgate and Aldenmark\'s first four parties among them. Next is the two-party release (UC58): Tuskbridge and Ribbonlock, handed back on 21 December. Ten openings wait for a review; the daily dates need no canon change (UC57). Calls QN13–QN51.',
+    state: 'Five slice receipts are accepted, Mirrorgate and Aldenmark\'s first four parties among them. Next is the two-party release (UC58): Tuskbridge and Ribbonlock, handed back on 21 December. Ten openings wait for a review; the daily dates need no canon change (UC57).',
   },
   cyberpunk: {
-    title: 'Uma Cyberpunk', session: 'Uma Cyberpunk Story', book: 'cyberpunk/book', calls: 'cyberpunk/book/stories/bibles/edition-direction.md',
+    title: 'Uma Cyberpunk', session: 'Uma Cyberpunk Story', book: 'cyberpunk/book',
     status: 'cyberpunk/book/status.json',
     roles: {
       bibles: ['cyberpunk/book/stories/bibles'], registers: ['cyberpunk/book/registers', 'cyberpunk/book/stories/casting.json'],
@@ -63,7 +63,7 @@ const books = {
     links: [{ path: 'cyberpunk-edition', target: 'cyberpunk/book', reader: "the game's scripts/story/edition.ts --dir default, until GH8 reads BOOK.json" }],
     archives: { path: 'cyberpunk/archives', holds: 'edition-428/ (the edition before the re-cut), restructure-kit/ (RS1 and the four-act era\'s tools), fa4-9191582930b9/, rw-retired/. The held plan canon/moves/2026-12-18-uc43-archive.json adds four-pillars/, four-pillars-handoff.json and four-act/ (cyberpunk/stories), with links, once no ChatGPT process holds them' },
     move: 'Moved on 18 December 2026, after the game reported GH6 phase B and GH7 live (plan canon/moves/2026-12-18-uc43.json); cyberpunk-edition is a link to it, and its finished packets are in book/archives/packets/.',
-    state: 'UC43, the sync, was accepted on 20 December and is live. Next is the two-party release (UC58): the Awning Line and the Landings, handed back on 21 December. Nine endings wait for a review; the daily dates need no canon change (UC57). Calls CN1–CN54.',
+    state: 'UC43, the sync, was accepted on 20 December and is live. Next is the two-party release (UC58): the Awning Line and the Landings, handed back on 21 December. Nine endings wait for a review; the daily dates need no canon change (UC57).',
   },
 }
 const sync = {
@@ -191,7 +191,7 @@ for (const [game, b] of Object.entries(books)) {
     schema: 1, game, title: b.title, session: b.session, updated: '2026-12-21',
     book: { now: b.book, standard: `${game}/book`, move: b.move },
     front: { readme: `${game}/README.md`, canon: `${game}/CANON.md`, canonCopy: `${game}/canon` },
-    calls: b.calls, ...(b.status ? { status: b.status } : {}), roles: b.roles, gates: b.gates, sandbox: b.sandbox,
+    ...(b.status ? { status: b.status } : {}), roles: b.roles, gates: b.gates, sandbox: b.sandbox,
     canon: 'uma-platform/docs/canon/ (UC59; linked at content/canon/)',
     publish: { game: b.game, snapshot: `${BUCKET}/${game}-story/`, tool: 'node content/canon/snapshot.mjs ' + game + ' <what>' },
     live: b.live, links: b.links, archives: b.archives,
@@ -234,8 +234,7 @@ for (const [game, b] of Object.entries(books)) {
 
 | Role | Today |
 |---|---|
-| **Calls** | \`${b.calls}\` |${b.status ? '\n| **Status** | `' + b.status + '` |' : ''}
-| **Bibles** | ${r(b.roles.bibles)} |
+${b.status ? '| **Status** | `' + b.status + '` |\n' : ''}| **Bibles** | ${r(b.roles.bibles)} |
 | **Registers** | ${r(b.roles.registers)} |
 | **Packets** | ${b.roles.packets.length ? r(b.roles.packets) : b.noPackets} |
 | **Text** (what the game imports) | ${r(b.roles.text)} |

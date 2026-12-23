@@ -95,7 +95,6 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 | Role | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **The book** | `farm/book/` (moved at W131) | `quest/book/` (moved at UC49) | `cyberpunk/book/` (moved at UC43) |
-| **Calls** | `farm/book/calls.md` (W116 on; W1–W115 in `farm/archives/old-book/candidates/fx/world.md`) | `quest/book/calls.md` (QN13 on; earlier calls in the bibles: ND, R, P, A, QR, QN) | `cyberpunk/book/stories/bibles/edition-direction.md` (CN) |
 | **Bibles** | `book/bibles/` | `book/bibles/` | `stories/bibles/` |
 | **Registers** | `book/registers/` (the reading sheets in `book/kit/sheets/`) | `book/registers/` (the canon's: kingdoms, roster, parties, Heroines, the Crownwheel); the first direction's `setting.json`, `world.json`, `tags.json`, `relationships.json`, `counts-notes.json` and `game/` stay live at the root | `registers/`, `stories/casting.json` |
 | **Kit** | `book/kit/` | `book/kit/` (gate `qs1-check.mjs`) | `kit/` (gates `ne-check`, `rl-check`, `uc43-check`) |
