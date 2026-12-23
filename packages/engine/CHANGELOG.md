@@ -5,7 +5,7 @@
 ### Patch Changes
 
 - Sound is switched off in every game until `SOUND_ON` says otherwise: nothing plays, nothing is downloaded, and no control shows. A screen that makes its own sounds reads `useNext().hasSound`, and an extension's `layers` gets `about.hasSound`.
-- Whatever a screen asks for, portrayal eligibility governs requests for relationship artwork (UC68). `versions.json` names uma-server 0.3.1. A game's battle extension can name its own fight for a story's word (`fights`).
+- `versions.json` names uma-server 0.3.1. A game's battle extension can name its own fight for a story's word (`fights`).
 
 ## 0.3.0
 

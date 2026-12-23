@@ -36,8 +36,7 @@ at once: no waiting, no network, never an error. The frames are the engine's `AR
 | Option | What it does |
 |---|---|
 | `mark: false` | Hides the "stand-in" tag in the corner. Figures on nothing and effects never carry it |
-| `known(id)` | Her two colours, which people she is, and `courtshipRestricted`, asked once for everyone |
-| `courtshipRestricted` | Applies the same eligibility to artwork and the art queue. Relationship art requests for a restricted portrayal use a shared scene. |
+| `known(id)` | Her two colours and peoples, asked once for everyone |
 | `placeOf(id)` | A place's kind. One of `PLACE_KINDS` decides; a book's own word (`work`, `hollow`) is used when the id says nothing. `saysPlace(id)` tells you which ids don't |
 | `foe: true` | A portrait or face of a named foe who isn't written as one of the 90 |
 | `backdrop` | The layer gives portraits as cut-outs, to stand in a scene. `true` puts her on her game's card; `standIn` alone does that unless told `false` |

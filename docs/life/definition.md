@@ -569,7 +569,7 @@ something (UC10).
 | **A date's play** | Whatever your hands are doing | Seven small sets, one for each kind | `play.<kind>` | As you play |
 | **Her move** | Everything else goes still | The music thins to one instrument | `hush` | As long as you like |
 | **The door** | It closes. The light stays on | A latch, then rain, or the ship | `door.close` | 1.5 s |
-| **A tier** | Light pours into her frame and the mark sets. When courtship content is unavailable, the marks end at Trusted. | The game's own chord | `tier` | 6 s, skippable |
+| **A tier** | Light pours into her frame and the mark sets. | The game's own chord | `tier` | 6 s, skippable |
 | **A festival, at dusk** | Everyone's lights at once | The whole crowd takes a breath | `festival.dusk` | 3 s |
 
 **If only six can be first:** `day.turn`, `visit.lands`, `light.1` to `light.4` (one sound, four pitches), `hush`, `tier`, and
@@ -581,7 +581,7 @@ evening's piece with everything taken out but one instrument.
 - **iPhone web apps can't buzz,** so sound and motion do that job.
 - **Reduce motion** turns moves into fades and keeps every sound. Nothing in the bond half is ever timed against you: the
   plays wait.
-- **Settings:** Watch it instead, a softer fade, and text size. The pack’s eligibility policy gates courtship.
+- **Settings:** Watch it instead, a softer fade, and text size.
 
 ## The rules that never bend
 
@@ -686,16 +686,16 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF23** | Any woman you haven't met can be on tomorrow's map, if you ask around |
 | **LF24** | One director picks every moment, and repeats nothing while something new fits |
 | **LF25** | Three times makes a tradition |
-| **LF26** | Watch it instead and a softer fade are settings in all three games. Courtship follows pack approval |
+| **LF26** | Watch it instead and a softer fade are settings in all three games |
 | **LF27** | No chapter unlocks the bond half. The calendar, the book and her page are open from the first evening, and the first supper is by minute eight |
 | **LF28** | Life owns the Farm's desk, where the Mayor's daytime work shows up. The Farm's RPG supplies it |
 | **LF29** | In Cyberpunk, you're a voice on her night channel until the ship reaches her. Met and Friend can happen there; Trusted waits for her to come aboard. It needs two rows of the canon changed (below) |
 | **LF30** | Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn |
 | **LF31** | Each word of the system is said once by somebody in the world, the first time it does something |
-| **LF32** | Life enforces current relationship content eligibility (UC68) across packs and saves. Where courtship content is unavailable, the bond stops at Trusted. Life offers no courtship, date, evening out, night, outing for two, flirting or soft day, and no line that hints at one. A save that says otherwise is put right. Where her story isn't written, her page and the book say so, and nobody offers to introduce her |
+| **LF32** | Where her story isn't written, her page and the book say so, and nobody offers to introduce her |
 | **LF33** | Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing |
 | **LF34** | What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore |
-| **LF35** | True Love opens her ending at once, with nothing more to fill (UC56). A road with a courtship in it is a romance from its first scene, so where courtship is unavailable none of it is offered |
+| **LF35** | True Love opens her ending at once, with nothing more to fill (UC56). |
 
 ## What the canon took
 

@@ -85,16 +85,13 @@ Each game has two packs, one per layer. A pack is a manifest (`Pack`) and its pa
 gets it, made out to her: her id in the cast, the questions, the facts and the pictures. Hers takes over piece by piece. Everyone
 with a `person/<id>` piece and a `party` can then be met.
 
-- **The pack records explicit courtship approval.** The `eligibility/stand-in` piece lists approved identities and the shared pieces available while review is pending. A missing or unreadable policy grants no borrowing or courtship. A drawing layer reads `about.restrictsCourtship(id)` before choosing relationship art.
-- **Both content layers apply the same approval** (UC68). A portrayal still awaiting review can reach Trusted. Courtship, dates, endings, their rewards, and relationship art require approval.
-
 | Kind | Shape | Ids |
 |---|---|---|
 | `scene` | `Scene` | Everything played as dialogue |
 | `line` | `Line`: one line in her voice | `heroine/<id>/perk/<friend, trusted, dating or true-love>` (`perkPiece` builds it) |
 | `person`, `place`, `foe` | `Person`, `Place`, `Foe` | `person/<id>`, `place/<id>`, `foe/<slot>` |
 | `date` | `DateCard`: what the calendar offers. A card, never a scene | `heroine/<id>/date/<n>` |
-| `eligibility` | `CourtshipEligibility`: approved identities and shared scenes | `eligibility/stand-in` |
+| `eligibility` | `CourtshipEligibility`: Shared-scene metadata | `eligibility/stand-in` |
 
 Need another kind? Declare it, and it's checked and typed like the rest:
 

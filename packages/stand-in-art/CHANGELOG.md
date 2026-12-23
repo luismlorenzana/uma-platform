@@ -16,7 +16,6 @@
 
 ### Patch Changes
 
-- The art layer enforces the current relationship content eligibility (UC68): callers cannot get a restricted picture on a date, at a wedding, in swimwear or in sleepwear, from `standIn`, the engine's layer or a sprite set, and the art queue never asks for one. Only a short list of shared moments stays as asked; anything else is an evening with everyone. They keep endings of their own.
 
 ## 0.2.0
 
@@ -26,7 +25,6 @@
 
 - Music and sounds, at `/sound`: every moment the three RPG definitions and the relationships design name, a tune a game in the key its RPG chose, and music in layers that join on the beat. `createStandInSounds(game)` is the engine's sound index with its reader.
 - `createStandIns` gives portraits as cut-outs, for uma-engine 0.2.0's scenes, and goes straight into an extension's `art`.
-- Portrayal eligibility applies to relationship artwork in the renderer and the queue.
 - Ids are read the way the live books write them: `arclight-outer-lieutenant-3`, `iron-horde-herald`, `radiance-coven-lieutenant-1`. `placeOf` lets a game say what a place is.
 
 ## 0.1.0

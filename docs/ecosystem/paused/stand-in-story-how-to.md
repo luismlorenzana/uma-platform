@@ -23,7 +23,6 @@ to its end.
 | **A bug in the contract** | The page says `perk/trueLove`, but `isPieceId` takes lowercase only, so `parsePart` refuses the whole part. I ship `perk/true-love`, like the tier |
 | **`heroine/anyone`** | Could the stand-in layer fall back to it when a Heroine has no part of her own? Then `--roster` isn't needed, and a pack is 130 KB instead of 24 MB. Her four friends would then be `person/ally1`–`ally4` (invented names), unless you swap in her party |
 | **`when: 'tier/dating'`** | Please answer it from the tiers her scenes earned, for the Heroine whose scene it is, true at that tier or past it. Until then I leave facts (`fact/<id>.dating`), which an authored scene wouldn't |
-| **Portrayal eligibility** | When the pack restricts courtship, players can still see shared openings and battle lines. |
 | **`*word*`** | Emphasis in a line. The jokes lean on it |
 | **`{work}`** | I assume it comes with its article, as in your sample: "the tram depot" |
 
