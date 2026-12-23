@@ -25,12 +25,11 @@
 |---|---|---|---|---|
 | **Owns** | `uma-platform/docs/canon/` and `docs/ecosystem/`, `content/README.md`, every game's front and `archives/README.md`, the move plans | `content/farm/book/` | `content/quest/book/` | `content/cyberpunk/book/` |
 | **Start here** | `canon/README.md`, `canon/pages/calls.md` | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | `quest/README.md`, `quest/CANON.md` | `cyberpunk/README.md`, `cyberpunk/CANON.md` |
-| **Writes** | UC calls and pages, shared world-building, standardization, the tools | Its W calls, bibles, registers, kit and gates, packets, reviews, game handoffs | Its QN calls and the rest, as the Farm | Its CN calls and the rest, as the Farm |
+| **Writes** | UC calls and pages, shared world-building, standardization, the tools | Bibles, registers, kit and gates, packets, reviews, game handoffs | Same as the Farm | Same as the Farm |
 | **Never** | A book's packets, a book's text | Another book, `content/canon/` | Another book, `content/canon/` | Another book, `content/canon/` |
 | **Read it at** | http://127.0.0.1:4327 | No Sandbox yet for the new book; the Valley preview (http://127.0.0.1:4325) reads the frozen one | The Story Sandbox hub, http://127.0.0.1:4322 | The edition sandbox, http://127.0.0.1:4326/cyberpunk/ |
 | **The game** | All three, read only | uma-farm | uma-quest | uma-cyberpunk |
 | **Gates** | `names-check.mjs` | `book/kit/nb2-check.mjs` | `book/kit/qs1-check.mjs` | `kit/ne-check.mjs`, `kit/rl-check.mjs`, `kit/uc43-check.mjs` |
-| **Calls** | UC1–UC74 (`canon/pages/calls.md`) | W116–W134 in `farm/book/calls.md` (W1–W115 archived) | QN13–QN51 in `quest/book/calls.md`; ND, R, P, A, QR and QN1–QN12 in the bibles | CN1–CN54 (`edition-direction.md`) |
 | **Snapshots** | `authoring/story-canon/` | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
 | **Where it stands** | One road, one release target (UC54–UC58), a home in git (UC59), and what the new editions brought in (UC63–UC72) | Lanternwell's first release accepted (W134); NB2 goes on; the two-party handback waits for review | Five slice receipts (QN40–QN50); the two-party handback waits for review | UC43 accepted on 20 December; the two-party additions wait for review |
 

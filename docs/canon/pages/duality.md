@@ -101,7 +101,7 @@ The book's date is the date. A game, a stand-in or a shared package takes it fro
 | **Third** | **The Bright Basket Cup**, Autumn 24 | **The Harvest Oath**, Goldfall 20 | **The Long Watch**, Longlight 15 |
 | **Fourth** | **Lantern night**, Winter 19 | **Veilnight**, Deepfrost 30 | **Engines Down**, Farwake 29 |
 | **The smaller ones** | The Five-Farm Table, Summer 26; the Bell and Ribbon Show, Autumn 8; six small days | Crown Days: Sunreach, Highsun 6; Sylvane, Goldfall 8; Corvenna, Goldfall 26; the Northmarch, Deepfrost 12 | None yet |
-| **Where they live** | `text/world/world.json` | `registers/crownwheel.json` | CN53, in `edition-direction.md` |
+| **Where they live** | `text/world/world.json` | `registers/crownwheel.json` | — |
 
 | What changes | From | To |
 |---|---|---|
