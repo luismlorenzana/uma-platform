@@ -12,8 +12,7 @@ export const DESTINATION = 'gs://uma-platform-authoring/authoring'
 /** Folders at the top of `content/authoring/` that never leave this machine (the owner, 2026-11-13). */
 export const LOCAL_ONLY = ['character-universes', 'character-art', 'character-art-trials', 'splash-art']
 /**
- * Removed sources that a stale copy must never send back (P195): Punishing: Gray Raven's import, board and pictures, in
- * the Studio's enemies folder and the old tier boards.
+ * Keep the retired import, board, and images in P195 out of backups that could restore them from a stale copy.
  */
 export const REMOVED = `(?:enemies|tiers)[/\\\\](?:.*[/\\\\])?(?:pgr-[^/\\\\]*|pgr\\.json)`
 /** One regex for gcloud's `--exclude`, matched against each file's path; either slash, so it holds on Windows too. */

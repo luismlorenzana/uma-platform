@@ -55,9 +55,9 @@ describe('release paths', () => {
 describe('private pack paths', () => {
   it('serve exact index files and hash-named files their patterns match, nothing else', () => {
     expect(safePackPath('enemies.json', PACK_ALLOW)).toEqual({ path: 'enemies.json', immutable: false })
-    expect(safePackPath('/enemies/al-test-unit-art.3c29e295.webp', PACK_ALLOW)).toEqual({ path: 'enemies/al-test-unit-art.3c29e295.webp', immutable: true })
-    for (const bad of ['cast.json', 'enemies/../save.json', 'enemies/al-x-art.webp', 'enemies/al-x-art.3c29e295.png', 'enemies/al-x-bust.3c29e295.webp',
-      'enemies/AL-x-art.3c29e295.webp', 'enemies/sub/al-x-art.3c29e295.webp', 'enemies.json/../x', 'enemies/-art.3c29e295.webp', 'x/enemies.json']) {
+    expect(safePackPath('/enemies/fixture-test-unit-art.3c29e295.webp', PACK_ALLOW)).toEqual({ path: 'enemies/fixture-test-unit-art.3c29e295.webp', immutable: true })
+    for (const bad of ['cast.json', 'enemies/../save.json', 'enemies/fixture-x-art.webp', 'enemies/fixture-x-art.3c29e295.png', 'enemies/fixture-x-bust.3c29e295.webp',
+      'enemies/FIXTURE-x-art.3c29e295.webp', 'enemies/sub/fixture-x-art.3c29e295.webp', 'enemies.json/../x', 'enemies/-art.3c29e295.webp', 'x/enemies.json']) {
       expect(safePackPath(bad, PACK_ALLOW), bad).toBeNull()
     }
     // A pattern that would match a file without its hash still refuses it.
@@ -132,7 +132,7 @@ describe('the routes', () => {
       imports: [
         AuthModule.forRoot({ mode: 'enabled', allowedEmail: 'owner@example.test', verifyIdToken: async (token) => ({ uid: 'u1', email: token }) }),
         ReleaseProxyModule.forRoot({ source: memory({ 'channels/v1/latest.json': '{"version":"x"}', 'files/art/a.0123456789abcdef.webp': 'RIFF' }) }),
-        PrivatePackModule.forRoot({ allow: PACK_ALLOW, source: memory({ 'enemies.json': '[]', 'enemies/al-test-art.3c29e295.webp': 'RIFF', 'enemies/al-test-art.webp': 'RIFF' }) }),
+        PrivatePackModule.forRoot({ allow: PACK_ALLOW, source: memory({ 'enemies.json': '[]', 'enemies/fixture-test-art.3c29e295.webp': 'RIFF', 'enemies/fixture-test-art.webp': 'RIFF' }) }),
       ],
     })
     class TestModule {}
@@ -150,12 +150,12 @@ describe('the routes', () => {
     expect(await get('/master/channels/v1/latest.json')).toMatchObject({ status: 200, type: 'application/json', cache: 'private, no-cache', body: '{"version":"x"}' })
     expect(await get('/master/files/art/a.0123456789abcdef.webp')).toMatchObject({ status: 200, type: 'image/webp', cache: 'private, max-age=31536000, immutable' })
     expect(await get('/content/enemies.json')).toMatchObject({ status: 200, cache: 'private, no-cache', body: '[]' })
-    expect(await get('/content/enemies/al-test-art.3c29e295.webp')).toMatchObject({ status: 200, cache: 'private, max-age=31536000, immutable' })
+    expect(await get('/content/enemies/fixture-test-art.3c29e295.webp')).toMatchObject({ status: 200, cache: 'private, max-age=31536000, immutable' })
   })
 
   it('answer 404 for anything outside the release or the allowlist, or missing, and 401/403 before that', async () => {
     const get = await serve()
-    for (const path of ['/master/content/overrides/x.json', '/master/files/art/missing.0123456789abcdef.webp', '/content/enemies/al-test-art.webp', '/content/cast.json']) {
+    for (const path of ['/master/content/overrides/x.json', '/master/files/art/missing.0123456789abcdef.webp', '/content/enemies/fixture-test-art.webp', '/content/cast.json']) {
       expect((await get(path)).status, path).toBe(404)
     }
     expect((await get('/content/enemies.json', null)).status).toBe(401)

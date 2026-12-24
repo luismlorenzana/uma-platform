@@ -29,7 +29,7 @@ const plan = (): TierPlan => ({
 
 describe('the roster from the tier plan', () => {
   it('reads only the enemy boards', () => {
-    expect(['azurlane-bosses', 'key-enemies', 'regular-enemies', 'umas', 'npcs'].map(boardGroup)).toEqual(['boss', 'key', 'regular', null, null])
+    expect(['fixture-bosses', 'key-enemies', 'regular-enemies', 'umas', 'npcs'].map(boardGroup)).toEqual(['boss', 'key', 'regular', null, null])
   })
 
   it('assigns ids from 700001 in board order and casts each unit by the cascade', () => {

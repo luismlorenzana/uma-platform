@@ -18,7 +18,7 @@ it('never sends back a removed franchise’s files (P195)', () => {
     'enemies/imports/pgr.json', 'enemies/assets/enemies/pgr-x-face.0a1b2c3d.webp', 'enemies/boards/pgr-bosses.json',
     'enemies\\assets\\enemies\\pgr-x-art.0a1b2c3d.webp', 'tiers/pgr-bosses.json', '/Users/someone/content/authoring/enemies/imports/pgr.json',
   ]) expect(excluded(path), path).toBe(true)
-  for (const path of ['enemies/imports/hi3.json', 'enemies/assets/enemies/hi3-x-face.0a1b2c3d.webp', 'sprites/pgr-notes.md', 'enemies/imports/genshin.json']) expect(excluded(path), path).toBe(false)
+  for (const path of ['enemies/imports/sample.json', 'enemies/assets/enemies/sample-x-face.0a1b2c3d.webp', 'sprites/pgr-notes.md', 'enemies/imports/example.json']) expect(excluded(path), path).toBe(false)
 })
 
 it('keeps everything else, the Studio’s character-art folders included', () => {
