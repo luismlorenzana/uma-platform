@@ -31,7 +31,7 @@ wardrobe roles as the approved pilots, with the new Uma's own face, hair, markin
    [workflow.md](workflow.md).
 2. Read the local visual standard, `content/authoring/character-universes/cyberpunk/approved/style-guide.md`, and open the
    approved album (`cyberpunk/approved/review.html`, or `pnpm -C ../uma-art-authoring gallery`, http://127.0.0.1:4323).
-3. Open `cyberpunk/cast/review.html` for the playable crew in Ranker order. Use the existing `brief.md` and
+3. Open `cyberpunk/cast/review.html` for the playable crew in tier-board order. Use the existing `brief.md` and
    `character.json` from her **gitignored** folder, `content/authoring/character-universes/cyberpunk/characters/<key>/`.
    Fill the brief from the owner's instructions and the inspected references. Use the
    [character brief template](templates/character-brief.md) if the folder has no brief yet.
@@ -62,8 +62,8 @@ Paths are relative to `content/authoring/character-universes/cyberpunk/`. They e
 | Path | What |
 | --- | --- |
 | `approved/` | The pilots' approved collection: `manifest.json` (approvals bound to each PNG's SHA-256), `style-guide.md`, `album.json` (the album's words), `review.html` (built) |
-| `cast/` | The playable crew's reference and work album, grouped by Ranker tier. The Local Art Gallery renders it from the character folders on refresh, and `pnpm -C ../uma-art-authoring albums cyberpunk` writes a standalone copy |
-| `characters/<key>/` | One character's collection. `character.json` records her Ranker place and the original ranked outfit references from master data, with SHA-256. `references/` holds the images. Keep authored work in `v001/`, `v002/` … and the approved version pointer in `active-study.json` |
+| `cast/` | The playable crew's reference and work album, grouped by tier-board tier. The Local Art Gallery renders it from the character folders on refresh, and `pnpm -C ../uma-art-authoring albums cyberpunk` writes a standalone copy |
+| `characters/<key>/` | One character's collection. `character.json` records her tier-board place and the original ranked outfit references from master data, with SHA-256. `references/` holds the images. Keep authored work in `v001/`, `v002/` … and the approved version pointer in `active-study.json` |
 | `characters/<key>/<version>/album.json` | Her own album's words; `pnpm -C ../uma-art-authoring albums cyberpunk` builds her `review.html` |
 | `enemies/` | The enemy initiative: [its own packet](../cyberpunk-enemies/README.md). Never put an enemy look in `approved/` or `characters/`: `art:push` would publish it as an Uma's look |
 

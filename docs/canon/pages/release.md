@@ -6,7 +6,7 @@
 
 ## The short answer
 
-- **The Ranker's Parties 1 and 2 go first, in all three games** (UC58). They're the same ten women in every world, and
+- **The roster's Parties 1 and 2 go first, in all three games** (UC58). They're the same ten women in every world, and
   they're a sister pair.
 - **Done means the whole road for all ten:** her opening, her party's story to its conclusion, the five tiers, a date
   every day, and her ending.

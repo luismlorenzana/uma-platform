@@ -27,12 +27,12 @@ today.
 
 ## Decisions made
 
-1. **The pages, as the sandbox has them:** Characters (the cast in arrival order, and by the Ranker's batch); an Uma
+1. **The pages, as the sandbox has them:** Characters (the cast in arrival order, and by the tier boards' batch); an Uma
    (her paragraph, her bible, her route as the 27-rung ladder with each event's layer, her ties, her chats and
    keepsake); Relationships (the ties as a ring and a table); World; Chapters, Town, Bonds and Farm (the original
    drafts uma-farm keeps in git, pushed with the book); Format; and the player with the farm's steps on the shell's
    stage, choices with their gains and a play as a card (AP60).
-2. **Placeholders:** a cast Uma without a bible shows every section "to write"; the Ranker's other 80 show as "not in
+2. **Placeholders:** a cast Uma without a bible shows every section "to write"; the tier boards' other 80 show as "not in
    the farm yet", with no sections (AP59, AP71).
 3. **Counts** (F60's page, AP69): Umas per work line, season, festival and loved gift; arrivals by kind; ties an Uma,
    the least tied flagged; pair conversations written against RS12's two an Uma; events scripted of 27 an Uma.

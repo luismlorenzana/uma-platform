@@ -42,7 +42,7 @@
 | `uma-story-authoring/content/quest/book` | The Quest book: Elarion | Uma Quest Story |
 | `uma-story-authoring/content/cyberpunk/book` | The Cyberpunk book: the Homestretch edition | Uma Cyberpunk Story |
 | `uma-story-authoring/content/cyberpunk/book/stories` | Cyberpunk Campaign Edition story source | Uma Cyberpunk Story |
-| `uma-story-authoring/content/ranker-handoff/current.json` | The Ranker's cast and party list, as the books read it | uma-platform |
+| `uma-story-authoring/content/ranker-handoff/current.json` | The cast and party list, as the books read it | uma-platform |
 
 ### The art (private, never in git)
 
@@ -58,8 +58,7 @@
 
 | Path | What it holds | Who writes it |
 |---|---|---|
-| `uma-platform/content/authoring/ranker/plan.json` | The Ranker's plan: the official roster, the tiers, the parties, the enemy picks | The owner, in the Ranker |
-| `uma-platform/content/authoring/ranker/neutral-roster/v2.json` | The private neutral roster feed mirrored by ranker:pull | Uma Roster Identity Cutover |
+| `uma-platform/content/authoring/neutral-roster/v2.json` | The canon roster feed, mirrored by roster:pull | The owner |
 | `uma-platform/content/authoring/sprites` | Uma sprite sources and approvals | uma-platform |
 | `uma-platform/content/release` | The local master data release | uma-platform |
 
@@ -88,8 +87,6 @@ Every site asks for the owner's sign-in. The health page names the running commi
 | [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest | [build](https://uma-quest.web.app/api/health) |
 | [uma-cyberpunk.web.app/campaign](https://uma-cyberpunk.web.app/campaign) | Uma Cyberpunk | [build](https://uma-cyberpunk.web.app/api/health) |
 | [uma-platform.web.app](https://uma-platform.web.app) | The Uma Platform app: the tiles below | [build](https://uma-platform.web.app/api/health) |
-| [uma-platform.web.app/ranker](https://uma-platform.web.app/ranker) | Uma Ranker: tiers, parties, relationships | — |
-| [uma-platform.web.app/ranker/enemies](https://uma-platform.web.app/ranker/enemies) | Enemies Authoring: one pick per slot for all three games | — |
 | [uma-platform.web.app/character-art](https://uma-platform.web.app/character-art) | Uma Character Art | — |
 | [uma-platform.web.app/enemy-art](https://uma-platform.web.app/enemy-art) | Uma Enemy Art | — |
 | [uma-platform.web.app/story](https://uma-platform.web.app/story) | Uma Story: the books' review copies (parked, P150) | — |
@@ -122,7 +119,7 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | `gs://uma-platform-master-data` | `uma-platform-lm` | Master data releases, read by every game | pnpm release:publish |
 | `gs://uma-platform-authoring` | `uma-platform-lm` | Backups: the books' snapshots under authoring/<game>-story/, the canon's under authoring/story-canon/, sprite sources | node docs/canon/snapshot.mjs, pnpm sprites:backup |
 | `gs://uma-platform-content` | `uma-rpg` | The Platform app's data and every published look, portrait and splash | The app, and uma-art-authoring's publish |
-| `gs://uma-platform-content/ranker/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | Ranker initial roster installer |
+| `gs://uma-platform-content/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | The owner's roster tool |
 | `gs://uma-farm-content` | `uma-rpg` | The Farm's story releases and art bindings | uma-farm's story publishers |
 | `gs://uma-quest-content` | `uma-rpg` | Quest's campaign releases and keys | uma-quest's tools/story-delivery |
 | `Cloud Run farm-api, quest-api, cyber-api, platform-api` | `uma-rpg` | One API per app, one instance at most | Each repo's deploy workflow, on a push to main |
@@ -143,7 +140,7 @@ All published to GitHub Packages from uma-platform, except the last.
 | `@luismlorenzana/uma-stand-in-art` | [packages/stand-in-art](../../packages/stand-in-art) | Stand-in pictures for the three games, drawn by code |
 | `@luismlorenzana/uma-engine` | [packages/engine](../../packages/engine) | The rebuild's shared engine: contracts, packs, scenes, saves, art |
 | `@luismlorenzana/uma-life` | [packages/life](../../packages/life) | Relationships and the calendar in all three games: the rules, then the screens |
-| `@uma-platform/tiers` | [packages/tiers](../../packages/tiers) | The Ranker's model; private to this repo |
+| `@uma-platform/art-library` | [packages/art-library](../../packages/art-library) | The published albums' folders and categories; private to this repo |
 
 ## Commands
 
@@ -161,16 +158,14 @@ Run in `uma-platform`.
 | `pnpm docs:build` | Builds these pages and the path register's page |
 | `pnpm docs:check --local` | Checks every link, path and page, siblings included |
 
-### The Ranker and master data
+### The roster and master data
 
 Run in `uma-platform`.
 
 | Command | What it does |
 |---|---|
-| `pnpm ranker:pull` | Mirrors the live Ranker to content/authoring/ranker |
-| `pnpm ranker:pull --neutral` | Mirrors the canon roster and release bindings for Story and Art Authoring |
-| `node scripts/ranker/roster-coverage.mjs [story-content]` | Counts official, DLC, excluded, outfit, enemy and cast coverage from a Ranker plan on stdin |
-| `node scripts/ranker/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
+| `pnpm roster:pull` | Mirrors the canon roster and release bindings for Story and Art Authoring |
+| `node scripts/roster/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
 | `pnpm release:publish --channel candidate` | Publishes master data for a read-back; then latest |
 | `pnpm art:release uma-farm` | Packs, checks and promotes the Farm's portraits in master data |
 
@@ -181,7 +176,7 @@ Run in `uma-art-authoring`.
 | Command | What it does |
 |---|---|
 | `pnpm gallery` | The Local Art Gallery on 4323 |
-| `pnpm roster:check` | Compares all three rosters against the Ranker's export |
+| `pnpm roster:check` | Compares all three rosters against the roster feed |
 | `pnpm ranker:albums --universe <universe> --dry-run` | Refreshes one game's album index |
 | `pnpm albums --check` | Validates the saved album pages |
 | `pnpm run publish <game> --dry-run` | Plans a publication; the real run is on the owner's word |

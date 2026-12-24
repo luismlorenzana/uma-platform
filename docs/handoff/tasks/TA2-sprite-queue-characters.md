@@ -11,7 +11,7 @@ roster the owner no longer edits. This packet points the queue at the boards wit
 
 ## Context (read first)
 
-- [authoring/tiers.md](../../authoring/tiers.md) (TS1–TS21), P113–P116, P122–P125 (SSS on the Uma boards, no playstyle split, every rank kept, default outfits).
+- The tier boards' rules (TS1–TS21), P113–P116, P122–P125 (SSS on the Uma boards, no playstyle split, every rank kept, default outfits).
 - [pipeline.md](../../sprites/pipeline.md) §4–§7 (CR25: batches of five, one per Way, in tier order; townsfolk B before F).
 - `scripts/sprites/src/queue.ts` (`queue`, `nextBatch`) and `tools/studio/src/sprite-review.ts`, which read
   `uma-art-roster.json` today; `content/authoring/sprites/batches.json`, the assigned batches.

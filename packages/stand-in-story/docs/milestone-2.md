@@ -35,7 +35,7 @@ and only where she'd really say it differently: about 90 lines a road, chosen fr
 | **Grand** | "I've decided. You'll find that I'm rarely wrong about furniture" | Queens, stars and generals |
 | **Sly** | "It's a pity about the last tram. I did so hope you'd miss it" | Schemers, flirts and scholars |
 
-**What it needs:** `temperament` on each Heroine, from the Ranker's data or a first pass by the program session, and one new
+**What it needs:** `temperament` on each Heroine, from the roster's data or a first pass by the program session, and one new
 condition, `@if temperament = cool`. The pack grows by about a third.
 
 ## 2. The party's chapters

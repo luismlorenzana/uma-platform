@@ -5,7 +5,7 @@ and UA2 (and UA5, to publish) · Unblocks: uma-quest's towns (CM12, CM22)**
 
 ## Why
 
-uma-quest's towns are peopled by the Umas with no outfit on Playable Umas: the townsfolk (CM12), the Ranker's Uma
+uma-quest's towns are peopled by the Umas with no outfit on Playable Umas: the townsfolk (CM12), the tier boards' Uma
 NPCs (60 since P131). They never fight or explore, so their profile is about a third of a traveler's. They stand, walk
 in four facings and emote when they speak: 45 frames, with no fight, run or `weary` frames
 ([format.md](../../sprites/format.md) §7.5).
@@ -26,7 +26,7 @@ nothing else unless a measured number says to.
 
 ## Decisions made
 
-- **The batches (P93, ordered by P153):** ten each, in the order of the Ranker's **Uma NPCs** board (TA2's rule):
+- **The batches (P93, ordered by P153):** ten each, in the order of the tier boards' **Uma NPCs** board (TA2's rule):
   its tiers SSS to F, then its unranked, each Uma in her default outfit, skipping an Uma already drawn. Uma NPCs is
   every Uma none of whose outfits is on Playable Umas, so it's 60 since the Playable Umas reset (P123, P131), not
   P93's 70. At the plan of 2026-11-12 they are:

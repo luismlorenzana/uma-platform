@@ -11,7 +11,7 @@
 ## Why
 
 uma-quest's sandbox is the larger of the two: 20 stories at bible depth, a world pack, a scene player. Moved here, the
-owner reads them on any device, in the Ranker's order, beside the farm's.
+owner reads them on any device, in the tier boards' order, beside the farm's.
 
 ## Context (read first)
 
@@ -29,7 +29,7 @@ owner reads them on any device, in the Ranker's order, beside the farm's.
 2. **The pages its planned packets asked for land here instead:** Q57's batch view, Q58's Tags page, Q60's Counts
    (AP69). Q59's Relationships page is the Cast book's (US2); a story's Relationships tab shows her cast ties beside her
    bosses.
-3. **Pictures:** Umas from master data; bosses from the Ranker's `ranker/assets/`, matched by the ids the bundles
+3. **Pictures:** Umas from master data; bosses from the tier boards' image folder, matched by the ids the bundles
    already use (AP64).
 4. **The code is copied from uma-quest's sandbox at a recorded commit** and rewritten in React on uma-kit. The model's
    checks are not copied: the app reads the report (AP57).

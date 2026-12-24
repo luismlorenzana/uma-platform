@@ -13,7 +13,7 @@ test('world attribution keeps shared references separate and never emits object 
     { name: 'art/universes/farm-life/images/invented.png', size: '10', md5Hash: 'same' },
     { name: 'art/universes/farm-life/images/copy.png', size: '10', md5Hash: 'same' },
     { name: 'art/universes/farm-life/images/invented.png', size: '7', timeDeleted: '2026-01-01' },
-  ], [{ name: 'ranker/test.json', size: '3' }])
+  ], [{ name: 'other/test.json', size: '3' }])
   assert.equal(totalBytes(result.bucket.usage), 30)
   assert.equal(result.bucket.usage.liveObjects, 2)
   assert.equal(result.bucket.repeatedLiveBytes, 10)

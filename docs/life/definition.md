@@ -394,7 +394,7 @@ date, so it costs nothing to store and it's the same if you reload.
 | | What it does |
 |---|---|
 | **Where** | Her work, her days off, two or three habits, and the weather |
-| **With whom** | Her party, her sisters and her own picks (the Ranker's), more often as they get closer |
+| **With whom** | Her party, her sisters and her own picks (the roster's), more often as they get closer |
 | **What happens** | A few small stories a day: a bet, a bad haircut, a loan of a ladder, an argument about soup. They run for about a week, and then they're a thing people mention |
 | **What you hear** | One page each morning, three items. Then it turns up in talk: "ask Lotte about the ladder" |
 | **What they say about each other** | Tips ("take coffee, she's been up since four"), teasing, worry, showing off on a friend's behalf |

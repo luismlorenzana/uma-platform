@@ -10,11 +10,8 @@ import { atomicJson, buildProgress, content as defaultContent, hash, maybeJson, 
 import { inside, loadCatalog } from './catalog.js'
 import { ReviewStore, ReviewConflict } from './review-store.js'
 import { spriteReview } from './sprite-review.js'
-import { boardOf } from '@uma-platform/tiers'
 
 const here = dirname(fileURLToPath(import.meta.url)), tool = resolve(here, '..')
-/** The tier boards moved online as the Uma Ranker (P127, P131); the Studio's old board links go there. */
-const RANKER = 'https://uma-platform.web.app/ranker'
 const content = resolve(process.env.UMA_CONTENT_DIR ?? defaultContent), release = resolve(content, 'release'), root = resolve(content, 'authoring/sprites')
 const port = Number(process.env.UMA_STUDIO_PORT ?? 4318)
 if (!Number.isSafeInteger(port) || port < 1 || port > 65535) throw new Error('Invalid Studio port')
@@ -52,7 +49,6 @@ async function main() {
     if (request.method !== 'GET') {
       if ((request.headers.origin && request.headers.origin !== `http://${host}`) || request.headers['sec-fetch-site'] === 'cross-site' || request.headers['content-type']?.split(';')[0] !== 'application/json') { send(response, 403, { error: 'Save from the local Studio' }); return }
       if (request.method !== 'PUT') { send(response, 405, { error: 'Method not allowed' }); return }
-      if (path.startsWith('/api/tiers')) { send(response, 410, { error: `The tier boards moved to the Uma Ranker: ${RANKER}` }); return }
       if (path === '/api/reviews') { const saved = await reviews.save(await body(request)); await buildProgress(content); void backups.schedule(); send(response, 200, saved); return }
       if (path === '/api/queue') {
         const input = await body(request) as { stamp?: string; value?: QueueOverride }
@@ -70,7 +66,6 @@ async function main() {
     }
     if (path === '/api/prop-art') { send(response, 200, await propArt()); return }
     if (path === '/api/catalog') { send(response, 200, catalog); return }
-    if (path.startsWith('/api/tiers')) { send(response, 410, { error: `The tier boards moved to the Uma Ranker: ${RANKER}; pnpm ranker:pull keeps the plan in content/authoring/ranker` }); return }
     if (path === '/api/authoring') { send(response, 200, await buildProgress(content, false)); return }
     if (path === '/api/queue') { send(response, 200, await readQueue()); return }
     if (path === '/api/backup') { send(response, 200, backups.status); return }
@@ -86,9 +81,6 @@ async function main() {
     if (images.has(path)) { await serve(response, await inside(release, path.slice(1))); return }
     const pages: Record<string, string> = { '/': 'public/home.html', '/props': 'public/props.html', '/queue': 'public/queue.html', '/authoring': 'public/queue.html', '/gates': 'public/gates.html', '/sprites/placement.js': 'dist/held-placement.js' }
     if (pages[path]) { await serve(response, resolve(tool, pages[path])); return }
-    // The tier boards live online now (P131): each old board link opens the same board in the Ranker.
-    if (path.startsWith('/tiers/') && boardOf(path.slice(7))) { response.writeHead(302, { location: `${RANKER}/${path.slice(7)}` }); response.end(); return }
-    if (path === '/enemies' || path === '/enemies/' || path === '/tiers' || path === '/tiers/') { response.writeHead(302, { location: RANKER }); response.end(); return }
     if (path === '/sprites' || path === '/field') { response.writeHead(302, { location: path + '/' + url.search }); response.end(); return }
     if (path.startsWith('/sprites/')) { await serve(response, await inside(resolve(tool, 'public/desk'), decodeURIComponent(path.slice(9)) || 'index.html')); return }
     if (path.startsWith('/field/')) { await serve(response, await inside(resolve(tool, 'public/field'), decodeURIComponent(path.slice(7)) || 'index.html')); return }

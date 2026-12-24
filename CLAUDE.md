@@ -1,6 +1,6 @@
 # uma-platform — working notes for Claude
 
-**[Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. Ranker organizes that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
+**[Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. The neutral roster feed names that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
 
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
   art, the sessions and every path; `docs/architecture.md` and `docs/roadmap.md` are the cross-game plan.
@@ -17,7 +17,7 @@
   pattern.
 - **Local gcloud has two accounts, and the active one is the owner's work account. Never change it.** Scope every
   command with `CLOUDSDK_ACTIVE_CONFIG_NAME` and `CLOUDSDK_CORE_PROJECT`. Never run `gcloud config set …`.
-- **Restricted Ranker identity data.** Obtain explicit owner approval before access. See [AGENTS.md](AGENTS.md#restricted-ranker-identity-data).
+- **Restricted identity data.** Obtain explicit owner approval before access. See [AGENTS.md](AGENTS.md#restricted-identity-data).
 - Never type credentials into sign-in pages.
 - **"Both apps:" requests run here** ([docs/change-protocol.md](docs/change-protocol.md)): change the kit, test it locally in
   the games that use it (their checks and dev servers; never the iOS Simulator, P60), release, then tell each game's
@@ -50,14 +50,12 @@ holds for it:
 - **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps
   with packages and master data when a game asks.
 - **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (P127–P129, AP1–AP24): one signed-in
-  site in the `uma-rpg` project. Live: the Uma Ranker, Uma Character Art, Uma Enemy Art, the storage report, and Uma Story
+  site in the `uma-rpg` project. Live: Uma Character Art, Uma Enemy Art, the storage report, and Uma Story
   (parked, P150). Claude owns the app and Uma Studio.
-- **The Ranker's authoring:** four official tiers and four DLC tiers (P251), 40 parties
-  ([party casting](docs/platform-app/party-casting.md), P252), and one enemy ranking for all three games
-  ([enemy authoring](docs/platform-app/enemy-authoring.md), P253, P254). `pnpm ranker:pull --neutral` refreshes the roster and release bindings for
-  Story and Art Authoring.
+- **The roster feed:** `pnpm roster:pull` refreshes the canon roster and release bindings for Story and Art Authoring
+  ([neutral roster](docs/platform-app/neutral-roster.md)). The tiers, parties and enemy picks are decided outside this repo.
 - **One roster (UC60, P258):** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
-  (AP161–AP167, P271). The art repo's roster check refuses a path that says so.
+  (AP164–AP167, P271). The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the
@@ -136,5 +134,4 @@ type credentials into a sign-in page. Scope gcloud with `CLOUDSDK_ACTIVE_CONFIG_
 
 The commands are in [README.md](README.md) ("Develop", "Make a master data release", "Releasing a package"):
 `NODE_AUTH_TOKEN=$(gh auth token) pnpm install`, `pnpm lint`, `pnpm test`, `pnpm build`, and the `sprites:*` tools.
-The Uma Studio runs locally with `pnpm studio` (http://127.0.0.1:4318): the sprite tools. The tier boards are the Uma Ranker,
-online (https://uma-platform.web.app/ranker; `pnpm ranker:pull`, `ranker:push`).
+The Uma Studio runs locally with `pnpm studio` (http://127.0.0.1:4318): the sprite tools.

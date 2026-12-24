@@ -24,15 +24,15 @@
   `uma-platform.web.app/story`, with three books: **Cast** (shared), **Quest** and **Farm**. Each game's story is still
   written in its own session, in its own repo's private folder, in its own format.
 - **The two games already share one cast.** Both sandboxes were built on the same Studio export, and their 20 Umas are
-  the same 20 characters. All 20 are in the Ranker's ten tiers. Each sandbox keeps its own copy of the faces, and each
+  the same 20 characters. All 20 are in the tier boards' ten tiers. Each sandbox keeps its own copy of the faces, and each
   wrote its own relationships from the same real careers.
 - **What's shared moves to the Cast book, written once:** who each of the 100 Umas is in any world (her personality, her
   career, her era and circle) and the real relationships among them. Each game then tells those in its own world.
 - **Three stages, the same for both games:** draft (private, on the writer's machine), review (pushed to the
   platform's private bucket, read and judged in Uma Story), publish (the game's own release to its own bucket).
-- **Four of uma-quest's six planned story tasks mirror to the farm:** the cast from the Ranker, tags, relationships and
+- **Four of uma-quest's six planned story tasks mirror to the farm:** the cast from the tier boards, tags, relationships and
   counts. The tournament rewrite and the world pack don't.
-- **No new cloud resource and no access change.** The drafts go in the bucket the Ranker already uses; **$0 a month.**
+- **No new cloud resource and no access change.** The drafts go in the bucket the tier boards already use; **$0 a month.**
 - **Found on the way:** uma-quest's 20 story bibles had no backup. They're in the private authoring bucket since today.
 
 ## Local first (P150)
@@ -55,7 +55,7 @@
 
 | Shared | Where it is | Who writes it | Who reads it |
 |---|---|---|---|
-| The cast list: the Ranker's 100 Umas by batch | `content/authoring/tiers/plan.json` here (`pnpm ranker:pull`) | The Ranker | Both sandboxes' sessions |
+| The cast list: the tier boards' 100 Umas by batch | The [neutral roster feed](neutral-roster.md) (`pnpm roster:pull`) | The tier boards | Both sandboxes' sessions |
 | The pictures | uma-quest's pack, `content/stories/packs/` | uma-quest's Q57 | The farm's sandbox copies it (`pnpm stories:import-pack`), as today |
 | Each Uma's personality | uma-quest's `content/stories/tags.json` | uma-quest's Q58 | The farm's story session, in place |
 | Eras, circles and the real relationships, each with an `id` | uma-quest's `content/stories/relationships.json` | uma-quest's Q59 | The farm's story session, in place; its ties point at them (`from`) |
@@ -75,7 +75,7 @@ written and waiting.
 | **Where** | `uma-quest/tools/story-sandbox/`, `pnpm stories`, 127.0.0.1:4320 | `uma-farm/tools/story-sandbox/`, `pnpm stories`, 127.0.0.1:4321 |
 | **Code** | About 2,270 lines of plain modules, no dependencies | About 2,430 lines, the same build, written as a sibling of uma-quest's |
 | **A story is** | A **bundle**: one hero and five bosses | A **route**: 27 events, with her bible, her pair conversations and the household's scenes |
-| **Cast today** | 20 heroes and 100 bosses (the Studio's SS export, 2026-11-09). Planned: the Ranker's 100 Umas (its D50) | 20 Umas from the same export: the same 20 characters |
+| **Cast today** | 20 heroes and 100 bosses (the Studio's SS export, 2026-11-09). Planned: the tier boards' 100 Umas (its D50) | 20 Umas from the same export: the same 20 characters |
 | **Faces and art** | A private pack downloaded from public sources (`packs/ss-2026-11-09/`, 141 MB) | A copy of uma-quest's pack (`pack/ss-2026-11-09/`) |
 | **The world** | `setting.json` and the world pack: 26 towns, 50 dungeons, 48 tourneys | `world.md`, a bible of about 1,850 words, and the town's original cast in git |
 | **Relationships** | Ties (hero and boss), links (boss and boss), 25 crossings (hero and hero, from real races) | 31 ties among the 20, each with a kind, a strength and a line, from the same real careers |
@@ -137,8 +137,8 @@ written and waiting.
 
 | Id | Call |
 |---|---|
-| AP63 | **The cast is the Ranker's.** The Cast book reads the Ranker's plan and profiles fresh on every load, as Character Art does (AP42): 100 Umas in ten batches, 76 characters and 24 sisters, each sister under her own name. A game's cast is a slice of it: uma-quest's is all 100; the farm's is its 20 |
-| AP64 | **Pictures come from master data,** as Character Art shows them (face, bust, full body), and the bosses' from the Ranker's `ranker/assets/`. The two downloaded packs retire with the sandboxes, and no picture is copied into `story/` |
+| AP63 | **The cast is the roster feed's** (amended by P288). The Cast page reads it fresh on every load: the 200 Heroines by canon group and tier, each linked to her album. A game's cast is a slice of it |
+| AP64 | **Pictures come from master data,** as Character Art shows them (face, bust, full body), and the bosses' from the tier boards' image folder. The two downloaded packs retire with the sandboxes, and no picture is copied into `story/` |
 | AP65 | **The cast book holds what's true of an Uma in any world** (private, `story/cast/`). `people.json`: her personality (uma-quest's 43, each mapped to one of the eight face types) and a career card (her classic year and era, her field, the races that made her), each with a one-line reason and a source. `relationships.json`: the eight eras, the circles inside them, and the real relationships (a kind, one line, a weight, the fact and where it was checked). No game's world is in it |
 | AP66 | **A game's relationships point at the cast book's.** A uma-quest relationship and a farm tie carry `from: <relationship id>` when they retell a real one, and `source: story` when the game invented it. The line, the strength and what it does in the game stay the game's own. A real fact is checked once |
 
@@ -171,7 +171,7 @@ partial stories allowed, a wave as a new version. That's a note for its session,
 
 | uma-quest planned | What it is | Shared part, to uma-platform | uma-quest keeps | The farm's mirror |
 |---|---|---|---|---|
-| **Q57**, the cast | The Ranker's 100 in the sandbox, a new pack, 80 placeholders, stories by batch | The cast from the Ranker, pictures from master data, the batch view (US1, US3) | The placeholder layer in its checks, and 80 placeholder bundles | **F58:** the farm's cast on the Ranker |
+| **Q57**, the cast | The tier boards' 100 in the sandbox, a new pack, 80 placeholders, stories by batch | The cast from the tier boards, pictures from master data, the batch view (US1, US3) | The placeholder layer in its checks, and 80 placeholder bundles | **F58:** the farm's cast on the tier boards |
 | **Q58**, tags | A story class (40), a personality (43), a story type (13) for every Uma | The personalities (US2) | The class, which gives her Way, and the story type | **F59:** the farm's tag sheet: a favourite line, a season, a festival and a loved gift, each with a reason, beside the calling each Uma already has |
 | **Q59**, relationships | Eight eras, circles, 250–300 relationships | The eras, the circles and the real relationships (US2) | Its story relationships and crossings, pointing at the cast book's | **F59:** the farm's ties, pointing at the cast book's |
 | **Q60**, counts | Every tag and relationship counted, then your read | The cast's counts (US2) | Its classes, Ways and story types counted in its report | **F60:** the farm's counts, your read and the balance |
@@ -182,14 +182,14 @@ partial stories allowed, a wave as a new version. That's a note for its session,
 |---|---|
 | AP69 | **Counts are a page in every book,** read from the book's own report. Cast: Umas per personality, face, era and circle, and every Uma ranked by her relationships. Quest: per class, Way and story type. Farm: per calling, favourite line, season, festival and loved gift, arrivals by kind, ties an Uma, pair conversations written, events scripted |
 | AP70 | **The farm mirrors four of the six,** as the table says, sized for 20 Umas: three small packets, not four large ones. Tags come before the bibles, so you balance the favourite lines and the gifts on one screen before 20 bibles are written around them. The callings are balanced already: four Umas each |
-| AP71 | **The farm's 20 stand, and their order is the Ranker's.** All 20 are in the ten tiers: the whole of T1, six of T2, and one each in T3, T4, T8 and T9. The Ranker's order is the authoring order and the priority its D44 asks for, now that the Studio's boards are retired. F58 re-checks the opening three and the pilot's three against it. The other 80 show in the Farm book as "not in the farm yet". A cast past 20 is the romance spec's call (RM5), and the sisters wait: discussion only |
+| AP71 | **The farm's 20 stand, and their order is the tier boards'.** All 20 are in the ten tiers: the whole of T1, six of T2, and one each in T3, T4, T8 and T9. The tier boards' order is the authoring order and the priority its D44 asks for, now that the Studio's boards are retired. F58 re-checks the opening three and the pilot's three against it. The other 80 show in the Farm book as "not in the farm yet". A cast past 20 is the romance spec's call (RM5), and the sisters wait: discussion only |
 
 ## Who writes what
 
 | Session | Repo it works in | Writes | Reads |
 |---|---|---|---|
 | **Uma Story** (this one) | uma-platform | The app, `story:push` and `story:pull` | — |
-| **The cast session** | uma-platform | The Cast book: people and real relationships | The Ranker, public racing records, both games' written ties |
+| **The cast session** | uma-platform | The Cast book: people and real relationships | The tier boards, public racing records, both games' written ties |
 | **uma-quest's story session** | uma-quest | Bundles, the world pack, its tags and story relationships | The Cast book, your verdicts |
 | **uma-farm's story session** | uma-farm | The world, the cast file, tags, ties, bibles, routes, pairs, the household | The Cast book, your verdicts |
 | **Each game's main session** | its own | The game's code, and its release | The pulled drafts |
@@ -246,8 +246,8 @@ type Layer = 'placeholder' | 'skeleton' | 'outline' | 'bible' | 'scripted' | 'pu
 | The push | Text that changed only, then `index.json` last. Nothing is deleted in the bucket. A check report older than a draft refuses the push |
 | The pull | Verdicts are kept in step both ways, three-way, so one you clear stays cleared. `--drafts` rebuilds a book on another machine and keeps any local file that differs |
 | Run locally | The API reads the three drafts folders in place (AP61). Its dev command runs on Windows as well as the Mac |
-| Shared code | The blob store moved out of the Ranker's folder to `apps/api/src/store/`. `check-sub-apps` also checks that a book never imports the other game's |
-| Pictures | Faces from master data, by each Uma's default outfit on the Ranker |
+| Shared code | The blob store moved out of the tier boards' folder to `apps/api/src/store/`. `check-sub-apps` also checks that a book never imports the other game's |
+| Pictures | The Cast page links to each Heroine's album |
 | The first push | Quest 43 drafts, Farm 3 drafts, about 1 MB. The farm's were pulled back into an empty folder and matched by hash |
 
 ## The packets
@@ -258,7 +258,7 @@ type Layer = 'placeholder' | 'skeleton' | 'outline' | 'bible' | 'scripted' | 'pu
 | [US2](../handoff/tasks/US2-cast-book.md) | The Cast book: 100 people, eras, circles, the real relationships, its pages and counts | Claude, the cast session | L | US1 ✓ | **Parked** (P150): uma-quest's Q58 and Q59 write this content, locally |
 | [US3](../handoff/tasks/US3-quest-book.md) | The Quest book: uma-quest's sandbox pages moved here; its sandbox retires | Claude | L | US1 ✓ | **Parked** (P150) |
 | [US4](../handoff/tasks/US4-farm-book.md) | The Farm book: uma-farm's sandbox pages moved here, with the release's state; its sandbox retires | Claude | L | US1 ✓ | **Parked** (P150) |
-| uma-farm [F58](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/F58-cast-on-the-ranker.md) | The farm's cast on the Ranker: its revision recorded, the order, the opening three and the pilot re-checked | uma-farm's story session | S | — | Written |
+| uma-farm [F58](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/F58-cast-on-the-ranker.md) | The farm's cast on the tier boards: its revision recorded, the order, the opening three and the pilot re-checked | uma-farm's story session | S | — | Written |
 | uma-farm [F59](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/F59-tags-and-ties.md) | The farm's tag sheet, and its ties pointing at uma-quest's real relationships | uma-farm's story session | M | F58; uma-quest's Q59 for the pointers | Written |
 | uma-farm [F60](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/F60-story-counts.md) | The farm's counts, your read, the balance | uma-farm's story session, then you | S | F59 | Written |
 | uma-quest Q57–Q60 | As the owner directed them (its D50), every page in its sandbox; Q59's relationships carry an `id` for the farm (its D58) | uma-quest's story session | — | Your go there | As written |

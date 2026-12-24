@@ -30,7 +30,7 @@ test('reads canon art by soul and rejects cross-album or legacy storage paths', 
   expect(() => read({ ...input, assets: [{ ...asset, path: asset.path.replace('group-1', 'gen') }] })).toThrow()
 })
 
-test('loads the neutral roster without migration or Ranker plan fields', () => {
+test('loads the neutral roster without migration or source fields', () => {
   const groups = Array.from({ length: 5 }, (_, index) => ({ id: 'group-' + (index + 1) }))
   const ids = Array.from({ length: 200 }, (_, index) => 'soul-0a001234-1111-4222-8333-' + index.toString(16).padStart(12, '0'))
   const souls = ids.map((id, index) => ({ id, displayName: 'Invented ' + index }))

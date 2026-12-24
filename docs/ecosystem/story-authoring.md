@@ -6,7 +6,7 @@
 
 ## The short answer
 
-- **Write the owner's original Uma characters.** Create their stories within current canon and use Ranker's neutral cast handoff for names and placements. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
+- **Write the owner's original Uma characters.** Create their stories within current canon and use the neutral roster feed for names and placements. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
 - **`uma-story-authoring` holds two things:** the Story Sandbox (code, in git, public) and `content/` (the books,
   private, never in git, on the U: drive).
 - **Each game has one book** at `content/<game>/book/`, worked by its own session. Their creative canon lives in the private sibling uma-canon workspace. Platform tools stay linked at `content/canon/`.
@@ -38,7 +38,7 @@
 uma-story-authoring/content/
 ├─ README.md              the map
 ├─ canon                  LINK to uma-platform/docs/canon (UC59)
-├─ ranker-handoff/        the cast and parties from the Ranker (current.json)
+├─ ranker-handoff/        the cast and parties the books pinned (current.json)
 ├─ farm/  quest/  cyberpunk/
 │  ├─ README.md           the game's front page
 │  ├─ BOOK.json           every role's path, gate, receipt, link and live folder
@@ -129,7 +129,7 @@ A game can ship part of a book before the whole is done, on a **slice receipt**:
 |---|---|
 | `pieces` | Each file, or part of one, with its sha256 |
 | `consumer`, `call` | Which game packet asked, and the call that accepted it |
-| Pins | The handback, the story code, the canon calls, the Ranker revision, the gate and its baseline |
+| Pins | The handback, the story code, the canon calls, the roster revision, the gate and its baseline |
 | Closure | Every id the slice needs is written and included |
 | `status` | `accepted`, or `superseded` when a newer receipt or the whole book replaces it |
 

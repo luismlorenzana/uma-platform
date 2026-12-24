@@ -21,7 +21,7 @@ export interface Book {
 
 const ALLY_NAMES: Record<Ally, string> = { ally1: 'Maren', ally2: 'Isolde', ally3: 'Tamsin', ally4: 'Bryony' }
 const her = { id: 'her', name: '{her}', who: 'The Heroine' }
-const allies = ALLIES.map((id) => ({ id, name: `{${id}}`, who: 'One of the four she gathers with, from the Ranker’s party list' }))
+const allies = ALLIES.map((id) => ({ id, name: `{${id}}`, who: 'One of the four she gathers with, from the roster’s party list' }))
 
 export const BOOKS: Record<Game, Book> = {
   farm: {

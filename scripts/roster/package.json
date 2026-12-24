@@ -1,0 +1,10 @@
+{
+  "name": "@uma-platform/roster-scripts",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The canon roster feed and the three games' canon releases: pull the feed, import it into a book, stage and select releases.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test neutral-roster.test.mjs"
+  }
+}

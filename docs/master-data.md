@@ -283,8 +283,8 @@ Set `objectives`, from the upstream catalog `ura-objectives`. One record per cha
 ## Enemies
 
 **An optional set, since uma-data 1.6.0** (uma-quest Q16 part A, P152): every unit on the owner's enemy boards, the
-foes of uma-quest's fights. Not from the upstream catalog: `pnpm enemies:pack` generates it from the private tier plan
-(`content/authoring/tiers/plan.json`, the Ranker's enemy boards) and a private id ledger. The format, the tiers and
+foes of uma-quest's fights. Not from the upstream catalog: `pnpm enemies:pack` generates it from a private tier plan
+(`--plan <file>`) and a private id ledger. The format, the tiers and
 the tools are [sprites/enemy-keys.md](sprites/enemy-keys.md).
 
 | Field | Type | Notes |

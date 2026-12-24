@@ -139,7 +139,7 @@ it needs the drawn figure, so it belongs to drawing, not to packing.
 ```text
 content/authoring/                              durable, gitignored, backed up (pnpm sprites:backup)
   tiers/
-    plan.json                                   the owner's tier boards (the Ranker writes it)
+    plan.json                                   the owner's tier plan (`--plan`)
     enemy-ids.json                              the id ledger (enemies:pack writes it; §8)
   enemies/
     assets/  imports/  catalog.json             the units' imported faces, figures and splashes (TA4)

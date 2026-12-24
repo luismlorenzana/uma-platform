@@ -1,7 +1,7 @@
 // The source catalog's datasets → the nine master sets, shared by the import and by `pnpm uma:check`.
 
 import type { MasterData } from '@luismlorenzana/uma-data'
-import type { DatasetName } from '@uma-platform/ranker-scripts/catalog-data'
+import type { DatasetName } from './catalog-data'
 import { normalizeSupportCards } from './normalize/cards'
 import { normalizeCharacters } from './normalize/characters'
 import { normalizeTracks } from './normalize/courses'

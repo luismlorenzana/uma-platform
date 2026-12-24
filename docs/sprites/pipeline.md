@@ -47,10 +47,10 @@ All of it is private, in uma-platform's ignored `content/`:
 
 | Piece | Where it is now | State |
 |---|---|---|
-| The owner's roster: 272 outfits ranked, 100 selected (SS 40, A1 40, A2 20), 20 for each Way | `content/authoring/uma-art-roster.json` | Durable; the ranker writes it |
+| The owner's roster: 272 outfits ranked, 100 selected (SS 40, A1 40, A2 20), 20 for each Way | `content/authoring/uma-art-roster.json` | Durable; the outfit board writes it |
 | Batch 1: 106801 (Warrior), 106701 (Healer), 112901 (Mage), 111501 (Summoner), 113401 (Spellblade) | `content/authoring/uma-sprites-v2/`, with v1 in `uma-sprites/` and the pointer in `uma-sprites-current.json` | 62 frames, 6 patches and 14 entries each, all checks passing; v2 re-authored 106801 and 112901's faces. **The five full traveler sets were approved on 2026-11-08 against all 635 runtime hashes** |
 | The baseline study (106801 and 100701) | `content/review/sprite-baseline/` (546 MB of studies, rejected attempts and viewers) | H168 in uma-rpg: keys and turnarounds approved 2026-11-06, the full set pending |
-| Sprite Studio: the ranker, the 100-outfit checklist and the animation desk | `content/review/sprite-ranker/`, at `http://127.0.0.1:4318` | Works, but it's in `content/`, so it isn't versioned |
+| Sprite Studio: the outfit board, the 100-outfit checklist and the animation desk | `content/review/`, at `http://127.0.0.1:4318` | Works, but it's in `content/`, so it isn't versioned |
 | The export, the checks and the viewer | `export-full.cjs`, `verify.cjs`, `player.js`, `timeline.mjs`, and others, beside each study | Work, but each study has its own copy |
 | Progress | `content/authoring/uma-sprite-progress.json` | 5 done, 95 queued |
 
@@ -104,7 +104,7 @@ Umas.
 
 ```text
 content/authoring/                        durable, gitignored, backed up (UA6)
-  uma-art-roster.json                     the owner's selection (the ranker writes it)
+  uma-art-roster.json                     the owner's selection (the outfit board writes it)
   sprites/
     reviews.json                          the owner's gate decisions (the Studio writes it)
     progress.json                         generated from the folders and reviews; never hand-edited
@@ -195,7 +195,7 @@ Queued ─► Key drawn ─► [ Key gate ] ─► Drawn ─► Verified ─► 
 | `pnpm sprites:verify <outfit> \| --all` | The 14 checks; writes `verification.json` | UA2 |
 | `pnpm sprites:repeat <outfit>` | A second export, compared byte for byte (check 14) | UA2 |
 | `pnpm sprites:progress` | Rebuilds `progress.json` from the folders and `reviews.json` | UA2 |
-| `pnpm studio` | Sprite Studio at `http://127.0.0.1:4318`: the ranker, the queue and checklist, the animation desk, both gates | UA3 |
+| `pnpm studio` | Sprite Studio at `http://127.0.0.1:4318`: the outfit board, the queue and checklist, the animation desk, both gates | UA3 |
 | `pnpm sprites:pack` | Builds the `outfit-sprites` family from approved revisions into `content/release/` (`--measure` compares the encodings) | UA5 |
 | `pnpm release:publish -- --sprites-only` | The published `latest` plus the packed sets, every other file carried byte for byte; `--promote <version>` moves a channel | UA5 |
 | `pnpm release:check` | Reads a channel back like a game: every set, every sprite set and page, and the carry against another channel | UA5 |
@@ -323,7 +323,7 @@ All in uma-platform. Ids UA1–UA12 (they don't collide with D, P, S, H, Q, F or
 |---|---|---|---|---|
 | UA1 (done) | The durable layout: batch 1 and the study moved into per-outfit revisions, `current.json`, `reviews.json`, regenerated progress; old packs kept, marked superseded | Either | S | — |
 | UA2 (done) | `scripts/sprites` in git: export, the 14 checks, repeat and progress, tested; batch 1 reproduced byte for byte | Either | L | UA1 |
-| UA3 (done) | Sprite Studio in git (`pnpm studio`): ranker, queue, animation desk, both gates writing `reviews.json` | Either | M | UA1 |
+| UA3 (done) | Sprite Studio in git (`pnpm studio`): outfit board, queue, animation desk, both gates writing `reviews.json` | Either | M | UA1 |
 | UA4 (done) | uma-data 1.4.0: the `outfit-sprites` family, its parser, the art index's `sprites` map, synthetic fixtures | Either | M | — |
 | UA5 (done) | Pack and publish: `sprites:pack`, the sprite-only publish, the size decision, batch 1's first release (`4757517816a0`, P100) | Claude | M | UA2, UA4; your set approval |
 | UA6 (done) | The backup bucket and `sprites:backup` | Claude | S | **Your yes** |
@@ -386,7 +386,7 @@ than files copied out of `content/`. UA7 adds the facings Q6 walks in.
 | CR22 | Revisions are immutable folders; a fix or new actions make a new revision that keeps approved frames byte for byte, so the owner reviews only what's new |
 | CR23 | The tools are generic code in git (`scripts/sprites`, `tools/studio`, prompt templates without names); per-character prompts, configs and identity notes stay in `content/` |
 | CR24 | Batches of five, one per Way, in tier order then roster order, never two outfits of one character; 20 batches; batch N is uma-quest's wave N |
-| CR25 | Townsfolk: one set for each of the 70 characters without a selected outfit, in her best-ranked outfit (B before F). **Amended by P93:** drawn ahead in batches of ten (T1–T8), one after each traveler batch. **Amended by P153:** cast from the Ranker's Uma NPCs board (60 since P131), in its order, each in her default outfit: T1–T7 (UA11's table) |
+| CR25 | Townsfolk: one set for each of the 70 characters without a selected outfit, in her best-ranked outfit (B before F). **Amended by P93:** drawn ahead in batches of ten (T1–T8), one after each traveler batch. **Amended by P153:** cast from the owner's Uma NPCs board (60 since P131), in its order, each in her default outfit: T1–T7 (UA11's table) |
 | CR26 | The release family `outfit-sprites` in uma-data 1.4.0 (format.md §13) |
 | CR27 | A sprite publish carries every other file of the latest release byte for byte |
 | CR28 | Games load a set only while that Uma is on screen, through their own content proxy, cached; they draw the revision `latest` holds |

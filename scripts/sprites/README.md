@@ -22,7 +22,7 @@ pipeline.md §7, "Publishing a batch".
 
 `enemies:pack` (uma-quest Q16 part A, P152) writes master data's `enemies` set and `enemy-keys` family into
 `content/release/` ([enemy-keys.md](../../docs/sprites/enemy-keys.md)): every unit on the enemy boards of
-`content/authoring/ranker/plan.json`, by an id from the private ledger `content/authoring/tiers/enemy-ids.json` (new
+the tier plan given with `--plan`, by an id from the private ledger `content/authoring/tiers/enemy-ids.json` (new
 units take the next id, which it records), and every enemy whose current revision's set review in
 `content/authoring/enemies/keys/reviews.json` is approved against its present files, checked (canvas, clear border,
 a boss's layers re-compositing) and encoded as lossless WebP. `--fixture` adds the code-drawn test boss, 799999, for a

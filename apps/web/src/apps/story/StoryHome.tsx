@@ -5,7 +5,7 @@ import { BOOK_TITLES, formatBytes, loadHome, VERDICT_WORDS, VERDICTS, when, word
 import { StoryFrame, Waiting } from './shell/Frame'
 
 const BLURBS: Record<BookSummary['book'], string> = {
-  cast: 'The Ranker’s Umas in ten batches, and which books hold each.',
+  cast: 'The 200 Heroines by canon group and tier.',
   quest: 'uma-quest: a hero, five bosses, five chapters.',
   farm: 'uma-farm: a route to a wedding for every Uma.',
 }
@@ -21,7 +21,7 @@ function BookCard({ book, cast }: { book: BookSummary; cast: number | null }) {
       <span className="font-display text-xl font-bold tracking-tight text-ink">{BOOK_TITLES[book.book]}</span>
       <span className="text-sm text-ink-soft">{BLURBS[book.book]}</span>
       <span className="mt-auto flex flex-wrap gap-x-4 gap-y-1 text-sm">
-        {book.book === 'cast' ? <Line value={cast ?? '—'} label="Umas" /> : <Line value={book.umas} label="Umas" />}
+        {book.book === 'cast' ? <Line value={cast ?? '—'} label="Heroines" /> : <Line value={book.umas} label="Umas" />}
         <Line value={book.files} label={`draft${book.files === 1 ? '' : 's'}${book.files ? ` · ${formatBytes(book.bytes)}` : ''}`} />
         {judged.map((v) => <span key={v} className="flex items-center gap-1"><span className={`story-mark ${v}`} /><Line value={book.verdicts[v]} label={VERDICT_WORDS[v].toLowerCase()} /></span>)}
         {book.findings && book.findings.error > 0 && <span className="text-danger">{book.findings.error} error{book.findings.error === 1 ? '' : 's'}</span>}

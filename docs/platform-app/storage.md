@@ -41,12 +41,10 @@ checks. Other stores retain the default lowercase-only paths.
 ## Targeted retention
 
 `pnpm storage:retention` inventories eligible versions and saves the before/after lifecycle plan privately under
-`content/reports/storage/`. It changes nothing unless `--apply` is supplied. There are two target buckets:
+`content/reports/storage/`. It changes nothing unless `--apply` is supplied. There is one target bucket:
 
 | Bucket | Scope | Eligibility |
 |---|---|---|
-| `uma-platform-content` | Old JSON versions in `ranker/boards/`, `ranker/casts/`, `ranker/plan.json` and `ranker/profiles.json` | Noncurrent for at least 30 days **and** at least 50 newer versions |
-| `uma-platform-authoring` | The same metadata under `authoring/ranker/` | Noncurrent for at least 30 days **and** at least 50 newer versions |
 | `uma-platform-authoring` | `gcloud/tmp/` | Noncurrent for at least seven days |
 
 Every managed Delete rule requires `isLive: false`. No live file can qualify. Art, authored source material, immutable

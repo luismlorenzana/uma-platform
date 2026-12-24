@@ -2,7 +2,7 @@
 
 > **Retired (UC60, P271). Don't start work from this page.** The women it calls enemies and bosses are Heroines on the shared roster groups. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
 > other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
-> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
+> The 90 ranked enemies are separate characters: [art authoring](../../ecosystem/art-authoring.md). What follows is history.
 
 Use this packet to author Uma Cyberpunk's enemies and bosses, from the wired references to approved looks in the local
 enemy album. It has the same shape as the [character packets](../cyberpunk-characters/README.md) but is a separate
@@ -45,7 +45,7 @@ Paths are relative to `content/authoring/character-universes/cyberpunk/enemies/`
 | --- | --- |
 | `brief.md`, `picks.json`, `references.json` | The baseline, the wired picks, every source image and its hash |
 | `<faction>/kit.md`, `<faction>/<enemy>/` | A faction's kit; an enemy's variant brief, prompt draft and references (written by `tools/wire.py`) |
-| `cast/tier-<n>/<NN>-<uma>/<boss>/` | **Her folder** (P200): `character.json` (the Uma she opposes, her tier and faction, her references), `references/` (the Ranker's art, face and splash, byte for byte), and her studies, `v00N/`. `cast/review.html` is the bosses' cast album: every cast boss and every picture in her folder, newest first |
+| `cast/tier-<n>/<NN>-<uma>/<boss>/` | **Her folder** (P200): `character.json` (the Uma she opposes, her tier and faction, her references), `references/` (the tier boards' art, face and splash, byte for byte), and her studies, `v00N/`. `cast/review.html` is the bosses' cast album: every cast boss and every picture in her folder, newest first |
 | `<faction>/<study>-v00N/` | The first bosses' earlier studies, kept where they were; new studies go in her cast folder |
 | `approved/manifest.json` | **The approval record:** each approved look with `id`, `character`, `faction`, `unitId`, `look`, `image`, `sha256`, `width`, `height`, `approval` |
 | `approved/<faction>/<enemy>/` | The approved PNGs, byte for byte |

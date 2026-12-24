@@ -1,6 +1,6 @@
-// Character Art: Ranker order, published universe images and portrait recipes.
+// Character Art: published universe images and portrait recipes.
 import { resolve } from 'node:path'
-import { BucketFileSource, DirectoryFileSource, DirectoryReleaseSource, fileSource, PrivatePackModule, type FileSource } from '@luismlorenzana/uma-server/content'
+import { DirectoryReleaseSource, fileSource, PrivatePackModule, type FileSource } from '@luismlorenzana/uma-server/content'
 import { Controller, Get, Header, Inject, Module, NotFoundException, Param, Query } from '@nestjs/common'
 import { CatalogCache } from '../../store/catalog-cache'
 import { publishedArtMedia } from '../../store/art-media'
@@ -12,11 +12,6 @@ export const ART_PACK_ALLOW = [UNIVERSE_PACK_ALLOW, PORTRAIT_PACK_ALLOW, PROFILE
 
 const cwd = process.cwd()
 const release = (): FileSource => fileSource({ bucket: process.env.MASTER_BUCKET, dir: resolve(cwd, process.env.MASTER_DIR ?? '../../content/release') }, (dir) => new DirectoryReleaseSource(dir))
-/** The Ranker's files: `ranker/…` in the app's bucket, or the local copy in dev. */
-function ranker(): FileSource {
-  if (process.env.CONTENT_BUCKET) { const bucket = new BucketFileSource(process.env.CONTENT_BUCKET); return { read: (p) => bucket.read(`ranker/${p}`) } }
-  return new DirectoryFileSource(resolve(cwd, process.env.RANKER_DIR ?? '../../content/authoring/ranker'))
-}
 /** What `pnpm art:push` publishes: `art/…` in the app's bucket, or its local copy in dev (`content/published/art`). */
 const published = (): BlobStore => blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'art/', dir: resolve(cwd, process.env.ART_DIR ?? '../../../uma-art-authoring/content/published/art') })
 /** The gallery serves published universe files from its own store. */
@@ -33,9 +28,6 @@ class ArtController {
     @Inject(ART) private readonly art: ArtService,
     @Inject(PUBLISHED) private readonly published: BlobStore,
   ) {}
-
-  @Get('order')
-  order() { return this.art.order() }
 
   /** The published universe looks, universe by universe, each tied to her character by name (CA4). */
   @Get('universes')
@@ -55,11 +47,9 @@ class ArtController {
   @Get('summary')
   @Header('Cache-Control', 'private, no-cache')
   async summary() {
-    const [order, worlds] = await Promise.all([this.art.order(), this.universes().catch(() => [])])
-    const batched = order.outfits.filter((o) => o.tier && o.tier !== 'F').length
+    const [outfits, worlds] = await Promise.all([this.art.outfitCount(), this.universes().catch(() => [])])
     return [
-      { label: 'outfits', value: String(order.outfits.length) },
-      { label: 'in a batch', value: String(batched) },
+      { label: 'outfits', value: String(outfits) },
       { label: 'universe looks', value: String(worlds.reduce((n, u) => n + u.looks.length, 0)) },
     ]
   }
@@ -69,7 +59,7 @@ class ArtController {
   imports: [PrivatePackModule.forRoot({ route: 'art/content', source: pack(), allow: ART_PACK_ALLOW })],
   controllers: [ArtController],
   providers: [
-    { provide: ART, useFactory: () => new ArtService(release(), ranker()) },
+    { provide: ART, useFactory: () => new ArtService(release()) },
     { provide: PUBLISHED, useFactory: published },
   ],
 })

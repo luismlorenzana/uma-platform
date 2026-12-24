@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { batches, findingsFor, formatBytes, groupFiles, inFilter, nameIn, reportLine, verdictsOn, words, type CastUma, type DraftFile, type Report, type Reviews } from './api'
+import { findingsFor, formatBytes, groupFiles, nameIn, reportLine, tiersOf, verdictsOn, words, type CastSoul, type DraftFile, type Report, type Reviews } from './api'
 
 // Invented records only.
 const file = (path: string, bytes = 10): DraftFile => ({ path, bytes, sha256: 'a'.repeat(64) })
@@ -43,17 +43,8 @@ describe('a book’s drafts on the page', () => {
 })
 
 describe('the cast on the page', () => {
-  const uma = (id: string, batch: number, order: number): CastUma => ({ id, characterId: 9000000 + order, name: `Stand-in ${order}`, sister: null, outfitId: 900000000 + order, tier: `T${batch}`, batch, order })
-  it('is laid out in batches, in the Ranker’s order', () => {
-    const out = batches([uma('9000003', 2, 11), uma('9000002', 1, 2), uma('9000001', 1, 1)])
-    expect(out.map((b) => [b.tier, b.umas.map((u) => u.id)])).toEqual([['T1', ['9000001', '9000002']], ['T2', ['9000003']]])
-  })
-  it('filters by the books that hold her', () => {
-    const cast = { books: { cast: {}, quest: { '9000001': null, '9000002': 'bible' as const }, farm: { '9000001': null } } }
-    const ids = ['9000001', '9000002', '9000003']
-    expect(ids.filter((id) => inFilter(cast, id, 'all'))).toEqual(ids)
-    expect(ids.filter((id) => inFilter(cast, id, 'quest'))).toEqual(['9000001', '9000002'])
-    expect(ids.filter((id) => inFilter(cast, id, 'farm'))).toEqual(['9000001'])
-    expect(ids.filter((id) => inFilter(cast, id, 'neither'))).toEqual(['9000003'])
+  it('is laid out by tier, in slot order', () => {
+    const soul = (id: string, tier: number, slot: number): CastSoul => ({ id, name: `Stand-in ${id}`, tier, slot })
+    expect(tiersOf([soul('c', 2, 1), soul('b', 1, 2), soul('a', 1, 1)]).map((t) => [t.tier, t.souls.map((s) => s.id)])).toEqual([[1, ['a', 'b']], [2, ['c']]])
   })
 })

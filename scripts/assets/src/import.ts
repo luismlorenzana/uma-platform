@@ -9,7 +9,7 @@ import { buildAtlas } from './atlas'
 import { downloadImages, type ImageSource } from './download'
 import { buildGlassFamily } from './glass'
 import { readAssetInputs, readBustCrops, readFaceCrops, readGlassPins, readScenarioIconOverrides, type AssetInputs } from './read'
-import { artSources, outfitChibiUrl } from '@uma-platform/ranker-scripts/catalog-art'
+import { artSources, outfitChibiUrl } from '@uma-platform/data-pipeline/catalog-art'
 import { buildWikiFamily, encodeWikiArt, missingChibis, selectWikiArt, stageWikiFiles, stagedWikiFiles, WIKI_FAMILIES, type WikiKind, type WikiPick } from './wiki'
 import { writeArt, type AtlasDefinition, type ImageFamilyDefinition } from './write'
 

@@ -11,7 +11,7 @@ const base = png('1'.repeat(64))
 const splash = { ...png('2'.repeat(64),'approved/painting.png'), sourceBaseSha256: base.sha256,
   renderSourceSha256: base.sha256, provenanceSha256: '3'.repeat(64), provenanceFile:'approved/painted-source.json', binding: 'direct' }
 const selection = () => ({
-  rankerRevision: 1,
+  rosterRevision: 1,
   illustratedOutfits: ['kimono','wedding'],
   outfits: FARM_WARDROBE_OUTFITS.slice().reverse().map(outfit => ({
     actorId:'sample-uma', storyId:'990001', name:'Sample', outfit, base,
@@ -46,7 +46,7 @@ test('resumes the same approved hardlink and writes one immutable catalog', asyn
   const base = { file: 'sample.png', width: 1, height: 1, approvedOn: '2026-01-02', sha256 }
   const source = join(content, base.file)
   await writeFile(source, bytes)
-  const selection = { rankerRevision: 1, illustratedOutfits: [], outfits: FARM_WARDROBE_OUTFITS.map(outfit =>
+  const selection = { rosterRevision: 1, illustratedOutfits: [], outfits: FARM_WARDROBE_OUTFITS.map(outfit =>
     ({ actorId: 'sample', storyId: '1234', name: 'Sample', outfit, base })) }
   const already = join(output, 'characters/sample/BASE01-spring', 'base.' + sha256.slice(0, 16) + '.png')
   await mkdir(dirname(already), { recursive: true })

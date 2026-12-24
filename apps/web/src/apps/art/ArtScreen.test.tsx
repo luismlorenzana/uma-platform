@@ -7,8 +7,7 @@ import { imageCountsOf } from './imageCounts'
 
 // Synthetic data includes obsolete cached fields to verify they no longer appear.
 const entry: AlbumEntry & { adult: boolean; sprite: boolean } = {
-  outfitId: 900101, characterId: 9001, name: 'Rider One', title: 'Test outfit',
-  sisterOf: null, sister: null, tier: 'T1', order: 1, adult: true, sprite: true,
+  outfitId: 900101, characterId: 9001, name: 'Rider One', title: 'Test outfit', adult: true, sprite: true,
 }
 const data = {
   release: 'synthetic', entries: [entry],

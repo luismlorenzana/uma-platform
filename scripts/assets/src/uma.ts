@@ -3,7 +3,7 @@
 // one, after the import, with a review sheet of the new outfits. Neither touches the release.
 
 import { createReleaseClient, parseArtIndex, type ArtIndex, type ImageFamily, type MasterData, type Outfit } from '@luismlorenzana/uma-data'
-import { catalogVersion, DATASET_NAMES, loadSourceCatalog } from '@uma-platform/ranker-scripts/catalog-data'
+import { catalogVersion, DATASET_NAMES, loadSourceCatalog } from '@uma-platform/data-pipeline/catalog-data'
 import { DEFAULT_BUCKET, DEFAULT_PROJECT, GcloudStorageClient } from '@uma-platform/data-pipeline/gcloud-storage'
 import { DEFAULT_CONTENT_DIR, DEFAULT_RELEASE_DIR, readLocalManifest, readLocalSet, readVerifiedFile } from '@uma-platform/data-pipeline/release-dir'
 import { normalizeSets } from '@uma-platform/data-pipeline/sets'

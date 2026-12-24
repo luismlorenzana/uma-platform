@@ -38,9 +38,9 @@ importers:
       '@nestjs/platform-express':
         specifier: ^11.2.4
         version: 11.2.7(@nestjs/common@11.2.7(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.2.7)
-      '@uma-platform/tiers':
+      '@uma-platform/art-library':
         specifier: workspace:*
-        version: link:../../packages/tiers
+        version: link:../../packages/art-library
       firebase-admin:
         specifier: ^13.10.0
         version: 13.10.0(@firebase/app-compat@0.5.18)(@firebase/app@0.16.2)
@@ -81,9 +81,9 @@ importers:
       '@luismlorenzana/uma-stage':
         specifier: workspace:*
         version: link:../../packages/stage
-      '@uma-platform/tiers':
+      '@uma-platform/art-library':
         specifier: workspace:*
-        version: link:../../packages/tiers
+        version: link:../../packages/art-library
       firebase:
         specifier: ^12.19.0
         version: 12.19.0
@@ -141,6 +141,15 @@ importers:
         version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)
 
   packages/art: {}
+
+  packages/art-library:
+    devDependencies:
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.7
+        version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)
 
   packages/data:
     devDependencies:
@@ -425,19 +434,6 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)
 
-  packages/tiers:
-    dependencies:
-      '@luismlorenzana/uma-data':
-        specifier: workspace:*
-        version: link:../data
-    devDependencies:
-      typescript:
-        specifier: ~5.9.3
-        version: 5.9.3
-      vitest:
-        specifier: ^3.2.7
-        version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)
-
   packages/work:
     devDependencies:
       '@types/node':
@@ -458,9 +454,6 @@ importers:
       '@uma-platform/data-pipeline':
         specifier: workspace:*
         version: link:../data
-      '@uma-platform/ranker-scripts':
-        specifier: workspace:*
-        version: link:../ranker
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
@@ -502,12 +495,9 @@ importers:
       '@luismlorenzana/uma-data':
         specifier: workspace:*
         version: link:../../packages/data
-      '@uma-platform/ranker-scripts':
+      '@uma-platform/art-library':
         specifier: workspace:*
-        version: link:../ranker
-      '@uma-platform/tiers':
-        specifier: workspace:*
-        version: link:../../packages/tiers
+        version: link:../../packages/art-library
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
@@ -595,27 +585,7 @@ importers:
         specifier: ^3.2.7
         version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)
 
-  scripts/ranker:
-    dependencies:
-      '@luismlorenzana/uma-data':
-        specifier: workspace:*
-        version: link:../../packages/data
-      '@uma-platform/tiers':
-        specifier: workspace:*
-        version: link:../../packages/tiers
-    devDependencies:
-      '@types/node':
-        specifier: ^22.20.5
-        version: 22.20.5
-      tsx:
-        specifier: ^4.20.6
-        version: 4.23.15
-      typescript:
-        specifier: ~5.9.3
-        version: 5.9.3
-      vitest:
-        specifier: ^3.2.7
-        version: 3.2.7(@types/node@22.20.5)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.2)(tsx@4.23.15)
+  scripts/roster: {}
 
   scripts/sprites:
     dependencies:
@@ -653,9 +623,6 @@ importers:
       '@uma-platform/sprite-pipeline':
         specifier: workspace:*
         version: link:../../scripts/sprites
-      '@uma-platform/tiers':
-        specifier: workspace:*
-        version: link:../../packages/tiers
       sharp:
         specifier: ^0.34.5
         version: 0.34.5
