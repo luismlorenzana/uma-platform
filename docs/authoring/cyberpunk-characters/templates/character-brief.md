@@ -12,7 +12,7 @@ Save the filled brief in `content/authoring/character-universes/cyberpunk/charac
 
 | Reference | File | SHA-256 | Role |
 | --- | --- | --- | --- |
-| Original game render | `references/<...>.png` | `<...>` | Identity |
+| Approved Uma design study | `references/<...>.png` | `<...>` | Identity |
 | Approved pilot Street | `../../approved/<...>/street.png` | `<...>` | Standard: rendering, staging, scale |
 
 ## Identity to keep
@@ -29,7 +29,7 @@ Save the filled brief in `content/authoring/character-universes/cyberpunk/charac
 
 | Look | Direction for her | Source image |
 | --- | --- | --- |
-| Street | `<...>` | Original render |
+| Street | `<...>` | Uma design brief or approved Uma study |
 | Quarters | `<...>` | Her approved Street |
 | Ship operating | `<...>` | Her approved Street |
 | Combat armor (Modular Frame 01) | `<...>` | Her approved Street |

@@ -46,7 +46,7 @@
 - 9eb3d8e: The `enemies` set and the `enemy-keys` family (uma-quest Q16 part A, P152; docs/sprites/enemy-keys.md), both additive:
 
   - `enemies`, an optional set (`OPTIONAL_SET_NAMES`): every unit on the owner's enemy boards by a stable id from 700001,
-    with her franchise code, tier (`regular`, `key`, `boss`) and name. `parseEnemy`, `parseOptionalSet('enemies', …)`,
+    with her tier (`regular`, `key`, `boss`) and display name. `parseEnemy`, `parseOptionalSet('enemies', …)`,
     and `client.enemies(manifest)`, null for a release without it.
   - `enemy-keys`: one manifest per published enemy (her tier's poses, each pose's anchors, a boss's battle layers with
     pivots, her canvas and display targets) and her lossless WebP images, listed in the art index's new optional
