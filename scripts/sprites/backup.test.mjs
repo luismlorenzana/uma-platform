@@ -6,10 +6,10 @@ const excluded = (path) => new RegExp(`^(?:${EXCLUDE})$`).test(path)
 
 it('leaves out the caches and the folders kept on this machine, on either slash', () => {
   for (const path of [
-    'character-universes/brief.md', 'character-universes/cyberpunk/approved/kitasan-black/street.png', 'character-art/high-fantasy/README.md',
+    'character-universes/brief.md', 'character-universes/cyberpunk/approved/reed-lantern/street.png', 'character-art/high-fantasy/README.md',
     'character-art-trials/2026-11-13-cyberpunk/manifest.json', 'character-universes\\farm-life\\approved\\manifest.json',
     'C:\\Users\\someone\\content\\authoring\\character-art-trials\\x.png', 'tools/node_modules/a.js', 'sprites/.cache/x.webp', 'draw-things/models/m.bin',
-    'splash-art/farm-life/kitasan-black/first-meeting/v003-framing/prompt.txt', 'splash-art\\farm-life\\x.png',
+    'splash-art/farm-life/reed-lantern/first-meeting/v003-framing/prompt.txt', 'splash-art\\farm-life\\x.png',
   ]) expect(excluded(path), path).toBe(true)
 })
 

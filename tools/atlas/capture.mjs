@@ -23,7 +23,7 @@ const MEASURE = `(() => {
   const off = all.filter((e, i) => { const x = box[i].left + box[i].width / 2, y = box[i].top + box[i].height / 2; return x < 0 || y < 0 || x > W || y > H }).length
   const longest = Math.max(1, ...[...document.querySelectorAll('*')].filter((e) => e.clientHeight > 120 && e.scrollHeight > e.clientHeight + 8 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map((e) => e.scrollHeight / e.clientHeight))
   const text = document.body.innerText
-  const leaks = [...new Set(text.match(/\\b(?:gi|hsr|ww|zzz|hi3|al|ak)[ -](?:char[ -])?\\d{3,}\\b|\\bhi3 [a-z]+ of [a-z]+|\\bundefined\\b|\\bNaN\\b|\\[object|\\b[a-z]+(?:-[a-z0-9]+){2,}\\b(?=\\n|$)/g) || [])].slice(0, 6)
+  const leaks = [...new Set(text.match(/\\b[a-z][a-z0-9]{1,3}-(?:[a-z]{2,6}-)?\\d{3,}\\b|\\bundefined\\b|\\bNaN\\b|\\[object|\\b[a-z]+(?:-[a-z0-9]+){2,}\\b(?=\\n|$)/g) || [])].slice(0, 6)
   // Record that an internal identifier leaked without copying its source label into a tracked report.
   const diagnostics = leaks.map((value, index) => ['undefined', 'NaN', '[object'].includes(value) ? value : 'Internal identifier ' + (index + 1))
   const pics = [...document.images].filter((i) => i.getBoundingClientRect().width > 20)
