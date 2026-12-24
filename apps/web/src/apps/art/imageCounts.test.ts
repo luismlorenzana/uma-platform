@@ -6,7 +6,6 @@ import { imageCountsOf } from './imageCounts'
 // Invented identities and file paths only.
 const entry: AlbumEntry = {
   outfitId: 900101, characterId: 9001, name: 'Rider One', title: 'Test',
-  sisterOf: null, sister: null, tier: null, order: null,
 }
 const empty: Pick<AlbumData, 'art'> = { art: null }
 const look = (id: string, over: Partial<UniverseLook> = {}): UniverseLook => ({
@@ -45,8 +44,7 @@ describe('published image counts by game-world', () => {
     expect(imageCountsOf(data, [], entry)).toEqual([{ world: 'master-data', count: 3 }])
   })
 
-  it('keeps originals, sisters and unrelated identities apart, including portrait-only and profile-only worlds', () => {
-    const sister: AlbumEntry = { ...entry, outfitId: 900102, sister: { relation: 'twin', age: 'adult', profile: 'Invented.' } }
+  it('keeps originals and other identities apart, including portrait-only and profile-only worlds', () => {
     const farm = world('farm-life', [look('original'), look('sister', { outfitId: 900102 }), look('other-sister', { outfitId: 900103 }), look('unknown', { characterId: null })])
     const cyberpunk: Universe = { ...world('cyberpunk'), portraits: {
       states: 50, approvedOn: null, publishedAt: null, pieces: [{ ...piece('crop', 'crop'), outfitId: 900102 }],
@@ -55,9 +53,6 @@ describe('published image counts by game-world', () => {
       size: 192, release: null, publishedAt: null, pieces: [{ ...piece('profile', 'profile'), outfitId: 900102 }],
     } }
     expect(imageCountsOf(empty, [farm, cyberpunk, profilesWorld], entry)).toEqual([{ world: 'uma-farm', count: 1 }])
-    expect(imageCountsOf(empty, [farm, cyberpunk, profilesWorld], sister)).toEqual([
-      { world: 'uma-farm', count: 1 }, { world: 'uma-cyberpunk', count: 1 }, { world: 'new-world', count: 1 },
-    ])
   })
 
   it('counts a shared duo file once per character in it', () => {

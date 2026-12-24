@@ -1,4 +1,4 @@
-// CLI for `pnpm enemies:pack [--fixture] [--release-dir <dir>]` (uma-quest Q16 part A; docs/sprites/enemy-keys.md §7).
+// CLI for `pnpm enemies:pack --plan <file> [--fixture] [--release-dir <dir>]` (uma-quest Q16 part A; docs/sprites/enemy-keys.md §7).
 // Writes the enemies set and every approved enemy key into the local release, and records new ids in the private
 // ledger. `--fixture` adds the code-drawn test boss (799999) for a dry run; pack again without it afterwards.
 // It prints counts and ids only, never a name.
@@ -7,7 +7,7 @@ import { writeEnemyRelease } from '@uma-platform/data-pipeline/enemy-release'
 import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
-import { approvedEnemyKeys, emptyLedger, ENEMY_KEYS, ENEMY_LEDGER, packEnemyKey, rosterFromPlan, TIER_PLAN, writeFixtureMaster, type EnemyLedger, type TierPlan } from './enemies.js'
+import { approvedEnemyKeys, emptyLedger, ENEMY_KEYS, ENEMY_LEDGER, packEnemyKey, rosterFromPlan, writeFixtureMaster, type EnemyLedger, type TierPlan } from './enemies.js'
 import { atomicJson, content, maybeJson, readJson } from './io.js'
 
 function option(name: string): string | undefined {
@@ -18,7 +18,9 @@ function option(name: string): string | undefined {
 
 async function main(): Promise<void> {
   const releaseDir = resolve(option('--release-dir') ?? resolve(content, 'release'))
-  const plan = await readJson<TierPlan>(TIER_PLAN)
+  const planFile = option('--plan')
+  if (!planFile) throw new Error('Name the tier plan with the enemy boards: --plan <file>')
+  const plan = await readJson<TierPlan>(resolve(planFile))
   const { enemies, ledger, assigned } = rosterFromPlan(plan, await maybeJson<EnemyLedger>(ENEMY_LEDGER, emptyLedger()))
   if (assigned.length > 0) await atomicJson(ENEMY_LEDGER, ledger)
   const count = (tier: string) => enemies.filter((enemy) => enemy.tier === tier).length

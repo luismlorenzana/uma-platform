@@ -1,6 +1,6 @@
 import type { ArtIndex } from '@luismlorenzana/uma-data'
 import { describe, expect, it } from 'vitest'
-import { looksOf, type PortraitPiece, picturesOf, renderOf, sections, tileOf, umaCount, type AlbumEntry, type Universe, type UniverseLook } from './data'
+import { byName, looksOf, type PortraitPiece, picturesOf, renderOf, tileOf, umaCount, type AlbumEntry, type Universe, type UniverseLook } from './data'
 
 // Invented records only (copied from uma-quest's album/data.test.ts at 6c572e6, then extended).
 const img = (path: string) => ({ path, width: 10, height: 10 })
@@ -16,7 +16,7 @@ const art = {
   },
 } as unknown as ArtIndex
 const entry = (outfitId: number, over: Partial<AlbumEntry> = {}): AlbumEntry => ({
-  outfitId, characterId: Math.floor(outfitId / 100), name: `Runner ${outfitId}`, title: 'Test', sisterOf: null, sister: null, tier: null, order: null, ...over,
+  outfitId, characterId: Math.floor(outfitId / 100), name: `Runner ${outfitId}`, title: 'Test', ...over,
 })
 
 describe('Character Art (CA1)', () => {
@@ -44,20 +44,12 @@ describe('Character Art (CA1)', () => {
     expect(tileOf(art, 900101)).toBe('art/f.webp')
     expect(tileOf(art, 900201)).toBeNull()
   })
-  it('lays the album out as the Ranker ranks: T1 to T10 by place, then the unranked by name, then F', () => {
-    const list = [
-      entry(900301, { tier: 'F', order: 4 }), entry(900102, { name: 'B', tier: 'T2', order: 3 }), entry(900201, { name: 'Z' }),
-      entry(900101, { name: 'A', tier: 'T1', order: 2 }), entry(900103, { name: 'C', tier: 'T1', order: 1 }), entry(900401, { name: 'Y' }),
-    ]
-    const layout = sections(list)
-    expect(layout.map((s) => s.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'unranked', 'F'])
-    expect(layout[0]!.entries.map((e) => e.outfitId)).toEqual([900103, 900101])
-    expect(layout[10]!.entries.map((e) => e.name)).toEqual(['Y', 'Z'])
-    expect(layout[11]!.entries.map((e) => e.outfitId)).toEqual([900301])
+  it('lists the album by name, then outfit', () => {
+    const list = [entry(900301, { name: 'C' }), entry(900102, { name: 'A' }), entry(900201, { name: 'B' }), entry(900101, { name: 'A' })]
+    expect([...list].sort(byName).map((e) => e.outfitId)).toEqual([900101, 900102, 900201, 900301])
   })
-  it('counts a sister as her own Uma, and two outfits of one Uma once', () => {
-    const sister = { relation: 'twin', age: 'an invented age', profile: 'Invented.' }
-    expect(umaCount([entry(900101), entry(900102), entry(900103, { sister })])).toBe(2)
+  it('counts two outfits of one Uma once', () => {
+    expect(umaCount([entry(900101), entry(900102), entry(900201)])).toBe(2)
   })
 })
 

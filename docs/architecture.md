@@ -47,18 +47,18 @@ uma-platform. It never consumes uma-platform.
 
 ### 2.1 Scope
 
-The shared data package defines schemas and release readers. [Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) governs Farm, Quest, and Cyberpunk. Canon supplies original character names and soul IDs. Ranker supplies neutral placements and keeps its catalog and import adapters private.
+The shared data package defines schemas and release readers. [Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) governs Farm, Quest, and Cyberpunk. Canon supplies original character names and soul IDs. The [neutral roster feed](platform-app/neutral-roster.md) supplies placements; catalog and import adapters stay private.
 
 | Set | Catalog family | Holds |
 |---|---|---|
-| Characters | `characters` | Private catalog records used for Ranker authoring |
+| Characters | `characters` | Private catalog records |
 | Outfits (trainee cards) | `character-cards` | Base stats, growth rates, aptitudes, rarity, skills, release dates |
 | Support cards | `support-cards` | Type, rarity, effects, unique effects, granted skills, how obtained |
 | Skills | `skills` | Kind, conditions, costs, icons |
 | Scenarios | `scenarios` | Release order, identity, icons |
 | Races and courses | `races`, `racetracks` | Grade, surface, distance, venue, course layout |
 | Career objectives | `ura-objectives` | Per character |
-| Art | Catalog previews | Icons, portraits, and other reference media for Ranker |
+| Art | Catalog previews | Icons, portraits, and other reference media |
 
 **Not master data.** Each game owns its interpretations and authored overlays:
 
@@ -212,5 +212,5 @@ with `CLOUDSDK_ACTIVE_CONFIG_NAME` and `CLOUDSDK_CORE_PROJECT`, never `gcloud co
   in place.
 
 Local character and enemy art authoring lives in `uma-art-authoring`. Private story drafts and the common Story Sandbox
-live in `uma-story-authoring`. Each authoring repo publishes to the established private readers. The Platform owns the
-Ranker, shared packages and master-data releases, and each game owns its story parser and game release.
+live in `uma-story-authoring`. Each authoring repo publishes to the established private readers. The Platform owns
+shared packages and master-data releases, and each game owns its story parser and game release.

@@ -2,7 +2,7 @@
 
 > **Retired (UC60, P271). Don't start work from this page.** The women it calls enemies are Heroines on the shared roster groups. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
 > other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
-> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
+> The 90 ranked enemies are separate characters: [art authoring](../../ecosystem/art-authoring.md). What follows is history.
 
 Use this packet to author each Uma Cyberpunk enemy **off duty, in everyday clothes**, and record the owner's approvals in
 the local casual album. It is the enemy art's second cycle (P185): it follows the [enemy packet](../cyberpunk-enemies/README.md)
@@ -31,7 +31,7 @@ and the casual album's `album.json`.
 | Who | An enemy whose combat look is approved: her approved combat-station look is the likeness anchor (her face, proportions and rendering as this game draws her) |
 | Base | **Her pilot suit** (P186, P191): the suit each boss wears as her combat-station look is the base of both enemy cycles, so it is in this album and the enemy album alike, with the same id, picture and approval. Every casual look starts from it, as every armour look does. Uma Enemy Art shows it once, labelled Base |
 | What she wears | Then everyday clothes for the game's city, off duty: no armour plates, helmet, mantle, weapon, core emitter or Hold mark. Her own taste, read from her source outfit |
-| Her colours | Her **accent** leads the outfit. Her faction shows in **one small piece** only (a trim colour, a lining, an emblem pin), so her side still reads, in **her cast faction's colour** from her `character.json` (Faction 1–5, P193, P204): the Ranker's factions replace the story's. Her light, if at all, in one small accessory |
+| Her colours | Her **accent** leads the outfit. Her faction shows in **one small piece** only (a trim colour, a lining, an emblem pin), so her side still reads, in **her cast faction's colour** from her `character.json` (Faction 1–5, P193, P204): the tier boards' factions replace the story's. Her light, if at all, in one small accessory |
 | Style | The baseline's drawing style and adult model (§2.1), the same as her combat looks, so the two sit side by side |
 | Image | One transparent RGBA PNG, **1024 × 1536**, full body, neutral stance, straight on at eye level, visible hands, the same framing and scale as the combat looks |
 | Baseline | The **first owner-approved everyday-clothes look sets the casual baseline** (`casual/approved/style-guide.md`): rendering, framing, how much of the faction shows. Later looks use it as the shared anchor |
@@ -46,7 +46,7 @@ Paths are relative to `content/authoring/character-universes/cyberpunk/enemies/`
 | `brief.md`, `<faction>/kit.md` | The enemy baseline and the faction kits, shared with the combat looks |
 | `approved/<faction>/<enemy>/` | Her approved combat looks: the likeness anchor |
 | `casual/README.md`, `casual/handoff.md` | The casual cycle's local notes and its handoff |
-| `casual/cast/tier-<n>/<NN>-<uma>/<boss>/` | **Her folder** (P200): `character.json`, `references/` (the Ranker's pictures of her), and her casual studies, `v00N/`; `casual/cast/review.html` is the casual cast album |
+| `casual/cast/tier-<n>/<NN>-<uma>/<boss>/` | **Her folder** (P200): `character.json`, `references/` (the tier boards' pictures of her), and her casual studies, `v00N/`; `casual/cast/review.html` is the casual cast album |
 | `casual/cast/…/<boss>/v00N/` | One study: `brief.md`, `images/`, `prompts/`, `manifest.json`, its review page |
 | `casual/approved/manifest.json` | **The approval record:** each approved casual look with `id`, `character`, `faction`, `unitId`, `look` (the outfit's key: `combat-station` for the pilot suits, `casual` for everyday clothes), `image`, `sha256`, `width`, `height`, `approval`, `source` |
 | `casual/approved/<faction>/<enemy>/casual.png` | The approved PNGs, byte for byte |
@@ -97,9 +97,9 @@ Read first, in this order:
    casual/approved/manifest.json and album.json, and approved/manifest.json (her approved combat looks).
 
 Where things stand:
-- 50 bosses are cast in the Ranker (Tiers 1-5, one per Uma). Each has a casual folder,
+- 50 bosses are cast in the tier boards (Tiers 1-5, one per Uma). Each has a casual folder,
   casual/cast/tier-<n>/<NN>-<uma>/<boss>/, with character.json (who she is, the Uma she opposes, her tier and her cast
-  faction) and references/ (her Ranker art, face and splash).
+  faction) and references/ (her tier-board art, face and splash).
 - Four of them have an approved pilot suit (look "combat-station" in casual/approved/manifest.json): the base of every
   casual look and the likeness anchor. No everyday-clothes look is approved yet, so there is no casual baseline
   (casual/approved/style-guide.md) yet.
@@ -116,7 +116,7 @@ What to do:
 3. The look: a 1024 x 1536 transparent RGBA PNG, full body, neutral stance, straight on at eye level, visible hands, the
    same framing and scale as her pilot suit. Everyday clothes for the game's city, in her own taste; her accent leads. No
    armour, helmet, mantle, weapon, core emitter or Hold mark. Her faction shows in one small piece only (a trim, a lining
-   or a pin), in her cast faction's colour from character.json (Faction 1-5): the Ranker's factions replace the story's.
+   or a pin), in her cast faction's colour from character.json (Faction 1-5): the tier boards' factions replace the story's.
 4. Show me each round (its review page, with the image beside her pilot suit) and wait for my verdict.
 5. On my approval: record my exact words, the date and the scope; copy the PNG byte for byte to
    casual/approved/<faction>/<boss>/casual.png, using the faction key her pilot suit's entry already uses; add its entry

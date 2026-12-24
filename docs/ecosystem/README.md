@@ -13,7 +13,7 @@
 
 ## The short answer
 
-- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. [Ranker](https://uma-platform.web.app/ranker) organizes their placements, parties, and relationships. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
+- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. The [neutral roster feed](../platform-app/neutral-roster.md) carries their placements, parties, and relationships. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
 - **One canon.** What the stories share lives in the sibling uma-canon workspace. [Platform tools and release data](../canon/README.md) support the books.
 - **Three books.** Each game's story is its own book in the private story tree, with its own session, gate and receipts
   ([story authoring](story-authoring.md)).
@@ -30,8 +30,7 @@
   THE OWNER                 picks the cast, tiers, parties and enemies; approves art; plays
       │
       ▼
-  THE RANKER ───────────────► neutral roster ──► pnpm ranker:pull --neutral ──► Story and Art Authoring
-  uma-platform.web.app
+  THE ROSTER FEED           names, placements, parties ──► pnpm roster:pull ──► Story and Art Authoring
 
   THE CANON                 what all three stories share: UC calls, roster, names
   uma-platform/docs/canon ──► each game's CANON.md: what its book and its code still carry
@@ -49,7 +48,7 @@
 
 | Thing | Its one home | Who changes it |
 |---|---|---|
-| **The cast, tiers, parties, relationships, enemy picks** | The Ranker; mirrored at `uma-platform/content/authoring/ranker/plan.json` | The owner |
+| **The cast, tiers, parties, relationships, enemy picks** | The [neutral roster feed](../platform-app/neutral-roster.md); mirrored at `uma-platform/content/authoring/neutral-roster/v2.json` | The owner |
 | **The shared story canon** | [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
 | **A game's story** | `uma-story-authoring/content/<game>/book/` | That game's story session plans and accepts; ChatGPT writes |
 | **A game's rules, screens and saves** | That game's repo | That game's sessions |

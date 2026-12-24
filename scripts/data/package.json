@@ -14,7 +14,9 @@
     "./enemy-release": "./src/enemy-release.ts",
     "./enemy-fixture": "./src/enemy-fixture.ts",
     "./dialogue-portrait-release": "./src/dialogue-portrait-release.ts",
-    "./dialogue-portrait-fixture": "./src/dialogue-portrait-fixture.ts"
+    "./dialogue-portrait-fixture": "./src/dialogue-portrait-fixture.ts",
+    "./catalog-data": "./src/catalog-data.ts",
+    "./catalog-art": "./src/catalog-art.ts"
   },
   "scripts": {
     "lint": "tsc --noEmit",
@@ -30,8 +32,7 @@
   },
   "dependencies": {
     "@luismlorenzana/uma-data": "workspace:*",
-    "@uma-platform/ranker-scripts": "workspace:*",
-    "@uma-platform/tiers": "workspace:*",
+    "@uma-platform/art-library": "workspace:*",
     "sharp": "^0.34.5"
   },
   "devDependencies": {

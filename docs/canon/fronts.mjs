@@ -81,7 +81,7 @@ const sync = {
     ['UC70–UC72', 'The new edition\'s battles and days: each coven\'s one rule, a coven woman\'s offer, losing costs nothing, four visits and an evening. Stand-ins cover them today (UC62); what the book writes later is listed in http://127.0.0.1:4327/combat.html'],
   ],
   quest: [
-    ['UC4', 'Re-cut from the 50 (revision 428) to the Ranker\'s 40: 40 castles crowned, 10 held as the powers\' strongholds'],
+    ['UC4', 'Re-cut from the 50 (revision 428) to the roster\'s 40: 40 castles crowned, 10 held as the powers\' strongholds'],
     ['UC28–UC30', 'The roster: 250 personal antagonists re-cut to the 90 slots under the ten powers\' own names; Queen, Herald, Lieutenant'],
     ['UC24, UC35', 'The Crownbearer (a draft) and the player rule'],
     ['UC32–UC34', 'The Crownwheel calendar in registers/crownwheel.json (QN24; world.json stays the first direction\'s live register); Vow and the rank perks; battles off the calendar'],
@@ -264,7 +264,7 @@ cast for continuity. This book’s JSON data lives in its usual location.
 
 ## Shared by every book
 
-**Original Uma characters, story, and artwork (UC75).** The owner conceives every character in our roster and we develop them from scratch for Uma. Ranker organizes the cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) for every character, story, artwork, and piece proposed for reuse.
+**Original Uma characters, story, and artwork (UC75).** The owner conceives every character in our roster and we develop them from scratch for Uma. The roster feed organizes the cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) for every character, story, artwork, and piece proposed for reuse.
 
 One cast (UC3), one party list (UC4), one web (UC5) with a relationship route for every Heroine (UC37) and
 consistent adult portrayals in text and art (UC68); the Prism (UC36) and the one truth, "the dark can bind an Uma, never turn her" (UC7); one player rule (UC35); one enemy roster of 90 slots, Queen,

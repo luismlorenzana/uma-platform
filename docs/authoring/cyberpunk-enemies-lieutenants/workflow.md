@@ -2,7 +2,7 @@
 
 > **Retired (UC60, P271). Don't start work from this page.** The women it calls lieutenants are Heroines on the shared roster groups. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
 > other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
-> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
+> The 90 ranked enemies are separate characters: [art authoring](../../ecosystem/art-authoring.md). What follows is history.
 
 The steps for one lieutenant's look, in order. The [README](README.md) has the look, the paths and the approval cycle;
 the local enemy baseline (`enemies/brief.md`) has the style, the model, the ranks, the colour roles and the faction kits.
@@ -10,7 +10,7 @@ the local enemy baseline (`enemies/brief.md`) has the style, the model, the rank
 ## 1. Find her
 
 Open the lieutenants' cast album and take the next lieutenant in order (Tier 1 first, Uma by Uma). Her folder,
-`cast/tier-<n>/<NN>-<uma>/<lieutenant>/`, already holds her `character.json` and her Ranker references. Note her boss
+`cast/tier-<n>/<NN>-<uma>/<lieutenant>/`, already holds her `character.json` and her tier-board references. Note her boss
 (the same Uma's, in the bosses' cast album) and her boss's approved looks: the faction reads from them.
 
 ## 2. A study

@@ -57,7 +57,7 @@ in Node and in the games' CommonJS APIs. If you copied shapes from version 0 int
 
 ## Ids
 
-`HeroineId` is her stable actor id from the Ranker, the same in every game. `FoeSlot` is one of the canon's 90 slots, such as
+`HeroineId` is her stable actor id from the roster, the same in every game. `FoeSlot` is one of the canon's 90 slots, such as
 `arclight.outer.queen`. A `PieceId` is a path: `heroine/<id>/friend-1`. Ids are lowercase letters and digits joined by dots,
 dashes or underscores. An id never changes meaning and never holds a name. A save keeps ids only, so words and pictures can
 be replaced freely.

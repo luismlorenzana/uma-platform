@@ -27,7 +27,7 @@ Never touch the games' pieces: `(default)`, `quest`, `farm`, `rpg-*`, `quest-*`,
 | Firebase web app | Uma Platform web (`1:727687479415:web:8db09dffb68ef21b684672`); its public config is in `apps/web/.env.production`, auth domain `uma-platform.web.app` |
 | API | Cloud Run `platform-api`, `us-central1`, min 0, max 1, 512 MiB, 1 CPU, public at the edge, owner guard on every route but `/api/health`; `https://platform-api-727687479415.us-central1.run.app`, reached through the site's `/api/**` rewrite |
 | Runtime account | `platform-api-runtime`: object admin on `gs://uma-platform-content`; reader of `gs://uma-platform-master-data`; reader of `gs://uma-quest-content` under the condition `resource.name.startsWith("projects/_/buckets/uma-quest-content/objects/traveler-keys/")` (AP11). No project role, so no database |
-| Bucket | `gs://uma-platform-content`, `us-central1`, uniform access, public access prevented (enforced), versioned, `app=platform`: the Ranker's boards, plan and franchise art from RK1 (`ranker/`); each story book's review copy from US1 (`story/cast/`, `story/quest/`, `story/farm/`: text drafts, the book's check report, the owner's verdicts; P149) |
+| Bucket | `gs://uma-platform-content`, `us-central1`, uniform access, public access prevented (enforced), versioned, `app=platform`: the neutral roster feed (`neutral-roster/`); the published albums (`character-art/`, `enemy-art/`, `art/`); each story book's review copy from US1 (`story/cast/`, `story/quest/`, `story/farm/`: text drafts, the book's check report, the owner's verdicts; P149) |
 | Images | Artifact Registry `platform`, keeping the last 3 |
 | Deployer | `platform-deploy`: writer on `platform` images, admin of `platform-api`, user of `platform-api-runtime`, Hosting admin (project-wide, IN7; `firebase.json` names the site and `scripts/check-hosting-site.test.mjs` checks it) |
 | Deploy sign-in | Provider `uma-platform` in pool `github-actions`, `main` of `luismlorenzana/uma-platform` only |
@@ -41,7 +41,7 @@ Never touch the games' pieces: `(default)`, `quest`, `farm`, `rpg-*`, `quest-*`,
 
 ## Deploys
 
-`.github/workflows/deploy-app.yml` runs on a push to `main` that touches `apps/`, `packages/{kit,data,server,tiers}`, the
+`.github/workflows/deploy-app.yml` runs on a push to `main` that touches `apps/`, `packages/{kit,data,server,art-library}`, the
 lockfile, `firebase.json`, `.dockerignore` or the workflow. It checks the repo's rules, lints, tests and builds the app
 and its packages, builds the API image (`apps/api/Dockerfile`, the API's own install), deploys `platform-api`,
 checks `/api/health` answers with the commit and `/api/master/…` answers 401 without a token and with a bad one, then deploys
@@ -81,4 +81,4 @@ runtime account having no project role at all.
 - **Rollback,** in this order: set `DEPLOY_ENABLED` to false; delete the provider `uma-platform`; then `platform-api`, the
   `platform` images, `platform-deploy` and `platform-api-runtime` (removing its grants on the master bucket and on
   `gs://uma-quest-content`); the site `uma-platform` and the web app; the domain from Auth's list; and the bucket once
-  its boards are pulled (`pnpm ranker:pull`, RK1).
+  its files are copied out.

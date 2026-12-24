@@ -15,15 +15,15 @@ it('leaves out the caches and the folders kept on this machine, on either slash'
 
 it('never sends back a removed franchise’s files (P195)', () => {
   for (const path of [
-    'enemies/imports/pgr.json', 'enemies/assets/enemies/pgr-x-face.0a1b2c3d.webp', 'ranker/imports/pgr.json', 'ranker/boards/pgr-bosses.json',
-    'ranker\\assets\\enemies\\pgr-x-art.0a1b2c3d.webp', 'ranker/assets/cast/pgr-x-art.0a1b2c3d.webp', 'tiers/pgr-bosses.json', '/Users/someone/content/authoring/ranker/imports/pgr.json',
+    'enemies/imports/pgr.json', 'enemies/assets/enemies/pgr-x-face.0a1b2c3d.webp', 'enemies/boards/pgr-bosses.json',
+    'enemies\\assets\\enemies\\pgr-x-art.0a1b2c3d.webp', 'tiers/pgr-bosses.json', '/Users/someone/content/authoring/enemies/imports/pgr.json',
   ]) expect(excluded(path), path).toBe(true)
-  for (const path of ['ranker/imports/hi3.json', 'ranker/assets/enemies/hi3-x-face.0a1b2c3d.webp', 'ranker/assets/cast/hi3-x-face.0a1b2c3d.webp', 'sprites/pgr-notes.md', 'enemies/imports/genshin.json']) expect(excluded(path), path).toBe(false)
+  for (const path of ['enemies/imports/hi3.json', 'enemies/assets/enemies/hi3-x-face.0a1b2c3d.webp', 'sprites/pgr-notes.md', 'enemies/imports/genshin.json']) expect(excluded(path), path).toBe(false)
 })
 
 it('keeps everything else, the Studio’s character-art folders included', () => {
   for (const path of [
-    'ranker/profiles.json', 'sprites/106801/r3/set.json', 'farm-story/chapter-1.md', 'character-art-studio-batches/a.json',
+    'sprites/106801/r3/set.json', 'farm-story/chapter-1.md', 'character-art-studio-batches/a.json',
     'uma-character-universes-notes.md', 'traveler-keys/106801/masters/ready.png', 'draw-things/prompts/a.txt',
   ]) expect(excluded(path), path).toBe(false)
   expect(LOCAL_ONLY).toEqual(['character-universes', 'character-art', 'character-art-trials', 'splash-art'])

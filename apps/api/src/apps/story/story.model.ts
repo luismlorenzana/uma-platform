@@ -1,5 +1,5 @@
 // Uma Story's model (US1, P141; AP53–AP59, AP63): the three books, which files are drafts, the pushed index, a book's
-// check report, the owner's verdicts, and the cast as the Ranker ranks it. Pure: no Node imports, no game's rules. A
+// check report, the owner's verdicts, and the canon cast by group and tier. Pure: no Node imports, no game's rules. A
 // game's own format and validator stay in its repo; what reaches this app is its files and the report its check wrote.
 
 export const BOOKS = ['cast', 'quest', 'farm'] as const
@@ -146,42 +146,31 @@ export function withVerdict(reviews: Reviews, input: VerdictInput, now: string):
   return { schemaVersion: 1, items: Object.fromEntries(Object.entries(items).sort(([a], [b]) => a.localeCompare(b))) }
 }
 
-// --- the cast, as the Ranker ranks it (AP63)
+// --- the cast: the canon roster feed (AP63)
 
-export interface CastUma {
-  /** Her character id, or `s<outfitId>` for a sister: the id both games key her by. */
-  id: string
-  characterId: number
-  name: string
-  sister: { relation: string; age: string; profile: string } | null
-  /** The outfit her pictures come from: her default on the Ranker. */
-  outfitId: number
-  tier: string
-  batch: number
-  /** Her place in the whole ranking, from 1. */
-  order: number
-}
-export interface Cast { boardRevision: number; profilesRevision: number; generatedAt: string | null; umas: CastUma[] }
+export interface CastSoul { id: string; name: string; tier: number; slot: number }
+export interface CastGroup { id: string; label: string; souls: CastSoul[] }
+export interface Cast { rosterRevision: number; placementRevision: number; groups: CastGroup[] }
 
-/** The Umas in the Ranker's ten batches, in ranking order, from its plan (`ranker/plan.json`) and its profiles. */
-export function castFromPlan(plan: unknown, profiles: unknown): Cast {
-  if (!object(plan) || plan.kind !== 'tier-plan' || !Array.isArray(plan.identities)) throw new StoryInvalid("The Ranker's plan can't be read")
-  const profileOf = new Map<string, string>()
-  if (object(profiles) && Array.isArray(profiles.sisters))
-    for (const s of profiles.sisters) if (object(s) && Number.isSafeInteger(s.outfitId) && text(s.profile)) profileOf.set(`s${String(s.outfitId)}`, s.profile)
-  const umas: CastUma[] = []
-  for (const i of plan.identities) {
-    if (!object(i) || !text(i.id) || !text(i.name) || !text(i.tier) || i.notUsed === true) continue
-    if (!Number.isSafeInteger(i.batch) || (i.batch as number) < 1 || !Number.isSafeInteger(i.characterId) || !Number.isSafeInteger(i.defaultOutfit) || !Number.isSafeInteger(i.order)) continue
-    const sister = object(i.sister) ? { relation: text(i.sister.relation) ? i.sister.relation : '', age: text(i.sister.age) ? i.sister.age : '', profile: profileOf.get(i.id) ?? '' } : null
-    umas.push({ id: i.id, characterId: i.characterId as number, name: i.name, sister, outfitId: i.defaultOutfit as number, tier: i.tier, batch: i.batch as number, order: i.order as number })
+/** The placed Heroines of the canon roster feed (`neutral-roster/v2.json`), by group, in tier and slot order. */
+export function castFromRoster(feed: unknown): Cast {
+  if (!object(feed) || feed.schemaVersion !== 1 || !Array.isArray(feed.groups) || !Array.isArray(feed.souls) || !Array.isArray(feed.placements)) throw new StoryInvalid("The canon roster can't be read")
+  const names = new Map(feed.souls.map((s) => (object(s) ? [s.id, s.displayName] as const : [null, null] as const)))
+  const groups = feed.groups.map((g): CastGroup => {
+    if (!object(g) || !text(g.id) || !text(g.label)) throw new StoryInvalid('The canon roster has a group without a name')
+    return { id: g.id, label: g.label, souls: [] }
+  })
+  for (const p of feed.placements) {
+    const group = object(p) ? groups.find((g) => g.id === p.group) : undefined
+    const name = object(p) ? names.get(p.soulId) : undefined
+    if (!object(p) || !group || !text(p.soulId) || !text(name) || !Number.isSafeInteger(p.tier) || !Number.isSafeInteger(p.slot)) throw new StoryInvalid('The canon roster has a placement that names nobody')
+    group.souls.push({ id: p.soulId, name, tier: p.tier as number, slot: p.slot as number })
   }
-  const board = Array.isArray(plan.boards) ? plan.boards.find((b) => object(b) && b.id === 'umas') : undefined
+  for (const group of groups) group.souls.sort((a, b) => a.tier - b.tier || a.slot - b.slot)
   return {
-    boardRevision: object(board) && Number.isSafeInteger(board.revision) ? (board.revision as number) : 0,
-    profilesRevision: Number.isSafeInteger(plan.profilesRevision) ? (plan.profilesRevision as number) : 0,
-    generatedAt: text(plan.generatedAt) ? plan.generatedAt : null,
-    umas: umas.sort((a, b) => a.order - b.order),
+    rosterRevision: Number.isSafeInteger(feed.rosterRevision) ? (feed.rosterRevision as number) : 0,
+    placementRevision: Number.isSafeInteger(feed.placementRevision) ? (feed.placementRevision as number) : 0,
+    groups,
   }
 }
 

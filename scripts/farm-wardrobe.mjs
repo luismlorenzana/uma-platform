@@ -43,8 +43,8 @@ export function verifyFarmSplashProvenance(splash, bytes, actorId, outfit) {
   }
 }
 
-export function planFarmWardrobe({ rankerRevision, illustratedOutfits, outfits }) {
-  if (!Number.isSafeInteger(rankerRevision) || rankerRevision < 1 || !Array.isArray(illustratedOutfits) ||
+export function planFarmWardrobe({ rosterRevision, illustratedOutfits, outfits }) {
+  if (!Number.isSafeInteger(rosterRevision) || rosterRevision < 1 || !Array.isArray(illustratedOutfits) ||
       new Set(illustratedOutfits).size !== illustratedOutfits.length ||
       illustratedOutfits.some(outfit => !FARM_WARDROBE_OUTFITS.includes(outfit)) ||
       !Array.isArray(outfits) || !outfits.length) throw new Error('Expected a scoped, approved Farm wardrobe selection.')
@@ -102,7 +102,7 @@ export function planFarmWardrobe({ rankerRevision, illustratedOutfits, outfits }
     throw new Error('Every selected Farm actor needs the ten base slots.')
   }
   const catalog = {
-    schemaVersion: 1, kind: 'farm-wardrobe', rankerRevision, illustratedOutfits: scope,
+    schemaVersion: 1, kind: 'farm-wardrobe', rosterRevision, illustratedOutfits: scope,
     actors: rows.map(row => ({ ...row, outfits: FARM_WARDROBE_OUTFITS.map(outfit => row.outfits.get(outfit)) })),
   }
   return { catalog, assets, gaps, proof }

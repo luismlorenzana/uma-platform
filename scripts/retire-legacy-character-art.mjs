@@ -21,10 +21,10 @@ async function read(key) {
 }
 
 async function archive(key, snapshot) {
-  const target = 'ranker/archive/retired-character-art/' + key.slice('character-art/'.length)
+  const target = 'archive/retired-character-art/' + key.slice('character-art/'.length)
   const older = await meta(target)
   if (older) {
-    if (older.size !== snapshot.size || older.md5Hash !== snapshot.md5Hash) throw new Error('The Ranker archive copy differs.')
+    if (older.size !== snapshot.size || older.md5Hash !== snapshot.md5Hash) throw new Error('The archive copy differs.')
     return
   }
   let result, rewriteToken
@@ -38,7 +38,7 @@ async function archive(key, snapshot) {
 
 async function main() {
   const { values } = parseArgs({ options: { apply: { type: 'boolean' } } })
-  const binding = (await read('ranker/neutral-roster/editions-v2.json'))?.data
+  const binding = (await read('neutral-roster/editions-v2.json'))?.data
   if (!binding?.rosterRevision) throw new Error('The published canon placement is missing.')
   const targets = worlds.flatMap(world => boardIds.flatMap((legacy, i) => categories.map(category =>
     ({ world, legacy, group: binding.albums.groups[i], category }))))

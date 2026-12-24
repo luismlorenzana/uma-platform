@@ -148,7 +148,7 @@ export function freeTonight(state: LifeState, game: Game): HeroineId[] {
 /** The kind of evening she'd come to. */
 export const eveningWith = (state: LifeState, heroine: HeroineId): Plan['as'] => (mayTake(state, heroine, 'date') ? 'date' : mayTake(state, heroine, 'out') ? 'out' : 'supper')
 export type TieLevel = 'strangers' | 'know' | 'friends' | 'close'
-/** How two women are with each other: what the Ranker says, and every supper you've sat them at. */
+/** How two women are with each other: what the roster says, and every supper you've sat them at. */
 export function tieOf(state: LifeState, a: HeroineId, b: HeroineId): TieLevel {
   const born = state.cast[a]?.party !== undefined && state.cast[a]!.party === state.cast[b]?.party ? 6 : closeTo(state.cast, a).includes(b) || closeTo(state.cast, b).includes(a) ? 5 : 0
   const n = born + (state.ties[[a, b].sort().join('+')] ?? 0)

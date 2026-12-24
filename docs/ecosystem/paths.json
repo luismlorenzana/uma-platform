@@ -31,7 +31,7 @@
       { "path": "uma-story-authoring/content/quest/book", "what": "The Quest book: Elarion", "owner": "Uma Quest Story" },
       { "path": "uma-story-authoring/content/cyberpunk/book", "what": "The Cyberpunk book: the Homestretch edition", "owner": "Uma Cyberpunk Story" },
       { "path": "uma-story-authoring/content/cyberpunk/book/stories", "what": "Cyberpunk Campaign Edition story source", "owner": "Uma Cyberpunk Story" },
-      { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The Ranker's cast and party list, as the books read it", "owner": "uma-platform" }
+      { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The cast and party list, as the books read it", "owner": "uma-platform" }
     ] },
     { "group": "The art (private, never in git)", "rows": [
       { "path": "uma-art-authoring/content/uma-farm/roster", "what": "The Farm's character albums, one folder per actor under actors/", "owner": "ChatGPT" },
@@ -41,8 +41,7 @@
       { "path": "uma-art-authoring/content/uma-farm/work", "what": "Shared studies, batches and reviews (each game has one)", "owner": "ChatGPT" }
     ] },
     { "group": "Platform's private content (never in git)", "rows": [
-      { "path": "uma-platform/content/authoring/ranker/plan.json", "what": "The Ranker's plan: the official roster, the tiers, the parties, the enemy picks", "owner": "The owner, in the Ranker" },
-      { "path": "uma-platform/content/authoring/ranker/neutral-roster/v2.json", "what": "The private neutral roster feed mirrored by ranker:pull", "owner": "Uma Roster Identity Cutover" },
+      { "path": "uma-platform/content/authoring/neutral-roster/v2.json", "what": "The canon roster feed, mirrored by roster:pull", "owner": "The owner" },
       { "path": "uma-platform/content/authoring/sprites", "what": "Uma sprite sources and approvals", "owner": "uma-platform" },
       { "path": "uma-platform/content/release", "what": "The local master data release", "owner": "uma-platform" }
     ] }
@@ -62,8 +61,6 @@
     { "url": "https://uma-quest.web.app", "what": "Uma Quest", "health": "https://uma-quest.web.app/api/health" },
     { "url": "https://uma-cyberpunk.web.app/campaign", "what": "Uma Cyberpunk", "health": "https://uma-cyberpunk.web.app/api/health" },
     { "url": "https://uma-platform.web.app", "what": "The Uma Platform app: the tiles below", "health": "https://uma-platform.web.app/api/health" },
-    { "url": "https://uma-platform.web.app/ranker", "what": "Uma Ranker: tiers, parties, relationships", "health": null },
-    { "url": "https://uma-platform.web.app/ranker/enemies", "what": "Enemies Authoring: one pick per slot for all three games", "health": null },
     { "url": "https://uma-platform.web.app/character-art", "what": "Uma Character Art", "health": null },
     { "url": "https://uma-platform.web.app/enemy-art", "what": "Uma Enemy Art", "health": null },
     { "url": "https://uma-platform.web.app/story", "what": "Uma Story: the books' review copies (parked, P150)", "health": null }
@@ -88,7 +85,7 @@
     { "name": "gs://uma-platform-master-data", "project": "uma-platform-lm", "what": "Master data releases, read by every game", "writer": "pnpm release:publish" },
     { "name": "gs://uma-platform-authoring", "project": "uma-platform-lm", "what": "Backups: the books' snapshots under authoring/<game>-story/, the canon's under authoring/story-canon/, sprite sources", "writer": "node docs/canon/snapshot.mjs, pnpm sprites:backup" },
     { "name": "gs://uma-platform-content", "project": "uma-rpg", "what": "The Platform app's data and every published look, portrait and splash", "writer": "The app, and uma-art-authoring's publish" },
-    { "name": "gs://uma-platform-content/ranker/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "Ranker initial roster installer" },
+    { "name": "gs://uma-platform-content/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "The owner's roster tool" },
     { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's story releases and art bindings", "writer": "uma-farm's story publishers" },
     { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's campaign releases and keys", "writer": "uma-quest's tools/story-delivery" },
     { "name": "Cloud Run farm-api, quest-api, cyber-api, platform-api", "project": "uma-rpg", "what": "One API per app, one instance at most", "writer": "Each repo's deploy workflow, on a push to main" },
@@ -104,7 +101,7 @@
     { "name": "@luismlorenzana/uma-stand-in-art", "path": "uma-platform/packages/stand-in-art", "what": "Stand-in pictures for the three games, drawn by code" },
     { "name": "@luismlorenzana/uma-engine", "path": "uma-platform/packages/engine", "what": "The rebuild's shared engine: contracts, packs, scenes, saves, art" },
     { "name": "@luismlorenzana/uma-life", "path": "uma-platform/packages/life", "what": "Relationships and the calendar in all three games: the rules, then the screens" },
-    { "name": "@uma-platform/tiers", "path": "uma-platform/packages/tiers", "what": "The Ranker's model; private to this repo" }
+    { "name": "@uma-platform/art-library", "path": "uma-platform/packages/art-library", "what": "The published albums' folders and categories; private to this repo" }
   ],
   "commands": [
     { "group": "The canon and these docs", "in": "uma-platform", "rows": [
@@ -116,17 +113,15 @@
       ["pnpm docs:build", "Builds these pages and the path register's page"],
       ["pnpm docs:check --local", "Checks every link, path and page, siblings included"]
     ] },
-    { "group": "The Ranker and master data", "in": "uma-platform", "rows": [
-      ["pnpm ranker:pull", "Mirrors the live Ranker to content/authoring/ranker"],
-      ["pnpm ranker:pull --neutral", "Mirrors the canon roster and release bindings for Story and Art Authoring"],
-      ["node scripts/ranker/roster-coverage.mjs [story-content]", "Counts official, DLC, excluded, outfit, enemy and cast coverage from a Ranker plan on stdin"],
-      ["node scripts/ranker/neutral-roster.mjs <roster> <placement>", "Validates neutral roster files and writes the neutral export to stdout"],
+    { "group": "The roster and master data", "in": "uma-platform", "rows": [
+      ["pnpm roster:pull", "Mirrors the canon roster and release bindings for Story and Art Authoring"],
+      ["node scripts/roster/neutral-roster.mjs <roster> <placement>", "Validates neutral roster files and writes the neutral export to stdout"],
       ["pnpm release:publish --channel candidate", "Publishes master data for a read-back; then latest"],
       ["pnpm art:release uma-farm", "Packs, checks and promotes the Farm's portraits in master data"]
     ] },
     { "group": "Art", "in": "uma-art-authoring", "rows": [
       ["pnpm gallery", "The Local Art Gallery on 4323"],
-      ["pnpm roster:check", "Compares all three rosters against the Ranker's export"],
+      ["pnpm roster:check", "Compares all three rosters against the roster feed"],
       ["pnpm ranker:albums --universe <universe> --dry-run", "Refreshes one game's album index"],
       ["pnpm albums --check", "Validates the saved album pages"],
       ["pnpm run publish <game> --dry-run", "Plans a publication; the real run is on the owner's word"]

@@ -1,18 +1,16 @@
 // Uma Story's store (US1, AP55–AP58, AP61): each book's review copy. In production a book is `story/<book>/` in the
 // app's bucket, filled by `pnpm story:push`; run locally it is the writer's own drafts folder, read in place. The app
-// reads drafts, the book's check report and the Ranker's plan, and writes one file: the owner's verdicts.
+// reads drafts, the book's check report and the canon roster feed, and writes one file: the owner's verdicts.
 import { createHash } from 'node:crypto'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
+import { ROSTER_FILE } from '../../store/roster-feed'
 import {
-  BOOKS, CAST, CHECKS, INDEX, REVIEWS, StoryInvalid, castFromPlan, emptyReviews, heldUmas, isDraftPath, parseIndex, parseReport, parseReviews,
+  BOOKS, CAST, CHECKS, INDEX, REVIEWS, StoryInvalid, castFromRoster, emptyReviews, heldUmas, isDraftPath, parseIndex, parseReport, parseReviews,
   parseVerdict, staleFiles, withVerdict, type Book, type Cast, type DraftFile, type Layer, type Level, type Report, type Reviews, type Verdict,
 } from './story.model'
 
 export class StoryMissing extends Error {}
 export class StoryConflict extends Error {}
-
-/** Where the Ranker's files are read from: files, never its code (AP1). */
-export interface RankerFiles { read(path: string): Promise<Uint8Array | null> }
 
 export interface BookView {
   book: Book
@@ -39,7 +37,6 @@ export interface BookSummary {
   stale: number
   verdicts: Record<Verdict, number>
 }
-export interface CastView extends Cast { books: Record<Book, Record<string, Layer | null>> }
 
 const encoder = new TextEncoder(), decoder = new TextDecoder('utf-8', { fatal: false })
 const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
@@ -48,7 +45,7 @@ const message = (error: unknown) => (error instanceof Error ? error.message : St
 const SAVE_TRIES = 4
 
 export class StoryStore {
-  constructor(private readonly books: Record<Book, BlobStore>, private readonly ranker: RankerFiles, private readonly now: () => Date = () => new Date()) {}
+  constructor(private readonly books: Record<Book, BlobStore>, private readonly roster: Pick<BlobStore, 'read'>, private readonly now: () => Date = () => new Date()) {}
 
   /** A book's drafts: the pushed index when there is one, else every draft in the folder, hashed here. */
   private async drafts(book: Book): Promise<{ pushedAt: string | null; files: DraftFile[] }> {
@@ -99,13 +96,11 @@ export class StoryStore {
     return heldUmas(view.files, view.report, castFile)
   }
 
-  /** The Ranker's cast, and which of its Umas each book holds. */
-  async cast(): Promise<CastView> {
-    const [plan, profiles] = await Promise.all([this.ranker.read('plan.json'), this.ranker.read('profiles.json')])
-    if (!plan) throw new StoryMissing("The Ranker's plan isn't there yet")
-    const cast = castFromPlan(parse(plan), profiles ? parse(profiles) : null)
-    const books = Object.fromEntries(await Promise.all(BOOKS.map(async (book) => [book, await this.held(book, await this.view(book))] as const))) as CastView['books']
-    return { ...cast, books }
+  /** The canon cast, read fresh on every request. */
+  async cast(): Promise<Cast> {
+    const feed = await this.roster.read(ROSTER_FILE)
+    if (!feed) throw new StoryMissing("The canon roster isn't there yet")
+    return castFromRoster(parse(feed.bytes))
   }
 
   async summaries(): Promise<BookSummary[]> {
@@ -122,11 +117,8 @@ export class StoryStore {
     }))
   }
 
-  /** How many Umas the Ranker's ten batches hold; null when its plan can't be read. */
+  /** How many Heroines the canon roster places; null when it can't be read. */
   async castSize(): Promise<number | null> {
-    try {
-      const plan = await this.ranker.read('plan.json')
-      return plan ? castFromPlan(parse(plan), null).umas.length : null
-    } catch { return null }
+    try { return (await this.cast()).groups.reduce((n, g) => n + g.souls.length, 0) } catch { return null }
   }
 }

@@ -41,7 +41,7 @@ has them all, and the program session can log a canon call when a track needs on
 
 | What | Where | Who changes it |
 |---|---|---|
-| The cast, the parties, the relationships, the tiers | The Ranker; its handoff in `content/ranker-handoff/current.json` | The owner, in the Ranker. A change reaches every book that has taken it (a re-cut) |
+| The cast, the parties, the relationships, the tiers | The roster; its handoff in `content/ranker-handoff/current.json` | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
 | This canon | `uma-platform/docs/canon/pages/*.md`; the visual pages in `docs/canon/site/` (http://127.0.0.1:4327), copied to every game's `canon/` | The canon session, on the owner's word, as a new UC call (UC50) |
 | The enemy roster | `docs/canon/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | A UC call; each book fills the slots by id |
 | The names register | `docs/canon/names.json`; the check `names-check.mjs` | The session that coins or renames a name |
@@ -67,9 +67,9 @@ The owner marks a page  →  the canon session writes the UC call (calls.md) and
 →  each book session's next packet carries it
 ```
 
-## Ranker notes
+## roster notes
 
-- **The Ranker's "Quest enemy board"** shaped the Farm's 130 Hollowed slots (W117). The roster's 90 slots replace it in
+- **The roster's "Quest enemy board"** shaped the Farm's 130 Hollowed slots (W117). The roster's 90 slots replace it in
   every book; the board's label is a tidy-up for the platform later.
-- **System names** (Arclight, Nacre, Cindervale, Far Meridian, Virelai) are Cyberpunk's systems and the Ranker's labels
+- **System names** (Arclight, Nacre, Cindervale, Far Meridian, Virelai) are Cyberpunk's systems and the roster's labels
   for every book's party roots and the roster's courts. Outside Cyberpunk they appear only in writers' tables.

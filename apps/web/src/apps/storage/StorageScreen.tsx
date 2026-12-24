@@ -74,7 +74,7 @@ export function StorageDashboard({ report, now = Date.now() }: { report: Storage
           </details>
         ))}
       </section>
-      <aside className="rounded-lg bg-sunken p-4 text-sm text-ink-soft">The targeted Platform rules cover old Ranker metadata and temporary-upload versions. Art and release paths are outside those rules. Retained and soft-deleted data continues to occupy storage until it expires.</aside>
+      <aside className="rounded-lg bg-sunken p-4 text-sm text-ink-soft">The targeted Platform rule covers temporary-upload versions. Art and release paths are outside that rule. Retained and soft-deleted data continues to occupy storage until it expires.</aside>
     </div>
   )
 }

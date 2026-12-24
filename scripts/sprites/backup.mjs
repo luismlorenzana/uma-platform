@@ -2,7 +2,7 @@
 // replacing, never deleting. It leaves out rebuildable models, binaries and caches, and the folders the owner keeps on
 // this machine only (P165, P177): ChatGPT's character universe studies, trials and splash art work, whose approved art is published by
 // `pnpm art:push` instead. On Windows gcloud is `gcloud.cmd`, which Node only starts through the shell, so every argument
-// is quoted for cmd.exe there (as the Ranker's and Story's scripts do).
+// is quoted for cmd.exe there (as Story's scripts do).
 import { spawn } from 'node:child_process'
 import { resolve, dirname } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -13,9 +13,9 @@ export const DESTINATION = 'gs://uma-platform-authoring/authoring'
 export const LOCAL_ONLY = ['character-universes', 'character-art', 'character-art-trials', 'splash-art']
 /**
  * Removed sources that a stale copy must never send back (P195): Punishing: Gray Raven's import, board and pictures, in
- * the Studio's enemies folder, the Ranker's mirror and the old tier boards.
+ * the Studio's enemies folder and the old tier boards.
  */
-export const REMOVED = `(?:enemies|ranker|tiers)[/\\\\](?:.*[/\\\\])?(?:pgr-[^/\\\\]*|pgr\\.json)`
+export const REMOVED = `(?:enemies|tiers)[/\\\\](?:.*[/\\\\])?(?:pgr-[^/\\\\]*|pgr\\.json)`
 /** One regex for gcloud's `--exclude`, matched against each file's path; either slash, so it holds on Windows too. */
 export const EXCLUDE = `.*(?:draw-things[/\\\\](?:models|bin)[/\\\\]|node_modules[/\\\\]|\\.cache[/\\\\]|(?:^|[/\\\\])(?:${LOCAL_ONLY.join('|')})[/\\\\]).*|(?:.*[/\\\\])?${REMOVED}`
 

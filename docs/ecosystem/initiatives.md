@@ -16,13 +16,13 @@
 | **4. The story canon** | UC1–UC75, with the new editions taken in; four items wait on the owner | Uma Story Canon | The owner |
 | **5. Base art for the 200** | Quest and Cyberpunk complete; the Farm's albums complete, not all in the game | ChatGPT and the owner | Each game's release binding |
 | **6. Facial expressions** | Tiers 3 and 4 in progress | ChatGPT | The owner's approval, picture by picture |
-| **7. Enemies** | One ranking for all three games is open to the owner | The owner, in the Ranker | The 90 picks |
+| **7. Enemies** | One ranking for all three games is open to the owner | The owner | The 90 picks |
 | **8. The look** | The HD-2D look is accepted; each game adopts it when it wants | uma-platform | Nothing |
 
 ## 1. The two-party release (UC58)
 
 The first full release is Parties 1 and 2: the same ten women, a sister pair, from first meeting to ending. Each game
-pins the Ranker at revision 1664 and the party list at revision 575. The canon page is
+pins the roster at revision 1664 and the party list at revision 575. The canon page is
 [the first release](../canon/pages/release.md).
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
@@ -91,16 +91,15 @@ The rules are in [art authoring](art-authoring.md).
 
 ## 7. Enemies
 
-The story has 90 enemy slots, the same in every game. The owner picks one source for each slot, once, at
-[Enemies Authoring](https://uma-platform.web.app/ranker/enemies), and all three games take it
-([design](../platform-app/enemy-authoring.md), P253, P254). Album folders wait by slot id under each game's
+The story has 90 enemy slots, the same in every game. The owner picks one source for each slot, once,
+and all three games take it (P253, P254). Album folders wait by slot id under each game's
 `enemies/` folder.
 
 ## 8. The platform's own work
 
 | Work | Where |
 |---|---|
-| **The Uma Platform app**: the Ranker, Character Art, Enemy Art, storage reports | [platform-app](../platform-app/README.md), [infrastructure](../platform-app/infrastructure.md) |
+| **The Uma Platform app**: Character Art, Enemy Art, storage reports | [platform-app](../platform-app/README.md), [infrastructure](../platform-app/infrastructure.md) |
 | **Shared packages**: uma-kit, uma-stage, uma-art, uma-data | [README](../../README.md), "Releasing a package" |
 | **The look** | [look bible](../look/bible.md), [HD-2D quality](../look/hd2d-quality.md) |
 | **Full-frame dialogue**, used by all three games | [stage guide](../stage/full-frame-dialogue.md) |

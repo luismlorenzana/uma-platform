@@ -2,9 +2,9 @@
 
 > **Retired (UC60, P271). Don't start work from this page.** The women it calls lieutenants are Heroines on the shared roster groups. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
 > other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
-> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
+> The 90 ranked enemies are separate characters: [art authoring](../../ecosystem/art-authoring.md). What follows is history.
 
-Use this packet to author the **lieutenants**: the three enemies who serve each boss, cast against each Uma in the Ranker
+Use this packet to author the **lieutenants**: the three enemies who serve each boss, cast against each Uma in the tier boards
 (the cast page's Sub-bosses). It is the enemy art's third app (P200), beside the bosses' armour looks
 ([enemy packet](../cyberpunk-enemies/README.md)) and their casual looks ([casual packet](../cyberpunk-enemies-casual/README.md)):
 its own studies, approvals and album. Its first approved looks are one lieutenant's four, moved from the bosses' side
@@ -22,7 +22,7 @@ manifest and the albums' `album.json`.
 2. Read the enemy baseline, `content/authoring/character-universes/cyberpunk/enemies/brief.md`: the drawing style and
    adult model, the colour roles, the ranks (a lieutenant is a **Key** or **Regular**, never a Boss) and the faction kits.
 3. Open the lieutenants' cast album (`enemies/lieutenants/cast/review.html`, or `pnpm -C ../uma-art-authoring gallery` and the Cyberpunk
-   card): every lieutenant cast, by tier and Uma, with her Ranker references and anything already authored.
+   card): every lieutenant cast, by tier and Uma, with her tier-board references and anything already authored.
 4. Copy [lieutenant-brief.md](templates/lieutenant-brief.md) into each study folder, and keep a
    [handoff.md](templates/handoff.md).
 
@@ -46,7 +46,7 @@ owner's machine.
 
 | Path | What |
 | --- | --- |
-| `cast/tier-<n>/<NN>-<uma>/<lieutenant>/` | **Her folder:** `character.json`, `references/` (the Ranker's art, face and splash, byte for byte), and her studies |
+| `cast/tier-<n>/<NN>-<uma>/<lieutenant>/` | **Her folder:** `character.json`, `references/` (the tier boards' art, face and splash, byte for byte), and her studies |
 | `cast/…/<lieutenant>/v00N/` | One study: `brief.md`, `images/`, `prompts/`, `manifest.json`, its review page |
 | `cast/review.html` | The lieutenants' cast album: every cast lieutenant and every picture in her folder, newest first |
 | `cast/album.json` | The cast album's words |
@@ -68,8 +68,8 @@ faction under her own name, labelled Lieutenant. Nothing here is backed up.
 
 ## The cast folders
 
-`pnpm -C ../uma-art-authoring cast cyberpunk` (Claude's) reads the Ranker's cast and keeps every app's folders in step: a new character gets
-her folder and references, a character cast against another Uma moves with all her work, a changed Ranker picture is
+`pnpm -C ../uma-art-authoring cast cyberpunk` (Claude's) reads the tier boards' cast and keeps every app's folders in step: a new character gets
+her folder and references, a character cast against another Uma moves with all her work, a changed tier-board picture is
 refreshed, and nobody's folder is ever deleted. Put every study inside her folder; the cast album finds it there.
 
 ## Never

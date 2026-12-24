@@ -21,14 +21,14 @@ and each game tells it in its own.
 - [story.md](../../platform-app/story.md), "The cast book". uma-quest's
   [story-cast.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/story-cast.md): SC8 and §2.2 (the 43
   personalities and their eight faces), SC11–SC16 and §3 (the eras, the circles, a relationship's fields).
-- The Ranker's plan and profiles (`pnpm ranker:pull`): the 100 Umas, the sisters' profiles, the NPC board.
+- The tier boards' plan and profiles: the 100 Umas, the sisters' profiles, the NPC board.
 - What's already written, private, read only: the crossings in `~/workspace/uma-quest/content/stories/bundles/`, and
   `~/workspace/uma-farm/content/story/ties.json`.
 
 ## Decisions made
 
 1. **Where it lives:** private drafts in the ignored `content/authoring/story/cast/`, pushed with `pnpm story:push cast`.
-2. **`people.json`,** one entry an Uma, keyed as the Ranker keys her (a character id, or `s<outfitId>` for a sister):
+2. **`people.json`,** one entry an Uma, keyed as the tier boards keys her (a character id, or `s<outfitId>` for a sister):
    her **personality** (one of the 43; a second only where she clearly needs it) with a one-line reason; a **career
    card**: her classic year and era, her field, three to five races that made her under their real names, each fact with
    its source. A sister's comes from her profile and her sibling's career.

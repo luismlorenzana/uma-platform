@@ -1,7 +1,7 @@
 // The universe looks (CA4, P162): the owner-approved character art ChatGPT drew of an Uma in another world (Cyberpunk,
 // Farm Life, High Fantasy), published by `pnpm art:push` to the app's own bucket under `art/universes/<universe>/`: an
 // `index.json` and the approved PNGs, byte for byte, under hash names. Character Art shows exactly what each index lists,
-// read on every request; names resolve through master data and the Ranker's sister profiles, retaining outfit identity.
+// read on every request; names resolve through master data.
 // CA5 (P169) adds the dialogue portraits as pieces: `art/universes/<universe>/portraits/` holds each outfit's neutral crop,
 // each expression's face and a recipe (`index.json`). An Uma's page shows her pieces; the games compose the states from
 // the recipe at `/api/art/portraits/<universe>`. Nothing here composes a state. Her profile pictures (uma-farm F88, P180)
@@ -24,7 +24,7 @@ export interface UniverseLook {
   /** A full-body look, or a splash illustration (P175). */
   kind: 'look' | 'splash'
   character: string
-  /** Her real character, resolved by a master or Ranker sister name; null for an unknown name. */
+  /** Her real character, resolved by a master data name; null for an unknown name. */
   characterId: number | null
   /** A sister's neutral outfit identity; absent for the original character. */
   outfitId?: number
@@ -44,7 +44,7 @@ export interface UniverseLook {
 export interface PortraitPiece {
   kind: 'crop' | 'face' | 'profile'
   id: string
-  /** Her authored name and real character, including names from the Ranker's sister profiles. */
+  /** Her authored name and real character, when master data knows the name. */
   character: string
   characterId: number | null
   outfitId?: number

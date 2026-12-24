@@ -1,4 +1,4 @@
-import { artSourceLayoutKey, artSourceWorld, parseArtSourceLayout, type ArtSourceLayout, type MigratedWorld } from '@uma-platform/tiers'
+import { artSourceLayoutKey, artSourceWorld, parseArtSourceLayout, type ArtSourceLayout, type MigratedWorld } from '@uma-platform/art-library'
 import type { FileSource } from '@luismlorenzana/uma-server/content'
 import { blobStore } from './blob-store'
 import { CatalogCache } from './catalog-cache'

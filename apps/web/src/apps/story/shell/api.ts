@@ -47,22 +47,11 @@ export interface BookSummary {
   verdicts: Record<Verdict, number>
 }
 export interface StoryHomeData { cast: number | null; books: BookSummary[] }
-export interface CastUma {
-  id: string
-  characterId: number
-  name: string
-  sister: { relation: string; age: string; profile: string } | null
-  outfitId: number
-  tier: string
-  batch: number
-  order: number
-}
+export interface CastSoul { id: string; name: string; tier: number; slot: number }
 export interface CastView {
-  boardRevision: number
-  profilesRevision: number
-  generatedAt: string | null
-  umas: CastUma[]
-  books: Record<Book, Record<string, Layer | null>>
+  rosterRevision: number
+  placementRevision: number
+  groups: { id: string; label: string; souls: CastSoul[] }[]
 }
 
 export const loadHome = () => request<StoryHomeData>('/api/story')
@@ -128,20 +117,9 @@ export function reportLine(view: Pick<BookView, 'report' | 'reportProblem' | 'st
   return { tone: errors ? 'bad' : 'good', text: parts.join(' · ') }
 }
 
-/** Which of two books an Uma is in: the cast's own filter. */
-export type CastFilter = 'all' | 'quest' | 'farm' | 'neither'
-export function inFilter(cast: Pick<CastView, 'books'>, id: string, filter: CastFilter): boolean {
-  const quest = id in cast.books.quest, farm = id in cast.books.farm
-  return filter === 'all' || (filter === 'quest' && quest) || (filter === 'farm' && farm) || (filter === 'neither' && !quest && !farm)
-}
-
-/** The cast in batches, in the Ranker's order. */
-export function batches(umas: readonly CastUma[]): { batch: number; tier: string; umas: CastUma[] }[] {
-  const out = new Map<number, { batch: number; tier: string; umas: CastUma[] }>()
-  for (const uma of umas) {
-    const group = out.get(uma.batch) ?? { batch: uma.batch, tier: uma.tier, umas: [] }
-    group.umas.push(uma)
-    out.set(uma.batch, group)
-  }
-  return [...out.values()].sort((a, b) => a.batch - b.batch).map((g) => ({ ...g, umas: g.umas.sort((a, b) => a.order - b.order) }))
+/** A group's Heroines by tier, in slot order. */
+export function tiersOf(souls: readonly CastSoul[]): { tier: number; souls: CastSoul[] }[] {
+  const out = new Map<number, CastSoul[]>()
+  for (const soul of [...souls].sort((a, b) => a.tier - b.tier || a.slot - b.slot)) out.set(soul.tier, [...(out.get(soul.tier) ?? []), soul])
+  return [...out].map(([tier, list]) => ({ tier, souls: list }))
 }

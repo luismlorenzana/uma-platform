@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
-import { artSourceLayoutKey, parseArtSourceLayout } from '@uma-platform/tiers'
+import { artSourceLayoutKey, parseArtSourceLayout } from '@uma-platform/art-library'
 import { GcloudStorageClient } from './gcloud-storage'
 
 const normalPath = /^(?:images|bases|faces)\/[a-z0-9][a-z0-9-]*\.[a-f0-9]{16}\.(?:png|webp)$/

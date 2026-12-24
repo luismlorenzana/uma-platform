@@ -1,13 +1,13 @@
 // Uma Story's API (US1, P141), under /api/story, behind the owner guard like every route: the home's numbers, the cast
-// by batch, each book's drafts and check report, one draft's text, and the owner's verdicts (its only write).
+// by group, each book's drafts and check report, one draft's text, and the owner's verdicts (its only write).
 // A book is `story/<book>/` in the app's bucket; run locally it is the writer's own drafts folder, read in place (AP61):
 // STORY_CAST_DIR selects the local cast reader. Game books use their canon readers.
 import { resolve } from 'node:path'
-import { BucketFileSource, DirectoryFileSource } from '@luismlorenzana/uma-server/content'
 import { BadRequestException, Body, ConflictException, Controller, Get, GoneException, Inject, Module, NotFoundException, Param, Put, Query } from '@nestjs/common'
 import { blobStore, type BlobStore } from '../../store/blob-store'
+import { rosterFeed } from '../../store/roster-feed'
 import { BOOKS, isBook, StoryInvalid, type Book } from './story.model'
-import { StoryConflict, StoryMissing, StoryStore, type RankerFiles } from './story.store'
+import { StoryConflict, StoryMissing, StoryStore } from './story.store'
 
 const cwd = process.cwd()
 const retiredBook = (book: 'farm' | 'quest') => new GoneException({
@@ -20,11 +20,6 @@ const retiredBlobs = (book: 'farm' | 'quest'): BlobStore => ({
 })
 export const storyBlobs = (book: Book): BlobStore => book !== 'cast' ? retiredBlobs(book) :
   blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'story/cast/', dir: resolve(cwd, process.env.STORY_CAST_DIR ?? '../../../uma-story-authoring/content/cast') })
-/** The Ranker's files: `ranker/…` in the app's bucket, or its local copy in dev. */
-function ranker(): RankerFiles {
-  if (process.env.CONTENT_BUCKET) { const bucket = new BucketFileSource(process.env.CONTENT_BUCKET); return { read: (p) => bucket.read(`ranker/${p}`) } }
-  return new DirectoryFileSource(resolve(cwd, process.env.RANKER_DIR ?? '../../content/authoring/ranker'))
-}
 
 const STORY = Symbol('story-store')
 
@@ -57,10 +52,10 @@ export class StoryController {
   @Get('summary')
   async summary() {
     const cast = await this.store.castSize()
-    return [{ label: 'Umas in the cast', value: cast === null ? '—' : String(cast) }]
+    return [{ label: 'Heroines in the cast', value: cast === null ? '—' : String(cast) }]
   }
 
-  /** The Ranker's Umas by batch, and which books hold each. */
+  /** The 200 Heroines by canon group and tier. */
   @Get('cast')
   cast() { return guarded(() => this.store.cast()) }
 
@@ -81,6 +76,6 @@ export class StoryController {
 
 @Module({
   controllers: [StoryController],
-  providers: [{ provide: STORY, useFactory: () => new StoryStore(Object.fromEntries(BOOKS.map((b) => [b, storyBlobs(b)])) as Record<Book, BlobStore>, ranker()) }],
+  providers: [{ provide: STORY, useFactory: () => new StoryStore(Object.fromEntries(BOOKS.map((b) => [b, storyBlobs(b)])) as Record<Book, BlobStore>, rosterFeed()) }],
 })
 export class StoryModule {}

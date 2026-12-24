@@ -13,7 +13,7 @@ on:
       - 'packages/kit/**'
       - 'packages/data/**'
       - 'packages/server/**'
-      - 'packages/tiers/**'
+      - 'packages/art-library/**'
       - 'packages/stage/**'
       - 'pnpm-lock.yaml'
       - 'firebase.json'

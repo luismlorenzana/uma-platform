@@ -4,10 +4,10 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { DirectoryBlobStore, type BlobStore } from '../../store/blob-store'
-import { castFromPlan, heldUmas, isDraftPath, parseIndex, parseReport, parseReviews, staleFiles, StoryInvalid, withVerdict, type Book, type DraftFile } from './story.model'
-import { StoryConflict, StoryMissing, StoryStore, type RankerFiles } from './story.store'
+import { castFromRoster, heldUmas, isDraftPath, parseIndex, parseReport, parseReviews, staleFiles, StoryInvalid, withVerdict, type Book, type DraftFile } from './story.model'
+import { StoryConflict, StoryMissing, StoryStore } from './story.store'
 
-// Invented records only: Umas 9000001–9000003 and a sister, s900000102.
+// Invented records only.
 const dirs: string[] = []
 afterAll(async () => { for (const d of dirs) await rm(d, { recursive: true, force: true }) })
 const folder = async () => { const dir = await mkdtemp(join(tmpdir(), 'story-')); dirs.push(dir); return dir }
@@ -19,24 +19,18 @@ const put = async (dir: string, path: string, value: unknown) => {
 const sha = (text: string) => createHash('sha256').update(text).digest('hex')
 const at = new Date('2026-11-12T12:00:00.000Z')
 
-const plan = {
-  schemaVersion: 2, kind: 'tier-plan', generatedAt: '2026-11-12T00:00:00.000Z', profilesRevision: 6,
-  boards: [{ id: 'umas', revision: 337 }, { id: 'npcs', revision: 4 }],
-  identities: [
-    { id: 's900000102', characterId: 9000001, name: 'Stand-in sister', sister: { relation: 'younger sister', age: 'an invented age' }, defaultOutfit: 900000102, tier: 'T2', batch: 2, notUsed: false, order: 11 },
-    { id: '9000001', characterId: 9000001, name: 'Stand-in 1', sister: null, defaultOutfit: 900000101, tier: 'T1', batch: 1, notUsed: false, order: 1 },
-    { id: '9000002', characterId: 9000002, name: 'Stand-in 2', sister: null, defaultOutfit: 900000201, tier: 'T1', batch: 1, notUsed: false, order: 2 },
-    { id: '9000003', characterId: 9000003, name: 'Stand-in 3', sister: null, defaultOutfit: 900000301, tier: 'F', batch: null, notUsed: true, order: 101 },
-    { id: '9000004', characterId: 9000004, name: 'Stand-in 4', sister: null, defaultOutfit: 900000401, tier: null, batch: null, notUsed: false, order: null },
-  ],
+const roster = {
+  schemaVersion: 1, rosterRevision: 7, placementRevision: 3, groups: [{ id: 'group-1', label: 'Group 1' }, { id: 'group-2', label: 'Group 2' }],
+  souls: [{ id: 'soul-a', displayName: 'Stand-in A', keywords: [] }, { id: 'soul-b', displayName: 'Stand-in B', keywords: [] }, { id: 'soul-c', displayName: 'Stand-in C', keywords: [] }, { id: 'soul-d', displayName: 'Never placed', keywords: [] }],
+  placements: [{ soulId: 'soul-c', group: 'group-2', tier: 1, slot: 1 }, { soulId: 'soul-b', group: 'group-1', tier: 2, slot: 1 }, { soulId: 'soul-a', group: 'group-1', tier: 1, slot: 2 }],
 }
-const profiles = { schemaVersion: 1, kind: 'uma-profiles', revision: 6, sisters: [{ outfitId: 900000102, characterId: 9000001, name: 'Stand-in sister', relation: 'younger sister', age: 'an invented age', profile: 'Invented.' }] }
-const rankerOf = (files: Record<string, unknown>): RankerFiles => ({ read: async (p) => (p in files ? new TextEncoder().encode(JSON.stringify(files[p])) : null) })
+type Roster = Pick<BlobStore, 'read'>
+const rosterOf = (files: Record<string, unknown>): Roster => ({ read: async (p) => (p in files ? { bytes: new TextEncoder().encode(JSON.stringify(files[p])), generation: '1' } : null) })
 
-async function fresh(ranker: RankerFiles = rankerOf({ 'plan.json': plan, 'profiles.json': profiles })) {
+async function fresh(feed: Roster = rosterOf({ 'v2.json': roster })) {
   const dirsOf = { cast: await folder(), quest: await folder(), farm: await folder() } satisfies Record<Book, string>
   const books = { cast: new DirectoryBlobStore(dirsOf.cast), quest: new DirectoryBlobStore(dirsOf.quest), farm: new DirectoryBlobStore(dirsOf.farm) } satisfies Record<Book, BlobStore>
-  return { dirs: dirsOf, books, store: new StoryStore(books, ranker, () => at) }
+  return { dirs: dirsOf, books, store: new StoryStore(books, feed, () => at) }
 }
 
 describe('which files are drafts', () => {
@@ -177,22 +171,22 @@ describe('the owner’s verdicts', () => {
       },
       write: (p, b, g) => books.quest.write(p, b, g),
     }
-    const store = new StoryStore({ ...books, quest: racing }, rankerOf({}), () => at)
+    const store = new StoryStore({ ...books, quest: racing }, rosterOf({}), () => at)
     const saved = await store.saveVerdict('quest', { item: '9000003', status: 'rework', note: '' })
     expect(Object.keys(saved.items)).toEqual(['9000001', '9000002', '9000003'])
     const never: BlobStore = { ...racing, read: (p) => books.quest.read(p), write: async () => null }
-    await expect(new StoryStore({ ...books, quest: never }, rankerOf({}), () => at).saveVerdict('quest', { item: '9000001', status: 'liked', note: '' })).rejects.toThrow(StoryConflict)
+    await expect(new StoryStore({ ...books, quest: never }, rosterOf({}), () => at).saveVerdict('quest', { item: '9000001', status: 'liked', note: '' })).rejects.toThrow(StoryConflict)
   })
 })
 
 describe('the cast', () => {
-  it('is the Ranker’s ten batches in ranking order, sisters under their own names', () => {
-    const cast = castFromPlan(plan, profiles)
-    expect(cast).toMatchObject({ boardRevision: 337, profilesRevision: 6, generatedAt: '2026-11-12T00:00:00.000Z' })
-    // Not used (F) and unranked Umas are in no batch.
-    expect(cast.umas.map((u) => u.id)).toEqual(['9000001', '9000002', 's900000102'])
-    expect(cast.umas[2]).toEqual({ id: 's900000102', characterId: 9000001, name: 'Stand-in sister', sister: { relation: 'younger sister', age: 'an invented age', profile: 'Invented.' }, outfitId: 900000102, tier: 'T2', batch: 2, order: 11 })
-    expect(() => castFromPlan({ kind: 'tier-board' }, null)).toThrow(StoryInvalid)
+  it('is the placed Heroines by group, in tier and slot order', () => {
+    expect(castFromRoster(roster)).toEqual({ rosterRevision: 7, placementRevision: 3, groups: [
+      { id: 'group-1', label: 'Group 1', souls: [{ id: 'soul-a', name: 'Stand-in A', tier: 1, slot: 2 }, { id: 'soul-b', name: 'Stand-in B', tier: 2, slot: 1 }] },
+      { id: 'group-2', label: 'Group 2', souls: [{ id: 'soul-c', name: 'Stand-in C', tier: 1, slot: 1 }] },
+    ] })
+    expect(() => castFromRoster({ schemaVersion: 1 })).toThrow(StoryInvalid)
+    expect(() => castFromRoster({ ...roster, placements: [{ soulId: 'soul-z', group: 'group-1', tier: 1, slot: 1 }] })).toThrow(StoryInvalid)
   })
 
   it('knows which Umas a book holds: its report, its cast file, a draft named by her id', () => {
@@ -204,19 +198,17 @@ describe('the cast', () => {
     expect(heldUmas(files, report, null)).toEqual({ '9000001': 'bible', '9000002': 'placeholder', s900000102: null })
   })
 
-  it('is served with each book’s Umas, and the home’s numbers', async () => {
+  it('is served with the home’s numbers', async () => {
     const { dirs: d, store } = await fresh()
     await put(d.quest, 'bundles/9000001.json', { hero: '9000001' })
     await put(d.farm, 'cast.json', { version: 1, umas: [{ characterId: '9000001' }, { characterId: '9000002' }] })
     await store.saveVerdict('farm', { item: 'cast.json', status: 'liked', note: '' })
-    const cast = await store.cast()
-    expect(cast.umas).toHaveLength(3)
-    expect(cast.books).toEqual({ cast: {}, quest: { '9000001': null }, farm: { '9000001': null, '9000002': null } })
+    expect((await store.cast()).groups.map((g) => g.souls.length)).toEqual([2, 1])
     const [, quest, farm] = await store.summaries()
     expect(quest).toMatchObject({ book: 'quest', files: 1, umas: 1, findings: null, stale: 0 })
     expect(farm).toMatchObject({ book: 'farm', files: 1, umas: 2, verdicts: { liked: 1, rework: 0, question: 0 } })
     expect(await store.castSize()).toBe(3)
-    const empty = (await fresh(rankerOf({}))).store
+    const empty = (await fresh(rosterOf({}))).store
     expect(await empty.castSize()).toBeNull()
     await expect(empty.cast()).rejects.toThrow(StoryMissing)
   })

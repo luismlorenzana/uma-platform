@@ -1,5 +1,5 @@
 {
-  "about": "The names register (UC13): every proper name and the one book that owns it. names-check.mjs scans each book for names another book owns. Ranker labels (system and board names) and 'the Relay' are writers' words, allowed in writers' notes only. Plain nouns (queen, captain, court, crown, lantern, well, keeper as a job) are free. Real given names and ordinary words are free (see free): Cyberpunk's worlds orla, vesper, kestrel and morrow are ids there, and Orla or Vesper as a woman's name elsewhere is fine. Second pass 2026-12-18 (UC38): Quest keeps its capitals and powers; the Farm keeps its dark.",
+  "about": "The names register (UC13): every proper name and the one book that owns it. names-check.mjs scans each book for names another book owns. Roster labels (system and board names) and 'the Relay' are writers' words, allowed in writers' notes only. Plain nouns (queen, captain, court, crown, lantern, well, keeper as a job) are free. Real given names and ordinary words are free (see free): Cyberpunk's worlds orla, vesper, kestrel and morrow are ids there, and Orla or Vesper as a woman's name elsewhere is fine. Second pass 2026-12-18 (UC38): Quest keeps its capitals and powers; the Farm keeps its dark.",
   "owners": {
     "farm": [
       "Lanternwell",

@@ -2,7 +2,7 @@
 
 > **Retired (UC60, P271). Don't start work from this page.** The women it calls enemies are Heroines on the shared roster groups. Their art is in `roster/actors/<actor-id>/` and their approvals in the one `roster/approved/` list, like every
 > other Heroine's: follow the [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
-> The 90 ranked enemies are separate characters: [enemy authoring](../../platform-app/enemy-authoring.md). What follows is history.
+> The 90 ranked enemies are separate characters: [art authoring](../../ecosystem/art-authoring.md). What follows is history.
 
 The steps for one enemy's casual look, in order. The [README](README.md) has the look, the paths and the approval cycle;
 the local enemy baseline (`enemies/brief.md`) has the style, the model, the colour roles and the faction kits.

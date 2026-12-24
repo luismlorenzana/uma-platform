@@ -1,7 +1,7 @@
 // CLI for `pnpm data:import`: the source catalog → neutral master sets in content/release (scripts/data/README.md).
 
 import { findReferenceIssues, SET_NAMES, type MasterData, type SetName } from '@luismlorenzana/uma-data'
-import { catalogVersions, DATASET_NAMES, loadSourceCatalog } from '@uma-platform/ranker-scripts/catalog-data'
+import { catalogVersions, DATASET_NAMES, loadSourceCatalog } from './catalog-data'
 import { writeDataSets } from './pack'
 import { DEFAULT_RELEASE_DIR, readLocalManifest, readLocalSet } from './release-dir'
 import { scenarioCoverage, scenarioCoverageWarning } from './scenario-coverage'

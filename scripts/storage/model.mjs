@@ -27,7 +27,7 @@ export function classify(bucket, name) {
   if (p[0] === 'campaign') return { world: worldOf(p[1]), purpose: 'campaign' }
   if (p[0] === 'story') return { world: worldOf(p[1]), purpose: 'stories' }
   if (p[0] === 'reports' && p[1] === 'storage') return { world: 'shared', purpose: 'reporting' }
-  return { world: 'shared', purpose: p[0] === 'ranker' ? 'ranker' : 'other' }
+  return { world: 'shared', purpose: 'other' }
 }
 
 export function summarizeBucket(config, metadata, objects, softDeleted) {

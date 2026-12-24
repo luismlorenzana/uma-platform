@@ -6,7 +6,7 @@ export interface GroupReport { id: string; bucket: string; world: string; purpos
 export interface StorageReport { schemaVersion: 1; generatedAt: string; automaticUpdates: boolean; previousGeneratedAt: string | null; totals: Usage; buckets: BucketReport[]; groups: GroupReport[]; deltaBytes: number | null; history: { generatedAt: string; totalBytes: number; worldBytes: Record<string, number> }[] }
 export const worlds: Readonly<Record<string, string>> = { farm: 'Uma Farm', cyberpunk: 'Uma Cyberpunk', quest: 'Uma Quest', rpg: 'Uma RPG', shared: 'Shared' }
 export const purposes: Readonly<Record<string, string>> = { 'character-art': 'Character art', 'enemy-art': 'Enemy art', campaign: 'Campaign assets', stories: 'Stories',
-  'master-data': 'Master data', 'source-archives': 'Source archives', 'authoring-backup': 'Authoring backup', 'game-content': 'Game content', ranker: 'Ranker', reporting: 'Storage reports', other: 'Other' }
+  'master-data': 'Master data', 'source-archives': 'Source archives', 'authoring-backup': 'Authoring backup', 'game-content': 'Game content', reporting: 'Storage reports', other: 'Other' }
 export const stored = (value: Usage): number => value.liveBytes + value.noncurrentBytes + value.softDeletedBytes
 export function bytes(value: number): string {
   const size = Math.abs(value)

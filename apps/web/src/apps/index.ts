@@ -1,6 +1,6 @@
 // The sub-apps (AP1): each opens at /<id> from its own folder, src/apps/<id>/, with its API under /api/<id>/…, and
 // imports nothing from another sub-app's folder (checked by scripts/check-sub-apps.test.mjs). Home draws a tile for each
-// one registered here, with the numbers its summary returns (AP4). Uma Ranker is RK1, Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1.
+// one registered here, with the numbers its summary returns (AP4). Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1.
 import type { ComponentType } from 'react'
 import { request } from '../api/client'
 
@@ -37,11 +37,6 @@ export function checkRegistry(apps: readonly SubApp[]): readonly SubApp[] {
 const useArtLayout = import.meta.env.VITE_ART_LAYOUT !== '0'
 
 export const SUB_APPS: readonly SubApp[] = checkRegistry([
-  {
-    id: 'ranker', title: 'Uma Ranker', blurb: 'The 200 Heroines on five boards, their relationships and parties, and the 90 enemies.',
-    load: () => import('./ranker'),
-    summary: () => request<SummaryLine[]>('/api/ranker/summary'),
-  },
   {
     id: useArtLayout ? 'character-art' : 'art', title: 'Uma Character Art',
     blurb: 'Approved art by universe, character group, and collection.',

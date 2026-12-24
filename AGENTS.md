@@ -4,7 +4,7 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
 
 ## Original authoring
 
-**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. Ranker organizes that cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
+**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. The neutral roster feed names that cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
 
 ## Read first
 
@@ -31,17 +31,18 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
   repository protection. Use worktrees outside `~/workspace`, and remove them after merging, preserving unfinished work.
 - **Don't touch infrastructure** (`.github/workflows/`, `infra/`, buckets, GCP settings) unless your task says so.
 - **Never commit secrets.**
-- Append new decision rows; never edit old ones.
+- Append new decision rows; never edit old ones. One exception: when a feature moves to its own repo, its rows move with it
+  and rows that cover both are reworded. The row that records the split lists every moved number (P288).
 - **Owner-private art is off limits:** never open, search or describe it. The full rule is in uma-art-authoring's
   `AGENTS.md`.
 - **Docs stay true in the same change.** A moved path, port, bucket or command goes in `docs/ecosystem/paths.json`; after an
   edit in `docs/ecosystem` or `docs/canon`, run `pnpm docs:build` and commit the built pages. CI runs `pnpm docs:check`.
 
-## Restricted Ranker identity data
+## Restricted identity data
 
-Agents must ask the owner directly and wait for explicit, scoped approval before accessing restricted Ranker identity
+Agents must ask the owner directly and wait for explicit, scoped approval before accessing restricted identity
 data or connecting private catalog records to canon identities. This covers tools, searches, exports, automation and
-delegation. Keep restricted data inside Ranker. For authoring, use the current Uma canon and neutral release feed.
+delegation. Never copy restricted data into this repo, its content or another tool. For authoring, use the current Uma canon and neutral release feed.
 
 ## Conventions
 

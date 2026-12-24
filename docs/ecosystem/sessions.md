@@ -9,7 +9,7 @@
 - **The rebuild is paused** (P276, 22 December). Eight Claude sessions were on it (P260), with a program session keeping their board.
 - **ChatGPT writes the books and draws the characters,** in its own threads. It also built the live editions; the program
   recommends it stops writing game code, and that word is the owner's.
-- **The uma-platform session** keeps the shared packages, the Platform app, the Ranker, master data and code-drawn art.
+- **The uma-platform session** keeps the shared packages, the Platform app, master data and code-drawn art.
 - **Nobody writes in another's folder.** Ask the owning session, or leave a packet.
 
 ## Claude's sessions
@@ -62,7 +62,7 @@ says where the result goes.
 
 | Does | Where |
 |---|---|
-| Picks the cast, tiers, parties and enemies | The [Ranker](https://uma-platform.web.app/ranker) |
+| Picks the cast, tiers, parties and enemies | Their own roster tool; the result is the [neutral roster feed](../platform-app/neutral-roster.md) |
 | Approves pictures | The [gallery](http://127.0.0.1:4323)'s review pages |
 | Settles the canon | [What to settle next](../canon/pages/calls.md#next-to-settle-with-the-owner) |
 | Plays | The three installed apps |
@@ -80,7 +80,7 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 | A book | Its game | A receipt or an accepted handback, and a note of what is new |
 | A game | Its book | A request naming its packet and the exact slice it needs |
 | A game | uma-platform | "Both apps:" for shared code ([change protocol](../change-protocol.md)) |
-| The Ranker | Books, albums, games | An export with a revision number; each one takes it on purpose |
+| The roster feed | Books, albums, games | An export with a revision number; each one takes it on purpose |
 
 ## Starting a new session
 

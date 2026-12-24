@@ -16,7 +16,7 @@
     "@luismlorenzana/uma-data": "workspace:*",
     "@luismlorenzana/uma-kit": "workspace:*",
     "@luismlorenzana/uma-stage": "workspace:*",
-    "@uma-platform/tiers": "workspace:*",
+    "@uma-platform/art-library": "workspace:*",
     "firebase": "^12.19.0",
     "motion": "^12.43.0",
     "react": "^19.3.0",
