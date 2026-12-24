@@ -9,12 +9,14 @@ import { pathToFileURL } from 'node:url'
 
 export const WORKSPACE = process.env.ATLAS_WORKSPACE ?? join(homedir(), 'workspace')
 export const CONTENT = join(WORKSPACE, 'uma-platform/content/atlas')
+export const GAME_RELEASE_ROOT = join(WORKSPACE, 'uma-platform/content/authoring/game-releases')
+export const CYBER_EDITION_ROOT = join(GAME_RELEASE_ROOT, 'uma-cyberpunk')
 
 export const GAMES = {
   farm: { repo: 'uma-farm', scope: '@farm', api: 6101, web: 6111, chrome: 6121, entry: '/', env: {} },
   quest: { repo: 'uma-quest', scope: '@quest', api: 6102, web: 6112, chrome: 6122, entry: '/', env: {} },
   cyberpunk: { repo: 'uma-cyberpunk', scope: '@cyber', api: 6103, web: 6113, chrome: 6123, entry: '/campaign',
-    env: { CYBER_EDITION_PACK_DIR: '../../content/edition-release', CYBER_EDITION_SAVE_ENABLED: '1' },
+    env: { CYBER_EDITION_PACK_DIR: CYBER_EDITION_ROOT, CYBER_EDITION_SAVE_ENABLED: '1' },
     web_env: { VITE_CYBER_INSTALLED_EDITION: '1' } },
 }
 
