@@ -192,7 +192,7 @@ always write the same bytes. It prints counts and ids, never a name.
 ## 8. The sprite release roster
 
 - **Stable IDs.** The private ledger `content/authoring/tiers/enemy-ids.json` assigns opaque numbers from 700001
-  through 799999. The packer retains IDs across rank changes and removals. It reserves 799999 for the test fixture.
+  through 799999. The packer retains IDs across rank changes and removals. The test fixture uses 799999.
 - **Tier.** A placement maps to `boss`, `key` or `regular`. The enemy key’s own tier controls which poses the game draws.
 - **Release readers.** `client.enemies(manifest)` reads the optional set. The runtime `parseEnemy` schema validates
   the complete record. The games use stable numeric IDs to resolve enemy keys.
