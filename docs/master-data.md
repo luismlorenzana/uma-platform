@@ -282,21 +282,19 @@ Set `objectives`, from the upstream catalog `ura-objectives`. One record per cha
 
 ## Enemies
 
-**An optional set, since uma-data 1.6.0** (uma-quest Q16 part A, P152): every unit on the owner's enemy boards, the
-foes of uma-quest's fights. Not from the upstream catalog: `pnpm enemies:pack` generates it from a private tier plan
-(`--plan <file>`) and a private id ledger. The format, the tiers and
-the tools are [sprites/enemy-keys.md](sprites/enemy-keys.md).
+**An optional set, since uma-data 1.6.0** (uma-quest Q16 part A, P152). `pnpm enemies:pack` builds the legacy enemy
+sprite release from a private plan (`--plan <file>`) and an ID ledger. See the [sprite format](sprites/enemy-keys.md)
+for the packer and the [neutral roster feed](platform-app/neutral-roster.md) for current authoring.
 
-| Field | Type | Notes |
+| Field used by readers | Type | Notes |
 |---|---|---|
 | `id` | integer | 700001–799999: numeric, opaque and stable (the ledger `content/authoring/tiers/enemy-ids.json`); never reused |
-| `franchise` | string | The private board's catalog code (lowercase, 2–16 characters). |
 | `tier` | `regular` \| `key` \| `boss` | The board group that cast her when the set was generated (boss boards, else Key enemies, else Regular enemies) |
 | `name` | string | Her name, as the boards give it; names never leave the private release |
 
 The manifest lists it as `sets.enemies` (`OPTIONAL_SET_NAMES`); a release without it parses as before, and uma-data
-before 1.6.0 ignores it. `client.enemies(manifest)` returns the items, or null when the release has none. Every unit on
-the boards is in it, whatever her rank, so an id never depends on a ranking. uma-rpg's frozen enemy roster is its own.
+before 1.6.0 ignores it. `client.enemies(manifest)` returns the items, or null when the release has none.
+`parseEnemy` in `packages/data` validates the complete record. Enemy IDs stay stable across rank changes.
 
 ## Art
 
