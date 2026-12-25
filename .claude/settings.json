@@ -66,7 +66,29 @@
       "PowerShell(git --work-tree*)",
       "PowerShell(git diff *..*)",
       "PowerShell(gh api */commits*)",
-      "PowerShell(gh pr view *--json *commits*)"
+      "PowerShell(gh pr view *--json *commits*)",
+      "Bash(git show-branch *)",
+      "Bash(git annotate *)",
+      "Bash(git.exe show-branch *)",
+      "Bash(git.exe annotate *)",
+      "PowerShell(git show-branch *)",
+      "PowerShell(git annotate *)",
+      "PowerShell(git.exe show-branch *)",
+      "PowerShell(git.exe annotate *)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Grep|Glob|Edit|Write|MultiEdit|NotebookEdit|LSP|Bash|PowerShell|WebFetch|mcp__.*__(navigate|browser_batch|preview_start|publish_files|file_upload)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.mjs\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }
