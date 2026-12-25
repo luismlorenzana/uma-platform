@@ -3,9 +3,9 @@ import { bucketURL, cloudClient, mapLimit, query } from './storage/cloud.mjs'
 
 const bucket = 'uma-platform-content'
 const worlds = ['uma-farm', 'uma-cyberpunk', 'uma-quest']
-const boardIds = ['uma', 'gen', 'hsr', 'wuwa', 'zzz']
+const boardIds = process.env.UMA_RETIRED_ART_BOARDS?.split(',') ?? []
 const categories = ['base-art', 'expressions', 'splash-art', 'sprites', 'duos', 'weapons']
-const imagePath = /^uma-(?:farm|quest|cyberpunk)\/(?:uma|gen|hsr|wuwa|zzz|human|elf|devil|angel)\/(?:base-art|expressions|splash-art|sprites|duos|weapons)\/images\/[a-z0-9][a-z0-9.-]*\.(?:png|webp)$/
+const imagePath = /^uma-(?:farm|quest|cyberpunk)\/(?:[a-z][a-z0-9-]{1,19})\/(?:base-art|expressions|splash-art|sprites|duos|weapons)\/images\/[a-z0-9][a-z0-9.-]*\.(?:png|webp)$/
 const deny = /(?:owner-only|owner-private|private-variants|private-art-outbox|art-private|\.private\.)/i
 const cloud = cloudClient()
 const object = path => bucketURL(bucket) + '/o/' + encodeURIComponent(path)
@@ -38,6 +38,11 @@ async function archive(key, snapshot) {
 
 async function main() {
   const { values } = parseArgs({ options: { apply: { type: 'boolean' } } })
+  // Only the explicitly selected old folders may be retired. Canon group folders are never inputs.
+  if (boardIds.length !== 5 || new Set(boardIds).size !== 5 ||
+      boardIds.some(id => !/^[a-z][a-z0-9]{1,15}$/.test(id))) {
+    throw new Error('Set UMA_RETIRED_ART_BOARDS to five distinct retired folder IDs in album order.')
+  }
   const binding = (await read('neutral-roster/editions-v2.json'))?.data
   if (!binding?.rosterRevision) throw new Error('The published canon placement is missing.')
   const targets = worlds.flatMap(world => boardIds.flatMap((legacy, i) => categories.map(category =>
@@ -56,7 +61,8 @@ async function main() {
       if (!Array.isArray(source.data.assets)) throw new Error('An old board was not a normal art index.')
       retired.set(source.key, source.snapshot)
       for (const row of source.data.assets) {
-        if (typeof row.path === 'string' && imagePath.test(row.path) && !deny.test(row.path)) {
+        if (typeof row.path === 'string' && imagePath.test(row.path) && !deny.test(row.path) &&
+            (boardIds.includes(row.path.split('/')[1]) || ['human', 'elf', 'devil', 'angel'].includes(row.path.split('/')[1]))) {
           const key = 'character-art/' + row.path
           if (!retired.has(key)) retired.set(key, null)
         }

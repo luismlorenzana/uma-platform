@@ -16,7 +16,6 @@
   "folders": [
     { "group": "The canon and these docs (in git)", "rows": [
       { "path": "uma-platform/docs/canon", "what": "Platform canon tooling and neutral release data. Creative canon is in the sibling uma-canon folder", "owner": "Uma Story Canon" },
-      { "path": "uma-platform/docs/canon/pages/calls.md", "what": "Every canon call, UC1 onward, and what to settle next", "owner": "Uma Story Canon" },
       { "path": "uma-platform/docs/canon/roster.json", "what": "The 90 enemy slots every book fills (UC28)", "owner": "Uma Story Canon" },
       { "path": "uma-platform/docs/canon/names.json", "what": "The names register: each name's owner book (UC13)", "owner": "Uma Story Canon" },
       { "path": "uma-platform/docs/ecosystem", "what": "These pages and this register", "owner": "Uma Story Canon" },

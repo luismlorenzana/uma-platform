@@ -66,8 +66,7 @@ on all 40 parties.
 | **Uma Quest** | Its own arc plus the realm's shared chapters: 114 required chapters and battles for each party |
 | **Uma Cyberpunk** | 597 chapters to the pair's homecoming, with every party's Prologue and Act I among them; 700 to Lark, where the personal endings open |
 
-**Not decided:** whether a pair's story should stand on its own. It's the first item on
-[the owner's list](calls.md#next-to-settle-with-the-owner).
+**Not decided:** whether a pair's story should stand on its own. The owner settles it.
 
 ## Who keeps what
 

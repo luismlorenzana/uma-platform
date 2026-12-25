@@ -6,7 +6,7 @@ export const ART_UNIVERSES = [
 ] as const
 
 /** The folders published art was filed under before the canon groups (`group-1` to `group-5`). Read only. */
-export const EARLIER_ART_FOLDERS: readonly string[] = ['uma', 'gen', 'hsr', 'wuwa', 'zzz', 'human', 'elf', 'devil', 'angel']
+export const EARLIER_ART_FOLDERS: readonly string[] = ['uma', 'gen', 'human', 'elf', 'devil', 'angel']
 
 export const ART_CATEGORIES = [
   { id: 'base-art', label: 'Base Art' },

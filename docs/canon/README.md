@@ -12,7 +12,6 @@ Platform holds the neutral roster, identifiers, name and enemy slot registers, a
 | [pages/authoring.md](pages/authoring.md) | Book folder and publication workflow |
 | [pages/sessions.md](pages/sessions.md) | Session routes and responsibilities |
 | [pages/release.md](pages/release.md) | Release coordination record |
-| [pages/calls.md](pages/calls.md) | Dated decision record |
 
 Run `pnpm docs:build` and `pnpm docs:check` after Platform documentation changes.
 Build the creative view with `node docs/canon/build.mjs --workspace ../uma-canon`.

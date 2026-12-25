@@ -16,7 +16,7 @@
 
 | Session | Owns | Reads first | Never |
 |---|---|---|---|
-| **Uma Story Canon** | `docs/canon`, `docs/ecosystem`, the story tree's structure, each game's front | [The canon](../canon/README.md), [all calls](../canon/pages/calls.md) | A book's packets or text |
+| **Uma Story Canon** | `docs/canon`, `docs/ecosystem`, the story tree's structure, each game's front | [The canon](../canon/README.md) | A book's packets or text |
 | **Uma Farm Story** | `content/farm/book/` | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | Another book, the canon, uma-farm's code |
 | **Uma Quest Story** | `content/quest/book/` | `quest/README.md`, `quest/CANON.md` | Another book, the canon, uma-quest's code |
 | **Uma Cyberpunk Story** | `content/cyberpunk/book/` | `cyberpunk/README.md`, `cyberpunk/CANON.md`, `cyberpunk/book/status.json` | Another book, the canon, uma-cyberpunk's code |
@@ -64,7 +64,7 @@ says where the result goes.
 |---|---|
 | Picks the cast, tiers, parties and enemies | Their own roster tool; the result is the [neutral roster feed](../platform-app/neutral-roster.md) |
 | Approves pictures | The [gallery](http://127.0.0.1:4323)'s review pages |
-| Settles the canon | [What to settle next](../canon/pages/calls.md#next-to-settle-with-the-owner) |
+| Settles the canon | The canon's own pages |
 | Plays | The three installed apps |
 
 The owner runs no commands. A session that needs their hands asks for one thing, with its link.

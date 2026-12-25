@@ -1,5 +1,5 @@
 // Where each art family comes from. uma-racer stored an `imageSource` URL in its packs; master records stay free of
-// source URLs, so the GameTora paths are derived here from the original's ids.
+// source URLs, so the Catalog paths are derived here from the original's ids.
 
 import type { Outfit, Scenario, Skill, SupportCard } from '@luismlorenzana/uma-data'
 interface ImageSource {
@@ -7,32 +7,39 @@ interface ImageSource {
   url: string
 }
 
-const GAMETORA_IMAGES = 'https://gametora.com/images/umamusume'
-const GAMETORA_MEDIA = 'https://media.gametora.com/umamusume'
+function sourceRoot(key: 'UMA_CATALOG_IMAGES_URL' | 'UMA_CATALOG_MEDIA_URL'): string {
+  const value = process.env[key]
+  if (!value) throw new Error('Set ' + key + ' to the HTTPS image root before importing artwork')
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new Error(key + ' must be an HTTPS base URL without credentials, query or fragment')
+  }
+  return url.href.replace(/\/+$/, '')
+}
 
 /** 128 px stand thumbnail. */
 export const outfitIconUrl = (outfit: Pick<Outfit, 'id' | 'characterId'>): string =>
-  `${GAMETORA_IMAGES}/characters/thumb/chara_stand_${outfit.characterId}_${outfit.id}.png`
+  `${sourceRoot('UMA_CATALOG_IMAGES_URL')}/characters/thumb/chara_stand_${outfit.characterId}_${outfit.id}.png`
 
 /** The stand beside the thumbnail: a waist-up 3D render, about 512 px. Busts are cut from it. */
 export const outfitPortraitUrl = (outfit: Pick<Outfit, 'id' | 'characterId'>): string =>
-  `${GAMETORA_IMAGES}/characters/chara_stand_${outfit.characterId}_${outfit.id}.png`
+  `${sourceRoot('UMA_CATALOG_IMAGES_URL')}/characters/chara_stand_${outfit.characterId}_${outfit.id}.png`
 
-/** The full-body 3D render, head to toe (768 × 1024, transparent): GameTora's "3D model (static)" (P137). */
-export const outfitRenderUrl = (outfitId: number): string => `${GAMETORA_MEDIA}/characters/render/trainee/idle/${outfitId}.png`
+/** The full-body 3D render, head to toe (768 × 1024, transparent): the provider's "3D model (static)" (P137). */
+export const outfitRenderUrl = (outfitId: number): string => `${sourceRoot('UMA_CATALOG_MEDIA_URL')}/characters/render/trainee/idle/${outfitId}.png`
 
 /** A chibi by outfit id. Pose `a` is the original's `0010`, `b` its `0011`, as on the wiki. */
 export const outfitChibiUrl = (outfitId: number, pose: 'a' | 'b'): string =>
-  `${GAMETORA_MEDIA}/characters/chibi/${outfitId}_${pose === 'a' ? '0010' : '0011'}.png`
+  `${sourceRoot('UMA_CATALOG_MEDIA_URL')}/characters/chibi/${outfitId}_${pose === 'a' ? '0010' : '0011'}.png`
 
-export const supportCardIconUrl = (cardId: number): string => `${GAMETORA_IMAGES}/supports/support_card_s_${cardId}.png`
+export const supportCardIconUrl = (cardId: number): string => `${sourceRoot('UMA_CATALOG_IMAGES_URL')}/supports/support_card_s_${cardId}.png`
 
-/** The card's full illustration (1536 × 2048). GameTora stopped adding the old `tex_support_card_<id>.png` in 2026. */
-export const supportCardArtUrl = (cardId: number): string => `${GAMETORA_MEDIA}/supports/full/${cardId}.png`
+/** The card's full illustration (1536 × 2048). Catalog stopped adding the old `tex_support_card_<id>.png` in 2026. */
+export const supportCardArtUrl = (cardId: number): string => `${sourceRoot('UMA_CATALOG_MEDIA_URL')}/supports/full/${cardId}.png`
 
-export const skillIconUrl = (iconId: number): string => `${GAMETORA_MEDIA}/skills/icon/${iconId}.png`
+export const skillIconUrl = (iconId: number): string => `${sourceRoot('UMA_CATALOG_MEDIA_URL')}/skills/icon/${iconId}.png`
 
-export const scenarioIconUrl = (scenarioId: number): string => `${GAMETORA_MEDIA}/scenarios/hero/thumb/${scenarioId}.png`
+export const scenarioIconUrl = (scenarioId: number): string => `${sourceRoot('UMA_CATALOG_MEDIA_URL')}/scenarios/hero/thumb/${scenarioId}.png`
 
 export interface ArtSources {
   outfitIcons: ImageSource[]

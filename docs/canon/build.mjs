@@ -7,14 +7,13 @@ import { here } from './content.mjs'
 
 export const PAGES = [
   ['index', 'Workspace'], ['authoring', 'Book workflow'], ['release', 'Release coordination'],
-  ['sessions', 'Sessions and paths'], ['calls', 'Dated decisions'],
+  ['sessions', 'Sessions and paths'],
 ]
 
 const creativePages = [
   ['index', 'Overview'], ['roster', 'Adult Heroine roster'], ['heroines', 'Original authoring'],
-  ['homes', 'Hub and homes'], ['soul', 'The Prism'], ['player', 'The player'], ['duality', 'Two halves'],
-  ['bonds', 'Her road'], ['structure', 'Shared and separate'], ['flavor', 'Flavor'], ['voice', 'Voices'],
-  ['antagonists', 'Antagonists'], ['peoples', 'Peoples'], ['combat', 'Combat'], ['names', 'Names'],
+  ['soul', 'The Prism and the player'], ['world', 'World'], ['duality', 'Two halves'], ['bonds', 'Her road'],
+  ['voice', 'Flavor and voice'], ['antagonists', 'Antagonists'], ['combat', 'Combat'], ['names', 'Names'],
 ]
 
 function renderPages(dir, nav, source) {

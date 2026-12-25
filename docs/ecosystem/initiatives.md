@@ -66,7 +66,7 @@ Each book's current queue is its `BOOK.json` and its open folders in `packets/`.
 
 ## 4. The canon's open questions
 
-Four are left, at the end of [all calls](../canon/pages/calls.md#next-to-settle-with-the-owner), each with a recommendation:
+Four are left, each with a recommendation:
 whether a pair's story stands alone, how many dates are enough, which parties come next, and who approves story. The first one
 shapes the two-party release in the Farm and Cyberpunk. The rebuild settled the other three with the canon's own
 recommendations (UC63–UC65), and the owner can change them once they've played.

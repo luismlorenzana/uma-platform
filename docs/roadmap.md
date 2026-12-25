@@ -16,7 +16,7 @@ shared [ledger](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three
 | **2** | Uma Farm's two parties, side by side with Cyberpunk's | The same, with the Road's closing chapters and Silverbank |
 | **2** | Uma Cyberpunk's two parties | The same, through the Act III homecoming |
 | **3** | The old editions retire | Each game's old saves inventoried, then removed only on the owner's yes |
-| **4** | The next parties | The owner picks them ([the canon's open questions](canon/pages/calls.md#next-to-settle-with-the-owner)) |
+| **4** | The next parties | The owner picks them |
 
 ## The phases
 
