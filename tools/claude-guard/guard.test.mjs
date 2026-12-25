@@ -3,7 +3,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -115,6 +115,31 @@ test('shell paths: absolute, home, git-bash drives, cd and ../', () => {
   no(ps('Set-Location -Path C:\\home\\me; ls'), 'PowerShell Set-Location')
 })
 
+test('only path-shaped pieces of a word meet the folder rules', () => {
+  ok(bash("sed -i \"s#from './ranker-album-data.js'#from './ranker-album-data.js'\\nimport x from './franchise-tiers.js'#\" src/a.test.ts"), 'a sed script naming a ranker- file')
+  ok(bash("node -e \"import('./src/ranker-albums.js').then(m => m.run())\""), 'code naming a ranker- file')
+  no(bash("sed -n 1p 'books/ranker-handoff/a.md'", `${WS}/uma-story`), 'a quoted Ranker folder')
+  no(bash('cat "a b/.git/config"'), '.git inside a quoted path')
+  ok(bash("sed -i 's#/\\\\/\\\\/|^\\\\s\\\\*\\\\*|#x#' a.mjs"), "a regex's escapes are not a network share")
+  no(bash('type \\\\nas\\share\\a.txt'), 'a network share')
+})
+
+test('variables the command sets itself are judged per value', () => {
+  ok(bash('for r in uma-farm uma-quest uma-cyberpunk; do (cd ../$r && git status --short); done'), 'a loop over Uma repos')
+  ok(bash('for pr in "uma-farm 270" "uma-quest 76"; do set -- $pr; gh pr checks $2 --repo o/$1; done'), 'a loop over quoted pairs')
+  no(bash('for r in uma-farm uma-rpg; do ls ../$r; done'), 'a loop that reaches a dormant repo')
+  no(bash('for r in $(ls ..); do cat ../$r/README.md; done'), 'a loop over values not written in the command')
+  no(bash('for r in uma-farm; do ls ../$r/..; done'), 'a loop value that climbs out')
+  ok(bash('W=C:/work/ws/uma-quest; cat $W/README.md'), 'an assignment to an Uma folder')
+  no(bash('W=C:/work/ws; ls $W'), 'an assignment to the workspace, used')
+  no(bash('D=C:/home/me/Desktop; cat "${D}/a.txt"'), 'an assignment outside, used in braces')
+  no(bash('ls ../$r'), 'a variable the command never sets')
+  ok(ps("foreach ($r in 'uma-farm','uma-quest') { Get-ChildItem ..\\$r }"), 'a PowerShell foreach over Uma repos')
+  no(ps("foreach ($r in @('uma-farm','uma-racer')) { Get-ChildItem ..\\$r }"), 'a PowerShell foreach that reaches a dormant repo')
+  ok(ps("$w = 'C:\\work\\ws\\uma-farm'; Get-Content $w\\README.md"), 'a PowerShell assignment to an Uma folder')
+  no(ps("$w = 'C:\\home\\me\\Documents'; Get-ChildItem $w"), 'a PowerShell assignment outside, used')
+})
+
 test('the web: GitHub history pages and local files', () => {
   const fetch = (url) => windows({ tool_name: 'WebFetch', tool_input: { url, prompt: 'x' } })
   const go = (url) => windows({ tool_name: 'mcp__Claude_Browser__navigate', tool_input: { url } })
@@ -185,4 +210,26 @@ test('as a hook: a refusal is a deny decision, anything else prints nothing', ()
   const allowed = hook({ tool_name: 'Bash', tool_input: { command: 'git status' }, cwd: '/w/ws/uma-farm' })
   assert.equal(allowed.status, 0)
   assert.equal(allowed.stdout, '')
+})
+
+test("settings.json's hook command runs the guard in bash and in PowerShell", () => {
+  const settings = JSON.parse(readFileSync(new URL('./settings.json', import.meta.url), 'utf8'))
+  const command = settings.hooks.PreToolUse[0].hooks[0].command
+  const project = mkdtempSync(join(tmpdir(), 'uma-guard-project-'))
+  try {
+    mkdirSync(join(project, '.claude', 'hooks'), { recursive: true })
+    writeFileSync(join(project, '.claude', 'hooks', 'guard.mjs'), readFileSync(new URL('./guard.mjs', import.meta.url)))
+    const env = { ...process.env, CLAUDE_PROJECT_DIR: project, UMA_WORKSPACE: '/w/ws' }
+    const input = JSON.stringify({ tool_name: 'Bash', tool_input: { command: 'git log -1' }, cwd: '/w/ws/uma-farm' })
+    const shells = [['bash', ['-c', command]]]
+    if (process.platform === 'win32') shells.push(['powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', command]])
+    for (const [shell, args] of shells) {
+      const run = spawnSync(shell, args, { input, encoding: 'utf8', env })
+      if (run.error?.code === 'ENOENT') continue
+      assert.equal(run.status, 0, `${shell}: ${run.stderr}`)
+      assert.equal(JSON.parse(run.stdout).hookSpecificOutput.permissionDecision, 'deny', shell)
+    }
+  } finally {
+    rmSync(project, { recursive: true, force: true })
+  }
 })
