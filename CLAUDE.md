@@ -3,7 +3,7 @@
 **[Original authoring](http://127.0.0.1:4328/#/heroines/original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. The neutral roster feed names that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
 
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
-  art, the sessions and every path; `docs/architecture.md` and `docs/roadmap.md` are the cross-game plan.
+  art, the sessions and every path; `docs/architecture.md` and `docs/ecosystem/roadmap.md` are the cross-game plan.
 - **Check your session's title** ([sessions](docs/ecosystem/sessions.md)). Uma Story Canon owns the sibling uma-canon workspace and
   `docs/ecosystem`; Uma Farm Story, Uma Quest Story and Uma Cyberpunk Story each own one book in the sibling story home,
   `uma-story/books/<game>/`. Any other session here works on the platform.
@@ -40,15 +40,15 @@
 
 ## The current work
 
-The live list, with states and packets, is [docs/ecosystem/initiatives.md](docs/ecosystem/initiatives.md). What this repo
-holds for it:
+The order of work is the [roadmap](docs/ecosystem/roadmap.md), and every task is a GitHub issue. What this repo holds for
+it:
 
-- **The rebuild (P260, P276):** paused. The work toward one engine continues only when the owner restarts it.
-  [The board](docs/ecosystem/program.md) says who owns what; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
+- **The rebuild (P260, P276):** paused on 22 December and picked up again on 25 December, on the owner's word.
+  [The roadmap](docs/ecosystem/roadmap.md) gives the order of work and links every issue; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
   Read both before touching a game, and write only in your track's folders.
 - **The story canon.** Read the private sibling uma-canon workspace in the canon viewer: `node tools/canon-viewer/serve.mjs`, then http://127.0.0.1:4328. Its one cloud copy is `gs://uma-platform-content/canon/`: `node tools/canon-viewer/sync.mjs pull` brings it in (and makes the folder if it's missing), `push` sends a change ([how](tools/canon-viewer/README.md#the-cloud-copy)). Signed in anywhere: https://uma-platform.web.app/canon. Platform retains the [book tools and neutral feeds](docs/canon/README.md).
 - **The story.** The three books and the golden default stories live in the private sibling `uma-story` folder (not git) and its one cloud copy, `gs://uma-platform-content/uma-story/`. `node tools/story-viewer/sync.mjs pull` before work (it makes the folder if it's missing), `push` after a change ([how](tools/story-viewer/README.md)). Read it in the story viewer: `node tools/story-viewer/serve.mjs`, then http://127.0.0.1:4329; signed in anywhere, https://uma-platform.web.app/story. No story text in this repo, an issue or a pull request.
-- **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps
+- **The two-party release (UC58):** the games' work, tracked in each game's issues, in the roadmap's order. This repo helps
   with packages and master data when a game asks.
 - **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (P127–P129, AP1–AP24): one signed-in
   site in the `uma-rpg` project. Live: Uma Character Art, Uma Enemy Art, the storage report, and Uma Story
@@ -93,7 +93,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
   review ChatGPT's with must-fixes only (a broken rule, original-game content, a failing check, a real bug), and take a
   ChatGPT code packet that blocks a release.
 - **Read and change sibling repos** (`~/workspace/uma-quest`, `uma-farm`, `uma-cyberpunk`, `uma-art-authoring`) for a step a packet or a "Both apps" request names, following that repo's CLAUDE.md. The games land
-  code by pull request. Keep `docs/roadmap.md` current when a phase moves.
+  code by pull request. Keep `docs/ecosystem/roadmap.md` current when the order of work changes.
 
 **Ask in one line, then do it yourself:**
 - creating or deleting cloud resources, or changing IAM, beyond what a packet already lists, with a free-tier cost

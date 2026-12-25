@@ -21,8 +21,8 @@
   to the private Platform storage the games read ([art authoring](art-authoring.md)).
 - **Four things ship separately:** code, story, art and master data. A game's story goes live only with an accepted
   story receipt and a separate art approval ([releases](delivery.md)).
-- **Release priority.** Parties 1 and 2 come first in all three games. The [shared-engine rebuild](program.md) is paused under
-  P276. Current release work is tracked in [initiatives](initiatives.md).
+- **Release priority.** Parties 1 and 2 come first in all three games. The shared-engine rebuild picked up again on 25
+  December. The order of all of it is the [roadmap](roadmap.md).
 
 ## How it flows
 
@@ -55,7 +55,7 @@
 | **A game's rules, screens and saves** | That game's repo | That game's sessions |
 | **Character art** | `uma-art-authoring/content/<game>/roster/` | ChatGPT draws; the owner approves |
 | **Pixel art, HD-2D kits, the shared app, master data** | uma-platform's packages | The uma-platform session |
-| **Where the three games stand** | `docs/three-game-ledger.md`, the same file in all three game repos | Whichever game session ships |
+| **Where the three games stand** | The [roadmap](roadmap.md) and each game's issues | Whichever session ships, in the same pull request |
 | **Every path and command** | [paths.json](paths.json) | Whoever moves something, in the same commit |
 
 ## The pages
@@ -63,10 +63,9 @@
 | Page | What it answers |
 |---|---|
 | [Games](games.md) | What each game is today, how it plays, what is live, its docs, its cloud pieces |
-| [The rebuild](program.md) | The eight parallel tracks, the rules they share, and the live board |
+| [The roadmap](roadmap.md) | The order of work, the owner's calls, the rules every session shares, and every issue |
 | [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
 | [Moving over](moving-over.md) | How each game leaves its own code for the shared engine, and what goes when |
-| [Initiatives](initiatives.md) | What is being worked on now, by whom, and what each one waits on |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |
 | [Art authoring](art-authoring.md) | The art repo, albums, outfit slots, expressions, approval and publishing |
 | [Releases](delivery.md) | How code, story, art, data and packages each go live, and how to go back |
@@ -93,7 +92,7 @@
 | When | Do |
 |---|---|
 | A path, port, bucket or command changes | Edit [paths.json](paths.json) in the same change, then `pnpm docs:build` |
-| A game ships or a phase moves | Update [games](games.md) and [initiatives](initiatives.md), and the [roadmap](../roadmap.md) |
+| A game ships or the order changes | Update [games](games.md) and the [roadmap](roadmap.md), and close or open the issues |
 | A session starts, ends or changes its job | Update [sessions](sessions.md) |
 | Any page here or in the canon is edited | `pnpm docs:build`, and commit the pages with it. CI fails when one is behind or a link is broken |
 | You want to check the siblings too | `pnpm docs:check --local`: every folder, link and cross-repo doc on this machine |

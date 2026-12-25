@@ -3,7 +3,7 @@
 How the Uma games share code and data. **This doc is the source of truth for anything shared between repos.** For the
 whole picture today (the games, the story, the art, the sessions, every path), start at [ecosystem](ecosystem/README.md). Each game repo
 owns its own design docs for everything else. Decisions referenced as `P#` are in [decisions.md](decisions.md); the
-order of work is in [roadmap.md](roadmap.md).
+order of work is in the [roadmap](ecosystem/roadmap.md).
 
 ## 1. Repos
 

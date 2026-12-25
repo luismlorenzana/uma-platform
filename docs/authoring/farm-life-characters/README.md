@@ -22,7 +22,7 @@ The swimsuit date uses her current swimsuit base and chosen scene venue. Histori
 
 ## Start here
 
-1. Read [AGENTS.md](../../../AGENTS.md), [architecture](../../architecture.md), the [roadmap](../../roadmap.md), the latest [decisions](../../decisions.md), and the current [handoff queue](../../handoff/README.md).
+1. Read [AGENTS.md](../../../AGENTS.md), [architecture](../../architecture.md), the [roadmap](../../ecosystem/roadmap.md), the latest [decisions](../../decisions.md), and the issue you're working.
 2. Read [workflow.md](workflow.md) for the complete process and review criteria.
 3. Copy [character-brief.md](templates/character-brief.md) into the new character's **gitignored** study folder. Fill it from the owner's instructions and inspected references. Record unknowns rather than inventing traits.
 4. Use [prompt-kit.md](prompt-kit.md) for the generation prompts and all sixteen expressions.

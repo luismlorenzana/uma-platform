@@ -124,7 +124,7 @@
   <h1>Uma sprites: from experiments to a pipeline</h1>
   <p>ChatGPT's experiments, written down as one format and one way from the roster to a game. The docs:
     <a href="../format.md">format.md</a> (the format, CR1–CR18) and <a href="../pipeline.md">pipeline.md</a> (the pipeline,
-    CR19–CR34). The packets, UA1–UA12, are in <a href="../../handoff/README.md#uma-sprites-the-pipeline-ua">the handoff</a>,
+    CR19–CR34). The packets, UA1–UA12, are done; what's open is in <a href="https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart">the issues</a>,
     and the decision is P91. Outfits appear by id only, and this page shows no character art.
     <b>2026-11-08:</b> batch 1 is approved in full (118 frames each), and townsfolk are drawn ahead in batches of ten (P93). After the owner played uma-quest's test room, P105 gave travelers <code>walk-left</code> and <code>run-left</code> (130 frames) and townsfolk <code>walk-left</code> in place of the battle walk; UA12 adds them to batch 1.</p>
   <nav>
@@ -448,7 +448,7 @@ function drawBoard() {
     for (const cell of cells) {
       const d = document.createElement('div'); d.className = 'cell'
       for (const c of cell) {
-        const link = /^UA\d+$/.test(c.id) ? `<a href="../../handoff/README.md#uma-sprites-the-pipeline-ua" style="color:inherit;text-decoration:none"><b>${c.id}</b></a>` : `<b>${c.id}</b>`
+        const link = /^UA\d+$/.test(c.id) ? `<b>${c.id}</b>` : `<b>${c.id}</b>`
         d.append(h(`<div class="chip ${c.who}">${link}${c.t}${c.s ? `<small>Size ${c.s}</small>` : ''}</div>`))
       }
       b.append(d)

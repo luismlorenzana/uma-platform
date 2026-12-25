@@ -54,7 +54,9 @@
     { "path": "uma-art-authoring/content", "target": "U:/workspace/uma-art-authoring/content", "why": "Private art sits on the U: drive" },
     { "path": "uma-story/books/canon", "target": "uma-platform/docs/canon", "why": "Every gate, packet and pointer that names content/canon or canon/ keeps working (UC59)" },
     { "path": "uma-story/books/ranker-handoff", "target": "uma-story-authoring/content/ranker-handoff", "why": "The books' gates find their root beside it; never synced, never opened" },
-    { "path": "uma-story-authoring/content/<game>", "target": "uma-story/books/<game>", "why": "Old paths in a gate or a packet still land on the one copy" },
+    { "path": "uma-story-authoring/content/farm", "target": "uma-story/books/farm", "why": "Old paths in a gate or a packet still land on the one copy" },
+    { "path": "uma-story-authoring/content/quest", "target": "uma-story/books/quest", "why": "Old paths in a gate or a packet still land on the one copy" },
+    { "path": "uma-story-authoring/content/cyberpunk", "target": "uma-story/books/cyberpunk", "why": "Old paths in a gate or a packet still land on the one copy" },
     { "path": "uma-farm/content/story-authoring", "target": "uma-story/books/farm", "why": "The game's session opens its book and canon from its own repo (UC51)" },
     { "path": "uma-quest/content/story-authoring", "target": "uma-story/books/quest", "why": "As above, for Quest" },
     { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story/books/cyberpunk", "why": "As above, for Cyberpunk" }
@@ -144,13 +146,11 @@
     ] },
     { "group": "Uma Quest's story", "in": "uma-quest", "rows": [
       ["pnpm stories:stage-elarion", "Stages a campaign locally and reads it back"],
-      ["node tools/story-delivery/publish-elarion.mjs inspect|stage|promote|rollback", "The hosted publisher"],
-      ["pnpm stories:import", "The first direction's importer"]
+      ["node tools/story-delivery/publish-elarion.mjs inspect|stage|promote|rollback", "The hosted publisher"]
     ] },
     { "group": "Uma Cyberpunk's story", "in": "uma-cyberpunk", "rows": [
       ["pnpm campaign:edition check|pack|select", "Checks and packs the edition book from its BOOK.json"],
       ["pnpm campaign:edition:hosted verify-local|stage|verify|selection|select", "The hosted publisher"],
-      ["pnpm story:check", "The four-act book's check"],
       ["pnpm art:publish", "Art-only releases for a selected campaign"]
     ] }
   ]

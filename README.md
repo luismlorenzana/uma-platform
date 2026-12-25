@@ -6,7 +6,7 @@ The shared foundation for the owner's three Uma games, **Uma Farm**, **Uma Quest
 the story canon they share. Personal, private and never distributed.
 
 **Start here:** [how everything fits together](docs/ecosystem/README.md) · [the story canon](docs/canon/README.md) ·
-[what is being worked on](docs/ecosystem/initiatives.md) · [every path and command](docs/ecosystem/paths.md) ·
+[what is being worked on](docs/ecosystem/roadmap.md) · [every path and command](docs/ecosystem/paths.md) ·
 [all docs](docs/README.md)
 
 It owns:
@@ -21,8 +21,8 @@ It owns:
 ## Status
 
 21 December 2026: all three games are live on one cast and one canon, and each is working on the same release, the first
-two parties from first meeting to ending. States and packets are in [initiatives](docs/ecosystem/initiatives.md); the
-order of work is the [roadmap](docs/roadmap.md).
+two parties from first meeting to ending. The tasks are GitHub issues in each repo; the order of work is the
+[roadmap](docs/ecosystem/roadmap.md).
 
 | Package | Version | What |
 |---|---|---|
@@ -221,7 +221,7 @@ accepts every newer release, so new characters, cards and skills arrive without 
 | Doc | What |
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | How the repos fit together: master data, shared code, game baseline, art. **Source of truth** |
-| [docs/roadmap.md](docs/roadmap.md) | Order of work across all repos, with exit checks |
+| [docs/ecosystem/roadmap.md](docs/ecosystem/roadmap.md) | Order of work across all repos, linking every issue |
 | [docs/decisions.md](docs/decisions.md) | Cross-game decisions (append-only) |
 | [docs/master-data.md](docs/master-data.md) | Every master set and field, the release layout and the client |
 | [Farm Life character authoring](docs/authoring/farm-life-characters/README.md) | A new character from identity references through a varied wardrobe, reusable dialogue pieces, local review and approval; prompts and handoff templates for ChatGPT |

@@ -21,8 +21,7 @@
 <div class="col cyber"><b>Uma Cyberpunk</b>check → pack → verify-local → stage → verify → select. A select names the prior release and the pointer's exact generation.</div>
 </div>
 
-All three follow the same four gates, from the shared
-[rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md):
+All three follow the same four gates:
 
 | Gate | Passes when |
 |---|---|

@@ -77,7 +77,7 @@ ${table(['Game', 'What', 'Detail'], gaps.repairs.map((r) => [games[r.game].title
 
 ## The first ten minutes
 
-The [rebuild's test](${html ? 'https://github.com/luismlorenzana/uma-platform/blob/main/docs' : '..'}/ecosystem/program.md#the-first-ten-minutes) for every new edition, held against the live ones.
+The [rebuild's test](${html ? 'https://github.com/luismlorenzana/uma-platform/blob/main/docs' : '..'}/ecosystem/roadmap.md#the-first-ten-minutes) for every new edition, held against the live ones.
 
 ${table(['By minute', 'The player has', ...GAMES.map((g) => games[g].title)], [['2', 'Played a full-screen scene with a face, a place and a choice'], ['5', 'Won a fight they could have lost, against a foe they can see'], ['8', 'Met a Heroine and found something to do with her today'], ['10', 'Heard music and hits, and met no unexplained word']].map(([n, what], i) => [n, what, ...GAMES.map((g) => (games[g].minutes[i][1] ? '**Yes.** ' : '**No.** ') + games[g].minutes[i][2])]))}
 

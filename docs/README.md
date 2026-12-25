@@ -7,7 +7,7 @@ Start with what you need. The visual sets are served at http://127.0.0.1:4401 (t
 | **How everything fits together**: games, story, art, sessions, releases, every path | [ecosystem](ecosystem/README.md) · [pages](ecosystem/site/index.html) |
 | **The story canon** the three books share | [canon](canon/README.md) · [pages](canon/site/index.html) · http://127.0.0.1:4328 |
 | **How relationships and the calendar will play** in all three games | [life](life/definition.md) · [pages](life/site/index.html) |
-| **What is being worked on** | [initiatives](ecosystem/initiatives.md), then the [roadmap](roadmap.md) |
+| **What is being worked on** | The [roadmap](ecosystem/roadmap.md), and each repo's GitHub issues |
 | **A path, port, bucket or command** | [paths](ecosystem/paths.md), built from [paths.json](ecosystem/paths.json) |
 | **What was decided, and why** | [decisions](decisions.md) (P1 onward, append-only) |
 
@@ -21,7 +21,6 @@ Start with what you need. The visual sets are served at http://127.0.0.1:4401 (t
 | **Older character art guides** | [Cyberpunk characters](authoring/cyberpunk-characters/README.md), [Farm characters](authoring/farm-life-characters/README.md) and [Farm splashes](authoring/farm-life-splash-art/README.md). For current character and enemy art workflows, see [art authoring](ecosystem/art-authoring.md). |
 | **Sprites and portraits** | [format](sprites/format.md), [pipeline](sprites/pipeline.md), [portraits](sprites/dialogue-portraits.md), [illustrations](sprites/illustrations.md), [enemy keys](sprites/enemy-keys.md), [identities](sprites/character-art-identities.md) |
 | **The look** | [look bible](look/bible.md), [HD-2D quality](look/hd2d-quality.md) |
-| **Packets** | [handoff](handoff/README.md), [new apps](new-apps/README.md) |
 
 ## Editing
 

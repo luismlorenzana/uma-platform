@@ -2,7 +2,7 @@
 
 > **Status: UC58, 21 December 2026.** The owner's target: lock two parties for every story requirement, and take those
 > two all the way through in all three games. That's the first full release. This page holds the target and what
-> "done" means. The live status is the games' own ledger, `docs/three-game-ledger.md` in uma-quest.
+> "done" means. The live status is each game's issues, in the [roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md)'s order.
 
 ## The short answer
 
@@ -73,5 +73,5 @@ on all 40 parties.
 | | Who |
 |---|---|
 | **The target and what "done" means** | This page (the canon session, on the owner's word) |
-| **The status ledger** | The games' session, in `uma-quest/docs/three-game-ledger.md`: what's written, accepted, installed and live |
+| **The status** | Each game's session, in its issues: what's written, accepted, installed and live |
 | **Story acceptance** | Each book's session, by receipt (UC52, UC53) |

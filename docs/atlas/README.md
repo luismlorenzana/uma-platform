@@ -50,7 +50,7 @@ Found on the way. The rebuild replaces these editions, so each is worth fixing o
 
 ## The first ten minutes
 
-The [rebuild's test](../ecosystem/program.md#the-first-ten-minutes) for every new edition, held against the live ones.
+The [rebuild's test](../ecosystem/roadmap.md#the-first-ten-minutes) for every new edition, held against the live ones.
 
 | By minute | The player has | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|---|
