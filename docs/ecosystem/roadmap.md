@@ -12,9 +12,9 @@
 - **Every Heroine has a story today.** When hers isn't written and released, the game plays its golden road: one complete
   road per game, from her introduction to life after her ending, for anyone (`uma-story/golden/`).
 - **One engine, three games.** The rebuild picks up where it paused on 22 December. Its saved work lands in order, then
-  `/next` goes live in each game on the owner's yes.
+  `/next` goes live in each game: the owner said yes on 25 December.
 - **The live editions** (Lanternwell, Elarion, the Campaign Edition) take the two-party release and fixes. **The old
-  editions** (the Valley, Concord, the four-act ranked campaign) take fixes only, and retire on the owner's yes.
+  editions** (the Valley, Concord, the four-act ranked campaign) take fixes only, and retire once their saves are inventoried: the owner said yes on 25 December.
 - **Tasks are issues.** Labels give the track, the game, the size, and `owner` when it needs the owner's word or eye.
 
 ## Where things live
@@ -37,11 +37,10 @@ so), `size:L` (several days); `owner`, `land-or-close`, `parked`.
 1. **Land the rebuild's saved work** ([#238](https://github.com/luismlorenzana/uma-platform/issues/238)), in this order:
    - the temperaments, into the golden roads ([#234](https://github.com/luismlorenzana/uma-platform/issues/234))
    - engine 0.3.2 ([#235](https://github.com/luismlorenzana/uma-platform/issues/235))
-   - Life 0.6.1 ([#236](https://github.com/luismlorenzana/uma-platform/issues/236))
-   - stand-in art 0.3.1 ([#237](https://github.com/luismlorenzana/uma-platform/issues/237))
+   - Life's festival dates and last layout fixes, onto Life 1.0.0 ([#236](https://github.com/luismlorenzana/uma-platform/issues/236))
    - each game's `/next`: Farm ([Farm #255](https://github.com/luismlorenzana/uma-farm/issues/255)), Quest ([Quest #66](https://github.com/luismlorenzana/uma-quest/issues/66)) and Cyberpunk ([Cyberpunk #203](https://github.com/luismlorenzana/uma-cyberpunk/issues/203))
 
-   Then **the owner's yes** to link `/next` in the three games.
+   The owner said yes on 25 December, so each game links `/next` once its pull request lands and plays.
 2. **The RPGs**, each on its game's slice:
    - the Farm's petals ([Farm #256](https://github.com/luismlorenzana/uma-farm/issues/256)), then the Hollow's balance ([Farm #257](https://github.com/luismlorenzana/uma-farm/issues/257))
    - Quest's boss ([Quest #72](https://github.com/luismlorenzana/uma-quest/issues/72))
@@ -54,7 +53,7 @@ so), `size:L` (several days); `owner`, `land-or-close`, `parked`.
    A game is done when a player can meet and court each of the ten, book a date on any day and reach every ending, on the
    installed app, with an accepted receipt behind every line of story.
 4. **The books**, beside all of it:
-   - the owner's yes or no on the alignment report's proposals ([#241](https://github.com/luismlorenzana/uma-platform/issues/241))
+   - the alignment fixes the owner accepted: every book's gate ([#261](https://github.com/luismlorenzana/uma-platform/issues/261)), the Farm's revisions ([Farm #272](https://github.com/luismlorenzana/uma-farm/issues/272)) and Cyberpunk's ([Cyberpunk #217](https://github.com/luismlorenzana/uma-cyberpunk/issues/217))
    - the Farm's book ([Farm #267](https://github.com/luismlorenzana/uma-farm/issues/267)), Quest's chapters ([Quest #73](https://github.com/luismlorenzana/uma-quest/issues/73)), and Cyberpunk's two parties ([Cyberpunk #213](https://github.com/luismlorenzana/uma-cyberpunk/issues/213))
    - the golden roads' missing pieces ([#240](https://github.com/luismlorenzana/uma-platform/issues/240))
    - Life reading place names from the pack ([#239](https://github.com/luismlorenzana/uma-platform/issues/239))
@@ -64,43 +63,39 @@ so), `size:L` (several days); `owner`, `land-or-close`, `parked`.
    - each game's Base Art ([Farm #262](https://github.com/luismlorenzana/uma-farm/issues/262), [Cyberpunk #209](https://github.com/luismlorenzana/uma-cyberpunk/issues/209), [Cyberpunk #210](https://github.com/luismlorenzana/uma-cyberpunk/issues/210))
    - expressions ([art #64](https://github.com/luismlorenzana/uma-art-authoring/issues/64))
 6. **Live care:**
-   - Cyberpunk's pictures first, since none load today ([Cyberpunk #204](https://github.com/luismlorenzana/uma-cyberpunk/issues/204))
    - the Farm's saves and release notes ([Farm #264](https://github.com/luismlorenzana/uma-farm/issues/264)) and its farm-work feedback ([Farm #265](https://github.com/luismlorenzana/uma-farm/issues/265))
    - the owner's iPhone review ([Farm #263](https://github.com/luismlorenzana/uma-farm/issues/263))
-7. **Retire the old editions**, each once its saves are inventoried and the owner says so: the Valley ([Farm #266](https://github.com/luismlorenzana/uma-farm/issues/266)),
+7. **Retire the old editions**, each once its saves are inventoried (the owner said yes on 25 December): the Valley ([Farm #266](https://github.com/luismlorenzana/uma-farm/issues/266)),
    Concord ([Quest #74](https://github.com/luismlorenzana/uma-quest/issues/74)) and the ranked campaign ([Cyberpunk #212](https://github.com/luismlorenzana/uma-cyberpunk/issues/212)).
 
-**Land or close** when there's a gap: [#252](https://github.com/luismlorenzana/uma-platform/issues/252), [Quest #67](https://github.com/luismlorenzana/uma-quest/issues/67), [Cyberpunk #206](https://github.com/luismlorenzana/uma-cyberpunk/issues/206), [art #63](https://github.com/luismlorenzana/uma-art-authoring/issues/63). **The platform:** Windows test
+**Land or close:** [Quest #67](https://github.com/luismlorenzana/uma-quest/issues/67), which erases Concord's saves on a device, so it waits for the owner's word on that. **The platform:** Windows test
 failures ([#246](https://github.com/luismlorenzana/uma-platform/issues/246)). **Parked**, on the owner's word: sound ([#253](https://github.com/luismlorenzana/uma-platform/issues/253)); push and parcels ([#254](https://github.com/luismlorenzana/uma-platform/issues/254)); accessibility
 and a browser playthrough in CI ([Farm #268](https://github.com/luismlorenzana/uma-farm/issues/268)); the stored DLC tiers T5 to T8 (nothing already made is deleted);
 and uma-rpg, uma-racer and uma-puzzle (no work since November).
 
 ## The owner's calls
 
-Every issue labelled `owner`. Open on 25 December:
+Every issue labelled `owner`. On 25 December the owner accepted the alignment proposals, the canon calls and the picks
+below, kept this repo public with the canon's registers moved to uma-canon, and said yes to `/next` and to retiring the old
+editions. What's left needs the owner's own hands or word:
 
 | Call | Issue |
 |---|---|
-| Put `/next` live in the three games | [#238](https://github.com/luismlorenzana/uma-platform/issues/238) |
-| The alignment report's 13 proposals | [#241](https://github.com/luismlorenzana/uma-platform/issues/241) |
-| The ninety foe souls, Life's open questions, and the picks below | [#242](https://github.com/luismlorenzana/uma-platform/issues/242) |
-| uma-platform is public, but its docs call it private | [#243](https://github.com/luismlorenzana/uma-platform/issues/243) |
-| Delete the old bucket folders | [#244](https://github.com/luismlorenzana/uma-platform/issues/244) |
+| Which old bucket folders go, from the exact list | [#244](https://github.com/luismlorenzana/uma-platform/issues/244) |
 | Open Uma Story signed in | [#245](https://github.com/luismlorenzana/uma-platform/issues/245) |
 | The look on the phone, and the Farm's iPhone review | [#247](https://github.com/luismlorenzana/uma-platform/issues/247), [Farm #263](https://github.com/luismlorenzana/uma-farm/issues/263) |
-| Retire the Valley, Concord and the ranked campaign | [Farm #266](https://github.com/luismlorenzana/uma-farm/issues/266), [Quest #74](https://github.com/luismlorenzana/uma-quest/issues/74), [Cyberpunk #212](https://github.com/luismlorenzana/uma-cyberpunk/issues/212) |
 
-### The picks to judge by playing
+### The picks the tracks made
 
-On 21 December the owner said "keep working through everything", so the tracks built with their own picks. None
-has the owner's own yes yet, and each is kept in one place so it's cheap to change:
+On 21 December the owner said "keep working through everything", so the tracks built with their own picks, and the owner
+accepted them on 25 December. Each is kept in one place, so it's cheap to change after playing:
 
 | Track | The picks |
 |---|---|
 | **The Farm's RPG** | The coloured lantern · the stained-glass look · a boss beaten about three times in four |
 | **Quest's RPG** | A flirt can take a Heroine out of the fight · one shared level for all 200 · the joking stops only for crownings and the Dimmed |
 | **Cyberpunk's RPG** | No dice · Act III's ten as two fives · one fixed view · one crew level |
-| **Relationships and calendar** | Loving more than one, openly · four visits and an evening a day · dates you play · a mood you read · a rite for each world |
+| **Relationships and calendar** | Loving more than one, openly · four visits and an evening a day · dates you play · a mood you read · a wedding in every world |
 | **Where they met** | In Cyberpunk you're a voice on her channel until the ship arrives |
 
 ## The bar for a new edition

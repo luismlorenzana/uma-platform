@@ -1,10 +1,10 @@
 # Life · bonds on the calendar, in all three games
 
 > **Status: the definition stands, 21 December 2026, and milestone 2 is under way.** A whole week
-> of each game plays from a new game, in [`uma-life`](../../packages/life/README.md) 0.6.0, with the tier moment and her ending. The five picks
-> below are the program's until the owner says otherwise. Track 5 of
+> of each game plays from a new game, in [`uma-life`](../../packages/life/README.md), with the tier moment and her ending. The owner
+> accepted the five choices below on 25 December 2026. Track 5 of
 > [the rebuild](../ecosystem/roadmap.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
-> The calls are [LF1–LF35](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
+> The rules are [LF1–LF35](#the-calls); the five that shape the most come [first](#the-five-choices). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
 > of them can be tapped. Every number is a starting number.
 
@@ -25,18 +25,18 @@
 - **Three games, three ways to spend a day.** In the Farm you **go and find her** in a city. In Quest you **choose who walks
   beside you**. In Cyberpunk you **find out who's off when you are**, on a ship where everybody hears everything.
 
-## What needs your eye
+## The five choices
 
-Everything else is decided below. These five shape the big build, so react to them first. My pick is what I'll build unless
-you say otherwise.
+These five shape the most. The owner accepted them on 25 December 2026; [the levers](#levers-to-iterate-my-default-first) say
+what's cheap to change after playing.
 
-| | The choice | My pick | What the other way would do |
+| | The choice | The answer | What the other way would have done |
 |---|---|---|---|
-| **1** | **Can you love more than one, openly?** The canon still lists it as open | **Yes.** Everyone knows, nobody is second, and they tease you and each other about it | One at a time would empty most of the calendar and most of the 200 |
+| **1** | **Can you love more than one, openly?** | **Yes,** as the canon's [loving more than one](http://127.0.0.1:4328/#/bonds) says. Everyone knows, nobody is second, and they tease you and each other about it | One at a time would empty most of the calendar and most of the 200 |
 | **2** | **How much fits in a day?** | **Four small visits and one evening,** about seven minutes | Two and one is faster and sharper, but you'd need years to know 200 women. Today's Farm has 35 actions and 11 buttons a day |
 | **3** | **Do dates have something to play?** | **Yes, half a minute each, never failed, and "Watch it instead" is always there** | Story only is cheaper, and by the tenth date they'd all feel the same |
 | **4** | **Is her mood something you read, or something you're told?** | **Read.** A tell first, plainer as you get closer | A mood icon from day one is clearer, and turns her into a gauge |
-| **5** | **What is True Love in Quest and Cyberpunk?** The canon still lists it as open | **An oath on the Empty Crown, and a vow aboard,** as the canon recommends | A wedding in all three would make the three endings alike |
+| **5** | **What is True Love in Quest and Cyberpunk?** | **A wedding in every game,** as the canon's [bonds](http://127.0.0.1:4328/#/bonds) says: sworn on the Empty Crown in Quest, entered in the ship's log aboard in Cyberpunk | An oath and a vow would have kept the three endings further apart |
 
 ## Where we are today
 
@@ -399,7 +399,7 @@ date, so it costs nothing to store and it's the same if you reload.
 | **What you hear** | One page each morning, three items. Then it turns up in talk: "ask Lotte about the ladder" |
 | **What they say about each other** | Tips ("take coffee, she's been up since four"), teasing, worry, showing off on a friend's behalf |
 
-**They know about you and each other,** if you agree with [the first choice](#what-needs-your-eye). They compare notes. They
+**They know about you and each other,** as [the first choice](#the-five-choices) says. They compare notes. They
 have opinions about your cooking. Nobody sulks, nobody competes, and nobody is waiting by a window.
 
 **Supper is where you see it.** You choose who sits by whom:
@@ -648,7 +648,7 @@ declare module '@luismlorenzana/uma-engine' {                    // mine to add,
 | **Uma Stand-in Story** | For any Heroine: `tell/<mood>` (2 each), `out/<n>` (an evening out, 3), `news/<n>` (small stories for two or three women, about 40 a game), `late-birthday`. A `way` on talk choices, and a `kind` on each date. For Cyberpunk, `met` and `friend-1` on the channel, and the book's "Meet the Captain" filed as `friend-2` | Short plain lines of my own, marked |
 | **Uma Stand-in Art** | An `expression` that still reads at 40 pixels. Places at three times of day. The [first six sounds](#how-it-feels-in-the-hand). The six moods use faces already on the list: happy, determined, sleepy, thinking, pouting, tender | The drawings on this page |
 | **The three RPGs** | Read `perks` and `lights` from `BondView`, send `barSpent` in the bar's own points, and `moments` as they've proposed. Their ids already make good talk: covered, carried, last standing, took a dare | Made-up reports |
-| **Uma Story Canon** | A yes or no on [choices 1 and 5](#what-needs-your-eye), and dated festivals for the Farm and Cyberpunk | The canon's recommendations |
+| **Uma Story Canon** | Choices 1 and 5, and dated festivals for the Farm and Cyberpunk: the canon has all three now (bonds, and each game's hub page) | Done |
 
 **Taken from the Farm's RPG, which asked who owns it:** the Mayor's work by day (the lost list, mended lamps, meeting the coven
 women in public). It's the Farm's desk, so it's mine to show. That RPG supplies what's on it.
@@ -700,8 +700,8 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 ## What the canon took
 
 Two rows of [her road](http://127.0.0.1:4328/#/bonds), both Uma Cyberpunk's. **The canon has them since 21 December,** with one
-change: her Errand ends in a first fight with you on the line, and she calls back that night. That call is Met. No accepted
-chapter changes.
+change: her Errand ends on her call, with you on the line, and she calls back after the party chat. That call is Met. Her
+first fight is the party's strike.
 
 | Call | Before | Asked for | Why |
 |---|---|---|---|
