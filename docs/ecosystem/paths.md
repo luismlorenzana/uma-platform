@@ -28,14 +28,21 @@ Folders beside the repos, never in git, each kept in step with its own private b
 
 ## Folders
 
-### The canon and these docs (in git)
+### The canon tools and these docs (in git)
 
 | Path | What it holds | Who writes it |
 |---|---|---|
-| `uma-platform/docs/canon` | Platform canon tooling and neutral release data. Creative canon is in the sibling uma-canon folder | Uma Story Canon |
-| `uma-platform/docs/canon/roster.json` | The 90 enemy slots every book fills | Uma Story Canon |
-| `uma-platform/docs/canon/names.json` | The names register: each name's owner book | Uma Story Canon |
+| `uma-platform/docs/canon` | The canon's tools: the names check, the roster builder, the fronts. The canon itself is in uma-canon | Uma Story Canon |
 | `uma-platform/docs/ecosystem` | These pages and this register | Uma Story Canon |
+
+### The canon (private, never in git)
+
+| Path | What it holds | Who writes it |
+|---|---|---|
+| `uma-canon/pages` | The shared canon pages; each game's own are in games/<game>/ | Uma Story Canon |
+| `uma-canon/registers/heroines.json` | The 200 Heroines: soul IDs and display names | Uma Story Canon |
+| `uma-canon/registers/roster.json` | The 90 enemy slots every book fills, built by docs/canon/roster.mjs | Uma Story Canon |
+| `uma-canon/registers/names.json` | The names register: each name's owner book, kept in step with the Names page by names-check.mjs --sync | Uma Story Canon |
 
 ### The story books (private, never in git)
 

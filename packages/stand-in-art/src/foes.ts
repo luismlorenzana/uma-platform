@@ -1,4 +1,4 @@
-// The 90 slots of the enemy roster (docs/canon/roster.json) and each book's rank and file, as looks: which people hold a
+// The 90 slots of the enemy roster (the canon's registers/roster.json) and each book's rank and file, as looks: which people hold a
 // slot, what sets that people apart at a glance, her rank's dress, and her weapon. Slot ids only; names belong to the games.
 import { chooser, hash, type Game } from './ids.js'
 import { hexToRgb, hsl, mix, rgbToHsl, type Colours } from './sprites/palette.js'

@@ -62,7 +62,7 @@ uma-story/                the story's home (not git), kept in gs://uma-platform-
 | **canon/** | The readers' exports | Story notes, duets or backstories; never a copy of the canon's pages |
 | **book/calls.md** | The book's own calls | The book's log, newest last |
 | **book/bibles/** | Prose canon | ChatGPT reads these first; a gate pins them during a run |
-| **book/registers/** | Data | JSON; each book's foes fill `docs/canon/roster.json`'s slots by id |
+| **book/registers/** | Data | JSON; each book's foes fill the canon roster's slots (`uma-canon/registers/roster.json`) by id |
 | **book/kit/** | Gates and tools | Every gate takes `--all` (the whole book), `--partial` (mid-run) and `--accept` (pins an accepted state) |
 | **book/packets/** | One folder per packet | `prompt.md` is pasted in full in the closing message; a game handoff is a packet with the game's prompt |
 | **book/text/** | The story the game ships | The game's format only; the game's import tool reads it through the variable in `BOOK.json` |
