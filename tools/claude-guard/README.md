@@ -17,7 +17,7 @@ Two rules for every Claude Code session in the Uma workspace, written in each fo
 ```sh
 node tools/claude-guard/install.mjs           # install or update, in all eight folders
 node tools/claude-guard/install.mjs --check   # report what's missing or out of date
-node --test tools/claude-guard/               # the tests (also in pnpm test)
+node --test tools/claude-guard/*.test.mjs     # the tests (also in pnpm test)
 ```
 
 Change the guard here, run the tests, then run the install and land each git repo's copy through its own pull request.

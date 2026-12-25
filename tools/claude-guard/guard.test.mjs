@@ -120,6 +120,8 @@ test('only path-shaped pieces of a word meet the folder rules', () => {
   ok(bash("node -e \"import('./src/ranker-albums.js').then(m => m.run())\""), 'code naming a ranker- file')
   no(bash("sed -n 1p 'books/ranker-handoff/a.md'", `${WS}/uma-story`), 'a quoted Ranker folder')
   no(bash('cat "a b/.git/config"'), '.git inside a quoted path')
+  ok(bash("sed -i 's#/\\\\/\\\\/|^\\\\s\\\\*\\\\*|#x#' a.mjs"), "a regex's escapes are not a network share")
+  no(bash('type \\\\nas\\share\\a.txt'), 'a network share')
 })
 
 test('variables the command sets itself are judged per value', () => {

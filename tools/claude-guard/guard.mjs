@@ -59,7 +59,8 @@ const GIT_FROM_CODE = new RegExp(String.raw`\b(?:exec|execSync|execFile|execFile
 const SEG = String.raw`[^\s\\/'"\x60;|&<>()*?:\[\]{},]`
 const TAIL = String.raw`(?:${SEG}+(?: ${SEG}+)*[\\/]+)*${SEG}*`
 const DRIVE_PATH = new RegExp(String.raw`(?<![A-Za-z0-9])[A-Za-z]:[\\/]+${TAIL}`, 'g')
-const UNC_PATH = new RegExp(String.raw`(?<![\w\\])\\\\[A-Za-z0-9._$-]+\\${TAIL}`, 'g')
+// A share is \\server\share: two characters at least each side, so a regex's `\\s\*` is not one.
+const UNC_PATH = new RegExp(String.raw`(?<![\w\\])\\\\[A-Za-z0-9._$-]{2,}\\${SEG}{2,}(?:[\\/]+${TAIL})?`, 'g')
 const POSIX_PATH = new RegExp(String.raw`(?<![\w.:/~$\\-])/(${SEG}+)(?:[\\/]+${TAIL})?`, 'g')
 const RELATIVE_UP = /(?:^|[\s'"=(,])((?:\.[\\/])?\.\.(?:[\\/][^\s'"`;|&<>(),*?]*)?)(?=$|[\s'"`;|&<>(),])/g
 const PATH_TOKEN = /[^\s'"`#{}()<>|;,=]*[\\/][^\s'"`#{}()<>|;,=]*/g
