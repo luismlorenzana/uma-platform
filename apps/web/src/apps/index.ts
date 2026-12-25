@@ -48,7 +48,7 @@ export const SUB_APPS: readonly SubApp[] = checkRegistry([
     load: () => import('./enemy-art'),
   },
   {
-    id: 'story', title: 'Uma Story', blurb: 'Both games’ stories on one cast: read each draft and leave a verdict.',
+    id: 'story', title: 'Uma Story', blurb: 'The three games’ books and golden stories: read every scene and leave a verdict.',
     load: () => import('./story'),
     summary: () => request<SummaryLine[]>('/api/story/summary'),
   },

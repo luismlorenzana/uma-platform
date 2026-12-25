@@ -71,7 +71,8 @@ export function registerProblems(reg) {
   unique('link', reg.links.map((l) => l.path))
   unique('port', reg.local.map((l) => l.port))
   for (const r of reg.repos) if (!['private', 'public'].includes(r.visibility)) bad.push(`paths.json: ${r.id} needs a visibility`)
-  const ids = new Set(reg.repos.map((r) => r.id))
+  // A path starts at a repo or at one of the private workspaces (uma-canon, uma-story), which are folders, not git.
+  const ids = new Set([...reg.repos.map((r) => r.id), ...(reg.workspaces ?? []).map((w) => w.id)])
   for (const p of [...reg.folders.flatMap((g) => g.rows.map((r) => r.path)), ...reg.links.map((l) => l.path), ...reg.packages.map((p) => p.path)]) {
     if (!ids.has(p.split('/')[0])) bad.push(`paths.json: ${p} starts with no known repo`)
   }
@@ -137,7 +138,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   const bad = [...stale(), ...brokenLinks(), ...registerProblems(reg)]
   if (process.argv.includes('--local')) {
     const workspace = process.env.UMA_WORKSPACE ?? dirname(root)
-    if (!existsSync(join(workspace, 'uma-story-authoring')) || !statSync(workspace).isDirectory()) {
+    if (!existsSync(join(workspace, 'uma-farm')) || !statSync(workspace).isDirectory()) {
       console.error(`No sibling checkouts in ${workspace}. Set UMA_WORKSPACE to the workspace folder.`)
       process.exit(2)
     }

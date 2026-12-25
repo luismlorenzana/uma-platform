@@ -50,7 +50,8 @@
 |---|---|---|
 | **The cast, tiers, parties, relationships, enemy picks** | The [neutral roster feed](../platform-app/neutral-roster.md); mirrored at `uma-platform/content/authoring/neutral-roster/v2.json` | The owner |
 | **The shared story canon** | [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
-| **A game's story** | `uma-story-authoring/content/<game>/book/` | That game's story session plans and accepts; ChatGPT writes |
+| **A game's story** | `uma-story/books/<game>/book/`, kept in `gs://uma-platform-content/uma-story/` | That game's story session plans and accepts; ChatGPT writes |
+| **A game's golden default story** | `uma-story/golden/<game>/` | The canon session; a Heroine without her own released story plays it |
 | **A game's rules, screens and saves** | That game's repo | That game's sessions |
 | **Character art** | `uma-art-authoring/content/<game>/roster/` | ChatGPT draws; the owner approves |
 | **Pixel art, HD-2D kits, the shared app, master data** | uma-platform's packages | The uma-platform session |
@@ -76,7 +77,8 @@
 ## Rules that hold everywhere
 
 - **Private content never goes in git.** The creative canon is the sibling uma-canon folder and its one cloud copy,
-  `gs://uma-platform-content/canon/`. Books, drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
+  `gs://uma-platform-content/canon/`. The books and golden stories are the sibling uma-story folder and
+  `gs://uma-platform-content/uma-story/`. Drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
 - **uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code, paths and call ids:
   never a story line, a character's name or a picture.
 - **Every character is an adult.** The lines are in the canon ([original authoring](http://127.0.0.1:4328/#/heroines/the-lines)).

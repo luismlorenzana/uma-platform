@@ -1,17 +1,21 @@
 {
   "schema": 1,
-  "updated": "2026-12-21",
+  "updated": "2026-12-25",
   "about": "Every repo, folder, link, port, bucket, site and command of the Uma workspace. The one place to change a path: docs/ecosystem/paths.md is built from this file (pnpm docs:build). Local paths are relative to the workspace folder (~/workspace).",
   "repos": [
     { "id": "uma-platform", "path": "uma-platform", "branch": "main", "visibility": "private", "state": "active", "role": "Master data, shared packages, original art, the story canon, these docs, and the Uma Platform app", "docs": ["AGENTS.md", "CLAUDE.md", "docs/README.md", "docs/decisions.md"] },
     { "id": "uma-farm", "path": "uma-farm", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Farm: the game, its API and its story importer", "docs": ["AGENTS.md", "docs/game-mechanics.md", "docs/roadmap.md", "docs/handoff/README.md", "docs/technical/architecture.md"] },
     { "id": "uma-quest", "path": "uma-quest", "branch": "main", "visibility": "private", "state": "active", "role": "Uma Quest: the game, its API and its story importer", "docs": ["AGENTS.md", "docs/game.md", "docs/roadmap.md", "docs/tasks/README.md", "docs/technical/elarion.md"] },
     { "id": "uma-cyberpunk", "path": "uma-cyberpunk", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Cyberpunk: the game, its API and its story importer", "docs": ["AGENTS.md", "docs/game/README.md", "docs/design/campaign-edition.md", "docs/handoff/README.md", "docs/decisions.md"] },
-    { "id": "uma-story-authoring", "path": "uma-story-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "active", "role": "The Story Sandbox and the private books (in its git-ignored content/)", "docs": ["AGENTS.md", "README.md"] },
+    { "id": "uma-story-authoring", "path": "uma-story-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "retired", "role": "Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/)", "docs": ["AGENTS.md", "README.md"] },
     { "id": "uma-art-authoring", "path": "uma-art-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "active", "role": "The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/)", "docs": ["AGENTS.md", "docs/workflows/authoring.md"] },
     { "id": "uma-rpg", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "The first game; its Google Cloud project hosts every app here", "docs": [] },
     { "id": "uma-racer", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "The racing game the shared code came from", "docs": [] },
     { "id": "uma-puzzle", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "A puzzle game, never started", "docs": [] }
+  ],
+  "workspaces": [
+    { "id": "uma-canon", "path": "uma-canon", "cloud": "gs://uma-platform-content/canon/", "role": "The creative canon: the shared pages and each game's own. Not git; the bucket's versions are its history", "sync": "node tools/canon-viewer/sync.mjs pull, then push" },
+    { "id": "uma-story", "path": "uma-story", "cloud": "gs://uma-platform-content/uma-story/", "role": "The story's home: the three books, the golden default stories, the reports and the verdicts. Not git; the bucket's versions are its history", "sync": "node tools/story-viewer/sync.mjs pull, then push" }
   ],
   "folders": [
     { "group": "The canon and these docs (in git)", "rows": [
@@ -22,15 +26,15 @@
       { "path": "uma-platform/docs/decisions.md", "what": "Cross-game decisions, P1 onward, append-only", "owner": "uma-platform" }
     ] },
     { "group": "The story books (private, never in git)", "rows": [
-      { "path": "uma-story-authoring/content", "what": "The story tree. Its README.md is the map", "owner": "Uma Story Canon" },
-      { "path": "uma-story-authoring/content/farm/BOOK.json", "what": "The Farm's map: every role's path, gate, receipt and live folder", "owner": "Uma Story Canon" },
-      { "path": "uma-story-authoring/content/quest/BOOK.json", "what": "Quest's map", "owner": "Uma Story Canon" },
-      { "path": "uma-story-authoring/content/cyberpunk/BOOK.json", "what": "Cyberpunk's map", "owner": "Uma Story Canon" },
-      { "path": "uma-story-authoring/content/farm/book", "what": "The Farm book: Lanternwell", "owner": "Uma Farm Story" },
-      { "path": "uma-story-authoring/content/quest/book", "what": "The Quest book: Elarion", "owner": "Uma Quest Story" },
-      { "path": "uma-story-authoring/content/cyberpunk/book", "what": "The Cyberpunk book: the Homestretch edition", "owner": "Uma Cyberpunk Story" },
-      { "path": "uma-story-authoring/content/cyberpunk/book/stories", "what": "Cyberpunk Campaign Edition story source", "owner": "Uma Cyberpunk Story" },
-      { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The cast and party list, as the books read it", "owner": "uma-platform" }
+      { "path": "uma-story", "what": "The story home: the books, the golden stories, the reports and the verdicts. Its README.md is the map", "owner": "Uma Story Canon" },
+      { "path": "uma-story/books/farm/BOOK.json", "what": "The Farm's map: every role's path, gate, receipt and live folder", "owner": "Uma Story Canon" },
+      { "path": "uma-story/books/quest/BOOK.json", "what": "Quest's map", "owner": "Uma Story Canon" },
+      { "path": "uma-story/books/cyberpunk/BOOK.json", "what": "Cyberpunk's map", "owner": "Uma Story Canon" },
+      { "path": "uma-story/books/farm/book", "what": "The Farm book: Lanternwell", "owner": "Uma Farm Story" },
+      { "path": "uma-story/books/quest/book", "what": "The Quest book: Elarion", "owner": "Uma Quest Story" },
+      { "path": "uma-story/books/cyberpunk/book", "what": "The Cyberpunk book: the Homestretch edition", "owner": "Uma Cyberpunk Story" },
+      { "path": "uma-story/books/cyberpunk/book/stories", "what": "Cyberpunk Campaign Edition story source", "owner": "Uma Cyberpunk Story" },
+      { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The cast and party list, as the books' gates read it (linked beside the books as uma-story/books/ranker-handoff)", "owner": "uma-platform" }
     ] },
     { "group": "The art (private, never in git)", "rows": [
       { "path": "uma-art-authoring/content/uma-farm/roster", "what": "The Farm's character albums, one folder per actor under actors/", "owner": "ChatGPT" },
@@ -48,12 +52,12 @@
   "links": [
     { "path": "uma-platform/content", "target": "U:/workspace/uma-platform/content", "why": "Private content sits on the U: drive" },
     { "path": "uma-art-authoring/content", "target": "U:/workspace/uma-art-authoring/content", "why": "Private art sits on the U: drive" },
-    { "path": "uma-story-authoring/content", "target": "U:/workspace/uma-story-authoring/content", "why": "The private books sit on the U: drive" },
-    { "path": "uma-story-authoring/content/canon", "target": "uma-platform/docs/canon", "why": "Every gate, packet and pointer that names content/canon keeps working (UC59)" },
-    { "path": "uma-story-authoring/content/cyberpunk-edition", "target": "uma-story-authoring/content/cyberpunk/book", "why": "Cyberpunk's edition importer defaults to the old path (CN36)" },
-    { "path": "uma-farm/content/story-authoring", "target": "uma-story-authoring/content/farm", "why": "The game's session opens its book and canon from its own repo (UC51)" },
-    { "path": "uma-quest/content/story-authoring", "target": "uma-story-authoring/content/quest", "why": "As above, for Quest" },
-    { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story-authoring/content/cyberpunk", "why": "As above, for Cyberpunk" }
+    { "path": "uma-story/books/canon", "target": "uma-platform/docs/canon", "why": "Every gate, packet and pointer that names content/canon or canon/ keeps working (UC59)" },
+    { "path": "uma-story/books/ranker-handoff", "target": "uma-story-authoring/content/ranker-handoff", "why": "The books' gates find their root beside it; never synced, never opened" },
+    { "path": "uma-story-authoring/content/<game>", "target": "uma-story/books/<game>", "why": "Old paths in a gate or a packet still land on the one copy" },
+    { "path": "uma-farm/content/story-authoring", "target": "uma-story/books/farm", "why": "The game's session opens its book and canon from its own repo (UC51)" },
+    { "path": "uma-quest/content/story-authoring", "target": "uma-story/books/quest", "why": "As above, for Quest" },
+    { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story/books/cyberpunk", "why": "As above, for Cyberpunk" }
   ],
   "sites": [
     { "url": "https://uma-farm.web.app", "what": "Uma Farm", "health": "https://uma-farm.web.app/api/health" },
@@ -62,17 +66,16 @@
     { "url": "https://uma-platform.web.app", "what": "The Uma Platform app: the tiles below", "health": "https://uma-platform.web.app/api/health" },
     { "url": "https://uma-platform.web.app/character-art", "what": "Uma Character Art", "health": null },
     { "url": "https://uma-platform.web.app/enemy-art", "what": "Uma Enemy Art", "health": null },
-    { "url": "https://uma-platform.web.app/story", "what": "Uma Story: the books' review copies (parked, P150)", "health": null },
-    { "url": "https://uma-platform.web.app/canon", "what": "Uma Canon: the creative canon from its bucket, signed in", "health": null }
+    { "url": "https://uma-platform.web.app/canon", "what": "Uma Canon: the creative canon from its bucket, signed in", "health": null },
+    { "url": "https://uma-platform.web.app/story", "what": "Uma Story: the books and golden stories from their bucket, signed in, with verdicts", "health": null }
   ],
   "local": [
     { "port": 4328, "name": "canon-viewer", "in": "uma-platform", "what": "The canon viewer: the uma-canon folder on this machine, read in place" },
+    { "port": 4329, "name": "story-viewer", "in": "uma-platform", "what": "The story viewer: the uma-story folder on this machine, read in place, with verdicts" },
     { "port": 4401, "name": "docs", "in": "uma-platform", "what": "This docs folder; /ecosystem/site/ is this set" },
     { "port": 4402, "name": "atlas", "in": "uma-platform", "what": "The atlas: every screen of the three games, graded, with its picture" },
     { "port": 6300, "name": "life-demo", "in": "uma-platform", "what": "The bond half on its own: /next?game=farm&at=new, friends or dating" },
     { "port": 6310, "name": "life", "in": "uma-platform", "what": "This docs folder for the Life track; /life/site/ is its definition and screens" },
-    { "port": 4322, "name": "story-sandbox", "in": "uma-platform", "what": "The Story Sandbox: Cyberpunk, Quest and Farm" },
-    { "port": 4326, "name": "story-sandbox-edition", "in": "uma-platform", "what": "The Sandbox on Cyberpunk's edition book" },
     { "port": 4323, "name": "art-gallery", "in": "uma-platform", "what": "The Local Art Gallery: every album and review" },
     { "port": 4318, "name": "studio", "in": "uma-platform", "what": "Uma Studio: the sprite tools" },
     { "port": 4410, "name": "look", "in": "uma-platform", "what": "uma-stage's look bench" },
@@ -83,9 +86,10 @@
   ],
   "cloud": [
     { "name": "gs://uma-platform-master-data", "project": "uma-platform-lm", "what": "Master data releases, read by every game", "writer": "pnpm release:publish" },
-    { "name": "gs://uma-platform-authoring", "project": "uma-platform-lm", "what": "Backups: the books' snapshots under authoring/<game>-story/, the canon's under authoring/story-canon/, sprite sources", "writer": "node docs/canon/snapshot.mjs, pnpm sprites:backup" },
+    { "name": "gs://uma-platform-authoring", "project": "uma-platform-lm", "what": "Backups: sprite sources; the books' and the canon's old tgz snapshots (retired: their homes are versioned buckets now)", "writer": "pnpm sprites:backup" },
     { "name": "gs://uma-platform-content", "project": "uma-rpg", "what": "The Platform app's data and every published look, portrait and splash", "writer": "The app, and uma-art-authoring's publish" },
     { "name": "gs://uma-platform-content/canon/", "project": "uma-rpg", "what": "The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it", "writer": "node tools/canon-viewer/sync.mjs push" },
+    { "name": "gs://uma-platform-content/uma-story/", "project": "uma-rpg", "what": "The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it", "writer": "node tools/story-viewer/sync.mjs push" },
     { "name": "gs://uma-platform-content/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "The owner's roster tool" },
     { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's story releases and art bindings", "writer": "uma-farm's story publishers" },
     { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's campaign releases and keys", "writer": "uma-quest's tools/story-delivery" },
@@ -109,11 +113,13 @@
       ["node tools/canon-viewer/sync.mjs pull", "Brings the canon from its bucket into ../uma-canon, made if missing; keeps unpushed edits"],
       ["node tools/canon-viewer/sync.mjs push", "Sends uma-canon's changes to its bucket, where Uma Canon reads them"],
       ["node tools/canon-viewer/serve.mjs", "The canon viewer on 4328, reading ../uma-canon in place"],
+      ["node tools/story-viewer/sync.mjs pull", "Brings the story from its bucket into ../uma-story, made if missing; keeps unpushed edits, merges verdicts"],
+      ["node tools/story-viewer/sync.mjs push", "Sends uma-story's changes to its bucket, where Uma Story reads them"],
+      ["node tools/story-viewer/serve.mjs", "The story viewer on 4329, reading ../uma-story in place"],
       ["node docs/canon/build.mjs", "Builds the Platform canon tooling pages"],
       ["node docs/canon/names-check.mjs", "Finds a name one game's canon pages or book use that another game owns, from the Names page"],
       ["node docs/canon/fronts.mjs", "Refreshes every game's BOOK.json"],
       ["node docs/canon/slices.mjs", "Checks every slice receipt"],
-      ["node docs/canon/snapshot.mjs <game> <what>", "Packs a book and copies it to the private bucket"],
       ["pnpm docs:build", "Builds these pages and the path register's page"],
       ["pnpm docs:check --local", "Checks every link, path and page, siblings included"]
     ] },

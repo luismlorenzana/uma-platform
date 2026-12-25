@@ -1,53 +1,42 @@
 # Story authoring
 
-> **Status: 21 December 2026.** The story repo, the three books, and how a line of story gets from a packet to a phone.
-> The layout and slice rules are canon ([authoring](../canon/pages/authoring.md): UC39, UC40, UC49, UC52, UC59); this page
-> is the working guide. Every current path is in each game's `BOOK.json`.
+> **Status: 25 December 2026, the story's home.** The three books, where they live, and how a line of story gets from a
+> packet to a phone. The layout and slice rules are canon ([authoring](../canon/pages/authoring.md): UC39, UC40, UC49,
+> UC52); this page is the working guide. Every current path is in each game's `BOOK.json`.
 
 ## The short answer
 
 - **Write the owner's original Uma characters.** Create their stories within current canon and use the neutral roster feed for names and placements. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
-- **`uma-story-authoring` holds two things:** the Story Sandbox (code, in git, public) and `content/` (the books,
-  private, never in git, on the U: drive).
-- **Each game has one book** at `content/<game>/book/`, worked by its own session. Their creative canon lives in the private sibling uma-canon workspace. Platform tools stay linked at `content/canon/`.
+- **The story has one home:** `uma-story/` beside the repos (private, never in git) and its one cloud copy,
+  `gs://uma-platform-content/uma-story/`. Any session on any machine gets it with `node tools/story-viewer/sync.mjs pull`
+  and sends a change with `push` (from uma-platform). It replaces uma-story-authoring's `content/` and its tgz snapshots.
+- **Read it in the story viewer:** http://127.0.0.1:4329 (`node tools/story-viewer/serve.mjs`), or Uma Story signed in at
+  https://uma-platform.web.app/story. Leave verdicts in either.
+- **Each game has one book** at `uma-story/books/<game>/book/`, worked by its own session, and one **golden default
+  story** at `uma-story/golden/<game>/`, which any Heroine without her own released story plays. The creative canon
+  lives in the private sibling uma-canon workspace; Platform's book tools are linked beside the books at `books/canon/`.
 - **ChatGPT writes; the book's session plans, packets, reviews and accepts.** One big run with its own gate, then one
   review.
 - **Nothing ships on trust.** A story reaches a game only behind a gate that passes and a receipt that pins every file.
 
-## The repo
-
-| Path in `uma-story-authoring` | What it is |
-|---|---|
-| `hub.mjs` | The Story Sandbox: one local server for all three books |
-| `cyberpunk/`, `quest/`, `farm/` | Each book's pages. Each one validates through its own game's code |
-| `workspace.mjs` | Finds the game checkouts and the private content |
-| `publishing/push.ts`, `pull.ts` | A text backup to the parked Story site (`pnpm run publish <book>`) |
-| `check-private.mjs` | CI's check that no private file is in git |
-| `content/` | The books. Git-ignored |
-
-| Setting | What it changes |
-|---|---|
-| `UMA_STORY_PORT` | The Sandbox's port (4322) |
-| `UMA_STORY_CONTENT` | Where the private tree is; the canon's tools read it too |
-| `UMA_WORKSPACE`, or `UMA_FARM_ROOT`, `UMA_QUEST_ROOT`, `UMA_CYBERPUNK_ROOT` | Where the game checkouts are |
-| `UMA_FARM_CONTENT`, `UMA_FARM_PACK` | Another Farm story folder, or another cast pack, to preview |
-
 ## The tree
 
 ```text
-uma-story-authoring/content/
-├─ README.md              the map
-├─ canon                  LINK to uma-platform/docs/canon (UC59)
-├─ ranker-handoff/        the cast and parties the books pinned (current.json)
-├─ farm/  quest/  cyberpunk/
-│  ├─ README.md           the game's front page
-│  ├─ BOOK.json           every role's path, gate, receipt, link and live folder
-│  ├─ CANON.md            what this book, and this game's code, still carry from the canon
-│  ├─ canon/              the book's neutral runtime and authoring data
-│  ├─ book/               THE BOOK
-│  └─ archives/           everything before it, read only, with an index
-├─ archives/              cross-book snapshots, the canon's among them
-└─ cyberpunk-edition      links to the Campaign Edition book
+uma-story/
+├─ README.md              the map, and the sync commands
+├─ reviews.json           the owner's verdicts, one per file
+├─ golden/farm/ quest/ cyberpunk/   the golden default stories
+├─ reports/               reviews of the books (the alignment report)
+└─ books/
+   ├─ canon               LINK to uma-platform/docs/canon (never synced)
+   ├─ ranker-handoff      LINK to the cast and parties the books pinned (never synced, never opened)
+   └─ farm/  quest/  cyberpunk/
+      ├─ README.md        the game's front page
+      ├─ BOOK.json        every role's path, gate, receipt, link and live folder
+      ├─ CANON.md         what this book, and this game's code, still carry from the canon
+      ├─ canon/           the book's neutral runtime and authoring data
+      ├─ book/            THE BOOK
+      └─ archives/        everything before it, read only, with an index
 ```
 
 Inside every book:
@@ -74,22 +63,16 @@ them; `BOOK.json` maps them.
 | **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs` |
 | **Slice tool** | `kit/nb2-slice.mjs` | `kit/qs1-slice.mjs` | Pending a fresh Story review |
 | **Receipt status** | Local slice list cleared | Local slice list cleared | Local approvals retired |
-| **Read it** | The [Farm Sandbox](http://127.0.0.1:4322/farm/) | The [Quest Sandbox](http://127.0.0.1:4322/quest/) | The [Cyberpunk Sandbox](http://127.0.0.1:4322/cyberpunk/) |
-| **Snapshots** | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
+| **Read it** | [The story viewer](http://127.0.0.1:4329/#/books/farm) | [The story viewer](http://127.0.0.1:4329/#/books/quest) | [The story viewer](http://127.0.0.1:4329/#/books/cyberpunk) |
+| **Golden story** | `golden/farm/` | `golden/quest/` | `golden/cyberpunk/` |
 
-Snapshots go to `gs://uma-platform-authoring`.
+Every version of every file is kept by the story's bucket; there are no snapshots to make.
 
-### Working canon manuscripts
+### Checking the cast
 
-Use the shared `uma-story-authoring/content` directory for current authoring. From a Story Authoring checkout,
-`pnpm canon:check-books` checks all 200 current names and Soul IDs against each game's actual working text and
-registers. Linked worktrees resolve the owning checkout's authoring tree. Set `UMA_STORY_CONTENT` to select another tree.
-
-The verified private checkpoint is
-`gs://uma-platform-authoring/authoring/story-canon/working/canon-r2-working-20261222t211340z/index.json`.
-It lists the three manuscript backups and the reader Git bundle, with content checksums. This is a working-draft
-checkpoint. The release table below is the authority for accepted game editions and their selectors. Historical
-review indexes can still use earlier labels. Check their revision before treating a finding as current.
+`pnpm canon:check-books` in uma-story-authoring checks all 200 current names and Soul IDs against each book's working
+text and registers (it reads the books through the old path, which links to the home). Set `UMA_STORY_CONTENT` to
+`uma-story/books` to point it, or any canon tool, somewhere else.
 
 ## How a packet runs
 
@@ -102,7 +85,7 @@ the owner says what they want
 →  the gate runs with --partial during the run and --all at the end
 →  ChatGPT hands back: handback/ with a progress log, its own review and the gate's output
 →  the book's session reads it, fixes small lines, and either accepts or holds it with named blockers
-→  acceptance pins the state, archives the packet and snapshots the book
+→  acceptance pins the state and archives the packet; the session pushes the home
 ```
 
 - **One big run, never a relay of small ones.** The packet says how to resume, so a new ChatGPT session can pick it up.
@@ -153,7 +136,7 @@ Quest and Cyberpunk use their current edition importers. Farm uses Lanternwell d
 
 ## How a game reads the canon
 
-Each game repo has a git-ignored link, `content/story-authoring/`, to its folder in the tree (UC51).
+Each game repo has a git-ignored link, `content/story-authoring/`, to its book's folder in the home, `../uma-story/books/<game>/` (UC51).
 
 | Open | To find |
 |---|---|
@@ -167,6 +150,7 @@ Code and commits cite calls by id (UC57, not its words). uma-farm and uma-cyberp
 
 - Commit a book, a draft, a receipt or a name list to any repo. Keep the creative canon in the private sibling workspace.
 - Edit another book, or another session's open run.
-- Maintain shared creative rules in the sibling uma-canon workspace.
+- Keep shared creative rules anywhere but the sibling uma-canon workspace.
 - Move or delete a folder `BOOK.json` calls live, or a link, while something still reads it.
-- Search the whole tree. It sits on a slow drive; go through `BOOK.json`.
+- Search the whole tree; go through `BOOK.json` and the viewer's search.
+- Put story text in a commit, an issue or a pull request: cite a file by its path.

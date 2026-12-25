@@ -47,7 +47,7 @@ export async function importCanonBook({ world, platform = root, content, check =
   const source = join(platform, 'content/authoring/neutral-roster/v2.json')
   const feed = JSON.parse((await readFile(source, 'utf8')).replace(/^\uFEFF/, ''))
   const book = canonBook(feed, world)
-  const destination = join(content ?? resolve(platform, '../uma-story-authoring/content', world.slice(4)), 'canon',
+  const destination = join(content ?? resolve(platform, '../uma-story/books', world.slice(4)), 'canon',
     'roster-r' + book.rosterRevision + '-p' + book.placementRevision + '.json')
   if (!check) {
     await mkdir(dirname(destination), { recursive: true })
