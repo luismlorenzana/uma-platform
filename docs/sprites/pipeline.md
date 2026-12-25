@@ -48,7 +48,7 @@ All of it is private, in uma-platform's ignored `content/`:
 | Piece | Where it is now | State |
 |---|---|---|
 | The owner's roster: 272 outfits ranked, 100 selected (SS 40, A1 40, A2 20), 20 for each Way | `content/authoring/uma-art-roster.json` | Durable; the outfit board writes it |
-| Batch 1: 106801 (Warrior), 106701 (Healer), 112901 (Mage), 111501 (Summoner), 113401 (Spellblade) | `content/authoring/uma-sprites-v2/`, with v1 in `uma-sprites/` and the pointer in `uma-sprites-current.json` | 62 frames, 6 patches and 14 entries each, all checks passing; v2 re-authored 106801 and 112901's faces. **The five full traveler sets were approved on 2026-11-08 against all 635 runtime hashes** |
+| Batch 1: 106801 (Warrior), 106701 (Healer), 112901 (Mage), 111501 (Summoner), 113401 (Spellblade) | `content/authoring/sprites/<id>/rN/`, one folder per revision (the old `uma-sprites/` and `uma-sprites-v2/` copies were deleted on 25 December) | 62 frames, 6 patches and 14 entries each, all checks passing; v2 re-authored 106801 and 112901's faces. **The five full traveler sets were approved on 2026-11-08 against all 635 runtime hashes** |
 | The baseline study (106801 and 100701) | `content/review/sprite-baseline/` (546 MB of studies, rejected attempts and viewers) | H168 in uma-rpg: keys and turnarounds approved 2026-11-06, the full set pending |
 | Sprite Studio: the outfit board, the 100-outfit checklist and the animation desk | `content/review/`, at `http://127.0.0.1:4318` | Works, but it's in `content/`, so it isn't versioned |
 | The export, the checks and the viewer | `export-full.cjs`, `verify.cjs`, `player.js`, `timeline.mjs`, and others, beside each study | Work, but each study has its own copy |
