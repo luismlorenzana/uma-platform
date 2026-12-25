@@ -185,7 +185,7 @@ is planned as the third sub-app: [its own section](#uma-story-us) below.
 
 One Story App for uma-quest's and uma-farm's stories, as the platform app's third sub-app: three books (Cast, Quest,
 Farm) on one shared cast, with each game's story still written in its own session
-([platform-app/story.md](../platform-app/story.md), AP53–AP72, [page](../platform-app/previews/story.html), P141).
+([platform-app/story.md](../platform-app/story.md), AP53–AP72, P141).
 The two local Story Sandboxes move here and retire; drafts are pushed to the app's private bucket for reading, and
 each game publishes its own release. **US1 is live** (P149) at https://uma-platform.web.app/story, with both games' drafts
 pushed. **Then local first (P150):** the owner authors and reviews in the two local Story Sandboxes, so **US2, US3 and US4

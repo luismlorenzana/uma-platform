@@ -7,10 +7,9 @@
 > [Album](https://github.com/luismlorenzana/uma-quest/blob/main/docs/game/album.md) (its Q52, Q53, D46, D47), and
 > the [neutral roster feed](neutral-roster.md). It adds AP1–AP52, and AP73–AP92 for the universe looks and portraits.
 >
-> **Uma Story is live (US1, P149)** at https://uma-platform.web.app/story: the third sub-app, one Story App for
-> uma-quest's and uma-farm's stories, with three books (Cast, Quest, Farm) on one shared cast. Its page is
-> [story.md](story.md) (AP53–AP72, [visual page](previews/story.html)). **It stops there for now (P150, local first):** the
-> owner authors and reviews in the games' local Story Sandboxes, so US2–US4 are parked.
+> **Uma Story (US5)** at https://uma-platform.web.app/story: the story viewer over the story's home, every book of the
+> three games and their golden default stories, with the owner's verdicts. The same viewer runs locally at 4329
+> ([story.md](story.md), [the viewer](../../tools/story-viewer/README.md)).
 
 ## The short answer
 
@@ -28,7 +27,7 @@
   |---|---|---|
   | **Uma Character Art** | uma-quest's Album, moved here; then every Uma's chibi sprite sets, support card art and authoring inputs; then her approved looks in other universes, on her own page | CA1–CA3 ✓, CA4 ✓ |
   | **Uma Enemy Art** | The 90 ranked enemies' albums, game by game, apart from Character Art; never a Heroine (AP165) | EA1 ✓ |
-  | **Uma Story** | uma-quest's and uma-farm's Story Sandboxes, moved here as three books on one cast: Cast, Quest, Farm ([story.md](story.md)) | US1 ✓ (live); US2–US4 parked, local first (P150) |
+  | **Uma Story** | The three books and the golden default stories, read in the story viewer from the story's bucket folder, with verdicts ([story.md](story.md)) | US5 ✓ |
   | **Uma Canon** | The creative canon for all three games, read in the canon viewer, from the canon's bucket folder ([the viewer](../../tools/canon-viewer/README.md#the-hosted-page-uma-canon)) | CN1 ✓ |
   | Uma Quest Art, Uma Farm Art, Uma Platform Art | Each game's and the platform's original assets, drawn from their releases | Later (GA1–GA3) |
   | Publish | Publish from your private authoring | Later (PB1) |
@@ -59,7 +58,8 @@ uma-platform.web.app   (Google sign-in, owner only)
  art/universes/<universe>/   (CA4: index.json, images/<look>.<hash>.png)
    portraits/                (CA5: index.json, bases/ and faces/<piece>.<hash>.png)
  enemy-art/<game>/           (index.json, images/<look>.<hash>.png)
- story/<book>/               (US1: text drafts and verdicts)
+ canon/                      (CN1: the creative canon and its page list)
+ uma-story/                  (US5: the books, the golden stories, the reports, the verdicts, manifest.json)
 ```
 
 ## The app
@@ -199,7 +199,7 @@ both Uma Cyberpunk and Uma quest will have though." Live at https://uma-platform
 | EA2 | Uma Quest's enemies: follow the [current art workflow](../ecosystem/art-authoring.md) for authoring and publication | Claude | S | Uma Quest's enemy authoring | When it starts |
 | — | uma-quest: `/album` becomes a link here, and its Album code goes | uma-quest's session | S | CA1 live | Requested when CA1 lands |
 | US1 | Uma Story's shell: the tile, the cast by batch, a plain reader for both games' drafts, your verdicts, `story:push` and `story:pull` ([story.md](story.md)) | Claude | L | Your go ✓ | **Done** (P149) |
-| US2–US4 | The Cast book, the Quest book, the Farm book ([story.md](story.md)) | Claude | L each | Your ask | **Parked** (P150): local first |
+| US5–US4 | The Cast book, the Quest book, the Farm book ([story.md](story.md)) | Claude | L each | Your ask | **Parked** (P150): local first |
 | GA1–GA3, PB1 | The art sub-apps and Publish | Claude | — | Your ask | Later |
 
 **Order:** SH1, SH2 and CA1–CA5 are done; US1 is done and Uma Story is parked there (P150); GA1–GA3 and PB1 when you ask.

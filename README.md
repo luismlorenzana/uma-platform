@@ -62,10 +62,11 @@ order of work is the [roadmap](docs/roadmap.md).
 | `infra/` | GCP project and bucket runbook ([README](infra/README.md)); `bootstrap.sh`, the app's cloud in the `uma-rpg` project |
 | `content/` | **Gitignored.** Private inputs (`overrides/`) and the local release (`release/`). Never commit it |
 
-Local previews, authoring data, and content publishing live in [uma-art-authoring](https://github.com/luismlorenzana/uma-art-authoring)
-and [uma-story-authoring](https://github.com/luismlorenzana/uma-story-authoring). Start the gallery with `pnpm gallery`
-in the Art repo or the three-book Story Sandbox with `pnpm start` in the Story repo. Each repo's `pnpm run publish` command
-uses the existing private Platform content storage. Platform maintains the hosted readers and master-data release pipeline.
+Art previews, authoring data and publishing live in [uma-art-authoring](https://github.com/luismlorenzana/uma-art-authoring):
+start the gallery with `pnpm gallery` there. The three books live in the private story home, `../uma-story` and
+`gs://uma-platform-content/uma-story/`: read them with `node tools/story-viewer/serve.mjs` (http://127.0.0.1:4329) and keep
+them in step with `node tools/story-viewer/sync.mjs pull` and `push` ([how](tools/story-viewer/README.md)). Platform
+maintains the hosted readers and the master-data release pipeline.
 
 ## Develop
 
@@ -97,8 +98,7 @@ publish, and how to undo it.
 **Farm Duos** in Uma Studio uses the playable roster from the sibling `uma-farm` checkout
 (`UMA_FARM_ROOT` can point at a worktree). It saves to a separate `duo-draft.json` and checks the current story revision
 when you apply the saved draft. `UMA_FARM_STORY_DIR` can select a review copy. `UMA_FARM_CANONICAL_STORY_DIR` points to
-the story that receives approved edits and supplies the scene coverage. Start Story Sandbox to preview the pair's
-bond levels and both nightly speakers (`UMA_STORY_PORT`, default 4322).
+the story that receives approved edits and supplies the scene coverage.
 
 **Sprite sets** publish on their own, on top of the published `latest`, once the owner approves a batch in the Studio
 ([pipeline.md](docs/sprites/pipeline.md) §7, "Publishing a batch"):

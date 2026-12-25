@@ -5,8 +5,8 @@
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
   art, the sessions and every path; `docs/architecture.md` and `docs/roadmap.md` are the cross-game plan.
 - **Check your session's title** ([sessions](docs/ecosystem/sessions.md)). Uma Story Canon owns the sibling uma-canon workspace and
-  `docs/ecosystem`; Uma Farm Story, Uma Quest Story and Uma Cyberpunk Story each own one book in the sibling
-  `uma-story-authoring/content/`. Any other session here works on the platform.
+  `docs/ecosystem`; Uma Farm Story, Uma Quest Story and Uma Cyberpunk Story each own one book in the sibling story home,
+  `uma-story/books/<game>/`. Any other session here works on the platform.
 - Claude drives the roadmap across the active repos (uma-platform, uma-farm, uma-quest, uma-cyberpunk, and the two
   authoring repos). uma-rpg, uma-racer and uma-puzzle are dormant. Keep the roadmap and the ecosystem pages current when a
   phase starts or ends.
@@ -47,6 +47,7 @@ holds for it:
   [The board](docs/ecosystem/program.md) says who owns what; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
   Read both before touching a game, and write only in your track's folders.
 - **The story canon.** Read the private sibling uma-canon workspace in the canon viewer: `node tools/canon-viewer/serve.mjs`, then http://127.0.0.1:4328. Its one cloud copy is `gs://uma-platform-content/canon/`: `node tools/canon-viewer/sync.mjs pull` brings it in (and makes the folder if it's missing), `push` sends a change ([how](tools/canon-viewer/README.md#the-cloud-copy)). Signed in anywhere: https://uma-platform.web.app/canon. Platform retains the [book tools and neutral feeds](docs/canon/README.md).
+- **The story.** The three books and the golden default stories live in the private sibling `uma-story` folder (not git) and its one cloud copy, `gs://uma-platform-content/uma-story/`. `node tools/story-viewer/sync.mjs pull` before work (it makes the folder if it's missing), `push` after a change ([how](tools/story-viewer/README.md)). Read it in the story viewer: `node tools/story-viewer/serve.mjs`, then http://127.0.0.1:4329; signed in anywhere, https://uma-platform.web.app/story. No story text in this repo, an issue or a pull request.
 - **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps
   with packages and master data when a game asks.
 - **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (P127–P129, AP1–AP24): one signed-in
@@ -68,9 +69,8 @@ holds for it:
 - **Uma sprites:** [docs/sprites/format.md](docs/sprites/format.md) and [pipeline.md](docs/sprites/pipeline.md) (CR1–CR34).
   They derive from original art, so they're private: `content/authoring/sprites/` and master data's private release only,
   never git or uma-art. Props, bubbles, kits and foes are original and go to uma-art.
-- **Uma Story:** [docs/platform-app/story.md](docs/platform-app/story.md) (P141, US1). **Local first (P150):** the owner reads and
-  reviews in the local Story Sandbox, so the hosted site is parked; don't move a sandbox's pages here unless the owner asks.
-  `pnpm -C ../uma-story-authoring run publish <book>` is an optional backup of a book's text.
+- **Uma Story:** [docs/platform-app/story.md](docs/platform-app/story.md) (US5): the story viewer, local at 4329 and hosted at
+  `/story`, over the story's home; verdicts left in either travel in its `reviews.json`.
 - New decisions go in `docs/decisions.md`, with the next free number (fetch `main` first).
 
 ## Autonomy: what you do without asking
@@ -92,8 +92,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 - **Write packets ahead,** work them in order, flag each done and log its P-decision. Merge your own pull requests;
   review ChatGPT's with must-fixes only (a broken rule, original-game content, a failing check, a real bug), and take a
   ChatGPT code packet that blocks a release.
-- **Read and change sibling repos** (`~/workspace/uma-quest`, `uma-farm`, `uma-cyberpunk`, `uma-story-authoring`,
-  `uma-art-authoring`) for a step a packet or a "Both apps" request names, following that repo's CLAUDE.md. The games land
+- **Read and change sibling repos** (`~/workspace/uma-quest`, `uma-farm`, `uma-cyberpunk`, `uma-art-authoring`) for a step a packet or a "Both apps" request names, following that repo's CLAUDE.md. The games land
   code by pull request. Keep `docs/roadmap.md` current when a phase moves.
 
 **Ask in one line, then do it yourself:**

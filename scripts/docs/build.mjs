@@ -38,6 +38,12 @@ ${table(['Repo', 'Branch', 'Who can see it', 'What it is', 'Start with'], reg.re
     `[${r.id}](https://github.com/luismlorenzana/${r.id})`, code(r.branch), r.visibility + (r.state === 'dormant' ? ', dormant' : ''), cell(r.role),
     r.docs.map((d) => gh(r, d)).join(', ') || 'Not checked out on this machine']))}
 
+## Private workspaces
+
+Folders beside the repos, never in git, each kept in step with its own private bucket folder.
+
+${table(['Folder', 'In the cloud', 'What it is', 'Keep it in step'], (reg.workspaces ?? []).map((w) => [code(w.path), code(w.cloud), cell(w.role), code(w.sync)]))}
+
 ## Folders
 
 ${reg.folders.map((g) => `### ${g.group}\n\n${table(['Path', 'What it holds', 'Who writes it'], g.rows.map((r) => [code(r.path), cell(r.what), cell(r.owner)]))}`).join('\n\n')}

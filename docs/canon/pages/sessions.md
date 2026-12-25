@@ -1,10 +1,10 @@
 # Sessions and paths · who writes what, where
 
-> **Status: UC1, UC2, UC12, UC39–UC43, UC49, UC50, 18 December 2026; where each book stands, the canon's home (UC59) and the rebuild's sessions, 21 December.** The owner's cleanup set four sessions: one canon
-> session for the world all three books share, and one session per book. The books are in the authoring
-> checkout (`uma-story-authoring/content/`, private, never in git, snapshotted to the authoring bucket), on one layout
-> ([authoring](authoring.md)); `content/README.md` is the map. The canon's home is `uma-platform/docs/canon/`, a private
-> repo, in git.
+> **Status: the story's home, 25 December 2026.** Four sessions: one canon session for the world all three books
+> share, and one session per book. The books live in the story home: the private `uma-story` folder beside the repos
+> (never in git) and its one cloud copy, `gs://uma-platform-content/uma-story/`, on one layout ([authoring](authoring.md));
+> its `README.md` is the map. The creative canon is the private uma-canon workspace and its cloud copy. Platform's canon
+> tools stay in `uma-platform/docs/canon/`.
 
 ## The short answer
 
@@ -14,7 +14,7 @@
 - **Every game's folder looks the same:** the front (`README.md`, `BOOK.json`, `CANON.md`, `canon/`), the book in
   `book/`, and everything earlier in `archives/` (UC49).
 - **One shared canon:** the private uma-canon workspace, read in the canon viewer, with one cloud copy that every session
-  pulls and pushes ([a session's copy](#a-sessions-copy-of-the-canon)). Platform's canon tools are linked in the story tree as `content/canon/`. Each book session reads its game's `CANON.md` before its next packet, and
+  pulls and pushes ([a session's copy](#a-sessions-copy-of-the-canon)). Platform's canon tools are linked beside the books as `uma-story/books/canon/`. Each book session reads its game's `CANON.md` before its next packet, and
   asks the canon session for any change to the canon.
 - **Roles and review (UC53).** The book session owns bases, structure, gates, authoring packets, and acceptance.
   An independent reviewer examines each new Story scope. The owner decides changes to canon and unresolved creative
@@ -24,14 +24,14 @@
 
 | | Uma Story Canon | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
 |---|---|---|---|---|
-| **Owns** | `uma-platform/docs/canon/` and `docs/ecosystem/`, `content/README.md`, every game's front and `archives/README.md`, the move plans | `content/farm/book/` | `content/quest/book/` | `content/cyberpunk/book/` |
+| **Owns** | uma-canon, `uma-platform/docs/canon/` and `docs/ecosystem/`, the story home's `README.md`, every game's front and `archives/README.md`, the golden stories | `uma-story/books/farm/book/` | `uma-story/books/quest/book/` | `uma-story/books/cyberpunk/book/` |
 | **Start here** | `canon/README.md`, the uma-canon pages | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | `quest/README.md`, `quest/CANON.md` | `cyberpunk/README.md`, `cyberpunk/CANON.md` |
 | **Writes** | UC calls and pages, shared world-building, standardization, the tools | Bibles, registers, kit and gates, packets, reviews, game handoffs | Same as the Farm | Same as the Farm |
-| **Never** | A book's packets, a book's text | Another book, `content/canon/` | Another book, `content/canon/` | Another book, `content/canon/` |
-| **Read it at** | http://127.0.0.1:4328 | No Sandbox yet for the new book; the Valley preview (http://127.0.0.1:4325) reads the frozen one | The Story Sandbox hub, http://127.0.0.1:4322 | The edition sandbox, http://127.0.0.1:4326/cyberpunk/ |
+| **Never** | A book's packets, a book's text | Another book, `books/canon/` | Another book, `books/canon/` | Another book, `books/canon/` |
+| **Read it at** | http://127.0.0.1:4328 | The story viewer, http://127.0.0.1:4329/#/books/farm | http://127.0.0.1:4329/#/books/quest | http://127.0.0.1:4329/#/books/cyberpunk |
 | **The game** | All three, read only | uma-farm | uma-quest | uma-cyberpunk |
-| **Gates** | `names-check.mjs` | `book/kit/nb2-check.mjs` | `book/kit/qs1-check.mjs` | `kit/ne-check.mjs`, `kit/rl-check.mjs`, `kit/uc43-check.mjs` |
-| **Snapshots** | `authoring/story-canon/` | `authoring/farm-story/` | `authoring/quest-story/` | `authoring/cyberpunk-story/` |
+| **Gates** | `names-check.mjs` | `book/kit/nb2-check.mjs` | `book/kit/qs1-check.mjs` | `kit/ne-check.mjs` (run from uma-cyberpunk with `node --import tsx`), `kit/rl-check.mjs`, `kit/uc43-check.mjs` |
+| **History** | The canon bucket's versions | The story bucket's versions | The story bucket's versions | The story bucket's versions |
 | **Where it stands** | One road, one release target (UC54–UC58), a home in git (UC59), and what the new editions brought in (UC63–UC72) | Lanternwell's first release is installed. New Story work is paused. | The local slice list is cleared. New Story work is paused. | UC43 is installed. The local approval was retired. New Story work is paused. |
 
 **Eight more sessions were rebuilding the games** (P260), until the owner paused it on 22 December (P276): an atlas, the engine, stand-in story, stand-in art, relationships, and an
@@ -42,11 +42,12 @@ has them all, and the program session can log a canon call when a track needs on
 
 | What | Where | Who changes it |
 |---|---|---|
-| The cast, the parties, the relationships, the tiers | The roster; its handoff in `content/ranker-handoff/current.json` | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
+| The cast, the parties, the relationships, the tiers | The roster; its handoff, read by the books' gates beside the books (`books/ranker-handoff/`) | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
+| The books and the golden stories | The story home: `uma-story/` and `gs://uma-platform-content/uma-story/`, read in the story viewer (http://127.0.0.1:4329) or Uma Story (https://uma-platform.web.app/story) | Each book's session; the golden stories, the canon session |
 | The creative canon | The private uma-canon workspace: `pages/` and `games/<game>/`, kept in `gs://uma-platform-content/canon/` and read in the canon viewer (http://127.0.0.1:4328) or Uma Canon (https://uma-platform.web.app/canon) | The canon session, on the owner's word, as a new UC call (UC50) |
 | The enemy roster | `docs/canon/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | A UC call; each book fills the slots by id |
 | The names | The Names page's signature lists in uma-canon; `names-check.mjs` reads them, and `docs/canon/names.json` keeps the copy the public checks read | The session that coins or renames a name |
-| The tools | `docs/canon/`: `build.mjs`, `roster.mjs`, `names-check.mjs`, `snapshot.mjs <game or canon> <what>`, `fronts.mjs`, `move.mjs <plan>` | The canon session; every session runs `snapshot.mjs` |
+| The tools | `docs/canon/`: `build.mjs`, `roster.mjs`, `names-check.mjs`, `fronts.mjs`, `move.mjs <plan>`; `tools/canon-viewer/` and `tools/story-viewer/` (each a viewer and a sync) | The canon session; every session pulls and pushes |
 
 ## Each session's sync items
 
@@ -69,6 +70,19 @@ Before planning, writing, drawing or reviewing a packet, every Story and Art ses
 | **Read it** | The canon viewer on this machine (`node tools/canon-viewer/serve.mjs`, http://127.0.0.1:4328), or Uma Canon anywhere, signed in (https://uma-platform.web.app/canon) |
 | **History** | The bucket keeps every earlier version of each file, and a deleted file for seven days |
 | **Cloud sessions** | No canon: it never leaves the owner's sign-in |
+
+## A session's copy of the story
+
+The same steps, with the story's own commands. Run them from uma-platform.
+
+| Step | How |
+|---|---|
+| **Get it** | `node tools/story-viewer/sync.mjs pull`: it makes the sibling `uma-story` folder if it's missing, else brings in what changed |
+| **Before work** | `sync.mjs status`, then `pull`. A pull keeps edits not pushed yet, and stops when a file changed on both sides; verdicts merge item by item |
+| **After a change** | `sync.mjs push`. It stops while the bucket has changes this folder doesn't: pull first |
+| **Read it** | The story viewer on this machine (`node tools/story-viewer/serve.mjs`, http://127.0.0.1:4329), or Uma Story anywhere, signed in (https://uma-platform.web.app/story) |
+| **Release it** | Each game's own release command, reading `uma-story/books/<game>` (the home's README lists them). Games never read the home |
+| **History** | The bucket keeps every earlier version of each file, and a deleted file for seven days |
 
 ## How a change to the canon travels
 

@@ -17,6 +17,7 @@ Run `pnpm docs:build` and `pnpm docs:check` after Platform documentation changes
 `node docs/canon/build.mjs` builds only these Platform pages. The canon viewer is the one reading view of the creative
 canon ([tools/canon-viewer](../../tools/canon-viewer/README.md)).
 
-The book commands remain `node docs/canon/names-check.mjs`, `node docs/canon/fronts.mjs`, `node docs/canon/slices.mjs`,
-`node docs/canon/snapshot.mjs <game> <what>` and `node docs/canon/roster.mjs`. They find the book tree through
-`UMA_STORY_CONTENT` or the sibling checkout.
+The book commands remain `node docs/canon/names-check.mjs`, `node docs/canon/fronts.mjs`, `node docs/canon/slices.mjs`
+and `node docs/canon/roster.mjs`. They find the books in the story home, `uma-story/books/` beside this checkout (pull it
+with `node tools/story-viewer/sync.mjs pull`), or through `UMA_STORY_CONTENT`. The story's history is its bucket's
+versions ([tools/story-viewer](../../tools/story-viewer/README.md)).

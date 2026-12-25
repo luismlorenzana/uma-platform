@@ -52,11 +52,11 @@ says where the result goes.
 | Lane | Works in | Starts from | Hands over |
 |---|---|---|---|
 | **A live edition's fixes**, one per game | That game's repo, on a branch | Its queue, and the shared [rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md) | A pull request; the ledger, updated in all three repos |
-| **A book's writing**, one per book | `content/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
+| **A book's writing**, one per book | `uma-story/books/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
 | **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into a receipt, or named blockers |
 | **Character art**, by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page; then the approved album version |
 | **Publishing** | The game's publisher, or the art publisher | An accepted receipt or approval, and the owner's word | A readback |
-| **Rules, reviews and tools** | `uma-art-authoring`, `uma-story-authoring` | Each repo's `AGENTS.md` | A pull request |
+| **Rules, reviews and tools** | `uma-art-authoring`; the story tools in `uma-platform/tools/story-viewer/` | Each repo's `AGENTS.md` | A pull request |
 
 ## The owner
 
@@ -87,7 +87,7 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 | For | Open in | Then read |
 |---|---|---|
 | **The shared story world** | uma-platform | [The canon's README](../canon/README.md) |
-| **One book** | uma-platform, or its game's repo | `content/story-authoring/README.md` in the game, or `uma-story-authoring/content/<game>/README.md` |
+| **One book** | uma-platform, or its game's repo | `content/story-authoring/README.md` in the game, or `uma-story/books/<game>/README.md` (pull it first: `node tools/story-viewer/sync.mjs pull`) |
 | **One game's code** | That game's repo | Its `AGENTS.md`, then its queue ([games](games.md)) |
 | **Character art** | uma-art-authoring | Its `AGENTS.md`, then the [shared workflow](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
 | **Shared code or the Platform app** | uma-platform | [AGENTS.md](../../AGENTS.md), then the [handoff](../handoff/README.md) |

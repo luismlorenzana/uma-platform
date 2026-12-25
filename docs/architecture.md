@@ -16,7 +16,7 @@ order of work is in [roadmap.md](roadmap.md).
 | `uma-quest` | Game | Uma Quest: Elarion, a sword-and-sorcery party RPG ([game](https://github.com/luismlorenzana/uma-quest/blob/main/docs/game.md), P88, P90) |
 | `uma-farm` | Game | Uma Farm: Lanternwell, a city life sim with magical-girl battles ([mechanics](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md), P88, P89) |
 | `uma-cyberpunk` | Game | Uma Cyberpunk: the Homestretch, ship life and tactical battles ([edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), P144) |
-| `uma-story-authoring` | Authoring | The Story Sandbox, and the three private books in its git-ignored `content/` ([guide](ecosystem/story-authoring.md)) |
+| `uma-story-authoring` | Retired | Its books moved to the story home, `uma-story` beside the repos and `gs://uma-platform-content/uma-story/` ([guide](ecosystem/story-authoring.md)) |
 | `uma-art-authoring` | Authoring | The Art Gallery and publisher, and the private art in its git-ignored `content/` ([guide](ecosystem/art-authoring.md)) |
 
 All are under `github.com/luismlorenzana`. uma-farm, uma-cyberpunk, uma-story-authoring and
@@ -211,6 +211,6 @@ with `CLOUDSDK_ACTIVE_CONFIG_NAME` and `CLOUDSDK_CORE_PROJECT`, never `gcloud co
 - A game session that needs a shared change writes it down for a uma-platform session instead of editing shared code
   in place.
 
-Local character and enemy art authoring lives in `uma-art-authoring`. Private story drafts and the common Story Sandbox
-live in `uma-story-authoring`. Each authoring repo publishes to the established private readers. The Platform owns
+Local character and enemy art authoring lives in `uma-art-authoring`. The books and the golden default stories live in
+the private story home (`uma-story`, synced to `gs://uma-platform-content/uma-story/`), read in the story viewer. The Platform owns
 shared packages and master-data releases, and each game owns its story parser and game release.
