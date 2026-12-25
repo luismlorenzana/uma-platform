@@ -6,7 +6,7 @@
 
 ## The short answer
 
-- **Write the owner's original Uma characters.** Create their stories within current canon and use the neutral roster feed for names and placements. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
+- **Write the owner's original Uma characters.** Create their stories within current canon and use the neutral roster feed for names and placements. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
 - **`uma-story-authoring` holds two things:** the Story Sandbox (code, in git, public) and `content/` (the books,
   private, never in git, on the U: drive).
 - **Each game has one book** at `content/<game>/book/`, worked by its own session. Their creative canon lives in the private sibling uma-canon workspace. Platform tools stay linked at `content/canon/`.
@@ -93,7 +93,7 @@ review indexes can still use earlier labels. Check their revision before treatin
 
 ## How a packet runs
 
-Every brief and review applies [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story). Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
+Every brief and review applies [UC75](http://127.0.0.1:4328/#/heroines/original-art-and-story). Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
 
 ```text
 the owner says what they want
@@ -159,7 +159,7 @@ Each game repo has a git-ignored link, `content/story-authoring/`, to its folder
 |---|---|
 | `content/story-authoring/CANON.md` | The sync list: what the book and the game's code still carry, by call |
 | `content/story-authoring/BOOK.json` | Where everything is |
-| [Local Uma Canon](http://127.0.0.1:4327/) | The creative canon, as pages |
+| [The canon viewer](http://127.0.0.1:4328/) | The creative canon, as pages |
 
 Code and commits cite calls by id (UC57, not its words). uma-farm and uma-cyberpunk are public.
 

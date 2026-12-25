@@ -87,7 +87,7 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 |---|---|---|---|
 | **The fight in one line** | Hit her weakness and go again; pass the light down the chain until they're all Dazzled | Save up, break her shield, then spend it all in one big turn | Where you stand is the part you hit |
 | **What you explore** | Ten regions of the Hollow, lantern raised or lowered, then the Court below | Roads, towns with proper and cheeky ways to ask, and castles you crack, storm and crown | Missions on a board, the bench where you build rigs, and the ship |
-| **Its foes** ([one rule each](http://127.0.0.1:4327/antagonists.html#one-rule-each)) | Lost things you can talk down; ten covens in masks | Ten powers who flirt, and the flirt is a rule | Ten peoples with a habit each, machines and soldiers |
+| **Its foes** ([one rule each](http://127.0.0.1:4328/#/antagonists/one-rule-each)) | Lost things you can talk down; ten covens in masks | Ten powers who flirt, and the flirt is a rule | Ten peoples with a habit each, machines and soldiers |
 | **Playable so far** | Her opening; all five together; a Herald with three masks, with your bonds in the fight | The first fight; the Toll Road, its campfire and two more fights | The last lift; the bench; Shift change, for three |
 | **In a pull request** | `/next`, from the title to the first fight ([241](https://github.com/luismlorenzana/uma-farm/pull/241)) | `/next` ([51](https://github.com/luismlorenzana/uma-quest/pull/51)); the town by the bridge ([54](https://github.com/luismlorenzana/uma-quest/pull/54)) | `/next` ([185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185)); the dry lock, with all five ([189](https://github.com/luismlorenzana/uma-cyberpunk/pull/189)) |
 | **Its rules** | [The Hollow's definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) | [The road's definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) | [The board's definition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
@@ -95,7 +95,7 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 | Shared by all three | Where |
 |---|---|
 | **The engine**: scenes, saves, packs, the `/next` shell | [contracts](contracts.md) |
-| **Relationships and the calendar**: four visits and one evening a day | [Uma Life's definition](../life/definition.md), [the canon's page](http://127.0.0.1:4327/duality.html#the-shape-of-a-day) |
+| **Relationships and the calendar**: four visits and one evening a day | [Uma Life's definition](../life/definition.md), [the canon's page](http://127.0.0.1:4328/#/duality/the-shape-of-a-day) |
 | **A stand-in story for any Heroine**, marked on her page until hers lands (UC62) | `packages/stand-in-story` |
 | **A stand-in picture for every slot** | `packages/stand-in-art` |
 | **What the old games had, and what's worth keeping** | [The atlas](../atlas/README.md) |
@@ -104,7 +104,7 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 
 | Shared | How |
 |---|---|
-| **The road with a heroine** | Met, Friend, Trusted, Dating, True Love, then her ending: the same five names and meanings (UC55, [her road](http://127.0.0.1:4327/bonds.html)) |
+| **The road with a heroine** | Met, Friend, Trusted, Dating, True Love, then her ending: the same five names and meanings (UC55, [her road](http://127.0.0.1:4328/#/bonds)) |
 | **Two entries to her chapter** | **Chapters → Party → Heroine**, and her own page under **Heroines** (UC54) |
 | **Two clocks** | Dates and nights spend the bond half's time; battles never do (UC32, UC33) |
 | **Save rule** | A save keeps the story release it started on. A new release is taken up only at an idle point, and only when it declares that save's release as its predecessor |

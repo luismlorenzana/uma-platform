@@ -13,7 +13,7 @@
 
 ## The short answer
 
-- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. The [neutral roster feed](../platform-app/neutral-roster.md) carries their placements, parties, and relationships. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story).
+- **Three games, one original cast.** The owner conceives each character and we develop their stories and art for Uma. The [neutral roster feed](../platform-app/neutral-roster.md) carries their placements, parties, and relationships. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
 - **One canon.** What the stories share lives in the sibling uma-canon workspace. [Platform tools and release data](../canon/README.md) support the books.
 - **Three books.** Each game's story is its own book in the private story tree, with its own session, gate and receipts
   ([story authoring](story-authoring.md)).
@@ -71,15 +71,15 @@
 | [Releases](delivery.md) | How code, story, art, data and packages each go live, and how to go back |
 | [Sessions](sessions.md) | Every Claude and ChatGPT session: what it owns, where it works, what it hands over |
 | [Paths](paths.md) | Every repo, folder, link, site, port, bucket, package and command |
-| [The canon](http://127.0.0.1:4327/index.html) | The story canon itself |
+| [The canon](http://127.0.0.1:4328/#/index) | The story canon itself |
 
 ## Rules that hold everywhere
 
-- **Private content never goes in git**, with one exception: the owner-written canon in `docs/canon`, because this repo is
-  private (UC59, P255). Books, drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
+- **Private content never goes in git.** The creative canon is the sibling uma-canon folder and its one cloud copy,
+  `gs://uma-platform-content/canon/`. Books, drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
 - **uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code, paths and call ids:
   never a story line, a character's name or a picture.
-- **Every character is an adult.** The lines are in the canon ([original authoring](http://127.0.0.1:4327/heroines.html#the-lines)).
+- **Every character is an adult.** The lines are in the canon ([original authoring](http://127.0.0.1:4328/#/heroines/the-lines)).
 - **Owner-private art is off limits to every agent.** Never open, search or describe it; the rule is in both authoring
   repos' `AGENTS.md`.
 - **Never change the active Google Cloud account.** Scope each command, as [CLAUDE.md](../../CLAUDE.md) says.

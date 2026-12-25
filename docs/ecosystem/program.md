@@ -46,7 +46,7 @@ So the base is sound and the layer above it isn't shared. That's where the rebui
 | **8. Cyberpunk's RPG** | Uma Cyberpunk RPG | uma-cyberpunk `packages/rpg` (started from `packages/battle`, which the live game keeps), `apps/web/src/rpg`, `docs/rpg` | The definition, and a playable mission at `/next/rpg` |
 | **The program** | The main session | This page, the canon, the order of merges | The board, kept true |
 
-What each RPG aims at, from the [canon](http://127.0.0.1:4327/combat.html) and [flavor and voice](http://127.0.0.1:4327/voice.html):
+What each RPG aims at, from the [canon](http://127.0.0.1:4328/#/combat) and [flavor and voice](http://127.0.0.1:4328/#/voice):
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|

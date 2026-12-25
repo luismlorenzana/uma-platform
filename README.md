@@ -1,6 +1,6 @@
 # Uma Platform
 
-**The three Uma games use one original cast.** The owner conceives the characters, and we develop their stories and artwork for our worlds. Start with [original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story).
+**The three Uma games use one original cast.** The owner conceives the characters, and we develop their stories and artwork for our worlds. Start with [original authoring](http://127.0.0.1:4328/#/heroines/original-art-and-story).
 
 The shared foundation for the owner's three Uma games, **Uma Farm**, **Uma Quest** and **Uma Cyberpunk**, and the home of
 the story canon they share. Personal, private and never distributed.
