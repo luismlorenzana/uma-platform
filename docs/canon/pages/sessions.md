@@ -45,9 +45,9 @@ every issue, and a session can log a canon call when a track needs one settled (
 |---|---|---|
 | The cast, the parties, the relationships, the tiers | The roster; its handoff, read by the books' gates beside the books (`books/ranker-handoff/`) | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
 | The books and the golden stories | The story home: `uma-story/` and `gs://uma-platform-content/uma-story/`, read in the story viewer (http://127.0.0.1:4329) or Uma Story (https://uma-platform.web.app/story) | Each book's session; the golden stories, the canon session |
-| The creative canon | The private uma-canon workspace: `pages/` and `games/<game>/`, kept in `gs://uma-platform-content/canon/` and read in the canon viewer (http://127.0.0.1:4328) or Uma Canon (https://uma-platform.web.app/canon) | The canon session, on the owner's word, as a new UC call |
-| The enemy roster | `docs/canon/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | A UC call; each book fills the slots by id |
-| The names | The Names page's signature lists in uma-canon; `names-check.mjs` reads them, and `docs/canon/names.json` keeps the copy the public checks read | The session that coins or renames a name |
+| The creative canon | The private uma-canon workspace: `pages/` and `games/<game>/`, kept in `gs://uma-platform-content/canon/` and read in the canon viewer (http://127.0.0.1:4328) or Uma Canon (https://uma-platform.web.app/canon) | The canon session, on the owner's word |
+| The enemy roster | `uma-canon/registers/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | The canon session; each book fills the slots by id |
+| The names | The Names page's signature lists in uma-canon; `names-check.mjs` reads them, and `--sync` keeps the copy the story checker reads, `uma-canon/registers/names.json` | The session that coins or renames a name |
 | The tools | `docs/canon/`: `build.mjs`, `roster.mjs`, `names-check.mjs`, `fronts.mjs`, `move.mjs <plan>`; `tools/canon-viewer/` and `tools/story-viewer/` (each a viewer and a sync) | The canon session; every session pulls and pushes |
 
 ## Each session's sync items

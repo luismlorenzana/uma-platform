@@ -1,6 +1,8 @@
 // The checker: every piece exists, every choice leads somewhere, every token resolves, the lines hold as far as a machine
 // can see, and voice.md's numbers are met. A person still reads it: see docs/reading.md.
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { GAMES, type Game, type Step } from './contracts.ts'
 import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import type { Book } from './books.ts'
@@ -36,10 +38,20 @@ const HE = /\b(he|him|his|himself)\b/i
 const CLAIMS = (hers: boolean) => new RegExp(`\\b${hers ? 'my' : 'her'} (${KIN})\\b`, 'i')
 const KIN = 'mother|father|mum|dad|parents|sister|brother|aunt|uncle|grandmother|grandfather|family|husband|wife|ex'
 
-const names = JSON.parse(readFileSync(new URL('../../../docs/canon/names.json', import.meta.url), 'utf8')) as { owners: Record<string, string[]> }
+/** Each book's own names, from the canon's names register (uma-canon/registers/names.json): in the folder UMA_CANON names,
+ * else in the uma-canon beside this checkout or above it. Without the canon (as in CI) there's nothing to check names against. */
+export function nameOwners(): Record<string, string[]> {
+  const register = (canon: string) => join(canon, 'registers', 'names.json')
+  let at = process.env.UMA_CANON ? register(resolve(process.env.UMA_CANON)) : ''
+  for (let dir = dirname(fileURLToPath(import.meta.url)); !at; dir = dirname(dir)) {
+    if (existsSync(register(join(dirname(dir), 'uma-canon')))) at = register(join(dirname(dir), 'uma-canon'))
+    else if (dirname(dir) === dir) return {}
+  }
+  return existsSync(at) ? (JSON.parse(readFileSync(at, 'utf8')) as { owners: Record<string, string[]> }).owners : {}
+}
 const OWNER: Record<Game, string> = { farm: 'farm', quest: 'quest', cyberpunk: 'cyber' }
 
-export function checkRoad(road: Road): { findings: Finding[]; measures: Measures; repeated: { phrase: string; count: number }[] } {
+export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwners()): { findings: Finding[]; measures: Measures; repeated: { phrase: string; count: number }[] } {
   const { game, book, pieces } = road
   const findings: Finding[] = []
   const add = (piece: string, rule: string, detail: string) => findings.push({ game, piece, rule, detail })
@@ -65,7 +77,7 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
     if (fight > PACE.fight) add('opening-2', 'pace', `${fight} words before the first fight, not ${PACE.fight} at most`)
   }
 
-  const foreign = Object.entries(names.owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, list]) => list)
+  const foreign = Object.entries(owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, list]) => list)
   for (const piece of pieces) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book`)
   }

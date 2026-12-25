@@ -3,17 +3,18 @@
 // Run from anywhere: node docs/canon/names-check.mjs [--deep] [--md] [--sync]
 //   --deep  also scans the books' text and chapters (the Farm's sit on a slow drive)
 //   --md    prints a markdown table
-//   --sync  writes the page's lists into names.json's owners, the copy the public checks read
-// Writers' notes (names.json books.*.writersNotes) are counted apart: a note may name another game.
+//   --sync  writes the page's lists into the names register's owners (uma-canon/registers/names.json), the copy the
+//           story checker reads
+// Writers' notes (the register's books.*.writersNotes) are counted apart: a note may name another game.
 // A Heroine's name is hers in every game, and the page's free words are free, so neither counts.
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
-import { here, storyContent } from './content.mjs'
+import { storyContent } from './content.mjs'
 import { canonFolder, heroineNames, signatures } from './signatures.mjs'
 
 const content = storyContent()
 const canon = canonFolder()
-const registerFile = join(here, 'names.json')
+const registerFile = join(canon, 'registers', 'names.json')
 const reg = JSON.parse(readFileSync(registerFile, 'utf8'))
 const { owners, free, compounds, plain } = signatures(canon)
 const deep = process.argv.includes('--deep')
@@ -78,7 +79,7 @@ if (md) {
 const bad = rows.filter((r) => r.story > 0)
 console.log(`\n${bad.length} names cross into another game's pages or story text${deep ? ' (deep scan)' : ''}.`)
 
-// names.json keeps a copy of the lists for the checks that run without the canon (CI). Say when it has drifted.
+// The register keeps a copy of the lists for the story checker, which reads JSON. Say when it has drifted.
 const same = Object.keys(owners).every((g) => JSON.stringify(reg.owners?.[g] ?? []) === JSON.stringify(owners[g]))
 if (process.argv.includes('--sync') && !same) {
   writeFileSync(registerFile, JSON.stringify({ ...reg, owners }, null, 2) + '\n')

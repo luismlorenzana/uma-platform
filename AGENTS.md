@@ -1,6 +1,7 @@
 # AGENTS.md — guide for AI coding agents
 
-uma-platform is the shared foundation for the owner's personal Uma games, and a private repository. The creative canon lives in the sibling uma-canon workspace.
+uma-platform is the shared foundation for the owner's personal Uma games, and a public repository: no canon, story, names
+or art goes in it. The creative canon lives in the sibling uma-canon workspace.
 
 ## Original authoring
 

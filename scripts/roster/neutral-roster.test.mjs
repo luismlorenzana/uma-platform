@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { GROUPS, neutralRosterExport, validateRoster } from './neutral-roster.mjs'
 
 // Synthetic IDs have the same shape as the production IDs. No legacy mapping belongs in a fixture.
@@ -28,8 +30,12 @@ test('export contains original roster presentation and neutral placements in ind
   assert.deepEqual(output.placements[0], { soulId: id(0), group: 'group-1', tier: 1, slot: 1 })
 })
 
-test('the checked-in canon contains neutral soul rows only', () => {
-  const canon = JSON.parse(readFileSync(new URL('../../docs/canon/heroines.json', import.meta.url), 'utf8'))
+// The canon's Heroines register (uma-canon/registers/heroines.json): in the folder UMA_CANON names, else beside this
+// checkout. CI has no canon, so this runs where it is.
+const heroinesFile = join(process.env.UMA_CANON ?? fileURLToPath(new URL('../../../uma-canon', import.meta.url)), 'registers', 'heroines.json')
+
+test('the canon’s Heroines register holds neutral soul rows only', { skip: !existsSync(heroinesFile) && 'no canon beside this checkout' }, () => {
+  const canon = JSON.parse(readFileSync(heroinesFile, 'utf8'))
   const ids = [...validateRoster(canon)]
   assert.equal(ids.length, 200)
   assert.deepEqual(ids, [...ids].sort())

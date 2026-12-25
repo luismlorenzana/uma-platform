@@ -10,8 +10,10 @@ import { parseRoad } from '../src/parse.ts'
 
 const cast = new Set(BOOK.cast.map((entry) => entry.id))
 const parse = (text: string) => parseRoad(text, 'test.road', cast)
+// An invented names register, so these run the same with or without the canon beside the checkout.
+const OWNERS = { farm: [], cyber: ['Ostravane'] }
 const rulesOf = (text: string, id: string) =>
-  checkRoad({ game: 'farm', book: BOOK, pieces: parse(text) }).findings.filter((finding) => finding.piece === id).map((finding) => finding.rule)
+  checkRoad({ game: 'farm', book: BOOK, pieces: parse(text) }, OWNERS).findings.filter((finding) => finding.piece === id).map((finding) => finding.rule)
 
 // The golden roads are private, so these run where the story home is (never in CI).
 describe.skipIf(!hasGolden())('the golden roads', () => {
@@ -72,7 +74,7 @@ describe('the checker', () => {
   it('wants both answers to an invitation', () => {
     expect(rulesOf('# date/1/invite | T\n? a\n- stay | Stay.\n  her: Good.\n- later | Later.\n  her: Fine.', 'date/1/invite')).toContain('consent')
   })
-  it('keeps each book’s names at home', () => { expect(rulesOf('# met | T\nThe Homestretch is here.', 'met')).toContain('name') })
+  it('keeps each book’s names at home', () => { expect(rulesOf('# met | T\nThe Ostravane is here.', 'met')).toContain('name') })
   it('wants a choice in the first minute and a fight in the first three', () => {
     const long = Array.from({ length: 300 }, () => 'word').join(' ')
     const both = `# opening-1 | T\n${long}\n? a\n- x | Go.\n  Yes.\n- y | Stay.\n  No.\n# opening-2 | T\n${long} ${long}\n@battle opening\nWon.`
@@ -111,7 +113,7 @@ describe('the small lines', () => {
   })
   it('are held to the same lines as the scenes', () => {
     const days = parseDays(`# news/1 | A hat\n{a} has met the {mayor}.\nHe waved.\n{b} is jealous.\n${'word '.repeat(30)}`, 'x')
-    const rules = checkRoad({ game: 'farm', book: BOOK, pieces: [], days }).findings.filter((finding) => finding.piece === 'news/1').map((finding) => finding.rule)
+    const rules = checkRoad({ game: 'farm', book: BOOK, pieces: [], days }, OWNERS).findings.filter((finding) => finding.piece === 'news/1').map((finding) => finding.rule)
     expect(rules).toEqual(expect.arrayContaining(['token', 'lines', 'length']))
   })
 })

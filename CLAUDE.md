@@ -114,7 +114,8 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 **Ask in one line, then do it yourself:**
 - creating or deleting cloud resources, or changing IAM, beyond what a packet already lists, with a free-tier cost
   table;
-- making anything public: a repo, a bucket, a URL to private data (this repo above all: it holds the canon);
+- making anything public: a repo, a bucket, a URL to private data. This repo is public already, so no canon, story, names
+  or art goes in it;
 - a master data release that removes or renames anything a live game reads (a schema major).
 
 **Never:** draw or publish character art (ChatGPT's, end to end), put Uma art in

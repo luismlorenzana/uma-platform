@@ -4,7 +4,8 @@
 //   node tools/canon-viewer/sync.mjs pull [--dry-run]  bring the bucket's changes into this folder (made if missing)
 //   node tools/canon-viewer/sync.mjs push --to <folder> write what push would send into a local folder instead
 // Options: --canon <folder> (default: UMA_CANON, else ../uma-canon beside this repo), --force.
-// Only the canon's own files move: README.md, pages/*.md, games/<farm|quest|cyberpunk>/*.md and proposals/*.md.
+// Only the canon's own files move: README.md, pages/*.md, games/<farm|quest|cyberpunk>/*.md, proposals/*.md and the
+// registers tools read (registers/*.json).
 // How a sync decides which way each file goes is in tools/sync/sync.mjs.
 import { existsSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -20,18 +21,19 @@ const GAME_DIRS = ['farm', 'quest', 'cyberpunk']
 
 /** The canon's own files under a folder, as paths with forward slashes. */
 export function canonFiles(dir) {
-  const md = (sub) => {
+  const of = (sub, ext) => {
     const abs = join(dir, sub)
     return existsSync(abs) && statSync(abs).isDirectory()
-      ? readdirSync(abs).filter((f) => f.endsWith('.md') && NAME.test(f.slice(0, -3))).map((f) => `${sub}/${f}`)
+      ? readdirSync(abs).filter((f) => f.endsWith(ext) && NAME.test(f.slice(0, -ext.length))).map((f) => `${sub}/${f}`)
       : []
   }
   return [
     ...(existsSync(join(dir, 'README.md')) ? ['README.md'] : []),
-    ...md('pages'), ...md('proposals'), ...GAME_DIRS.flatMap((g) => md(`games/${g}`)),
+    ...of('pages', '.md'), ...of('proposals', '.md'), ...GAME_DIRS.flatMap((g) => of(`games/${g}`, '.md')), ...of('registers', '.json'),
   ].sort()
 }
-canonFiles.allowed = (f) => f === 'README.md' || /^(pages|proposals|games\/(farm|quest|cyberpunk))\/[a-z0-9][a-z0-9-]*\.md$/.test(f)
+canonFiles.allowed = (f) => f === 'README.md' || /^(pages|proposals|games\/(farm|quest|cyberpunk))\/[a-z0-9][a-z0-9-]*\.md$/.test(f) ||
+  /^registers\/[a-z0-9][a-z0-9-]*\.json$/.test(f)
 
 export const CANON = {
   name: 'canon', command: 'tools/canon-viewer/sync.mjs', readme: 'tools/canon-viewer/README.md',

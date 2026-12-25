@@ -25,12 +25,14 @@ test('only the canon’s own files move', () => {
   const dir = mkdtempSync(join(tmpdir(), 'canon-sync-test-'))
   try {
     for (const f of ['README.md', 'notes.md', 'pages/one.md', 'pages/Two.md', 'pages/x.txt', 'proposals/p.md', 'games/farm/hub.md',
-      'games/other/hub.md', 'games/farm/deep/x.md', '.claude/launch.md', 'site/index.md']) {
+      'games/other/hub.md', 'games/farm/deep/x.md', '.claude/launch.md', 'site/index.md', 'registers/cast.json', 'registers/notes.md',
+      'registers/deep/x.json', 'pages/data.json']) {
       mkdirSync(join(dir, f, '..'), { recursive: true })
       writeFileSync(join(dir, f), 'invented')
     }
-    assert.deepEqual(canonFiles(dir), ['README.md', 'games/farm/hub.md', 'pages/one.md', 'proposals/p.md'])
+    assert.deepEqual(canonFiles(dir), ['README.md', 'games/farm/hub.md', 'pages/one.md', 'proposals/p.md', 'registers/cast.json'])
     for (const f of canonFiles(dir)) assert.ok(canonFiles.allowed(f), f)
-    for (const f of ['manifest.json', 'notes.md', 'pages/Two.md', 'games/other/hub.md', '.canon-sync.json']) assert.ok(!canonFiles.allowed(f), f)
+    for (const f of ['manifest.json', 'notes.md', 'pages/Two.md', 'games/other/hub.md', '.canon-sync.json', 'registers/notes.md',
+      'pages/data.json']) assert.ok(!canonFiles.allowed(f), f)
   } finally { rmSync(dir, { recursive: true, force: true }) }
 })

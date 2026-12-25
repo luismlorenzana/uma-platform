@@ -95,7 +95,7 @@ the splash art's own pages, and a character's own album) are built by code in gi
   would change, writing nothing. The older local scripts (`approved/build-review.mjs`, `dialogue-portraits/build-review.mjs`,
   a character's `build-review.mjs`) are now short stubs that call it.
 - **A new character's own album:** add `album.json` to her active version under `roster/actors/<soul-id>/`.
-  Get her soul ID and display name from the [canon roster](../../canon/heroines.json). Run
+  Get her soul ID and display name from the canon's Heroines register (`uma-canon/registers/heroines.json`). Run
   `pnpm -C ../uma-art-authoring albums` to build her page from her manifest.
 - **Her approved splash art:** add `splashArt: { "dir": "../../../splash-art", "text": { "expectedCount": 10 } }`
   to that version's `album.json`. The optional Splash Art tab selects her scenes by the manifest's character name from
