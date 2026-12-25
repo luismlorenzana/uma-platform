@@ -27,7 +27,9 @@ the install after the first pull.
 ## What it checks
 
 - **Paths:** the file tools' paths, Grep and Glob roots and patterns, and the paths a shell command names (absolute,
-  `~`, `$HOME`, `$env:USERPROFILE`, git-bash `/c/...`, and `..` resolved against the command's `cd`). Allowed besides
+  `~`, `$HOME`, `$env:USERPROFILE`, git-bash `/c/...`, and `..` resolved against the command's `cd`). A variable the
+  command sets itself (`for r in uma-farm uma-quest`, `foreach ($r in ...)`, `W=...`) is judged once per value; one
+  whose value isn't written in the command is judged as it stands, so `ls ../$r` alone is refused. Allowed besides
   the eight folders: Claude Code's own session files (temp `claude/`, plans, skills, this workspace's projects), a git
   worktree of an Uma repo wherever it sits, and program folders such as `C:/Program Files`.
 - **Closed even inside the eight:** `.git/`, Ranker folders and owner-private folders (as their AGENTS.md says).
@@ -35,6 +37,9 @@ the install after the first pull.
   `bash -c`, `-Command`, `node -e` or `python -c`, and GitHub history pages on the web.
 - **The workspace** is the folder that holds the Uma folder the guard sits in, so nothing about one computer is
   written down. `UMA_WORKSPACE` overrides it.
+
+The hook command starts the guard through `node -e`, so it reads the same in bash and in PowerShell (Claude Code uses
+PowerShell on Windows when Git Bash isn't installed).
 
 It sees Claude's tool calls only. A program that a documented command runs (a build, a sync, `pnpm uma:import`)
 reads what it reads. If the guard itself fails, it reports the error and lets the call through, so a broken guard never
