@@ -199,7 +199,8 @@ function fixLinks(el, path) {
     if (/^(https?:|mailto:|#)/.test(href)) { if (/^https?:/.test(href)) a.target = '_blank'; continue }
     const parts = [...dir]
     for (const seg of href.split('#')[0].split('/')) { if (seg === '..') parts.pop(); else if (seg && seg !== '.') parts.push(seg) }
-    const to = parts.join('/')
+    // The shared renderer writes a sibling `name.md` link as `name.html`, for the docs sites: map it back.
+    const written = parts.join('/'), to = !byPath.has(written) && written.endsWith('.html') && byPath.has(written.slice(0, -5) + '.md') ? written.slice(0, -5) + '.md' : written
     if (byPath.has(to)) a.href = `#/file/${to}`
     else if (M.files.some((f) => f.p.startsWith(to + '/'))) a.href = `#/dir/${to}`
   }
@@ -297,6 +298,7 @@ function golden(game) {
   return `<div class="crumb ${game}"><a href="#/">Story</a><span class="sep">›</span><a href="#/books/${game}">${esc(GAME_NAME[game])}</a></div>
   <h1>${esc(GAME_NAME[game])}'s golden story</h1>
   <p class="lede">The road any Heroine plays until her own story is written and wired: her introduction, the bond's tiers, the romance and life after her ending, with placeholders where her own details go.</p>
+  ${M.files.some((f) => f.p === 'golden/README.md') ? '<p><a href="#/file/golden/README.md">How the golden stories work</a>, the beat sheet, and how a game plays them</p>' : ''}
   ${rows.length ? fileTable(rows) : '<p class="empty">Not written yet.</p>'}`
 }
 

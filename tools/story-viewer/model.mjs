@@ -14,8 +14,9 @@ export const GAMES = ['farm', 'quest', 'cyberpunk']
 export const TITLES = { farm: 'Uma Farm', quest: 'Uma Quest', cyberpunk: 'Uma Cyberpunk' }
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9._-]{0,119}'
 const TEXT = '(md|json|mjs|ts|txt|log|env|road|lines)'
-/** A story file's path: one of the home's own files, or a text file inside a game's book, a game's golden story, or the reports. */
-export const STORY_FILE = new RegExp(`^(README\\.md|reviews\\.json|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
+/** A story file's path: one of the home's own files, a text file inside a game's book, a game's golden story, the golden
+ * stories' shared pages (golden/README.md), or the reports. */
+export const STORY_FILE = new RegExp(`^(README\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
 /** Never moved and never shown, wherever they are (uma-story-authoring's AGENTS.md). */
 export const PRIVATE = new Set(['owner-private', 'owner-only', 'private-variants', 'private-art-outbox', 'art-private', 'ranker-handoff', 'node_modules'])
 
