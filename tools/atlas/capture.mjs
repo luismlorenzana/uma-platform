@@ -1,16 +1,22 @@
 // Plays one game from its title at phone size and records every screen it reaches.
-//   node tools/atlas/capture.mjs <farm|quest|cyberpunk> [--only <id>] [--until <id>] [--show]
+//   node tools/atlas/capture.mjs <farm|quest|cyberpunk> --walk <module.mjs> [--only <id>] [--until <id>] [--show]
 // Pictures show private art, so they go to uma-platform/content/atlas/<game>/ on this machine and never to git.
 // What it measured, in words and numbers, goes to docs/atlas/runs/<game>.json.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 import { openChrome, sleep } from './lib/chrome.mjs'
 import { CONTENT, GAMES, startGame, workFolder } from './lib/servers.mjs'
 
 const [game, ...flags] = process.argv.slice(2)
-if (!GAMES[game]) { console.error('node tools/atlas/capture.mjs <farm|quest|cyberpunk>'); process.exit(2) }
 const flag = (name) => flags.includes(name) ? flags[flags.indexOf(name) + 1] : undefined
+const route = flag('--walk')
+if (!Object.hasOwn(GAMES, game) || !route?.endsWith('.mjs')) {
+  console.error('Usage: node tools/atlas/capture.mjs <farm|quest|cyberpunk> --walk <module.mjs>')
+  process.exit(2)
+}
+const { walk } = await import(pathToFileURL(resolve(route)))
+if (typeof walk !== 'function') throw new Error('The Atlas route module must export a walk function.')
 const docs = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/atlas')
 const from = Date.now(), pictures = join(CONTENT, game)
 const work = workFolder(game, { fresh: true })
@@ -78,7 +84,6 @@ async function check(what, test) {
 try {
   run.commit = (await import('node:child_process')).execSync(`git -C "${running.repo}" rev-parse --short HEAD`).toString().trim()
   run.load.title = await page.goto(running.url + GAMES[game].entry)
-  const { walk } = await import(`./games/${game}.mjs`)
   await walk({ page, screen, check, run, url: running.url })
 } catch (error) { if (!(error instanceof Enough)) { run.stopped = error.message; console.log(`! stopped: ${error.stack}`) } }
 finally { await page.close(); await running.stop() }

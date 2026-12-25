@@ -128,10 +128,12 @@ What the older editions have that is worth carrying over is [on its own page](ol
 
 | Want | Run in uma-platform |
 |---|---|
-| Walk one game and picture every screen (about a minute) | `node tools/atlas/capture.mjs farm`, `quest` or `cyberpunk` |
+| Capture a current local walkthrough | `node tools/atlas/capture.mjs farm --walk ./route.mjs` |
 | Rebuild these pages | `node tools/atlas/build.mjs` |
 | Read them with pictures | `node tools/atlas/serve.mjs`, or the launch configuration `atlas` |
 | Play one by hand from the terminal | `node tools/atlas/play.mjs open farm` |
+
+The local module exports a `walk` function that receives the page controls and capture helpers.
 
 A run uses its own ports (6101 to 6123), save and browser profile, and changes no game. It records what broke in
 `docs/atlas/runs/`. The grades and notes are written by hand in `docs/atlas/<game>.json`: a run shows whether they still hold.
