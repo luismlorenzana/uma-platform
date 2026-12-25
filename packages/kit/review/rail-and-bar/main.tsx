@@ -1,4 +1,4 @@
-// uma-kit 0.20.0's review page (uma-farm's F74, uma-platform P171): the opt-in landscape variants on a phone held
+// uma-kit 0.20.0's review page (uma-farm's F74): the opt-in landscape variants on a phone held
 // sideways. A left rail of pages and a thin bar on top (`AppFrame landscape="rail-and-bar"`, `BottomBar side="left"`,
 // `AccountBar landscape="bar"`), the wide side sheet, the Account in two columns, the update notice clear of the sides,
 // and the Hub map running across. Built into docs/kit/previews/rail-and-bar.html by
@@ -205,7 +205,7 @@ function Page() {
   return (
     <main className="mx-auto flex max-w-[1400px] flex-col gap-6 px-6 py-8">
       <header>
-        <p className="text-micro">uma-kit 0.20.0 · uma-farm F74 · uma-platform P171</p>
+        <p className="text-micro">uma-kit 0.20.0 · uma-farm F74</p>
         <h1 className="text-3xl">A left rail and a top bar</h1>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
           uma-farm runs its whole app on a landscape <code>KitStage</code>, held sideways. Its layout is the other way round

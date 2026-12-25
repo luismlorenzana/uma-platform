@@ -28,12 +28,12 @@ two parties from first meeting to ending. The tasks are GitHub issues in each re
 |---|---|---|
 | `uma-data` | 1.12.0 | Master types, parsers and the release client |
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
-| `uma-kit` | 0.20.1 | The shared app: theme, shell, sign-in, content (P48, P56) |
+| `uma-kit` | 0.20.1 | The shared app: theme, shell, sign-in, content |
 | `uma-stage` | 0.10.0 | The HD-2D stage and full-frame dialogue |
-| `uma-server` | 0.3.1 | The NestJS guard, the content proxy and the new edition's save and content routes (P54, P263) |
-| `uma-work` | 0.1.0 | The work engine (P53) |
-| `uma-engine` | 0.3.1 | The rebuild's shared engine: contracts, packs, scenes, saves, art and the `/next` shell (P260, P261, P263) |
-| `uma-life` | 0.2.0 | Relationships and the calendar in all three games: the rules, and the Farm's day on screen (P260, P264) |
+| `uma-server` | 0.3.1 | The NestJS guard, the content proxy and the new edition's save and content routes |
+| `uma-work` | 0.1.0 | The work engine |
+| `uma-engine` | 0.3.1 | The rebuild's shared engine: contracts, packs, scenes, saves, art and the `/next` shell |
+| `uma-life` | 0.2.0 | Relationships and the calendar in all three games: the rules, and the Farm's day on screen |
 
 ## Layout
 
@@ -52,7 +52,7 @@ two parties from first meeting to ending. The tasks are GitHub issues in each re
 | `packages/life` | `@luismlorenzana/uma-life`: the day, the bond and its four lights ([README](packages/life/README.md), [definition](docs/life/definition.md)) |
 | `scripts/data` | the upstream catalog importer and the release publisher ([README](scripts/data/README.md)) |
 | `scripts/authored-art` | Original full-colour props: committed masters → deterministic held/emote atlases (`pnpm art:props`) |
-| `apps/web`, `apps/api` | **The Uma Platform app** at https://uma-platform.web.app: one signed-in site with a tile for each sub-app ([design](docs/platform-app/README.md), [infrastructure](docs/platform-app/infrastructure.md), P127) |
+| `apps/web`, `apps/api` | **The Uma Platform app** at https://uma-platform.web.app: one signed-in site with a tile for each sub-app ([design](docs/platform-app/README.md), [infrastructure](docs/platform-app/infrastructure.md)) |
 | `packages/art-library` | `@uma-platform/art-library` (private): the published albums' folders, categories and source layout, shared by the app and the data tools |
 | `scripts/roster` | `pnpm roster:pull` and the canon release tools ([neutral roster](docs/platform-app/neutral-roster.md), [canon releases](docs/platform-app/canon-game-releases.md)) |
 | `tools/studio` | Uma Studio (`pnpm studio`): the sprite queue, animation desk, gates and props |
@@ -110,7 +110,7 @@ pnpm release:check -- --channel candidate --against latest           # read it b
 pnpm release:publish -- --promote <version>                          # then move latest
 ```
 
-**Enemies** (the `enemies` roster and the `enemy-keys` family, uma-quest Q16, P152) publish the same way, on top of
+**Enemies** (the `enemies` roster and the `enemy-keys` family, uma-quest Q16) publish the same way, on top of
 `latest`, once the owner approves an enemy's set review ([enemy-keys.md](docs/sprites/enemy-keys.md) §10):
 
 ```bash
@@ -120,7 +120,7 @@ pnpm release:check -- --channel candidate --against latest
 pnpm release:publish -- --promote <version>
 ```
 
-**Dialogue portraits and illustrations** (per character, uma-farm F75 and F84, P170, P176) come from the art the
+**Dialogue portraits and illustrations** (per character, uma-farm F75 and F84) come from the art the
 pipeline published to the app's bucket ([dialogue-portraits.md](docs/sprites/dialogue-portraits.md),
 [illustrations.md](docs/sprites/illustrations.md)). `pnpm art:release [universe] [--dry-run]` packs portraits, verifies
 the candidate against latest and promotes it if latest still matches the base. It carries the current illustration
@@ -132,10 +132,10 @@ pnpm illustrations:pack farm-life --release-dir <working-release>     # approved
 pnpm release:publish -- --portraits-only --illustrations-only        # to candidate; every other file carried byte for byte
 pnpm release:check -- --channel candidate --against latest
 pnpm release:publish -- --promote <version>
-pnpm profiles:push                                                   # the profile pictures to Character Art, for review (P180)
+pnpm profiles:push                                                   # the profile pictures to Character Art, for review
 ```
 
-**A new art family** (an additive one, like `outfit-renders`, P137) publishes the same way, on top of `latest`:
+**A new art family** (an additive one, like `outfit-renders`) publishes the same way, on top of `latest`:
 
 ```bash
 pnpm assets:import -- --families=outfit-renders                       # the upstream catalog → content/release/
@@ -144,7 +144,7 @@ pnpm release:check -- --channel candidate --against latest --added-families=outf
 pnpm release:publish -- --promote <version>
 ```
 
-The first run on a machine needs the private inputs (P31): `content/overrides/scenario-icons.json` and the owner's
+The first run on a machine needs the private inputs: `content/overrides/scenario-icons.json` and the owner's
 wiki art folder, staged once with `pnpm assets:import -- --source dir:~/Documents/uma-content`. Downloads are cached
 in `scripts/*/.cache/`, so later runs only fetch what's new. Publishing uses the owner's `default` gcloud
 configuration through environment variables and never changes the active one (see [infra/README.md](infra/README.md)).
@@ -202,8 +202,8 @@ In the web app, `createFetchSource({ baseUrl: '/api/master/', init: () => ({ hea
 the same paths through the API. Tests use `@luismlorenzana/uma-data/testing` (`syntheticMasterData`,
 `buildMemoryRelease`, `createMemorySource`). Field reference: [docs/master-data.md](docs/master-data.md).
 
-Depend on an exact version (`pnpm add -E`) and upgrade on your own schedule (P9). Within schema major 1 the client
-accepts every newer release, so new characters, cards and skills arrive without a code change (P7).
+Depend on an exact version (`pnpm add -E`) and upgrade on your own schedule. Within schema major 1 the client
+accepts every newer release, so new characters, cards and skills arrive without a code change.
 
 ## Releasing a package
 
@@ -214,7 +214,7 @@ accepts every newer release, so new characters, cards and skills arrive without 
    `GITHUB_TOKEN` with `packages: write`, and pushes the release tags.
    It builds every package once, in dependency order, and then publishes; each package's `prepack`
    (`scripts/prepack.mjs`) skips its own rebuild there (`UMA_PACKAGES_BUILT=1`), so packages released together never
-   clear a `dist` another is compiling against (P172). A manual `pnpm pack` or `pnpm publish` still builds first.
+   clear a `dist` another is compiling against. A manual `pnpm pack` or `pnpm publish` still builds first.
 
 ## Documentation
 
@@ -222,7 +222,6 @@ accepts every newer release, so new characters, cards and skills arrive without 
 |---|---|
 | [docs/architecture.md](docs/architecture.md) | How the repos fit together: master data, shared code, game baseline, art. **Source of truth** |
 | [docs/ecosystem/roadmap.md](docs/ecosystem/roadmap.md) | Order of work across all repos, linking every issue |
-| [docs/decisions.md](docs/decisions.md) | Cross-game decisions (append-only) |
 | [docs/master-data.md](docs/master-data.md) | Every master set and field, the release layout and the client |
 | [Farm Life character authoring](docs/authoring/farm-life-characters/README.md) | A new character from identity references through a varied wardrobe, reusable dialogue pieces, local review and approval; prompts and handoff templates for ChatGPT |
 | [Farm Life splash art authoring](docs/authoring/farm-life-splash-art/README.md) | A new character's nine event illustrations from approved outfits and expressions; starter prompt, private study commands and review workflow |

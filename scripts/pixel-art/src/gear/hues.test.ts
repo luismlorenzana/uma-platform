@@ -1,4 +1,4 @@
-// uma-rpg D234's colored Arms: ten rows append after the Mirror Amulet. Every published 2.14.0 row keeps its bytes; each
+// The colored Arms: ten rows append after the Mirror Amulet. Every published 2.14.0 row keeps its bytes; each
 // colored row keeps its plain row's silhouette at every grade and changes only its color.
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -13,7 +13,7 @@ const sha = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).d
 const row = (type: string) => GEAR.find((r) => r.type.type === type)!
 const mask = (px: Uint8Array) => sha(Uint8Array.from({ length: 1024 }, (_, i) => (px[i * 4 + 3] ?? 0) > 0 ? 1 : 0))
 
-describe('D234 colored Arms', () => {
+describe('colored Arms', () => {
   it('retains all 460 published 2.14.0 frames and their exact RGBA bytes', () => {
     const index = JSON.parse(readFileSync(new URL('../../../../packages/art/gear/atlas.json', import.meta.url), 'utf8')) as { frames: Record<string, unknown> }
     expect(sha(JSON.stringify(Object.entries(index.frames).slice(0, 460)))).toBe(baseline.frames)

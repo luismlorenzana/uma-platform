@@ -9,7 +9,7 @@ const boot = async (): Promise<{ firstLaunch: boolean }> => ({ firstLaunch: fals
 
 export function Root() {
   const auth = useAuth()
-  // Never run a production build signed out: every API call would fail (uma-rpg's S1 incident, its D42).
+  // Never run a production build signed out: every API call would fail (uma-rpg's S1 incident).
   if (import.meta.env.PROD && !signInEnabled)
     return <div className="fixed inset-0 flex items-center justify-center bg-page p-8 text-center text-ink-soft">This build is missing its sign-in configuration.</div>
   return (

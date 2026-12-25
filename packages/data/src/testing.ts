@@ -303,7 +303,7 @@ export function syntheticEnemyKey(tier: Enemy['tier'], enemyId = tier === 'regul
  *  faces for the expressions (224 × 224). Paths are fake; `buildMemoryRelease` gives each its bytes and SHA-256. */
 export function syntheticDialoguePortraits(characterId = 1001, outfits: readonly string[] = ['spring', 'kimono'], expressions: readonly string[] = ['happy', 'sad'], options: { profiles?: boolean } = {}): DialoguePortraits {
   const at = (stem: string, width: number, height: number) => ({ path: `art/dialogue-portraits/${characterId}-${stem}.0000000000000000.webp`, width, height, bytes: 1, sha256: '0'.repeat(64) })
-  // With `profiles`, each base carries a 192 × 192 profile picture cut from a 336 px square around its face (P180).
+  // With `profiles`, each base carries a 192 × 192 profile picture cut from a 336 px square around its face.
   const profile = (o: string) => (options.profiles ? { profile: { ...at(`profile-${o}`, 192, 192), crop: { left: 94, top: 84, size: 336 } } } : {})
   return {
     characterId, revision: 1, approvedOn: '2026-11-14', base: { width: 525, height: 700 }, faceSize: { width: 224, height: 224 },

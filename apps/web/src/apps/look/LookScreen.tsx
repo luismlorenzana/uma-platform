@@ -1,4 +1,4 @@
-// Look's screen (LK1, P161): the look stage full screen, a few controls over it (scene, camera family, tier), a live
+// Look's screen (LK1): the look stage full screen, a few controls over it (scene, camera family, tier), a live
 // frame rate, and the phone test: High for ten minutes, then Medium and Saver, the screen kept awake, the heat asked at
 // the end, the numbers saved to /api/look/runs and shown against the budgets.
 import { FrameRecorder, LOOK_SCENES, LookStage, TIERS, type CameraName, type LookSceneId, type TierName } from '@luismlorenzana/uma-stage/look'

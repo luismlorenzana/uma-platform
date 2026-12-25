@@ -21,7 +21,7 @@ const apart = (a: Uint8Array, b: Uint8Array) => {
 // The two general buildings previews show every place, so they grow with each addition (H156's rule).
 const GENERAL = ['buildings.png', 'buildings-contact-3x.png']
 
-describe('F25 part A: the farm\'s M4 marks and places (P126)', () => {
+describe('F25 part A: the farm\'s M4 marks and places', () => {
   it('freezes all 61 published UI records, cutouts and pixels, including the gaps', () => {
     const saved = savedAtlas('ui'), generated = packUi(frames), old = baseline.ui
     expect(FRAME_SPECS.slice(0, 61).map((f) => f.id)).toEqual(Object.keys(old.frames))

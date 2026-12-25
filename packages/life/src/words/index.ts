@@ -8,7 +8,7 @@ import { farm } from './farm.js'
 import { quest } from './quest.js'
 
 /**
- * The bond half's own small lines, in each book's voice. Stand-ins (UC62): short, invented, and about nobody in
+ * The bond half's own small lines, in each book's voice. Stand-ins: short, invented, and about nobody in
  * particular. `{her}`, `{a}` and `{b}` are names. A pack's own `tell` pieces take over when they land.
  */
 export interface Matter { title: string; ask: string; does: readonly [Did, Did] }
@@ -60,7 +60,7 @@ export interface Words {
   wagers?: { list: readonly { bet: string; you: string; her: string }[]; you: string; her: string; paid: string }
   /** Uma Cyberpunk's shore leave. */
   ashore?: { title: string; line: string }
-  /** For portrayals with current relationship content restrictions (UC68): these take over wherever a line could be read another way. */
+  /** For portrayals with current relationship content restrictions: these take over wherever a line could be read another way. */
   friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string; tier: Pick<Record<Tier, { battle?: string; you: string }>, 'friend' | 'trusted'> }
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   restricted: { none: string; noneLine: string; friend: string; friendLine: string }

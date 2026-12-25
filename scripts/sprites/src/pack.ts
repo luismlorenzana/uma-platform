@@ -31,7 +31,7 @@ import type { NativeAtlas, NativeFrame, Pixels } from './types.js'
 export const SPRITE_PAGE_MAX = 4096
 export const SPRITE_PADDING = 2
 export type SpriteEncoding = 'lossless' | 'lossy'
-/** UA5's measured choice for batch 1 (format.md §13, P100). */
+/** UA5's measured choice for batch 1 (format.md §13). */
 export const DEFAULT_SPRITE_ENCODING: SpriteEncoding = 'lossy'
 const FAMILY_SETS = 'art/outfit-sprites'
 const FAMILY_PAGES = 'atlases'

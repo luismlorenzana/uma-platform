@@ -39,7 +39,7 @@ describe('H113 Wilds trios', () => {
 
   it('appends eight native square frames in exact order with only the four chimney anchors', () => {
     const { index, img } = savedAtlas('buildings')
-    // F25 part A (P126) appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
     expect([index.width, index.height]).toEqual([288, 480])
     expect(Object.keys(index.frames)).toHaveLength(58) // F25 part A and F55 append two places each.
     expect(Object.keys(index.frames).slice(42, 50)).toEqual(IDS)

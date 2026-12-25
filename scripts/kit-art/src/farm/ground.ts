@@ -1,5 +1,5 @@
-// kit-farm's ground (KF12): grass, path, tilled soil, forest floor, water and paving, and the risers, drawn in code
-// (P147). Every floor tiles with every variant of its family in any order: the texture repeats every tile, the variants
+// kit-farm's ground (KF12): grass, path, tilled soil, forest floor, water and paving, and the risers, drawn in code.
+// Every floor tiles with every variant of its family in any order: the texture repeats every tile, the variants
 // share the tile's edge band, and differ only inside it (their own patches, tufts, pebbles and leaves). Risers repeat
 // left to right; their top 16 texels are the lip. Neutral late-spring light from the top front-left (KF10).
 import { hex, mix, shade, smooth, type RGB, type RGBA } from '../color.js'

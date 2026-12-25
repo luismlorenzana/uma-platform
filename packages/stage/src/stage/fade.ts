@@ -1,4 +1,4 @@
-// The occluder fade and fit-to-width (uma-platform ST3; uma-farm F11's stage request, D68). At the 35° pitch a roof hides
+// The occluder fade and fit-to-width (uma-platform ST3; uma-farm F11's stage request). At the 35° pitch a roof hides
 // about four tiles of ground behind it, so a building or blocking prop that covers a target (a figure, a marker of a kind
 // the game names, a bubble's anchor) fades while it covers it. Coverage is read on the camera's own plane (x across, u
 // up), where the camera's pan only shifts everything alike, so it needs no camera. And a farm wider than a 2× phone

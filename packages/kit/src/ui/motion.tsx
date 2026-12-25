@@ -1,4 +1,4 @@
-// Reduced motion (uma-racer's `app/motion.tsx`, P48): on when the system asks for it or the game's Account switch is set.
+// Reduced motion (uma-racer's `app/motion.tsx`): on when the system asks for it or the game's Account switch is set.
 // The root applies it through Motion's `MotionConfig` and a `data-reduced-motion` attribute for CSS: no pip bounce, no
 // number transition, instant sheets. Everything runs under `LazyMotion strict`, so only `m.*` components draw.
 import { LazyMotion, MotionConfig } from 'motion/react'

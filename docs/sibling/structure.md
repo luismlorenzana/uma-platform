@@ -33,10 +33,10 @@
 
 | Feature | uma-racer today | uma-rpg today | Verdict | Proposed |
 |---|---|---|---|---|
-| Map engine | Phaser 4, lazy, paused under sheets: uma-rpg's scene copied (racer D363) | Phaser 4 | **Same** | `uma-scene/hub`, from uma-racer's newer copy |
+| Map engine | Phaser 4, lazy, paused under sheets: uma-rpg's scene copied | Phaser 4 | **Same** | `uma-scene/hub`, from uma-racer's newer copy |
 | Terrain | Procedural 16 px tiles, one trunk road, a branch per door, lanes around on-road buildings, odd-column centred grid | The same without lanes or centring | **Same** | uma-racer's version |
 | Buildings and ambient | 48 px uma-art frames, smoke, glows, clouds | The same | **Same** | Shared |
-| Place buttons | Name pill, counter, pips, Ready badge (uma-rpg's D33 layer) | Name pill, worker pips with progress rings, Ready badge | **Same** | Shared |
+| Place buttons | Name pill, counter, pips, Ready badge (layer) | Name pill, worker pips with progress rings, Ready badge | **Same** | Shared |
 | Page swipe | Swipe > 60 px changes page | The same | **Same** | Shared |
 | Pages | Town Hall, Training, Racing, Farm | Wilds, Learning, Town | **Variant** | Five tabs (four pages and the Menu) in both: Town Hall, Grow, Play, Work, Menu |
 | Places | Town: Stable, Card Library, Warehouse, Exchange. Training: Observatory, Lineage Hall, Gym, Dojo. Racing: Scenario Gate, Trophy Hall, Expedition Map, Racecourse. Farm: 8 sites, Pantry, Kitchen | Wilds: 8 sites, Workbench, Lapidary, Forge. Learning: 5 Halls of Heroes, Armory and Jeweler (locked). Town: Stable, Party Hall, Scenario Gate, Warehouse, Exchange, Observatory, Tier Finale | **Different** (content), **Same** (mechanism) | Each game's own places, in parallel spots. uma-rpg's move to match is in [hub-rework](hub-rework.md#a4-pages-and-places) |
@@ -65,7 +65,7 @@
 |---|---|---|---|---|
 | Facilities | Farm: 8 sites, Pantry, Kitchen | Wilds: 8 sites, Workbench, Forge, Lapidary | **Different** (content), **Same** (mechanism) | Shared facility page frame |
 | Job rules | 1–10 items one after another, queues of 3, Collect (also part-way), Recall, 30-minute Speed Tickets, Finish | The same, with 30-minute Time Tickets | **Same** (rules) | One set of words and controls |
-| Job UI | Compact 56 pt rows: face ring, item, `×10 · 3/10`, time, Collect / Repeat / Speed / ⋯ (D366) | Job cards with progress, Collect / Repeat / −30m / Finish / Recall, a queue list | **Same** | uma-racer's rows, shared |
+| Job UI | Compact 56 pt rows: face ring, item, `×10 · 3/10`, time, Collect / Repeat / Speed / ⋯ | Job cards with progress, Collect / Repeat / −30m / Finish / Recall, a queue list | **Same** | uma-racer's rows, shared |
 | Starting a job | Job sheet by link (`?job=&uma=…`), Umas suited first then Farm Level | A three-step sheet (who, what, how many); icon pickers at the Forge and Lapidary | **Variant** | One job sheet frame; each facility supplies its item picker |
 | Batch sizes | Durations, marking the size that fits the next check-in | 1–10, or ×1–×40 when refining | **Variant** | One chip row with a game rule |
 | Profession | Farm Level per tier, aptitude-boosted EXP | Craft Level, one curve | **Variant** | Same display, game rules |

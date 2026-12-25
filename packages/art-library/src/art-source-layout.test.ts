@@ -16,7 +16,7 @@ describe('published character art relinking', () => {
     expect(artSourceWorld(from)).toBe('uma-cyberpunk')
   })
 
-  it('still reads a copy in a retired role folder, until those are cleared (UC60)', () => {
+  it('still reads a copy in a retired role folder, until those are cleared', () => {
     const old = { ...move, to: to.replace('/gen/', '/human/') }
     expect(parseArtSourceLayout(layout([old]), 'uma-cyberpunk').from.get(from)).toEqual(old)
   })

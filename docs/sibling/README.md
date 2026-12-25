@@ -1,7 +1,7 @@
 # Sibling apps: one shell, two games
 
-> **Status: approved 2026-10-16 (P48).** Phase 0 is dispatched to ChatGPT; Phase A is in progress, as one package,
-> `@luismlorenzana/uma-kit` (P48 replaces the provisional `uma-ui` and `uma-scene` names below with its subpaths).
+> **Status: approved 2026-10-16.** Phase 0 is dispatched to ChatGPT; Phase A is in progress, as one package,
+> `@luismlorenzana/uma-kit` (replaces the provisional `uma-ui` and `uma-scene` names below with its subpaths).
 > **Before approval:** The owner asked for uma-rpg and uma-racer to
 > become true siblings: the same core functions and the same app around them, with very different games inside. This
 > folder plans that, with the app shell and the Hub first. Each page ends with recommendations; nothing is left as an
@@ -31,7 +31,7 @@ The two Home screens side by side (Town Hall in uma-racer, the Wilds in uma-rpg,
 | Below the bar | An empty band | An empty band |
 
 **The surprise:** the maps are already the same code. uma-racer copied uma-rpg's Hub file for file when it rebuilt its
-app (racer D363, "one codebase's Hub on both games keeps the later extraction a move, not a rewrite"). The scene,
+app ("one codebase's Hub on both games keeps the later extraction a move, not a rewrite"). The scene,
 terrain, buildings, place buttons, swipe, side panel and place registry all match. Each game then built its own top
 bar, bottom bar, menu and theme around it. That's why the screenshots look like two different products.
 
@@ -50,18 +50,18 @@ its screens and its save.
 |---|---|---|
 | Theme, fonts, primitives (buttons, chips, tabs, panels, sheets, help, bars, icons) | **Yes**, high viability | Same stack, same token names; both sides wrote the same things twice |
 | App shell: frame, top bar, bottom bar, Menu, side panel, place header, update prompt, sync chip | **Yes**, high | The same pattern in both, with different labels and currencies: game config, not forks |
-| Hub map: Phaser scene, terrain, buildings, place buttons, swipe, pips, Ready badges | **Yes**, high | Already the same code in both repos (D363) |
+| Hub map: Phaser scene, terrain, buildings, place buttons, swipe, pips, Ready badges | **Yes**, high | Already the same code in both repos |
 | Uma lists: portrait tiles, grid/list views, search, filters, sorts, saved views, pickers | **Yes**, high | uma-racer's album engine is pure and generic. Each game supplies its own rows and sort keys |
 | Uma listing, filtering and sorting logic (the "backend" functions) | **Yes**, high | Pure TypeScript over the same master data and the same outfit ids, so it runs anywhere, client or server |
 | Work UI: job rows, queues, speed-up, recall, batch sizes, targets strips | **Yes**, medium | Same rules (one job at a time, queues of 3, 30-minute tickets), different save shapes. The UI goes first, over view models |
 | Work engine (timers, queues, collect, recall) | **Later**, medium–low now | Both engines are pure, but each is wired into its own save. Sharing it means moving one game's save first |
 | Sign-in and the API's guard | **Yes**, high | The same Firebase plus allowlist in both |
 | Master data and Uma art loading | **Yes**, after racer phase 5 | uma-rpg reads uma-data; uma-racer still runs its own pipeline until its planned phase 5 |
-| Save, sync, economy, every game rule | **No** | Different shapes and games. Platform P2–P4 keep them apart, and nothing here changes that |
+| Save, sync, economy, every game rule | **No** | Different shapes and games. The architecture keeps them apart, and nothing here changes that |
 | Game screens: battles, the world map, races, careers, cards, Halls, the Forge, Lineage | **No** | This is the game |
 
 **What it costs:** every shared change is a package release, then a version bump in two games. That's minutes with
-Changesets and the standing publish authority (P29, P42), but it is a real step. It pays for itself because the owner
+Changesets and the standing publish authority, but it is a real step. It pays for itself because the owner
 wants the two apps to stay identical, and only one copy can't drift. Section 4 has the rules that keep it cheap.
 
 ## 3. The owner's points, answered
@@ -80,8 +80,8 @@ wants the two apps to stay identical, and only one copy can't drift. Section 4 h
 ## 4. How the sharing works
 
 - **Packages, not a merged repo.** Shared code lives in uma-platform and publishes as `@luismlorenzana/*` packages on
-  GitHub Packages, pinned exactly in each game (P9). Merging the two games into one monorepo would share code more
-  easily, but it would undo the separate deploys, saves and Firebase projects (P2–P4) and the ChatGPT branch workflow,
+  GitHub Packages, pinned exactly in each game. Merging the two games into one monorepo would share code more
+  easily, but it would undo the separate deploys, saves and Firebase projects and the ChatGPT branch workflow,
   for no gain the packages can't give.
 - **The packages:** the roadmap's planned kit (phase 3), with two additions. Names are provisional.
 
@@ -100,12 +100,12 @@ wants the two apps to stay identical, and only one copy can't drift. Section 4 h
 - **Configuration, not forks.** Where the games differ (labels, icons, the five tabs, the currencies, page palettes, a
   tab's badge), the shared component takes a config. A game that needs a new behaviour adds an option to the package;
   it never copies a component back into its own repo.
-- **Converge, then extract.** uma-racer's D363 shows the cheap path: make the two copies the same in place, then move
+- **Converge, then extract.** uma-racer showed the cheap path: make the two copies the same in place, then move
   them into a package. A move is a safe change; a rewrite is not.
 - **Build details:**
   - The packages ship ESM plus types and a `theme.css`. Each game's CSS imports the theme and adds an `@source` line so
     Tailwind sees the classes inside the package.
-  - React, Phaser and Motion are peer dependencies. uma-rpg adopts Motion, which the shared stack lists anyway (P13).
+  - React, Phaser and Motion are peer dependencies. uma-rpg adopts Motion, which the shared stack lists anyway.
   - The 180 KB entry budget still holds: Phaser and the scenes stay lazy, and packages are side-effect free so unused
     parts tree-shake.
 - **Testing:**
@@ -115,7 +115,7 @@ wants the two apps to stay identical, and only one copy can't drift. Section 4 h
 - **Who changes what:**
   - Shared code changes in uma-platform (architecture §7). A game session that needs a change writes it down, or makes
     it in uma-platform when that repo is open in the session.
-  - Releases follow P29 and P42.
+  - Releases go through Changesets and the standing publish authority.
   - ChatGPT packets can target the kit like any other repo.
 
 ## 5. What changes in the platform rules, once approved

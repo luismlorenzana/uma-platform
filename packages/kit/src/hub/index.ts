@@ -1,4 +1,4 @@
-// @luismlorenzana/uma-kit/hub: the Hub map both games draw (uma-platform P48, sibling plan A3). Phaser loads only when a
+// @luismlorenzana/uma-kit/hub: the Hub map both games draw (sibling plan A3). Phaser loads only when a
 // map mounts (`HubCanvas` imports the scene lazily).
 export { HubMap, sceneKey, type HubMapPlace } from './HubMap.js'
 export { HubCanvas, type HubCanvasProps } from './HubCanvas.js'

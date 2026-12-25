@@ -44,7 +44,7 @@ export async function buildProgress(content: string, persist = true) {
     } catch (error) { if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error }
     entries.push(row)
   }
-  // A set approved at an earlier catalog (batch 1 before P105) is still taken: its next revision adds the new actions.
+  // A set approved at an earlier catalog (batch 1 before) is still taken: its next revision adds the new actions.
   const complete = new Set(entries.filter(e => e.fullyAuthored || e.ownerReviewed).map(e => e.outfitId))
   const totals = Object.fromEntries((['traveler', 'townsfolk'] as const).map(profile => [profile, {
     total: scope(roster.rankings, profile, override.townsfolkOutfits).length, verified: entries.filter(e => e.profile === profile && e.fullyAuthored).length,

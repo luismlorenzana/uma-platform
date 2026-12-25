@@ -1,4 +1,4 @@
-// The bottom bar (uma-racer's `hub/BottomBar`, both games' since P48): five equal slots in one order, Home · Grow · [Play]
+// The bottom bar (uma-racer's `hub/BottomBar`, both games'): five equal slots in one order, Home · Grow · [Play]
 // · Work · Menu. Since 0.2.0 it is a game's bar, docked full width to the bottom edge: its panel runs under the home
 // indicator, so nothing shows below it, and the Play tab is a gold disc rising out of the bar's top edge in a notch of the
 // bar's colour. The active tab shows by shape (a marker on the bar's top edge and a two-tone icon) as well as colour;

@@ -1,5 +1,5 @@
 // Body armor, front view: garb (cloth with grade-wood edging), leather armor (refined Hides & Scales), mail and plate
-// (refined Ores). Garb's first recipe family is Woods in D86; its cuffs and collar carry that plank's color.
+// (refined Ores). Garb's first recipe family is Woods; its cuffs and collar carry that plank's color.
 // Four silhouettes: a robe with bell sleeves, a sleeveless strapped jerkin, a short-sleeved ring shirt, and a
 // breastplate under round pauldrons. The grade's material colors the piece; trims, belts, studs and gems add up.
 import { bloom } from '../items/refined/workbench-kit.ts'

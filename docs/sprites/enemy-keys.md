@@ -1,8 +1,8 @@
 # Enemy keys: the format (v1)
 
-> **Legacy sprite format, introduced 2026-11-12 (uma-quest Q16 part A, P152).** It records the three tiers from uma-quest's
+> **Legacy sprite format, introduced 2026-11-12 (uma-quest Q16 part A).** It records the three tiers from uma-quest's
 > [enemy art review](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/enemy-art-review.md) (EN1–EN13,
-> D33) as a contract any game can read: the poses a tier has, the canvas, the anchors, a boss's layers, the checks,
+>) as a contract any game can read: the poses a tier has, the canvas, the anchors, a boss's layers, the checks,
 > the `enemies` roster and the `enemy-keys` family in master data's private release, and the tools that build and
 > publish them. It sits beside [format.md](format.md) (the Umas' sprite sets) and mirrors
 > [pipeline.md](pipeline.md) §3–§7. Visual page: [previews/enemy-keys.html](previews/enemy-keys.html).

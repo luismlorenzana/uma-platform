@@ -1,4 +1,4 @@
-// The menu's body, "Every place" (uma-racer's menu sheet, both games' since P48): each Hub page's places in a 2-column
+// The menu's body, "Every place" (uma-racer's menu sheet, both games'): each Hub page's places in a 2-column
 // grid with their counters (hidden at 0) and locks, in bar order, then the game's extra rows (Account, a roster view).
 // The game puts it in its own sheet, so its global-sheet registry stays its own.
 import { Link, useLocation } from 'react-router'

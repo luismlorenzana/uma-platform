@@ -61,7 +61,7 @@ async function localRelease(families: string[]): Promise<string> {
   return dir
 }
 
-describe('a families-only release (P137)', () => {
+describe('a families-only release', () => {
   it('carries every published file byte for byte and adds only the new family and a new art index', async () => {
     const { release, bucket } = await publishedBucket()
     const plan = await planFamiliesOnly({ releaseDir: await localRelease(['outfit-renders']), storage: bucket, families: ['outfit-renders'], stagingDir: await temp('uma-stage-') })

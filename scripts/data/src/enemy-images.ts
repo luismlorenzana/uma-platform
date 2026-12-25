@@ -89,10 +89,10 @@ const raw = (image: Rgba) => sharp(Buffer.from(image.data.buffer, image.data.byt
 export const encodeLossless = (image: Rgba): Promise<Buffer> => raw(image).webp({ lossless: true, effort: 6 }).toBuffer()
 /** The masters' encoding. */
 export const encodePng = (image: Rgba): Promise<Buffer> => raw(image).png({ compressionLevel: 9 }).toBuffer()
-/** An opaque picture's lossy WebP (the illustrations, P176): its colour only, no alpha. */
+/** An opaque picture's lossy WebP (the illustrations): its colour only, no alpha. */
 export const encodeLossyOpaque = (image: Rgba, quality: number): Promise<Buffer> =>
   raw(image).removeAlpha().webp({ quality, effort: 6, smartSubsample: true }).toBuffer()
-/** An opaque picture's lossless WebP, its colour only: an illustration lossy WebP can't keep within the floor (P203). */
+/** An opaque picture's lossless WebP, its colour only: an illustration lossy WebP can't keep within the floor. */
 export const encodeLosslessOpaque = (image: Rgba): Promise<Buffer> => raw(image).removeAlpha().webp({ lossless: true, effort: 6 }).toBuffer()
 /** Every pixel's alpha is 255. */
 export function isOpaque(image: Rgba): boolean {

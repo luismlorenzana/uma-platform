@@ -159,7 +159,7 @@ migration.
 | **Battle** | `town` with its own palette, until a `battle` tile page exists | Scenario Gate (opens the world map at once, like uma-racer's Racecourse), Tier Finale (locked) | Both were in Town |
 | **Wilds** | `wilds` | The eight sites; Workbench, Lapidary and Forge | Unchanged |
 
-- **The Armory and the Jeweler go.** They have been locked placeholders since ranks moved to fights (uma-rpg D102), and
+- **The Armory and the Jeweler go.** They have been locked placeholders since ranks moved to fights, and
   nothing opens them.
 - **Old links still work.** Links into the old pages (`/town/scenario-gate`, push notification URLs) redirect to the
   place's new page, so nothing breaks.
@@ -178,7 +178,7 @@ No new buildings are needed: every place above already has a frame.
 1. **uma-platform:**
    - create `uma-ui` and `uma-scene`, from uma-racer's code plus the A1–A3 changes;
    - a kit page per game shows every component with that game's config;
-   - publish under P29 and P42.
+   - publish.
 2. **uma-racer adopts first.** It's the smaller change, since it already has the five-slot bar. It swaps its own
    shell, sheets and Hub for the packages and gains dark mode.
 3. **uma-rpg adopts:**
@@ -197,14 +197,14 @@ No new buildings are needed: every place above already has a frame.
 
 | Risk | What keeps it small |
 |---|---|
-| Releases slow down changes in two repos | Batch the changes into one release per phase. Use `pnpm link` while developing. P42 lets agents publish |
+| Releases slow down changes in two repos | Batch the changes into one release per phase. Use `pnpm link` while developing. Agents may publish |
 | Tailwind classes inside a package aren't generated | Each game's CSS adds `@source` for the package. The kit page shows a missing class at once |
 | The games pull the shell in different directions | Options in the package, never copies. A game asks for an option; it never forks a component |
 | The entry bundle grows | Packages are side-effect free and tree-shake. Phaser and scenes stay lazy. The budget check runs in both CIs |
 | Dark and light double the visual check | Tokens only, no hard-coded colours. The kit page renders both modes side by side |
 | ChatGPT works in a game while the kit changes | Packets name the kit version they build on. A kit change lands between packets, not during one |
 
-### A8. Who does what (P48)
+### A8. Who does what
 
 | Work | Who | Where |
 |---|---|---|
@@ -237,7 +237,7 @@ Phase A shipped):
 |---|---|
 | uma-racer's phases 5–7 (platform data and the kit, the Hub, the Farm and Training scenes) | Phase A is its "the Hub" step done for both games at once. Phase E holds its platform data step. Its scenes come after Phase C |
 | uma-rpg's open work (W4 field effects, the Tier Finale) | Unaffected: game screens and rules stay in the game |
-| Platform P11 ("extract on second use") | Kept: every package has two users from its first release |
+| The platform's "extract on second use" rule | Kept: every package has two users from its first release |
 | Platform architecture §3.2 | Changes on approval, as [README §5](README.md#5-what-changes-in-the-platform-rules-once-approved) says |
 
 ## What the owner approves

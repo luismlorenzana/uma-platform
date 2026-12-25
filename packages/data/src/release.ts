@@ -2,7 +2,7 @@
 
 import { arrayOf, fail, fields, isoDateTime, literal, nonNegativeInteger, nullable, object, text, type Parser } from './parse.js'
 
-/** The schema major this package reads. Equal to the package's major version (P7). */
+/** The schema major this package reads. Equal to the package's major version. */
 export const SCHEMA_MAJOR = 1
 
 /** The master sets every release carries, each one JSON file. */

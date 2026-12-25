@@ -3,7 +3,7 @@
 
 import { boolean, fields, isoDate, isoDateTime, nullable, oneOf, text, finite, type Parser } from './parse.js'
 
-/** Original-game ids (P8). Plain numbers; the aliases only document which record an id points at. */
+/** Original-game ids. Plain numbers; the aliases only document which record an id points at. */
 export type CharacterId = number
 export type OutfitId = number
 export type SupportCardId = number

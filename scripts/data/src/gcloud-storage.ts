@@ -25,7 +25,7 @@ const BUCKET_PATTERN = /^[a-z0-9][a-z0-9._-]{1,220}[a-z0-9]$/
 const UPLOAD_BATCH = process.platform === 'win32' ? 64 : 200
 
 export const GCLOUD_CONFIGURATION = 'default'
-/** The platform's GCP project (`uma-platform` was taken) and private release bucket (infra/README.md, P34). */
+/** The platform's GCP project (`uma-platform` was taken) and private release bucket (infra/README.md). */
 export const DEFAULT_PROJECT = 'uma-platform-lm'
 export const DEFAULT_BUCKET = 'uma-platform-master-data'
 

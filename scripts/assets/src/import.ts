@@ -59,7 +59,7 @@ async function buildImages(family: ArtFamily, sources: readonly ImageSource[], r
   return { family, images: built.images }
 }
 
-/** The stained-glass windows and their pane maps (P84): baked from the busts' portrait sources, so this pass downloads
+/** The stained-glass windows and their pane maps: baked from the busts' portrait sources, so this pass downloads
  * nothing new. One bake makes both, so asking for either writes both. */
 async function buildGlass(inputs: AssetInputs, sources: readonly ImageSource[]): Promise<ImageFamilyDefinition[]> {
   const { images: portraits } = await downloadImages(sources, { cacheDir, kind: 'outfit-portraits', concurrency: 6, optional: true })

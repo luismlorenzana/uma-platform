@@ -1,26 +1,26 @@
 # Authoring · one layout, one path, every book
 
-> **Status: UC39, UC40, UC49, UC51, 18 December 2026; the story's home, 25 December.** One folder layout and one publishing
+> **Status:, 18 December 2026; the story's home, 25 December.** One folder layout and one publishing
 > structure for all three books. The books live in the story home, `uma-story/books/<game>/` beside the repos and
 > `gs://uma-platform-content/uma-story/` in the cloud; `BOOK.json` says where every role is, and the home's `README.md` is
 > the map.
 
-Every story packet follows [UC75](http://127.0.0.1:4328/#/heroines/original-art-and-story). Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
+Every story packet follows. Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
 
 ## The short answer
 
-- **Every game's folder looks the same** (UC39): `books/farm/`, `books/quest/` and `books/cyberpunk/` in the story home,
+- **Every game's folder looks the same**: `books/farm/`, `books/quest/` and `books/cyberpunk/` in the story home,
   each with the same front and the same book layout.
 - **The front is in place now:** `README.md` (the game's front page), `BOOK.json` (the map), `CANON.md` (the book's
   sync list) and `canon/`, a read-only copy of these pages that rebuilds with them.
 - **The book lives at `books/<game>/book/`,** with the same folders in every game. **Everything earlier goes to
-  `books/<game>/archives/`** (UC49), read only, with an index; a finished packet goes to `book/archives/packets/`.
+  `books/<game>/archives/`**, read only, with an index; a finished packet goes to `book/archives/packets/`.
 - **Live paths and links:** a path a game or an import still reads stays until that reader moves; where an
   outside reader looks at a moved path, a link (a directory junction) stays there.
 - **Nothing moves under running work.** The Farm moved at its re-pin, Quest at the cleanup and Cyberpunk after the game
   reported its GH6 and GH7 import (all 18 December). The last Cyberpunk plan, the four-pillars handoff and the four-act
   book into archives, is held while a ChatGPT process holds that folder.
-- **One publishing path** (UC40). The game imports `text/` with its own tool. Every accepted state is pushed to the
+- **One publishing path**. The game imports `text/` with its own tool. Every accepted state is pushed to the
   story's bucket, which keeps every version. A handoff to the game is a packet like any other.
 
 ## The layout
@@ -71,7 +71,7 @@ uma-story/                the story's home (not git), kept in gs://uma-platform-
 | **Live paths** | `farm/book/` for Lanternwell | `quest/canon/backstories.json` for the local canon reader | `cyberpunk/book/stories/` for the Campaign Edition |
 | **Links** | None | None | `cyberpunk-edition` → `cyberpunk/book/` |
 
-## The publishing path (UC40)
+## The publishing path
 
 ```
 ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
@@ -92,7 +92,7 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 
 | Role | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **The book** | `farm/book/` (moved at W131) | `quest/book/` (moved at UC49) | `cyberpunk/book/` (moved at UC43) |
+| **The book** | `farm/book/` (moved at W131) | `quest/book/` (moved at) | `cyberpunk/book/` (moved at) |
 | **Bibles** | `book/bibles/` | `book/bibles/` | `stories/bibles/` |
 | **Registers** | `book/registers/` (the reading sheets in `book/kit/sheets/`) | `book/registers/` for kingdoms, roster, parties, Heroines, and the Crownwheel | `registers/`, `stories/casting.json` |
 | **Kit** | `book/kit/` | `book/kit/` (gate `qs1-check.mjs`) | `kit/` (gate `ne-check.mjs`) |
@@ -117,7 +117,7 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 4. Add the move to `docs/canon/fronts.mjs`, run it, and write the game's `archives/README.md`.
 5. Run the gate, open the story viewer, and push the home.
 
-## Wired into the games (UC51, UC59)
+## Wired into the games
 
 | Layer | Where | What it holds |
 |---|---|---|
@@ -133,7 +133,7 @@ is `../uma-story/books/<game>/`, and `node -e "require('fs').symlinkSync('../../
 remakes the link. The links beside the books (`canon`, `ranker-handoff`) are remade the same way; the sync never moves
 them.
 
-## Slice receipts (UC52)
+## Slice receipts
 
 A game can ship a closed slice of a book before ChatGPT's whole run lands. It's the same in every book:
 

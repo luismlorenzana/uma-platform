@@ -1,4 +1,4 @@
-// Master data and Uma Character Art use the same name key (P207). It ignores punctuation, case and accents.
+// Master data and Uma Character Art use the same name key. It ignores punctuation, case and accents.
 
 /** A name reduced to its letters and digits, lowercased, accents dropped. */
 export const nameKey = (name: string): string => name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]+/g, '')

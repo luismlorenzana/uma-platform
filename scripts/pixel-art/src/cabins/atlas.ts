@@ -1,4 +1,4 @@
-// The two cabin families (CY14, P164): `cabin-icons`, all 48 items at 64 px in the item table's order, eight across, and
+// The two cabin families (CY14): `cabin-icons`, all 48 items at 64 px in the item table's order, eight across, and
 // `cabin-room`, the 30 furniture pieces at room size (Bed, Desk, Floor 150 px; Wall, Light 96 px), one row per slot in
 // style order. Every piece is drawn by the same painter at each size, natively.
 import { Img } from '../tiles/image.ts'

@@ -1,4 +1,4 @@
-// uma-farm F25 part A (P126): native 16px marks for the farm's account bar, goods and calendar, and the seed-packet
+// uma-farm F25 part A: native 16px marks for the farm's account bar, goods and calendar, and the seed-packet
 // badge drawn over a crop's 32px icon. Each reads by its shape, not only its colour.
 import { Mask, shadeDome, type Point } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'

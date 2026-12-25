@@ -1,5 +1,5 @@
-// `pnpm art:kit-farm` and `pnpm art:code-kits` (or the draw script with kit ids): draws kits and writes packages/art/<id>/atlas.png and atlas.json
-// (P147). The code is the master; the same code writes the same pixels every run (P97).
+// `pnpm art:kit-farm` and `pnpm art:code-kits` (or the draw script with kit ids): draws kits and writes packages/art/<id>/atlas.png and atlas.json.
+// The code is the master; the same code writes the same pixels every run.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { pack } from './atlas.js'

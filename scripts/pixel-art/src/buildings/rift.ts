@@ -1,4 +1,4 @@
-// H38 / uma-rpg D161: the Rift, the end-of-tier event on the Battle page. A tall torn lens of light over a cracked
+// H38: the Rift, the end-of-tier event on the Battle page. A tall torn lens of light over a cracked
 // dark-stone dais, flanked by two leaning obsidian shards, with four rim stones lit in the fronts' colours. Its
 // palette is the world atlas's `rift` biome (indigo #3d3f8f, lilac #c49ecd, glow #cfb3ef), so both read as one place.
 // Tall and spiky in the middle: no arch, stadium, flags, rune ring or pool, unlike its neighbours.

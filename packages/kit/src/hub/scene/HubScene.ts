@@ -1,8 +1,8 @@
-// The Hub map scene (uma-racer's `hub/scene/HubScene.ts`, from uma-rpg's D61, D64 and P38; P48): the page's pixel-art
+// The Hub map scene (uma-racer's `hub/scene/HubScene.ts`): the page's pixel-art
 // terrain and building sprites from uma-art, laid on the shared grid and stamped once into one texture, with gentle
 // ambient life on top: drifting clouds, chimney smoke from frames that carry `smoke`, glows and the stream's glints.
 // World units are CSS pixels; the camera zooms by the device pixel ratio, so art pixels land on whole device pixels. No
-// text: names, pips and badges are DOM links over the canvas (uma-rpg D33). A frame the atlas lacks is drawn as its code
+// text: names, pips and badges are DOM links over the canvas. A frame the atlas lacks is drawn as its code
 // placeholder in the page's palette, and if the atlases can't load at all, every building is.
 import Phaser from 'phaser'
 import type { Atlas, AtlasIndex } from '../../ui/art.js'

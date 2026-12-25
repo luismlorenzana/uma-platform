@@ -14,7 +14,7 @@ export type Element = keyof typeof ELEMENTS
 export type Arm = 'greatsword' | 'axe' | 'lance' | 'bow' | 'katana'
 export type Kind = Arm | Element
 
-/** Each Arm's own color (uma-rpg D234), beside its twin element's on the wheel as a Tome wears its element: the
+/** Each Arm's own color, beside its twin element's on the wheel as a Tome wears its element: the
  * Greatsword orange by Fire, the Lance green by Lightning, the Axe purple by Ice; Light and Dark's pale and deep pair
  * gives the Bow a pale jade and the Katana a deep rose. `glow` lights the legendary grades. */
 export const ARM_COLORS: Readonly<Record<Arm, { color: string; glow: string }>> = {

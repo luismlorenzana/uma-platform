@@ -16,7 +16,7 @@ export interface SlotKind {
   readonly framing: string
   /** What the real pictures are today, by game. */
   readonly real: Readonly<Record<Game, string>>
-  /** Character art is drawn in uma-art-authoring; everything else in code, here (P126, P147). */
+  /** Character art is drawn in uma-art-authoring; everything else in code, here. */
   readonly artist: Artist
   readonly transparent: boolean
 }

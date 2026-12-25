@@ -1,4 +1,4 @@
-// uma-racer's `ui/Chip` (P48).
+// uma-racer's `ui/Chip`.
 import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react'
 
 /** Filter / state chip. Selected uses an accent wash, never a saturated fill. */

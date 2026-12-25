@@ -22,7 +22,7 @@ The swimsuit date uses her current swimsuit base and chosen scene venue. Histori
 
 ## Start here
 
-1. Read [AGENTS.md](../../../AGENTS.md), [architecture](../../architecture.md), the [roadmap](../../ecosystem/roadmap.md), the latest [decisions](../../decisions.md), and the issue you're working.
+1. Read [AGENTS.md](../../../AGENTS.md), [architecture](../../architecture.md), the [roadmap](../../ecosystem/roadmap.md), the latest decisions, and the issue you're working.
 2. Read [workflow.md](workflow.md) for the complete process and review criteria.
 3. Copy [character-brief.md](templates/character-brief.md) into the new character's **gitignored** study folder. Fill it from the owner's instructions and inspected references. Record unknowns rather than inventing traits.
 4. Use [prompt-kit.md](prompt-kit.md) for the generation prompts and all sixteen expressions.
@@ -86,7 +86,7 @@ This packet ends at a verified, reviewed **local** collection and a handoff. **T
 
 The local review pages (each universe's approved album with its Dialogue Portraits and Splash Art tabs, the portraits' and
 the splash art's own pages, and a character's own album) are built by code in git: `uma-art-authoring/albums/`
-(P181). Use it; don't write a new page builder.
+. Use it; don't write a new page builder.
 
 - **The code is generic.** It names no character and holds no words of an album. Everything a page says (title, intro,
   captions, footer, the default selection, the compare shortcuts, the overview sheets) is in the `album.json` beside the

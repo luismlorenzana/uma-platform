@@ -1,10 +1,10 @@
 # F9 kit-farm (wave 1)
 
 87 original full-colour frames for uma-farm's HD-2D farm, drawn by deterministic code in
-[`scripts/kit-art`](../../../scripts/kit-art) (P147, uma-farm D66) to the
+[`scripts/kit-art`](../../../scripts/kit-art) to the
 [kit-farm contract](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/kit-farm.md) (KF1–KF14) and
 uma-quest's [kit format](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md). **The code is the
-master** (P97): no painted sources, no image generation, no Uma or other original-game art as input.
+master**: no painted sources, no image generation, no Uma or other original-game art as input.
 
 ```sh
 pnpm art:kit-farm                                  # packages/art/kit-farm/atlas.png and atlas.json

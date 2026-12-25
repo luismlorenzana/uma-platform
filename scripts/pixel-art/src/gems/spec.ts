@@ -1,4 +1,4 @@
-// H29 / RPG D144. Original-art identities only; recipes and Extra Stats rules stay in the game.
+// H29. Original-art identities only; recipes and Extra Stats rules stay in the game.
 export const EFFECTS = ['hp', 'mp', 'atk', 'matk', 'def', 'mdef', 'speed', 'limit'] as const
 export type Effect = typeof EFFECTS[number]
 export const PLANETS: Record<Effect, { color: string; virtue: string }> = {

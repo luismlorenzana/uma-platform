@@ -17,7 +17,7 @@ export { BadgesIcon } from './BadgesIcon.js'
 export { TicketIcon } from './TicketIcon.js'
 export { UmaCouponIcon } from './UmaCouponIcon.js'
 export { CoinIcon } from './CoinIcon.js'
-// Stats and card types are drawn by ui/TypeIcon, the original's style in its colours (D183); the heart is a bond.
+// Stats and card types are drawn by ui/TypeIcon, the original's style in its colours; the heart is a bond.
 export { HeartIcon } from './HeartIcon.js'
 export { SkillPointsIcon } from './SkillPointsIcon.js'
 // Race

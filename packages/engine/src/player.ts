@@ -1,4 +1,4 @@
-/** The player: named and pronouned by the player, never drawn, never speaking except through choices (UC35). */
+/** The player: named and pronouned by the player, never drawn, never speaking except through choices. */
 export const PRONOUNS = ['they', 'she', 'he'] as const
 export type Pronouns = (typeof PRONOUNS)[number]
 export interface Player { name: string; pronouns: Pronouns }

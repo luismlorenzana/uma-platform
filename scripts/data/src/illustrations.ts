@@ -1,9 +1,9 @@
-// `pnpm illustrations:pack` (uma-farm F84, P176; docs/sprites/illustrations.md): a universe's published splash art →
+// `pnpm illustrations:pack` (uma-farm F84; docs/sprites/illustrations.md): a universe's published splash art →
 // master data's `illustrations` family. The source is what the art pipeline published to the app's bucket: the universe's
 // index (`art/universes/<universe>/index.json`, `kind: universe-art`), whose `kind: "splash"` entries are the owner-approved
 // scenes, and their PNGs under `images/`, mirrored privately. Each scene's story moment comes from the private moments
 // map, `content/authoring/illustrations/<universe>.json`, which names a scene by the universe's id; a scene it doesn't
-// name takes its moment from the universe's splash brief, `docs/authoring/<universe>-splash-art/scene-set.json` (P203):
+// name takes its moment from the universe's splash brief, `docs/authoring/<universe>-splash-art/scene-set.json`:
 // the slot with her scene's own id, else the next slot of its outfit she hasn't used. A scene with neither stops the pack. Each character is matched to master data by her name; each file must still have the index's
 // SHA-256 and size and be opaque. The scenes go to the release as lossy WebP (they are only ever shown whole, never drawn
 // over), each checked to decode at its size within the quality floor.
@@ -17,7 +17,7 @@ import type { PackedIllustrations } from './illustration-release'
 
 /** The release's WebP quality: about a fifth of lossless's bytes for the Farm Life scenes. */
 export const ILLUSTRATION_QUALITY = 92
-/** The qualities a scene steps up through when it decodes under the floor at the one before (P203): the release's first, then
+/** The qualities a scene steps up through when it decodes under the floor at the one before: the release's first, then
  *  higher lossy ones, then lossless, which lossy WebP's subsampled colour sometimes can't reach on a detailed scene. */
 export const ILLUSTRATION_QUALITIES = [ILLUSTRATION_QUALITY, 94, 96, 98, 'lossless'] as const
 export type IllustrationQuality = (typeof ILLUSTRATION_QUALITIES)[number]

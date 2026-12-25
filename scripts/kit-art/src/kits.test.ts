@@ -1,4 +1,4 @@
-// uma-quest's Q32 and Q33 (P147): four town kits by the Warrior kit's frames and four biome kits by the forest kit's
+// uma-quest's Q32 and Q33: four town kits by the Warrior kit's frames and four biome kits by the forest kit's
 // roles. Each shipped atlas is the code's, passes uma-stage's parser with nothing missing, keeps its template's names,
 // sizes, feet and blocking, tiles where it must, keeps props clear of their edges, and stays under 3 MB a page; every
 // uma-art file published before is unchanged.

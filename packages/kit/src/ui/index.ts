@@ -1,4 +1,4 @@
-// @luismlorenzana/uma-kit/ui: the shared primitives of uma-rpg and uma-racer (uma-platform P48).
+// @luismlorenzana/uma-kit/ui: the shared primitives of uma-rpg and uma-racer.
 export * from './icons/index.js'
 export { KitArtProvider, useKitArt, type Atlas, type AtlasFrame, type AtlasIndex, type KitArt } from './art.js'
 export { UiMark, TierCrest } from './UiMark.js'

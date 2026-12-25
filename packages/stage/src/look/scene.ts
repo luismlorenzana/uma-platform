@@ -3,7 +3,7 @@
 import type { Camera, Group, Mesh, Object3D } from 'three'
 import type { PostSettings } from './post.js'
 
-/** The camera families (P160): a front view for exploring, a diagonal three-quarter view for a tactics
+/** The camera families: a front view for exploring, a diagonal three-quarter view for a tactics
  * board, and a high view. One look path; each game picks its family. */
 export type CameraName = 'front' | 'tactics' | 'high'
 export interface CameraPreset {

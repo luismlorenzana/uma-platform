@@ -1,4 +1,4 @@
-// Device preferences (P48): conveniences remembered on this phone only, never synced. Every read and write survives
+// Device preferences: conveniences remembered on this phone only, never synced. Every read and write survives
 // blocked storage. Keys are prefixed per game (`configureKit`), so two games on one origin never collide.
 const CHANGED = 'uma-kit:prefs-changed'
 let prefix = 'uma-kit:'

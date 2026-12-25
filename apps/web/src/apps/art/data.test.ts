@@ -35,7 +35,7 @@ describe('Character Art (CA1)', () => {
     expect(picturesOf(art, entry(900101)).map((p) => p.label)).toEqual(['Portrait', 'Face', 'Chibi A', 'Chibi B', 'Character face', 'Summer dress'])
     expect(picturesOf(null, entry(900101))).toEqual([])
   })
-  it('finds her full-body render on its own, apart from the grid (P137)', () => {
+  it('finds her full-body render on its own, apart from the grid', () => {
     expect(renderOf(art, 900101)).toEqual({ label: 'Full body', path: 'art/r.webp', width: 768, height: 1024 })
     expect(renderOf(art, 900201)).toBeNull()
     expect(renderOf(null, 900101)).toBeNull()
@@ -67,7 +67,7 @@ describe('the universe looks (CA4)', () => {
     expect(looksOf([sky, road], 9002).map((g) => g.universe.id)).toEqual(['sky-city', 'old-road'])
     expect(looksOf([sky, road], 9003)).toEqual([])
   })
-  it('keeps her splash art apart from her looks (P175)', () => {
+  it('keeps her splash art apart from her looks', () => {
     const splashUniverse: Universe = { ...universe('farm', [look('a-spring', 'Rider One', 9001), { ...look('a-splash-meeting', 'Rider One', 9001), kind: 'splash' }]) }
     expect(looksOf([splashUniverse], 9001).map((g) => [g.looks.map((l) => l.id), g.splash.map((l) => l.id)])).toEqual([[['a-spring'], ['a-splash-meeting']]])
     const onlySplash: Universe = universe('beach', [{ ...look('a-splash-beach', 'Rider One', 9001), kind: 'splash' }])
@@ -90,7 +90,7 @@ describe('the universe looks (CA4)', () => {
     expect(looksOf([sky, farm], 9003).map((g) => [g.universe.id, g.looks.length, g.pieces.map((p) => p.id)])).toEqual([['farm', 0, ['spring', 'happy']]])
     expect(looksOf([sky, farm], 9001).map((g) => [g.universe.id, g.looks.length, g.pieces.map((p) => p.id)])).toEqual([['sky-city', 2, []], ['farm', 0, ['spring-2']]])
   })
-  it('gives her page her profile pictures (P180), hers only', () => {
+  it('gives her page her profile pictures, hers only', () => {
     const profile = (id: string, characterId: number): PortraitPiece => ({
       kind: 'profile', id, character: 'Rider', characterId, outfit: id, expression: null, path: `universes/u/profiles/${id}.0123456789abcdef.webp`, bytes: 1, sha256: '0'.repeat(64), width: 192, height: 192,
     })

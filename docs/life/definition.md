@@ -1,6 +1,6 @@
 # Life · bonds on the calendar, in all three games
 
-> **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** A whole week
+> **Status: the definition stands, 21 December 2026, and milestone 2 is under way.** A whole week
 > of each game plays from a new game, in [`uma-life`](../../packages/life/README.md) 0.6.0, with the tier moment and her ending. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
 > [the rebuild](../ecosystem/roadmap.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
@@ -109,7 +109,7 @@ today's four things worth doing, and the ticket at the bottom right is tonight, 
 <div class="shot" data-screen="quest-day"></div>
 
 *Quest, Dawnbell. Three places to spend the day, and one place beside you on the way. The walk to a town is never a fight:
-the battle road is somewhere else, and its time isn't counted (UC32).*
+the battle road is somewhere else, and its time isn't counted.*
 
 <div class="shot" data-screen="cyber-day"></div>
 
@@ -118,7 +118,7 @@ the battle road is somewhere else, and its time isn't counted (UC32).*
 **Three rules hold it together:**
 
 - **One visit in the day and one evening, each.** Nobody can be talked to five times, so a day always has several women in it.
-- **Battles never cost a day, and the calendar never blocks one** (UC32). You can fight between any two parts and come back to
+- **Battles never cost a day, and the calendar never blocks one**. You can fight between any two parts and come back to
   the same afternoon.
 - **"Quiet day" is always there.** One tap: the day passes, you get its page of news, nothing is lost. The night's date can
   still go ahead.
@@ -141,7 +141,7 @@ Then the evening. This is the one that hurts a little, in the good way:
 
 | The evening | Who | What it gives | When it opens |
 |---|---|---|---|
-| **A date** | One woman you're dating | All four of her lights, and a night together if you both want it | Every day (UC57) |
+| **A date** | One woman you're dating | All four of her lights, and a night together if you both want it | Every day |
 | **An evening out** | One woman, not dating yet | One light, and it counts double towards her next scene. Ends at her door with a goodnight | Friend |
 | **Supper** | Up to four | One light each. The women get closer to each other, and talk | Always |
 | **An early night** | You | Someone finds you in the morning: often someone new | Always |
@@ -201,7 +201,7 @@ knowing five women well makes the next twenty easier to know.
 
 **Gifts are remembered, not counted.** You come across things: a brass tap, a ridiculous hat, a song on a chip. If she's
 mentioned it, the game reminds you who. Give it during a visit, one a week each and any time on her birthday. It never fills
-her bar (UC34). It gets its own moment, and then **it stays**: the mug is on her counter, the hat comes to the fair, her
+her bar. It gets its own moment, and then **it stays**: the mug is on her counter, the hat comes to the fair, her
 friend asks where she got it.
 
 **Messages are free and pay nothing,** so nobody ever has to send 200. The Farm has phones, Quest has notes slid under doors
@@ -237,7 +237,7 @@ something · you walk · her move · the morning.**
 *Press and hold on the glass. The best thing to do on this date is nothing.*
 
 - **You can't fail.** How it went changes what you laugh about on the walk home.
-- **How you played never decides her move.** She was always going to ask, or not, for her own reasons (UC10, UC48).
+- **How you played never decides her move.** She was always going to ask, or not, for her own reasons.
 - **She has favourites:** two kinds she loves, and one she's never tried. The first time is a scene of its own.
 - **She plans every other one.** Then you don't know what it is until you get there.
 - **"Watch it instead"** plays your part for you, on any date, for good if you like.
@@ -253,7 +253,7 @@ something · you walk · her move · the morning.**
 | **Changing your mind** | Move it or cancel it for nothing. She'll tease you | |
 
 **Start early** and the date takes the whole second part too: two places instead of one. That's how a day off, a work date in
-her shift, or a festival together works (UC57).
+her shift, or a festival together works.
 
 ### Her move, and yours
 
@@ -327,7 +327,7 @@ Names and dates come from each book. The canon gives Quest's dates; I still need
 ## Four lights
 
 Her Spark, Vow or Morale is **four lights**, one for each perk. A light burns while there's anything left in it, and they go
-out from the top, as the canon says (UC34).
+out from the top, as the canon says.
 
 | Lights | Her bar | What's lit in battle |
 |---|---|---|
@@ -363,7 +363,7 @@ Operation 125. That balance is the target in all three games, and the simulator 
 
 ## Her road
 
-The five tiers are the canon's (UC55), and a scene earns each one. What's mine is the pace between them. It's shown as beads
+The five tiers are the canon's, and a scene earns each one. What's mine is the pace between them. It's shown as beads
 on a string and a title, never as points: *"Two more times together, then: The roof, after rain."*
 
 | To reach | Time together first | Then the scene | What changes that day |
@@ -373,7 +373,7 @@ on a string and a title, never as points: *"Two more times together, then: The r
 | | 3, then 3 | `friend-2`, `friend-3` | She introduces you to people |
 | **Trusted** | 4 | `trusted` | You know why. Her second perk. Courtship opens |
 | **Dating** | 5, one of them an evening | `courtship`, both answers | A date every day. She messages first. Her third perk |
-| **True Love** | 5 dates, **however they end** | `true-love` | She reads you. Her last perk. Her ending opens (UC56) |
+| **True Love** | 5 dates, **however they end** | `true-love` | She reads you. Her last perk. Her ending opens |
 
 - **Anything you do together counts one.** Outings and evenings count two. One road scene with her a day.
 - **About two weeks to Dating, and three to True Love,** measured on simulated players: Dating on day 11 to 16, whether she's
@@ -419,7 +419,7 @@ met. Bonds between the women grow at your table, and carry on without you.*
 | **You're introduced** | From Friend, each woman wants you to meet somebody. Follow those and the cast opens like a web, not a list |
 | **You ask the book** | Not filters but questions: *Who's free tonight? Who's nearby? Who asked after me? Who haven't I seen lately? Surprise me* |
 | **You know who you want** | Type her name. **Ask around**, and she's on tomorrow's map, or on tonight's channel in Cyberpunk. Any of the 200, any day |
-| **Her own chapter** | Her opening is always one tap from her page (UC54) |
+| **Her own chapter** | Her opening is always one tap from her page |
 
 The book is a wall of portraits you flick through, big enough to see who they are. Women you haven't met are there in
 silhouette with a rumour under them. Ten can be pinned to the front.
@@ -527,7 +527,7 @@ the desk and the watch bill inside the first week, introductions in week two, tr
 She fills half the screen. The first tab answers three questions without a scroll: **how is she today, what's next with her,
 when can I see her.** The other tabs are the contract's: Road, Dates, Journal, Battle, Wardrobe, Ties. **Battle belongs to
 each game's RPG:** it's given a 500×300 space beside her portrait, her four lights and her tier. A small mark says her story is
-a stand-in until it isn't (UC62).
+a stand-in until it isn't.
 
 ## Shared, and each game's own
 
@@ -544,11 +544,11 @@ a stand-in until it isn't (UC62).
 
 **What each game adds that the others don't have:** the Farm's desk and changing streets, Quest's company on the road and wagers,
 Cyberpunk's watch bill and ports. The Farm's streets change because her own road moves on, never because you granted her
-something (UC10).
+something.
 
 ## How it feels in the hand
 
-> **Sound is parked** (P273, the owner, 22 December). The new editions ship silent, so every moment here has to read by what
+> **Sound is parked** (the owner, 22 December). The new editions ship silent, so every moment here has to read by what
 > you see. The sounds named below stay as a plan.
 
 | Moment | What moves | What you hear | Its name | How long |
@@ -587,7 +587,7 @@ evening's piece with everything taken out but one instrument.
 
 | | |
 |---|---|
-| **Every woman is a grown adult, and nothing is explicit** | A night is a door closing and a morning (UC10, UC48) |
+| **Every woman is a grown adult, and nothing is explicit** | A night is a door closing and a morning |
 | **Her yes is her own** | She asks because she wants to. No play, gift, light, tier or favour ever buys it |
 | **"Not tonight" costs nothing** | The same buttons, the same progress, the same her tomorrow |
 | **No punishment for being away** | No jealousy, no fading, no reminders that count days. The book's question is "Who haven't I seen lately?", and only you ask it |
@@ -606,7 +606,7 @@ All of them live in one table per game, so tuning is an edit and not a rebuild.
 | **Talk · hand · meal · outing** | 10 · 15 · 20 · 25, and 5 more when it lands | Farm 10 and 20; Quest 0; Cyberpunk 10 |
 | **A night together** | Full | Full |
 | **Supper, an evening out, a festival** | 25 | None |
-| **"Not tonight"** | 10, like a talk (UC48) | 0 |
+| **"Not tonight"** | 10, like a talk | 0 |
 | **A battle** | Each RPG's own: [their first prices](#four-lights) | 25 a departure |
 | **Booking ahead** | 7 days | 7 in the Farm and Cyberpunk |
 | **Time together to each scene** | 2 · 3 · 3 · 4 · 5, then 5 dates | Farm 1 a step; Quest none; Cyberpunk by points |
@@ -695,18 +695,18 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 | **LF32** | Where her story isn't written, her page and the book say so, and nobody offers to introduce her |
 | **LF33** | Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing |
 | **LF34** | What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore |
-| **LF35** | True Love opens her ending at once, with nothing more to fill (UC56). |
+| **LF35** | True Love opens her ending at once, with nothing more to fill. |
 
 ## What the canon took
 
-Two rows of [her road](http://127.0.0.1:4328/#/bonds), both Uma Cyberpunk's. **The canon has them since 21 December, as UC66,** with one
+Two rows of [her road](http://127.0.0.1:4328/#/bonds), both Uma Cyberpunk's. **The canon has them since 21 December,** with one
 change: her Errand ends in a first fight with you on the line, and she calls back that night. That call is Met. No accepted
 chapter changes.
 
 | Call | Before | Asked for | Why |
 |---|---|---|---|
-| **UC54**, "Where you are" | "Not there yet: the Captain meets her aboard" | "On her channel: a voice, from the night after her Errand. You stand in the same room when she comes aboard" | Otherwise nothing in the bond half can open before 28 chapters are done |
-| **UC55**, Met and Friend | "Aboard, or found in the Crew Book"; "Her first bond with the Captain" | Met: "On the channel, or aboard". Friend: "A scene on the channel, or aboard", with "Meet the Captain" as the friend scene after it | So you can become friends before the ship arrives. The book's 200 chapters keep their text and their place aboard |
+| "Where you are" | "Not there yet: the Captain meets her aboard" | "On her channel: a voice, from the night after her Errand. You stand in the same room when she comes aboard" | Otherwise nothing in the bond half can open before 28 chapters are done |
+| Met and Friend | "Aboard, or found in the Crew Book"; "Her first bond with the Captain" | Met: "On the channel, or aboard". Friend: "A scene on the channel, or aboard", with "Meet the Captain" as the friend scene after it | So you can become friends before the ship arrives. The book's 200 chapters keep their text and their place aboard |
 
 The Farm and Quest need no change: the Mayor and the Crownbearer are already there in her opening.
 

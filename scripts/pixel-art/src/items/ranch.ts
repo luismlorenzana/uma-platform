@@ -1,4 +1,4 @@
-// uma-farm F83's ranch goods (P178): the Coop's and the Barn's eggs and milk, G1 → G4 in the farm's order (its
+// uma-farm F83's ranch goods: the Coop's and the Barn's eggs and milk, G1 → G4 in the farm's order (its
 // `EGGS_MILK`). Original art in the items' style: light from the top left, the shared outline and soft shadow. Each has its
 // own silhouette, so the four tell apart in a 16 px chip: an upright egg, a slim bottle, an egg lying in a nest, a jug.
 import { ramp } from '../color.ts'

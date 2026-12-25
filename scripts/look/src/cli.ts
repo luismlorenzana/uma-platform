@@ -1,4 +1,4 @@
-// `pnpm look:measure [capture …]` (P157, LR11–LR12): measures the private references and any captures, prints each
+// `pnpm look:measure [capture …]` (LR11–LR12): measures the private references and any captures, prints each
 // capture against the references' ranges, and writes `content/authoring/look/measures.json` and a private side-by-side
 // board, `content/authoring/look/board.html` (the references are copyrighted frames: never in git).
 import { readFile, writeFile } from 'node:fs/promises'

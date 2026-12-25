@@ -1,5 +1,5 @@
 // `pnpm look:pack` (LK1): the look slice's kit packed for the phone. Every piece the scenes name
-// (packages/stage/src/look/pieces.ts) is read from the private CC0 kits (content/authoring/licensed/quaternius/, P159),
+// (packages/stage/src/look/pieces.ts) is read from the private CC0 kits (content/authoring/licensed/quaternius/),
 // wrapped in a node named after it, and merged into one glb: shared materials and textures deduplicated, textures cut to
 // 128 texels (the slice redraws them at 64), positions quantized. With the cast (content/authoring/look/cast.json) it
 // writes content/authoring/look/pack/: index.json, kit.<hash>.glb and its kit format v2 manifest, kit.<hash>.json (LK2). Private, never in git; `pnpm look:upload` sends it

@@ -1,6 +1,6 @@
 # The Uma Platform app: infrastructure
 
-> **Status: live since 2026-11-11 (SH2, P127).** Every value below exists and was checked. The design is
+> **Status: live since 2026-11-11 (SH2).** Every value below exists and was checked. The design is
 > [README.md](README.md) (AP7–AP13); the plan for every app in the project is uma-rpg's
 > [cloud plan](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/cloud/plan.md) (IN1–IN26).
 

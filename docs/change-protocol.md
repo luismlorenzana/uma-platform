@@ -1,6 +1,6 @@
 # Asking for changes: one game or both
 
-> The owner's protocol (2026-10-16; checks made local 2026-10-18, uma-platform P60). The same text is in uma-rpg, uma-racer and uma-platform
+> The owner's protocol (2026-10-16; checks made local 2026-10-18). The same text is in uma-rpg, uma-racer and uma-platform
 > (`docs/change-protocol.md`). Change all three together.
 
 ## Where to ask
@@ -9,7 +9,7 @@
 |---|---|---|
 | **One game:** its rules, screens, places, words, balance, economy, save, and which tabs and chips it shows | That game's session: **uma-rpg** or **uma-racer** | "The Forge picker should show icons only" |
 | **Both games:** anything uma-kit draws (see below) | The **uma-platform** session, starting with **"Both apps:"** | "Both apps: dock the bottom bar to the screen's edge" |
-| **Art:** new or redrawn pixel art | The game's session. It writes a packet; a uma-platform Claude session draws the pixel art and ChatGPT the character art (P126), and the art ships in uma-art | "Battle tiles for the Hub" |
+| **Art:** new or redrawn pixel art | The game's session. It writes a packet; a uma-platform Claude session draws the pixel art and ChatGPT the character art, and the art ships in uma-art | "Battle tiles for the Hub" |
 | **Master data:** Umas, outfits, skills | The **uma-platform** session | "Import the new outfits" |
 
 **Not sure? Ask in the game you were looking at.** If the change belongs in the kit, that session says so in one line
@@ -62,7 +62,7 @@ No other repo is needed: uma-platform already holds everything the games share.
 - **Check locally; the phone is the owner's.** Sessions check their work with the repo's checks and the local dev
   server, never the iOS Simulator (owner, 2026-10-18: it burns tokens, and the phone is the real test). The owner looks
   at anything at the screen's edges (the notch, the home indicator, the bars) on the phone after the deploy, so say in
-  the delivery when a change touches them. iOS 26 sizes a Home Screen app differently from Safari (uma-rpg D149).
+  the delivery when a change touches them. iOS 26 sizes a Home Screen app differently from Safari.
 
 ## Starters
 

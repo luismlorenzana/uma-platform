@@ -1,4 +1,4 @@
-// Room and town designs (Q5, D15): the shapes the world builder turns into 3D, and the format the dungeon generator (Q10)
+// Room and town designs (Q5): the shapes the world builder turns into 3D, and the format the dungeon generator (Q10)
 // reads. A design is a grid of tiles, one character a tile, with heights in levels (a level is one tile high; walls are two
 // levels tall). Pure: the types, strict parsers and the reachability check.
 

@@ -1,6 +1,6 @@
 # @luismlorenzana/uma-life
 
-Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk (uma-platform P264). What it does, and why, is in
+Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk. What it does, and why, is in
 [the definition](../../docs/life/definition.md).
 
 | Subpath | What |

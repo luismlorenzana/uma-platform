@@ -1,4 +1,4 @@
-// A HUD number that moves when it changes (uma-racer's `ui/AnimatedNumber`; P48): the new value slides in by a CSS
+// A HUD number that moves when it changes (uma-racer's `ui/AnimatedNumber`): the new value slides in by a CSS
 // transition (`.kit-number` in theme.css), never a spring; reduced motion swaps it at once. Tabular figures, so counters
 // don't jitter.
 import { useLayoutEffect, useRef, useState } from 'react'

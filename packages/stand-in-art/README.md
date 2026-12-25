@@ -1,6 +1,6 @@
 # @luismlorenzana/uma-stand-in-art
 
-Stand-in pictures, music and sounds for Uma Farm, Uma Quest and Uma Cyberpunk, drawn by code (uma-platform P260, track 4 of
+Stand-in pictures, music and sounds for Uma Farm, Uma Quest and Uma Cyberpunk, drawn by code (track 4 of
 [the rebuild](../../docs/ecosystem/roadmap.md)). A Heroine, a foe or a place looks finished before her real art exists, and
 the real picture takes the same slot when it lands.
 

@@ -19,7 +19,7 @@ const clamp = (bar: number) => (Number.isFinite(bar) ? Math.min(FULL_BAR, Math.m
 /** A light burns while there's anything left in it, so 25 is one light and 26 is two (LF19). */
 export const lightsOf = (bar: number): Lights => Math.ceil(clamp(bar) / (FULL_BAR / LIGHTS)) as Lights
 
-/** The perks in the order they light: the lowest tier first, so the top one goes out first (UC34). */
+/** The perks in the order they light: the lowest tier first, so the top one goes out first. */
 export const PERK_ORDER = (Object.keys(PERKS) as PerkName[]).sort((a, b) => TIERS.indexOf(PERKS[a]) - TIERS.indexOf(PERKS[b]))
 
 export const hasTier = (tier: Tier | null, wanted: Tier): boolean => tier !== null && TIERS.indexOf(tier) >= TIERS.indexOf(wanted)
@@ -59,5 +59,5 @@ export function viewOf(heroine: HeroineId, { tier, bar }: Pick<Bond, 'tier' | 'b
 
 export const spend = <B extends Pick<Bond, 'bar'>>(bond: B, points: number): B => ({ ...bond, bar: clamp(bond.bar - Math.max(0, points || 0)) })
 export const fill = <B extends Pick<Bond, 'bar'>>(bond: B, points: number): B => ({ ...bond, bar: clamp(bond.bar + Math.max(0, points || 0)) })
-/** Tiers only ever go up: nothing earned is taken away (UC55). */
+/** Tiers only ever go up: nothing earned is taken away. */
 export const raise = <B extends Pick<Bond, 'tier'>>(bond: B, tier: Tier): B => (hasTier(bond.tier, tier) ? bond : { ...bond, tier })

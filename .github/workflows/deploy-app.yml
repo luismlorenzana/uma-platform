@@ -1,6 +1,6 @@
 name: Deploy the Uma Platform app
 
-# The Uma Platform app (SH2, P127, AP7), adapted from uma-quest's deploy workflow at 47ca16d. It runs when the app or a
+# The Uma Platform app (SH2, AP7), adapted from uma-quest's deploy workflow at 47ca16d. It runs when the app or a
 # package it uses changes, and deploys once the repository variable DEPLOY_ENABLED is "true". Every piece is the
 # platform's own: the platform-api service, the platform images and the uma-platform site (IN7). ci.yml still checks
 # the whole repo on every push.

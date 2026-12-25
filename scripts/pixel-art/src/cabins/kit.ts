@@ -1,4 +1,4 @@
-// The cabins' drawing kit (CY14, P164). A Pen draws one piece on a 64-unit box at any cell size, so every piece is native
+// The cabins' drawing kit (CY14). A Pen draws one piece on a 64-unit box at any cell size, so every piece is native
 // pixels at 64 and at room size: parametric geometry, never a resampled image. On top of the shared Sprite (ramps, the
 // selective outline, the contact shadow) it adds snapped rectangles and strokes, a fast dome, cylinders, 3/4 boxes,
 // emissive halos (a soft ring of the light's colour around a light source) and light washes (beams, floor glow).

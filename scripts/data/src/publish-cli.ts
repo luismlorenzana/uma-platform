@@ -32,7 +32,7 @@ async function main(): Promise<void> {
   const project = argument('--project') ?? process.env.UMA_GCP_PROJECT ?? DEFAULT_PROJECT
   const bucket = argument('--bucket') ?? process.env.UMA_RELEASE_BUCKET ?? DEFAULT_BUCKET
   const enemiesOnly = process.argv.includes('--enemies-only')
-  // The per-character families (P170, P176), alone or together in one release.
+  // The per-character families, alone or together in one release.
   const characterFamilies = ([['--portraits-only', 'dialoguePortraits'], ['--illustrations-only', 'illustrations'], ['--character-sprites-only', 'characterSprites']] as const)
     .filter(([flag]) => process.argv.includes(flag)).map(([, key]): CharacterFamilyKey => key)
   // The enemies-only and character-family releases go to the candidate channel unless told otherwise; `--promote` then moves latest.

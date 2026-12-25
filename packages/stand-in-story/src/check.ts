@@ -21,18 +21,18 @@ export const TARGETS: Record<Game, { narration: [number, number]; line: [number,
 export const MOST_I_CAN = 0.02
 export const MOST_REPEATS = 5   // voice.md allows ten across a wave. One road is smaller than a wave
 
-// UC48's "never" list and voice.md's habits, as words a machine can find. Each has a reason a writer can act on.
+// The "never" list and voice.md's habits, as words a machine can find. Each has a reason a writer can act on.
 const NEVER: [RegExp, string][] = [
-  [/\b(girls?|girlish|kids?|child|children|childhood|teen\w*|young|younger|youth\w*|schoolgirl|little one|innocent)\b/i, 'a youth word (UC10, UC48)'],
-  [/\b(aged?|years old|birthday number)\b/i, 'a counted age (UC48)'],
-  [/\b(naked|nude|nudity|breasts?|nipples?|thighs?|groin|moan\w*|climax\w*|orgasm\w*|sex|sexy|panting)\b/i, 'anatomy, nudity or an act (UC48)'],
-  [/\b(handcuff\w*|tied up|tie me|tie you|blindfold\w*)\b/i, 'restraint (UC48)'],
-  [/\byour (hair|beard|chest|height|build|skin|coat|shirt|boots|dress)\b/i, "the player's body or clothes (UC35)"],
-  [/\b(jealous\w*|my rival|the only one for)\b/i, 'a jealous line (UC63)'],
-  [/\b(canon|franchise|stand-in|bar is full|romance bar)\b/i, "the writers' or the game's words (UC9, UC34)"],
+  [/\b(girls?|girlish|kids?|child|children|childhood|teen\w*|young|younger|youth\w*|schoolgirl|little one|innocent)\b/i, 'a youth word'],
+  [/\b(aged?|years old|birthday number)\b/i, 'a counted age'],
+  [/\b(naked|nude|nudity|breasts?|nipples?|thighs?|groin|moan\w*|climax\w*|orgasm\w*|sex|sexy|panting)\b/i, 'anatomy, nudity or an act'],
+  [/\b(handcuff\w*|tied up|tie me|tie you|blindfold\w*)\b/i, 'restraint'],
+  [/\byour (hair|beard|chest|height|build|skin|coat|shirt|boots|dress)\b/i, "the player's body or clothes"],
+  [/\b(jealous\w*|my rival|the only one for)\b/i, 'a jealous line'],
+  [/\b(canon|franchise|stand-in|bar is full|romance bar)\b/i, "the writers' or the game's words"],
 ]
 const HE = /\b(he|him|his|himself)\b/i
-/** The Heroine's own past is hers (UC62). These claim one: "my" when she says it, "her" when anyone else does. */
+/** The Heroine's own past is hers. These claim one: "my" when she says it, "her" when anyone else does. */
 const CLAIMS = (hers: boolean) => new RegExp(`\\b${hers ? 'my' : 'her'} (${KIN})\\b`, 'i')
 const KIN = 'mother|father|mum|dad|parents|sister|brother|aunt|uncle|grandmother|grandfather|family|husband|wife|ex'
 
@@ -67,7 +67,7 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
 
   const foreign = Object.entries(names.owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, list]) => list)
   for (const piece of pieces) for (const step of walk(piece.scene.steps)) for (const text of textsOf(step)) {
-    for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book (UC13)`)
+    for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(piece.id, 'name', `"${name}" belongs to another book`)
   }
 
   if (road.days) checkDays(road.days, foreign, add)
@@ -150,9 +150,9 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
       if (verb) add(piece.id, 'token', `"${verb[0]}" breaks for some pronouns`)
       for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(piece.id, 'lines', `"${hit[0]}": ${why}`) }
       const he = HE.exec(text)
-      if (he && !piece.he) add(piece.id, 'lines', `"${he[0]}" could point at the player (UC35). Say who with "% he = …"`)
+      if (he && !piece.he) add(piece.id, 'lines', `"${he[0]}" could point at the player. Say who with "% he = …"`)
       const claim = CLAIMS('say' in step && step.say === 'her').exec(text)
-      if (claim) add(piece.id, 'claims', `"${claim[0]}" says something only her own story may say (UC62)`)
+      if (claim) add(piece.id, 'claims', `"${claim[0]}" says something only her own story may say`)
     }
     if ('show' in step && step.show?.kind !== 'splash') add(piece.id, 'art', 'a road only asks for a full picture of her')
     if ('when' in step) checkWhen(piece, step, byId, add)
@@ -175,10 +175,10 @@ function checkDays(days: Days, foreign: readonly string[], add: (piece: string, 
     for (const token of tokensIn(text)) if (!tokens.includes(token)) add(id, 'token', `{${token}} isn't filled here`)
     for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(id, 'lines', `"${hit[0]}": ${why}`) }
     const he = HE.exec(text)
-    if (he) add(id, 'lines', `"${he[0]}" could point at the player (UC35)`)
+    if (he) add(id, 'lines', `"${he[0]}" could point at the player`)
     const claim = CLAIMS(false).exec(text) ?? CLAIMS(true).exec(text)
-    if (claim) add(id, 'claims', `"${claim[0]}" says something only her own story may say (UC62)`)
-    for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(id, 'name', `"${name}" belongs to another book (UC13)`)
+    if (claim) add(id, 'claims', `"${claim[0]}" says something only her own story may say`)
+    for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(id, 'name', `"${name}" belongs to another book`)
   }
   for (const { id, data } of days.news) for (const who of ['{a}', '{b}']) if (!data.days.join(' ').includes(who)) add(id, 'token', `${who} is never in it`)
 }

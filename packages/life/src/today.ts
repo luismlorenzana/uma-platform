@@ -138,7 +138,7 @@ export function datesWith(state: LifeState, game: Game, heroine: HeroineId, coun
 /** She plans every other one, and you find out when you get there. */
 export const herTurn = (state: LifeState, heroine: HeroineId): boolean => bondOf(state, heroine).dates % 2 === 1
 
-/** Who could have tonight. Someone you're dating always can (UC57). */
+/** Who could have tonight. Someone you're dating always can. */
 export function freeTonight(state: LifeState, game: Game): HeroineId[] {
   // The first evening always has somebody in it.
   // So does whoever walked here with you.

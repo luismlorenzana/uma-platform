@@ -1,4 +1,4 @@
-// The Hub map's grid (uma-racer's `hub/grid.ts`, from uma-rpg's D61 and D64; P48):
+// The Hub map's grid (uma-racer's `hub/grid.ts`):
 // 16 px art tiles drawn at a whole number of device pixels per art pixel. Shared by the Phaser scene, which snaps every
 // building to it, and the DOM place links, which sit on the same spots. Unlike uma-rpg's, the grid has an odd number of
 // columns and is centred across the screen (by whole device pixels), so the trunk road and the places on it stand in the

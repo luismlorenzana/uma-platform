@@ -25,7 +25,7 @@
 | **The books, golden roads, reports and verdicts** | `uma-story/`, and `gs://uma-platform-content/uma-story/` | `node tools/story-viewer/sync.mjs pull`, then http://127.0.0.1:4329 |
 | **What a game plays** | Each game's content bucket | Each game's release command; the golden packs with `node packages/stand-in-story/scripts/publish.ts` |
 | **Tasks** | GitHub issues, in each repo | `gh issue list -R luismlorenzana/<repo> --label track:<track>` |
-| **Decisions** | This repo's [decisions](../decisions.md) (P…), uma-cyberpunk's `docs/decisions.md` (D…), the canon's calls (UC…) in uma-canon | Cited by id in code and docs |
+| **Rules and calls** | The doc each one changes: the canon in uma-canon, shared rules in `docs/`, a game's design in its own docs | Read the doc; code and tests cite docs, never record ids |
 | **The order of work** | This page | Change it in the same pull request that changes the order |
 
 Labels, in every repo: `track:rebuild`, `track:rpg`, `track:live`, `track:story`, `track:canon`, `track:art`,
@@ -48,7 +48,7 @@ so), `size:L` (several days); `owner`, `land-or-close`, `parked`.
    - Cyberpunk's picket ([Cyberpunk #205](https://github.com/luismlorenzana/uma-cyberpunk/issues/205))
 
    A merge redeploys a live game, so play each piece first and keep it unlinked.
-3. **The two-party release** (UC58) in the live editions. Quest goes first: [Quest #68](https://github.com/luismlorenzana/uma-quest/issues/68), then [Quest #70](https://github.com/luismlorenzana/uma-quest/issues/70) and [Quest #69](https://github.com/luismlorenzana/uma-quest/issues/69), then
+3. **The two-party release** in the live editions. Quest goes first: [Quest #68](https://github.com/luismlorenzana/uma-quest/issues/68), then [Quest #70](https://github.com/luismlorenzana/uma-quest/issues/70) and [Quest #69](https://github.com/luismlorenzana/uma-quest/issues/69), then
    [Quest #71](https://github.com/luismlorenzana/uma-quest/issues/71). Then the Farm ([Farm #260](https://github.com/luismlorenzana/uma-farm/issues/260), then [Farm #261](https://github.com/luismlorenzana/uma-farm/issues/261), [Farm #259](https://github.com/luismlorenzana/uma-farm/issues/259) and [Farm #258](https://github.com/luismlorenzana/uma-farm/issues/258)) and Cyberpunk
    ([Cyberpunk #207](https://github.com/luismlorenzana/uma-cyberpunk/issues/207), [Cyberpunk #208](https://github.com/luismlorenzana/uma-cyberpunk/issues/208) and [Cyberpunk #211](https://github.com/luismlorenzana/uma-cyberpunk/issues/211)) go side by side.
    A game is done when a player can meet and court each of the ten, book a date on any day and reach every ending, on the
@@ -72,7 +72,7 @@ so), `size:L` (several days); `owner`, `land-or-close`, `parked`.
 
 **Land or close** when there's a gap: [#252](https://github.com/luismlorenzana/uma-platform/issues/252), [Quest #67](https://github.com/luismlorenzana/uma-quest/issues/67), [Cyberpunk #206](https://github.com/luismlorenzana/uma-cyberpunk/issues/206), [art #63](https://github.com/luismlorenzana/uma-art-authoring/issues/63). **The platform:** Windows test
 failures ([#246](https://github.com/luismlorenzana/uma-platform/issues/246)). **Parked**, on the owner's word: sound ([#253](https://github.com/luismlorenzana/uma-platform/issues/253)); push and parcels ([#254](https://github.com/luismlorenzana/uma-platform/issues/254)); accessibility
-and a browser playthrough in CI ([Farm #268](https://github.com/luismlorenzana/uma-farm/issues/268)); the stored DLC tiers T5 to T8 (P251: nothing already made is deleted);
+and a browser playthrough in CI ([Farm #268](https://github.com/luismlorenzana/uma-farm/issues/268)); the stored DLC tiers T5 to T8 (nothing already made is deleted);
 and uma-rpg, uma-racer and uma-puzzle (no work since November).
 
 ## The owner's calls
@@ -92,7 +92,7 @@ Every issue labelled `owner`. Open on 25 December:
 
 ### The picks to judge by playing
 
-On 21 December the owner said "keep working through everything", so the tracks built with their own picks (P265). None
+On 21 December the owner said "keep working through everything", so the tracks built with their own picks. None
 has the owner's own yes yet, and each is kept in one place so it's cheap to change:
 
 | Track | The picks |
@@ -101,7 +101,7 @@ has the owner's own yes yet, and each is kept in one place so it's cheap to chan
 | **Quest's RPG** | A flirt can take a Heroine out of the fight · one shared level for all 200 · the joking stops only for crownings and the Dimmed |
 | **Cyberpunk's RPG** | No dice · Act III's ten as two fives · one fixed view · one crew level |
 | **Relationships and calendar** | Loving more than one, openly · four visits and an evening a day · dates you play · a mood you read · a rite for each world |
-| **Where they met** | In Cyberpunk you're a voice on her channel until the ship arrives (UC66) |
+| **Where they met** | In Cyberpunk you're a voice on her channel until the ship arrives |
 
 ## The bar for a new edition
 
@@ -118,7 +118,7 @@ with a new save:
 | **8** | Met a Heroine, seen her page, and found something to do with her today on the calendar | Life |
 | **10** | Never met a word nobody explained | All of them |
 
-- **Sound is parked** (P273). The new editions ship silent, behind one switch that's off, and every moment has to read
+- **Sound is parked**. The new editions ship silent, behind one switch that's off, and every moment has to read
   without it.
 - **Teaching:** each track teaches its own system, in play, the first time it matters.
 - **Words:** no internal or leftover word on a player's screen.
@@ -148,7 +148,7 @@ from a run, never from a plan or a pull request:
 4. **Private stays private.** uma-platform, uma-farm, uma-cyberpunk, uma-art-authoring and uma-story-authoring are public
    on GitHub: no canon or story text, names, art or captures in their commits, issues or pull requests. Cite the canon and
    the story by path. Owner-private art is off limits to every agent, always.
-5. **The lines hold everywhere** (UC10, UC48): every woman an adult, nothing explicit, her own yes.
+5. **The lines hold everywhere**: every woman an adult, nothing explicit, her own yes.
 6. **Shared limits.** uma-quest is private, so its CI runs on a monthly allowance. GitHub's API allows 5,000 requests an
    hour for everyone together. Check locally first, watch one run at a time (`gh run watch --interval 60`), and never loop
    over `gh`.
@@ -181,5 +181,5 @@ quoted inside their issue.
 | **uma-quest** | `docs/roadmap.md` and its page, `docs/tasks/`, `docs/three-game-ledger.md`, `docs/three-game-rollout.md`, `docs/rollout-session-prompts.md` |
 | **uma-cyberpunk** | `docs/handoff/`, `docs/three-game-ledger.md`, `docs/three-game-rollout.md`, `docs/rollout-session-prompts.md` |
 
-Two decision logs stay as they are, because code and docs cite their ids: this repo's `docs/decisions.md` and
-uma-cyberpunk's.
+The two decision logs went as well, this repo's `docs/decisions.md` and uma-cyberpunk's: each live rule now sits in the
+doc it changed, and code and tests cite those docs.

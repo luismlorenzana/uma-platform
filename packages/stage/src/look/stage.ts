@@ -32,7 +32,7 @@ export interface LookLife { fog: boolean; petals: boolean; embers: boolean; shaf
 export interface LookStageOptions {
   readonly canvas: HTMLCanvasElement
   readonly assets: LookAssets
-  /** Our sets as they are (null, P160's default) or through the pixel pass at this many texels tall. */
+  /** Our sets as they are (null, the default) or through the pixel pass at this many texels tall. */
   readonly spritePixels?: number | null
   /** The device's pixel ratio; the tiers cap it. */
   readonly devicePixelRatio?: number

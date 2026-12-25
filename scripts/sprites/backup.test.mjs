@@ -1,4 +1,4 @@
-// The authoring backup's command (UA6, P96, P165): what it leaves out, on either slash, and how it starts gcloud.
+// The authoring backup's command (UA6): what it leaves out, on either slash, and how it starts gcloud.
 import { expect, it } from 'vitest'
 import { backupCommand, DESTINATION, EXCLUDE, LOCAL_ONLY } from './backup.mjs'
 
@@ -13,7 +13,7 @@ it('leaves out the caches and the folders kept on this machine, on either slash'
   ]) expect(excluded(path), path).toBe(true)
 })
 
-it('never sends back a removed franchise’s files (P195)', () => {
+it('never sends back a removed franchise’s files', () => {
   for (const path of [
     'enemies/imports/pgr.json', 'enemies/assets/enemies/pgr-x-face.0a1b2c3d.webp', 'enemies/boards/pgr-bosses.json',
     'enemies\\assets\\enemies\\pgr-x-art.0a1b2c3d.webp', 'tiers/pgr-bosses.json', '/Users/someone/content/authoring/enemies/imports/pgr.json',

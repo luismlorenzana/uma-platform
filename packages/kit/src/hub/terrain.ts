@@ -1,5 +1,5 @@
-// The Hub's ground as a tile grid (uma-racer's `hub/scene/terrain.ts`, from uma-rpg's D61 and D64, with uma-rpg's stream;
-// P48): seeded ground variants, a trunk road down the middle, a branch path from every place's door to it, a lane round
+// The Hub's ground as a tile grid (uma-racer's `hub/scene/terrain.ts`, with uma-rpg's
+// stream): seeded ground variants, a trunk road down the middle, a branch path from every place's door to it, a lane round
 // any building on the road, an optional stream down the east edge, and props scattered on free ground away from paths,
 // water, buildings and label rows. Pure, so the same page always lays out the same way; the scene only draws what this
 // returns. Frame ids follow uma-art's `tiles` atlas: `<tiles>/ground-<n>`, `<tiles>/path-<mask>`, `<tiles>/water-<mask>`,
@@ -91,7 +91,7 @@ export function layTerrain({ page, tiles, places, cols, rows, clearings = [], pr
       if (r > 0 && at(cols - 2 + wobble, r - 1) !== 'water') set(cols - 2 + (1 - wobble), r, 'water')
     }
   }
-  // A 2 × 2 of road is never laid by a lane (uma-platform D90): the path tiles can't draw it.
+  // A 2 × 2 of road is never laid by a lane: the path tiles can't draw it.
   const isPath = (c: number, r: number) => at(c, r) === 'path'
   const closesSquare = (c: number, r: number) => [[-1, -1], [0, -1], [-1, 0], [0, 0]].some(([dc, dr]) =>
     [[0, 0], [1, 0], [0, 1], [1, 1]].every(([ec, er]) => {
@@ -148,7 +148,7 @@ export function layTerrain({ page, tiles, places, cols, rows, clearings = [], pr
       if (!joined) layRoute(routeOf(sides[0]!), false)
     }
   } else {
-    // One road down the middle. No cross road: place rows sit too close together (uma-rpg D64).
+    // One road down the middle. No cross road: place rows sit too close together.
     const trunk = Math.floor(cols / 2)
     for (let r = 0; r < rows; r++) set(trunk, r, 'path')
     // Branches: from each place's door (the cell below its footprint) to the trunk.

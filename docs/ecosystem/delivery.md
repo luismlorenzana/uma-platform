@@ -92,7 +92,7 @@ A tier move changes nothing live by itself. Each reader takes a newer revision o
 | **Canon and Platform docs** | Private uma-canon workspace and Platform Git | Edit creative source in uma-canon and commit operational docs in Platform |
 | **The books and golden stories** | `gs://uma-platform-content/uma-story/`, versioned | `node tools/story-viewer/sync.mjs push`, after every change |
 | **Platform's own authoring** (sprites, the roster feed) | `gs://uma-platform-authoring` | `pnpm sprites:backup` |
-| **Character art masters** | This machine only | By the owner's choice (P165, P177) |
+| **Character art masters** | This machine only | By the owner's choice |
 | **Saves** | Each game's database, with point-in-time recovery | Automatic |
 | **Live releases** | Kept in their buckets; nothing is overwritten | Automatic |
 

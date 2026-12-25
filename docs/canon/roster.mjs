@@ -1,4 +1,4 @@
-// Builds the single enemy roster (UC28): docs/canon/roster.json, the 90 foe slots every book fills.
+// Builds the single enemy roster: docs/canon/roster.json, the 90 foe slots every book fills.
 // The shape and the assignments are Uma Cyberpunk's accepted edition register (read only), with "General" named Herald.
 // Each slot holds no names: each book casts its own woman into it (its flesh). Run: node docs/canon/roster.mjs
 import { readFileSync, writeFileSync } from 'node:fs'
@@ -42,7 +42,7 @@ for (const s of slots) for (const k of Object.keys(s)) if (s[k] === undefined) d
 
 const count = (f) => slots.filter(f).length
 const out = {
-  about: 'The single enemy roster (UC28): 5 courts (one per roster system) x 2 peoples (outer, inner) x (1 Queen, 3 Heralds, 5 Lieutenants) = 90 slots. Assignments are Uma Cyberpunk\'s accepted edition (its "General" is the Herald). 75 slots are available to the main story. The 15 marked reserved wait for DLC waves. Each book casts its own woman into every slot; flesh names here are writers\' labels only.',
+  about: 'The single enemy roster: 5 courts (one per roster system) x 2 peoples (outer, inner) x (1 Queen, 3 Heralds, 5 Lieutenants) = 90 slots. Assignments are Uma Cyberpunk\'s accepted edition (its "General" is the Herald). 75 slots are available to the main story. The 15 marked reserved wait for DLC waves. Each book casts its own woman into every slot; flesh names here are writers\' labels only.',
   built: new Date().toISOString().slice(0, 10),
   source: 'content/cyberpunk-edition/registers/enemies.json (read only)',
   counts: { slots: slots.length, queens: count((s) => s.rank === 'queen'), heralds: count((s) => s.rank === 'herald'), lieutenants: count((s) => s.rank === 'lieutenant'), reserved: count((s) => s.reserved) },

@@ -1,4 +1,4 @@
-// Checks the docs' links, pages and the path register (P256).
+// Checks the docs' links, pages and the path register.
 //   pnpm docs:check           what CI can see: built pages match their sources, links and anchors resolve, the register's shape
 //   pnpm docs:check --local   also this machine: every sibling folder, link, launch entry, command and cross-repo doc
 import { execFileSync } from 'node:child_process'

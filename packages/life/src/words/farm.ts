@@ -1,6 +1,6 @@
 import type { Words } from './index.js'
 
-// Uma Farm: a fond, nosy neighbour (UC61).
+// Uma Farm: a fond, nosy neighbour.
 export const farm: Words = {
   office: 'Mayor',
   bar: 'Spark',

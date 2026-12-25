@@ -43,7 +43,7 @@ const slowly: typeof lifeExtension = { ...lifeExtension, earned: { load: async (
 const heard = vi.fn()
 async function start(game: Game, her: RegExp, road?: Piece[]) {
   heard.mockClear()
-  // Sound is parked (P273), so nothing of Life's may ask for a note.
+  // Sound is parked, so nothing of Life's may ask for a note.
   vi.stubGlobal('AudioContext', class { constructor() { heard(new Error().stack); throw new Error('No sound on this device') } })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))

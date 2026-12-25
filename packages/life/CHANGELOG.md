@@ -21,7 +21,7 @@
 
 ### Patch Changes
 
-- **Silent** (P273): Life plays no sound until the owner says so. One line in `src/react/sound.ts` turns it back on.
+- **Silent**: Life plays no sound until the owner says so. One line in `src/react/sound.ts` turns it back on.
 - From playing a week each of Quest and Uma Cyberpunk: every reply has two wordings; two strangers a day at most, and in Quest
   they come to the town you're in; nothing can be handed over or found on the channel; a birthday on the channel has its own
   lines; and you aren't offered a gift to give one woman when another has asked for it.
@@ -56,7 +56,7 @@
   before the ship comes; the ship is a dark cutaway that lights up as each five comes aboard; the week is its watch bill.
   Import `@luismlorenzana/uma-life/cyberpunk.css` after `life.css`.
 - A Heroine the pack holds back is a friend at most, by the rules (LF32), and her page says that her story isn't here yet.
-- Two of a five are never on one line before the ship reaches them (UC66), and they all come aboard together.
+- Two of a five are never on one line before the ship reaches them, and they all come aboard together.
 - A contest to play on a date, and tools as well as kitchen things to pass. Eating, helping and an outing have their own lines.
 - Fixed: after "not tonight", the evening ended on the line for staying.
 

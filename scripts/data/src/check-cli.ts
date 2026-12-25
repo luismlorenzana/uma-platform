@@ -26,7 +26,7 @@ function argument(name: string): string | null {
 /** A profile's whole catalog (format.md §7): actions, body frames and face patches. */
 interface Catalog { actions: number; frames: number; faces: number; requires: string[]; before?: string }
 /**
- * Each profile's catalog, the current one first. A traveler set published before P105 (batch 1 at 118 frames, without
+ * Each profile's catalog, the current one first. A traveler set published before the left walks (batch 1 at 118 frames, without
  * `walk-left` and `run-left`) still passes, with a note, until its next revision replaces it.
  */
 const PROFILES: Record<string, Catalog[]> = {
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
   const bucket = argument('--bucket') ?? process.env.UMA_RELEASE_BUCKET ?? DEFAULT_BUCKET
   const channel = argument('--channel') ?? 'latest'
   const against = argument('--against')
-  // A families-only release (P137) may add these image families to the art index, and nothing else.
+  // A families-only release may add these image families to the art index, and nothing else.
   const addedFamilies = (argument('--added-families') ?? '').split(',').filter(Boolean)
   const localDir = argument('--local')
   const bucketStorage = new GcloudStorageClient(bucket, project)
@@ -143,7 +143,7 @@ async function main(): Promise<void> {
       portraitImages += 1
       portraitBytes += bytes.byteLength
     }
-    // Each base's profile picture (P180): a square lossy WebP with no alpha.
+    // Each base's profile picture: a square lossy WebP with no alpha.
     let profiles = 0
     for (const [outfit, b] of Object.entries(p.bases)) {
       if (!b.profile) continue
