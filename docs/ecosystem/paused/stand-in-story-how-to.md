@@ -59,7 +59,7 @@ Still to come: asks and moods, boss offers, lamp talk, barks, losing scenes, tow
 
 Scenes carry the engine's `sound` steps: one tune or place a scene, and an effect where it turns. The effects are `bloom`,
 `colour.drain`, `crown.ring`, `war.horn`, `radio.open`, `radio.close`, `lamp.on`, `band.off`, `door.close`, `fall`, `drum.loose`. To list
-every slot: `grep -h "@sound" packages/stand-in-story/roads/*/*.road | sort | uniq -c`.
+every slot: `grep -h "@sound" ../uma-story/golden/*/*.road | sort | uniq -c`.
 
 ## For stand-in art
 

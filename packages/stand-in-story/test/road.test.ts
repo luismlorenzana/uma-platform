@@ -1,19 +1,20 @@
 import { describe, expect, it } from 'vitest'
 import { beats } from '../src/beats.ts'
-import { BOOKS } from '../src/books.ts'
 import { checkRoad, sharedLines } from '../src/check.ts'
 import { GAMES } from '../src/contracts.ts'
 import { parseDays } from '../src/days.ts'
-import { loadRoad, loadRoads } from '../src/load.ts'
+import { hasGolden, loadRoad, loadRoads } from '../src/load.ts'
+import { BOOK } from './fixture.ts'
 import { flatRuns, longest, measure } from '../src/measure.ts'
 import { parseRoad } from '../src/parse.ts'
 
-const cast = new Set(BOOKS.farm.cast.map((entry) => entry.id))
+const cast = new Set(BOOK.cast.map((entry) => entry.id))
 const parse = (text: string) => parseRoad(text, 'test.road', cast)
 const rulesOf = (text: string, id: string) =>
-  checkRoad({ game: 'farm', book: BOOKS.farm, pieces: parse(text) }).findings.filter((finding) => finding.piece === id).map((finding) => finding.rule)
+  checkRoad({ game: 'farm', book: BOOK, pieces: parse(text) }).findings.filter((finding) => finding.piece === id).map((finding) => finding.rule)
 
-describe('the roads', () => {
+// The golden roads are private, so these run where the story home is (never in CI).
+describe.skipIf(!hasGolden())('the golden roads', () => {
   it.each(GAMES)('%s has every piece and breaks no rule', (game) => {
     const road = loadRoad(game)
     expect(checkRoad(road).findings).toEqual([])
@@ -110,7 +111,7 @@ describe('the small lines', () => {
   })
   it('are held to the same lines as the scenes', () => {
     const days = parseDays(`# news/1 | A hat\n{a} has met the {mayor}.\nHe waved.\n{b} is jealous.\n${'word '.repeat(30)}`, 'x')
-    const rules = checkRoad({ game: 'farm', book: BOOKS.farm, pieces: [], days }).findings.filter((finding) => finding.piece === 'news/1').map((finding) => finding.rule)
+    const rules = checkRoad({ game: 'farm', book: BOOK, pieces: [], days }).findings.filter((finding) => finding.piece === 'news/1').map((finding) => finding.rule)
     expect(rules).toEqual(expect.arrayContaining(['token', 'lines', 'length']))
   })
 })
