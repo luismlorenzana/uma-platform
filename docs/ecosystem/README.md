@@ -79,7 +79,7 @@
   private (UC59, P255). Books, drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
 - **uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code, paths and call ids:
   never a story line, a character's name or a picture.
-- **Every character is an adult.** The lines are in the canon ([flavor](http://127.0.0.1:4327/flavor.html)).
+- **Every character is an adult.** The lines are in the canon ([original authoring](http://127.0.0.1:4327/heroines.html#the-lines)).
 - **Owner-private art is off limits to every agent.** Never open, search or describe it; the rule is in both authoring
   repos' `AGENTS.md`.
 - **Never change the active Google Cloud account.** Scope each command, as [CLAUDE.md](../../CLAUDE.md) says.

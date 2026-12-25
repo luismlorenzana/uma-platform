@@ -29,7 +29,7 @@ Every story packet follows [UC75](http://127.0.0.1:4327/heroines.html#original-a
 content/
 ├─ README.md              the map of the whole tree
 ├─ canon                  LINK to uma-platform/docs/canon/ (UC59): the shared canon, its pages and tools
-│                         (build, roster, names-check, snapshot, fronts, slices, move, and the plans in moves/)
+│                         (build, roster, names-check, snapshot, fronts, slices, move)
 ├─ archives/canon/        the canon's snapshots, and its folder as it was before it moved
 ├─ ranker-handoff/        the roster's cast, parties and web
 └─ <game>/                farm · quest · cyberpunk
@@ -61,7 +61,7 @@ content/
 | **BOOK.json** | The map | Every tool reads paths from here, never from memory. It changes when a book moves |
 | **CANON.md** | The book's canon sync list | One row per UC call that the book hasn't carried yet |
 | **canon/** | A copy of these pages | Rebuilt by `node docs/canon/build.mjs` in uma-platform; edit `docs/canon/pages/` there, never the copy |
-| **book/calls.md** | The book's own calls | The book's log, newest last; a UC call is never repeated here, only pointed to |
+| **book/calls.md** | The book's own calls | The book's log, newest last |
 | **book/bibles/** | Prose canon | ChatGPT reads these first; a gate pins them during a run |
 | **book/registers/** | Data | JSON; each book's foes fill `docs/canon/roster.json`'s slots by id |
 | **book/kit/** | Gates and tools | Every gate takes `--all` (the whole book), `--partial` (mid-run) and `--accept` (pins an accepted state) |
@@ -114,7 +114,7 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 ## How a book moves
 
 1. Its session picks the safe point: no ChatGPT run writing and no game import reading the book.
-2. One plan in `docs/canon/moves/<date>-<what>.json`, run with `node docs/canon/move.mjs <plan> --dry-run`, then
+2. One plan file, run with `node docs/canon/move.mjs <plan> --dry-run`, then
    for real: the book to `content/<game>/book/`, earlier passes to `<game>/archives/`, a link where an outside reader
    still looks. The plan records every step; `--undo` puts it back.
 3. Fix the kit's own paths (a gate that finds the content root from its folder moves one level deeper), `book/sandbox.env`

@@ -24,7 +24,7 @@
 | | Uma Story Canon | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
 |---|---|---|---|---|
 | **Owns** | `uma-platform/docs/canon/` and `docs/ecosystem/`, `content/README.md`, every game's front and `archives/README.md`, the move plans | `content/farm/book/` | `content/quest/book/` | `content/cyberpunk/book/` |
-| **Start here** | `canon/README.md`, `canon/pages/calls.md` | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | `quest/README.md`, `quest/CANON.md` | `cyberpunk/README.md`, `cyberpunk/CANON.md` |
+| **Start here** | `canon/README.md`, the uma-canon pages | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | `quest/README.md`, `quest/CANON.md` | `cyberpunk/README.md`, `cyberpunk/CANON.md` |
 | **Writes** | UC calls and pages, shared world-building, standardization, the tools | Bibles, registers, kit and gates, packets, reviews, game handoffs | Same as the Farm | Same as the Farm |
 | **Never** | A book's packets, a book's text | Another book, `content/canon/` | Another book, `content/canon/` | Another book, `content/canon/` |
 | **Read it at** | http://127.0.0.1:4327 | No Sandbox yet for the new book; the Valley preview (http://127.0.0.1:4325) reads the frozen one | The Story Sandbox hub, http://127.0.0.1:4322 | The edition sandbox, http://127.0.0.1:4326/cyberpunk/ |
@@ -60,7 +60,7 @@ Before planning, writing, drawing or reviewing a packet, every Story and Art ses
 ## How a change to the canon travels
 
 ```
-The owner marks a page  →  the canon session writes the UC call (calls.md) and edits the page
+The owner marks a page  →  the canon session edits the page
 →  node docs/canon/build.mjs (the visual pages, and the copies in every game's canon/)
 →  node docs/canon/names-check.mjs  →  node docs/canon/fronts.mjs (each game's CANON.md lists it)
 →  commit and push uma-platform (the canon's history is git's, UC59)

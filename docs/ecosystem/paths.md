@@ -24,7 +24,6 @@
 | Path | What it holds | Who writes it |
 |---|---|---|
 | `uma-platform/docs/canon` | Platform canon tooling and neutral release data. Creative canon is in the sibling uma-canon folder | Uma Story Canon |
-| `uma-platform/docs/canon/pages/calls.md` | Every canon call, UC1 onward, and what to settle next | Uma Story Canon |
 | `uma-platform/docs/canon/roster.json` | The 90 enemy slots every book fills (UC28) | Uma Story Canon |
 | `uma-platform/docs/canon/names.json` | The names register: each name's owner book (UC13) | Uma Story Canon |
 | `uma-platform/docs/ecosystem` | These pages and this register | Uma Story Canon |

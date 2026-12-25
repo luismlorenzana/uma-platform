@@ -1,12 +1,19 @@
-// Fetches and locally caches GameTora's public datasets (ported from uma-racer scripts/data). The cache is keyed by
-// dataset version, so an import always uses the versions GameTora's manifest names and never a stale copy.
+// Fetches and locally caches the provider's public datasets (ported from uma-racer scripts/data). The cache is keyed by
+// dataset version, so an import always uses the versions the provider's manifest names and never a stale copy.
 
 import { mkdir, readFile, readdir, unlink, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const GAMETORA_MANIFEST_URL = 'https://gametora.com/data/manifests/umamusume.json'
-export const GAMETORA_DATA_URL = 'https://gametora.com/data/umamusume'
+function catalogUrl(key: 'UMA_CATALOG_MANIFEST_URL' | 'UMA_CATALOG_DATA_URL'): string {
+  const value = process.env[key]
+  if (!value) throw new Error('Set ' + key + ' before downloading a catalog')
+  const url = new URL(value)
+  if (url.protocol !== 'https:' || url.username || url.password || url.search || url.hash) {
+    throw new Error(key + ' must be an HTTPS URL without credentials, query or fragment')
+  }
+  return url.href.replace(/\/+$/, '')
+}
 export const DATASET_NAMES = [
   'character-cards',
   'characters',
@@ -19,7 +26,7 @@ export const DATASET_NAMES = [
 ] as const
 
 export type DatasetName = (typeof DATASET_NAMES)[number]
-export type GameToraManifest = Record<string, string>
+export type CatalogManifest = Record<string, string>
 
 export interface JsonResponse {
   ok: boolean
@@ -29,7 +36,7 @@ export interface JsonResponse {
 
 export type FetchJson = (url: string) => Promise<JsonResponse>
 
-export interface LoadGameToraOptions {
+export interface LoadCatalogOptions {
   /** Download every dataset again even when its version is cached. */
   refresh?: boolean
   /** Use the last cached manifest and datasets without any network access. */
@@ -38,7 +45,7 @@ export interface LoadGameToraOptions {
   fetcher?: FetchJson
 }
 
-export interface LoadedGameToraData {
+export interface LoadedCatalogData {
   /** The dataset versions used, by dataset name. */
   versions: Record<DatasetName, string>
   datasets: Record<DatasetName, unknown>
@@ -56,19 +63,19 @@ const defaultFetcher: FetchJson = (url) =>
 
 async function fetchJson(url: string, fetcher: FetchJson): Promise<unknown> {
   const response = await fetcher(url)
-  if (!response.ok) throw new Error(`GameTora returned HTTP ${response.status} for ${url}`)
+  if (!response.ok) throw new Error(`Catalog returned HTTP ${response.status} for ${url}`)
   return response.json()
 }
 
-export function parseManifest(value: unknown): GameToraManifest {
+export function parseManifest(value: unknown): CatalogManifest {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    throw new Error('GameTora manifest is not an object')
+    throw new Error('Catalog manifest is not an object')
   }
   const entries = Object.entries(value)
   if (entries.some(([, version]) => typeof version !== 'string' || !SAFE_VERSION.test(version))) {
-    throw new Error('GameTora manifest contains an invalid version')
+    throw new Error('Catalog manifest contains an invalid version')
   }
-  return Object.fromEntries(entries) as GameToraManifest
+  return Object.fromEntries(entries) as CatalogManifest
 }
 
 async function readCached(path: string): Promise<unknown | undefined> {
@@ -90,18 +97,18 @@ async function pruneOlder(cacheDir: string, name: DatasetName, keep: string): Pr
   )
 }
 
-export async function loadSourceCatalog(options: LoadGameToraOptions = {}): Promise<LoadedGameToraData> {
+export async function loadSourceCatalog(options: LoadCatalogOptions = {}): Promise<LoadedCatalogData> {
   const fetcher = options.fetcher ?? defaultFetcher
   const cacheDir = options.cacheDir ?? DEFAULT_CACHE_DIR
   await mkdir(cacheDir, { recursive: true })
 
-  let manifest: GameToraManifest
+  let manifest: CatalogManifest
   if (options.offline) {
     const cached = await readCached(resolve(cacheDir, MANIFEST_CACHE))
-    if (cached === undefined) throw new Error('No cached GameTora manifest; run once without --offline')
+    if (cached === undefined) throw new Error('No cached Catalog manifest; run once without --offline')
     manifest = parseManifest(cached)
   } else {
-    manifest = parseManifest(await fetchJson(GAMETORA_MANIFEST_URL, fetcher))
+    manifest = parseManifest(await fetchJson(catalogUrl('UMA_CATALOG_MANIFEST_URL'), fetcher))
     await writeFile(resolve(cacheDir, MANIFEST_CACHE), JSON.stringify(manifest), 'utf8')
   }
 
@@ -109,7 +116,7 @@ export async function loadSourceCatalog(options: LoadGameToraOptions = {}): Prom
   const entries = await Promise.all(
     DATASET_NAMES.map(async (name) => {
       const version = manifest[name]
-      if (!version) throw new Error(`GameTora manifest is missing ${name}`)
+      if (!version) throw new Error(`Catalog manifest is missing ${name}`)
       const fileName = `${name}.${version}.json`
       const cachePath = resolve(cacheDir, fileName)
       const cached = options.refresh && !options.offline ? undefined : await readCached(cachePath)
@@ -118,7 +125,7 @@ export async function loadSourceCatalog(options: LoadGameToraOptions = {}): Prom
         return [name, cached] as const
       }
       if (options.offline) throw new Error(`${name} ${version} is not cached; run once without --offline`)
-      const dataset = await fetchJson(`${GAMETORA_DATA_URL}/${name}.${version}.json`, fetcher)
+      const dataset = await fetchJson(`${catalogUrl('UMA_CATALOG_DATA_URL')}/${name}.${version}.json`, fetcher)
       await writeFile(cachePath, JSON.stringify(dataset), 'utf8')
       await pruneOlder(cacheDir, name, fileName)
       return [name, dataset] as const
