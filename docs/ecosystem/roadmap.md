@@ -152,6 +152,8 @@ from a run, never from a plan or a pull request:
 6. **Shared limits.** uma-quest is private, so its CI runs on a monthly allowance. GitHub's API allows 5,000 requests an
    hour for everyone together. Check locally first, watch one run at a time (`gh run watch --interval 60`), and never loop
    over `gh`.
+7. **Read only the eight Uma folders, and never commit history** ("Where a session may read" in every CLAUDE.md). The
+   read guard in each folder's `.claude/` enforces both, and its refusal is final (`tools/claude-guard/`).
 7. **Stay inside the workspace.** Read only the Uma folders (the three games, uma-platform, uma-canon, uma-story,
    uma-art-authoring and uma-story-authoring), and leave git history unread. Each repo's CLAUDE.md says so.
 8. **Stop every server you start.** Run the tests for what you changed, and the full suite before a pull request.
