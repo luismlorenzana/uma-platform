@@ -1,7 +1,7 @@
 # How to write her real story · Uma Cyberpunk
 
 > For whoever writes a Heroine's own road. One page, read with [the beat sheet](beat-sheet.md) and the canon's page on
-> [voices](http://127.0.0.1:4327/voice.html). Her road uses the same piece ids, so each finished piece replaces its
+> [voices](http://127.0.0.1:4328/#/voice). Her road uses the same piece ids, so each finished piece replaces its
 > stand-in by itself.
 
 ## Whose voice it is

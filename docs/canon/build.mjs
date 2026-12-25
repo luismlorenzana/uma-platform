@@ -1,6 +1,6 @@
-// Build Platform's canon tooling pages or the local creative workspace.
+// Builds Platform's canon tooling pages. The creative canon is read in the canon viewer (tools/canon-viewer).
 import { mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { page } from '../../scripts/docs/render.mjs'
 import { here } from './content.mjs'
@@ -8,12 +8,6 @@ import { here } from './content.mjs'
 export const PAGES = [
   ['index', 'Workspace'], ['authoring', 'Book workflow'], ['release', 'Release coordination'],
   ['sessions', 'Sessions and paths'],
-]
-
-const creativePages = [
-  ['index', 'Overview'], ['roster', 'Adult Heroine roster'], ['heroines', 'Original authoring'],
-  ['soul', 'The Prism and the player'], ['world', 'World'], ['duality', 'Two halves'], ['bonds', 'Her road'],
-  ['voice', 'Flavor and voice'], ['antagonists', 'Antagonists'], ['combat', 'Combat'], ['names', 'Names'],
 ]
 
 function renderPages(dir, nav, source) {
@@ -35,12 +29,9 @@ export function site() {
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const args = process.argv.slice(2)
-  const workspace = args[0] === '--workspace' && args.length === 2 ? resolve(args[1]) : null
-  if (args.length && !workspace && args.join(' ') !== '--no-copies') {
-    throw new Error('Usage: node docs/canon/build.mjs [--workspace <uma-canon folder>]')
-  }
-  const files = workspace ? renderPages(workspace, creativePages, 'uma-canon') : site()
-  const target = join(workspace ?? here, 'site')
+  if (args.length && args.join(' ') !== '--no-copies') throw new Error('Usage: node docs/canon/build.mjs')
+  const files = site()
+  const target = join(here, 'site')
   mkdirSync(target, { recursive: true })
   for (const [name, text] of files) writeFileSync(join(target, name), text)
   console.log('built ' + (files.size - 1) + ' pages in ' + target)

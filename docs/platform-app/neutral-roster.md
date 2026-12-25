@@ -1,6 +1,6 @@
 # The neutral roster feed
 
-**The feed names the owner's original Uma characters.** Create every character, story, and artwork from scratch for our worlds. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) and canon roster as the source for creative facts.
+**The feed names the owner's original Uma characters.** Create every character, story, and artwork from scratch for our worlds. Use the [current authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story) and canon roster as the source for creative facts.
 
 The feed is the one roster every game, book and album reads. It holds canon names, neutral group labels, soul IDs, the Tier 1–4 placements, directed relationships and each game's party assignments. It never holds catalog names, source pictures or their identifiers.
 

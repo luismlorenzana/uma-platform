@@ -1,12 +1,43 @@
 // Adapted from uma-quest at 47ca16d (apps/web/vite.config.ts): React, Tailwind with uma-kit's theme, the PWA's update
 // prompt and the sign-in config check; without the game's chunk and size reports.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { loadEnv } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 const buildId = (process.env.VITE_APP_BUILD_ID ?? process.env.GITHUB_SHA ?? 'local').slice(0, 12)
+
+// Uma Canon (CN1) frames the canon viewer, the same files the owner's local viewer serves, at /canon-viewer/. They hold
+// no canon: the canon itself is read from /api/canon behind sign-in.
+const repo = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
+const CANON_VIEWER: Record<string, string> = {
+  'index.html': 'tools/canon-viewer/app/index.html',
+  'app/viewer.js': 'tools/canon-viewer/app/viewer.js',
+  'app/viewer.css': 'tools/canon-viewer/app/viewer.css',
+  'render.mjs': 'scripts/docs/render.mjs',
+  'canon.css': 'docs/canon/canon.css',
+}
+const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css' }
+function canonViewer(): Plugin {
+  return {
+    name: 'canon-viewer',
+    configureServer(server) {
+      server.middlewares.use('/canon-viewer/', (req, res, next) => {
+        const name = (req.url ?? '').split(/[?#]/)[0]!.replace(/^\//, '') || 'index.html'
+        const from = CANON_VIEWER[name]
+        if (!from) return next()
+        res.setHeader('Content-Type', `${TYPES[name.split('.').pop()!]}; charset=utf-8`)
+        res.end(readFileSync(repo(from)))
+      })
+    },
+    generateBundle() {
+      for (const [name, from] of Object.entries(CANON_VIEWER)) this.emitFile({ type: 'asset', fileName: `canon-viewer/${name}`, source: readFileSync(repo(from)) })
+    },
+  }
+}
 
 export default defineConfig(({ mode }) => {
   // A production build without the Firebase web config would run signed out and every API call would get a 401
@@ -21,6 +52,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      canonViewer(),
       VitePWA({
         // The kit's "Update ready · Restart" prompt instead of a silent reload (watchAppUpdates in main.tsx).
         registerType: 'prompt',
@@ -45,7 +77,8 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: '/index.html',
           // /__/ is Firebase Hosting's reserved space (the sign-in handler): never answer it with the app shell.
-          navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
+          // The canon viewer is its own page, framed by /canon.
+          navigateFallbackDenylist: [/^\/api\//, /^\/__\//, /^\/canon-viewer\//],
           runtimeCaching: [
             {
               // Master data files are named by hash: cache forever on the device once downloaded.

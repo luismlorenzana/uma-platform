@@ -1,6 +1,6 @@
 # Canon tooling and release data
 
-The creative Uma Story Canon lives in the private sibling workspace **uma-canon**. Start at its README or [open the local reading view](http://127.0.0.1:4327/).
+The creative Uma Story Canon lives in the private sibling workspace **uma-canon**. Start at its README, or read it in the canon viewer: `node tools/canon-viewer/serve.mjs`, then http://127.0.0.1:4328.
 
 Platform holds the neutral roster, identifiers, name and enemy slot registers, and tools used by the books. The existing story checkout link at `content/canon` continues to point to those tools and registers.
 
@@ -14,8 +14,8 @@ Platform holds the neutral roster, identifiers, name and enemy slot registers, a
 | [pages/release.md](pages/release.md) | Release coordination record |
 
 Run `pnpm docs:build` and `pnpm docs:check` after Platform documentation changes.
-Build the creative view with `node docs/canon/build.mjs --workspace ../uma-canon`.
-From this checkout, `node scripts/docs/serve.mjs ../uma-canon/site 4327` starts the local preview.
+`node docs/canon/build.mjs` builds only these Platform pages. The canon viewer is the one reading view of the creative
+canon ([tools/canon-viewer](../../tools/canon-viewer/README.md)).
 
 The book commands remain `node docs/canon/names-check.mjs`, `node docs/canon/fronts.mjs`, `node docs/canon/slices.mjs`,
 `node docs/canon/snapshot.mjs <game> <what>` and `node docs/canon/roster.mjs`. They find the book tree through

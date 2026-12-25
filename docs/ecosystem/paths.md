@@ -89,6 +89,7 @@ Every site asks for the owner's sign-in. The health page names the running commi
 | [uma-platform.web.app/character-art](https://uma-platform.web.app/character-art) | Uma Character Art | — |
 | [uma-platform.web.app/enemy-art](https://uma-platform.web.app/enemy-art) | Uma Enemy Art | — |
 | [uma-platform.web.app/story](https://uma-platform.web.app/story) | Uma Story: the books' review copies (parked, P150) | — |
+| [uma-platform.web.app/canon](https://uma-platform.web.app/canon) | Uma Canon: the creative canon from its bucket, signed in | — |
 
 ## Local ports
 
@@ -96,7 +97,7 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 
 | Address | Launch name | In | What |
 |---|---|---|---|
-| http://127.0.0.1:4327 | `story-canon` | uma-platform | The Uma Story Canon's pages |
+| http://127.0.0.1:4328 | `canon-viewer` | uma-platform | The canon viewer: the uma-canon folder on this machine, read in place |
 | http://127.0.0.1:4401 | `docs` | uma-platform | This docs folder; /ecosystem/site/ is this set |
 | http://127.0.0.1:4402 | `atlas` | uma-platform | The atlas: every screen of the three games, graded, with its picture |
 | http://127.0.0.1:6300 | `life-demo` | uma-platform | The bond half on its own: /next?game=farm&at=new, friends or dating |
@@ -118,6 +119,7 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | `gs://uma-platform-master-data` | `uma-platform-lm` | Master data releases, read by every game | pnpm release:publish |
 | `gs://uma-platform-authoring` | `uma-platform-lm` | Backups: the books' snapshots under authoring/<game>-story/, the canon's under authoring/story-canon/, sprite sources | node docs/canon/snapshot.mjs, pnpm sprites:backup |
 | `gs://uma-platform-content` | `uma-rpg` | The Platform app's data and every published look, portrait and splash | The app, and uma-art-authoring's publish |
+| `gs://uma-platform-content/canon/` | `uma-rpg` | The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it | node tools/canon-viewer/sync.mjs push |
 | `gs://uma-platform-content/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | The owner's roster tool |
 | `gs://uma-farm-content` | `uma-rpg` | The Farm's story releases and art bindings | uma-farm's story publishers |
 | `gs://uma-quest-content` | `uma-rpg` | Quest's campaign releases and keys | uma-quest's tools/story-delivery |
@@ -149,9 +151,12 @@ Run in `uma-platform`.
 
 | Command | What it does |
 |---|---|
-| `node docs/canon/build.mjs` | Builds the Platform canon tooling pages. Use --workspace ../uma-canon to build the creative site |
-| `node docs/canon/names-check.mjs` | Finds a name one book uses and another owns |
-| `node docs/canon/fronts.mjs` | Writes every game's BOOK.json, README.md and CANON.md |
+| `node tools/canon-viewer/sync.mjs pull` | Brings the canon from its bucket into ../uma-canon, made if missing; keeps unpushed edits |
+| `node tools/canon-viewer/sync.mjs push` | Sends uma-canon's changes to its bucket, where Uma Canon reads them |
+| `node tools/canon-viewer/serve.mjs` | The canon viewer on 4328, reading ../uma-canon in place |
+| `node docs/canon/build.mjs` | Builds the Platform canon tooling pages |
+| `node docs/canon/names-check.mjs` | Finds a name one game's canon pages or book use that another game owns, from the Names page |
+| `node docs/canon/fronts.mjs` | Refreshes every game's BOOK.json |
 | `node docs/canon/slices.mjs` | Checks every slice receipt |
 | `node docs/canon/snapshot.mjs <game> <what>` | Packs a book and copies it to the private bucket |
 | `pnpm docs:build` | Builds these pages and the path register's page |

@@ -47,7 +47,7 @@ uma-platform. It never consumes uma-platform.
 
 ### 2.1 Scope
 
-The shared data package defines schemas and release readers. [Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) governs Farm, Quest, and Cyberpunk. Canon supplies original character names and soul IDs. The [neutral roster feed](platform-app/neutral-roster.md) supplies placements; catalog and import adapters stay private.
+The shared data package defines schemas and release readers. [Original authoring](http://127.0.0.1:4328/#/heroines/original-art-and-story) governs Farm, Quest, and Cyberpunk. Canon supplies original character names and soul IDs. The [neutral roster feed](platform-app/neutral-roster.md) supplies placements; catalog and import adapters stay private.
 
 | Set | Catalog family | Holds |
 |---|---|---|

@@ -1,6 +1,6 @@
 // The sub-apps (AP1): each opens at /<id> from its own folder, src/apps/<id>/, with its API under /api/<id>/…, and
 // imports nothing from another sub-app's folder (checked by scripts/check-sub-apps.test.mjs). Home draws a tile for each
-// one registered here, with the numbers its summary returns (AP4). Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1.
+// one registered here, with the numbers its summary returns (AP4). Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1, Uma Canon CN1.
 import type { ComponentType } from 'react'
 import { request } from '../api/client'
 
@@ -56,6 +56,11 @@ export const SUB_APPS: readonly SubApp[] = checkRegistry([
     id: 'look', title: 'Look', blurb: 'The HD-2D look slice on this device: the town square by day, the tavern at night, and the phone test.',
     load: () => import('./look'),
     summary: () => request<SummaryLine[]>('/api/look/summary'),
+  },
+  {
+    id: 'canon', title: 'Uma Canon', blurb: 'The creative canon for all three games: the shared pages and each game’s own.',
+    load: () => import('./canon'),
+    summary: () => request<SummaryLine[]>('/api/canon/summary'),
   },
   {
     id: 'storage', title: 'Storage Report', blurb: 'Cloud storage by universe and purpose, with retained history and daily growth.',

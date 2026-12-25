@@ -5,7 +5,7 @@
 > are in the layout: the Farm and Quest moved at the cleanup, Cyberpunk once the game reported its import (UC43). `BOOK.json` says where every role is today, and
 > `content/README.md` is the map.
 
-Every story packet follows [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story). Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
+Every story packet follows [UC75](http://127.0.0.1:4328/#/heroines/original-art-and-story). Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
 
 ## The short answer
 
@@ -59,8 +59,8 @@ content/
 |---|---|---|
 | **README.md** | The game's front page | Same sections in every game: the book, where it stands, read it, write it, check it, publish it, sync |
 | **BOOK.json** | The map | Every tool reads paths from here, never from memory. It changes when a book moves |
-| **CANON.md** | The book's canon sync list | One row per UC call that the book hasn't carried yet |
-| **canon/** | A copy of these pages | Rebuilt by `node docs/canon/build.mjs` in uma-platform; edit `docs/canon/pages/` there, never the copy |
+| **CANON.md** | Where the book's canon is | The shared pages and the game's own set in uma-canon, read in the canon viewer |
+| **canon/** | The data the Story Sandbox reads | Story notes, duets or backstories; never a copy of the canon's pages |
 | **book/calls.md** | The book's own calls | The book's log, newest last |
 | **book/bibles/** | Prose canon | ChatGPT reads these first; a gate pins them during a run |
 | **book/registers/** | Data | JSON; each book's foes fill `docs/canon/roster.json`'s slots by id |

@@ -1,6 +1,6 @@
 # The Uma Platform app
 
-> Uma Platform is live at https://uma-platform.web.app. Character Art and Enemy Art show approved original work for the authored casts. Follow the [original authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story). See [infrastructure.md](infrastructure.md) and the [visual page](previews/platform-app.html).
+> Uma Platform is live at https://uma-platform.web.app. Character Art and Enemy Art show approved original work for the authored casts. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story). See [infrastructure.md](infrastructure.md) and the [visual page](previews/platform-app.html).
 >
 > It builds on the cloud plan's IN1–IN26 ([uma-rpg's plan](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/cloud/plan.md)),
 > uma-quest's [infrastructure](https://github.com/luismlorenzana/uma-quest/blob/main/docs/technical/infrastructure.md) and
@@ -29,6 +29,7 @@
   | **Uma Character Art** | uma-quest's Album, moved here; then every Uma's chibi sprite sets, support card art and authoring inputs; then her approved looks in other universes, on her own page | CA1–CA3 ✓, CA4 ✓ |
   | **Uma Enemy Art** | The 90 ranked enemies' albums, game by game, apart from Character Art; never a Heroine (AP165) | EA1 ✓ |
   | **Uma Story** | uma-quest's and uma-farm's Story Sandboxes, moved here as three books on one cast: Cast, Quest, Farm ([story.md](story.md)) | US1 ✓ (live); US2–US4 parked, local first (P150) |
+  | **Uma Canon** | The creative canon for all three games, read in the canon viewer, from the canon's bucket folder ([the viewer](../../tools/canon-viewer/README.md#the-hosted-page-uma-canon)) | CN1 ✓ |
   | Uma Quest Art, Uma Farm Art, Uma Platform Art | Each game's and the platform's original assets, drawn from their releases | Later (GA1–GA3) |
   | Publish | Publish from your private authoring | Later (PB1) |
 

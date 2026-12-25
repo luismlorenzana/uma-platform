@@ -4,7 +4,7 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
 
 ## Original authoring
 
-**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. The neutral roster feed names that cast. Use the [current authoring rule](http://127.0.0.1:4327/heroines.html#original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
+**Every character in the Uma roster is an original character conceived by the owner and developed for our games.** Author the roster, stories, and artwork from scratch for Uma. The neutral roster feed names that cast. Use the [current authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story) and neutral canon for all roster, story, and art work. Read dated decisions only when the current guide cites them for the task.
 
 ## Read first
 
