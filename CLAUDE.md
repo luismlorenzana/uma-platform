@@ -1,6 +1,6 @@
 # uma-platform — working notes for Claude
 
-**[Original authoring](http://127.0.0.1:4327/heroines.html#original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. The neutral roster feed names that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
+**[Original authoring](http://127.0.0.1:4328/#/heroines/original-art-and-story) comes first.** The owner is creating every character in the Uma roster from scratch with us. The neutral roster feed names that original cast. Author the characters, stories, and art from current Uma canon and the owner's briefs.
 
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
   art, the sessions and every path; `docs/architecture.md` and `docs/roadmap.md` are the cross-game plan.
@@ -46,7 +46,7 @@ holds for it:
 - **The rebuild (P260, P276):** paused. The work toward one engine continues only when the owner restarts it.
   [The board](docs/ecosystem/program.md) says who owns what; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
   Read both before touching a game, and write only in your track's folders.
-- **The story canon.** Read the private sibling uma-canon workspace or the [local canon site](http://127.0.0.1:4327/). Platform retains the [book tools and neutral feeds](docs/canon/README.md).
+- **The story canon.** Read the private sibling uma-canon workspace in the canon viewer: `node tools/canon-viewer/serve.mjs`, then http://127.0.0.1:4328. Its one cloud copy is `gs://uma-platform-content/canon/`: `node tools/canon-viewer/sync.mjs pull` brings it in (and makes the folder if it's missing), `push` sends a change ([how](tools/canon-viewer/README.md#the-cloud-copy)). Signed in anywhere: https://uma-platform.web.app/canon. Platform retains the [book tools and neutral feeds](docs/canon/README.md).
 - **The two-party release (UC58):** the games' work, tracked in their shared `docs/three-game-ledger.md`. This repo helps
   with packages and master data when a game asks.
 - **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (P127–P129, AP1–AP24): one signed-in

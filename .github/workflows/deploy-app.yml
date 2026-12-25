@@ -15,6 +15,9 @@ on:
       - 'packages/server/**'
       - 'packages/art-library/**'
       - 'packages/stage/**'
+      - 'tools/canon-viewer/app/**'
+      - 'scripts/docs/render.mjs'
+      - 'docs/canon/canon.css'
       - 'pnpm-lock.yaml'
       - 'firebase.json'
       - '.dockerignore'
@@ -122,6 +125,9 @@ jobs:
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/master/channels/v1/latest.json")" = "401"
           # A bad token is a 401, never a 500: Firebase Admin must load inside the image (SH2's first deploy).
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Authorization: Bearer not-a-token' "${{ steps.deploy-api.outputs.url }}/api/master/channels/v1/latest.json")" = "401"
+          # The canon never answers without the owner's sign-in (CN1).
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/canon/manifest")" = "401"
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/canon/file?path=README.md")" = "401"
 
       - name: Deploy web to Firebase Hosting
         run: pnpm dlx firebase-tools@15.22.4 deploy --only hosting:uma-platform --project="${GCP_PROJECT_ID}" --non-interactive
@@ -133,5 +139,7 @@ jobs:
           curl --fail --silent --show-error --retry 12 --retry-delay 5 --retry-all-errors "${HOSTING_URL}/api/health" > /dev/null
           test "$(curl --silent "${HOSTING_URL}/api/health" | python3 -c 'import json,sys; print(json.load(sys.stdin)["build"])')" = "${GITHUB_SHA}"
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${HOSTING_URL}/api/master/channels/v1/latest.json")" = "401"
+          test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${HOSTING_URL}/api/canon/manifest")" = "401"
+          curl --fail --silent --show-error "${HOSTING_URL}/canon-viewer/index.html" | grep -q 'id="doc"'
           # A guard against a site mix-up: the games' own sites still answer.
           curl --fail --silent --show-error https://uma-quest.web.app/api/health > /dev/null

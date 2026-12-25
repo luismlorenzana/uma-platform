@@ -114,14 +114,12 @@
       "port": 4326
     },
     {
-      "name": "story-canon",
+      "name": "canon-viewer",
       "runtimeExecutable": "node",
       "runtimeArgs": [
-        "scripts/docs/serve.mjs",
-        "../uma-canon/site",
-        "4327"
+        "tools/canon-viewer/serve.mjs"
       ],
-      "port": 4327
+      "port": 4328
     },
     {
       "name": "life",

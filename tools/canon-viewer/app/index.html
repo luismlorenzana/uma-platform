@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uma canon</title>
-<link rel="stylesheet" href="/canon.css">
-<link rel="stylesheet" href="/app/viewer.css">
+<link rel="stylesheet" href="canon.css">
+<link rel="stylesheet" href="app/viewer.css">
 </head>
 <body>
-<header class="top"><div class="brand"><a href="#/">Uma canon</a><span class="sub">three games · one cast</span><span class="legend"><i class="farm">Uma Farm</i><i class="quest">Uma Quest</i><i class="cyber">Uma Cyberpunk</i></span></div></header>
+<header class="top"><div class="brand"><a href="#/">Uma canon</a><span class="sub">three games · one cast</span><div id="lens" role="group" aria-label="Show the canon for"></div></div></header>
 <div class="viewer">
 <aside class="side">
 <input id="q" type="search" placeholder="Search the canon  ( / )" autocomplete="off" spellcheck="false" aria-label="Search the canon">
+<div id="chips" role="group" aria-label="Search in" hidden></div>
 <nav id="pages" aria-label="Canon pages"></nav>
 <div id="results" hidden></div>
 </aside>
@@ -19,6 +20,6 @@
 <aside class="toc" id="toc"></aside>
 </div>
 <div id="toast" hidden></div>
-<script type="module" src="/app/viewer.js"></script>
+<script type="module" src="app/viewer.js"></script>
 </body>
 </html>

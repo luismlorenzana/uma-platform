@@ -13,7 +13,8 @@
   they write its packets for ChatGPT and review what comes back.
 - **Every game's folder looks the same:** the front (`README.md`, `BOOK.json`, `CANON.md`, `canon/`), the book in
   `book/`, and everything earlier in `archives/` (UC49).
-- **One shared canon:** `uma-platform/docs/canon/`, linked in the story tree as `content/canon/` (UC59). Each book session reads its game's `CANON.md` before its next packet, and
+- **One shared canon:** the private uma-canon workspace, read in the canon viewer, with one cloud copy that every session
+  pulls and pushes ([a session's copy](#a-sessions-copy-of-the-canon)). Platform's canon tools are linked in the story tree as `content/canon/`. Each book session reads its game's `CANON.md` before its next packet, and
   asks the canon session for any change to the canon.
 - **Roles and review (UC53).** The book session owns bases, structure, gates, authoring packets, and acceptance.
   An independent reviewer examines each new Story scope. The owner decides changes to canon and unresolved creative
@@ -42,14 +43,14 @@ has them all, and the program session can log a canon call when a track needs on
 | What | Where | Who changes it |
 |---|---|---|
 | The cast, the parties, the relationships, the tiers | The roster; its handoff in `content/ranker-handoff/current.json` | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
-| This canon | `uma-platform/docs/canon/pages/*.md`; the visual pages in `docs/canon/site/` (http://127.0.0.1:4327), copied to every game's `canon/` | The canon session, on the owner's word, as a new UC call (UC50) |
+| The creative canon | The private uma-canon workspace: `pages/` and `games/<game>/`, kept in `gs://uma-platform-content/canon/` and read in the canon viewer (http://127.0.0.1:4328) or Uma Canon (https://uma-platform.web.app/canon) | The canon session, on the owner's word, as a new UC call (UC50) |
 | The enemy roster | `docs/canon/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | A UC call; each book fills the slots by id |
-| The names register | `docs/canon/names.json`; the check `names-check.mjs` | The session that coins or renames a name |
+| The names | The Names page's signature lists in uma-canon; `names-check.mjs` reads them, and `docs/canon/names.json` keeps the copy the public checks read | The session that coins or renames a name |
 | The tools | `docs/canon/`: `build.mjs`, `roster.mjs`, `names-check.mjs`, `snapshot.mjs <game or canon> <what>`, `fronts.mjs`, `move.mjs <plan>` | The canon session; every session runs `snapshot.mjs` |
 
 ## Each session's sync items
 
-Before planning, writing, drawing or reviewing a packet, every Story and Art session applies [UC75](http://127.0.0.1:4327/heroines.html#original-art-and-story) to the work and its creative references. Carry this rule in each brief.
+Before planning, writing, drawing or reviewing a packet, every Story and Art session applies [UC75](http://127.0.0.1:4328/#/heroines/original-art-and-story) to the work and its creative references. Carry this rule in each brief.
 
 | Session | Its packet | What it carries |
 |---|---|---|
@@ -57,14 +58,26 @@ Before planning, writing, drawing or reviewing a packet, every Story and Art ses
 | **Uma Quest Story** | One re-sync packet, one big run (UC42) | The 40 parties (40 castles crowned, 10 held as the powers' strongholds); the roster: 250 to 90 under its own ten powers; Queen, Herald, Lieutenant; the Crownbearer and the player rule; the Crownwheel; Vow and the rank perks; the Prism (four beats, one true ending); the Silencing, the Dimmed, the Mistress titles; the bound queens (UC7); the move to `quest/book/`; `names-check.mjs` clean; the notch everywhere; dates, each ending in a night; Heroines (UC44–UC47); every date night Ember, and she makes the move (UC48) |
 | **Uma Cyberpunk Story** | One sync packet (UC43) | Generals to Heralds; the relationship lane (UC37, UC68); the Relay to the Prism (CN31, CN35) with four beats and a true ending; Morale over CN32's edge; Quest's words in E9 and R7; the move to `cyberpunk/book/` after the game's GH6 and GH7 import; officers become Heroines in its docs, and its game's label; dates on Free watches and shore leave, each ending in a night; the notch (UC44–UC47); every date night Ember, and she makes the move, the relationship lane's nights included (UC48) |
 
+## A session's copy of the canon
+
+| Step | How |
+|---|---|
+| **Sign in** | Nothing new: the owner's gcloud sign-in on this machine. The sync scopes gcloud to the `default` configuration and project `uma-rpg` with environment variables, and never changes the active account. If gcloud asks for a sign-in, the owner signs in; a session never does |
+| **Get it** | From uma-platform, `node tools/canon-viewer/sync.mjs pull`: it makes the sibling `uma-canon` folder if it's missing, else brings in what changed |
+| **Before work** | `sync.mjs status`, then `pull`. A pull keeps edits not pushed yet, and stops when a page changed on both sides |
+| **After a change** | `sync.mjs push`. It stops while the bucket has changes this folder doesn't: pull first |
+| **Read it** | The canon viewer on this machine (`node tools/canon-viewer/serve.mjs`, http://127.0.0.1:4328), or Uma Canon anywhere, signed in (https://uma-platform.web.app/canon) |
+| **History** | The bucket keeps every earlier version of each file, and a deleted file for seven days |
+| **Cloud sessions** | No canon: it never leaves the owner's sign-in |
+
 ## How a change to the canon travels
 
 ```
 The owner marks a page  →  the canon session edits the page
-→  node docs/canon/build.mjs (the visual pages, and the copies in every game's canon/)
-→  node docs/canon/names-check.mjs  →  node docs/canon/fronts.mjs (each game's CANON.md lists it)
-→  commit and push uma-platform (the canon's history is git's, UC59)
-→  each book session's next packet carries it
+→  the canon viewer shows it at once
+→  node tools/canon-viewer/sync.mjs push  →  Uma Canon shows it
+→  node docs/canon/names-check.mjs  →  node docs/canon/fronts.mjs (after a book moves)
+→  each book session pulls it (sync.mjs pull), and its next packet carries it
 ```
 
 ## roster notes
