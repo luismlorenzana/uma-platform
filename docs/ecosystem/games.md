@@ -96,7 +96,7 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 |---|---|
 | **The engine**: scenes, saves, packs, the `/next` shell | [contracts](contracts.md) |
 | **Relationships and the calendar**: four visits and one evening a day | [Uma Life's definition](../life/definition.md), [the canon's page](http://127.0.0.1:4328/#/duality/the-shape-of-a-day) |
-| **A stand-in story for any Heroine**, marked on her page until hers lands (UC62) | `packages/stand-in-story` |
+| **A golden default story for any Heroine**, marked on her page until hers lands (UC62) | The roads in `uma-story/golden/` (private), built by `packages/stand-in-story` |
 | **A stand-in picture for every slot** | `packages/stand-in-art` |
 | **What the old games had, and what's worth keeping** | [The atlas](../atlas/README.md) |
 

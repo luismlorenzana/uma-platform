@@ -312,7 +312,7 @@ and when it was played. The one not picked is kept under **Saves**, with the sav
 ```text
 uma-platform/packages/engine          ids, packs, scenes, saves, art resolver, /next shell      (Uma Engine)
 uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page              (Uma Life)
-uma-platform/packages/stand-in-story  the stand-in packs' source and compiler                   (Uma Stand-in Story)
+uma-platform/packages/stand-in-story  the golden packs' format, checker and compiler; the roads: uma-story/golden/ (private)
 uma-platform/packages/stand-in-art    the stand-in pictures' generator                          (Uma Stand-in Art)
 <game>/apps/web/src/next              the new game: its look, words and settings                 (Uma Engine sets it up)
 <game>/apps/web/src/rpg, packages/…   its RPG                                                   (that game's RPG session)

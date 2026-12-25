@@ -5,7 +5,7 @@ import { beats } from '../src/beats.ts'
 import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
 import { GAMES, MOODS, SOUND, type Scene } from '../src/contracts.ts'
 import { DAY_MOODS, NEWS } from '../src/days.ts'
-import { loadRoad } from '../src/load.ts'
+import { hasGolden, loadRoad } from '../src/load.ts'
 import { walk } from '../src/parse.ts'
 import { ALLIES, TOKENS } from '../src/tokens.ts'
 
@@ -17,7 +17,9 @@ it('uses the engine’s own moods, tokens and kinds of sound', () => {
   expect(SOUND_KINDS.every((kind) => SOUND.test(`${kind}/a-name`))).toBe(true)
 })
 
-describe.each(GAMES)('%s', (game) => {
+// The golden roads are private, so these run where the story home is (never in CI).
+if (!hasGolden()) it.skip('plays the golden roads (they live in uma-story/golden, not on this machine)', () => {})
+else describe.each(GAMES)('%s', (game) => {
   const road = loadRoad(game)
   const pieces = packPieces(road, roster)
 

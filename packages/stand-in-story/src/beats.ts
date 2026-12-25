@@ -1,5 +1,5 @@
 // The beat sheet: every piece of a Heroine's road, what it must do for the player, and its length. All three games share
-// this list and nothing else. docs/beat-sheet.md is the version to read; this is the version the checker runs.
+// this list and nothing else. The golden folder's README.md (uma-story/golden/) is the version to read; this is the version the checker runs.
 
 export const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love'] as const
 export type Tier = (typeof TIERS)[number]
