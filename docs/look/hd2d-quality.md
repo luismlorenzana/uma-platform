@@ -1,12 +1,12 @@
 # The look: what AAA HD-2D takes, and how we get there
 
-> **Status: 2026-11-13, research (P157).** The owner likes the gameplay and the HD-2D engine, but the look reads as
+> **Status: 2026-11-13, research.** The owner likes the gameplay and the HD-2D engine, but the look reads as
 > "done by a 12-year-old in 1999". This page answers the owner's questions with sources, audits where the stage and the
 > art stand today, and proposes a way to reach the quality of Octopath Traveler: a measured look-development slice
-> first (LK1), with the owner's eye as the gate. Visual page: [previews/hd2d-quality.html](previews/hd2d-quality.html). **LK1 as built: [previews/lk1-slice.html](previews/lk1-slice.html)** (P161).
+> first (LK1), with the owner's eye as the gate. Visual page: [previews/hd2d-quality.html](previews/hd2d-quality.html). **LK1 as built: [previews/lk1-slice.html](previews/lk1-slice.html)**.
 > Calls are LR1–LR14; the packets still open (LK1, LK2) are [issues](https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart).
 >
-> **2026-11-13, LK0's references are in (P158):** 12 frames, private, turned into [the look bible](bible.md) with the
+> **2026-11-13, LK0's references are in:** 12 frames, private, turned into [the look bible](bible.md) with the
 > look measures' target ranges. The hero scene defaults to a town square by day with a tavern interior at night.
 
 ## The short answer
@@ -52,7 +52,7 @@ The same layers, for uma-stage today (`StageEngine` for uma-quest, `BandStage` f
 | **World lighting** | `MeshLambertMaterial` under a hemisphere light, one sun and four point lights; no shadow maps | No shadows, no ambient occlusion, no light shaping |
 | **Post** | Tilt-shift as a screen-space blur (not by depth) and bloom at threshold 0.86 (nothing but white glows); no tone mapping or grading; the battery saver turns it all off | The post layer does almost nothing |
 | **Atmosphere** | Linear fog; lamp flicker | No particles, light shafts, water surface, wind or ambient motion |
-| **Environment art** | Painted kits (forest, Warrior town) seen top-down and evenly lit; nine kits drawn in code from shapes (P147) | The code-drawn kits are the "1999" look. The painted ones are rich but read as a flat tile map |
+| **Environment art** | Painted kits (forest, Warrior town) seen top-down and evenly lit; nine kits drawn in code from shapes | The code-drawn kits are the "1999" look. The painted ones are rich but read as a flat tile map |
 | **Characters** | Smooth, high-resolution sprites (a 256 px cell) beside environment art at another density and style | Two art styles on one screen |
 | **Quality control** | Technical checks only; looks approved one kit at a time, without references | No one compares the frame with the target |
 
@@ -121,7 +121,7 @@ The fix (LR11–LR13):
 | **CC0 textures and HDRIs** (Poly Haven) | Photoreal: clashes as-is | CC0 | Free | Light probes and reference only |
 | **AI-painted textures** (ChatGPT's images, the local Draw Things lab) | Yes, when held to a style guide | Ours | Free | Textures for re-textured models, trims, decals, at volume |
 | **Blender, scripted by Claude** | Yes: low-poly buildings, roofs, trims, baked ambient occlusion | Ours | Free | Building volume to the kit's grid, at scale |
-| **Code-drawn shapes** (today's kits, P147) | No, for environments | Ours | Free | Interface marks and icons only |
+| **Code-drawn shapes** (today's kits) | No, for environments | Ours | Free | Interface marks and icons only |
 
 **Where it lives (LR10):** licensed source files stay private (`content/authoring/licensed/`, backed up) and reach the
 games only as built kits in master data's private release, as the Uma sprites do, never in git or uma-art. CC0 and
@@ -166,7 +166,7 @@ a scene's first load under about 15 MB, cached after.
 | LR6 | Budgets: 30 fps over ten minutes, about 400 MB of GPU memory and a first load under about 15 MB a scene |
 | LR7 | Three device tiers: High, Medium, Saver |
 | LR8 | The look path is a new, opt-in uma-stage path; today's stage keeps working until each game moves |
-| LR9 | Assets from licensed packs, CC0 models, AI-painted textures and Claude-scripted Blender volume; code-drawn shapes only for interface marks (proposes amending P147 for environments). **Amended by P159:** no paid packs ever; Claude authors the kits from references, with free CC0 kits as reference and raw material |
+| LR9 | No paid asset packs, ever: Claude authors the kits from references, with free CC0 kits as reference and raw material, AI-painted textures and Claude-scripted Blender volume; code-drawn shapes only for interface marks |
 | LR10 | Licensed source files stay private and reach games only through master data's private release; CC0 and our own art may go to uma-art |
 | LR11 | A private reference library of target frames, tagged by scene type, used in every look review |
 | LR12 | Look measures on every capture, compared with the references' ranges: they flag flat images, they don't judge taste |

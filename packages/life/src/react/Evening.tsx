@@ -26,7 +26,7 @@ function Back({ it }: { it: Life }) {
   return <><Street area={areaOf(it.game, 'willowmere')!} part="evening" weather={weatherOn(sky, state.day)} seed={state.seed} game={it.game} /><div className="ul-dusk" aria-hidden /></>
 }
 
-/** Uma Cyberpunk's first night: an old frequency, and somebody using it (UC66). */
+/** Uma Cyberpunk's first night: an old frequency, and somebody using it. */
 function FirstCall({ it, her }: { it: Life; her: HeroineId }) {
   const { act, play, words } = it, moment = useMoments(), first = words.first!
   useEffect(() => { moment('call-in') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, as it comes in

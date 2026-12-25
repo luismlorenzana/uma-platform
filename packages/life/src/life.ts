@@ -11,7 +11,7 @@ import { placeOf } from './today.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
 
 export type VisitKind = 'meet' | 'road' | 'talk' | 'eat' | 'hand' | 'outing' | 'introduce' | 'birthday'
-/** `meet` is Uma Cyberpunk's first night, when she calls back to find out who you were (UC66). */
+/** `meet` is Uma Cyberpunk's first night, when she calls back to find out who you were. */
 export type EveningKind = 'meet' | 'date' | 'out' | 'supper' | 'festival' | 'early'
 
 export interface Plan { day: number; heroine: HeroineId; as: 'date' | 'out' | 'supper'; early?: true }
@@ -119,7 +119,7 @@ export const POCKET = 6
 
 export function bondOf(state: Pick<LifeState, 'bonds'> & Partial<Pick<LifeState, 'cast'>>, heroine: HeroineId): Bond {
   const bond = state.bonds[heroine] ?? STRANGER
-  // Everything reads her through here, so even a save from somewhere else shows a restricted Heroine as a friend (UC68).
+  // Everything reads her through here, so even a save from somewhere else shows a restricted Heroine as a friend.
   return state.cast && isCourtshipRestricted(state.cast, heroine) && bond.tier && !hasTier(COURTSHIP_LIMIT, bond.tier) ? { ...bond, tier: COURTSHIP_LIMIT } : bond
 }
 export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds })
@@ -156,11 +156,11 @@ export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['
   const pace = TUNINGS[game].pace[step]
   const [have, of] = pace.dates ? [bond.dates, pace.dates] : [bond.together, pace.together]
   const done = Math.min(have, of)
-  // In Uma Cyberpunk `friend-2` is when she comes aboard (UC66). Everything after it happens on the ship.
+  // In Uma Cyberpunk `friend-2` is when she comes aboard. Everything after it happens on the ship.
   const waits = game === 'cyberpunk' && !bond.aboard && (entry.waits || STEPS.indexOf(step) > ABOARD) && STEPS.indexOf(step) >= ABOARD ? 'aboard' : bond.evenings < (pace.evenings ?? 0) ? 'evening' : undefined
   return { step, done, of, ready: done >= of && !waits, ...(waits && { waits }) }
 }
-/** In Uma Cyberpunk a five finds each other at its Reunion, so two of them are never on one line before the ship comes (UC66). */
+/** In Uma Cyberpunk a five finds each other at its Reunion, so two of them are never on one line before the ship comes. */
 export const mayMeet = (state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], who: readonly HeroineId[]): boolean =>
   game !== 'cyberpunk' || !who.some((a, i) => who.slice(i + 1).some((b) => state.cast[a]?.party !== undefined && state.cast[a]!.party === state.cast[b]?.party && !bondOf(state, a).aboard && !bondOf(state, b).aboard))
 /** As many of them as can sit together, in order. */
@@ -299,7 +299,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
   return taken({ ...(guest && { guest }) }, guest ? { ...fed, asked: guest } : fed)
 }
 
-/** Both answers move her road on the same (LF14). Only the light differs, and the canon sets that (UC48). */
+/** Both answers move her road on the same (LF14). Only the light differs, and the canon sets that. */
 function answered(state: LifeState, answer: Answer, world: World): LifeState {
   const night = state.evening
   if (night?.as !== 'date' || night.stage === 'done' || night.stage === 'night' || night.stage === 'goodnight') return refuse('Nobody asked.')
@@ -334,7 +334,7 @@ function applyCourtshipLimits(state: LifeState): LifeState {
 const isTier = (word: string): word is Tier => (TIERS as readonly string[]).includes(word)
 const without = (list: readonly string[], one: string): string[] => { const at = list.indexOf(one); return at < 0 ? [...list] : list.filter((_, i) => i !== at) }
 
-/** The bond half's slice of a save. A battle never costs a day, and a day never costs a bond (UC32, UC34). */
+/** The bond half's slice of a save. A battle never costs a day, and a day never costs a bond. */
 export const life: Module<LifeState, LifeCommand> = {
   id: 'life',
   version: 3,
@@ -383,7 +383,7 @@ export const life: Module<LifeState, LifeCommand> = {
         if (!bond.tier) return refuse('You haven’t met yet.')
         if (world.game === 'cyberpunk' && !bond.aboard) return refuse('You can’t pass it down a line. It’ll keep.')
         if (!birthday && bond.gift !== undefined && state.day - bond.gift < TUNINGS[world.game].giftEvery) return refuse('She’s still pleased with the last one.')
-        // A gift never fills her bar (UC34). It gets its moment, and then it's hers.
+        // A gift never fills her bar. It gets its moment, and then it's hers.
         return { state: { ...state, pocket: without(state.pocket, gift), keepsakes: [...state.keepsakes, { gift, to, day: state.day }], bonds: { ...state.bonds, [to]: { ...bond, gift: state.day } }, ...(piece && { heard: { ...state.heard, [piece]: state.day } }) } }
       }
       case 'life/taught': return { state: state.taught.includes(command.word) ? state : { ...state, taught: [...state.taught, command.word] } }
@@ -438,7 +438,7 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
   }
   if (event.again) return next
   if (name === 'opening-1' && !next.first) next = { ...next, first: heroine }
-  // Uma Cyberpunk opens at night: she calls back to find out who you were (UC66).
+  // Uma Cyberpunk opens at night: she calls back to find out who you were.
   if (name.startsWith('opening-') && world.game === 'cyberpunk' && next.day === 1 && next.part === PARTS[0] && !Object.values(next.bonds).some((b) => b.tier)) next = toEvening(next)
   const bond = bondOf(next, heroine)
   let after = bond

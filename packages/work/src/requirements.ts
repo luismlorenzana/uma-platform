@@ -1,4 +1,4 @@
-// Material requirements planning, from uma-rpg (its D126): the standard netting pass over a recipe graph, behind
+// Material requirements planning, from uma-rpg: the standard netting pass over a recipe graph, behind
 // "For your targets" and uma-racer's planner. It knows nothing of Umas or buildings: callers give the end products
 // wanted, each item's recipe and each item's supply, and it returns, for every item reached, what is needed, held,
 // coming and still to start.

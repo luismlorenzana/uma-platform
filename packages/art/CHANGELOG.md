@@ -10,7 +10,7 @@
 
 ### Minor Changes
 
-- 1e8a74c: The items atlas appends uma-farm's ranch goods (F83, P178): `egg`, `milk`, `duck-egg` and `goat-milk` on one row at
+- 1e8a74c: The items atlas appends uma-farm's ranch goods (F83): `egg`, `milk`, `duck-egg` and `goat-milk` on one row at
   y 1216, G1–G4 from the left, `{ kind: 'ranch', line: 'eggs-milk', grade }`. The sheet grows to 320×1248 (366 frames);
   no earlier frame moves.
 
@@ -18,13 +18,13 @@
 
 ### Minor Changes
 
-- ddd1993: Two new families for uma-cyberpunk's cabins (CY14, P164): `cabin-icons` (all 48 furniture, keepsakes and gifts at 64 px, 512×384) and `cabin-room` (the 30 furniture pieces at room size with `mount` and `foot`, 900×642), keyed by the game's item ids.
+- ddd1993: Two new families for uma-cyberpunk's cabins (CY14): `cabin-icons` (all 48 furniture, keepsakes and gifts at 64 px, 512×384) and `cabin-room` (the 30 furniture pieces at room size with `mount` and `foot`, 900×642), keyed by the game's item ids.
 
 ## 2.28.0
 
 ### Minor Changes
 
-- 29d9dd1: uma-quest's eight code-drawn kits (Q32, Q33; P151): four region towns, `kit-town-spellblade`, `kit-town-mage`,
+- 29d9dd1: uma-quest's eight code-drawn kits (Q32, Q33): four region towns, `kit-town-spellblade`, `kit-town-mage`,
   `kit-town-summoner` and `kit-town-healer`, each the Warrior town kit's 32 frames by name, size, foot and blocking in its
   region's look; and four band-1 biomes, `kit-meadow`, `kit-ruins`, `kit-marsh` and `kit-coast`, each the forest kit's roles
   and fight set with its five decorations. One 2048 page each, under 1.1 MB. Every earlier file is unchanged.
@@ -33,8 +33,8 @@
 
 ### Minor Changes
 
-- 675875a: kit-farm, wave 1 (uma-farm F9, P148): 87 original full-colour frames for the HD-2D farm, `kind: "farm"`, drawn by
-  deterministic code (P147). Floors, risers, the plank and plaster sets with their doors (one two columns wide), four roof
+- 675875a: kit-farm, wave 1 (uma-farm F9): 87 original full-colour frames for the HD-2D farm, `kind: "farm"`, drawn by
+  deterministic code. Floors, risers, the plank and plaster sets with their doors (one two columns wide), four roof
   sets, 35 props and mounted pieces, and 15 crop frames, on one 2048 page as uma-stage 0.2's `parseKitAtlas` reads them.
   Every earlier file is unchanged.
 
@@ -42,7 +42,7 @@
 
 ### Minor Changes
 
-- fe20fec: uma-farm F55 (P126): the romance core's pixel art. Sixteen marks append to the `ui` sheet (now 120×380): the new
+- fe20fec: uma-farm F55: the romance core's pixel art. Sixteen marks append to the `ui` sheet (now 120×380): the new
   `homestead` group (`farmhouse`, `house`, 24px), `farm/ring-bench` (24px), the new `hearts` group (`friendship`,
   `romance`, `spouse`, `banked`, `ready`, `evening`, `invitation`, 16px, and `memory-frame`, 48px, a 12px nine-slice) and
   the new `play` group (`cast`, `pick`, `rhythm`, `walk`, `choose`, 16px). Two 48px farmlands places join the buildings
@@ -53,7 +53,7 @@
 
 ### Minor Changes
 
-- f0d119f: uma-farm F25 part A (P126): the farm's M4 pixel art. Ten 16px marks append to the `ui` sheet (now 120×276):
+- f0d119f: uma-farm F25 part A: the farm's M4 pixel art. Ten 16px marks append to the `ui` sheet (now 120×276):
   `currency/gold`, the `farm` group (`seed-packet`, `star`, `heart-bond`, `heart-affinity`, `rank`) and the `season` group
   (`spring`, `summer`, `autumn`, `winter`). Two 48px farmlands places append to the `buildings` sheet (now 288×480):
   `dorm` (with chimney smoke) and `shipping-bin`. Every earlier frame, record and pixel is unchanged.
@@ -140,7 +140,7 @@
 
 ### Minor Changes
 
-- 6fb19db: The Paladin's class emblem (H54, uma-rpg D160). `ui` appends `class/paladin`, 24×24, at (24, 116), the free cell beside
+- 6fb19db: The Paladin's class emblem (H54). `ui` appends `class/paladin`, 24×24, at (24, 116), the free cell beside
   `achievement/crossover`; the sheet stays 120×140 (38 frames). A tall deep-blue tower shield with a gold rim and star
   boss, a sword's hilt rising behind it, told apart from the Cleric's by silhouette. Every earlier frame keeps its place,
   metadata and pixels. No new building: uma-rpg's Paladin Bastion draws the unchanged `knights-bastion`.
@@ -149,7 +149,7 @@
 
 ### Minor Changes
 
-- e3da022: The Rift (H38, uma-rpg D161). `buildings` appends `rift` at (240, 288), 48×48, `anchorY: 44`, on a new `battle` page,
+- e3da022: The Rift (H38). `buildings` appends `rift` at (240, 288), 48×48, `anchorY: 44`, on a new `battle` page,
   with no smoke; the sheet stays 288×336 (42 frames). The `ui` sheet grows from 120×52 to 120×140 (37 frames): four
   16×16 `front/<iron|arcane|duel|horde>` crests at y=52 and eleven 24×24 `achievement/<key>` badges from y=68 (four
   front seals, `rift-conquered`, six titles). Every earlier frame keeps its place, metadata and pixels, including
@@ -213,7 +213,7 @@
 
 ### Minor Changes
 
-- 59a96cd: Append D103's eight armor pieces (Helm, Cuirass, Greaves, Gauntlets, Circlet, Robe, Leggings and Bracers), each in ten grades, to gear rows 26–33. The atlas grows to 320×1088; every existing frame position, material and pixel is unchanged.
+- 59a96cd: Append the eight armor pieces (Helm, Cuirass, Greaves, Gauntlets, Circlet, Robe, Leggings and Bracers), each in ten grades, to gear rows 26–33. The atlas grows to 320×1088; every existing frame position, material and pixel is unchanged.
 
   Garb, Leather Armor, Mail, Plate, Ring and Charm are retired game types, retained at their existing rows for consumers still using their art. Read the index or update the sheet height when adopting the new armor rows. No aliases or removals.
 
@@ -221,7 +221,7 @@
 
 ### Major Changes
 
-- 2183563: Replace the 15-row gear atlas with 26 D86 rows (320×832; 32 px cells, grades 1–10 across). Consumers must update
+- 2183563: Replace the 15-row gear atlas with 26 rows (320×832; 32 px cells, grades 1–10 across). Consumers must update
   their gear row map and sheet height. In zero-based row order:
 
   - 0–4: greatsword, axe, lance, bow, katana.
@@ -239,7 +239,7 @@
 ### Minor Changes
 
 - 7c6ca50: Add the `fx` atlas family: 60 original 32×32 frames, four target-local hit poses and two idle familiar poses for
-  each of Greatsword, Axe, Lance, Bow, Katana, Fire, Ice, Lightning, Light and Dark. Element colours match D86.
+  each of Greatsword, Axe, Lance, Bow, Katana, Fire, Ice, Lightning, Light and Dark. Element colours match.
 
   Frame ids are `hit/<kind>-0…3` and `familiar/<kind>-0…1`. The JSON includes kind, group, frame number and centre
   anchors (16,16); all object outlines stay inside their cutout, with bounded glow. Final hit poses remain readable
@@ -262,4 +262,4 @@
 
 ### Minor Changes
 
-- 11ca2de: Dish, gear, Hub building and Hub terrain atlases (P38).
+- 11ca2de: Dish, gear, Hub building and Hub terrain atlases.

@@ -25,7 +25,7 @@ export const outfitIconUrl = (outfit: Pick<Outfit, 'id' | 'characterId'>): strin
 export const outfitPortraitUrl = (outfit: Pick<Outfit, 'id' | 'characterId'>): string =>
   `${sourceRoot('UMA_CATALOG_IMAGES_URL')}/characters/chara_stand_${outfit.characterId}_${outfit.id}.png`
 
-/** The full-body 3D render, head to toe (768 × 1024, transparent): the provider's "3D model (static)" (P137). */
+/** The full-body 3D render, head to toe (768 × 1024, transparent): the provider's "3D model (static)". */
 export const outfitRenderUrl = (outfitId: number): string => `${sourceRoot('UMA_CATALOG_MEDIA_URL')}/characters/render/trainee/idle/${outfitId}.png`
 
 /** A chibi by outfit id. Pose `a` is the original's `0010`, `b` its `0011`, as on the wiki. */

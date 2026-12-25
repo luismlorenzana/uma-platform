@@ -45,7 +45,7 @@ describe('the roster from the tier plan', () => {
     expect(enemies.map((enemy) => enemy.id)).toEqual([...enemies.map((enemy) => enemy.id)].sort((a, b) => a - b))
   })
 
-  it('refuses a plan without enemy boards, so the released set is never emptied (UC60)', () => {
+  it('refuses a plan without enemy boards, so the released set is never emptied', () => {
     expect(() => rosterFromPlan({ boards: [{ id: 'umas', order: [unit('uma-1', 'T1', 1)] }] }, emptyLedger())).toThrow(/no enemy boards/)
   })
 

@@ -68,7 +68,7 @@ on separate clocks. Ground battles use rigs, Tech and Charge; sorties are fought
 
 | | |
 |---|---|
-| **Live content** | The synced edition (UC43): 40 parties, 600 dates, 200 personal nights, 200 perks, five Prism chapters |
+| **Live content** | The synced edition: 40 parties, 600 dates, 200 personal nights, 200 perks, five Prism chapters |
 | **The older game** | The ranked four-act campaign keeps its own book, entry and save |
 | **Its saves** | One canonical profile per Captain, pinned to its book, on the device and in the cloud |
 | **Packages it pins** | uma-art 2.29.0, uma-data 1.12.0, uma-kit 0.19.0, uma-server 0.2.0, uma-stage 0.10.0, uma-work 0.1.0 |
@@ -79,7 +79,7 @@ on separate clocks. Ground battles use rigs, Tech and Charge; sorties are fought
 
 ## The new editions
 
-The shared-engine rebuild (P260) picked up again on 25 December ([roadmap](roadmap.md)). Its plan calls for one engine, a shared relationship
+The shared-engine rebuild picked up again on 25 December ([roadmap](roadmap.md)). Its plan calls for one engine, a shared relationship
 model and a separate RPG for each game. See each game's RPG definition for its development entry point.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
@@ -95,7 +95,7 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 |---|---|
 | **The engine**: scenes, saves, packs, the `/next` shell | [contracts](contracts.md) |
 | **Relationships and the calendar**: four visits and one evening a day | [Uma Life's definition](../life/definition.md), [the canon's page](http://127.0.0.1:4328/#/duality/the-shape-of-a-day) |
-| **A golden default story for any Heroine**, marked on her page until hers lands (UC62) | The roads in `uma-story/golden/` (private), built by `packages/stand-in-story` |
+| **A golden default story for any Heroine**, marked on her page until hers lands | The roads in `uma-story/golden/` (private), built by `packages/stand-in-story` |
 | **A stand-in picture for every slot** | `packages/stand-in-art` |
 | **What the old games had, and what's worth keeping** | [The atlas](../atlas/README.md) |
 
@@ -103,9 +103,9 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 
 | Shared | How |
 |---|---|
-| **The road with a heroine** | Met, Friend, Trusted, Dating, True Love, then her ending: the same five names and meanings (UC55, [her road](http://127.0.0.1:4328/#/bonds)) |
-| **Two entries to her chapter** | **Chapters → Party → Heroine**, and her own page under **Heroines** (UC54) |
-| **Two clocks** | Dates and nights spend the bond half's time; battles never do (UC32, UC33) |
+| **The road with a heroine** | Met, Friend, Trusted, Dating, True Love, then her ending: the same five names and meanings ([her road](http://127.0.0.1:4328/#/bonds)) |
+| **Two entries to her chapter** | **Chapters → Party → Heroine**, and her own page under **Heroines** |
+| **Two clocks** | Dates and nights spend the bond half's time; battles never do |
 | **Save rule** | A save keeps the story release it started on. A new release is taken up only at an idle point, and only when it declares that save's release as its predecessor |
 | **Sign-in** | One account, checked by every API but the health page |
 | **The app's shell and dialogue** | uma-kit and uma-stage, from this repo |

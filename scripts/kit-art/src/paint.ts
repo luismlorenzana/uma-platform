@@ -1,4 +1,4 @@
-// The kit painter (P147): a float RGBA canvas that fills signed-distance shapes with antialiased edges, in layers, the
+// The kit painter: a float RGBA canvas that fills signed-distance shapes with antialiased edges, in layers, the
 // way a painter builds a frame: a base, then shading and light only inside what's there (`atop`), then details. Light
 // comes from the top front-left (format.md §10). Deterministic: plain arithmetic, no platform rasteriser. Pure.
 import { clamp01, type RGB, type RGBA } from './color.js'

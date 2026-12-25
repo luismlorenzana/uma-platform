@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Tier marks follow the eligibility of the current portrayal (UC68).
+// Tier marks follow the eligibility of the current portrayal.
 import 'fake-indexeddb/auto'
 import type { Game, Tier } from '@luismlorenzana/uma-engine'
 import { NextApp } from '@luismlorenzana/uma-engine/react'

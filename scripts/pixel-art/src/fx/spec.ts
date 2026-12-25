@@ -1,4 +1,4 @@
-// Ten damage kinds in uma-rpg packages/domain/src/rpg/kinds.ts (D86); element colours in battle/labels.tsx.
+// Ten damage kinds in uma-rpg packages/domain/src/rpg/kinds.ts; element colours in battle/labels.tsx.
 export const KINDS = ['greatsword', 'axe', 'lance', 'bow', 'katana', 'fire', 'ice', 'lightning', 'light', 'dark'] as const
 export type Kind = (typeof KINDS)[number]
 export const COLORS: Record<Kind, string> = {

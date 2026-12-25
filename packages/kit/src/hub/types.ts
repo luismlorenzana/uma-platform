@@ -1,4 +1,4 @@
-// The Hub's shapes (P48): what a game tells the kit about its pages and places. The places and pages themselves stay in
+// The Hub's shapes: what a game tells the kit about its pages and places. The places and pages themselves stay in
 // each game; these are only their shapes.
 import type { Palette } from './palettes.js'
 

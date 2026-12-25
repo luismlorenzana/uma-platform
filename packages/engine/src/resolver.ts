@@ -13,7 +13,7 @@ export function nearest(slot: ArtSlot): ArtSlot[] {
   return tries.filter((t) => { const key = artKey(t); return !seen.has(key) && !!seen.add(key) })
 }
 
-/** What a friend may be drawn wearing, and the moments she may be drawn in. Nothing else is ever asked for (UC68). */
+/** What a friend may be drawn wearing, and the moments she may be drawn in. Nothing else is ever asked for. */
 const FRIEND_LOOKS = new Set(['spring', 'summer', 'fall', 'winter', 'workwear', 'combat', 'awakened', 'pilot'])
 const FRIEND_MOMENTS = /^(?:met|gathering|opening-\d+|friend-\d+|trusted|strike|lost|festival|birthday|season-\d+)$/
 /** A battler's or a walker's `look` can also be a pose, alone or after an outfit: `combat/hit`. */

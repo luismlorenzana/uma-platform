@@ -1,6 +1,6 @@
 # Q15 Warrior town kit
 
-32 original full-colour assets for uma-quest's stone-and-timber Warrior town, following P97 and its
+32 original full-colour assets for uma-quest's stone-and-timber Warrior town, and its
 [kit contract](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md).
 Built-in imagegen authored 33 masters in 3,455.030 summed seconds (calls overlap): 32 first passes and one door
 correction. `door-v1.png` is retained as unused provenance; `door-v2.png` is the selected full-height door column.

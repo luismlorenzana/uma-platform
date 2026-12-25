@@ -1,4 +1,4 @@
-// D103's paired slots. Shared anchors/footprints make the slot readable; material and construction distinguish the kind.
+// The paired slots. Shared anchors/footprints make the slot readable; material and construction distinguish the kind.
 import { Mask, shadeDome } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'
 import { gemOf, glowPixels, jewel, legendaryHalo } from './fittings.ts'

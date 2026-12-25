@@ -1,4 +1,4 @@
-// A row of two to four tabs at 44 pt (uma-racer's `ui/Tabs`, its T138; P48): a sunken track with the chosen tab raised.
+// A row of two to four tabs at 44 pt (uma-racer's `ui/Tabs`, its T138): a sunken track with the chosen tab raised.
 // Selection moves by a CSS transition on the raised face, never a spring.
 export function Tabs<T extends string>({ options, value, onChange, label, className = '' }: {
   options: readonly { readonly value: T; readonly label: string }[]

@@ -1,4 +1,4 @@
-// The app's frame (sibling plan Phase 0 and A2; P48): the top bar, the page between, the bottom bar in the thumb zone.
+// The app's frame (sibling plan Phase 0 and A2): the top bar, the page between, the bottom bar in the thumb zone.
 // A fixed full-screen box, not `h-dvh`: in a Home Screen app with a translucent status bar, iOS can report the dynamic
 // viewport a status bar short, which left an empty band under the bottom bar on an iPhone 15. A full-screen flow (a
 // fight, a race, a ceremony) passes `fullScreen` and the bars go.

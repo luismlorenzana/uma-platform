@@ -8,7 +8,7 @@
 ## The short answer
 
 - **Two kinds of art, two makers.** ChatGPT draws every character: looks, faces, splashes, character sprites, enemies.
-  Claude draws everything else in code, here: pixel art and the HD-2D kits (P126, P147).
+  Claude draws everything else in code, here: pixel art and the HD-2D kits.
 - **One checkout for character art:** `uma-art-authoring`. Its code and guides are in git, public; the art is in its
   git-ignored `content/`, on the U: drive.
 - **One original roster:** the canon's 200 Heroines, shared by the three games. The [neutral roster feed](../platform-app/neutral-roster.md) supplies their placements. Get the soul ID for album paths, keys and bindings, and the display name for gallery labels, from the [canon roster](../canon/heroines.json). Use the owner's original Uma designs and follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
@@ -90,7 +90,7 @@ Spring is then the base for its other looks.
 
 ## How a picture is made and approved
 
-Every picture follows [UC75](http://127.0.0.1:4328/#/heroines/original-art-and-story). Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
+Every picture follows. Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
 
 ```text
 the owner moves someone in the roster
@@ -149,4 +149,4 @@ master data.
 - Put character art in git, in `uma-art`, or at a public address.
 - Publish without the owner's word, even when every picture is approved.
 - Copy `character-art`, `character-universes` or `splash-art` to a bucket by hand. They live on this machine only
-  (P165, P177).
+ .

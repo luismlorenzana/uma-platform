@@ -312,7 +312,7 @@ describe('her road', () => {
     expect(bondOf(upgraded, 'actor-0').tier).toBe('trusted')
   })
 
-  describe('current relationship eligibility (UC68)', () => {
+  describe('current relationship eligibility', () => {
     const restricted = ['restricted-actor']
     for (const which of GAMES) it.each(restricted)(`${which}: %s cannot advance past Trusted through a pack, scene, or save`, (her) => {
       // The worst case: the cast marks her as restricted, but the pack and old save contain courtship.

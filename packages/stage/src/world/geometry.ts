@@ -22,11 +22,11 @@ export interface WorldGeometry {
 }
 
 const STEPS = 4
-/** A front wall's height when cut away (D18): a kerb, a quarter of a level. */
+/** A front wall's height when cut away: a kerb, a quarter of a level. */
 export const KERB = 0.25
 
 /** A wall at the south edge of walkable ground, which would hide what stands behind it from the 35° camera, is cut down to
- * a kerb (D18): its south side isn't walkable, and walkable ground lies just north of it (through at most two more walls,
+ * a kerb: its south side isn't walkable, and walkable ground lies just north of it (through at most two more walls,
  * the flanks of a corridor leaving the room). Pillars, with ground on both sides, and back walls stay full height. */
 export function isFrontWall(g: Grid, x: number, z: number): boolean {
   if (g.kind(x, z) !== 'wall' || g.walkable(x, z + 1)) return false

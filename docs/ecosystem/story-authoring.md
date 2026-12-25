@@ -1,8 +1,8 @@
 # Story authoring
 
 > **Status: 25 December 2026, the story's home.** The three books, where they live, and how a line of story gets from a
-> packet to a phone. The layout and slice rules are canon ([authoring](../canon/pages/authoring.md): UC39, UC40, UC49,
-> UC52); this page is the working guide. Every current path is in each game's `BOOK.json`.
+> packet to a phone. The layout and slice rules are canon ([authoring](../canon/pages/authoring.md):,
+>); this page is the working guide. Every current path is in each game's `BOOK.json`.
 
 ## The short answer
 
@@ -76,7 +76,7 @@ text and registers (it reads the books through the old path, which links to the 
 
 ## How a packet runs
 
-Every brief and review applies [UC75](http://127.0.0.1:4328/#/heroines/original-art-and-story). Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
+Every brief and review applies. Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
 
 ```text
 the owner says what they want
@@ -90,7 +90,7 @@ the owner says what they want
 
 - **One big run, never a relay of small ones.** The packet says how to resume, so a new ChatGPT session can pick it up.
 - **A gate passing means the shapes are right.** Someone still reads the prose.
-- **The author never gives the only verdict on their own addition** (UC53). An independent reviewer can be a person or an
+- **The author never gives the only verdict on their own addition**. An independent reviewer can be a person or an
   agent; the book's session issues the receipt.
 - **A held packet names its blockers** in `review-<what>.md`, and says what is already accepted so nobody rewrites it.
 
@@ -104,7 +104,7 @@ the owner says what they want
 | **Voice** | No repeated openings, closings or gestures across a wave; caps on overused words |
 | **Locks** | No accepted piece changed since its receipt |
 
-## Slices and receipts (UC52)
+## Slices and receipts
 
 A game can ship part of a book before the whole is done, on a **slice receipt**: `book/kit/slices/<id>.json`.
 
@@ -136,7 +136,7 @@ Quest and Cyberpunk use their current edition importers. Farm uses Lanternwell d
 
 ## How a game reads the canon
 
-Each game repo has a git-ignored link, `content/story-authoring/`, to its book's folder in the home, `../uma-story/books/<game>/` (UC51).
+Each game repo has a git-ignored link, `content/story-authoring/`, to its book's folder in the home, `../uma-story/books/<game>/`.
 
 | Open | To find |
 |---|---|
@@ -144,7 +144,7 @@ Each game repo has a git-ignored link, `content/story-authoring/`, to its book's
 | `content/story-authoring/BOOK.json` | Where everything is |
 | [The canon viewer](http://127.0.0.1:4328/) | The creative canon, as pages |
 
-Code and commits cite calls by id (UC57, not its words). uma-farm and uma-cyberpunk are public.
+Code and commits cite calls by id (not its words). uma-farm and uma-cyberpunk are public.
 
 ## Never
 

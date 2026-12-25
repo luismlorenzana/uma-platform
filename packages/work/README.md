@@ -1,6 +1,6 @@
 # @luismlorenzana/uma-work
 
-The work engine both Uma games run (uma-platform SC1, P53). One job is the same code in uma-rpg and uma-racer: 1–10
+The work engine both Uma games run (uma-platform SC1). One job is the same code in uma-rpg and uma-racer: 1–10
 items one after another, a queue of 3, Collect part-way, Recall, Repeat, 30-minute Speed Tickets and Finish, and
 building levels that add slots and speed. Each game keeps its content (what is gathered and made), its levels and its
 economy, and plugs them in through `WorkEnv`.

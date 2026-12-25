@@ -1,4 +1,4 @@
-// Builds the ecosystem docs' visual pages (P256): docs/ecosystem/*.md → docs/ecosystem/site/*.html, and paths.md from
+// Builds the ecosystem docs' visual pages: docs/ecosystem/*.md → docs/ecosystem/site/*.html, and paths.md from
 // paths.json, the register of every repo, folder, link, port, bucket and command.
 //   pnpm docs:build           writes the pages and rebuilds the canon's site too
 // Run it after an edit and commit both; scripts/docs/docs.test.mjs fails when a page is behind its source.

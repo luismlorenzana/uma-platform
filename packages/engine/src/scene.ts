@@ -71,7 +71,7 @@ export interface Foe { slot: FoeSlot; name: string; title?: string; text?: strin
 export interface DateCard {
   title: string
   place: PlaceId | 'here'
-  /** Fits any day and any place. Every Heroine has at least one (UC57). */
+  /** Fits any day and any place. Every Heroine has at least one. */
   anyDay?: true
   seasons?: number[]
   /** A date at her work. */

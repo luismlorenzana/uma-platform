@@ -3,9 +3,9 @@ import { bounds, handDistance, haze, smallClusters } from './pixels.js'
 
 export const BATTLE_COUNTS = { idle: 4, run: 6, hop: 2, swing: 6, thrust: 5, shoot: 5, cast: 6, guard: 3, hurt: 2, down: 3, victory: 6, limit: 4, walk: 6, turnaround: 4 }
 export const EMOTE_COUNTS = { nod: 3, surprise: 2, laugh: 3, sad: 2, angry: 2, wave: 4 }
-/** The field set walks and runs in all four facings; left is drawn to match the left turnaround still (P105). */
+/** The field set walks and runs in all four facings; left is drawn to match the left turnaround still. */
 export const FIELD_COUNTS = Object.fromEntries(['front', 'back', 'right', 'left'].flatMap(v => [['walk-' + v, 6], ['run-' + v, 6]])) as Record<string, number>
-/** Townsfolk walk in the four field facings; `walk-left` replaced the battle `walk` (P105). */
+/** Townsfolk walk in the four field facings; `walk-left` replaced the battle `walk`. */
 export const profileCounts = (profile: string, coverage?: string): Record<string, number> => profile === 'townsfolk'
   ? { idle: 1, turnaround: 4, 'walk-front': 6, 'walk-back': 6, 'walk-right': 6, 'walk-left': 6, ...EMOTE_COUNTS }
   : coverage === 'battle' ? BATTLE_COUNTS : { ...BATTLE_COUNTS, ...FIELD_COUNTS, weary: 4, ...EMOTE_COUNTS }
@@ -14,7 +14,7 @@ export const profileTotals = (profile: string, coverage?: string): { frames: num
   frames: Object.values(profileCounts(profile, coverage)).reduce((n, v) => n + v, 0),
   faces: profile === 'townsfolk' ? 2 : coverage === 'battle' ? 6 : 7,
 })
-/** The catalog's actions a set doesn't have yet, e.g. a set drawn before P105 lacks `walk-left` and `run-left`. */
+/** The catalog's actions a set doesn't have yet, e.g. a set drawn before the left walks lacks `walk-left` and `run-left`. */
 export const missingActions = (profile: string, actions: Record<string, unknown>, coverage?: string): string[] =>
   Object.keys(profileCounts(profile, coverage)).filter(name => !(name in actions))
 export interface CheckContext {

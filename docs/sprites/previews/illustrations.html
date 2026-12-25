@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Illustrations Family</title>
-<!-- The illustrations family (docs/sprites/illustrations.md, P176) on one page: what a character has, the moments, the
+<!-- The illustrations family (docs/sprites/illustrations.md) on one page: what a character has, the moments, the
      release files and their encoding, the checks, and the path from the art pipeline to a game. Self-contained, uma-kit's
      tokens, light and dark. No character art: the scenes are named by moment and id only. -->
 <style>
@@ -101,7 +101,7 @@
   <h1>Illustrations: the family</h1>
   <p>An Uma's full-screen scene illustrations, each tied to a story moment, as a private master data family that a game
     reads by character id. The doc is <a href="../illustrations.md">illustrations.md</a>, beside
-    <a href="../dialogue-portraits.md">dialogue-portraits.md</a>; the decision is P176 (uma-farm F84). This page shows no
+    <a href="../dialogue-portraits.md">dialogue-portraits.md</a> (uma-farm F84). This page shows no
     character art: scenes appear by moment and id.</p>
   <nav>
     <a href="#has">What she has</a>
@@ -198,7 +198,7 @@ files/art/illustrations/1068-&lt;scene&gt;.&lt;hash16&gt;.webp</pre>
   <section class="card" id="path">
     <h2>How they get there</h2>
     <div class="steps">
-      <div class="step"><b>1. Approved and pushed</b>ChatGPT's scenes, owner-approved; the push adds each to the universe's index as <code>kind: "splash"</code> (P175).<code>pnpm art:push farm-life</code></div>
+      <div class="step"><b>1. Approved and pushed</b>ChatGPT's scenes, owner-approved; the push adds each to the universe's index as <code>kind: "splash"</code>.<code>pnpm art:push farm-life</code></div>
       <div class="step"><b>2. Moments named</b>Each scene's moment from the game's request, in the private map.<code>content/authoring/illustrations/farm-life.json</code></div>
       <div class="step"><b>3. Packed</b>Fetches the index and the splash PNGs, matches her by name, checks and encodes each.<code>pnpm illustrations:pack</code></div>
       <div class="step"><b>4. Candidate</b>Latest plus the family, every other file carried byte for byte.<code>pnpm release:publish -- --illustrations-only</code></div>
@@ -211,10 +211,10 @@ files/art/illustrations/1068-&lt;scene&gt;.&lt;hash16&gt;.webp</pre>
   <section class="card" id="calls">
     <h2>The calls</h2>
     <div class="scroll"><table>
-      <tr><th>Id</th><th>Call</th></tr>
-      <tr><td class="id">P176</td><td>The illustrations family: per character by id, scenes in order, each with its moment; lossy WebP q92 with a 38 dB floor; moments from a private map; one publish planner for both per-character families</td></tr>
-      <tr><td class="id">P175</td><td>The first Uma's 9 splash scenes are published to Uma Character Art as their own kind</td></tr>
-      <tr><td class="id">P170</td><td>The dialogue portraits family, the pattern this one follows</td></tr>
+      <tr><th>What holds</th></tr>
+      <tr><td>The illustrations family: per character by id, scenes in order, each with its moment; lossy WebP q92 with a 38 dB floor; moments from a private map; one publish planner for both per-character families</td></tr>
+      <tr><td>The first Uma's 9 splash scenes are published to Uma Character Art as their own kind</td></tr>
+      <tr><td>The dialogue portraits family, the pattern this one follows</td></tr>
     </table></div>
   </section>
 </main>

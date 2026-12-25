@@ -1,4 +1,4 @@
-// The quick look as a side panel (uma-rpg's OverlayHost as uma-racer refined it; P48): it slides in from the right over
+// The quick look as a side panel (uma-rpg's OverlayHost as uma-racer refined it): it slides in from the right over
 // 88% of the screen with the Hub dimmed behind, shows the place's quick look and **Enter {place}**, which replaces the
 // panel with the place's page so Back returns to the map. A swipe right, a tap on the dimmed Hub, Escape, the close
 // button or Back closes it; focus stays inside and goes back where it was. Content that opens its own sheet inside the

@@ -1,6 +1,6 @@
 # pixel-art
 
-Draws the Uma games' original pixel art from code: no dependencies, no hand-edited image files (architecture §5, P35).
+Draws the Uma games' original pixel art from code: no dependencies, no hand-edited image files (architecture §5).
 
 ```bash
 pnpm art:draw
@@ -31,7 +31,7 @@ use it.
 
 ## The cabins' furniture, keepsakes and gifts (uma-cyberpunk CY14)
 
-`cabins/` draws uma-cyberpunk's 48 cabin items (P164) as two new families, keyed by the game's item ids:
+`cabins/` draws uma-cyberpunk's 48 cabin items as two new families, keyed by the game's item ids:
 `cabin-icons` (all 48 at 64 px) and `cabin-room` (the 30 furniture pieces at room size for its 640 × 360 diorama).
 `cabins/items.ts` copies the game's item table (ids, names, slots, styles, `DECOR_COLORS`) from uma-cyberpunk's
 `packages/domain/src/cabins/items.ts` at 891e50e. Original prop art: no Uma, no person, no master data.
@@ -180,7 +180,7 @@ silhouette, and the nine-slice. `ui/build.ts` writes `farm-romance-marks-{1x,2x,
 
 ## The farm's M4 marks and places (uma-farm F25 part A, 2.25.0)
 
-The first packet drawn by Claude under P126. `ui/farm.ts` paints ten native 16px marks: the farm's gold (a coin stack
+The first packet drawn by Claude. `ui/farm.ts` paints ten native 16px marks: the farm's gold (a coin stack
 with a loose coin, so its silhouette differs from Prize Money's coin face), a seed-packet badge sized to sit on a 32px
 crop icon's bottom-right quarter, a quality star, the bond (two hearts parted by a dark seam) and affinity (one heart with
 a sparkle) hearts, the Farm Rank rosette, and the four seasons (a notched five-petal blossom, a sun, a tilted maple
@@ -290,7 +290,7 @@ H11's five; `paladin-emblems-{1x,2x,4x}.png` shows all six on white and dark chi
 freeze every 2.11.0 `ui` frame (the new cell zeroed) and `knights-bastion`, and check the new frame's place, painter,
 corners, and a silhouette that differs from each of the five in at least a quarter of their combined pixels.
 
-## D103 armor (H27)
+## Armor (H27)
 
 `src/gear/armor-pieces.ts` adds paired head/body/legs/arms pieces to rows 26–33, after `orb-dark`. Do not edit or
 remove the first 26 rows. `legacy-2.0.0.json` pins their exact RGBA and frame metadata hashes from the published
@@ -300,7 +300,7 @@ The 2× `gear-armor-d103.png` comparison places new rows at left, retained Garb/
 `gear-armor-d103-1x.png` checks all eighty additions at native size. Full `gear.png` / `gear-1x.png` / `gear.html`
 also include them. Material ladders and shared lighting/outline/shadow helpers are unchanged.
 
-## D124 feet and defensive accessories (H28)
+## Feet and defensive accessories (H28)
 
 `src/gear/d124.ts` appends rows 34–45: Boots, Slippers, five Talismans and five Amulets, ten grades each. Boots are
 plated sabatons; Slippers use the same staggered pair footprint in cloth with grade-gem trim. Every defensive
@@ -346,7 +346,7 @@ nineteen frames after H06's 310, preserving every original frame. The build chec
 
 ## Battle effects
 
-`src/fx/build.ts` adds the `fx` family: four 32 px hit poses and two familiar poses for each of the ten D86 kinds.
+`src/fx/build.ts` adds the `fx` family: four 32 px hit poses and two familiar poses for each of the ten kinds.
 The frame list in `src/fx/spec.ts` is the build contract. Impacts keep their object pixels inside the cutout; the
 last pose is readable without motion. Familiars use two bob/flap/tail poses and bounded glow, in the same house style.
 
@@ -396,7 +396,7 @@ at least 90% mirrored silhouette overlap and 60% visibly recoloured opaque pixel
 
 ## Base class families (H138, 2.18.0)
 
-RPG D259 retires CV33's plain hollow rule. `baseClassEmblem` redraws exactly the five Tier 0 cells at y=140:
+The Tier 0 family names retire CV33's plain hollow rule. `baseClassEmblem` redraws exactly the five Tier 0 cells at y=140:
 Warrior's orange Greatsword, purple Axe and green Lance fan from one foot; Spellblade's upright blade carries a
 small pale familiar and violet guard; Healer's rose-white heart sits under a gold halo; Summoner's open tome
 carries the same familiar as the Tier 1 Summoners; Mage's Fire / Ice / Lightning triangle uses the shared 7px glyphs

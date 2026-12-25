@@ -1,6 +1,6 @@
 import type { Words } from './index.js'
 
-// Uma Cyberpunk: an open channel, and a ship's log with no sense of humour (UC61).
+// Uma Cyberpunk: an open channel, and a ship's log with no sense of humour.
 export const cyberpunk: Words = {
   office: 'Captain',
   bar: 'Morale',

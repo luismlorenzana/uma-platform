@@ -93,7 +93,7 @@ const order = () => {
   const has = (id) => pieces[id]
   const all = (id) => range(id, 12).filter(has)
   const date = (n) => [`date/${n}`, `date/${n}/invite`, `date/${n}/night`, `date/${n}/morning`, `date/${n}/not-tonight`]
-  // Uma Cyberpunk: the pieces on her channel come before the ship reaches her, the rest after (UC66).
+  // Uma Cyberpunk: the pieces on her channel come before the ship reaches her, the rest after.
   const channel = (id) => all(id).filter((one) => has(one).place === 'channel'), aboard = (id) => all(id).filter((one) => has(one).place !== 'channel')
   const early = game === 'cyberpunk' ? ['met', ...channel('talk/met'), 'meal/1', 'friend-1', 'perk/friend', ...channel('talk/friend'), 'friend-2', ...aboard('talk/met'), 'meal/5', 'gift/2', ...aboard('talk/friend')]
     : ['met', ...all('talk/met'), 'meal/1', 'gift/2', 'friend-1', 'perk/friend', ...all('talk/friend'), 'friend-2']

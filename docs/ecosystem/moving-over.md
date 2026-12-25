@@ -1,6 +1,6 @@
 # Moving over · from the live editions to one engine
 
-> **Status: the plan, 21 December 2026 (P263).** How each game leaves its own code for the shared engine, in what order,
+> **Status: the plan, 21 December 2026.** How each game leaves its own code for the shared engine, in what order,
 > and what gets deleted. The Uma Engine session owns this page. Nothing live is removed until the owner says switch.
 
 ## The short answer
@@ -25,7 +25,7 @@
 | **Battles** | `hollow` | `battle` | `packages/battle`, kept as the start of the new one | Its RPG is in `/next` |
 | **API routes for story and saves** | 4 content modules, 2 save families | 2 content sets, 2 save families | 1 content module, 5 save families | The switch, and never the stored saves |
 
-What stays each game's own on purpose: its worlds, rules, balance, battles, words and look (UC18, UC23).
+What stays each game's own on purpose: its worlds, rules, balance, battles, words and look.
 
 ## The order
 

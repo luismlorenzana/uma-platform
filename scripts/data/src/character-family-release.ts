@@ -1,4 +1,4 @@
-// Writes a per-character art family into the local release (P170, P176): the `dialogue-portraits` and `illustrations`
+// Writes a per-character art family into the local release: the `dialogue-portraits` and `illustrations`
 // families each hold one manifest a character, by character id, in an art index map, and the pictures it names. The whole
 // family is replaced: every earlier file under its folder and its map go, the characters given are written, and every
 // other file and index entry is kept as it is. Deterministic: the same pictures write the same bytes.

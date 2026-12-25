@@ -1,4 +1,4 @@
-// How the shell moves (uma-racer's `hub/nav.ts`; P48): every place is a link, so Back and the iPhone's edge swipe work
+// How the shell moves (uma-racer's `hub/nav.ts`): every place is a link, so Back and the iPhone's edge swipe work
 // everywhere. A side panel is `/:page?peek=:place` and a global sheet `?sheet=…` on the route it opens over, so Back
 // closes either. An entry pushed from inside the app carries `back`, and leaving it pops history; a deep link replaces
 // itself with where it would have come from.

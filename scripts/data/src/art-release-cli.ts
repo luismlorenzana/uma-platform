@@ -1,4 +1,4 @@
-// CLI for `pnpm art:release [universe] [--dry-run]` (P203): a universe's published character art → master data `latest` in
+// CLI for `pnpm art:release [universe] [--dry-run]`: a universe's published character art → master data `latest` in
 // one step (art-release.ts). The universe defaults to farm-life. Each step's own output streams as it runs. `--dry-run`
 // packs locally and plans the candidate, publishing nothing.
 

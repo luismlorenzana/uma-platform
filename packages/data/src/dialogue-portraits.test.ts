@@ -69,7 +69,7 @@ describe('reading a character’s portraits through a release', () => {
   })
 })
 
-describe('profile pictures (P180)', () => {
+describe('profile pictures', () => {
   const withProfiles = () => {
     const p = syntheticDialoguePortraits(1068, ['spring', 'summer', 'kimono'], ['happy'], { profiles: true })
     for (const b of Object.values(p.bases)) { b.sha256 = 'a'.repeat(64); b.profile!.sha256 = 'b'.repeat(64) }

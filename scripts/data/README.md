@@ -14,7 +14,7 @@ pnpm data:import -- --offline    # no network: the last cached manifest and data
 ```
 
 Eight datasets: `character-cards`, `characters`, `support-cards`, `skills`, `races`, `racetracks`, `scenarios`,
-`ura-objectives`. They're cached in `scripts/data/.cache/<dataset>.<version>.json`, one version each (P27).
+`ura-objectives`. They're cached in `scripts/data/.cache/<dataset>.<version>.json`, one version each.
 
 `src/normalize/` turns them into the nine sets: `characters`, `outfits`, `support-cards`, `skills`, `scenarios`,
 `races`, `tracks`, `courses`, `objectives`. A row missing a required field is skipped with a warning naming its id.
@@ -34,8 +34,8 @@ pnpm release:publish -- --channel candidate   # upload everything, leave `latest
 pnpm release:publish                # upload and move `latest`
 pnpm release:publish -- --rollback <version>  # point the channel back at a published release
 pnpm release:publish -- --sprites-only --channel candidate   # latest plus the packed sprite sets (UA5)
-pnpm release:publish -- --add-families=outfit-renders --channel candidate   # latest plus a new image family (P137)
-pnpm release:publish -- --enemies-only        # latest plus the enemies set and enemy keys, to candidate (Q16, P152)
+pnpm release:publish -- --add-families=outfit-renders --channel candidate   # latest plus a new image family
+pnpm release:publish -- --enemies-only        # latest plus the enemies set and enemy keys, to candidate (Q16)
 pnpm release:publish -- --enemies-only --local <dir> --channel dry-run   # the same into a local folder; uploads nothing
 pnpm release:publish -- --promote <version>   # point a channel (latest by default) at a published release
 pnpm release:check -- --channel candidate --against latest   # read a channel back like a game
@@ -43,20 +43,20 @@ pnpm release:check -- --channel candidate --against latest --added-families=outf
 pnpm release:check -- --local <dir> --channel dry-run --against latest   # read a local folder first, then the bucket
 ```
 
-**Sprite-only releases** (`--sprites-only`, P100) build on the published `latest`, not on the local release: every
+**Sprite-only releases** (`--sprites-only`) build on the published `latest`, not on the local release: every
 file is carried byte for byte except the art index, which gains the `sprites` map of the sets `pnpm sprites:pack`
 wrote into `content/release/`. The local release's master sets are never taken, so an upstream catalog refresh can't ride
 along. Moving `latest` (a plain publish, `--sprites-only` or `--promote`) records the sprite revisions it serves in
 `content/authoring/sprites/published.json`. The steps for a batch are in
 [pipeline.md](../../docs/sprites/pipeline.md) §7, "Publishing a batch".
 
-**Families-only releases** (`--add-families=<family,…>`, P137) also build on the published `latest`: every file is
+**Families-only releases** (`--add-families=<family,…>`) also build on the published `latest`: every file is
 carried byte for byte, and the art index gains only the named image families, read from the local release that
 `pnpm assets:import -- --families=<family>` just wrote. A family `latest` already has is refused, so nothing a game reads
 moves and a refresh of a published family never rides along. Check it with `--added-families=<family,…>`, which lets
 the art index differ by those families and its `sprites` map only.
 
-**Enemies-only releases** (`--enemies-only`, uma-quest Q16 part A, P152) also build on the published `latest`: every
+**Enemies-only releases** (`--enemies-only`, uma-quest Q16 part A) also build on the published `latest`: every
 file is carried byte for byte except the art index, which gains (or extends) the `enemyKeys` map, and the manifest's
 sets gain or replace `enemies` only, both read from what `pnpm enemies:pack` wrote into `content/release/`. Earlier
 enemy keys stay unless a newer revision replaces them. They go to the `candidate` channel unless `--channel` says
@@ -77,7 +77,7 @@ Options: `--bucket` (or `UMA_RELEASE_BUCKET`), `--project` (or `UMA_GCP_PROJECT`
 The publisher checks the local release the way a client will (manifest version, every byte and SHA-256, every set,
 the art index), lists the bucket once, uploads missing files with `--no-clobber`, uploads the manifest unless the
 bucket has it (an existing one must list the same files), moves `channels/v1/<channel>.json` and reads it back. It
-never deletes anything (P23). A rollback checks the bucket holds that manifest and moves only the pointer. Every gcloud call is pinned with `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and
+never deletes anything. A rollback checks the bucket holds that manifest and moves only the pointer. Every gcloud call is pinned with `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and
 `CLOUDSDK_CORE_PROJECT`; the active configuration is never read or changed.
 
 ## Safety and tests

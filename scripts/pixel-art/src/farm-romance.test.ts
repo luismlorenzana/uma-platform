@@ -20,7 +20,7 @@ const apart = (a: Uint8Array, b: Uint8Array) => {
 const GENERAL = ['buildings.png', 'buildings-contact-3x.png']
 const STAGES = ['hearts/friendship', 'hearts/romance', 'hearts/spouse'] as const
 
-describe('F55: the romance core\'s marks and places (P126)', () => {
+describe('F55: the romance core\'s marks and places', () => {
   it('freezes all 71 published UI records, cutouts and pixels, including the gaps', () => {
     const saved = savedAtlas('ui'), generated = packUi(frames), old = baseline.ui
     expect(FRAME_SPECS.slice(0, 71).map((f) => f.id)).toEqual(Object.keys(old.frames))

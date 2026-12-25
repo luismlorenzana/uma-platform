@@ -12,7 +12,8 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
    page for your job: `games.md`, `story-authoring.md`, `art-authoring.md`, `delivery.md`, `sessions.md` or `paths.md`.
 2. `docs/architecture.md`: how shared code and master data work. **The docs are the source of truth.** Code follows docs.
 3. `docs/ecosystem/roadmap.md` and the repos' GitHub issues: what is being worked on, and the order of work.
-4. Use the current task guide for operating rules. Consult `docs/decisions.md` for the history of a specific current decision.
+4. Use the current task guide for operating rules. There's no decision log: each doc says how things are now, and code
+   cites docs, never record ids.
 5. **Story-facing work:** `docs/canon/README.md`. Commands are in `README.md`; the tasks are GitHub issues, in the order the roadmap gives.
 
 ## Hard rules
@@ -24,7 +25,7 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
   shape, never copied from real datasets.
 - **Master data stays neutral.** No game-specific rules or fields in `packages/data`. They belong in that game's adapter.
 - **Schema changes:** additive changes are a minor version. Anything that removes, renames or changes the meaning of a
-  field is a new major, with a Changeset and a `docs/decisions.md` entry.
+  field is a new major, with a Changeset and the change written into `docs/master-data.md`.
 - **Don't push to `main`.** Work on a `feat/…`, `fix/…` or `docs/…` branch and open a pull request.
 - **Owner-authorized agent delivery (2026-10-13):** use `gh` only for GitHub. After the required checks and CI pass,
   merge the pull request and publish any needed package release; no further owner approval is needed. Never bypass
@@ -32,7 +33,7 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
 - **Don't touch infrastructure** (`.github/workflows/`, `infra/`, buckets, GCP settings) unless your task says so.
 - **Never commit secrets.**
 - Append new decision rows; never edit old ones. One exception: when a feature moves to its own repo, its rows move with it
-  and rows that cover both are reworded. The row that records the split lists every moved number (P288).
+  and rows that cover both are reworded. The row that records the split lists every moved number.
 - **Owner-private art is off limits:** never open, search or describe it. The full rule is in uma-art-authoring's
   `AGENTS.md`.
 - **Docs stay true in the same change.** A moved path, port, bucket or command goes in `docs/ecosystem/paths.json`; after an

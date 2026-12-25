@@ -29,7 +29,7 @@ export interface Known {
   theme?: Theme
   people?: SpriteRequest['people']
   /**
-   * Apply the current portrayal eligibility policy (UC68). Restricted relationship artwork resolves to shared scenes.
+   * Apply the current portrayal eligibility policy. Restricted relationship artwork resolves to shared scenes.
    */
   courtshipRestricted?: boolean
 }

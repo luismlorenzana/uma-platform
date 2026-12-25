@@ -24,7 +24,7 @@ export interface Beat {
 }
 
 export const COUNTS = { talksPerTier: 6, meals: 4, gifts: 4, dates: 7, seasons: 4, afters: 3, evenings: 3 } as const
-/** Uma Cyberpunk has more: some for her night channel, before the ship reaches her, and some for aboard (UC66). */
+/** Uma Cyberpunk has more: some for her night channel, before the ship reaches her, and some for aboard. */
 export const MORE = { farm: {}, quest: {}, cyberpunk: { met: 12, friend: 10, meals: 5, evenings: 4 } } as const satisfies Record<string, Partial<Record<string, number>>>
 export const FESTIVAL: Record<'farm' | 'quest' | 'cyberpunk', string> = {
   farm: 'lantern-night', quest: 'tourney-of-five', cyberpunk: 'charter-day',

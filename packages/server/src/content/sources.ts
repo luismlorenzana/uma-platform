@@ -29,7 +29,7 @@ export class DirectoryFileSource implements FileSource {
 }
 
 /**
- * uma-platform's local release folder (`content/release`, P31) served like the bucket. The folder keeps files at their
+ * uma-platform's local release folder (`content/release`) served like the bucket. The folder keeps files at their
  * manifest paths (`data/…`, `art/…`) and the manifest at `manifest.json`, where the bucket has `files/…`,
  * `manifests/v1/<version>.json` and `channels/v1/latest.json`; the `latest` channel is made from the manifest.
  */

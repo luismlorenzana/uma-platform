@@ -27,7 +27,7 @@ wardrobe roles as the approved pilots, with the new Uma's own face, hair, markin
 
 ## Start here
 
-1. Read [AGENTS.md](../../../AGENTS.md), the latest [decisions](../../decisions.md) (P162, P174, P181, P182) and
+1. Read [AGENTS.md](../../../AGENTS.md), the latest decisions and
    [workflow.md](workflow.md).
 2. Read the local visual standard, `content/authoring/character-universes/cyberpunk/approved/style-guide.md`, and open the
    approved album (`cyberpunk/approved/review.html`, or `pnpm -C ../uma-art-authoring gallery`, http://127.0.0.1:4323).
@@ -39,7 +39,7 @@ wardrobe roles as the approved pilots, with the new Uma's own face, hair, markin
 
 The method, the templates and the album code are in git. References, filled briefs and prompts, generated images,
 reviews, approvals and every album's words are private and stay under `content/`, which is gitignored and never backed up
-(P165).
+.
 
 ## Standard scope
 
@@ -87,7 +87,7 @@ author a version ─► review page ─► owner's verdict ─► approved in he
 
 ## Album pages
 
-The album code is generic and lives in git, `uma-art-authoring/albums/` (P181, P182). It names no character: every
+The album code is generic and lives in git, `uma-art-authoring/albums/`. It names no character: every
 word a page shows is in its `album.json`. A character with only looks gets a **looks-only** album (her outfits, no tabs).
 To start hers, copy the shape of an existing `album.json` (title, eyebrow, heading, intro, summary, links, outfitsNote,
 leadOutfit, approvedVersions, footer) and change its words. `pnpm -C ../uma-art-authoring albums cyberpunk --check` compares without writing.

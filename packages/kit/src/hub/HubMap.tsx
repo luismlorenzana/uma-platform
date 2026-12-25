@@ -1,4 +1,4 @@
-// A Hub page's map (uma-racer's `hub/HubPage.tsx`, from uma-rpg's HubScreen; P48): the pixel map on a lazy Phaser canvas
+// A Hub page's map (uma-racer's `hub/HubPage.tsx`, from uma-rpg's HubScreen): the pixel map on a lazy Phaser canvas
 // and the DOM place links over it. A mostly sideways drag of more than 60 px moves to the next or previous page in the
 // bar's order, with the scene's fade; a swipe that starts and ends on a link isn't a tap on it. The game renders its
 // floating pill and side panel beside it.

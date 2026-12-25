@@ -1,5 +1,5 @@
 // The Life definition's screens: drawn mock-ups at 844×390, for docs/life/definition.md.
-// Everything here is invented: the women, their names, their lines and the pictures (UC62). No real art, no story text.
+// Everything here is invented: the women, their names, their lines and the pictures. No real art, no story text.
 // A page holds <div class="shot" data-screen="farm-day"></div>; this file fills it. A classic script, so it opens from disk.
 (() => {
   // ---------------------------------------------------------------- the cast: ten invented women

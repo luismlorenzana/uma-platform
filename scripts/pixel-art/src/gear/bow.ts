@@ -1,4 +1,4 @@
-// D86 Arms recipes start with ore: the old recurved bow silhouette now has grade-ingot limbs over a leather grip.
+// Arms recipes start with ore: the old recurved bow silhouette now has grade-ingot limbs over a leather grip.
 import type { Sprite } from '../sprite.ts'
 import { diagonalShadow, metalOf, trimOf } from './blades.ts'
 import { diagPaint, xy, type Frame } from './diag.ts'

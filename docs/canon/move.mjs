@@ -1,4 +1,4 @@
-// One mover for every book's re-layout (UC49): node docs/canon/move.mjs <plan.json> [--dry-run | --undo]
+// One mover for every book's re-layout: node docs/canon/move.mjs <plan.json> [--dry-run | --undo]
 // A plan is { id, why, moves: [{ from, to, each?, except? }], links: [{ path, target, reader }] }, paths relative to
 // the story home's books folder, uma-story/books/. A move renames (same drive, never a copy); `each` moves every entry of `from` into `to`
 // (but `except`). A link is a directory junction left where a reader we don't change still looks (a game's tool, a

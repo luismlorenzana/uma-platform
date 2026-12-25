@@ -7,7 +7,7 @@ const characters = [
   { id: 3, name: { ja: 'ネリア・ヴロス', en: 'Nelia Voss', global: null } },
 ]
 
-describe('finding a character by the name an author wrote (P207)', () => {
+describe('finding a character by the name an author wrote', () => {
   it('matches the way Uma Character Art does: punctuation, case and accents aside', () => {
     const idOf = characterLookup(characters)
     expect(idOf('Mira d’Avel')).toBe(1)

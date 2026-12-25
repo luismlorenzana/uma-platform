@@ -1,4 +1,4 @@
-// Page swipes on the Hub map (uma-rpg's `hub/swipe.ts`; P48): a mostly horizontal drag of more than 60 px changes page,
+// Page swipes on the Hub map (uma-rpg's `hub/swipe.ts`): a mostly horizontal drag of more than 60 px changes page,
 // in the bottom bar's order, without wrapping.
 
 export interface Point {

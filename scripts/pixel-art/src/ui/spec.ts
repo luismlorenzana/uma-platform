@@ -1,7 +1,7 @@
-// H11: D86's five classes and ten Cleric statuses (uma-rpg rpg/kinds.ts and battle/labels.tsx).
+// H11: the five classes and ten Cleric statuses (uma-rpg rpg/kinds.ts and battle/labels.tsx).
 export const CLASSES = ['brawler', 'mage', 'spellblade', 'cleric', 'summoner'] as const
 export const STATUSES = ['armor-break', 'mind-break', 'enfeeble', 'shatter', 'hex', 'brave', 'faith', 'aegis', 'breaker', 'clarity'] as const
-// H54: classes v2's sixth class (uma-rpg D160). CLASSES keeps the five, which place the y=0 row by index.
+// H54: classes v2's sixth class. CLASSES keeps the five, which place the y=0 row by index.
 export const TIER0 = ['recruit', 'duelist', 'acolyte', 'caller', 'apprentice'] as const
 export const HYBRIDS = ['tomeblade', 'armsummoner'] as const
 export type Class = (typeof CLASSES)[number] | 'paladin' | (typeof TIER0)[number] | (typeof HYBRIDS)[number]
@@ -11,13 +11,13 @@ export const CURRENCIES = [...RACER_CURRENCIES, 'laurel', 'card-ticket'] as cons
 export const YARD_MARKS = ['fatigue', 'rest'] as const
 export type YardMark = (typeof YARD_MARKS)[number]
 export const TIERS = ['1', '2', '3'] as const
-// uma-farm F25 part A (P126): the farm's gold, five farm marks and the four seasons, appended after A05.
+// uma-farm F25 part A: the farm's gold, five farm marks and the four seasons, appended after A05.
 export const FARM_CURRENCY = 'gold' as const
 export const FARM_MARKS = ['seed-packet', 'star', 'heart-bond', 'heart-affinity', 'rank'] as const
 export const SEASONS = ['spring', 'summer', 'autumn', 'winter'] as const
 export type FarmMark = (typeof FARM_MARKS)[number]
 export type Season = (typeof SEASONS)[number]
-// uma-farm F55 (P126): the romance core's marks, appended after F25's.
+// uma-farm F55: the romance core's marks, appended after F25's.
 export const HOMESTEAD_MARKS = ['farmhouse', 'house'] as const
 export const HEARTS_MARKS = ['friendship', 'romance', 'spouse', 'banked', 'ready', 'evening', 'invitation'] as const
 export const PLAY_MARKS = ['cast', 'pick', 'rhythm', 'walk', 'choose'] as const

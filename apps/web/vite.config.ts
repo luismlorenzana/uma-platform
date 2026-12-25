@@ -46,8 +46,8 @@ function viewers(): Plugin {
 }
 
 export default defineConfig(({ mode }) => {
-  // A production build without the Firebase web config would run signed out and every API call would get a 401
-  // (uma-rpg D42). Fail the build instead: apps/web/.env.production is committed.
+  // A production build without the Firebase web config would run signed out and every API call would get a 401.
+  // Fail the build instead: apps/web/.env.production is committed.
   if (mode === 'production') {
     const env = loadEnv(mode, process.cwd(), 'VITE_')
     const missing = ['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_PROJECT_ID'].filter((k) => !env[k])

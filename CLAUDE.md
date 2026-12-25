@@ -10,14 +10,14 @@
 - Claude drives the roadmap across the active repos (uma-platform, uma-farm, uma-quest, uma-cyberpunk, and the two
   authoring repos). uma-rpg, uma-racer and uma-puzzle are dormant. Keep the roadmap and the ecosystem pages current when a
   phase starts or ends.
-- The owner prefers **no open questions**: when a sensible default exists, decide with a recommendation and log it in
-  `docs/decisions.md`.
+- The owner prefers **no open questions**: when a sensible default exists, decide with a recommendation and write it
+  into the doc it changes.
 - **Local gcloud has two accounts, and the active one is the owner's work account. Never change it.** Scope every
   command with `CLOUDSDK_ACTIVE_CONFIG_NAME` and `CLOUDSDK_CORE_PROJECT`. Never run `gcloud config set …`.
 - **Restricted identity data.** Obtain explicit owner approval before access. See [AGENTS.md](AGENTS.md#restricted-identity-data).
 - Never type credentials into sign-in pages.
 - **"Both apps:" requests run here** ([docs/change-protocol.md](docs/change-protocol.md)): change the kit, test it locally in
-  the games that use it (their checks and dev servers; never the iOS Simulator, P60), release, then tell each game's
+  the games that use it (their checks and dev servers; never the iOS Simulator), release, then tell each game's
   session to pin it, or pin a game yourself when its session isn't running.
 - **Use a branch and pull request** as described in `AGENTS.md`. Use Conventional Commits and check `git status` before
   committing so you only stage your own work and keep original-game content out of git.
@@ -57,20 +57,20 @@
 The order of work is the [roadmap](docs/ecosystem/roadmap.md), and every task is a GitHub issue. What this repo holds for
 it:
 
-- **The rebuild (P260, P276):** paused on 22 December and picked up again on 25 December, on the owner's word.
+- **The rebuild:** paused on 22 December and picked up again on 25 December, on the owner's word.
   [The roadmap](docs/ecosystem/roadmap.md) gives the order of work and links every issue; [contracts](docs/ecosystem/contracts.md) has the shared shapes.
   Read both before touching a game, and write only in your track's folders.
 - **The story canon.** Read the private sibling uma-canon workspace in the canon viewer: `node tools/canon-viewer/serve.mjs`, then http://127.0.0.1:4328. Its one cloud copy is `gs://uma-platform-content/canon/`: `node tools/canon-viewer/sync.mjs pull` brings it in (and makes the folder if it's missing), `push` sends a change ([how](tools/canon-viewer/README.md#the-cloud-copy)). Signed in anywhere: https://uma-platform.web.app/canon. Platform retains the [book tools and neutral feeds](docs/canon/README.md).
 - **The story.** The three books and the golden default stories live in the private sibling `uma-story` folder (not git) and its one cloud copy, `gs://uma-platform-content/uma-story/`. `node tools/story-viewer/sync.mjs pull` before work (it makes the folder if it's missing), `push` after a change ([how](tools/story-viewer/README.md)). Read it in the story viewer: `node tools/story-viewer/serve.mjs`, then http://127.0.0.1:4329; signed in anywhere, https://uma-platform.web.app/story. No story text in this repo, an issue or a pull request.
-- **The two-party release (UC58):** the games' work, tracked in each game's issues, in the roadmap's order. This repo helps
+- **The two-party release:** the games' work, tracked in each game's issues, in the roadmap's order. This repo helps
   with packages and master data when a game asks.
-- **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (P127–P129, AP1–AP24): one signed-in
+- **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (AP1–AP24): one signed-in
   site in the `uma-rpg` project. Live: Uma Character Art, Uma Enemy Art, the storage report, and Uma Story
-  (parked, P150). Claude owns the app and Uma Studio.
+  (parked). Claude owns the app and Uma Studio.
 - **The roster feed:** `pnpm roster:pull` refreshes the canon roster and release bindings for Story and Art Authoring
   ([neutral roster](docs/platform-app/neutral-roster.md)). The tiers, parties and enemy picks are decided outside this repo.
-- **One roster (UC60, P258):** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
-  (AP164–AP167, P271). The art repo's roster check refuses a path that says so.
+- **One roster:** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
+  (AP164–AP167). The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the
@@ -85,7 +85,9 @@ it:
   never git or uma-art. Props, bubbles, kits and foes are original and go to uma-art.
 - **Uma Story:** [docs/platform-app/story.md](docs/platform-app/story.md) (US5): the story viewer, local at 4329 and hosted at
   `/story`, over the story's home; verdicts left in either travel in its `reviews.json`.
-- New decisions go in `docs/decisions.md`, with the next free number (fetch `main` first).
+- **There's no decision log.** A call goes into the doc it changes: the canon in uma-canon, shared rules in this repo's
+  docs, a game's design in its own docs. Code and tests cite those docs, never record ids; the commit says what changed
+  and why.
 
 ## Autonomy: what you do without asking
 
@@ -98,8 +100,8 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
   The owner's set approval is the go.
 - **Back up** `content/authoring/` with `pnpm sprites:backup` to `gs://uma-platform-authoring` (it runs on Windows too). It
   leaves out `character-universes/`, `character-art/`, `character-art-trials/` and `splash-art/`, which the owner keeps on
-  this machine only (P165, P177); never copy them to a bucket by hand.
-- **Draw and release all non-character art in code (P126, P147):** the pixel art in `scripts/pixel-art`
+  this machine only; never copy them to a bucket by hand.
+- **Draw and release all non-character art in code:** the pixel art in `scripts/pixel-art`
   (`pnpm art:draw`) and the HD-2D kits in `scripts/kit-art` (`pnpm art:kit-farm`), with their tests and every earlier
   frame byte-identical; a changeset, `pnpm version-packages`, push; the release workflow publishes uma-art. The art tools
   (pipelines, exporters, checks, templates) are Claude's too.
@@ -115,14 +117,14 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 - making anything public: a repo, a bucket, a URL to private data (this repo above all: it holds the canon);
 - a master data release that removes or renames anything a live game reads (a schema major).
 
-**Never:** draw or publish character art (ChatGPT's, end to end, P126, P147), put Uma art in
+**Never:** draw or publish character art (ChatGPT's, end to end), put Uma art in
 uma-art or git, change the active gcloud account, or
 type credentials into a sign-in page. Scope gcloud with `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and
 `CLOUDSDK_CORE_PROJECT=uma-platform-lm` here (the master and authoring buckets), or `uma-rpg` for the games' project.
 
 ## How the owner works
 
-- **No open questions:** decide with a recommendation when a sensible default exists, and log it.
+- **No open questions:** decide with a recommendation when a sensible default exists, and write it into the doc it changes.
 - **Plain answers:** answer the literal question first. Prefer the smallest fix over a redesign, and use a task table
   when work spreads.
 - **Scope:** build the owner's spec literally, with no inherited filters. Deferred topics are discussion only.
@@ -135,7 +137,7 @@ type credentials into a sign-in page. Scope gcloud with `CLOUDSDK_ACTIVE_CONFIG_
 - **Docs:** clear, visual, full depth, each with a desktop HTML page.
 - **Lean assets:** features first, and the cheapest art that looks fine; no heavy pipelines.
 - **Cloud cost up front:** a free-tier cost table whenever a cloud resource is added.
-- **Art is split by kind (P126, amended by P147, the owner, 2026-11-12):** **ChatGPT draws character art only,** end
+- **Art is split by kind (the owner, 2026-11-12):** **ChatGPT draws character art only,** end
   to end (Uma sprites and keys, farm-work poses, townsfolk, enemies, cast busts and any character portrait), and
   publishes those releases. **Claude draws everything else in code:** the pixel art (`scripts/pixel-art`: items, UI marks,
   crests, emblems, 48 px buildings, tiles, animal icons) and the HD-2D kits (`scripts/kit-art`, kit-farm first), **and

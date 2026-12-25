@@ -1,4 +1,4 @@
-// Writes the `illustrations` family into the local release (`pnpm illustrations:pack`, uma-farm F84, P176;
+// Writes the `illustrations` family into the local release (`pnpm illustrations:pack`, uma-farm F84;
 // docs/sprites/illustrations.md): per character her scenes (WebP) and one manifest naming them in order, by character
 // id. The art index gains an `illustrations` map; every other file and index entry is kept as it is. Deterministic: the
 // same pictures write the same bytes.

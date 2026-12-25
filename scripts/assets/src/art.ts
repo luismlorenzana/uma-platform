@@ -13,7 +13,7 @@ export interface ArtFamilyConfig {
   quality: number
   /** Portraits keep their cut-out; card art is a full opaque illustration. */
   alpha: boolean
-  /** Kept exactly, pixel for pixel: a reference for authoring (P137). `quality` is ignored. */
+  /** Kept exactly, pixel for pixel: a reference for authoring. `quality` is ignored. */
   lossless?: boolean
   /** The download cache it reads: busts are cut from the portrait sources, never fetched twice. */
   source: 'outfit-portraits' | 'support-card-art' | 'outfit-renders'
@@ -26,7 +26,7 @@ export const ART_FAMILIES: Record<ArtFamily, ArtFamilyConfig> = {
   'outfit-busts': { family: 'outfit-busts', maxSize: 256, quality: 82, alpha: true, source: 'outfit-portraits' },
   // Face-and-ears tiles for dense lists, pickers, workers, pips and seats.
   'outfit-faces': { family: 'outfit-faces', maxSize: 192, quality: 82, alpha: true, source: 'outfit-portraits' },
-  // The full-body 3D render (P137): head to toe at its own 768 × 1024, transparent and lossless, for character authoring.
+  // The full-body 3D render: head to toe at its own 768 × 1024, transparent and lossless, for character authoring.
   'outfit-renders': { family: 'outfit-renders', maxSize: 1024, quality: 100, alpha: true, lossless: true, source: 'outfit-renders' },
 }
 

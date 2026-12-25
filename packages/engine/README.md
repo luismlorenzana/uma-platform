@@ -1,6 +1,6 @@
 # @luismlorenzana/uma-engine
 
-What the three Uma games are rebuilt on (uma-platform P260, P261, P263). [Contracts](../../docs/ecosystem/contracts.md) explains the
+What the three Uma games are rebuilt on. [Contracts](../../docs/ecosystem/contracts.md) explains the
 shapes, and this code is the truth. [Moving over](../../docs/ecosystem/moving-over.md) is how each game gets here.
 
 | Subpath | What |

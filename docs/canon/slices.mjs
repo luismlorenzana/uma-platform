@@ -1,4 +1,4 @@
-// UC52: one slice rule for every book. Lists each book's slice receipts (<game>/book/kit/slices/<id>.json), checks the
+// one slice rule for every book. Lists each book's slice receipts (<game>/book/kit/slices/<id>.json), checks the
 // fields every receipt carries, and runs the book's own slice tool (which re-hashes the pieces). Read only.
 // node docs/canon/slices.mjs            every book
 // node docs/canon/slices.mjs <game>     one book (farm, quest, cyberpunk)

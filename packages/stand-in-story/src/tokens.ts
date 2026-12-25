@@ -1,4 +1,4 @@
-// The tokens a road may use. They're the engine's (contracts.md, UC35), plus the four she gathers with, which the
+// The tokens a road may use. They're the engine's (contracts.md), plus the four she gathers with, which the
 // compiler turns into names. Written here so the reading page needs nothing built.
 export const PRONOUNS = {
   they: { they: 'they', them: 'them', their: 'their', theirs: 'theirs', themself: 'themself' },

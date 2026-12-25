@@ -48,7 +48,7 @@ A bundler imports the files directly, e.g. Vite: `import atlasUrl from '@luismlo
 
 ## Cabin furniture, keepsakes and gifts (uma-cyberpunk CY14)
 
-Two original pixel families for uma-cyberpunk's cabins (P164), keyed by the game's item ids (`neon-bed`,
+Two original pixel families for uma-cyberpunk's cabins, keyed by the game's item ids (`neon-bed`,
 `keepsake-photo`, `gift-buns`…), in its night-and-neon look. No characters, no master data.
 
 | Family | Sheet | Frames | Fields |
@@ -205,7 +205,7 @@ native and stretched) and `farm-romance-buildings-{1x,2x}.png` (a map row with o
 
 ## The farm's M4 marks and places (uma-farm F25 part A, 2.25.0)
 
-The first art drawn by Claude under P126 (pixel art is Claude's, character art ChatGPT's). Ten 16px marks append on two
+The first art drawn by Claude (pixel art is Claude's, character art ChatGPT's). Ten 16px marks append on two
 new rows below A05's, growing the UI sheet to **120×276**; two 48px places append on a new row, growing the buildings
 sheet to **288×480**. Every earlier record, cutout and pixel stays exact, including the empty gaps.
 
@@ -357,7 +357,7 @@ not a game layout. Roads never close a 2×2 block; all furniture clears both foo
 
 ## The Rift (H38, 2.11.0)
 
-uma-rpg's end-of-tier event (its D161). Original art in the world atlas's `rift` biome palette (indigo, lilac and a
+uma-rpg's end-of-tier event. Original art in the world atlas's `rift` biome palette (indigo, lilac and a
 `#cfb3ef` glow), so the Battle page building and the world map read as one place.
 
 `rift` appends to buildings at **(240, 288)**, 48×48, `anchorY: 44`, `page: battle`, no smoke: a tall torn lens of
@@ -393,7 +393,7 @@ white and `#17202b` chips); `ui.html` labels each one. `src/testing/legacy-h38-2
 
 ## The Paladin (H54, 2.12.0)
 
-uma-rpg's sixth class (its D160). `class/paladin` is a native 24×24 emblem at **(24, 116)**, the free cell beside
+uma-rpg's sixth class. `class/paladin` is a native 24×24 emblem at **(24, 116)**, the free cell beside
 `achievement/crossover`: the class row at y=0 is full, and published frames never move. The `ui` sheet stays
 **120×140**, now 38 frames; every 2.11.0 frame keeps its place, metadata and pixels.
 
@@ -423,7 +423,7 @@ Every older frame retains its metadata and pixels. The last cell at (96, 116) re
 | `class/caller` · Summoner | (72, 140) | Open violet tome with the Summoner family's pale familiar rising from its pages |
 | `class/apprentice` · Mage | (96, 140) | Fire above Ice and Lightning, joined by a small spark |
 
-H138 deliberately replaces only these five base-class cells in place, following RPG D259's family names and retiring
+H138 deliberately replaces only these five base-class cells in place, following the family names and retiring
 the plain hollow forms. All 45 records, the sheet bounds and every other pixel match 2.17.0 exactly. The heart omits
 wings to keep its lobes and halo clear at native 24px. The hybrids share their mirrors'
 geometry helpers and receive top-left light after mirroring. A blue-grey edge on Tome Spellblade's steel ring makes
@@ -460,7 +460,7 @@ spheres use the game's element colours; Arms Orb spheres stay polished steel wit
 The build rejects object/outline pixels in the bottom-right 9×9 (`x >= 23`, `y >= 23`) and removes only soft shadows
 or glow there, so the complete corner is transparent. Its row, grade, material and clear-zone contracts are tested.
 
-## D103 armor rows (H27, since 2.1.0)
+## Armor rows (H27, since 2.1.0)
 
 H27 appends eight rows to the 2.0.0 gear sheet, growing it to **320×1088** without moving or repainting rows 0–25.
 
@@ -476,7 +476,7 @@ ingots for physical, cut gems for magical, not the game's later recipe rules. Ev
 bottom-right 9×9 transparent.
 
 **Retired, retained:** Garb, Leather Armor, Mail, Plate, Ring and Charm (rows 10–15). These remain for existing
-consumers; D103's armor is not aliased onto them. Consumers adopting the new rows must read the atlas height/index
+consumers; the armor is not aliased onto them. Consumers adopting the new rows must read the atlas height/index
 rather than retaining the old 832px sheet height.
 
 `assets/previews/gear-armor-d103.png` shows the new eight rows at 2× on the left and those six retired rows on the
@@ -502,7 +502,7 @@ and use the dedicated row, not borrowed Greaves/Leggings/Charm/Ring art. No gear
 `assets/previews/gear-d124-2x.png` and `gear-d124-1x.png` show the twelve rows in this order; `gear.html` has labels.
 Tests pin all 2.4.0 frames/pixels and check each new silhouette, ten distinct grades and every saved atlas pixel.
 
-## Colored Arms (uma-rpg D234, 2.15.0)
+## Colored Arms (2.15.0)
 
 Ten rows append after the Mirror Amulet, growing the gear atlas to **320×1792**. All first 46 rows keep their positions,
 metadata and exact RGBA bytes (`legacy-2.14.0.json`).
@@ -594,7 +594,7 @@ two risers, four-band stairs, a void, 14 decorations, six dungeon pieces and fiv
 Floors meet in any unrotated order; wall and riser variants meet horizontally. Live-light metadata belongs to the
 lantern (warm, radius 4, flicker), spring (cool, radius 3) and waystone (soft, radius 3). The game supplies cast shadows.
 All prior uma-art files are unchanged. Masters and [review sheets](../../assets/authored/kit-forest/review/index.html)
-stay in the repo; only the atlas files ship. `pnpm art:kits kit-forest` repeats their exact bytes (P97).
+stay in the repo; only the atlas files ship. `pnpm art:kits kit-forest` repeats their exact bytes.
 
 ## Full-colour Warrior town kit (Q15)
 
@@ -608,7 +608,7 @@ Props use `foot` and `blocks`; signs have bottom-middle feet. `lantern` adds war
 Use the packet's exact names: `stall-1`, `stall-2` and `flower-box` replace the stand-in town's `stall` and `flowers`.
 All prior runtime files, including the forest kit, are byte-identical. The [review](../../assets/authored/kit-town-warrior/review/index.html)
 shows native/2× sheets, one- and two-storey buildings and original scale stand-ins, rendered by Quest's builder.
-`pnpm art:kits kit-town-warrior` repeats the shipped atlas bytes. Masters and reviews stay out of the package (P97).
+`pnpm art:kits kit-town-warrior` repeats the shipped atlas bytes. Masters and reviews stay out of the package.
 
 ## Battle backdrops (H08)
 
@@ -623,7 +623,7 @@ ground below. Draw this composition once per size, and darken the party's lower 
 
 ## Battle effects and familiars
 
-`fx/atlas.png` / `.json` adds 60 original 32×32 frames for the ten D86 damage kinds: Greatsword, Axe, Lance, Bow,
+`fx/atlas.png` / `.json` adds 60 original 32×32 frames for the ten damage kinds: Greatsword, Axe, Lance, Bow,
 Katana, Fire, Ice, Lightning, Light and Dark. The sheet is 192×320: each kind has one row, four hit poses followed
 by two idle familiar poses. Consumers use ids from the JSON, not row arithmetic.
 
@@ -649,8 +649,7 @@ checked-in index/frame. All art is drawn from code, with no third-party source i
 ## Farm kit, wave 1 (uma-farm F9)
 
 `kit-farm/atlas.png` and `kit-farm/atlas.json` export 87 original full-colour frames for uma-farm's HD-2D farm
-(`formatVersion: 1`, `kind: "farm"`, 128 texels a tile), the first kit drawn by deterministic code (P147;
-`scripts/kit-art`, `pnpm art:kit-farm`). One 2048 page holds wave 1 of [kit-farm.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/kit-farm.md) §6:
+(`formatVersion: 1`, `kind: "farm"`, 128 texels a tile), the first kit drawn by deterministic code (`scripts/kit-art`, `pnpm art:kit-farm`). One 2048 page holds wave 1 of [kit-farm.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/kit-farm.md) §6:
 
 | Group | Frames |
 |---|---|
@@ -668,7 +667,7 @@ shows no seams; cut-outs keep a clear gap. Every earlier uma-art file is byte-id
 ## Four region town kits (uma-quest Q32)
 
 `kit-town-spellblade`, `kit-town-mage`, `kit-town-summoner` and `kit-town-healer` (`kind: "town"`, one 2048 page each,
-0.5–0.6 MB) are drawn by code (P147, P151; `scripts/kit-art`, `pnpm art:code-kits`). Each holds **the Warrior town kit's
+0.5–0.6 MB) are drawn by code (`scripts/kit-art`, `pnpm art:code-kits`). Each holds **the Warrior town kit's
 32 frames by name, role, size, `foot` and `blocks`**, so a town design written for `kit-town-warrior` takes any of them:
 four floors (weights 4:2:2:1), two terrace walls, a wall top, two risers, stairs, three building walls, two windows, a
 door, two roof variants, the `sign-inn` and `sign-shop` pictograms, and the twelve props. Only the lantern's light is the

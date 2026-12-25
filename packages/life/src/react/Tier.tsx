@@ -10,11 +10,11 @@ const PERK: Partial<Record<Tier, PerkName>> = { friend: 'friend', trusted: 'trus
 
 /**
  * The biggest moment in the bond half (definition, "How it feels in the hand"): light pours into her frame, the next mark sets,
- * and she says what it means in a fight, in her own words. It has to read in silence (P273). A tap anywhere goes on.
+ * and she says what it means in a fight, in her own words. It has to read in silence. A tap anywhere goes on.
  */
 export default function TierMoment({ heroine, tier, onDone }: EarnedProps) {
   const { config, person, library, state, save } = useNext(), life = state<LifeState>('life'), moment = useMoments(), her = person(heroine), name = her?.short ?? her?.name ?? 'Her', filled = useWords(heroine)
-  // Only show tiers through Trusted when courtship content is unavailable (UC68).
+  // Only show tiers through Trusted when courtship content is unavailable.
   const friend = isCourtshipRestricted(life?.cast ?? {}, heroine) || library.restrictsCourtship(heroine), marks = friend ? TIERS.slice(0, TIERS.indexOf(COURTSHIP_LIMIT) + 1) : TIERS
   const words = useMemo(() => { const own = wordsOf(config.game), said = config.game === 'cyberpunk' && !life?.bonds[heroine]?.aboard ? onAir(own) : own; return friend ? asFriends(said) : said }, [config.game, friend, life, heroine])
   const perk = PERK[tier], [line, setLine] = useState('')

@@ -9,7 +9,7 @@ Start with what you need. The visual sets are served at http://127.0.0.1:4401 (t
 | **How relationships and the calendar will play** in all three games | [life](life/definition.md) · [pages](life/site/index.html) |
 | **What is being worked on** | The [roadmap](ecosystem/roadmap.md), and each repo's GitHub issues |
 | **A path, port, bucket or command** | [paths](ecosystem/paths.md), built from [paths.json](ecosystem/paths.json) |
-| **What was decided, and why** | [decisions](decisions.md) (P1 onward, append-only) |
+| **What was decided, and why** | decisions (onward, append-only) |
 
 ## Everything else, by topic
 

@@ -98,7 +98,7 @@ th.cyber { background: var(--cyber); color: #fff; } td.cyber { background: var(-
 .bridge { display: flex; flex-direction: column; justify-content: center; gap: 10px; font-weight: 700; font-size: 13.5px; color: var(--muted); white-space: nowrap; }
 @media (max-width: 860px) { .halves { grid-template-columns: 1fr; } .bridge { flex-direction: row; justify-content: center; } }
 
-/* Her road (UC55) */
+/* Her road */
 .road { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 18px 0 26px; }
 .road .step { background: var(--card); border-radius: 12px; padding: 12px 12px 10px; border-top: 6px solid #9aa3ba; box-shadow: 0 2px 12px rgba(30,34,48,.06); }
 .road .step.hot { border-top-color: #c2407a; } .road .step.end { border-top-color: var(--ink); }

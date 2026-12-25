@@ -1,6 +1,6 @@
-// Every kit kit-art draws (P147): its id, kind, frames and drawings, and how its page is encoded. kit-farm keeps the
+// Every kit kit-art draws: its id, kind, frames and drawings, and how its page is encoded. kit-farm keeps the
 // plain encoding it shipped with (its bytes are frozen); later kits use the filtered one, to stay under uma-quest's
-// 3 MB page budget (its D30). Pure.
+// 3 MB page budget. Pure.
 import type { KitKind } from './atlas.js'
 import { biomeDrawers } from './biome/draw.js'
 import { biomeSpecs, type BiomeId } from './biome/spec.js'

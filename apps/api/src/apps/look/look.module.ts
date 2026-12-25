@@ -1,4 +1,4 @@
-// Look's API (LK1, P161), under /api/look, behind the owner guard like every route: the look slice's packed kit and cast
+// Look's API (LK1), under /api/look, behind the owner guard like every route: the look slice's packed kit and cast
 // through a private pack route (`look/pack/` in the app's bucket, filled by `pnpm look:upload`; locally
 // content/authoring/look/pack/), and the phone test's runs, each saved as one JSON file (`look/runs/`) for the review.
 import { resolve } from 'node:path'

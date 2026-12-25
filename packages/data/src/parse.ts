@@ -1,6 +1,6 @@
-// Explicit runtime parsers for master data (P18). Each parser checks one value and returns it typed, or throws a
+// Explicit runtime parsers for master data. Each parser checks one value and returns it typed, or throws a
 // MasterDataError naming the JSON path of the first problem. Keys a parser doesn't know are ignored, so a newer
-// release with additive fields still passes an older client (P7).
+// release with additive fields still passes an older client.
 
 export class MasterDataError extends Error {
   override readonly name = 'MasterDataError'
@@ -45,7 +45,7 @@ export const nonNegativeInteger: Parser<number> = (value, path) =>
 export const positiveInteger: Parser<number> = (value, path) =>
   Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : fail(path, 'a positive integer')
 
-/** Original-game ids are positive integers (P8). */
+/** Original-game ids are positive integers. */
 export const id: Parser<number> = (value, path) =>
   Number.isSafeInteger(value) && (value as number) > 0 ? (value as number) : fail(path, 'a positive integer id')
 

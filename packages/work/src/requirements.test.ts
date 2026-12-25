@@ -1,4 +1,4 @@
-// Requirements netting, from uma-rpg (its D126; its `save/targets.test.ts` exercises it): each item netted once, parents
+// Requirements netting, from uma-rpg (its `save/targets.test.ts` exercises it): each item netted once, parents
 // first, and only what is still short passed down. Invented recipes only.
 import { describe, expect, it } from 'vitest'
 import { MAX_RECIPE_DEPTH, planRequirements, type Supply } from './requirements.js'

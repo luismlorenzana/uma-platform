@@ -1,6 +1,6 @@
 # @luismlorenzana/uma-kit
 
-The app around both Uma games, coded once (uma-platform [P48](../../docs/decisions.md),
+The app around both Uma games, coded once (the
 [sibling plan](../../docs/sibling/README.md)): the shared theme, primitives, shell and Hub map of uma-rpg and uma-racer.
 The games stay their own: rules, screens, saves and which places exist.
 
@@ -68,7 +68,7 @@ root.render(
 - **`BottomBar`** takes `tabs`, `menu` and `label`. A `BarTab` has `key`, `to`, `label`, `Icon`, `active`, and optional
   `raised` (the gold centre disc), `badge` (a count, hidden at 0) and `badgeLabel` (the tab's accessible name while the
   badge shows). Since 0.19.0 the raised disc draws its `badge` too, at its top-right on the ring, and takes
-  `glow: true`: a soft accent halo that pulses, still under reduced motion (uma-farm's End the day, uma-platform P112).
+  `glow: true`: a soft accent halo that pulses, still under reduced motion (uma-farm's End the day).
   Without either the disc is 0.18.0's markup. Review page:
   [docs/kit/previews/raised-and-durations.html](../../docs/kit/previews/raised-and-durations.html).
 - On a landscape stage, `AppFrame`'s `landscape`, `AccountBar`'s `landscape` and `actions` and `BottomBar`'s `side`
@@ -76,8 +76,7 @@ root.render(
 
 ## On a game's own stage: the landscape layout (0.18.0)
 
-For a game that draws on a fixed box of its own, such as uma-quest's landscape stage, turned 90° on an upright phone (KL1,
-uma-platform P103). Review page: [docs/kit/previews/landscape.html](../../docs/kit/previews/landscape.html), built by
+For a game that draws on a fixed box of its own, such as uma-quest's landscape stage, turned 90° on an upright phone (KL1). Review page: [docs/kit/previews/landscape.html](../../docs/kit/previews/landscape.html), built by
 `pnpm --filter @luismlorenzana/uma-kit review`.
 
 ```tsx
@@ -108,7 +107,7 @@ import { KitStage } from '@luismlorenzana/uma-kit/ui'
 
 ### A left rail and a top bar (0.20.0)
 
-uma-farm's arrangement on a landscape stage (its F74, uma-platform P171): the pages down the left edge, a thin bar across
+uma-farm's arrangement on a landscape stage (its F74): the pages down the left edge, a thin bar across
 the top of the page, wide panels, and a map that runs sideways. Every option is opt-in. Without it a landscape stage
 draws the two rails above, and off a landscape stage each option changes nothing.
 
@@ -229,7 +228,7 @@ import {
   `checkRestart(state, outfitId)`. `formatDuration(ms, use)` (0.19.0) words every duration the work screens print, by
   where: `left` (a running job's time left, its VoiceOver line, the speed-up sheet, a refusal's `{time}`), `length` (the
   size chips and their idle time, the queue line, the job sheet's submit button) and `ago` (a stopped queue). It defaults
-  to `durationText` for all three and is on `useWork()` for a game's own rows (uma-farm's day clock, P112). Wrap it in the existing
+  to `durationText` for all three and is on `useWork()` for a game's own rows (uma-farm's day clock). Wrap it in the existing
   `AlbumArtProvider` and `MotionRoot`; faces are SB3's `FaceTile`. `WorkArtProvider.Item` receives `{ id, size }`.
   `useWorkView()` exposes selectors built once for that state/clock/env. Queue projection settles all workers in the
   engine's order, without collecting their outputs, so warnings account for competing stock.

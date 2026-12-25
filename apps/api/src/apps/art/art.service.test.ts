@@ -45,7 +45,7 @@ describe('the universe looks (CA4)', () => {
     expect(farm.looks[0]!.category).toBe('duo-splash')
     expect(farm.looks[0]!.duo?.members.map(member => [member.characterId, member.outfitId])).toEqual([[9001, undefined], [9001, 900102]])
     objects.set('universes/cyberpunk/index.json', index('cyberpunk', [{ ...shared, duo: { id: 'cyberpunk-shared', members: [members[0], { ...members[1], role: 'boss-ally' }] } }]))
-    // Every member of a duo is a character: a retired role is refused (UC60).
+    // Every member of a duo is a character: a retired role is refused.
     expect((await universes(store(objects), identity)).find(universe => universe.id === 'cyberpunk')).toBeUndefined()
     objects.set('universes/farm-life/index.json', index('farm-life', [{ ...shared, duo: { id: 'invalid', members: [members[0]] } }]))
     expect((await universes(store(objects), identity)).find(universe => universe.id === 'farm-life')).toBeUndefined()
@@ -64,7 +64,7 @@ describe('the universe looks (CA4)', () => {
       bytes: 1200, sha256: HASH, width: 64, height: 96, approvedOn: '2026-01-02', publishedAt: '2026-01-03T10:00:00.000Z',
     })
     expect(all[1]!.looks.map((l) => l.id)).toEqual(['rider-one-street', 'rider-one-pilot'])
-    // A splash illustration keeps its kind (P175).
+    // A splash illustration keeps its kind.
     const withSplash = new Map(objects)
     withSplash.set('universes/sky-city/index.json', index('sky-city', [look('rider-one-street', HASH), { ...look('rider-one-splash-meeting', OTHER), kind: 'splash' }]))
     expect((await universes(store(withSplash), () => 9001)).find((u) => u.id === 'sky-city')!.looks.map((l) => [l.id, l.kind])).toEqual([['rider-one-street', 'look'], ['rider-one-splash-meeting', 'splash']])
@@ -192,7 +192,7 @@ describe('the dialogue portraits as pieces (CA5)', () => {
       expect(safePackPath(path, allow)).toBeNull()
   })
 
-  // P180: her profile pictures beside the pieces, from their own index.
+  // her profile pictures beside the pieces, from their own index.
   const profiles = (universe: string) => json({
     schemaVersion: 1, kind: 'universe-profiles', universe, size: 192, release: 'abcdef012345', publishedAt: '2026-01-04T10:00:00.000Z',
     characters: [{ id: 'rider-one', name: 'Rider One' }],

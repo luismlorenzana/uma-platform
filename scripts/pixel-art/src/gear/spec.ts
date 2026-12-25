@@ -66,7 +66,7 @@ export const GEAR_TYPES: readonly GearType[] = [
   { type: 'amulet-veil', label: 'Veil Amulet', slot: 'accessory', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
   { type: 'amulet-ward', label: 'Ward Amulet', slot: 'accessory', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
   { type: 'amulet-mirror', label: 'Mirror Amulet', slot: 'accessory', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
-  // uma-rpg D234 appends only: each Arm in its own color at every grade, as a Tome wears its element, then its Orb.
+  // The colored Arms append only: each Arm in its own color at every grade, as a Tome wears its element, then its Orb.
   { type: 'greatsword-hue', label: 'Greatsword (orange)', slot: 'weapon', mainFamily: 'ores', materialByGrade: INGOTS },
   { type: 'axe-hue', label: 'Axe (purple)', slot: 'weapon', mainFamily: 'ores', materialByGrade: INGOTS },
   { type: 'lance-hue', label: 'Lance (green)', slot: 'weapon', mainFamily: 'ores', materialByGrade: INGOTS },

@@ -38,7 +38,7 @@ history. Tests use invented records/bytes only; the sprite pipeline's local name
 ## Tier board inputs
 
 - **Umas:** the local master release (characters, outfits, art), grouped by character. The old outfit roster
-  `content/authoring/uma-art-roster.json` is frozen (P114): the sprite queue still reads it until TA2, and each
+  `content/authoring/uma-art-roster.json` is frozen: the sprite queue still reads it until TA2, and each
   outfit's card shows its old tier.
 - **Enemy catalog:** `content/authoring/enemies/catalog.json` is the private schema-1 catalog imported from
   the existing enemy release. Preserve its release-relative image paths and stable unit IDs.

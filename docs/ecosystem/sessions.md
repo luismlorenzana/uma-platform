@@ -1,12 +1,12 @@
 # Sessions
 
 > **Status: 21 December 2026.** Who works where. A session's title says its job: check yours before you write. The story
-> sessions' full split is canon (UC50, [sessions and paths](../canon/pages/sessions.md)).
+> sessions' full split is canon ([sessions and paths](../canon/pages/sessions.md)).
 
 ## The short answer
 
 - **Four Claude sessions keep the story:** one for the canon, one per book.
-- **The rebuild picked up again on 25 December.** It paused on 22 December (P276). Its tracks (P260) are issues now, in the [roadmap](roadmap.md)'s order.
+- **The rebuild picked up again on 25 December.** It paused on 22 December. Its tracks are issues now, in the [roadmap](roadmap.md)'s order.
 - **ChatGPT writes the books and draws the characters,** in its own threads. It also built the live editions; the program
   recommends it stops writing game code, and that word is the owner's.
 - **The uma-platform session** keeps the shared packages, the Platform app, master data and code-drawn art.
@@ -28,7 +28,7 @@ Paused on 22 December and picked up again on 25 December. Their work is GitHub i
 
 | Session | Owns | Merges |
 |---|---|---|
-| **The program session** | The [roadmap](roadmap.md), the shared rules, playing each milestone. It can log a canon call a track needs (UC61–UC68) | The RPGs' milestones, once it has played them |
+| **The program session** | The [roadmap](roadmap.md), the shared rules, playing each milestone. It can log a canon call a track needs | The RPGs' milestones, once it has played them |
 | **Uma Atlas** | `tools/atlas`, [docs/atlas](../atlas/README.md) | Its own |
 | **Uma Engine** | `packages/engine`, each game's `/next` shell, [contracts](contracts.md) | Its own |
 | **Uma Stand-in Story** | `packages/stand-in-story` | Its own |
@@ -37,7 +37,7 @@ Paused on 22 December and picked up again on 25 December. Their work is GitHub i
 | **Uma Farm RPG, Uma Quest RPG, Uma Cyberpunk RPG** | That game's `docs/rpg`, its battle package and `apps/web/src/rpg` | Never themselves: the program session does |
 
 None of them writes in a book or the canon's pages. A book's session never waits for them: a real story replaces its stand-in when
-it lands (UC62).
+it lands.
 
 The five sessions in the first table open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude app, so each one can message
 the others.

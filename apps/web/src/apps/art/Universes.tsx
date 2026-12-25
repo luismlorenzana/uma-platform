@@ -1,10 +1,10 @@
-// The universe looks in Character Art (CA4, P162): the owner-approved pictures of an Uma in another world, published by
+// The universe looks in Character Art (CA4): the owner-approved pictures of an Uma in another world, published by
 // `pnpm art:push`. They sit on her own page, beside her full-body render and the rest of her input data, universe by
 // universe (the owner: "visible on a per-uma basis, on the same menu that shows the full uma input data"). A look opens
 // full size. Each PNG is read through the art pack route, checked against its hash and kept on the device.
-// CA5 (P169) adds her dialogue portrait pieces under each universe: her outfits' neutral crops and her expressions' faces,
+// CA5 adds her dialogue portrait pieces under each universe: her outfits' neutral crops and her expressions' faces,
 // shown as they are. The page never composes a state; the games do, from the recipe the API gives them. Her profile
-// pictures (P180) follow: the square crops master data ships, one an outfit, for the owner's review.
+// pictures follow: the square crops master data ships, one an outfit, for the owner's review.
 import { Button } from '@luismlorenzana/uma-kit/ui'
 import { useEffect, useRef, useState } from 'react'
 import { lookUrl } from './content'
@@ -111,7 +111,7 @@ function Pieces({ pieces, universe }: { pieces: readonly PortraitPiece[]; univer
   )
 }
 
-/** Her profile pictures in one universe (P180): each outfit's square, as master data ships it. Its corners (28% of a side)
+/** Her profile pictures in one universe: each outfit's square, as master data ships it. Its corners (28% of a side)
  *  stay clear of her face, so a game's badge fits there. */
 function Profiles({ profiles, universe }: { profiles: readonly PortraitPiece[]; universe: Universe }) {
   const p = universe.profiles ?? { size: null, release: null, publishedAt: null }
@@ -126,7 +126,7 @@ function Profiles({ profiles, universe }: { profiles: readonly PortraitPiece[]; 
   )
 }
 
-/** An Uma's page: her looks in each universe, her splash art (P175), and her dialogue portrait pieces and profile pictures
+/** An Uma's page: her looks in each universe, her splash art, and her dialogue portrait pieces and profile pictures
  *  where a universe has them. */
 export function UmaUniverses({ groups }: { groups: readonly { universe: Universe; looks: UniverseLook[]; splash?: UniverseLook[]; pieces?: PortraitPiece[]; profiles?: PortraitPiece[] }[] }) {
   const looks = groups.reduce((n, g) => n + g.looks.length, 0), pieces = groups.reduce((n, g) => n + (g.pieces?.length ?? 0), 0)

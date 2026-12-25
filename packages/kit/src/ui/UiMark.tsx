@@ -1,4 +1,4 @@
-// A small mark from uma-art's `ui` atlas (uma-racer's A02 marks; P46, P48): currencies and tier crests, drawn from code
+// A small mark from uma-art's `ui` atlas (uma-racer's A02 marks): currencies and tier crests, drawn from code
 // like the Hub under them. A CSS sprite at a whole-number scale with crisp pixels; a 16 px mark at 16 pt lands on whole
 // device pixels at both 2× and 3×. A mark the pinned atlas lacks draws `fallback`.
 import type { ReactNode } from 'react'

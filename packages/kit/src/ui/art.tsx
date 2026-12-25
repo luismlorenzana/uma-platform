@@ -1,4 +1,4 @@
-// The pixel art the kit draws with, handed in by each game (P48): uma-art's atlases are imported by the game's bundler
+// The pixel art the kit draws with, handed in by each game: uma-art's atlases are imported by the game's bundler
 // (`?url` and the JSON index), so the kit never imports image files itself.
 import { createContext, useContext, type ReactNode } from 'react'
 

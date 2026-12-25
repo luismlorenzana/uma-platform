@@ -1,4 +1,4 @@
-// Each tile page's palette (uma-racer's `hub/scene/palettes.ts`, from uma-rpg's `PALETTES`; P48): the canvas
+// Each tile page's palette (uma-racer's `hub/scene/palettes.ts`, from uma-rpg's `PALETTES`): the canvas
 // background, the code-drawn ground and features the scene falls back to when the atlases can't load, and the colours a
 // placeholder building is drawn in until uma-art draws it. Phaser-free.
 

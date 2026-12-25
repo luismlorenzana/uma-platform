@@ -28,8 +28,8 @@ A new Uma goes through all of this in order: [docs/new-umas.md](../../docs/new-u
 **Upstream catalog assets** (outfit icons and portraits, card icons and illustrations, skill icons, scenario crests, chibis) are
 derived from record ids (`src/sources.ts`), downloaded at most 8 at a time (6 for full-size art) and cached in
 `scripts/assets/.cache/<family>/`. A source the upstream catalog lacks is skipped with a warning; games fall back to their own
-drawing (P24). Scenario crests can be overridden by scenario id in `content/overrides/scenario-icons.json`
-(`{ "icons": { "<scenarioId>": "https://…" } }`, P26).
+drawing. Scenario crests can be overridden by scenario id in `content/overrides/scenario-icons.json`
+(`{ "icons": { "<scenarioId>": "https://…" } }`).
 
 **Wiki art** (chibis, outfit stands, faces) comes from the owner's local copy of the original's files, never fetched.
 `--source dir:<path>` copies the roster's files into `scripts/assets/.cache/wiki/` once; later runs build from that
@@ -54,7 +54,7 @@ Voronoi and superpixel filters ruin anime faces. A bake takes about 6 seconds, s
 give the same bytes, and changing `glass.py` rebakes everything (about 3.5 minutes). An import warns about a face whose
 sheet covers under 3% or over 20% of the window, which means it was misread.
 
-Each bake also writes the window's **pane map** (`outfit-glass-order`, P84): the same size, lossless, each pixel its pane's
+Each bake also writes the window's **pane map** (`outfit-glass-order`): the same size, lossless, each pixel its pane's
 place in the reveal: 0 the lead, 255 the face, 1–250 the rest, outside in (the frame, then the glass behind her from its
 rim toward her head, then her figure from the bottom up). `glass/check_order.py` checks the order on a made-up window:
 `.cache/glass-venv/bin/python -I glass/check_order.py`. Pin one in

@@ -1,4 +1,4 @@
-// Builds uma-cyberpunk's cabin art (CY14, P164): packages/art/cabin-icons and packages/art/cabin-room (atlas.png and
+// Builds uma-cyberpunk's cabin art (CY14): packages/art/cabin-icons and packages/art/cabin-room (atlas.png and
 // atlas.json each), plus the review sheets, six mock cabins and assets/previews/cabins.html.
 // Run from the repo root: pnpm art:draw (or pnpm --filter @uma-platform/pixel-art exec tsx src/cabins/build.ts)
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -57,7 +57,7 @@ figure{margin:0;padding:10px;background:#16132a;border-radius:8px;display:grid;j
 .scroll{overflow-x:auto}.cabins{display:grid;grid-template-columns:repeat(auto-fill,minmax(640px,1fr));gap:12px}.zoom img{width:1280px;height:720px}
 </style></head><body>
 <h1>Cabin furniture, keepsakes and gifts (uma-cyberpunk CY14)</h1>
-<p>Original pixel art drawn in code in <code>scripts/pixel-art/src/cabins</code> (uma-platform P164, P126/P147), keyed by uma-cyberpunk's item ids
+<p>Original pixel art drawn in code in <code>scripts/pixel-art/src/cabins</code>, keyed by uma-cyberpunk's item ids
 (its <code>packages/domain/src/cabins/items.ts</code> at 891e50e). Two uma-art families: <code>cabin-icons</code> (all 48 items, 64 px, eight across,
 512 × 384) and <code>cabin-room</code> (the 30 furniture pieces at room size: Bed, Desk and Floor 150 px, Wall and Light 96 px, one row per slot,
 900 × 642). Each piece is drawn natively at both sizes from the same geometry, never resampled. Room frames carry <code>mount</code>

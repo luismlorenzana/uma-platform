@@ -44,7 +44,7 @@ function ring(notes: Note[], volume: number) {
 }
 const silent = (_: Moment): void => undefined
 /**
- * Drawn in code, at the player's own volume. Asks the engine too, so a real one plays. Sound is parked (P273), so this is silent
+ * Drawn in code, at the player's own volume. Asks the engine too, so a real one plays. Sound is parked, so this is silent
  * until the engine's one switch, `SOUND_ON`, says otherwise.
  */
 export function useMoments() {

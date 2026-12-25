@@ -26,7 +26,7 @@ export interface Calendar {
   festivals: readonly Festival[]
 }
 
-/** Three calendars, one shape: four seasons of thirty days (UC33). */
+/** Three calendars, one shape: four seasons of thirty days. */
 export const CALENDARS: Readonly<Record<Game, Calendar>> = {
   farm: {
     seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], parts: { first: 'Morning', second: 'Afternoon', evening: 'Evening' },

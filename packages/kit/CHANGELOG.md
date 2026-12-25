@@ -10,13 +10,13 @@
 
 ### Minor Changes
 
-- 36327a1: Opt-in landscape variants for uma-farm's layout on a landscape `KitStage` (uma-farm F74, uma-platform P171): `AppFrame landscape="rail-and-bar"` puts `bottom` in a full-height left rail and `top` in a bar across the top of the page column (the column zeroes `--inset-left` beside the rail); `AccountBar landscape="bar"` is a thin 44 pt top bar with the chips in a row, an `actions` slot and the Menu at its right end, `pt-safe`/`pl-safe`/`pr-safe`, with `initial` and `account` optional; `BottomBar side="left"` is a left rail (a right border, `pl-safe`, the active marker and the raised disc on its inner right edge, no menu slot, `menu` optional); `Sheet`/`BottomSheet` take `size="wide"`, up to `min(34rem, 75cqw)` on a landscape stage; `AccountPage columns={2}` sets its panels in two CSS columns on a page at least 36rem wide, each kept whole; `UpdateNotice clearSides` keeps clear of the left and right safe areas; and `HubMap flow="across"` runs the map sideways, the trunk road across the middle row, panned with `touch-pan-x`, a page swipe a vertical drag (with `hubGrid`, `layTerrain`, `HubCanvas`, `PlaceTargets` and `useHubGrid` taking the same `flow`, and `swipeDirectionAcross`). New types: `LandscapeArrangement`, `AccountBarProps`, `AccountLink`, `BottomBarProps`, `BarMenu`, `RailSide`, `SheetSize`, `HubFlow`. Every default draws exactly what it drew before.
+- 36327a1: Opt-in landscape variants for uma-farm's layout on a landscape `KitStage` (uma-farm F74): `AppFrame landscape="rail-and-bar"` puts `bottom` in a full-height left rail and `top` in a bar across the top of the page column (the column zeroes `--inset-left` beside the rail); `AccountBar landscape="bar"` is a thin 44 pt top bar with the chips in a row, an `actions` slot and the Menu at its right end, `pt-safe`/`pl-safe`/`pr-safe`, with `initial` and `account` optional; `BottomBar side="left"` is a left rail (a right border, `pl-safe`, the active marker and the raised disc on its inner right edge, no menu slot, `menu` optional); `Sheet`/`BottomSheet` take `size="wide"`, up to `min(34rem, 75cqw)` on a landscape stage; `AccountPage columns={2}` sets its panels in two CSS columns on a page at least 36rem wide, each kept whole; `UpdateNotice clearSides` keeps clear of the left and right safe areas; and `HubMap flow="across"` runs the map sideways, the trunk road across the middle row, panned with `touch-pan-x`, a page swipe a vertical drag (with `hubGrid`, `layTerrain`, `HubCanvas`, `PlaceTargets` and `useHubGrid` taking the same `flow`, and `swipeDirectionAcross`). New types: `LandscapeArrangement`, `AccountBarProps`, `AccountLink`, `BottomBarProps`, `BarMenu`, `RailSide`, `SheetSize`, `HubFlow`. Every default draws exactly what it drew before.
 
 ## 0.19.0
 
 ### Minor Changes
 
-- Two options from uma-farm's F18 (its D31; uma-platform P112). `BottomBar`: the raised disc draws `BarTab.badge` like the
+- Two options from uma-farm's F18. `BottomBar`: the raised disc draws `BarTab.badge` like the
   other tabs (hidden at 0, at the disc's top-right on its ring), and the new `BarTab.glow` adds a soft accent halo that
   pulses, still under reduced motion, in the portrait bar and on the landscape rail. Work: `WorkProvider`'s new
   `formatDuration(ms, use)` words every duration the work screens print, by where (`left`, `length` or `ago`), and is on
@@ -26,7 +26,7 @@
 
 ### Minor Changes
 
-- The landscape layout (KL1, P103), opt-in through `KitStage` from `/ui`: put it inside a game's own stage box and the
+- The landscape layout (KL1), opt-in through `KitStage` from `/ui`: put it inside a game's own stage box and the
   kit lives on that stage. `Sheet` portals into the stage and sizes by it (`cqh`); on a landscape stage it comes in from
   the right edge, the stage's full height, and its drag to close follows the thumb through the stage's turn. `AppFrame`
   becomes a row with `top` as the left rail and `bottom` as the right; `AccountBar` draws the account rail with an optional
@@ -38,7 +38,7 @@
 
 ### Minor Changes
 
-- 82c23db: `ProfileFrame`'s optional `companion`: a second square beside the portrait, the same size (H151, P85). Omitted, the
+- 82c23db: `ProfileFrame`'s optional `companion`: a second square beside the portrait, the same size (H151). Omitted, the
   markup is unchanged.
 
 ## 0.16.0
@@ -122,7 +122,7 @@
 
 ### Minor Changes
 
-- 5aaeb93: `/content` (SE2, P57): master data and art through the game's API. `createContentClient({ base, token })` wraps
+- 5aaeb93: `/content` (SE2): master data and art through the game's API. `createContentClient({ base, token })` wraps
   uma-data's release client and fetches private packs; release art is checked against the manifest's SHA-256 and kept
   in memory and in Cache Storage under that hash. `ContentProvider`, `useContent`, `useArtUrl`, `usePackUrl`,
   `imagePath`, `AtlasSprite` and `contentProblem`. uma-data loads on first use.
@@ -131,7 +131,7 @@
 
 ### Minor Changes
 
-- b9247da: `/auth` and `/places` (SD2, P56). `/auth`: Google sign-in through Firebase, loaded only by `import()` with the game's
+- b9247da: `/auth` and `/places` (SD2). `/auth`: Google sign-in through Firebase, loaded only by `import()` with the game's
   config (`AuthProvider`, `useAuth`, `loadAuth`, `idToken`, `signIn`, `signOut`; `firebase` is an optional peer).
   `/places`: the frames around both games, filled by each: `BootGates` (splash → sign-in → boot → first launch → start
   page), `UpdateNotice` with the update lifecycle and `criticalAction`, `AccountPage`, `ShelfView`, `ExchangeRows`,
@@ -184,7 +184,7 @@
 
 ### Minor Changes
 
-- First release (P48, sibling Phase A): the theme in light and dark, primitives (icons, marks, sheets, buttons, tabs,
+- First release (sibling Phase A): the theme in light and dark, primitives (icons, marks, sheets, buttons, tabs,
   appearance and motion settings), the app shell (fixed frame, account bar, bottom bar, place menu, peek panel, place
   header, floating pill, overlay routing) and the Hub map (terrain, scene, place targets, pips, page swipe), shared by
   uma-racer and uma-rpg.

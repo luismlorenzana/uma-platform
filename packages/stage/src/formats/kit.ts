@@ -1,4 +1,4 @@
-// A kit atlas (Q5, D15; the kit spec, docs/design/kits.md): the 2D art a biome, a town or a farm is built from. ChatGPT draws it as
+// A kit atlas (Q5; the kit spec, docs/design/kits.md): the 2D art a biome, a town or a farm is built from. ChatGPT draws it as
 // a uma-art family (Q7, Q15); code builds the 3D from its frames (DN28). Pure: the types, the parser and the list of what a
 // kit must hold.
 

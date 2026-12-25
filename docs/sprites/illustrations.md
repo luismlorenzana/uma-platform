@@ -56,7 +56,7 @@ Legacy event mapping in retained Farm releases:
 
 ## How illustrations get there
 
-1. The art pipeline publishes a universe's approved splash art to the platform app's bucket with `pnpm art:push` (P175):
+1. The art pipeline publishes a universe's approved splash art to the platform app's bucket with `pnpm art:push`:
    each scene joins the universe's index, `art/universes/<universe>/index.json`, as `kind: "splash"`, its PNG under
    `images/`.
 2. Farm's standard splash authoring uses one `date-look-<outfit>` slot per fresh base from
@@ -66,7 +66,7 @@ Legacy event mapping in retained Farm releases:
    Farm's game maps the older confession, swimsuit and wedding cues onto matching outfit-date paintings.
 
    For other universes, each scene's moment comes from the universe's splash brief,
-   [`docs/authoring/<universe>-splash-art/scene-set.json`](../authoring/farm-life-splash-art/scene-set.json) (P203): the
+   [`docs/authoring/<universe>-splash-art/scene-set.json`](../authoring/farm-life-splash-art/scene-set.json): the
    slot whose id is her scene's own id (`greeting`, `confession-loving`…), else the next slot of its outfit, in the set's
    order, whose moment she hasn't used. The private moments map, `content/authoring/illustrations/<universe>.json`
    (`{ universe, moments: { <the universe's id>: <moment> } }`), overrides a scene when the game asks for another moment
@@ -79,7 +79,7 @@ Legacy event mapping in retained Farm releases:
    (`content/published/art/universes/<universe>/`), matches each character to master data by name, checks every file
    against the index's SHA-256 and size and that it is opaque, encodes it, decodes it back at its size within the floor,
    and writes the family into the local release. A scene under the 38 dB floor at quality 92 steps up to 94, 96 and 98,
-   then lossless, which lossy WebP's subsampled colour sometimes can't reach on a detailed scene (P203); the pack prints
+   then lossless, which lossy WebP's subsampled colour sometimes can't reach on a detailed scene; the pack prints
    the quality each one took.
 4. `pnpm release:publish -- --illustrations-only` publishes latest plus the family to the `candidate` channel (with
    `--portraits-only` too, both families go in one release); `pnpm release:check -- --channel candidate --against latest`

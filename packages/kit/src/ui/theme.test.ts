@@ -47,7 +47,7 @@ function rule(selector: string, within: readonly string[] = []): Rule {
 }
 const accents = (r: Rule) => ({ accent: r.props['--color-accent'], strong: r.props['--color-accent-strong'], wash: r.props['--color-accent-wash'] })
 
-// The packet's starting values (H36), as logged in P68.
+// The packet's starting values (H36).
 const LOOKS = {
   dusk: { light: { accent: '#e08a3c', strong: '#c06c1f', wash: '#fcebdc' }, dark: { accent: '#e89a52', strong: '#f4b072', wash: '#2e2013' } },
   night: { light: { accent: '#9d86e8', strong: '#7a62cf', wash: '#efebfc' }, dark: { accent: '#a894f0', strong: '#c1b2ff', wash: '#231e3a' } },

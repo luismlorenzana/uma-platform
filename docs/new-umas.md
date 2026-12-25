@@ -2,7 +2,7 @@
 
 How a new outfit gets from the original game into both games. Run it when a banner opens. It takes about five minutes of
 machine time, and new outfits appear in the games on their next load, with no deploy. Run it from a clean `main`: the
-checkout's `content/` and caches are the private inputs a release is built from (P31).
+checkout's `content/` and caches are the private inputs a release is built from.
 
 ## At a glance
 
@@ -33,7 +33,7 @@ checkout's `content/` and caches are the private inputs a release is built from 
 `utx_ico_skill_<id>.png`, and 32 cards and 8 icons went quietly missing until `uma:report` listed them. If the report
 shows a gap, open that record's page on the upstream catalog, find the image its page uses, and change the one line in `sources.ts`.
 
-The files stay out of git and off public hosts, like everything in `content/` (P6). A window derives from original art,
+The files stay out of git and off public hosts, like everything in `content/`. A window derives from original art,
 so it stays there too: it's a release family, not uma-art, and it's never published as a shareable page.
 
 ## What a new outfit gets
@@ -102,5 +102,5 @@ From a release two weeks old it brought in two outfits, with three support
 cards, 29 skills and the Shuntaisai scenario. The whole import took 4 minutes 51 seconds, mostly the first bake of all 272
 windows. Both new windows needed no pin. It found three things the old pipeline hid: the moved card art and skill icons
 above, four outfits with no chibi, and a character with no birthday. Azuma, the Shuntaisai scenario's teacher, has none on
-the upstream catalog, so she's skipped (P82), and her two cards keep her name as text. A JP-only outfit can also arrive without an
+the upstream catalog, so she's skipped, and her two cards keep her name as text. A JP-only outfit can also arrive without an
 English title: it shows the Japanese one until a later import brings the English.

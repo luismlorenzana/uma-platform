@@ -1,6 +1,6 @@
 # The look bible (v0): what the owner's references say
 
-> **Status: 2026-11-13, v0 (P158), from LK0's first 12 references.** The owner chose 12 frames from Square Enix's HD-2D
+> **Status: 2026-11-13, v0, from LK0's first 12 references.** The owner chose 12 frames from Square Enix's HD-2D
 > games: towns and a market by day, a port, a battle, a castle under a grade, and night streets and interiors. They are
 > private (`content/authoring/look/refs/`, tagged in `references.json`, never in git). This page turns them into the
 > target LK1 builds to: what each layer of the look does, and the ranges the look measures (LR12) read off them. The
