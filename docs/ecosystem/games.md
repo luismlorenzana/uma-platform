@@ -1,8 +1,7 @@
 # The three games
 
 > **Status: 21 December 2026.** What each game is, what is live and where its docs are. The current truth is each game's
-> health page (the running commit) and the shared ledger, `docs/three-game-ledger.md`, kept identical in all three repos
-> ([read it](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-ledger.md)).
+> health page (the running commit) and its issues, in the [roadmap](roadmap.md)'s order.
 
 ## Side by side
 
@@ -40,7 +39,7 @@ Morning actions, one crew shift, three Afternoon actions), then an estate night 
 | **Rules reference** | [game-mechanics.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md) (its tables are generated from the code) |
 | **Design** | [Lanternwell build plan](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-build.md), [systems](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-systems.md), [road cities](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-road-cities.md) |
 | **Release and saves** | [Lanternwell release contract](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/lanternwell-release-contract.md), [architecture](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/architecture.md), [infrastructure](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/infrastructure.md) |
-| **Queue** | [handoff](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/README.md), [two-party release](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/lanternwell-two-party-release.md), [canon entry](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/farm-canon-entry.md) |
+| **Queue** | [Its issues](https://github.com/luismlorenzana/uma-farm/issues), in the [roadmap](roadmap.md)'s order |
 
 ## Uma Quest
 
@@ -76,11 +75,11 @@ on separate clocks. Ground battles use rigs, Tech and Charge; sorties are fought
 | **Rules reference** | [The manual](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/game/README.md), [calendar, dates and Morale](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-calendar-morale.md) |
 | **Design** | [The Campaign Edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), [its roadmap](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/edition-implementation-roadmap.md), with the live 40-party counts |
 | **Release and saves** | [Release boundary](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-release-boundary.md), [art publishing](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/campaign-art-publishing.md), [infrastructure](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/infrastructure.md) |
-| **Queue** | [handoff](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/README.md), [canonical entry](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/tasks/canonical-campaign-entry.md) |
+| **Queue** | [Its issues](https://github.com/luismlorenzana/uma-cyberpunk/issues), in the [roadmap](roadmap.md)'s order |
 
 ## The new editions
 
-The [shared-engine rebuild](program.md) (P260) is paused under P276. Its plan calls for one engine, a shared relationship
+The shared-engine rebuild (P260) picked up again on 25 December ([roadmap](roadmap.md)). Its plan calls for one engine, a shared relationship
 model and a separate RPG for each game. See each game's RPG definition for its development entry point.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |

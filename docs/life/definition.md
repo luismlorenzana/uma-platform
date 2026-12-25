@@ -3,7 +3,7 @@
 > **Status: the definition stands, 21 December 2026 (UC63–UC66), and milestone 2 is under way.** A whole week
 > of each game plays from a new game, in [`uma-life`](../../packages/life/README.md) 0.6.0, with the tier moment and her ending. The five picks
 > below are the program's until the owner says otherwise. Track 5 of
-> [the rebuild](../ecosystem/program.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
+> [the rebuild](../ecosystem/roadmap.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
 > The calls are [LF1–LF35](#the-calls); the ones that need the owner's eye are [first](#what-needs-your-eye). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
 > of them can be tapped. Every number is a starting number.
@@ -426,7 +426,7 @@ silhouette with a rumour under them. Ten can be pinned to the front.
 
 ## The first ten minutes
 
-[The rebuild's rule](../ecosystem/program.md): by minute eight a player has met a Heroine, seen her page, and found something
+[The rebuild's rule](../ecosystem/roadmap.md#the-first-ten-minutes): by minute eight a player has met a Heroine, seen her page, and found something
 to do with her today on the calendar. Today Cyberpunk keeps both behind 28 chapters, Quest's are empty after the opening, and
 the Farm says "Build the relationship to open this date" without saying how. So **no chapter unlocks the bond half. It's open
 from the first evening**, and it starts with one woman and one thing to do.

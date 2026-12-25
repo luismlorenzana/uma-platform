@@ -1,6 +1,6 @@
 # Contracts · what the three games share
 
-> **Status: version 1, 21 December 2026 (P260, P261, P263); uma-engine 0.3.0.** The shapes every track of [the rebuild](program.md) builds against.
+> **Status: version 1, 21 December 2026 (P260, P261, P263); uma-engine 0.3.0.** The shapes every track of the rebuild ([roadmap](roadmap.md)) builds against.
 > **The code is the truth:** `@luismlorenzana/uma-engine`, in [packages/engine](../../packages/engine/README.md). This page
 > explains it. The Uma Engine session owns both. Want a change? Message that session with the reason.
 
@@ -37,7 +37,7 @@ in Node and in the games' CommonJS APIs. If you copied shapes from version 0 int
 | **A save's journal** | Commands only, replayed on load | Commands, their checkpoint **and** the current state, kept together | Opens at once, and an old journal can't break on new rules |
 | **`revision`** | Inside the save | Beside it, in `CloudSave` | It belongs to the server's copy |
 | **Rules** | `(state, command) → state` | A `Module` per track, with events between them | Life and each RPG share a save without touching each other's state |
-| **Sound** | Not there | A slot, like art: `music/tender`, `effect/hit-heavy` | [The first ten minutes](program.md#the-first-ten-minutes) |
+| **Sound** | Not there | A slot, like art: `music/tender`, `effect/hit-heavy` | [The first ten minutes](roadmap.md#the-first-ten-minutes) |
 | **`moments`** | Sentences | `{ kind, by, whom }` | A battle has no names or words to write one with |
 
 ## The decisions

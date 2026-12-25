@@ -6,7 +6,7 @@
 ## The short answer
 
 - **Four Claude sessions keep the story:** one for the canon, one per book.
-- **The rebuild is paused** (P276, 22 December). Eight Claude sessions were on it (P260), with a program session keeping their board.
+- **The rebuild picked up again on 25 December.** It paused on 22 December (P276). Its tracks (P260) are issues now, in the [roadmap](roadmap.md)'s order.
 - **ChatGPT writes the books and draws the characters,** in its own threads. It also built the live editions; the program
   recommends it stops writing game code, and that word is the owner's.
 - **The uma-platform session** keeps the shared packages, the Platform app, master data and code-drawn art.
@@ -20,15 +20,15 @@
 | **Uma Farm Story** | `content/farm/book/` | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | Another book, the canon, uma-farm's code |
 | **Uma Quest Story** | `content/quest/book/` | `quest/README.md`, `quest/CANON.md` | Another book, the canon, uma-quest's code |
 | **Uma Cyberpunk Story** | `content/cyberpunk/book/` | `cyberpunk/README.md`, `cyberpunk/CANON.md`, `cyberpunk/book/status.json` | Another book, the canon, uma-cyberpunk's code |
-| **uma-platform** (opened when needed) | This repo's packages, apps, scripts and the roadmap | [CLAUDE.md](../../CLAUDE.md), [handoff](../handoff/README.md) | A game's story; character art |
+| **uma-platform** (opened when needed) | This repo's packages, apps, scripts and the roadmap | [CLAUDE.md](../../CLAUDE.md), the [roadmap](roadmap.md) | A game's story; character art |
 
 ## The rebuild's sessions
 
-**Paused since 22 December** ([where it stopped](paused/README.md)). They ran on the owner's Mac. [The board](program.md) is the live list, and only the program session edits it.
+Paused on 22 December and picked up again on 25 December. Their work is GitHub issues now, in the [roadmap](roadmap.md)'s order, and any session can take one.
 
 | Session | Owns | Merges |
 |---|---|---|
-| **The program session** | `docs/ecosystem/program.md`, the shared rules, playing each milestone. It can log a canon call a track needs (UC61–UC68) | The RPGs' milestones, once it has played them |
+| **The program session** | The [roadmap](roadmap.md), the shared rules, playing each milestone. It can log a canon call a track needs (UC61–UC68) | The RPGs' milestones, once it has played them |
 | **Uma Atlas** | `tools/atlas`, [docs/atlas](../atlas/README.md) | Its own |
 | **Uma Engine** | `packages/engine`, each game's `/next` shell, [contracts](contracts.md) | Its own |
 | **Uma Stand-in Story** | `packages/stand-in-story` | Its own |
@@ -51,7 +51,7 @@ says where the result goes.
 
 | Lane | Works in | Starts from | Hands over |
 |---|---|---|---|
-| **A live edition's fixes**, one per game | That game's repo, on a branch | Its queue, and the shared [rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md) | A pull request; the ledger, updated in all three repos |
+| **A live edition's fixes**, one per game | That game's repo, on a branch | Its issues, in the [roadmap](roadmap.md)'s order | A pull request that closes its issue |
 | **A book's writing**, one per book | `uma-story/books/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
 | **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into a receipt, or named blockers |
 | **Character art**, by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page; then the approved album version |
@@ -90,7 +90,7 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 | **One book** | uma-platform, or its game's repo | `content/story-authoring/README.md` in the game, or `uma-story/books/<game>/README.md` (pull it first: `node tools/story-viewer/sync.mjs pull`) |
 | **One game's code** | That game's repo | Its `AGENTS.md`, then its queue ([games](games.md)) |
 | **Character art** | uma-art-authoring | Its `AGENTS.md`, then the [shared workflow](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
-| **Shared code or the Platform app** | uma-platform | [AGENTS.md](../../AGENTS.md), then the [handoff](../handoff/README.md) |
+| **Shared code or the Platform app** | uma-platform | [AGENTS.md](../../AGENTS.md), then its [issues](https://github.com/luismlorenzana/uma-platform/issues) |
 
 ## Working side by side
 

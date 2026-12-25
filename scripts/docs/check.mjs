@@ -29,7 +29,7 @@ export function stale() {
 /** The Markdown files whose links are held: the entry docs, the ecosystem and the canon. */
 export function sources() {
   const md = (dir) => readdirSync(join(root, dir)).filter((f) => f.endsWith('.md')).map((f) => join(root, dir, f))
-  return [...['README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/architecture.md', 'docs/roadmap.md', 'docs/handoff/README.md'].map((f) => join(root, f)),
+  return [...['README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/architecture.md'].map((f) => join(root, f)),
     ...md('docs/ecosystem'), join(docs, 'canon', 'README.md'), ...md('docs/canon/pages')]
 }
 
@@ -107,8 +107,7 @@ export function localProblems(reg, workspace) {
   }
   const active = reg.repos.filter((r) => r.path && r.id !== 'uma-platform')
   for (const r of active) for (const d of r.docs) if (!has(r.id, r.branch, d)) bad.push(`${r.id}: ${d} is not on origin/${r.branch}`)
-  // the handoff's old rows link packets their repos deleted when done, by design
-  for (const file of sources().filter((p) => p !== join(docs, 'handoff', 'README.md'))) for (const url of linksOf(file)) {
+  for (const file of sources()) for (const url of linksOf(file)) {
     const m = url.match(/^https:\/\/github\.com\/luismlorenzana\/([\w-]+)\/blob\/([^#]+)/)
     const r = m && active.find((x) => x.id === m[1])
     if (!r || !m[2].startsWith(r.branch + '/')) continue

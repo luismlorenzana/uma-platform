@@ -5,7 +5,7 @@
 > - what the experiments built;
 > - what uma-quest's planned work still needs;
 > - how a set goes from the roster to master data's private release;
-> - the packets that build the pipeline: UA1–UA10, in [the handoff](../handoff/README.md#uma-sprites-the-pipeline-ua).
+> - the packets that build the pipeline: UA1–UA10, done; what's open is in the [issues](https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart).
 >
 > The format each set follows is [format.md](format.md) (CR1–CR18). This page's calls are CR19–CR34. Visual page:
 > [previews/pipeline.html](previews/pipeline.html). Outfits are named by id only; names come from master data.
@@ -329,9 +329,9 @@ All in uma-platform. Ids UA1–UA12 (they don't collide with D, P, S, H, Q, F or
 | UA6 (done) | The backup bucket and `sprites:backup` | Claude | S | **Your yes** |
 | UA7 (done) | Art: batch 1's field set, `weary` and emotes, as a new revision each | ChatGPT | M | UA1 |
 | UA8 (done) | Art, uma-art: ten held weapons and eight emote bubbles | ChatGPT | M | — |
-| [UA9](../handoff/tasks/UA9-batch-2.md) | Art: batch 2 in the full traveler profile; the template for batches 3–20 | ChatGPT | L | UA2, UA3, UA7 |
+| [UA9](https://github.com/luismlorenzana/uma-platform/issues/249) | Art: batch 2 in the full traveler profile; the template for batches 3–20 | ChatGPT | L | UA2, UA3, UA7 |
 | UA10 (done, P108) | Art: T1’s three townsfolk, published in `7c34dbe2c8de` | ChatGPT | S | UA7 |
-| [UA11](../handoff/tasks/UA11-townsfolk-batch.md) | Art: a townsfolk batch of ten; the template for T2–T8 | ChatGPT | M | UA10's set gate, UA2 |
+| [UA11](https://github.com/luismlorenzana/uma-platform/issues/250) | Art: a townsfolk batch of ten; the template for T2–T8 | ChatGPT | M | UA10's set gate, UA2 |
 | UA12 (done, P108) | Art: batch 1’s left walks/runs, published in `7c34dbe2c8de` (P108) | ChatGPT | S | UA7 |
 
 **Later, written when their game step nears:**

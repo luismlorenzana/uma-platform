@@ -11,9 +11,9 @@ uma-platform is the shared foundation for the owner's personal Uma games, and a 
 1. `docs/ecosystem/README.md`: how the games, the story, the art and the sessions fit together, with every path. Then the
    page for your job: `games.md`, `story-authoring.md`, `art-authoring.md`, `delivery.md`, `sessions.md` or `paths.md`.
 2. `docs/architecture.md`: how shared code and master data work. **The docs are the source of truth.** Code follows docs.
-3. `docs/ecosystem/initiatives.md` and `docs/roadmap.md`: what is being worked on, and the order of work.
+3. `docs/ecosystem/roadmap.md` and the repos' GitHub issues: what is being worked on, and the order of work.
 4. Use the current task guide for operating rules. Consult `docs/decisions.md` for the history of a specific current decision.
-5. **Story-facing work:** `docs/canon/README.md`. Commands are in `README.md`; the packet queue is `docs/handoff/README.md`.
+5. **Story-facing work:** `docs/canon/README.md`. Commands are in `README.md`; the tasks are GitHub issues, in the order the roadmap gives.
 
 ## Hard rules
 

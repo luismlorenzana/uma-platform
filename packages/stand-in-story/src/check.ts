@@ -57,7 +57,7 @@ export function checkRoad(road: Road): { findings: Finding[]; measures: Measures
     checkPiece(piece, beat, book, byId, add)
   }
 
-  // The first ten minutes (docs/ecosystem/program.md): a choice inside the first minute, a fight inside three.
+  // The first ten minutes (docs/ecosystem/roadmap.md): a choice inside the first minute, a fight inside three.
   const [first, second] = [byId.get('opening-1'), byId.get('opening-2')]
   if (first && second) {
     const choice = before(first.scene.steps, 'choice'), fight = longest(first.scene.steps) + before(second.scene.steps, 'battle')
