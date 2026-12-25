@@ -9,8 +9,9 @@ import { ABSENT, blobStore, type BlobStore } from '../../store/blob-store'
 
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9._-]{0,119}'
 const TEXT = '(md|json|mjs|ts|txt|log|env|road|lines)'
-/** A story file: the home's README and verdicts, or a text file in a game's book, a game's golden story, or the reports. */
-export const STORY_FILE = new RegExp(`^(README\\.md|reviews\\.json|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
+/** A story file: the home's README and verdicts, or a text file in a game's book, a game's golden story, the golden stories'
+ * shared pages (golden/README.md), or the reports. The same rule as tools/story-viewer/model.mjs. */
+export const STORY_FILE = new RegExp(`^(README\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
 const PRIVATE = new Set(['owner-private', 'owner-only', 'private-variants', 'private-art-outbox', 'art-private', 'ranker-handoff', 'node_modules'])
 export function isStoryFile(path: unknown): path is string {
   if (typeof path !== 'string' || path.length > 300 || !STORY_FILE.test(path)) return false

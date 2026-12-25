@@ -32,7 +32,7 @@ All three live games run the RPG work merged up to the pause, unlinked, so playe
 ## Notes the sessions left
 
 [Cyberpunk's RPG](cyberpunk-rpg-needs.md) · [the Farm's RPG](farm-rpg-needs.md) · [Quest's RPG](quest-rpg-needs.md) ·
-[Life](life-answers-and-needs.md) · [the engine](engine-plug-in.md) · [stand-in story](stand-in-story-how-to.md) ·
+[Life](life-answers-and-needs.md) · [the engine](engine-plug-in.md) · stand-in story (now private: `golden/for-the-games.md` in the story home) ·
 [stand-in art](stand-in-art-how-to.md) and [its queue](stand-in-art-live-queue.md). They're as they were on 22 December, and the
 branches above are newer where they disagree.
 
