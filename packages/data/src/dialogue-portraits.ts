@@ -1,4 +1,4 @@
-// The `dialogue-portraits` family (uma-farm F75; uma-platform P170; docs/sprites/dialogue-portraits.md): an Uma's
+// The `dialogue-portraits` family (uma-farm F75; docs/sprites/dialogue-portraits.md): an Uma's
 // dialogue portraits as the owner approved them in the Farm Life universe: one opaque base an outfit, her face neutral,
 // and one square face an expression with alpha, drawn over any base at that base's face position. One manifest a
 // character, by character id, in the art index's `dialoguePortraits` map; every picture lossless WebP. Private: it shows
@@ -8,7 +8,7 @@
 // at the base's `face` position, no scaling or rotation, straight alpha: each colour channel becomes
 // round(base × (1 − a/255) + face × a/255) where the face's alpha a > 0, and the base unchanged elsewhere.
 //
-// Profile pictures (uma-farm F88, P180): each base may carry a `profile`, a small square head-and-shoulders crop of that
+// Profile pictures (uma-farm F88): each base may carry a `profile`, a small square head-and-shoulders crop of that
 // base with her calm face, for lists of faces. Lossy WebP, cut from the base at `crop` (in the base's pixels) and scaled
 // down to its own size; her face is centred, so a corner badge covers hair, shoulders or background, never her face.
 // Older readers ignore it.
@@ -37,7 +37,7 @@ export interface DialoguePortraitProfile extends DialoguePortraitImage {
 export interface DialoguePortraitBase extends DialoguePortraitImage {
   /** Where every face's top-left corner sits on this base, in its pixels. */
   face: { left: number; top: number }
-  /** Her profile picture in this outfit (P180); absent in releases made before it. */
+  /** Her profile picture in this outfit; absent in releases made before it. */
   profile?: DialoguePortraitProfile
 }
 export interface DialoguePortraits {
@@ -136,7 +136,7 @@ export function dialoguePortraitFor(p: DialoguePortraits, outfit: string, expres
 }
 
 /**
- * Her profile picture for an outfit (P180): that outfit's when its base has one, else her first in Farm Life's order that
+ * Her profile picture for an outfit: that outfit's when its base has one, else her first in Farm Life's order that
  * has one (spring first); null when none of her bases has a profile (a release made before them). Says which outfit.
  */
 export function dialogueProfileFor(p: DialoguePortraits, outfit: string): { profile: DialoguePortraitProfile; outfit: string } | null {

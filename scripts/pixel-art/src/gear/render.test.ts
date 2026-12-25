@@ -21,7 +21,7 @@ const ROWS = [
 ]
 const signature = (px: Uint8Array) => Buffer.from(px).toString('base64')
 
-describe('D86/D103/D124 gear atlas contract', () => {
+describe('gear atlas contract', () => {
   it('pins all 56 rows and their primary drawing material', () => {
     expect(GEAR_TYPES.map((t) => t.type)).toEqual(ROWS)
     expect(GEAR_TYPES.map((t) => t.mainFamily)).toEqual([

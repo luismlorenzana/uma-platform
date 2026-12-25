@@ -1,4 +1,4 @@
-// uma-farm F84 (P176): a universe's published splash art and the moments map → the illustrations family in the local
+// uma-farm F84: a universe's published splash art and the moments map → the illustrations family in the local
 // release → a character-family release on latest (with the dialogue portraits beside it), read back as a game reads it.
 // Code-drawn stand-ins only: soft gradients and discs, no character art.
 import { createReleaseClient, illustrationFor, type ArtIndex } from '@luismlorenzana/uma-data'
@@ -191,7 +191,7 @@ describe('a universe’s published splash art', () => {
     expect(plan()).toHaveLength(9)
     expect(plan()?.some(scene => scene.outfit === 'spring')).toBe(false)
   })
-  it('gives a scene the map doesn’t name the scene set’s moment: her own id first, then her outfit’s next free slot (P203)', async () => {
+  it('gives a scene the map doesn’t name the scene set’s moment: her own id first, then her outfit’s next free slot', async () => {
     const { index } = await universe()
     const slot = (id: string, outfit: string, moment: string) => ({ id, outfit, moment })
     const beach = slot('beach', 'swimsuit', 'beach'), greeting = slot('greeting', 'spring', 'meeting')
@@ -224,7 +224,7 @@ describe('a universe’s published splash art', () => {
     await writeFile(resolve(dir, plan.scenes[0]!.path), await encodePng(scene(7)))
     await expect(packIllustrations(dir, 'test-life', { ...plan, scenes: [plan.scenes[0]!] })).rejects.toThrow(/SHA-256 differs/)
   })
-  it('steps a scene that decodes under the floor at the release’s quality up until it decodes within it (P203)', async () => {
+  it('steps a scene that decodes under the floor at the release’s quality up until it decodes within it', async () => {
     const { dir, index } = await universe({ 'first-meeting': grain(10) })
     const plan = planIllustrations(index, MOMENTS, idOf).plans[0]!
     const p = await packIllustrations(dir, 'test-life', { ...plan, scenes: [plan.scenes[0]!, plan.scenes[1]!] })

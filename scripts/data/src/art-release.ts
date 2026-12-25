@@ -1,4 +1,4 @@
-// `pnpm art:release [universe]` (P203): a universe's published character art → master data `latest`, in one step. It runs
+// `pnpm art:release [universe]`: a universe's published character art → master data `latest`, in one step. It runs
 // packs the dialogue portraits from the app's bucket, publishes a candidate against latest, promotes it after readback,
 // and pushes the profile pictures to Character Art. The illustration family is carried from latest so a routine portrait
 // publish cannot cut over the current game's paintings while the next Farm edition's splash set is being authored.

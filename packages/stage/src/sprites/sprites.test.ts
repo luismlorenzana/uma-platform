@@ -113,7 +113,7 @@ describe('facings in the field (CR4, CR10)', () => {
     expect(fieldPose(s, 'back', false, false)).toEqual({ kind: 'still', action: 'turnaround', frame: 1 })
     expect(fieldPose(s, 'right', false, false)).toEqual({ kind: 'still', action: 'turnaround', frame: 3 })
   })
-  it("walk and stand left with the set's own left-facing field frames once it has them (D17)", () => {
+  it("walk and stand left with the set's own left-facing field frames once it has them", () => {
     const s = testSet()
     s.actions['walk-left'] = s.actions['walk-front']!
     s.actions['run-left'] = s.actions['walk-front']!

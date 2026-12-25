@@ -1,22 +1,14 @@
-// Character Art's master-data references, published universe pictures and exact Ranker identities.
+// The album's master-data references and published universe pictures.
 import type { ArtIndex } from '@luismlorenzana/uma-data'
-import { PLAYABLE_TIERS, type AnyTier } from '@uma-platform/tiers'
 import { request } from '../../api/client'
 import { CONTENT } from '../../content/client'
 
 export interface AlbumEntry {
   outfitId: number
   characterId: number
-  /** The Uma she is: her character's name, or her sister's. */
   name: string
   /** The outfit's title, e.g. her original or a seasonal dress. */
   title: string
-  /** Her character's name, when she is a sister. */
-  sisterOf: string | null
-  sister: { relation: string; age: string; profile: string } | null
-  /** Her tier on Playable Umas, and her place in the whole ranking. */
-  tier: AnyTier | null
-  order: number | null
 }
 
 export interface AlbumData {
@@ -25,51 +17,41 @@ export interface AlbumData {
   release: string
 }
 
-interface Order {
-  release: string
-  outfits: { outfitId: number; name: string; sister: AlbumEntry['sister']; tier: AnyTier | null; order: number | null }[]
-}
-
 let album: Promise<AlbumData> | null = null
 
-/** The Album's rows, loaded once a visit; `fresh` reloads the Ranker's order. */
+/** The Album's rows, loaded once a visit; `fresh` reads them again. */
 export function loadAlbum(fresh = false): Promise<AlbumData> {
   if (fresh) album = null
   album ??= (async () => {
     const client = await CONTENT.release()
     const manifest = await CONTENT.manifest()
-    const [outfits, characters, art, order] = await Promise.all([
-      client.set(manifest, 'outfits'), client.set(manifest, 'characters'), client.art(manifest), request<Order>('/api/art/order'),
+    const [outfits, characters, art] = await Promise.all([
+      client.set(manifest, 'outfits'), client.set(manifest, 'characters'), client.art(manifest),
     ])
-    // Names and titles as the Ranker shows them (the Global text first), so both pages say the same.
+    // Names and titles take the Global text first.
     const names = new Map(characters.map((c) => [c.id as number, c.name.global ?? c.name.en ?? c.name.ja]))
-    const ranked = new Map(order.outfits.map((o) => [o.outfitId, o]))
     const entries = outfits
       .filter((o) => art?.images['outfit-portraits']?.[String(o.id)] || art?.images['outfit-renders']?.[String(o.id)])
-      .map((o): AlbumEntry => {
-        const r = ranked.get(o.id as number), character = names.get(o.characterId as number) ?? `#${o.characterId}`
-        return {
-          outfitId: o.id as number, characterId: o.characterId as number, name: r?.name ?? character,
-          title: (o.title.global ?? o.title.en ?? o.title.ja).replace(/^\[(.*)\]$/, '$1'),
-          sisterOf: r?.sister ? character : null, sister: r?.sister ?? null, tier: r?.tier ?? null, order: r?.order ?? null,
-        }
-      })
-      .sort(byPlace)
+      .map((o): AlbumEntry => ({
+        outfitId: o.id as number, characterId: o.characterId as number, name: names.get(o.characterId as number) ?? `#${o.characterId}`,
+        title: (o.title.global ?? o.title.en ?? o.title.ja).replace(/^\[(.*)\]$/, '$1'),
+      }))
+      .sort(byName)
     return { entries, art, release: manifest.version }
   })()
   album.catch(() => { album = null })
   return album
 }
 
-/** A universe look (CA4, P162): an owner-approved picture of an Uma in another world, published by `pnpm art:push`. */
+/** A universe look (CA4): an owner-approved picture of an Uma in another world, published by `pnpm art:push`. */
 export interface UniverseLook {
   duo?: { id: string; members: { castId: string; character: string; role: 'character'; characterId: number | null; outfitId?: number }[] }
   category?: import('./categories').ArtCategory
   id: string
-  /** A full-body look, or a splash illustration (P175); absent from an older API, which means a look. */
+  /** A full-body look, or a splash illustration; absent from an older API, which means a look. */
   kind?: 'look' | 'splash'
   character: string
-  /** Her real character, resolved by a master or Ranker sister name; null for an unknown name. */
+  /** Her real character, resolved by a master data name; null for an unknown name. */
   characterId: number | null
   /** The selected outfit when this art belongs to a sister. */
   outfitId?: number
@@ -84,8 +66,8 @@ export interface UniverseLook {
   approvedOn: string | null
   publishedAt: string | null
 }
-/** One piece of a universe's dialogue portraits (CA5, P169): an outfit's neutral crop or an expression's face. The page
- *  shows the pieces; the games compose the states. Or an outfit's profile picture (P180), the square master data ships. */
+/** One piece of a universe's dialogue portraits (CA5): an outfit's neutral crop or an expression's face. The page
+ *  shows the pieces; the games compose the states. Or an outfit's profile picture, the square master data ships. */
 export interface PortraitPiece {
   kind: 'crop' | 'face' | 'profile'
   id: string
@@ -101,7 +83,7 @@ export interface PortraitPiece {
   height: number
 }
 export interface UniversePortraits { states: number; approvedOn: string | null; publishedAt: string | null; pieces: PortraitPiece[] }
-/** Her profile pictures (P180): one square a base, as the master data release named ships them. */
+/** Her profile pictures: one square a base, as the master data release named ships them. */
 export interface UniverseProfiles { size: number | null; release: string | null; publishedAt: string | null; pieces: PortraitPiece[] }
 export interface Universe {
   id: string; title: string; style: string | null; revision: number | null; publishedAt: string | null; looks: UniverseLook[]
@@ -134,22 +116,14 @@ export function looksOf(all: readonly Universe[], characterId: number, outfitId?
   }).filter((g) => g.looks.length > 0 || g.splash.length > 0 || g.pieces.length > 0 || g.profiles.length > 0)
 }
 
-/** The Ranker's order: ranked first by place, then by name. */
-export function byPlace(a: AlbumEntry, b: AlbumEntry): number {
-  return (a.order ?? Infinity) - (b.order ?? Infinity) || a.name.localeCompare(b.name) || a.outfitId - b.outfitId
+/** By name, then outfit. */
+export function byName(a: AlbumEntry, b: AlbumEntry): number {
+  return a.name.localeCompare(b.name) || a.outfitId - b.outfitId
 }
 
-export interface Section { id: AnyTier | 'unranked'; entries: AlbumEntry[] }
-/** The album laid out as the Ranker ranks: T1 to T10 in order, then the unranked, then F (P135). */
-export function sections(entries: readonly AlbumEntry[]): Section[] {
-  const tiers: Section[] = PLAYABLE_TIERS.map((t) => ({ id: t.id, entries: entries.filter((e) => e.tier === t.id).sort(byPlace) }))
-  const unranked: Section = { id: 'unranked', entries: entries.filter((e) => e.tier === null).sort(byPlace) }
-  return [...tiers.filter((s) => s.id !== 'F'), unranked, tiers.find((s) => s.id === 'F')!]
-}
-
-/** How many Umas a set of entries holds: a sister is her own Uma; two outfits of one Uma count once. */
+/** How many Umas a set of entries holds: two outfits of one Uma count once. */
 export function umaCount(entries: readonly AlbumEntry[]): number {
-  return new Set(entries.map((e) => (e.sister ? `s${e.outfitId}` : String(e.characterId)))).size
+  return new Set(entries.map((e) => e.characterId)).size
 }
 
 /** One picture of hers: a label and its release path. */
@@ -176,7 +150,7 @@ export function picturesOf(art: ArtIndex | null, entry: Pick<AlbumEntry, 'outfit
   ]
 }
 
-/** Her full-body 3D render, head to toe (master data's `outfit-renders`, 1.5.0, P137): the reference for authoring her. */
+/** Her full-body 3D render, head to toe (master data's `outfit-renders`, 1.5.0): the reference for authoring her. */
 export function renderOf(art: ArtIndex | null, outfitId: number): AlbumPicture | null {
   const images = art?.images as Partial<Record<string, Record<string, { path: string; width: number; height: number }>>> | undefined
   const img = images?.['outfit-renders']?.[String(outfitId)]

@@ -1,5 +1,5 @@
 // kit-farm's crops (KF6): three shared stages and twelve ripe families, each a 128-wide card standing on its plot's
-// tile, its foot at the bottom middle; drawn in code (P147). The crop's own icon names it in the bubble; the family only
+// tile, its foot at the bottom middle; drawn in code. The crop's own icon names it in the bubble; the family only
 // has to read as the plant.
 import { hex, mix, shade, type RGB } from '../color.js'
 import { contact, form, fruit, leaf, stem } from '../form.js'

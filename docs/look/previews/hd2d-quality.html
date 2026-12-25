@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HD-2D Quality Research</title>
-<!-- The look research (docs/look/hd2d-quality.md, LR1-LR14, P157) on one page: what HD-2D is per its developers, our
+<!-- The look research (docs/look/hd2d-quality.md, LR1-LR14) on one page: what HD-2D is per its developers, our
      audit, the GPU budget, textures, quality control, assets, the approach (LK0-LK4) and the calls. Self-contained,
      uma-kit's tokens, light and dark. No copyrighted game frames: our own captures only. -->
 <style>
@@ -99,8 +99,8 @@
   <h1>The look: what AAA HD-2D takes, and how we get there</h1>
   <p>The owner likes the gameplay and the engine; the look reads as 1999. This page answers the owner's questions with
     sources, audits the stage and its art, and proposes the way to Octopath Traveler's quality. The doc is
-    <a href="../hd2d-quality.md">hd2d-quality.md</a> (calls LR1–LR14, decision P157); the packets are LK0–LK4 in
-    <a href="../../handoff/README.md#the-look-lk">the handoff</a>. No game's copyrighted frames appear here: only our own captures.</p>
+    <a href="../hd2d-quality.md">hd2d-quality.md</a> (calls LR1–LR14); the packets are LK0–LK4 in
+    <a href="https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart">the issues</a>. No game's copyrighted frames appear here: only our own captures.</p>
   <nav>
     <a href="#answers">The short answers</a>
     <a href="#hd2d">What HD-2D is</a>
@@ -156,7 +156,7 @@
     <h2>Where we are, in our own captures</h2>
     <div class="two">
       <figure><img src="../../../assets/authored/kit-forest/review/room-1x.png" alt="The forest kit's review room: a painted top-down tile map, evenly lit"><figcaption>The painted forest kit: good painting, but even light, no shadows and no depth read as a mobile tile map.</figcaption></figure>
-      <figure><img src="../../../assets/authored/kit-town-mage/review/town-1x.png" alt="The code-drawn Mage town kit with stand-in figures"><figcaption>A code-drawn town kit (P147) with stand-in figures: the "1999" look the owner means.</figcaption></figure>
+      <figure><img src="../../../assets/authored/kit-town-mage/review/town-1x.png" alt="The code-drawn Mage town kit with stand-in figures"><figcaption>A code-drawn town kit with stand-in figures: the "1999" look the owner means.</figcaption></figure>
     </div>
   </section>
 
@@ -204,7 +204,7 @@
       <tr><td><b>CC0 textures, HDRIs</b> (Poly Haven)</td><td><span class="pill big">Photoreal</span></td><td>CC0</td><td>Free</td><td>Light probes and reference</td></tr>
       <tr><td><b>AI-painted textures</b> (ChatGPT, Draw Things)</td><td><span class="pill ok">With a style guide</span></td><td>Ours</td><td>Free</td><td>Textures, trims and decals at volume</td></tr>
       <tr><td><b>Blender, scripted by Claude</b></td><td><span class="pill ok">Yes</span></td><td>Ours</td><td>Free</td><td>Building volume on the kit's grid</td></tr>
-      <tr><td><b>Code-drawn shapes</b> (P147 today)</td><td><span class="pill big">No</span></td><td>Ours</td><td>Free</td><td>Interface marks and icons only</td></tr>
+      <tr><td><b>Code-drawn shapes</b></td><td><span class="pill big">No</span></td><td>Ours</td><td>Free</td><td>Interface marks and icons only</td></tr>
     </table></div>
     <p class="note">Licensed sources stay private and reach the games only as built kits in master data's private release (LR10). The import path: glTF and textures, cleaned in Blender, into kit format v2 (2D, 2.5D or 3D; texel density).</p>
   </section>
@@ -213,7 +213,7 @@
     <h2>The target, from your 12 references (look bible v0)</h2>
     <p>The owner's references (towns and a market by day, a port, a battle, a graded castle, night streets and
       interiors) are private: they're in the local <code>content/authoring/look/board.html</code>, beside our captures.
-      Here, what they teach and what they measure. The full text is <a href="../bible.md">bible.md</a> (P158).</p>
+      Here, what they teach and what they measure. The full text is <a href="../bible.md">bible.md</a>.</p>
     <div class="answers">
       <div class="answer"><b>Camera</b><p>Perspective, high, narrow view; a blurred foreground occluder, a sharp middle, a soft background; characters about a tenth of the frame.</p></div>
       <div class="answer"><b>One pixel scale</b><p>Sprites and textures share one chunky grid, about 3–5 screen pixels a texel; characters about 30 texels tall.</p></div>
@@ -309,7 +309,7 @@ const CALLS = [
   ['LR6', 'Budgets: 30 fps over ten minutes, about 400 MB of GPU memory and a first load under about 15 MB a scene'],
   ['LR7', 'Three device tiers: High, Medium, Saver'],
   ['LR8', "The look path is new and opt-in in uma-stage; today's stage keeps working until each game moves"],
-  ['LR9', 'Assets from licensed packs, CC0 models, AI-painted textures and Claude-scripted Blender volume; code-drawn shapes only for interface marks (proposes amending P147)'],
+  ['LR9', 'No paid asset packs, ever: Claude authors the kits from references, with free CC0 kits as reference and raw material, AI-painted textures and Claude-scripted Blender volume; code-drawn shapes only for interface marks'],
   ['LR10', "Licensed sources stay private and reach games only through master data's private release; CC0 and our own art may go to uma-art"],
   ['LR11', 'A private reference library of target frames, tagged by scene type, in every look review'],
   ['LR12', "Look measures on every capture against the references' ranges: they flag flat images, they don't judge taste"],

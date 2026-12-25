@@ -4,11 +4,8 @@ import { fileURLToPath } from 'node:url'
 import { realpathSync } from 'node:fs'
 import { cloudClient, bucketURL, query, listObjects } from './cloud.mjs'
 
-const rankerRule = prefix => ({ action: { type: 'Delete' }, condition: { isLive: false, daysSinceNoncurrentTime: 30, numNewerVersions: 50,
-  matchesPrefix: ['boards/', 'casts/', 'plan.json', 'profiles.json'].map(name => prefix + name), matchesSuffix: ['.json'] } })
 export const POLICIES = {
-  'uma-platform-content': [rankerRule('ranker/')],
-  'uma-platform-authoring': [rankerRule('authoring/ranker/'), { action: { type: 'Delete' }, condition: { isLive: false, daysSinceNoncurrentTime: 7, matchesPrefix: ['gcloud/tmp/'] } }],
+  'uma-platform-authoring': [{ action: { type: 'Delete' }, condition: { isLive: false, daysSinceNoncurrentTime: 7, matchesPrefix: ['gcloud/tmp/'] } }],
 }
 
 /** Validate a complete managed policy before it can be sent to Cloud Storage. No live-object deletion is permitted. */
@@ -17,7 +14,7 @@ export function assertSafePolicy(bucket, rules) {
   for (const rule of rules) {
     const condition = rule.condition
     if (rule.action.type !== 'Delete' || condition.isLive !== false || condition.daysSinceNoncurrentTime < 7) throw new Error('Unsafe retention condition')
-    if (!condition.matchesPrefix?.length || condition.matchesPrefix.some(prefix => !/^(?:authoring\/)?ranker\/(?:boards\/|casts\/|plan\.json$|profiles\.json$)|^gcloud\/tmp\/$/.test(prefix))) throw new Error('Protected prefix in retention policy')
+    if (!condition.matchesPrefix?.length || condition.matchesPrefix.some(prefix => prefix !== 'gcloud/tmp/')) throw new Error('Protected prefix in retention policy')
   }
 }
 
@@ -46,7 +43,7 @@ export async function retentionPlan(cloud, bucket, now = Date.now()) {
   // Fail closed on unfamiliar rules; do not replace a concurrently maintained policy.
   if (existing.some(rule => !rules.some(known => canonical(rule) === canonical(known)))) throw new Error('Existing lifecycle rules require review before this policy can be applied')
   const objects = await listObjects(cloud, bucket, { versions: 'true' }), selected = candidates(objects, rules, now)
-  const protectedMatch = selected.some(object => !object.timeDeleted || !/^(?:(?:authoring\/)?ranker\/|gcloud\/tmp\/)/.test(object.name))
+  const protectedMatch = selected.some(object => !object.timeDeleted || !object.name.startsWith('gcloud/tmp/'))
   if (protectedMatch) throw new Error('Retention plan matched protected data')
   return { bucket, metageneration: metadata.metageneration, before: metadata.lifecycle ?? { rule: [] }, after: { rule: rules },
     recovery: { versioning: metadata.versioning, softDeletePolicy: metadata.softDeletePolicy },

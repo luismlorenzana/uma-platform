@@ -1,4 +1,4 @@
-// Profile pictures (uma-farm F88, P180; docs/sprites/dialogue-portraits.md): each dialogue portrait base gives a small
+// Profile pictures (uma-farm F88; docs/sprites/dialogue-portraits.md): each dialogue portrait base gives a small
 // square head-and-shoulders crop with her calm face, for lists of faces. Made in code from the approved base, never drawn:
 // the crop is a square around her face (where her expression faces draw, measured from their alpha), the face a fixed share
 // of its width and at its centre, so every corner shows hair, shoulders or background and a corner badge never covers

@@ -110,7 +110,7 @@ function RenameSection({ rename, words }: { rename: RenameProps; words: AccountW
   )
 }
 
-/** Light, dark or the phone's choice, on this phone (moved from uma-rpg's Account; P48's `setAppearance`). */
+/** Light, dark or the phone's choice, on this phone (moved from uma-rpg's Account; the `setAppearance`). */
 export function AppearanceCard({ words = ACCOUNT_WORDS }: { words?: Pick<AccountWords, 'appearance' | 'appearanceNote' | 'appearances'> }) {
   const appearance = useAppearance()
   return (

@@ -1,4 +1,4 @@
-// The look kit (LK1, P159): the private CC0 modules, packed into one glb by `pnpm look:pack` with each piece a named root
+// The look kit (LK1): the private CC0 modules, packed into one glb by `pnpm look:pack` with each piece a named root
 // node, placed by cloning, and their materials redrawn at the slice's pixel scale. Nature's leaves, flowers and grass sway.
 import type { Material, Mesh, MeshStandardMaterial, Object3D, Texture } from 'three'
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js'

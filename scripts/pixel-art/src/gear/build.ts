@@ -61,7 +61,7 @@ for (const scale of [1, 2]) {
   const sheet = contactSheet(rows.slice(34, 46), scale, 8, hex('#0f141b'), hex('#18202a'))
   writeFileSync(join(previews, `gear-d124-${scale}x.png`), encodePng(sheet.w, sheet.h, sheet.px))
 }
-// D234: the colored Arms and Orbs under the five Tomes they pair with, native and 2×.
+// the colored Arms and Orbs under the five Tomes they pair with, native and 2×.
 for (const scale of [1, 2]) {
   const sheet = contactSheet([...rows.slice(5, 10), ...rows.slice(46)], scale, 8, hex('#0f141b'), hex('#18202a'))
   writeFileSync(join(previews, `gear-hues-${scale}x.png`), encodePng(sheet.w, sheet.h, sheet.px))

@@ -1,16 +1,16 @@
 # Uma sprites: authoring and publishing
 
-> **Status: 2026-11-08. The plan for taking ChatGPT's sprite experiments into a pipeline (P91).** The owner likes the
+> **Status: 2026-11-08. The plan for taking ChatGPT's sprite experiments into a pipeline.** The owner likes the
 > results: five complete battle sets at art set version 2. This page says:
 > - what the experiments built;
 > - what uma-quest's planned work still needs;
 > - how a set goes from the roster to master data's private release;
-> - the packets that build the pipeline: UA1–UA10, in [the handoff](../handoff/README.md#uma-sprites-the-pipeline-ua).
+> - the packets that build the pipeline: UA1–UA10, done; what's open is in the [issues](https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart).
 >
 > The format each set follows is [format.md](format.md) (CR1–CR18). This page's calls are CR19–CR34. Visual page:
 > [previews/pipeline.html](previews/pipeline.html). Outfits are named by id only; names come from master data.
 >
-> **Batch 1 is published** (UA5, P100): master data's `latest` is release `4757517816a0`, with the five travelers'
+> **Batch 1 is published** (UA5): master data's `latest` is release `4757517816a0`, with the five travelers'
 > full sets in `outfit-sprites`. Later batches follow [§7 "Publishing a batch"](#publishing-a-batch).
 
 ## The short answer
@@ -29,12 +29,12 @@
   - sets publish into master data's private release, the way busts and faces already do;
   - games load them by outfit id.
 - **What uma-quest still needs** beyond the five battle sets:
-  - the **field set**: walking and running in four field facings (left added by P105);
+  - the **field set**: walking and running in four field facings (left added later);
   - `weary`, and **six emotes**;
   - the **townsfolk** profile and the **rival** add-on;
   - **ten held weapons** and **emote bubbles** (uma-art).
 
-  The traveler profile grows from 62 to **130 frames** (118 until P105 added the left field walks).
+  The traveler profile grows from 62 to **130 frames** (118 until the left field walks were added).
 - **The order:** the layout and the format first, then the tools, the Studio and the schema, then the first publish
   before uma-quest's Q6. Batch 1's missing actions are drawn at the same time, and from batch 2 every batch is a
   uma-quest wave.
@@ -47,10 +47,10 @@ All of it is private, in uma-platform's ignored `content/`:
 
 | Piece | Where it is now | State |
 |---|---|---|
-| The owner's roster: 272 outfits ranked, 100 selected (SS 40, A1 40, A2 20), 20 for each Way | `content/authoring/uma-art-roster.json` | Durable; the ranker writes it |
+| The owner's roster: 272 outfits ranked, 100 selected (SS 40, A1 40, A2 20), 20 for each Way | `content/authoring/uma-art-roster.json` | Durable; the outfit board writes it |
 | Batch 1: 106801 (Warrior), 106701 (Healer), 112901 (Mage), 111501 (Summoner), 113401 (Spellblade) | `content/authoring/uma-sprites-v2/`, with v1 in `uma-sprites/` and the pointer in `uma-sprites-current.json` | 62 frames, 6 patches and 14 entries each, all checks passing; v2 re-authored 106801 and 112901's faces. **The five full traveler sets were approved on 2026-11-08 against all 635 runtime hashes** |
 | The baseline study (106801 and 100701) | `content/review/sprite-baseline/` (546 MB of studies, rejected attempts and viewers) | H168 in uma-rpg: keys and turnarounds approved 2026-11-06, the full set pending |
-| Sprite Studio: the ranker, the 100-outfit checklist and the animation desk | `content/review/sprite-ranker/`, at `http://127.0.0.1:4318` | Works, but it's in `content/`, so it isn't versioned |
+| Sprite Studio: the outfit board, the 100-outfit checklist and the animation desk | `content/review/`, at `http://127.0.0.1:4318` | Works, but it's in `content/`, so it isn't versioned |
 | The export, the checks and the viewer | `export-full.cjs`, `verify.cjs`, `player.js`, `timeline.mjs`, and others, beside each study | Work, but each study has its own copy |
 | Progress | `content/authoring/uma-sprite-progress.json` | 5 done, 95 queued |
 
@@ -81,7 +81,7 @@ uma-quest's plan and campaign, packet by packet. "Have" means drawn and checked 
 | uma-quest step | What it shows | Have | Missing | Packet |
 |---|---|---|---|---|
 | **Q4, the stage** (Phase 2) | A stand-in Uma on the turned stage | — | Nothing: it uses stand-ins | — |
-| **Q6, sprites in the engine** (Phase 2) | The leader and four followers in single file, walking every way (DN24, DN25); faces and blinks; scene tint | Battle facing ✓; walk and run facing front, back and right ✓ (UA7); release `4757517816a0` ✓ (UA5) | **Walk and run facing left** (P105, after the owner's play) | UA12 |
+| **Q6, sprites in the engine** (Phase 2) | The leader and four followers in single file, walking every way (DN24, DN25); faces and blinks; scene tint | Battle facing ✓; walk and run facing front, back and right ✓ (UA7); release `4757517816a0` ✓ (UA5) | **Walk and run facing left** (after the owner's play) | UA12 |
 | **Q9, the fight screen** (Phase 3) | Five Umas against foes, every fight event | The battle set ✓ | **Held weapons** for ten kinds (placeholders work for the slice); `weary` for carried HP (DN12); familiars at the new scale (the old two-pose pixel ones work until then) | UA8, UA7 |
 | **Q11, the dungeon** (Phase 3) | Walking and Dash; chests; Springs; downed followers | — | The field set (Dash plays `run-*`). A downed follower walks greyed by the game, with no new art | UA7 |
 | **Q12, the town and the story runner** (Phase 3) | Speakers walking, emoting and talking; townsfolk walking; portraits by the text box (CM17) | Portraits are master data's busts ✓ | **Six emotes; emote bubbles; townsfolk sets** for the slice's town | UA7, UA8, UA10 |
@@ -97,14 +97,14 @@ uma-quest's plan and campaign, packet by packet. "Have" means drawn and checked 
 
 ## 3. Where things live
 
-**Character art is private** (CR19), because it derives from master data's art (P6). It's authored in `content/` and
+**Character art is private** (CR19), because it derives from master data's art. It's authored in `content/` and
 published only to master data's private bucket: never to git, uma-art or a public host. **Prop art is original** and goes
 to uma-art, which is in git and ChatGPT's: held weapons, emote bubbles, familiars, and any generic townsfolk who aren't
 Umas.
 
 ```text
 content/authoring/                        durable, gitignored, backed up (UA6)
-  uma-art-roster.json                     the owner's selection (the ranker writes it)
+  uma-art-roster.json                     the owner's selection (the outfit board writes it)
   sprites/
     reviews.json                          the owner's gate decisions (the Studio writes it)
     progress.json                         generated from the folders and reviews; never hand-edited
@@ -177,10 +177,10 @@ Queued ─► Key drawn ─► [ Key gate ] ─► Drawn ─► Verified ─► 
   - **Batch 1** is the five drawn.
   - **Batch 2** by the rule: 108701 (Warrior), 113301 (Spellblade), 111001 (Mage), 111801 (Healer), 111401 (Summoner).
   - You can reorder the queue in the Studio, and the rule only fills the gaps.
-- **Townsfolk** (CR25, P93): one set for each of the 70 characters with no selected outfit. Each uses her best-ranked
+- **Townsfolk** (CR25): one set for each of the 70 characters with no selected outfit. Each uses her best-ranked
   outfit in the roster (B before F, then roster order), unless the owner chooses another outfit. Optional private
   `townsfolkOutfits` choices replace the outfit for that character without changing ranks or the 70-character scope.
-  T1 uses the owner's 101401, 100103 and 109701 (P104), ahead of the default order.
+  T1 uses the owner's 101401, 100103 and 109701, ahead of the default order.
   - They're drawn **ahead, in batches of ten**, so towns cast from a ready pool: T1 is UA10's three for uma-quest's
     slice town, and T2–T8 follow UA11's template (28 tier B, then 42 tier F).
   - A townsfolk batch follows each traveler batch, unless the Studio's queue says otherwise.
@@ -195,11 +195,11 @@ Queued ─► Key drawn ─► [ Key gate ] ─► Drawn ─► Verified ─► 
 | `pnpm sprites:verify <outfit> \| --all` | The 14 checks; writes `verification.json` | UA2 |
 | `pnpm sprites:repeat <outfit>` | A second export, compared byte for byte (check 14) | UA2 |
 | `pnpm sprites:progress` | Rebuilds `progress.json` from the folders and `reviews.json` | UA2 |
-| `pnpm studio` | Sprite Studio at `http://127.0.0.1:4318`: the ranker, the queue and checklist, the animation desk, both gates | UA3 |
+| `pnpm studio` | Sprite Studio at `http://127.0.0.1:4318`: the outfit board, the queue and checklist, the animation desk, both gates | UA3 |
 | `pnpm sprites:pack` | Builds the `outfit-sprites` family from approved revisions into `content/release/` (`--measure` compares the encodings) | UA5 |
 | `pnpm release:publish -- --sprites-only` | The published `latest` plus the packed sets, every other file carried byte for byte; `--promote <version>` moves a channel | UA5 |
 | `pnpm release:check` | Reads a channel back like a game: every set, every sprite set and page, and the carry against another channel | UA5 |
-| `pnpm sprites:backup [--dry-run]` | Copies `content/authoring/` to the backup bucket, never deleting; leaves out caches and the owner's local-only character art folders, `splash-art/` included (P165, P177); runs on Windows too | UA6, P165, P177 |
+| `pnpm sprites:backup [--dry-run]` | Copies `content/authoring/` to the backup bucket, never deleting; leaves out caches and the owner's local-only character art folders, `splash-art/` included; runs on Windows too | UA6 |
 | `pnpm enemies:pack`, `release:publish -- --enemies-only` | The enemies' counterparts: the `enemies` roster and the `enemy-keys` family, on top of `latest` ([enemy-keys.md](enemy-keys.md)) | uma-quest Q16 |
 
 UA2's four commands are implemented in `scripts/sprites/` ([usage](../../scripts/sprites/README.md)). Existing sealed revisions use reconstructed export sidecars under `export-configs/<id>/rN.json`; fresh reports go under `reports/<id>/rN/`, preserving the original receipts. New revisions use config schema version 2 in place. Exports always target a separate directory. Check 13 compares the first standing contact with its facing still and requires a constant scale for the whole cycle.
@@ -224,7 +224,7 @@ ChatGPT's scripts, which must give the same bytes for batch 1 (UA2's acceptance)
 
   A game draws whatever revision `latest` holds, and can pin a release to test.
 - **Who publishes** (CR29): ChatGPT, from the owner's machine with the scoped gcloud command, as it does with uma-art.
-  UA5's first publish was Claude's (2026-11-08, release `4757517816a0`, P100). If a ChatGPT session can't reach gcloud,
+  UA5's first publish was Claude's (2026-11-08, release `4757517816a0`). If a ChatGPT session can't reach gcloud,
   it hands the publish to Claude.
 
 ### Publishing a batch
@@ -288,16 +288,16 @@ UA8 is delivered in uma-art **2.22.0**: 16 held textures and eight bubbles, with
 | Who | Does |
 |---|---|
 | **You** | Rank the roster; approve keys and sets in the Studio; say yes to the backup bucket. Nothing else |
-| **ChatGPT** | Draws, exports, verifies and publishes sets; character art end to end, then the painted props and kits it publishes in uma-art (P126) |
+| **ChatGPT** | Draws, exports, verifies and publishes sets; character art end to end, then the painted props and kits it publishes in uma-art |
 | **Claude or ChatGPT** | The tools, the Studio and the schema (UA2–UA4) |
-| **Claude** | UA5's first publish and UA6's bucket, both on the owner's machine; uma-quest's side; the code-drawn pixel art and the art tools, which it publishes in uma-art (P126) |
+| **Claude** | UA5's first publish and UA6's bucket, both on the owner's machine; uma-quest's side; the code-drawn pixel art and the art tools, which it publishes in uma-art |
 
 ## 9. Volume and time
 
 | Profile | Outfits | Frames each | Frames in all | Done | Generation masters each | Generation waits |
 |---|---|---|---|---|---|---|
-| Traveler | 100 | 130 | 13,000 | 650 published in `7c34dbe2c8de` (UA12, P108) | ~11 (6 measured, plus ~5 for the field set, `weary` and emotes) | ~9 min each, **~15 h** |
-| Townsfolk | 70 | 45 | 3,150 | 135 published in `7c34dbe2c8de` (UA10, P108) | 7–8 measured in pilot | 11.83–21.43 min summed tool duration in pilot (P106); old ~3 min estimate not achieved |
+| Traveler | 100 | 130 | 13,000 | 650 published in `7c34dbe2c8de` (UA12) | ~11 (6 measured, plus ~5 for the field set, `weary` and emotes) | ~9 min each, **~15 h** |
+| Townsfolk | 70 | 45 | 3,150 | 135 published in `7c34dbe2c8de` (UA10) | 7–8 measured in pilot | 11.83–21.43 min summed tool duration in pilot; old ~3 min estimate not achieved |
 | Rival add-on | up to 65 | ≈25 | ≈1,600 | — | ~2 | ~1.5 min each, ~1.5 h |
 
 - The measured base is from H168 and batch 1: 5–6 calls and 4.5–4.8 minutes of waits for each Uma's battle set.
@@ -313,7 +313,7 @@ UA8 is delivered in uma-art **2.22.0**: 16 held textures and eight bubbles, with
 | Serving to the phone (quest-api's proxy) | 1 GB a month of Cloud Run egress in North America | A party's five sets once (~10–20 MB), then cached | $0 |
 | Generation | ChatGPT's own tool | — | $0 in the cloud |
 
-UA3 and UA6 are complete (P99). Reviews now happen in the versioned Studio at `http://127.0.0.1:4318`; each gate records its covered hashes and queues a background backup. The owner approved UA6 on 2026-11-08. The private versioned authoring bucket now exists; it backs up authored inputs and decisions, excluding rebuildable downloaded models, binaries and dependency caches. See the measured size and restore instructions in [infra/README.md](../../infra/README.md).
+UA3 and UA6 are complete. Reviews now happen in the versioned Studio at `http://127.0.0.1:4318`; each gate records its covered hashes and queues a background backup. The owner approved UA6 on 2026-11-08. The private versioned authoring bucket now exists; it backs up authored inputs and decisions, excluding rebuildable downloaded models, binaries and dependency caches. See the measured size and restore instructions in [infra/README.md](../../infra/README.md).
 
 ## 11. The packets
 
@@ -323,16 +323,16 @@ All in uma-platform. Ids UA1–UA12 (they don't collide with D, P, S, H, Q, F or
 |---|---|---|---|---|
 | UA1 (done) | The durable layout: batch 1 and the study moved into per-outfit revisions, `current.json`, `reviews.json`, regenerated progress; old packs kept, marked superseded | Either | S | — |
 | UA2 (done) | `scripts/sprites` in git: export, the 14 checks, repeat and progress, tested; batch 1 reproduced byte for byte | Either | L | UA1 |
-| UA3 (done) | Sprite Studio in git (`pnpm studio`): ranker, queue, animation desk, both gates writing `reviews.json` | Either | M | UA1 |
+| UA3 (done) | Sprite Studio in git (`pnpm studio`): outfit board, queue, animation desk, both gates writing `reviews.json` | Either | M | UA1 |
 | UA4 (done) | uma-data 1.4.0: the `outfit-sprites` family, its parser, the art index's `sprites` map, synthetic fixtures | Either | M | — |
-| UA5 (done) | Pack and publish: `sprites:pack`, the sprite-only publish, the size decision, batch 1's first release (`4757517816a0`, P100) | Claude | M | UA2, UA4; your set approval |
+| UA5 (done) | Pack and publish: `sprites:pack`, the sprite-only publish, the size decision, batch 1's first release (`4757517816a0`) | Claude | M | UA2, UA4; your set approval |
 | UA6 (done) | The backup bucket and `sprites:backup` | Claude | S | **Your yes** |
 | UA7 (done) | Art: batch 1's field set, `weary` and emotes, as a new revision each | ChatGPT | M | UA1 |
 | UA8 (done) | Art, uma-art: ten held weapons and eight emote bubbles | ChatGPT | M | — |
-| [UA9](../handoff/tasks/UA9-batch-2.md) | Art: batch 2 in the full traveler profile; the template for batches 3–20 | ChatGPT | L | UA2, UA3, UA7 |
-| UA10 (done, P108) | Art: T1’s three townsfolk, published in `7c34dbe2c8de` | ChatGPT | S | UA7 |
-| [UA11](../handoff/tasks/UA11-townsfolk-batch.md) | Art: a townsfolk batch of ten; the template for T2–T8 | ChatGPT | M | UA10's set gate, UA2 |
-| UA12 (done, P108) | Art: batch 1’s left walks/runs, published in `7c34dbe2c8de` (P108) | ChatGPT | S | UA7 |
+| [UA9](https://github.com/luismlorenzana/uma-platform/issues/249) | Art: batch 2 in the full traveler profile; the template for batches 3–20 | ChatGPT | L | UA2, UA3, UA7 |
+| UA10 (done) | Art: T1’s three townsfolk, published in `7c34dbe2c8de` | ChatGPT | S | UA7 |
+| [UA11](https://github.com/luismlorenzana/uma-platform/issues/250) | Art: a townsfolk batch of ten; the template for T2–T8 | ChatGPT | M | UA10's set gate, UA2 |
+| UA12 (done) | Art: batch 1’s left walks/runs, published in `7c34dbe2c8de` | ChatGPT | S | UA7 |
 
 **Later, written when their game step nears:**
 - the rival add-on's first set, with uma-quest's Phase 5;
@@ -345,7 +345,7 @@ UA1 ──┬─► UA2 ──┬─► UA5 (first publish, after your set appro
       ├─► UA3 ──┼─► UA9 (batch 2 …) ──► batches 3–20
       │         │
       └─► UA7 ──┴─► UA10
-                └──► UA12 (batch 1's left walks, P105) ──► uma-quest walks left in the field facing
+                └──► UA12 (batch 1's left walks) ──────► uma-quest walks left in the field facing
 UA4 ─────────────► UA5
 UA8 (uma-art) runs alongside;  UA6 (bucket) on your yes
 ```
@@ -358,12 +358,12 @@ than files copied out of `content/`. UA7 adds the facings Q6 walks in.
 - **uma-rpg's H168** closes when you approve batch 1's battle sets at the set gate. That's the full-set review it was
   waiting for. Its "format amendment" is format.md (CR30). uma-rpg's animation spec stays as history, marked
   superseded.
-- **uma-quest** (its D5):
+- **uma-quest**:
   - wave 1 is batch 1, which amends CM33's default list and CM34's 100703;
   - Q3 shrinks to moving the HD-2D research, because the sprite format now lives here;
   - Q6 loads sets from master data's `outfit-sprites` family;
   - a traveler joins the party menu once her set is published (DN1, CM1).
-- **uma-rpg** draws no sprites while it's frozen (its D308). A later uma-rpg could read the same family by outfit id.
+- **uma-rpg** draws no sprites while it's frozen. A later uma-rpg could read the same family by outfit id.
 
 ## 13. Risks
 
@@ -386,13 +386,13 @@ than files copied out of `content/`. UA7 adds the facings Q6 walks in.
 | CR22 | Revisions are immutable folders; a fix or new actions make a new revision that keeps approved frames byte for byte, so the owner reviews only what's new |
 | CR23 | The tools are generic code in git (`scripts/sprites`, `tools/studio`, prompt templates without names); per-character prompts, configs and identity notes stay in `content/` |
 | CR24 | Batches of five, one per Way, in tier order then roster order, never two outfits of one character; 20 batches; batch N is uma-quest's wave N |
-| CR25 | Townsfolk: one set for each of the 70 characters without a selected outfit, in her best-ranked outfit (B before F). **Amended by P93:** drawn ahead in batches of ten (T1–T8), one after each traveler batch. **Amended by P153:** cast from the Ranker's Uma NPCs board (60 since P131), in its order, each in her default outfit: T1–T7 (UA11's table) |
+| CR25 | Townsfolk: one set for each of the 70 characters without a selected outfit, in her best-ranked outfit (B before F). Drawn ahead in batches of ten (T1–T8), one after each traveler batch. Cast from the owner's Uma NPCs board (60), in its order, each in her default outfit: T1–T7 (UA11's table) |
 | CR26 | The release family `outfit-sprites` in uma-data 1.4.0 (format.md §13) |
 | CR27 | A sprite publish carries every other file of the latest release byte for byte |
 | CR28 | Games load a set only while that Uma is on screen, through their own content proxy, cached; they draw the revision `latest` holds |
 | CR29 | ChatGPT publishes sets as it publishes uma-art; UA5's first publish is Claude's; a session without gcloud hands it to Claude |
 | CR30 | H168 closes at batch 1's set gate; format.md is its format amendment; uma-rpg's animation spec is marked superseded |
-| CR31 | uma-quest's wave 1 is batch 1, Q3 shrinks to the HD-2D research, and Q6 loads from master data (uma-quest D5) |
+| CR31 | uma-quest's wave 1 is batch 1, Q3 shrinks to the HD-2D research, and Q6 loads from master data |
 | CR32 | A private, versioned backup bucket for `content/authoring/` that never deletes (UA6, on the owner's yes) |
 | CR33 | Batch 1 becomes the full traveler profile (UA7) before batch 2, so batch 2 onwards is drawn to the whole profile at once |
-| CR34 | The rival add-on, familiars and the foe format are written when their uma-quest step nears, not now. **The foe format is now [enemy-keys.md](enemy-keys.md)** (uma-quest Q16 part A, P152) |
+| CR34 | The rival add-on, familiars and the foe format are written when their uma-quest step nears, not now. **The foe format is now [enemy-keys.md](enemy-keys.md)** (uma-quest Q16 part A) |

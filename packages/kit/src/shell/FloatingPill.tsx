@@ -1,4 +1,4 @@
-// The floating pill in the right thumb zone above the bar (uma-racer's, both games' since P48): Collect all · N ready,
+// The floating pill in the right thumb zone above the bar (uma-racer's, both games'): Collect all · N ready,
 // or a game's quieter action. Gold when it collects. A link (`to`) or a button (`onClick`).
 import { Link } from 'react-router'
 

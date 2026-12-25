@@ -1,5 +1,5 @@
 // kit-farm's props and mounted pieces (KF4, KF8): upright cards at the sprites' density, standing on their foot (bottom
-// middle, 6 texels up), drawn in code (P147). Lit from the top front-left; no cast shadows on the ground (the stage draws
+// middle, 6 texels up), drawn in code. Lit from the top front-left; no cast shadows on the ground (the stage draws
 // one under each card); no text, no faces.
 import { hex, mix, shade, smooth, type RGB, type RGBA } from '../color.js'
 import { bark, contact, foliage, form, fruit, grassClump, leaf, stem, wood, type Clump } from '../form.js'

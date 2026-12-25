@@ -1,4 +1,4 @@
-// The (i) button (uma-rpg's `ui/HelpButton`; P48): explanations live behind (i), never in banners. A 44 pt target that
+// The (i) button (uma-rpg's `ui/HelpButton`): explanations live behind (i), never in banners. A 44 pt target that
 // opens its text in a bottom sheet.
 import { useState, type ReactNode } from 'react'
 import { Sheet } from './BottomSheet.js'

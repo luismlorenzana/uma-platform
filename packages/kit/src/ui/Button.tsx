@@ -1,4 +1,4 @@
-// The one button (uma-racer's `ui/Button`; P48): a fill plus a 0.98 press, never a plastic slab.
+// The one button (uma-racer's `ui/Button`): a fill plus a 0.98 press, never a plastic slab.
 import { m, type HTMLMotionProps } from 'motion/react'
 import type { ReactNode } from 'react'
 

@@ -56,7 +56,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       # The Verify step built every package in dependency order; the packages' prepacks skip a second build here, so
-      # packages published together never rebuild (and clear) a dist another is compiling against (P172).
+      # packages published together never rebuild (and clear) a dist another is compiling against.
       - name: Publish unpublished versions
         run: pnpm publish-packages
         env:

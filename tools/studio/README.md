@@ -6,19 +6,7 @@ for isolated verification. The client builds before startup; the server loads pr
 
 Pages:
 
-- **Home** (`/`): the local authoring tools and a link to the Uma Ranker.
-- **Farm Duos** (`/farm-duos`): choose a character from the local Farm story cast, preview the openings of
-  authored bond scenes, and assign up to three reciprocal True Love partners per Uma. Both search lists
-  put Umas with the fewest assigned partners first. Uncheck **With authored scenes** to choose from the
-  whole cast. **Save changes** updates only the duo assignments in
-  the private Farm story's `household.json`. A pairing with an attached visit script stays assigned while
-  that script references it. The game's story release workflow publishes these defaults.
-  The page opens the sibling `uma-story-authoring/content/farm/story` directory. Set `UMA_FARM_STORY_DIR`
-  to use another copy of the Farm story.
-- **Tier boards: moved online (P131).** The boards are the Uma Ranker in the Uma Platform app,
-  https://uma-platform.web.app/ranker ([design](../../docs/platform-app/README.md), AP25–AP36). `/tiers/<board>` opens the
-  same board there, and `/api/tiers` answers 410. `pnpm ranker:pull` brings the live plan to
-  `content/authoring/ranker/plan.json`; `pnpm tiers:import <catalog-key>` still runs here, then `pnpm ranker:push` uploads it.
+- **Home** (`/`): the local authoring tools.
 - **Queue** (`/queue`, with `/authoring` retained): travelers and townsfolk, tier/Way/stage filters, next batch,
   drag ordering and accessible up/down buttons. Reset clears that profile's override.
 - **Animation desk** (`/sprites/`): stepping, speeds, holds/repeats/revive, face patches, held layers, anchors,
@@ -50,16 +38,10 @@ history. Tests use invented records/bytes only; the sprite pipeline's local name
 ## Tier board inputs
 
 - **Umas:** the local master release (characters, outfits, art), grouped by character. The old outfit roster
-  `content/authoring/uma-art-roster.json` is frozen (P114): the sprite queue still reads it until TA2, and each
+  `content/authoring/uma-art-roster.json` is frozen: the sprite queue still reads it until TA2, and each
   outfit's card shows its old tier.
 - **Enemy catalog:** `content/authoring/enemies/catalog.json` is the private schema-1 catalog imported from
   the existing enemy release. Preserve its release-relative image paths and stable unit IDs.
-- **Catalog imports:** `pnpm tiers:import <catalog-key>` refreshes the selected source using its configured
-  selection rules. Some catalogs are reviewed after import. The private removed list keeps exclusions
-  in effect across refreshes. Portraits and references live under `content/authoring/enemies/`, with raw
-  downloads in the ignored `.cache/` folder. `--offline` re-cuts from that cache.
-  Owner-supplied references use `inbox/<catalog-key>.json` with a `units` array. Restart the Studio after
-  an import. See [private source catalogs](../../docs/authoring/franchises.md) for intake guidance.
 
 The Studio serves only catalog images and release art, never arbitrary files. No tier, name or image is committed.
 

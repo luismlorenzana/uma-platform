@@ -1,10 +1,10 @@
-// The universe looks (CA4, P162): the owner-approved character art ChatGPT drew of an Uma in another world (Cyberpunk,
+// The universe looks (CA4): the owner-approved character art ChatGPT drew of an Uma in another world (Cyberpunk,
 // Farm Life, High Fantasy), published by `pnpm art:push` to the app's own bucket under `art/universes/<universe>/`: an
 // `index.json` and the approved PNGs, byte for byte, under hash names. Character Art shows exactly what each index lists,
-// read on every request; names resolve through master data and the Ranker's sister profiles, retaining outfit identity.
-// CA5 (P169) adds the dialogue portraits as pieces: `art/universes/<universe>/portraits/` holds each outfit's neutral crop,
+// read on every request; names resolve through master data.
+// CA5 adds the dialogue portraits as pieces: `art/universes/<universe>/portraits/` holds each outfit's neutral crop,
 // each expression's face and a recipe (`index.json`). An Uma's page shows her pieces; the games compose the states from
-// the recipe at `/api/art/portraits/<universe>`. Nothing here composes a state. Her profile pictures (uma-farm F88, P180)
+// the recipe at `/api/art/portraits/<universe>`. Nothing here composes a state. Her profile pictures (uma-farm F88)
 // sit beside them: `art/universes/<universe>/profiles/` holds the square crops master data ships, published by
 // `pnpm profiles:push` with an `index.json` (`kind: universe-profiles`), for the owner's review on her page.
 import type { CharacterArtIdentity } from '@luismlorenzana/uma-data'
@@ -21,10 +21,10 @@ export interface UniverseLook {
   /** One shared image, visible on each participating character's own identity. */
   duo?: { id: string; members: { castId: string; character: string; role: 'character'; characterId: number | null; outfitId?: number }[] }
   id: string
-  /** A full-body look, or a splash illustration (P175). */
+  /** A full-body look, or a splash illustration. */
   kind: 'look' | 'splash'
   character: string
-  /** Her real character, resolved by a master or Ranker sister name; null for an unknown name. */
+  /** Her real character, resolved by a master data name; null for an unknown name. */
   characterId: number | null
   /** A sister's neutral outfit identity; absent for the original character. */
   outfitId?: number
@@ -40,11 +40,11 @@ export interface UniverseLook {
   publishedAt: string | null
 }
 /** One piece of a universe's dialogue portraits (CA5): an outfit's neutral crop, or an expression's face layer; or an
- *  outfit's profile picture (P180). */
+ *  outfit's profile picture. */
 export interface PortraitPiece {
   kind: 'crop' | 'face' | 'profile'
   id: string
-  /** Her authored name and real character, including names from the Ranker's sister profiles. */
+  /** Her authored name and real character, when master data knows the name. */
   character: string
   characterId: number | null
   outfitId?: number
@@ -60,7 +60,7 @@ export interface PortraitPiece {
 }
 /** What an Uma's page needs of a universe's portraits: its pieces, and how many states the games make of them. */
 export interface UniversePortraits { states: number; approvedOn: string | null; publishedAt: string | null; pieces: PortraitPiece[] }
-/** Her profile pictures (P180): one square a base, from the master data release named. */
+/** Her profile pictures: one square a base, from the master data release named. */
 export interface UniverseProfiles { size: number | null; release: string | null; publishedAt: string | null; pieces: PortraitPiece[] }
 export interface Universe {
   id: string
@@ -93,7 +93,7 @@ export interface PortraitRecipe {
 export const UNIVERSE_PACK_ALLOW = /universes\/[a-z0-9-]+\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.png/
 /** A portrait piece's PNG, named by its hash (CA5). */
 export const PORTRAIT_PACK_ALLOW = /universes\/[a-z0-9-]+\/portraits\/(?:bases|faces)\/[a-z0-9-]+\.[a-f0-9]{16}\.png/
-/** A profile picture's WebP, named by its hash (P180). */
+/** A profile picture's WebP, named by its hash. */
 export const PROFILE_PACK_ALLOW = /universes\/[a-z0-9-]+\/profiles\/[a-z0-9-]+\.[a-f0-9]{16}\.webp/
 
 const decoder = new TextDecoder()
@@ -183,7 +183,7 @@ export async function portraitRecipe(store: Pick<BlobStore, 'read'>, universe: s
   }
 }
 
-/** A universe's profile pictures as published (P180), each tied to her character by name; null when it has none. */
+/** A universe's profile pictures as published, each tied to her character by name; null when it has none. */
 export async function profilePictures(store: Pick<BlobStore, 'read'>, universe: string, characterOf: CharacterResolver): Promise<UniverseProfiles | null> {
   if (!KEBAB.test(universe)) return null
   const index = await readJson(store, `universes/${universe}/profiles/index.json`)

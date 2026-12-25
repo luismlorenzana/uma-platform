@@ -14,7 +14,7 @@ const frames = uiFrames()
 const bytes = (img: Img) => Buffer.from(img.px)
 
 describe('shared UI atlas (H11, A02)', () => {
-  it('has the five D86 classes and ten named statuses, at their native sizes', () => {
+  it('has the five classes and ten named statuses, at their native sizes', () => {
     expect(CLASSES).toEqual(['brawler', 'mage', 'spellblade', 'cleric', 'summoner'])
     expect(STATUSES).toEqual(['armor-break', 'mind-break', 'enfeeble', 'shatter', 'hex', 'brave', 'faith', 'aegis', 'breaker', 'clarity'])
     expect(frames.map((f) => f.id)).toEqual([...CLASSES.map((c) => `class/${c}`), ...STATUSES.map((s) => `status/${s}`), ...RACER_CURRENCIES.map(c => `currency/${c}`), ...TIERS.map(t => `tier/${t}`), 'currency/laurel',
@@ -57,7 +57,7 @@ describe('shared UI atlas (H11, A02)', () => {
 
   it('packs native pixels without overlap and matches the checked-in index and PNG', () => {
     const { atlas, index } = packUi(frames), occupied = new Set<string>()
-    // F25 part A (P126) appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([atlas.w, atlas.h]).toEqual([120, 380])
     for (const { id, img, group, key } of frames) {
       const f = index[id]!

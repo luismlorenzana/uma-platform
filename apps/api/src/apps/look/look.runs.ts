@@ -1,4 +1,4 @@
-// A phone test's run (LK1, P161): what the Look page sends when a test ends. Checked here before it is stored: a known
+// A phone test's run (LK1): what the Look page sends when a test ends. Checked here before it is stored: a known
 // shape, bounded sizes, numbers that are numbers. Pure, so it is tested without the API.
 
 /** The pack route's allowlist: the index, revalidated, and the hash-named kit and its kit format v2 manifest, immutable. */

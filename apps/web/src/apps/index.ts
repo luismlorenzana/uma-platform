@@ -1,6 +1,6 @@
 // The sub-apps (AP1): each opens at /<id> from its own folder, src/apps/<id>/, with its API under /api/<id>/…, and
 // imports nothing from another sub-app's folder (checked by scripts/check-sub-apps.test.mjs). Home draws a tile for each
-// one registered here, with the numbers its summary returns (AP4). Uma Ranker is RK1, Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1.
+// one registered here, with the numbers its summary returns (AP4). Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1, Uma Canon CN1.
 import type { ComponentType } from 'react'
 import { request } from '../api/client'
 
@@ -38,11 +38,6 @@ const useArtLayout = import.meta.env.VITE_ART_LAYOUT !== '0'
 
 export const SUB_APPS: readonly SubApp[] = checkRegistry([
   {
-    id: 'ranker', title: 'Uma Ranker', blurb: 'The 200 Heroines on five boards, their relationships and parties, and the 90 enemies.',
-    load: () => import('./ranker'),
-    summary: () => request<SummaryLine[]>('/api/ranker/summary'),
-  },
-  {
     id: useArtLayout ? 'character-art' : 'art', title: 'Uma Character Art',
     blurb: 'Approved art by universe, character group, and collection.',
     load: () => useArtLayout ? import('./character-art') : import('./art'),
@@ -53,7 +48,7 @@ export const SUB_APPS: readonly SubApp[] = checkRegistry([
     load: () => import('./enemy-art'),
   },
   {
-    id: 'story', title: 'Uma Story', blurb: 'Both games’ stories on one cast: read each draft and leave a verdict.',
+    id: 'story', title: 'Uma Story', blurb: 'The three games’ books and golden stories: read every scene and leave a verdict.',
     load: () => import('./story'),
     summary: () => request<SummaryLine[]>('/api/story/summary'),
   },
@@ -61,6 +56,11 @@ export const SUB_APPS: readonly SubApp[] = checkRegistry([
     id: 'look', title: 'Look', blurb: 'The HD-2D look slice on this device: the town square by day, the tavern at night, and the phone test.',
     load: () => import('./look'),
     summary: () => request<SummaryLine[]>('/api/look/summary'),
+  },
+  {
+    id: 'canon', title: 'Uma Canon', blurb: 'The creative canon for all three games: the shared pages and each game’s own.',
+    load: () => import('./canon'),
+    summary: () => request<SummaryLine[]>('/api/canon/summary'),
   },
   {
     id: 'storage', title: 'Storage Report', blurb: 'Cloud storage by universe and purpose, with retained history and daily growth.',

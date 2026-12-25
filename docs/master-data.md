@@ -2,8 +2,7 @@
 
 Every set in a master data release, field by field, with its the upstream catalog source. The types and runtime parsers live in
 `packages/data` (`@luismlorenzana/uma-data`, schema major 1); the importer is `scripts/data`, the art pipeline
-`scripts/assets`. Architecture is in [architecture.md](architecture.md) §2; Phase 0's decisions start at P18 in
-[decisions.md](decisions.md); how uma-racer's packs map onto these sets is in [racer-mapping.md](racer-mapping.md).
+`scripts/assets`. Architecture is in [architecture.md](architecture.md) §2; how uma-racer's packs map onto these sets is in [racer-mapping.md](racer-mapping.md).
 
 ## Contents
 
@@ -22,15 +21,19 @@ Every set in a master data release, field by field, with its the upstream catalo
   tiers, card effects mapped to a training model, card focus, starter flags, display terms) stay in each game's adapter
   (architecture §2.1, AGENTS.md).
 - **Everything, every rarity.** All outfits, all support-card rarities, every skill including evolved and inherited
-  versions, every race grade and venue (P22). Games filter in their adapter.
-- **Original ids** (P8), as JSON integers (P19). An id never changes meaning; a record that disappears from the upstream catalog
+  versions, every race grade and venue. Games filter in their adapter.
+- **Original ids**, as JSON integers. An id never changes meaning; a record that disappears from the upstream catalog
   disappears from the next release, and games must handle unknown ids.
-- **Japan is the base, Global overrides on top** (P20). `release`/`startsAt` give per-server dates for Japan, Global,
+- **Japan is the base, Global overrides on top**. `release`/`startsAt` give per-server dates for Japan, Global,
   Korea and Taiwan; text and mechanics carry Japan's version plus a `global…` variant where the upstream catalog lists one.
-- **Codes stay codes** (P21). The original's numeric codes (race grade, season, effect types…) are kept as numbers
+- **Codes stay codes**. The original's numeric codes (race grade, season, effect types…) are kept as numbers
   with exported label tables; only vocabularies fixed by game design are words.
 - **References are kept as given.** `findReferenceIssues` lists ids that point outside the release; the first release
   has none.
+- **Hand-written parsers, no schema library.** Each validator is an explicit parser (`fields(value, path)('id',
+  positiveInteger)`) that throws `MasterDataError` with the JSON path of the first bad value and ignores keys it
+  doesn't know, so a newer minor release still passes an older client. A package every game ships carries no runtime
+  dependency for it.
 
 ## Shared shapes
 
@@ -60,8 +63,8 @@ Set `characters`, from the upstream catalog `characters`. One record per charact
 | `fictional` | boolean | `fictional` | True for characters made up by the original |
 | `realCounterpart` | LocalText \| null | `rl_counterpart` | The real horse a fictional character is modelled on |
 | `kind` | string \| null | `race` | `uma`, `human`, `unknown`; null where the upstream catalog leaves it unset |
-| `realHorseSex` | `male` \| `female` \| null | `sex` (1, 2) | The real horse's sex. Non-horse characters still carry the upstream catalog's value (P33) |
-| `birthday` | `{ month, day, year }` | `birth_month`, `birth_day`, `birth_year` | `year` null where unknown. Required: a character without one is skipped with a warning (P82) |
+| `realHorseSex` | `male` \| `female` \| null | `sex` (1, 2) | The real horse's sex. Non-horse characters still carry the upstream catalog's value |
+| `birthday` | `{ month, day, year }` | `birth_month`, `birth_day`, `birth_year` | `year` null where unknown. Required: a character without one is skipped with a warning |
 | `heightCm` | number \| null | `height` | |
 | `threeSizes` | `{ bust, waist, hip }` \| null | `three_sizes.b/w/h` | |
 | `playable` | ServerFlags | `playable`, `playable_en`, … | Trainable on that server |
@@ -237,7 +240,7 @@ A few races appear twice in the upstream catalog; the first row wins, as in uma-
 Sets `tracks` and `courses`, from the upstream catalog `racetracks`.
 
 **Track**: `id` (the original's track id), `name` (English venue name, null when unknown), `courseIds`. the upstream catalog has no
-venue names; they come from the importer's table (uma-racer's list plus Santa Anita Park, P32). Track 10203 has courses
+venue names; they come from the importer's table (uma-racer's list plus Santa Anita Park). Track 10203 has courses
 but no races and no name yet.
 
 **Course**:
@@ -282,21 +285,19 @@ Set `objectives`, from the upstream catalog `ura-objectives`. One record per cha
 
 ## Enemies
 
-**An optional set, since uma-data 1.6.0** (uma-quest Q16 part A, P152): every unit on the owner's enemy boards, the
-foes of uma-quest's fights. Not from the upstream catalog: `pnpm enemies:pack` generates it from the private tier plan
-(`content/authoring/tiers/plan.json`, the Ranker's enemy boards) and a private id ledger. The format, the tiers and
-the tools are [sprites/enemy-keys.md](sprites/enemy-keys.md).
+**An optional set, since uma-data 1.6.0** (uma-quest Q16 part A). `pnpm enemies:pack` builds the legacy enemy
+sprite release from a private plan (`--plan <file>`) and an ID ledger. See the [sprite format](sprites/enemy-keys.md)
+for the packer and the [neutral roster feed](platform-app/neutral-roster.md) for current authoring.
 
-| Field | Type | Notes |
+| Field used by readers | Type | Notes |
 |---|---|---|
 | `id` | integer | 700001–799999: numeric, opaque and stable (the ledger `content/authoring/tiers/enemy-ids.json`); never reused |
-| `franchise` | string | The boards' code: the configured catalog endpointnikke`, `the action RPG catalog`, `the resonator catalog`, `the space RPG catalog`, `zzz`, `the battlesuit catalog`, `the retired frame catalog` (lowercase, 2–16 characters) |
 | `tier` | `regular` \| `key` \| `boss` | The board group that cast her when the set was generated (boss boards, else Key enemies, else Regular enemies) |
 | `name` | string | Her name, as the boards give it; names never leave the private release |
 
 The manifest lists it as `sets.enemies` (`OPTIONAL_SET_NAMES`); a release without it parses as before, and uma-data
-before 1.6.0 ignores it. `client.enemies(manifest)` returns the items, or null when the release has none. Every unit on
-the boards is in it, whatever her rank, so an id never depends on a ranking. uma-rpg's frozen enemy roster is its own.
+before 1.6.0 ignores it. `client.enemies(manifest)` returns the items, or null when the release has none.
+`parseEnemy` in `packages/data` validates the complete record. Enemy IDs stay stable across rank changes.
 
 ## Art
 
@@ -320,7 +321,7 @@ paths. A missing family or key means the release has no art for it; games fall b
 | `outfit-glass` | images | outfit id | Baked from the outfit's bust by `scripts/assets/glass` (private face pins in `content/overrides/glass-pins.json`) | 512 px square, opaque |
 | `outfit-sprites` | sprite sets | outfit id | Owner-approved private sprite revisions | 256 px cells, trimmed WebP pages ≤4096 px |
 | `outfit-glass-order` | images | outfit id | The same bake: the window's pane map, each pixel its pane's place in the reveal (0 the lead, 1–250 the panes outside in, 255 the face) | 512 px square, lossless gray |
-| `outfit-renders` | images | outfit id | the upstream catalog `characters/render/trainee/idle/<outfitId>` (its "3D model (static)": the full-body render, head to toe; P137, uma-data 1.5.0) | 768×1024, transparent, lossless |
+| `outfit-renders` | images | outfit id | the upstream catalog `characters/render/trainee/idle/<outfitId>` (its "3D model (static)": the full-body render, head to toe, uma-data 1.5.0) | 768×1024, transparent, lossless |
 
 `Atlas`: `frameWidth`, `frameHeight` (128), `pages: [{ path, width, height }]` (WebP, ≤4096 px), and
 `frames: { <key>: { page, x, y, width, height } }`. Frames sit on a 132 px grid with 2 px transparent padding.
@@ -336,7 +337,7 @@ adult travelers), not a game sprite; Uma Character Art shows it first in an outf
 uma-data parsers skip a family they don't know, so adding it changed nothing for the games.
 
 `outfit-glass` derives from original art, so it's a release family with the same privacy as the busts, not uma-art; so does
-its pane map, `outfit-glass-order`, which a game uses to light the window pane by pane (uma-rpg's collections, P84): a pixel
+its pane map, `outfit-glass-order`, which a game uses to light the window pane by pane (uma-rpg's collections): a pixel
 is drawn as it is when its value is 0 or at most 250 × lit ÷ (steps − 1), the face (255) only with the last step, and as
 dark glass otherwise. `litWindow` in `scripts/assets/src/glass.ts` is the reference. A
 bust has only 307 real pixels, so 512 px is the honest size. [new-umas.md](new-umas.md) has the import of a new outfit
@@ -388,18 +389,18 @@ Files live at `art/enemy-keys/<enemyId>.<hash16>.json` and `art/enemy-keys/<enem
 ### Dialogue portraits
 
 Since uma-data 1.7.0, the art index may include `dialoguePortraits: { <characterId>: <releasePath> }`: each character's
-manifest in the `dialogue-portraits` family ([sprites/dialogue-portraits.md](sprites/dialogue-portraits.md), P170): her
+manifest in the `dialogue-portraits` family ([sprites/dialogue-portraits.md](sprites/dialogue-portraits.md)): her
 bases by outfit (each with the position her faces sit at) and her faces by expression. Older parsers ignore it.
 `client.dialoguePortraits(manifest, art, characterId)` returns a validated `DialoguePortraits`, or null; it checks the id
 and that every picture is listed with its bytes and SHA-256. `dialoguePortraitFor` picks what to draw, with fallbacks.
-Since uma-data 1.9.0 each base may carry a `profile`, a 192 px square lossy WebP of it around her face (P180, uma-farm
+Since uma-data 1.9.0 each base may carry a `profile`, a 192 px square lossy WebP of it around her face (uma-farm
 F88); `dialogueProfileFor(portraits, outfit)` picks one, falling back to her first outfit that has one. Tests use
 `syntheticDialoguePortraits()` and `buildMemoryRelease(undefined, { dialoguePortraits })` only.
 
 ### Illustrations
 
 Since uma-data 1.8.0, the art index may include `illustrations: { <characterId>: <releasePath> }`: each character's
-manifest in the `illustrations` family ([sprites/illustrations.md](sprites/illustrations.md), P176): her full-screen
+manifest in the `illustrations` family ([sprites/illustrations.md](sprites/illustrations.md)): her full-screen
 scenes in order, each with its id, title, outfit and story moment. Older parsers ignore it.
 `client.illustrations(manifest, art, characterId)` returns a validated `Illustrations`, or null; it checks the id and that
 every picture is listed with its bytes and SHA-256. `illustrationFor` finds her scene for a moment, `illustrationById` by
@@ -407,7 +408,7 @@ id. Tests use `syntheticIllustrations()` and `buildMemoryRelease(undefined, { il
 
 ## Releases
 
-Bucket layout (architecture §2.2, P23):
+Bucket layout (architecture §2.2):
 
 ```text
 files/data/<set>.<hash16>.json          one per set: { "set": "<name>", "items": [...] }, items sorted by id
@@ -459,19 +460,19 @@ provides `syntheticMasterData()`, `buildMemoryRelease()` and `createMemorySource
 
 ## Schema changes
 
-- Parsers ignore keys they don't know, so a newer minor release passes an older client (P7, P18). Additive changes
+- Parsers ignore keys they don't know, so a newer minor release passes an older client. Additive changes
   (a new optional field, a new set, a new art family) are a **minor** version; new fields are optional (`optional()`)
   so older releases still parse.
 - Removing, renaming or changing the meaning of a field, or adding a value to a closed vocabulary (stats, grades,
   servers, card types), is a new **major**: a new `channels/v2/`, a Changeset and a decision entry.
-- the upstream catalog renames fields from time to time (P27); the normalizers read the current name first and older names after
+- the upstream catalog renames fields from time to time; the normalizers read the current name first and older names after
   it, so a rename never reaches the schema.
 
 ## Not imported
 
 | What | Why |
 |---|---|
-| Korean and Taiwanese text and server-specific lists (`name_ko`, `skills_awakening_ko`, `skills_evo_zh_tw`, …) | No game uses those servers' text; their release dates and flags are kept (P20) |
+| Korean and Taiwanese text and server-specific lists (`name_ko`, `skills_awakening_ko`, `skills_evo_zh_tw`, …) | No game uses those servers' text; their release dates and flags are kept |
 | `tid`, `url_name`, `va_link` | the upstream catalog's own site ids and links |
 | Skills' reverse indexes `char`, `char_e`, `sup_e`, `sup_hint` (and their `loc.en` copies) | Derivable from outfits and support cards |
 | Support cards' `rare_stuff` | upstream catalog-internal flags with no documented meaning |

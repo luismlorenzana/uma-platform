@@ -1,4 +1,4 @@
-// Hosts the lazy Phaser Hub map (uma-racer's `hub/HubCanvas.tsx`, from uma-rpg's; P48): created on mount, destroyed on
+// Hosts the lazy Phaser Hub map (uma-racer's `hub/HubCanvas.tsx`, from uma-rpg's): created on mount, destroyed on
 // unmount, paused while an overlay or sheet covers it or the page is hidden. The canvas only draws; every tap goes to the
 // DOM above it. Without a ResizeObserver (jsdom) no engine starts and the map stays its background colour. A sibling layer
 // after it carries a tint's wash (0.12.0), under the place links so their names stay crisp.

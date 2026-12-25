@@ -29,7 +29,7 @@ const plan = (): TierPlan => ({
 
 describe('the roster from the tier plan', () => {
   it('reads only the enemy boards', () => {
-    expect(['azurlane-bosses', 'key-enemies', 'regular-enemies', 'umas', 'npcs'].map(boardGroup)).toEqual(['boss', 'key', 'regular', null, null])
+    expect(['fixture-bosses', 'key-enemies', 'regular-enemies', 'umas', 'npcs'].map(boardGroup)).toEqual(['boss', 'key', 'regular', null, null])
   })
 
   it('assigns ids from 700001 in board order and casts each unit by the cascade', () => {
@@ -45,7 +45,7 @@ describe('the roster from the tier plan', () => {
     expect(enemies.map((enemy) => enemy.id)).toEqual([...enemies.map((enemy) => enemy.id)].sort((a, b) => a - b))
   })
 
-  it('refuses a plan without enemy boards, so the released set is never emptied (UC60)', () => {
+  it('refuses a plan without enemy boards, so the released set is never emptied', () => {
     expect(() => rosterFromPlan({ boards: [{ id: 'umas', order: [unit('uma-1', 'T1', 1)] }] }, emptyLedger())).toThrow(/no enemy boards/)
   })
 

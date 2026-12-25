@@ -13,16 +13,16 @@ pnpm sprites:backup
 pnpm enemies:pack [--fixture] [--release-dir <dir>]
 ```
 
-`sprites:pack` (UA5, P100) writes master data's `outfit-sprites` family into `content/release/`: every outfit whose
+`sprites:pack` (UA5) writes master data's `outfit-sprites` family into `content/release/`: every outfit whose
 current revision's set gate is approved against its present file hashes, and a reason for each one it skips. Frames
 and face patches are trimmed to every visible pixel (the opaque `bounds` stay as metadata), identical images are
 shared, and everything is shelf-packed on WebP pages of at most 4096 px with 2 px padding: lossy q90 with alpha
 quality 100 by default (format.md §13). `--measure` prints both encodings' sizes and writes nothing. Publishing is
 pipeline.md §7, "Publishing a batch".
 
-`enemies:pack` (uma-quest Q16 part A, P152) writes master data's `enemies` set and `enemy-keys` family into
+`enemies:pack` (uma-quest Q16 part A) writes master data's `enemies` set and `enemy-keys` family into
 `content/release/` ([enemy-keys.md](../../docs/sprites/enemy-keys.md)): every unit on the enemy boards of
-`content/authoring/ranker/plan.json`, by an id from the private ledger `content/authoring/tiers/enemy-ids.json` (new
+the tier plan given with `--plan`, by an id from the private ledger `content/authoring/tiers/enemy-ids.json` (new
 units take the next id, which it records), and every enemy whose current revision's set review in
 `content/authoring/enemies/keys/reviews.json` is approved against its present files, checked (canvas, clear border,
 a boss's layers re-compositing) and encoded as lossless WebP. `--fixture` adds the code-drawn test boss, 799999, for a

@@ -37,7 +37,7 @@ describe('H141 star crests and stat marks', () => {
 
   it('retains the thirteen named star/stat frames in their original native cells', () => {
     const { index, img } = savedAtlas('ui')
-    // F25 part A (P126) appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([img.w, img.h, Object.keys(index.frames).length]).toEqual([120, 380, 87])
     expect(STAR_BODIES).toEqual(['planet', 'prowess', 'vigor', 'guard', 'template'])
     expect(STAT_MARKS).toEqual(['hp', 'mp', 'atk', 'matk', 'def', 'mdef', 'evasion', 'limit'])

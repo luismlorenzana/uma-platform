@@ -2,7 +2,7 @@
 export const GAMES = ['farm', 'quest', 'cyberpunk'] as const
 export type Game = (typeof GAMES)[number]
 
-/** Her stable actor id from the Ranker: the same in every game. */
+/** Her stable actor id from the roster: the same in every game. */
 export type HeroineId = string
 /** Anyone who can speak or stand in a scene: a Heroine, or a townsperson with an id of her own. */
 export type CastId = string

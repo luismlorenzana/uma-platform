@@ -1,4 +1,4 @@
-// kit-farm wave 1 (uma-farm F9, P147): the shipped atlas is the code's, every name is the contract's at its role, size,
+// kit-farm wave 1 (uma-farm F9): the shipped atlas is the code's, every name is the contract's at its role, size,
 // set, foot, blocking and light, uma-stage's parser takes it, floors meet in any order, props stand clear of their
 // frame's edge, and every uma-art file published before is unchanged.
 import { createHash } from 'node:crypto'
@@ -41,7 +41,7 @@ function diff(a: Uint8Array, ai: number[], b: Uint8Array, bi: number[]): number 
 const column = (w: number, h: number, x: number) => Array.from({ length: h }, (_, y) => y * w + x)
 const row = (w: number, y: number) => Array.from({ length: w }, (_, x) => y * w + x)
 
-describe('kit-farm wave 1 (F9, P147)', () => {
+describe('kit-farm wave 1 (F9)', () => {
   it("holds wave 1's 87 names, in kit-farm.md §6's order, and nothing else", () => {
     expect(WAVE_1.map((f) => f.name)).toEqual([...FARM_WAVE_1])
     expect(Object.keys(shipped.frames)).toEqual([...FARM_WAVE_1])

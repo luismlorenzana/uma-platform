@@ -1,4 +1,4 @@
-// kit-farm's frames (P147; uma-farm F9): every wave-1 name drawn by code, checked against its spec. Pure.
+// kit-farm's frames (uma-farm F9): every wave-1 name drawn by code, checked against its spec. Pure.
 import type { Canvas } from '../paint.js'
 import { BUILDING_DRAWERS } from './buildings.js'
 import { CROP_DRAWERS } from './crops.js'

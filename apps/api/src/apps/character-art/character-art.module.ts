@@ -1,9 +1,10 @@
 import { Controller, Get, Header, Module, NotFoundException, Param, Query } from '@nestjs/common'
 import { PrivatePackModule } from '@luismlorenzana/uma-server/content'
 import { resolve } from 'node:path'
-import { ART_CATEGORIES, ART_UNIVERSES } from '@uma-platform/tiers'
+import { ART_CATEGORIES, ART_UNIVERSES } from '@uma-platform/art-library'
 import { blobStore, type BlobStore } from '../../store/blob-store'
 import { CatalogCache } from '../../store/catalog-cache'
+import { ROSTER_FILE, rosterFeed } from '../../store/roster-feed'
 
 type Row = Record<string, unknown>
 const row = (value: unknown): Row => value && typeof value === 'object' && !Array.isArray(value) ? value as Row : {}
@@ -25,8 +26,7 @@ const defineStore = (root: string, env: string) => blobStore({
 })
 const characters = defineStore('character-art', 'CHARACTER_ART_DIR')
 const enemies = defineStore('enemy-art', 'ENEMY_ART_DIR')
-const ranker = blobStore({ bucket: process.env.CONTENT_BUCKET, prefix: 'ranker/',
-  dir: resolve(process.cwd(), process.env.RANKER_DIR ?? '../../content/authoring/ranker') })
+const roster = rosterFeed()
 
 /** Only validated, published media can be served through the owner-authenticated pack routes. */
 const imageRoute = (store: BlobStore) => ({ read: async (path: string) => (await store.read(path))?.bytes ?? null })
@@ -89,7 +89,7 @@ export function parseCanonRoster(value: unknown) {
 }
 
 async function readCanonRoster() {
-  const file = await ranker.read('neutral-roster/v2.json')
+  const file = await roster.read(ROSTER_FILE)
   if (!file) throw new NotFoundException('The canon roster is unavailable.')
   return parseCanonRoster(JSON.parse(new TextDecoder().decode(file.bytes)))
 }

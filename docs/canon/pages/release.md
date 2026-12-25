@@ -1,12 +1,12 @@
 # The first full release · two parties, three games
 
-> **Status: UC58, 21 December 2026.** The owner's target: lock two parties for every story requirement, and take those
+> **Status:, 21 December 2026.** The owner's target: lock two parties for every story requirement, and take those
 > two all the way through in all three games. That's the first full release. This page holds the target and what
-> "done" means. The live status is the games' own ledger, `docs/three-game-ledger.md` in uma-quest.
+> "done" means. The live status is each game's issues, in the [roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md)'s order.
 
 ## The short answer
 
-- **The Ranker's Parties 1 and 2 go first, in all three games** (UC58). They're the same ten women in every world, and
+- **The roster's Parties 1 and 2 go first, in all three games**. They're the same ten women in every world, and
   they're a sister pair.
 - **Done means the whole road for all ten:** her opening, her party's story to its conclusion, the five tiers, a date
   every day, and her ending.
@@ -26,12 +26,12 @@ Each book's accepted cast supplies its two parties' members.
 
 | | What the player can do |
 |---|---|
-| **1 · Start** | Pick any of the ten and play her opening (UC54) |
+| **1 · Start** | Pick any of the ten and play her opening |
 | **2 · The party's story** | Play both parties to their own conclusion, together where they join as sisters |
-| **3 · The ladder** | Take every one of the ten from Met to True Love, with the same five tiers (UC55) |
-| **4 · The dates** | Find a date with her on any day, a full week in a row, with both answers working (UC57) |
-| **5 · Her ending** | Reach all ten endings and replay them from the Journal (UC56) |
-| **6 · Both halves** | Use what the bond half earns in battle: her bar and her perks (UC34) |
+| **3 · The ladder** | Take every one of the ten from Met to True Love, with the same five tiers |
+| **4 · The dates** | Find a date with her on any day, a full week in a row, with both answers working |
+| **5 · Her ending** | Reach all ten endings and replay them from the Journal |
+| **6 · Both halves** | Use what the bond half earns in battle: her bar and her perks |
 
 ## Where it stood on 21 December
 
@@ -44,16 +44,16 @@ Each book's accepted cast supplies its two parties' members.
 
 ### Calendar and bond rules
 
-UC57 and UC55 apply to released courtship routes. Both already cover the calendar and bond rules for this release.
+The canon's [Dates and nights and One ladder](http://127.0.0.1:4328/#/bonds) apply to released courtship routes. Both already cover the calendar and bond rules for this release.
 
-| Rule | Canon decision |
+| Rule | Canon |
 |---|---|
-| A date on every day, not once a week | **Yes, UC57.** It replaces UC46's weekly clause, QN26, W129-3 and CN43's cadence |
-| One date a day, seen the same from the calendar and from her page | **Yes, UC57.** A day has one night |
-| Met, Friend, Trusted, Dating and True Love from her own scenes | **Yes, UC55** |
+| A date on every day, not once a week | **Yes.** It replaces the weekly clause, QN26, W129-3 and CN43's cadence |
+| One date a day, seen the same from the calendar and from her page | **Yes.** A day has one night |
+| Met, Friend, Trusted, Dating and True Love from her own scenes | **Yes** |
 | Quest keeps its six-day week, its rest day and its festivals | **Yes.** The rest day stays an event; it no longer decides who can go out |
-| Cyberpunk may use same-day shore leave when her duty takes the only Free watch | **Yes, UC57:** "a Free watch aboard, or shore leave in port". Away from port she still needs one date aboard that fits any day |
-| Booked dates, old receipts and recorded choices stay as they were | **Yes, UC52 and UC57** |
+| Cyberpunk may use same-day shore leave when her duty takes the only Free watch | **Yes:** "a Free watch aboard, or shore leave in port". Away from port she still needs one date aboard that fits any day |
+| Booked dates, old receipts and recorded choices stay as they were | **Yes** |
 
 ## What stands in the way
 
@@ -66,13 +66,12 @@ on all 40 parties.
 | **Uma Quest** | Its own arc plus the realm's shared chapters: 114 required chapters and battles for each party |
 | **Uma Cyberpunk** | 597 chapters to the pair's homecoming, with every party's Prologue and Act I among them; 700 to Lark, where the personal endings open |
 
-**Not decided:** whether a pair's story should stand on its own. It's the first item on
-[the owner's list](calls.md#next-to-settle-with-the-owner).
+**Not decided:** whether a pair's story should stand on its own. The owner settles it.
 
 ## Who keeps what
 
 | | Who |
 |---|---|
 | **The target and what "done" means** | This page (the canon session, on the owner's word) |
-| **The status ledger** | The games' session, in `uma-quest/docs/three-game-ledger.md`: what's written, accepted, installed and live |
-| **Story acceptance** | Each book's session, by receipt (UC52, UC53) |
+| **The status** | Each game's session, in its issues: what's written, accepted, installed and live |
+| **Story acceptance** | Each book's session, by receipt |

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router'
-import { ART_CATEGORIES, ART_UNIVERSES, type RankedArtActor } from '@uma-platform/tiers'
+import { ART_CATEGORIES, ART_UNIVERSES, type AlbumActor } from '@uma-platform/art-library'
 import { authHeaders, request } from '../api/client'
 import { assetDownloads } from '../content/asset-downloads'
 
@@ -77,12 +77,12 @@ function BoardLibrary({ world, board, actor, categoryId }: { world: World; board
   const toWorld = '/character-art/' + world.id
   const toBoard = toWorld + '/' + board.id
   const api = `/api/character-art/${world.id}/canon/${board.id}`
-  const [roster, setRoster] = useState<RankedArtActor[]>()
+  const [roster, setRoster] = useState<AlbumActor[]>()
   const [failed, setFailed] = useState(false)
   const [search, setSearch] = useState('')
   useEffect(() => {
     let canceled = false
-    void request<{ actors: RankedArtActor[] }>(api).then(data => {
+    void request<{ actors: AlbumActor[] }>(api).then(data => {
       if (!canceled) setRoster(data.actors)
     }).catch(() => { if (!canceled) setFailed(true) })
     return () => { canceled = true }

@@ -1,5 +1,5 @@
 // The bottom sheet for pickers, confirmations and global sheets (uma-racer's `ui/BottomSheet`, with uma-rpg's title and
-// footer; P48). Dragging starts only from the grab handle, so taps inside are never swallowed. The sheet never grows past
+// footer). Dragging starts only from the grab handle, so taps inside are never swallowed. The sheet never grows past
 // the screen: its content scrolls under a fixed header whose close button and handle stay in reach. Under reduced motion
 // it appears and goes without sliding. `Sheet` renders it through a portal, so one can open over another.
 //

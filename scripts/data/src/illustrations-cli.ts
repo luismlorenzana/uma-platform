@@ -1,8 +1,8 @@
-// CLI for `pnpm illustrations:pack [universe] [--no-fetch] [--release-dir <dir>] [--wardrobe-dir <dir>]` (uma-farm F84, P176): mirrors the
+// CLI for `pnpm illustrations:pack [universe] [--no-fetch] [--release-dir <dir>] [--wardrobe-dir <dir>]` (uma-farm F84): mirrors the
 // universe's published index and its splash scenes from the app's bucket (read only), then writes every character's into
 // the local release's `illustrations` family. The universe defaults to farm-life; the moments come from
 // `content/authoring/illustrations/<universe>.json`, and for a scene it doesn't name, from the universe's splash brief,
-// `docs/authoring/<universe>-splash-art/scene-set.json` (P203). It prints ids, counts and sizes, never a picture.
+// `docs/authoring/<universe>-splash-art/scene-set.json`. It prints ids, counts and sizes, never a picture.
 
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'

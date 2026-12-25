@@ -1,4 +1,4 @@
-// H38 / uma-rpg D161: the Rift's four front crests (16×16) and eleven achievement badges (24×24). Every frame is
+// H38: the Rift's four front crests (16×16) and eleven achievement badges (24×24). Every frame is
 // painted at its own grid, never scaled from another. Crests differ by silhouette: a sword, a star, one mask, three.
 import { hex } from '../color.ts'
 import { Mask, shadeDome } from '../shape.ts'

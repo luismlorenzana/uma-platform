@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uma Story</title>
+<link rel="stylesheet" href="canon.css">
+<link rel="stylesheet" href="app/viewer.css">
+</head>
+<body>
+<header class="top"><div class="brand"><a href="#/">Uma Story</a><span class="sub">three books · one cast</span><button id="menu" type="button" aria-expanded="false">Contents</button></div></header>
+<div class="viewer">
+<aside class="side">
+<input id="q" type="search" placeholder="Find a Heroine, chapter or file  ( / )" autocomplete="off" spellcheck="false" aria-label="Find a Heroine, chapter or file">
+<div id="results" hidden></div>
+<nav id="nav" aria-label="Story contents"></nav>
+</aside>
+<main id="doc" aria-live="polite"></main>
+</div>
+<div id="toast" hidden></div>
+<script type="module" src="app/viewer.js"></script>
+</body>
+</html>

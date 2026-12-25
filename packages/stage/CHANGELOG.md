@@ -22,24 +22,24 @@
 
 ### Minor Changes
 
-- d254215: Kit format v2 (LK2, P166): `parseKitPack`, `KitPack`, `KitPiece` and the importer's defaults `pieceRole` and `wallSockets` in `@luismlorenzana/uma-stage/formats` (pure, ESM and CommonJS): a 3D kit pack's manifest, each piece's role, kind, footprint on the 2 m grid, height, bounds, sockets (a wall's window or door) and source with its licence. The look path's pack index may name it (`kitPack`).
+- d254215: Kit format v2 (LK2): `parseKitPack`, `KitPack`, `KitPiece` and the importer's defaults `pieceRole` and `wallSockets` in `@luismlorenzana/uma-stage/formats` (pure, ESM and CommonJS): a 3D kit pack's manifest, each piece's role, kind, footprint on the 2 m grid, height, bounds, sockets (a wall's window or door) and source with its licence. The look path's pack index may name it (`kitPack`).
 
 ## 0.6.0
 
 ### Minor Changes
 
-- 028cea8: The look path (LK1, P161): `@luismlorenzana/uma-stage/look`, an opt-in `LookStage` beside `StageEngine` and `BandStage`, with the town square by day and the tavern at night, the camera families (front, 3/4, high), device tiers, the post stack with a per-scene grade and chromatic aberration, height fog, light shafts, embers, dust, wind on foliage, a character rim, static batching by material, the packed kit (`LookKit`, `PIECES`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before LK3.
+- 028cea8: The look path (LK1): `@luismlorenzana/uma-stage/look`, an opt-in `LookStage` beside `StageEngine` and `BandStage`, with the town square by day and the tavern at night, the camera families (front, 3/4, high), device tiers, the post stack with a per-scene grade and chromatic aberration, height fog, light shafts, embers, dust, wind on foliage, a character rim, static batching by material, the packed kit (`LookKit`, `PIECES`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before LK3.
 
 ## 0.5.0
 
 ### Minor Changes
 
-- 99a8ee4: ST5 and ST6 (P156), each opt-in, so a game that uses neither draws and plays as on 0.4.0:
+- 99a8ee4: ST5 and ST6, each opt-in, so a game that uses neither draws and plays as on 0.4.0:
 
-  - ST5 (uma-cyberpunk's CY7, its D11): `new Effects(renderer, scene, camera, { bloom?: { strength, radius, threshold },
+  - ST5 (uma-cyberpunk's CY7): `new Effects(renderer, scene, camera, { bloom?: { strength, radius, threshold },
 tiltShift?: { strength, focus } | false })`, each value falling back to `BLOOM` and `TILT_SHIFT`; `effects.set(…)`
     changes the given values live; `effects.settings`. With no options, the same passes and uniforms as before.
-  - ST6 (uma-farm F12's request, its D77): `BandStage.emote(id, name): Promise<boolean>` plays one action once on a live
+  - ST6 (uma-farm F12's request): `BandStage.emote(id, name): Promise<boolean>` plays one action once on a live
     sprite figure, then back to her stance; false for a standee, a set not live, an unknown action, a walking figure or an
     unknown id; cut short by a walk, a placing, a removal, a new set or a rebuild that doesn't keep her; it counts as
     motion for `onSettled` and `atRest`. `debug.figures` gains `action` and `emote`.
@@ -48,7 +48,7 @@ tiltShift?: { strength, focus } | false })`, each value falling back to `BLOOM` 
 
 ### Minor Changes
 
-- ceda7ca: ST4 (uma-farm F12's stage request, its D71; P154), each opt-in, so a game that uses none runs as on 0.3.0:
+- ceda7ca: ST4 (uma-farm F12's stage request), each opt-in, so a game that uses none runs as on 0.3.0:
 
   - `BandStage.setFadeFigures(ids | (figure) => boolean)`: which figures count for the fade, beside `setFadeMarkers`.
   - `setWorld(design, kit, { keepCamera, keepWalks })`: the camera stays through a rebuild; a walk whose tiles still stand
@@ -62,7 +62,7 @@ tiltShift?: { strength, focus } | false })`, each value falling back to `BLOOM` 
 
 ### Minor Changes
 
-- d7e45ab: ST3 (P146; uma-farm F11's stage request, its D68): two `BandStage` options, off unless asked, so uma-quest is unchanged.
+- d7e45ab: ST3 (uma-farm F11's stage request): two `BandStage` options, off unless asked, so uma-quest is unchanged.
   `fade` fades a building (with its mounted pieces) or a blocking prop to 0.35 while it covers a figure, her bubble's
   anchor or a marker of the named kinds (slot, gate, lot), easing over 150 ms (at once with reduced motion);
   `setFadeMarkers` changes which markers count. `fit: 'width'` scales the camera down so the design's width fills a
@@ -81,7 +81,7 @@ tiltShift?: { strength, focus } | false })`, each value falling back to `BLOOM` 
 
 ### Minor Changes
 
-- 42a5052: The farm's openings (ST2, P145; uma-farm F57's release 2), each opt-in, so a game using none of them runs as on 0.1.0:
+- 42a5052: The farm's openings (ST2; uma-farm F57's release 2), each opt-in, so a game using none of them runs as on 0.1.0:
   a portrait layout (`TurnedStage layout="portrait"`, never turned); the kit format's `farm` kind with wave 1 and wave 2
   lists, a `set` on building pieces and doors 128 or 256 wide; `parseFarmDesign` (up to 9 × 48 tiles, buildings from sets
   with one- or two-column doors and mounted pieces, props, markers `place`, `slot`, `gate`, `path`, `lot`) and
@@ -93,7 +93,7 @@ tiltShift?: { strength, focus } | false })`, each value falling back to `BLOOM` 
 
 ### Minor Changes
 
-- 925a9b6: New package (ST1, P140, P142): uma-quest's HD-2D stage, shared. The engine, camera, frames, input, turn, `TurnedStage`,
+- 925a9b6: New package (ST1): uma-quest's HD-2D stage, shared. The engine, camera, frames, input, turn, `TurnedStage`,
   the field controls, the world builder, walking, effects, the kit loader, the sprite player and the stand-ins, with the
   kit and design formats also under a pure `./formats` entry point (ESM and CommonJS). three.js 0.187.0, React, uma-kit and
   uma-data are optional peers. Game content stays in the game: its kits, worlds and sprite sets are handed in.

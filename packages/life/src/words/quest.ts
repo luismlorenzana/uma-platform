@@ -1,6 +1,6 @@
 import type { Words } from './index.js'
 
-// Uma Quest: told in a tavern, by somebody who was there, and it gets bigger every time (UC61).
+// Uma Quest: told in a tavern, by somebody who was there, and it gets bigger every time.
 export const quest: Words = {
   office: 'Crownbearer',
   bar: 'Vow',

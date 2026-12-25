@@ -1,8 +1,8 @@
 # @luismlorenzana/uma-stage
 
-The Uma games' HD-2D stage (uma-platform ST1, P140, P142; ST2, P145; ST3, P146; ST4, P154; ST5, ST6, P156): a three.js world built from 2D kits, pixel sprites
+The Uma games' HD-2D stage (uma-platform ST1; ST2; ST3; ST4; ST5, ST6): a three.js world built from 2D kits, pixel sprites
 from master data, lights, fog and post effects, on uma-kit's turned landscape stage or a portrait one. It began as
-uma-quest's engine (its P90) and is shared now that uma-farm is its second user (P11). Private; personal use only.
+uma-quest's engine and is shared now that uma-farm is its second user. Private; personal use only.
 
 ## The two entry points
 
@@ -10,7 +10,7 @@ uma-quest's engine (its P90) and is shared now that uma-farm is its second user 
 |---|---|---|
 | `@luismlorenzana/uma-stage` | Everything: the stage, the world builder, the sprite player, and the formats | three.js, React, uma-kit, uma-data (peers) |
 | `@luismlorenzana/uma-stage/formats` | Only the kit and design formats, and (ST4) `farmProblems`, `standInFarmAtlas` and `SAMPLE_FARM`: pure, no three.js or DOM, **ESM and CommonJS** | Nothing |
-| `@luismlorenzana/uma-stage/look` | **The look path (LK1, P161), opt-in:** `LookStage`, the town square by day and the tavern at night, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before LK3; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
+| `@luismlorenzana/uma-stage/look` | **The look path (LK1), opt-in:** `LookStage`, the town square by day and the tavern at night, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before LK3; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
 
 A game's rules and its API import `formats` (uma-quest's `@quest/domain` re-exports it), so a server never installs or
 loads three.js. A farm's domain checks its designs there too: `farmProblems(design, standInFarmAtlas())` is what
@@ -59,7 +59,7 @@ Each is opt-in: a game that uses none of them runs exactly as on 0.1.0. They ans
 
 ### ST3 (0.3.0): the fade and fit-to-width
 
-Both are `BandStage` options, off unless asked (uma-farm F11's request, D68; P146 here):
+Both are `BandStage` options, off unless asked (uma-farm F11's request; here):
 
 | Option | What it does |
 |---|---|
@@ -79,7 +79,7 @@ pan sideways (FR6).
 
 ### ST4 (0.4.0): four more options and a three-free check
 
-uma-farm F12's stage request (its D71; P154 here). Each is opt-in, so a game that uses none runs as on 0.3.0:
+uma-farm F12's stage request. Each is opt-in, so a game that uses none runs as on 0.3.0:
 
 | Option | What it does |
 |---|---|
@@ -97,7 +97,7 @@ when it starts or stops fading (`needsUpdate`, once a toggle; three.js caches bo
 
 ### ST5 and ST6 (0.5.0): a tunable post layer and a one-off action
 
-**ST5, uma-cyberpunk's CY7 request (its D11):** `Effects` takes options and changes live. A game that passes nothing
+**ST5, uma-cyberpunk's CY7 request:** `Effects` takes options and changes live. A game that passes nothing
 draws as before: the same passes and uniforms (uma-quest's `StageEngine` and uma-farm's `BandStage` pass nothing).
 
 | Call | What it does |
@@ -110,7 +110,7 @@ The bloom keeps texels whose linear luminance (0.299 R + 0.587 G + 0.114 B) pass
 glows; saturated cyan (`#2ee6ff`, 0.587) needs 0.58 or less, a warm lamp (`#ffb84d`) 0.58, magenta (`#ff3dc8`) 0.39. The
 battery saver still turns the whole layer off. Review page: [effects.html](../../docs/stage/previews/effects.html).
 
-**ST6, uma-farm F12's request (its D77):** `BandStage.emote(id, name): Promise<boolean>` plays one action once on a
+**ST6, uma-farm F12's request:** `BandStage.emote(id, name): Promise<boolean>` plays one action once on a
 figure (one pass of a looping one) and puts her back to her stance and facing; it resolves true when it ends.
 
 | Case | Result |

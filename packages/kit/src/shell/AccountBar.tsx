@@ -1,4 +1,4 @@
-// The top bar (uma-racer's `hub/AccountBar`, both games' since P48): the trainer's initial with a tier crest, then up to
+// The top bar (uma-racer's `hub/AccountBar`, both games'): the trainer's initial with a tier crest, then up to
 // three currency chips in fixed slots (main currency · Speed Tickets · Uma Tickets with Shards toward the next), and a
 // sync chip only when something isn't synced. Every chip is a 44 pt link to the place that sells or spends it. The game
 // supplies the values, words and links; the kit draws them the same in both games. With `tierShifter` (0.12.0) the crest

@@ -10,7 +10,7 @@
 > | Expressions | 106 outfit portraits, plus 40 for the numbered looks | One set of 11 faces per character, from her approved Spring |
 > | Wardrobe | Kimono and Dinner in the ten regular looks | Magical Girl and Magical Girl Awakened took their slots |
 > | Night looks | Numbered Pajamas and Anniversary Night sets | One shared pajama style; the numbered sets are retired |
-> | Finished work | `approved/` and dialogue pieces | Her own album, `roster/actors/<actor-id>/` |
+> | Finished work | `approved/` and dialogue pieces | Her own album, `roster/actors/<soul-id>/` |
 
 Use this packet to author a new adult Uma for the Farm Life Adventure, from identity references to a complete local wardrobe and reusable dialogue expressions. It records the method that produced the owner-approved pilot collection. A new session should be able to work from this packet and the local artifacts without the original chat.
 
@@ -22,7 +22,7 @@ The swimsuit date uses her current swimsuit base and chosen scene venue. Histori
 
 ## Start here
 
-1. Read [AGENTS.md](../../../AGENTS.md), [architecture](../../architecture.md), the [roadmap](../../roadmap.md), the latest [decisions](../../decisions.md), and the current [handoff queue](../../handoff/README.md).
+1. Read [AGENTS.md](../../../AGENTS.md), [architecture](../../architecture.md), the [roadmap](../../ecosystem/roadmap.md), the latest decisions, and the issue you're working.
 2. Read [workflow.md](workflow.md) for the complete process and review criteria.
 3. Copy [character-brief.md](templates/character-brief.md) into the new character's **gitignored** study folder. Fill it from the owner's instructions and inspected references. Record unknowns rather than inventing traits.
 4. Use [prompt-kit.md](prompt-kit.md) for the generation prompts and all sixteen expressions.
@@ -60,7 +60,7 @@ Paths below are relative to `content/uma-farm/` in the sibling Uma Art Authoring
 | `roster/approved/review.html` | Current wardrobe and Dialogue Portraits gallery |
 | `roster/dialogue-portraits/manifest.json` and `approval.json` | Current crop, face, mask, placement and approved-state records |
 | `roster/dialogue-portraits/README.md` and `verification.json` | Current collection layout and verification claims |
-| `roster/actors/<actor-id>/active-study.json` and its referenced study | Latest character selection, partial or complete local approvals, and handoff; may be newer than the shared collection |
+| `roster/actors/<soul-id>/active-study.json` and its referenced study | Latest character selection, partial or complete local approvals, and handoff; may be newer than the shared collection |
 | `archive/roster/optional-expressions-status.json` | Closed optional-expression scope; do not requeue it |
 | `archive/roster/v006/setup.mjs` and `prompts/` | Successful outfit prompts with explicit identity, body and occasion reference roles |
 | `archive/roster/face-reuse-v001/active-export.json` and `export-v004.json` | Corrected pilot masks after the doubled-eyebrow failure |
@@ -86,7 +86,7 @@ This packet ends at a verified, reviewed **local** collection and a handoff. **T
 
 The local review pages (each universe's approved album with its Dialogue Portraits and Splash Art tabs, the portraits' and
 the splash art's own pages, and a character's own album) are built by code in git: `uma-art-authoring/albums/`
-(P181). Use it; don't write a new page builder.
+. Use it; don't write a new page builder.
 
 - **The code is generic.** It names no character and holds no words of an album. Everything a page says (title, intro,
   captions, footer, the default selection, the compare shortcuts, the overview sheets) is in the `album.json` beside the
@@ -94,8 +94,9 @@ the splash art's own pages, and a character's own album) are built by code in gi
 - **Rebuild** every page of a universe with `pnpm -C ../uma-art-authoring albums farm-life`; `--check` builds in memory and reports which pages
   would change, writing nothing. The older local scripts (`approved/build-review.mjs`, `dialogue-portraits/build-review.mjs`,
   a character's `build-review.mjs`) are now short stubs that call it.
-- **A new character's own album:** add `album.json` to her active version (copy Satono Diamond's `v005/album.json` and
-  change its words); `pnpm -C ../uma-art-authoring albums` builds her page from her manifest.
+- **A new character's own album:** add `album.json` to her active version under `roster/actors/<soul-id>/`.
+  Get her soul ID and display name from the canon's Heroines register (`uma-canon/registers/heroines.json`). Run
+  `pnpm -C ../uma-art-authoring albums` to build her page from her manifest.
 - **Her approved splash art:** add `splashArt: { "dir": "../../../splash-art", "text": { "expectedCount": 10 } }`
   to that version's `album.json`. The optional Splash Art tab selects her scenes by the manifest's character name from
   the shared collection, checks approval against each exact image hash, and links its images, prompts and art records.

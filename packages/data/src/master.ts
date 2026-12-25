@@ -88,7 +88,7 @@ export interface ReferenceIssue {
 
 /**
  * Lists references to records the release doesn't hold. The importer keeps references as the source gives them, so a
- * release can carry a few (a skill not yet in the skill list, say); games must handle unknown ids anyway (P8).
+ * release can carry a few (a skill not yet in the skill list, say); games must handle unknown ids anyway.
  */
 export function findReferenceIssues(data: MasterData): ReferenceIssue[] {
   const ids = {

@@ -1,5 +1,5 @@
-// Stained-glass busts (`outfit-glass`, P81): one window per outfit, baked from its bust square by scripts/assets/glass,
-// and beside each its pane map (`outfit-glass-order`, P84), each pixel its pane's place in the reveal a game plays as the
+// Stained-glass busts (`outfit-glass`): one window per outfit, baked from its bust square by scripts/assets/glass,
+// and beside each its pane map (`outfit-glass-order`), each pixel its pane's place in the reveal a game plays as the
 // Uma's steps light. That part is Python because sharp can't segment an image. A bake takes seconds, so the result is
 // cached by everything that shapes it and an import only bakes what's new. Phones load plain WebPs; nothing here runs in
 // a game.

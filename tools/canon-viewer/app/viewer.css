@@ -1,0 +1,94 @@
+/* The viewer's own layout. The canon's look (colours, tables, cards, the Prism) comes from canon.css. */
+.top { padding-bottom: 12px; }
+.viewer { display: grid; grid-template-columns: 250px minmax(0, 1fr) 210px; gap: 34px; max-width: 1500px; margin: 0 auto; padding: 26px 28px 60px; }
+.side, .viewer .toc { position: sticky; top: 74px; align-self: start; max-height: calc(100vh - 92px); overflow: auto; font-size: 14px; }
+html { scroll-padding-top: 0; }
+#doc h2, #doc h3 { scroll-margin-top: 84px; }
+
+/* The lens: which game the canon is read for */
+#lens { margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; }
+#lens button { font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .22); background: transparent; color: #c9cede; cursor: pointer; }
+#lens button:hover { border-color: rgba(255, 255, 255, .5); color: #fff; }
+#lens button[aria-pressed="true"] { background: #fff; color: var(--night); border-color: #fff; }
+#lens button.farm[aria-pressed="true"] { background: var(--farm); color: #fff; border-color: var(--farm); }
+#lens button.quest[aria-pressed="true"] { background: var(--quest); color: #fff; border-color: var(--quest); }
+#lens button.cyber[aria-pressed="true"] { background: var(--cyber); color: #fff; border-color: var(--cyber); }
+body.lens-shared [data-game], body.lens-shared .tw[data-games-only], body.lens-shared .trio, body.lens-shared .pillars,
+body.lens-farm [data-game]:not([data-game="farm"]),
+body.lens-quest [data-game]:not([data-game="quest"]),
+body.lens-cyber [data-game]:not([data-game="cyber"]) { display: none !important; }
+body:not(.lens-all) .trio, body:not(.lens-all) .pillars, .cards { grid-template-columns: minmax(0, 1fr); max-width: 760px; }
+.cards { display: grid; gap: 14px; margin: 12px 0 20px; }
+.lensnote { margin: 0 0 18px; padding: 9px 14px; border-radius: 10px; background: #eceef3; font-size: 13.5px; color: #2e3446; border-left: 5px solid var(--night); }
+.lensnote.farm { background: var(--farm-bg); border-color: var(--farm); }
+.lensnote.quest { background: var(--quest-bg); border-color: var(--quest); }
+.lensnote.cyber { background: var(--cyber-bg); border-color: var(--cyber); }
+.lensnote button { font: inherit; font-size: 12.5px; margin-left: 6px; padding: 2px 10px; border-radius: 99px; border: 1px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+
+/* Navigation: groups from what holds everywhere to each game */
+#q { width: 100%; box-sizing: border-box; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--card); color: var(--ink); margin-bottom: 14px; }
+#q:focus { outline: 2px solid var(--cyber); outline-offset: 1px; }
+#pages .group { margin: 16px 12px 4px; text-transform: uppercase; letter-spacing: .8px; font-size: 11px; color: var(--muted); font-weight: 700; }
+#pages .group.drafts::after { content: "drafts"; margin-left: 6px; padding: 0 6px; border-radius: 99px; background: #ffe8a3; color: #6b5200; letter-spacing: 0; text-transform: none; font-weight: 600; }
+#pages a { display: block; padding: 6px 12px; border-radius: 8px; color: var(--ink); }
+#pages a:hover { background: rgba(30, 34, 48, .06); text-decoration: none; }
+#pages a.on { background: var(--night); color: #fff; font-weight: 700; }
+#pages a[data-page="README"] { margin-bottom: 4px; border: 1px solid var(--line); }
+#pages .group.game::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+#pages .group.game.farm { color: var(--farm-ink); } #pages .group.game.quest { color: var(--quest-ink); } #pages .group.game.cyber { color: var(--cyber-ink); }
+#pages .group.game.farm::before { background: var(--farm); } #pages .group.game.quest::before { background: var(--quest); } #pages .group.game.cyber::before { background: var(--cyber); }
+#pages a.game { color: var(--muted); font-size: 13.5px; }
+#pages a.farm.on { background: var(--farm); } #pages a.quest.on { background: var(--quest); } #pages a.cyber.on { background: var(--cyber); }
+#pages a.game.on { color: #fff; }
+body.lens-shared #pages .grp[data-game-group],
+body.lens-farm #pages .grp[data-game-group]:not([data-game-group="farm"]),
+body.lens-quest #pages .grp[data-game-group]:not([data-game-group="quest"]),
+body.lens-cyber #pages .grp[data-game-group]:not([data-game-group="cyber"]) { opacity: .45; }
+#pages a.proposal { font-style: italic; }
+
+/* Search */
+#chips[hidden] { display: none; }
+#chips { display: flex; flex-wrap: wrap; gap: 4px; margin: -6px 0 12px; }
+#chips button { font: inherit; font-size: 12px; padding: 2px 9px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+#chips button[aria-pressed="true"] { background: var(--night); border-color: var(--night); color: #fff; }
+#results .tt, .viewer .toc .tt { text-transform: uppercase; letter-spacing: .8px; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+#results a { display: block; padding: 8px 10px; border-radius: 8px; color: var(--ink); font-size: 13.5px; }
+#results a:hover { background: rgba(30, 34, 48, .06); text-decoration: none; }
+#results a span { display: block; color: var(--muted); font-size: 12.5px; margin-top: 2px; }
+#results mark { background: #ffe8a3; color: inherit; border-radius: 3px; padding: 0 1px; }
+.viewer .toc a.on { color: var(--ink); border-color: var(--ink); font-weight: 600; }
+
+/* The page */
+.crumb { text-transform: uppercase; letter-spacing: .8px; font-size: 11.5px; font-weight: 700; color: var(--muted); }
+.crumb span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.crumb.farm { color: var(--farm-ink); } .crumb.quest { color: var(--quest-ink); } .crumb.cyber { color: var(--cyber-ink); }
+.draft { margin: 0 0 22px; padding: 10px 16px; border-radius: 10px; background: #fff6d6; border-left: 5px solid #e0b100; color: #4d3b00; font-size: 14px; }
+.lede { color: var(--muted); max-width: 760px; }
+.part h2 .from { color: inherit; }
+.part h2 .from::after { content: " ↗"; font-size: 14px; color: var(--muted); }
+.pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 46px; font-size: 14px; }
+.pager a { padding: 8px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); }
+#toast { position: fixed; right: 22px; bottom: 22px; background: var(--night); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; box-shadow: 0 4px 18px rgba(0, 0, 0, .25); }
+@media (max-width: 1200px) { .viewer { grid-template-columns: 230px minmax(0, 1fr); } .viewer .toc { display: none; } }
+@media (max-width: 860px) { .viewer { grid-template-columns: 1fr; } .side { position: static; max-height: none; } }
+/* The back arrow to Uma Platform (in the app only), and the phone's Pages button */
+.brand .back { font-size: 24px; line-height: 1; padding: 0 4px; text-decoration: none; }
+#menu { display: none; font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .5); background: transparent; color: #fff; cursor: pointer; }
+html.menu #menu { background: #fff; color: var(--night); }
+@media (max-width: 860px) {
+  .top { padding: 10px 14px 10px; }
+  .brand { gap: 8px 10px; }
+  .brand .sub { display: none; }
+  #lens { margin-left: 0; order: 3; width: 100%; }
+  #menu { display: inline-block; margin-left: auto; }
+  .viewer { padding: 14px 14px 48px; gap: 14px; }
+  .side { display: none; }
+  html.menu .side { display: block; }
+  html.menu #doc { display: none; }
+}
+/* A game's own page: the same page in the other two games */
+.others { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 20px; font-size: 13px; color: #5b6275; }
+.others a { padding: 3px 12px; border-radius: 99px; border: 1px solid var(--line); border-left-width: 4px; background: var(--card); text-decoration: none; }
+.others a.farm { border-left-color: var(--farm); }
+.others a.quest { border-left-color: var(--quest); }
+.others a.cyber { border-left-color: var(--cyber); }

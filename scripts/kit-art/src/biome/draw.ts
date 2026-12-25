@@ -1,4 +1,4 @@
-// The biome kits (uma-quest Q33, P147): meadow, ruins, marsh and coast, each everything a band-1 dungeon and its fights
+// The biome kits (uma-quest Q33): meadow, ruins, marsh and coast, each everything a band-1 dungeon and its fights
 // draw (the forest kit's roles), told apart by palette and finish: fresh greens and wildflowers; warm sandstone and moss;
 // deep greens, browns and still water; pale sand, white rock and sea blue. Gentle sunlit daytime, lit from the top
 // front-left, no painted cast shadows, no text, no Uma art.

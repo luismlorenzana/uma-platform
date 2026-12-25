@@ -1,16 +1,53 @@
 // Adapted from uma-quest at 47ca16d (apps/web/vite.config.ts): React, Tailwind with uma-kit's theme, the PWA's update
 // prompt and the sign-in config check; without the game's chunk and size reports.
+import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
-import { loadEnv } from 'vite'
+import { loadEnv, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
 const buildId = (process.env.VITE_APP_BUILD_ID ?? process.env.GITHUB_SHA ?? 'local').slice(0, 12)
 
+// Uma Canon (CN1) and Uma Story (US5) frame their viewers, the same files the owner's local viewers serve, at
+// /canon-viewer/ and /story-viewer/. They hold no canon and no story: those are read from /api/canon and /api/story
+// behind sign-in.
+const repo = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))
+const viewerFiles = (tool: string): Record<string, string> => ({
+  'index.html': `tools/${tool}/app/index.html`,
+  'app/viewer.js': `tools/${tool}/app/viewer.js`,
+  'app/viewer.css': `tools/${tool}/app/viewer.css`,
+  'render.mjs': 'scripts/docs/render.mjs',
+  'canon.css': 'docs/canon/canon.css',
+})
+const VIEWERS: Record<string, Record<string, string>> = { 'canon-viewer': viewerFiles('canon-viewer'), 'story-viewer': viewerFiles('story-viewer') }
+const TYPES: Record<string, string> = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css' }
+function viewers(): Plugin {
+  return {
+    name: 'viewers',
+    configureServer(server) {
+      for (const [at, files] of Object.entries(VIEWERS)) {
+        server.middlewares.use(`/${at}/`, (req, res, next) => {
+          const name = (req.url ?? '').split(/[?#]/)[0]!.replace(/^\//, '') || 'index.html'
+          const from = files[name]
+          if (!from) return next()
+          res.setHeader('Content-Type', `${TYPES[name.split('.').pop()!]}; charset=utf-8`)
+          res.end(readFileSync(repo(from)))
+        })
+      }
+    },
+    generateBundle() {
+      for (const [at, files] of Object.entries(VIEWERS)) {
+        for (const [name, from] of Object.entries(files)) this.emitFile({ type: 'asset', fileName: `${at}/${name}`, source: readFileSync(repo(from)) })
+      }
+    },
+  }
+}
+
 export default defineConfig(({ mode }) => {
-  // A production build without the Firebase web config would run signed out and every API call would get a 401
-  // (uma-rpg D42). Fail the build instead: apps/web/.env.production is committed.
+  // A production build without the Firebase web config would run signed out and every API call would get a 401.
+  // Fail the build instead: apps/web/.env.production is committed.
   if (mode === 'production') {
     const env = loadEnv(mode, process.cwd(), 'VITE_')
     const missing = ['VITE_FIREBASE_API_KEY', 'VITE_FIREBASE_AUTH_DOMAIN', 'VITE_FIREBASE_PROJECT_ID'].filter((k) => !env[k])
@@ -21,6 +58,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      viewers(),
       VitePWA({
         // The kit's "Update ready · Restart" prompt instead of a silent reload (watchAppUpdates in main.tsx).
         registerType: 'prompt',
@@ -45,7 +83,8 @@ export default defineConfig(({ mode }) => {
           globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
           navigateFallback: '/index.html',
           // /__/ is Firebase Hosting's reserved space (the sign-in handler): never answer it with the app shell.
-          navigateFallbackDenylist: [/^\/api\//, /^\/__\//],
+          // The canon viewer is its own page, framed by /canon.
+          navigateFallbackDenylist: [/^\/api\//, /^\/__\//, /^\/canon-viewer\//, /^\/story-viewer\//],
           runtimeCaching: [
             {
               // Master data files are named by hash: cache forever on the device once downloaded.

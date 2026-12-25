@@ -1,5 +1,5 @@
 // uma-kit 0.19.0's review page: the raised tab's badge and glow, and the work screens' duration format, both from
-// uma-farm's F18 request (its D31). The kit's real pieces, in light and dark, with the reduced-motion switch.
+// uma-farm's F18 request. The kit's real pieces, in light and dark, with the reduced-motion switch.
 // Built into docs/kit/previews/raised-and-durations.html by `pnpm --filter @luismlorenzana/uma-kit review`. No Uma art.
 import './styles.css'
 import { StrictMode, type ReactNode } from 'react'
@@ -82,7 +82,7 @@ function MotionSwitch() {
 
 // ——— Durations ———
 const DAY = 86_400_000
-/** One farm day per item, as on uma-farm's day clock (its D25, FC6). */
+/** One farm day per item, as on uma-farm's day clock (FC6). */
 const DAY_ENV: WorkEnv<TestState> = {
   ...ENV,
   kinds: Object.fromEntries(Object.entries(ENV.kinds).map(([kind, rules]) => [kind, {
@@ -152,7 +152,7 @@ function Page() {
   return (
     <main className="mx-auto flex max-w-[1400px] flex-col gap-6 px-6 py-8">
       <header>
-        <p className="text-micro">uma-kit 0.19.0 · two "Both apps" requests from uma-farm's F18 (its D31)</p>
+        <p className="text-micro">uma-kit 0.19.0 · two "Both apps" requests from uma-farm's F18</p>
         <h1 className="text-3xl">The raised tab's badge and glow, and the work screens' durations</h1>
         <p className="mt-2 max-w-3xl text-[15px] leading-relaxed text-ink-soft">
           uma-farm's End the day is its bar's raised centre tab. It shows a count of what still waits (idle Umas and things

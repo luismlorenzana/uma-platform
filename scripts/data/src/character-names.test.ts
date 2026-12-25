@@ -2,25 +2,25 @@ import { describe, expect, it } from 'vitest'
 import { characterLookup, nameKey } from './character-names'
 
 const characters = [
-  { id: 1134, name: { ja: 'カレンブーケドール', en: "Curren Bouquetd'or", global: null } },
-  { id: 1038, name: { ja: 'カレンチャン', en: 'Curren Chan', global: 'Curren Chan' } },
-  { id: 1116, name: { ja: 'ジェンティルドンナ', en: 'Gentildonna', global: null } },
+  { id: 1, name: { ja: 'ミラ・ダヴェル', en: "Mira d'Avel", global: null } },
+  { id: 2, name: { ja: 'ミラ・ヴェルン', en: 'Mira Venn', global: 'Mira Venn' } },
+  { id: 3, name: { ja: 'ネリア・ヴロス', en: 'Nelia Voss', global: null } },
 ]
 
-describe('finding a character by the name an author wrote (P207)', () => {
+describe('finding a character by the name an author wrote', () => {
   it('matches the way Uma Character Art does: punctuation, case and accents aside', () => {
     const idOf = characterLookup(characters)
-    expect(idOf('Curren Bouquetd’or')).toBe(1134)
-    expect(idOf("Curren Bouquetd'or")).toBe(1134)
-    expect(idOf('curren bouquetdor')).toBe(1134)
-    expect(idOf('Géntildonna')).toBe(1116)
-    expect(idOf('Curren Chan')).toBe(1038)
+    expect(idOf('Mira d’Avel')).toBe(1)
+    expect(idOf("Mira d'Avel")).toBe(1)
+    expect(idOf('mira davel')).toBe(1)
+    expect(idOf('Nélia Voss')).toBe(3)
+    expect(idOf('Mira Venn')).toBe(2)
   })
   it('finds nobody for a name master data doesn’t have, or one with no letters', () => {
     const idOf = characterLookup(characters)
-    expect(idOf('Curren')).toBeNull()
+    expect(idOf('Mira')).toBeNull()
     expect(idOf('’')).toBeNull()
-    expect(nameKey('Curren Bouquetd’or')).toBe(nameKey("Curren Bouquetd'or"))
+    expect(nameKey('Mira d’Avel')).toBe(nameKey("Mira d'Avel"))
   })
   it('keeps a name two characters share with the first', () => {
     const idOf = characterLookup([{ id: 1, name: { en: 'Twin' } }, { id: 2, name: { en: 'twin' } }])

@@ -1,4 +1,4 @@
-// Checks the docs' links, pages and the path register (P256).
+// Checks the docs' links, pages and the path register.
 //   pnpm docs:check           what CI can see: built pages match their sources, links and anchors resolve, the register's shape
 //   pnpm docs:check --local   also this machine: every sibling folder, link, launch entry, command and cross-repo doc
 import { execFileSync } from 'node:child_process'
@@ -29,7 +29,7 @@ export function stale() {
 /** The Markdown files whose links are held: the entry docs, the ecosystem and the canon. */
 export function sources() {
   const md = (dir) => readdirSync(join(root, dir)).filter((f) => f.endsWith('.md')).map((f) => join(root, dir, f))
-  return [...['README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/architecture.md', 'docs/roadmap.md', 'docs/handoff/README.md'].map((f) => join(root, f)),
+  return [...['README.md', 'AGENTS.md', 'CLAUDE.md', 'docs/README.md', 'docs/architecture.md'].map((f) => join(root, f)),
     ...md('docs/ecosystem'), join(docs, 'canon', 'README.md'), ...md('docs/canon/pages')]
 }
 
@@ -71,7 +71,8 @@ export function registerProblems(reg) {
   unique('link', reg.links.map((l) => l.path))
   unique('port', reg.local.map((l) => l.port))
   for (const r of reg.repos) if (!['private', 'public'].includes(r.visibility)) bad.push(`paths.json: ${r.id} needs a visibility`)
-  const ids = new Set(reg.repos.map((r) => r.id))
+  // A path starts at a repo or at one of the private workspaces (uma-canon, uma-story), which are folders, not git.
+  const ids = new Set([...reg.repos.map((r) => r.id), ...(reg.workspaces ?? []).map((w) => w.id)])
   for (const p of [...reg.folders.flatMap((g) => g.rows.map((r) => r.path)), ...reg.links.map((l) => l.path), ...reg.packages.map((p) => p.path)]) {
     if (!ids.has(p.split('/')[0])) bad.push(`paths.json: ${p} starts with no known repo`)
   }
@@ -106,8 +107,7 @@ export function localProblems(reg, workspace) {
   }
   const active = reg.repos.filter((r) => r.path && r.id !== 'uma-platform')
   for (const r of active) for (const d of r.docs) if (!has(r.id, r.branch, d)) bad.push(`${r.id}: ${d} is not on origin/${r.branch}`)
-  // the handoff's old rows link packets their repos deleted when done, by design
-  for (const file of sources().filter((p) => p !== join(docs, 'handoff', 'README.md'))) for (const url of linksOf(file)) {
+  for (const file of sources()) for (const url of linksOf(file)) {
     const m = url.match(/^https:\/\/github\.com\/luismlorenzana\/([\w-]+)\/blob\/([^#]+)/)
     const r = m && active.find((x) => x.id === m[1])
     if (!r || !m[2].startsWith(r.branch + '/')) continue
@@ -137,7 +137,7 @@ if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToP
   const bad = [...stale(), ...brokenLinks(), ...registerProblems(reg)]
   if (process.argv.includes('--local')) {
     const workspace = process.env.UMA_WORKSPACE ?? dirname(root)
-    if (!existsSync(join(workspace, 'uma-story-authoring')) || !statSync(workspace).isDirectory()) {
+    if (!existsSync(join(workspace, 'uma-farm')) || !statSync(workspace).isDirectory()) {
       console.error(`No sibling checkouts in ${workspace}. Set UMA_WORKSPACE to the workspace folder.`)
       process.exit(2)
     }

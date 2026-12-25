@@ -1,4 +1,4 @@
-// The new edition's saves, the same in all three games (P261): one document per account, written only over the revision it
+// The new edition's saves, the same in all three games: one document per account, written only over the revision it
 // was made from. A family of its own: the live games' collections and files are never named here.
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'

@@ -8,14 +8,12 @@ The steps for one character, in order. The [README](README.md) has the scope, th
 
 ## 1. Brief and references
 
-Fill [the brief](templates/character-brief.md) in `characters/<key>/`. Use the owner's references only: an original game
-render for her identity, and the approved pilots for the standard. Copy each reference in byte for byte and record its
-SHA-256 in `references.json`. Note what to keep (face, hair, markings, ears, tail, signature colours) and what changes
-(the wardrobe). Don't infer personality from appearance.
+Fill [the brief](templates/character-brief.md) in `characters/<key>/`. Use the owner’s Uma brief for the character design and approved Uma art for the rendering standard.
+Record each image’s role and SHA-256 in `references.json`. Use the Uma canon and the brief to develop her personality.
 
-## 2. Street, from the original
+## 2. Street
 
-Author Street first, from her original reference, in the standard's staging and size. One generation per candidate;
+Author Street first from her Uma design brief, using the standard’s staging and size. One generation per candidate;
 save the exact prompt beside each image and the raw output untouched. Show the owner the candidates side by side with the
 approved pilots' Street looks for scale and rendering.
 

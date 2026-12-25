@@ -1,13 +1,13 @@
 # @luismlorenzana/uma-server
 
-The NestJS pieces both Uma game APIs repeat (uma-platform SD1, P54). A React kit shouldn't carry NestJS and the APIs
+The NestJS pieces both Uma game APIs repeat (uma-platform SD1). A React kit shouldn't carry NestJS and the APIs
 shouldn't install React, so server code ships here, one subpath per area:
 
 | Subpath | What | Since |
 |---|---|---|
 | `/auth` | The Firebase ID token and owner allowlist guard, `CurrentUid`, `@Public()` | 0.1.0 (SD1) |
 | `/content` | The master data release proxy and a game's private packs | 0.2.0 (SE2) |
-| `/next` | The new edition's saves and content, the same in all three games | 0.3.0 (P263) |
+| `/next` | The new edition's saves and content, the same in all three games | 0.3.0 |
 
 CommonJS (both APIs build with `nest build` to CommonJS), with types. Peer dependencies: `@nestjs/common` and
 `@nestjs/core` 11, `firebase-admin` 13, `rxjs` 7, and optionally `@google-cloud/storage` 7 for `/content`'s bucket:
@@ -79,7 +79,7 @@ import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-serve
 - **`ReleaseProxyModule.forRoot({ route = 'master', bucket?, dir?, source? })`** serves uma-platform's release at
   `/api/master/…`: `files/` (hash-named, cached for good), `manifests/` and `channels/` (revalidated). A local folder
   is served like the bucket: files at their manifest paths, and the manifest and `latest` channel made from
-  `manifest.json` (P31).
+  `manifest.json`.
 - **`PrivatePackModule.forRoot({ route = 'content', bucket?, dir?, allow, source? })`** serves a game's private pack
   at `/api/content/…`. A string in `allow` is an exact index file (revalidated); a pattern must match the whole path,
   and the file must be hash-named (`<stem>.<8+ hex>.<ext>`, cached for good). Anything else is a 404.

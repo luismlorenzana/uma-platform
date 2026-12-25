@@ -83,7 +83,7 @@ export function Home({ apps = SUB_APPS }: { apps?: readonly SubApp[] }) {
             </div>
           ) : (
             <Panel>
-              <p className="py-2 text-ink-soft">No sub-apps yet. The Uma Ranker and Uma Character Art open here next.</p>
+              <p className="py-2 text-ink-soft">No sub-apps yet. Uma Character Art opens here next.</p>
             </Panel>
           )}
         </div>

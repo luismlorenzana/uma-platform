@@ -1,11 +1,10 @@
 # Dialogue portraits (`dialogue-portraits`)
 
-> **Status: 2026-11-14, live (P170): master data `f4ca0273cb2b`, uma-data 1.7.0; a third Uma (1067) joined in
-> `6983da0f6614` (P176); every base has its [profile picture](#profile-pictures) since `c8c971f6791e`, uma-data 1.9.0
-> (P180).** uma-farm's F75 builds its dialogue on these, and F88 its lists of faces. Three Umas by character id: 1068,
-> 1129 and 1067, 12 bases, 15 faces and 12 profile pictures each. Private: they show franchise characters, so they live in master
-> data's private release only, never in git or uma-art. Her full-screen scenes are the sibling family,
-> [illustrations.md](illustrations.md).
+> **Status: 2026-11-14, live: master data `f4ca0273cb2b`, uma-data 1.7.0; a third Uma (1067) joined in
+> `6983da0f6614`; every base has its [profile picture](#profile-pictures) since `c8c971f6791e`, uma-data 1.9.0
+>.** uma-farm's F75 builds its dialogue on these, and F88 its lists of faces. Three Umas by character id: 1068,
+> 1129 and 1067, 12 bases, 15 faces and 12 profile pictures each. These assets belong to the historical private master
+> data release. Full-screen scenes use the [illustrations family](illustrations.md).
 
 ## What a character has
 
@@ -63,7 +62,7 @@ New Farm Umas use the same portrait publishing steps. Profile crops travel with 
 
 ## Profile pictures
 
-uma-farm's F88 (P180): for lists of faces, each base carries a small square head-and-shoulders crop of itself with her
+uma-farm's F88: for lists of faces, each base carries a small square head-and-shoulders crop of itself with her
 calm face, so a list of 100 faces loads about 1 MB, not 30. Made in code from the approved base by `pnpm portraits:pack`;
 nothing is drawn. [Desktop page](previews/profile-pictures.html).
 

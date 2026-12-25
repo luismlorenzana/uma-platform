@@ -37,7 +37,7 @@ for (const kind of AMULETS) PAINTERS[`amulet-${kind}`] = (s, g) => amulet(s, g, 
 for (const element of Object.keys(ELEMENTS) as Element[]) PAINTERS[`tome-${element}`] = (s, g) => elementTome(s, g, element)
 for (const kind of ['greatsword', 'axe', 'lance', 'bow', 'katana', ...Object.keys(ELEMENTS)] as Kind[])
   PAINTERS[`orb-${kind}`] = (s, g) => orb(s, g, kind)
-// The colored rows (uma-rpg D234): the same painters, each Arm in its own color.
+// The colored rows: the same painters, each Arm in its own color.
 const ARM_PAINTERS: Record<Arm, (s: Sprite, grade: number, tint?: Material) => void> = { greatsword, axe, lance, bow, katana }
 for (const arm of ARM_IDS) {
   PAINTERS[`${arm}-hue`] = (s, g) => ARM_PAINTERS[arm](s, g, armTint(arm))

@@ -96,9 +96,9 @@
 <body>
 <main>
   <h1>Enemy keys: the format</h1>
-  <p>How an enemy is drawn, checked and published, for any game: uma-quest's three tiers (its enemy art review, EN1–EN13)
-    written down as one contract. The doc is <a href="../enemy-keys.md">enemy-keys.md</a> (EK1–EK15), beside the Umas'
-    <a href="../format.md">format.md</a> and <a href="../pipeline.md">pipeline.md</a>; the decision is P152 (uma-quest
+  <p>The legacy enemy sprite format from Uma Quest's enemy art review (EN1–EN13). The doc is
+    <a href="../enemy-keys.md">enemy-keys.md</a> (EK1–EK15), beside the Umas'
+    <a href="../format.md">format.md</a> and <a href="../pipeline.md">pipeline.md</a> (uma-quest
     Q16 part A). Enemies appear by id only, and this page shows no character art: the figure below is the code-drawn
     test boss.</p>
   <nav>
@@ -114,7 +114,6 @@
 
   <div class="tiles">
     <div class="tile"><b>3 tiers</b><span>Regular, Key and Boss: 1, 2 and 4 required poses</span></div>
-    <div class="tile"><b>1006</b><span>units on the enemy boards: 325 boss, 105 key, 576 regular</span></div>
     <div class="tile"><b>700001+</b><span>stable ids from a private ledger, never reused</span></div>
     <div class="tile"><b>3–5 layers</b><span>a boss's battle pose, re-compositing to it exactly</span></div>
     <div class="tile"><b>1.6.0</b><span>uma-data minor: the <code>enemies</code> set and <code>enemy-keys</code>; older clients skip both</span></div>
@@ -276,52 +275,16 @@
   </section>
 
   <section class="card" id="roster">
-    <h2>The roster: the <code>enemies</code> set</h2>
-    <div class="scroll">
-    <svg viewBox="0 0 720 230" role="img" aria-label="The enemy boards cascade from the boss boards to Key enemies to Regular enemies">
-      <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path class="arrowhead" d="M0 0 L10 5 L0 10 z"/></marker></defs>
-      <rect class="box b" x="20" y="20" width="190" height="130" rx="10"/>
-      <text class="t" x="34" y="44">Seven boss boards</text>
-      <text x="34" y="73">Imported candidates</text>
-      <text x="34" y="108">cast: SS, S, A</text>
-      <text class="t" x="34" y="134">→ 325 boss</text>
-      <rect class="box k" x="265" y="20" width="190" height="130" rx="10"/>
-      <text class="t" x="279" y="44">Key enemies</text>
-      <text x="279" y="64">remaining candidates,</text>
-      <text x="279" y="82">plus the boss boards' rest</text>
-      <text x="279" y="108">cast: SS, S, A</text>
-      <text class="t" x="279" y="134">→ 105 key</text>
-      <rect class="box r" x="510" y="20" width="190" height="130" rx="10"/>
-      <text class="t" x="524" y="44">Regular enemies</text>
-      <text x="524" y="64">regular candidates,</text>
-      <text x="524" y="82">plus Key enemies' rest</text>
-      <text x="524" y="108">everyone else</text>
-      <text class="t" x="524" y="134">→ 576 regular</text>
-      <path class="flow" d="M210 85 L262 85"/>
-      <path class="flow" d="M455 85 L507 85"/>
-      <text class="m" x="236" y="172" text-anchor="middle">B, F, unranked</text>
-      <text class="m" x="481" y="172" text-anchor="middle">B, F, unranked</text>
-      <text x="20" y="200">A unit's tier is the board group that casts her: 1006 units from 8 franchises,</text>
-      <text x="20" y="218">ids 700001–701006, numbered in this board order the first time.</text>
-    </svg>
-    </div>
+    <h2>The sprite release roster</h2>
     <div class="two">
       <div>
-        <h3>Ids</h3>
-        <ul>
-          <li>Numeric, opaque and stable, from 700001 to 799999, clear of outfit, card and character ids.</li>
-          <li>The private ledger <code>content/authoring/tiers/enemy-ids.json</code> keeps them: a unit keeps hers when she moves boards or ranks.</li>
-          <li>A new unit takes <code>next</code>, which only counts up, so an id is never reused; a unit who leaves the boards keeps her ledger entry.</li>
-          <li>799999 is the code-drawn test enemy's, at the top of the range the ledger never reaches.</li>
-        </ul>
+        <h3>Stable IDs</h3>
+        <p>The private ledger assigns numeric IDs from 700001 to 799999. IDs stay stable across rank changes. The test fixture uses 799999.</p>
       </div>
       <div>
-        <h3>An item</h3>
-<pre>{ "id": 700001,
-  "franchise": "source01",
-  "tier": "boss",
-  "name": "…" }</pre>
-        <p class="note">Names live only in master data's private release. A game keeps ids in git and reads names at run time.</p>
+        <h3>Release readers</h3>
+        <p><code>client.enemies(manifest)</code> reads the optional set. The enemy key’s tier determines its poses.</p>
+        <p><a href="../../ecosystem/site/art-authoring.html">Current art workflow</a> · <a href="../../platform-app/neutral-roster.md">Neutral roster feed</a></p>
       </div>
     </div>
   </section>

@@ -1,4 +1,4 @@
-// Frame contract: uma-rpg docs/design/world/map-art.md (D87/D90). IDs and base colours mirror
+// Frame contract: uma-rpg docs/design/world/map-art.md. IDs and base colours mirror
 // uma-rpg packages/domain/src/world/biomes.ts; this is art metadata, never game rules or copied master data.
 export const BIOME_IDS = ['meadow', 'forest', 'coast', 'swamp', 'jungle', 'desert', 'canyon', 'volcano', 'geyser', 'tundra', 'glacier', 'peaks', 'highlands', 'sky', 'underworld', 'moor', 'crystal', 'ruins', 'rift'] as const
 export type Biome = (typeof BIOME_IDS)[number]

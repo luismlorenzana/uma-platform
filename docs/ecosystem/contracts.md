@@ -1,6 +1,6 @@
 # Contracts · what the three games share
 
-> **Status: version 1, 21 December 2026 (P260, P261, P263); uma-engine 0.3.0.** The shapes every track of [the rebuild](program.md) builds against.
+> **Status: version 1, 21 December 2026; uma-engine 0.3.0.** The shapes every track of the rebuild ([roadmap](roadmap.md)) builds against.
 > **The code is the truth:** `@luismlorenzana/uma-engine`, in [packages/engine](../../packages/engine/README.md). This page
 > explains it. The Uma Engine session owns both. Want a change? Message that session with the reason.
 
@@ -37,7 +37,7 @@ in Node and in the games' CommonJS APIs. If you copied shapes from version 0 int
 | **A save's journal** | Commands only, replayed on load | Commands, their checkpoint **and** the current state, kept together | Opens at once, and an old journal can't break on new rules |
 | **`revision`** | Inside the save | Beside it, in `CloudSave` | It belongs to the server's copy |
 | **Rules** | `(state, command) → state` | A `Module` per track, with events between them | Life and each RPG share a save without touching each other's state |
-| **Sound** | Not there | A slot, like art: `music/tender`, `effect/hit-heavy` | [The first ten minutes](program.md#the-first-ten-minutes) |
+| **Sound** | Not there | A slot, like art: `music/tender`, `effect/hit-heavy` | [The first ten minutes](roadmap.md#the-first-ten-minutes) |
 | **`moments`** | Sentences | `{ kind, by, whom }` | A battle has no names or words to write one with |
 
 ## The decisions
@@ -53,11 +53,11 @@ in Node and in the games' CommonJS APIs. If you copied shapes from version 0 int
 | **Content** | One pack format for story, foes, dates and places, checked when it loads | One importer, one publisher, one set of tools |
 | **Art** | One resolver: ask for a slot, get the best picture there is | A missing picture is never a broken screen |
 | **API** | One set of routes on uma-server: content, art, saves, health | Three copies drift |
-| **What stays apart** | Each game's worlds, rules, balance, combat and look | They must feel like three games (UC18, UC23) |
+| **What stays apart** | Each game's worlds, rules, balance, combat and look | They must feel like three games |
 
 ## Ids
 
-`HeroineId` is her stable actor id from the Ranker, the same in every game. `FoeSlot` is one of the canon's 90 slots, such as
+`HeroineId` is her stable actor id from the roster, the same in every game. `FoeSlot` is one of the canon's 90 slots, such as
 `arclight.outer.queen`. A `PieceId` is a path: `heroine/<id>/friend-1`. Ids are lowercase letters and digits joined by dots,
 dashes or underscores. An id never changes meaning and never holds a name. A save keeps ids only, so words and pictures can
 be replaced freely.
@@ -70,7 +70,7 @@ Each game has two packs, one per layer. A pack is a manifest (`Pack`) and its pa
   authored piece when there is one, piece by piece, and the stand-in otherwise.
 - **The same piece ids in both layers.** `heroine/<id>/friend-1` is that scene, whoever wrote it. That's what makes the swap
   safe.
-- **A swap never takes anything away** (UC55): tiers, perks, dates and endings stay earned. The Journal replays the version
+- **A swap never takes anything away**: tiers, perks, dates and endings stay earned. The Journal replays the version
   that was played.
 - **Her page shows it:** a small "Stand-in story" mark while any of her road is a stand-in, gone when it isn't.
 
@@ -109,13 +109,13 @@ serves them.
 
 | Piece | How many | Canon |
 |---|---|---|
-| `opening-1`, `opening-2`, `gathering` | Her solo chapters, then her five | UC54 |
-| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend | UC55 |
-| `talk/<tier>/<n>`, `meal/<n>`, `gift/<n>` | Everyday scenes, at least 6 talks a tier | UC32 |
-| `date/<n>`, with scenes `date/<n>/together` (the evening, if it isn't in the next one), `/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | UC46, UC48, UC57 |
-| `season/<n>`, `birthday`, `festival/<id>` | The calendar's moments | UC33 |
-| `perk/<friend, trusted, dating or true-love>` | One line in her voice, four in all | UC34 |
-| `ending`, `after/<n>` | Her ending, and life after it | UC56 |
+| `opening-1`, `opening-2`, `gathering` | Her solo chapters, then her five | [Her opening](http://127.0.0.1:4328/#/bonds) |
+| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend | [One ladder](http://127.0.0.1:4328/#/bonds) |
+| `talk/<tier>/<n>`, `meal/<n>`, `gift/<n>` | Everyday scenes, at least 6 talks a tier | [Her road](http://127.0.0.1:4328/#/bonds) |
+| `date/<n>`, with scenes `date/<n>/together` (the evening, if it isn't in the next one), `/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | [Dates and nights](http://127.0.0.1:4328/#/bonds) |
+| `season/<n>`, `birthday`, `festival/<id>` | The calendar's moments | [Her road](http://127.0.0.1:4328/#/bonds) |
+| `perk/<friend, trusted, dating or true-love>` | One line in her voice, four in all | [One ladder](http://127.0.0.1:4328/#/bonds) |
+| `ending`, `after/<n>` | Her ending, and life after it | [Her ending](http://127.0.0.1:4328/#/bonds) |
 
 Party pieces (`party/<n>/strike`, `lost`, `lieutenant`, `crossing`…) and foes follow the same rule.
 
@@ -149,7 +149,7 @@ where you put them. A fourth takes the first one's place.
 
 `*word*` leans on a word. A new game goes from `opening-1` straight into `opening-2`, with no menu before the first fight.
 
-**Tokens:** `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player (UC35); `{her}` for
+**Tokens:** `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player; `{her}` for
 the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` picks the verb
 that agrees. A check refuses a line with a token nobody can fill.
 
@@ -173,7 +173,7 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 
 ## Sound
 
-**Switched off for now (P273).** `SOUND_ON` in `packages/engine/src/react/audio.ts` is false, so nothing plays, no sound is
+**Switched off for now.** `SOUND_ON` in `packages/engine/src/react/audio.ts` is false, so nothing plays, no sound is
 downloaded or made, and no control shows. The calls below still work and do nothing. If your track makes its own sounds or draws its
 own mute button, check `useNext().hasSound` first; in an extension's `layers` it's `about.hasSound`. Turning sound on is that one
 line and a release.
@@ -242,9 +242,9 @@ The Life track owns the left side. Each RPG owns the right. They meet at `BondVi
 - `BattleReport` can also say what was `found` and which foes were `freed`.
 - `moments` are things worth talking about later: `{ kind: 'covered', by, whom }`. Life turns them into scenes. No battle writes
   a bond.
-- Perks have one meaning everywhere (UC34): **friend** follows up or covers, **trusted** hands on a turn, **dating** lifts her
+- Perks have one meaning everywhere: **friend** follows up or covers, **trusted** hands on a turn, **dating** lifts her
   while the bar is full, **true love** is a finisher with the player. Each RPG names and tunes its own.
-- Battles never cost a day, and the calendar never blocks one (UC32).
+- Battles never cost a day, and the calendar never blocks one.
 
 ### Her page
 
@@ -312,7 +312,7 @@ and when it was played. The one not picked is kept under **Saves**, with the sav
 ```text
 uma-platform/packages/engine          ids, packs, scenes, saves, art resolver, /next shell      (Uma Engine)
 uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page              (Uma Life)
-uma-platform/packages/stand-in-story  the stand-in packs' source and compiler                   (Uma Stand-in Story)
+uma-platform/packages/stand-in-story  the golden packs' format, checker and compiler; the roads: uma-story/golden/ (private)
 uma-platform/packages/stand-in-art    the stand-in pictures' generator                          (Uma Stand-in Art)
 <game>/apps/web/src/next              the new game: its look, words and settings                 (Uma Engine sets it up)
 <game>/apps/web/src/rpg, packages/…   its RPG                                                   (that game's RPG session)

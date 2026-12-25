@@ -1,6 +1,6 @@
 import type { ArtIndex } from '@luismlorenzana/uma-data'
 import { describe, expect, it } from 'vitest'
-import { looksOf, type PortraitPiece, picturesOf, renderOf, sections, tileOf, umaCount, type AlbumEntry, type Universe, type UniverseLook } from './data'
+import { byName, looksOf, type PortraitPiece, picturesOf, renderOf, tileOf, umaCount, type AlbumEntry, type Universe, type UniverseLook } from './data'
 
 // Invented records only (copied from uma-quest's album/data.test.ts at 6c572e6, then extended).
 const img = (path: string) => ({ path, width: 10, height: 10 })
@@ -16,7 +16,7 @@ const art = {
   },
 } as unknown as ArtIndex
 const entry = (outfitId: number, over: Partial<AlbumEntry> = {}): AlbumEntry => ({
-  outfitId, characterId: Math.floor(outfitId / 100), name: `Runner ${outfitId}`, title: 'Test', sisterOf: null, sister: null, tier: null, order: null, ...over,
+  outfitId, characterId: Math.floor(outfitId / 100), name: `Runner ${outfitId}`, title: 'Test', ...over,
 })
 
 describe('Character Art (CA1)', () => {
@@ -35,7 +35,7 @@ describe('Character Art (CA1)', () => {
     expect(picturesOf(art, entry(900101)).map((p) => p.label)).toEqual(['Portrait', 'Face', 'Chibi A', 'Chibi B', 'Character face', 'Summer dress'])
     expect(picturesOf(null, entry(900101))).toEqual([])
   })
-  it('finds her full-body render on its own, apart from the grid (P137)', () => {
+  it('finds her full-body render on its own, apart from the grid', () => {
     expect(renderOf(art, 900101)).toEqual({ label: 'Full body', path: 'art/r.webp', width: 768, height: 1024 })
     expect(renderOf(art, 900201)).toBeNull()
     expect(renderOf(null, 900101)).toBeNull()
@@ -44,20 +44,12 @@ describe('Character Art (CA1)', () => {
     expect(tileOf(art, 900101)).toBe('art/f.webp')
     expect(tileOf(art, 900201)).toBeNull()
   })
-  it('lays the album out as the Ranker ranks: T1 to T10 by place, then the unranked by name, then F', () => {
-    const list = [
-      entry(900301, { tier: 'F', order: 4 }), entry(900102, { name: 'B', tier: 'T2', order: 3 }), entry(900201, { name: 'Z' }),
-      entry(900101, { name: 'A', tier: 'T1', order: 2 }), entry(900103, { name: 'C', tier: 'T1', order: 1 }), entry(900401, { name: 'Y' }),
-    ]
-    const layout = sections(list)
-    expect(layout.map((s) => s.id)).toEqual(['T1', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'T8', 'T9', 'T10', 'unranked', 'F'])
-    expect(layout[0]!.entries.map((e) => e.outfitId)).toEqual([900103, 900101])
-    expect(layout[10]!.entries.map((e) => e.name)).toEqual(['Y', 'Z'])
-    expect(layout[11]!.entries.map((e) => e.outfitId)).toEqual([900301])
+  it('lists the album by name, then outfit', () => {
+    const list = [entry(900301, { name: 'C' }), entry(900102, { name: 'A' }), entry(900201, { name: 'B' }), entry(900101, { name: 'A' })]
+    expect([...list].sort(byName).map((e) => e.outfitId)).toEqual([900101, 900102, 900201, 900301])
   })
-  it('counts a sister as her own Uma, and two outfits of one Uma once', () => {
-    const sister = { relation: 'twin', age: 'an invented age', profile: 'Invented.' }
-    expect(umaCount([entry(900101), entry(900102), entry(900103, { sister })])).toBe(2)
+  it('counts two outfits of one Uma once', () => {
+    expect(umaCount([entry(900101), entry(900102), entry(900201)])).toBe(2)
   })
 })
 
@@ -75,7 +67,7 @@ describe('the universe looks (CA4)', () => {
     expect(looksOf([sky, road], 9002).map((g) => g.universe.id)).toEqual(['sky-city', 'old-road'])
     expect(looksOf([sky, road], 9003)).toEqual([])
   })
-  it('keeps her splash art apart from her looks (P175)', () => {
+  it('keeps her splash art apart from her looks', () => {
     const splashUniverse: Universe = { ...universe('farm', [look('a-spring', 'Rider One', 9001), { ...look('a-splash-meeting', 'Rider One', 9001), kind: 'splash' }]) }
     expect(looksOf([splashUniverse], 9001).map((g) => [g.looks.map((l) => l.id), g.splash.map((l) => l.id)])).toEqual([[['a-spring'], ['a-splash-meeting']]])
     const onlySplash: Universe = universe('beach', [{ ...look('a-splash-beach', 'Rider One', 9001), kind: 'splash' }])
@@ -98,7 +90,7 @@ describe('the universe looks (CA4)', () => {
     expect(looksOf([sky, farm], 9003).map((g) => [g.universe.id, g.looks.length, g.pieces.map((p) => p.id)])).toEqual([['farm', 0, ['spring', 'happy']]])
     expect(looksOf([sky, farm], 9001).map((g) => [g.universe.id, g.looks.length, g.pieces.map((p) => p.id)])).toEqual([['sky-city', 2, []], ['farm', 0, ['spring-2']]])
   })
-  it('gives her page her profile pictures (P180), hers only', () => {
+  it('gives her page her profile pictures, hers only', () => {
     const profile = (id: string, characterId: number): PortraitPiece => ({
       kind: 'profile', id, character: 'Rider', characterId, outfit: id, expression: null, path: `universes/u/profiles/${id}.0123456789abcdef.webp`, bytes: 1, sha256: '0'.repeat(64), width: 192, height: 192,
     })

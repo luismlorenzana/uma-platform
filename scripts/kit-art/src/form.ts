@@ -1,4 +1,4 @@
-// Painted form for the kit's props (P147): a shape filled with its colour, lit from the top front-left, its edge bright
+// Painted form for the kit's props: a shape filled with its colour, lit from the top front-left, its edge bright
 // on the side facing the light and dark on the far side; foliage crowns built from lit clumps; wood, bark, leaves and
 // fruit. Every helper paints into a canvas the same way each run. Pure.
 import { hex, mix, shade, smooth, type RGB, type RGBA } from './color.js'

@@ -110,7 +110,7 @@ describe('town geometry', () => {
   })
 })
 
-describe('front walls cut away (D18)', () => {
+describe('front walls cut away', () => {
   // A room with a pillar, its south wall row, and a corridor leaving through it flanked by walls.
   const room = tiny(['#####', '#...#', '#.#.#', '#...#', '##.##', '_#.#_'])
   const g = roomGeometry(room, biome)

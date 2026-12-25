@@ -1,7 +1,7 @@
 # Q7 forest kit
 
 37 original full-colour assets, authored with the built-in imagegen tool to uma-quest's
-[kit contract](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md), following P97.
+[kit contract](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md).
 No Uma or other original-game art was used as input. `prompts.json` records each prompt, original reference master,
 source SHA-256 and call duration: 37 successful calls, 3,037.301 seconds summed (calls overlap).
 

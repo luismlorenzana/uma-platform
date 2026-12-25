@@ -1,4 +1,4 @@
-// Slot pips (uma-racer's `hub/Pips.tsx`, from uma-rpg's D22; P48): up to eight 20 pt pips in rows of four under a
+// Slot pips (uma-racer's `hub/Pips.tsx`): up to eight 20 pt pips in rows of four under a
 // building's name pill, display only (the place link is the target). Busy: her face in a ring filled by the current
 // item's progress, with "+N" on its shoulder for jobs queued behind. Ready: the ring full and gold with a small bounce.
 // Free: a small dark dot. A pip may carry its own tone (uma-racer's Gym rooms). Past the pips shown, "+N". Since 0.15.0

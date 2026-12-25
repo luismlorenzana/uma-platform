@@ -1,4 +1,4 @@
-// uma-farm F88 (P180): the profile picture's square, its corner rule and the override file, on code-drawn numbers.
+// uma-farm F88: the profile picture's square, its corner rule and the override file, on code-drawn numbers.
 import { decodeRgba, encodeLossyOpaque, psnr } from './enemy-images'
 import { describe, expect, it } from 'vitest'
 import { cropProblem, faceExtent, packProfile, PROFILE_BADGE_SHARE, PROFILE_FACE_SHARE, PROFILE_PSNR_FLOOR, PROFILE_QUALITY, PROFILE_SIZE, profileCrop, readProfileOverrides } from './profiles'

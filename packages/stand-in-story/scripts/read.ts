@@ -5,13 +5,14 @@ import { createServer } from 'node:http'
 import { join } from 'node:path'
 import { beats } from '../src/beats.ts'
 import { checkRoad, TARGETS } from '../src/check.ts'
-import { loadRoads, ROOT } from '../src/load.ts'
+import { GOLDEN, loadRoads, ROOT } from '../src/load.ts'
 import { longest } from '../src/measure.ts'
 import type { ParsedPiece } from '../src/parse.ts'
 import { roster } from './roster.ts'
 
 const port = Number(process.env.PORT ?? 6400)
-const DOCS = ['beat-sheet', 'write-farm', 'write-quest', 'write-cyberpunk', 'milestone-2']
+// The reading page's docs, from the golden folder: the beat sheet, each game's writer's page, and what's next.
+const DOCS: Record<string, string> = { 'beat-sheet': 'README.md', 'write-farm': 'farm/README.md', 'write-quest': 'quest/README.md', 'write-cyberpunk': 'cyberpunk/README.md', 'milestone-2': 'milestone-2.md' }
 
 const byId = (pieces: readonly ParsedPiece[]) => Object.fromEntries(pieces.map((piece) => [piece.id, { ...piece.scene, words: longest(piece.scene.steps) }]))
 
@@ -23,8 +24,8 @@ function data() {
       pieces: byId(road.pieces),
     }
   })
-  const docs = Object.fromEntries(DOCS.map((name) => {
-    try { return [name, readFileSync(join(ROOT, 'docs', `${name}.md`), 'utf8')] } catch { return [name, ''] }
+  const docs = Object.fromEntries(Object.entries(DOCS).map(([name, file]) => {
+    try { return [name, readFileSync(join(GOLDEN, file), 'utf8')] } catch { return [name, ''] }
   }))
   return { roads, roster: roster(), docs }
 }

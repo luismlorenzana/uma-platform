@@ -1,5 +1,5 @@
 // Builds every item icon: 32×32 PNGs in assets/items/<family>/, plus a 3× contact sheet and an HTML preview, and the
-// published atlas (packages/art/items: one PNG on a 32 px grid and its JSON index, P37).
+// published atlas (packages/art/items: one PNG on a 32 px grid and its JSON index).
 // Run from the repo root: pnpm art:draw
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'

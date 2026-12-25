@@ -13,7 +13,7 @@ function fixture(): CheckContext {
   return { atlas, pixels: { 'key.png': { ...p, data: Buffer.from(p.data) }, 'body.png': p, 'face.png': { width: 8, height: 8, data: Buffer.alloc(8 * 8 * 4, 255) } }, hashes: { 'body.png': 'a', 'key.png': 'a' }, keyPins: { 'key.png': 'a' }, priorPins: { 'body.png': 'a' }, repeat: true,
     config: { schemaVersion: 2, atlasText: '', outputs: {}, handPalette: 'skin', facingScales: Object.fromEntries(Object.keys(atlas.actions).filter(k => k.includes('-')).map(k => [k, Array.from({ length: 6 }, () => ({ sx: 1, sy: 1 }))])) } }
 }
-describe('the catalog (format.md §7, P105)', () => {
+describe('the catalog (format.md §7)', () => {
   it('walks and runs a traveler in all four field facings: 29 actions, 130 frames, 7 patches', () => {
     const counts = profileCounts('traveler')
     expect(Object.keys(counts)).toHaveLength(29)
@@ -27,7 +27,7 @@ describe('the catalog (format.md §7, P105)', () => {
     expect(counts.walk).toBeUndefined()
     expect(profileTotals('townsfolk')).toEqual({ frames: 45, faces: 2 })
   })
-  it("names what a set drawn before P105 lacks", () => {
+  it("names what a set drawn before lacks", () => {
     const before = Object.fromEntries(Object.keys(profileCounts('traveler')).filter(name => !name.endsWith('-left')).map(name => [name, {}]))
     expect(missingActions('traveler', before)).toEqual(['walk-left', 'run-left'])
     expect(missingActions('traveler', profileCounts('traveler'))).toEqual([])

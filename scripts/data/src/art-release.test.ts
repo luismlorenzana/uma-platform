@@ -18,7 +18,7 @@ function fake(options: { newArt?: boolean; failAt?: string; latestMovesTo?: stri
   return { ran, run, channels, channel: async (name: string) => channels[name] ?? null }
 }
 
-describe('art:release, a universe’s character art to master data latest (P203)', () => {
+describe('art:release, a universe’s character art to master data latest', () => {
   it('publishes portraits through the candidate without rebuilding the live illustration family', async () => {
     const f = fake()
     const r = await artRelease('farm-life', f)

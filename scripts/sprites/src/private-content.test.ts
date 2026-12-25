@@ -30,9 +30,10 @@ it.skipIf(!existsSync(resolve(content, 'release/manifest.json')))('keeps local m
   expect(failures).toEqual([])
 })
 const dictionary = new Set(existsSync('/usr/share/dict/words') ? readFileSync('/usr/share/dict/words', 'utf8').toLowerCase().split('\n') : [])
-// The franchise characters' names come from the Ranker's private source lists: the plan has no enemy boards since UC60.
-const sourceLists = ['catalog/enemies.json', ...['genshin', 'hsr', 'wuwa', 'zzz', 'hi3'].map(id => `imports/${id}.json`)].map(path => resolve(content, 'authoring/ranker', path))
-it.skipIf(!sourceLists.every(path => existsSync(path)))('keeps the franchise characters\' names out of the enemy tools, uma-data and the sprite docs (Q16)', () => {
+// The franchise characters' names come from private source lists outside this repo: name their folder to run this check.
+const listFolder = process.env.FRANCHISE_LISTS_DIR
+const sourceLists = !listFolder ? [] : ['catalog/enemies.json', ...['genshin', 'hsr', 'wuwa', 'zzz', 'hi3'].map(id => `imports/${id}.json`)].map(path => resolve(listFolder, path))
+it.skipIf(!sourceLists.length)('keeps the franchise characters\' names out of the enemy tools, uma-data and the sprite docs (Q16)', () => {
   const lists = sourceLists.map(path => JSON.parse(readFileSync(path, 'utf8')) as { units?: { name: string }[]; enemies?: { name: string }[] })
   const names = [...new Set(lists.flatMap(list => list.units ?? list.enemies ?? []).map(unit => unit.name.toLowerCase()).filter(name => name.length > 3))]
     // A name that is one dictionary word ("label", "seed") can't be told from prose, so it's left out.

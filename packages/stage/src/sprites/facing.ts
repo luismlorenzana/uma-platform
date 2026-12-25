@@ -1,6 +1,6 @@
 // Facings in the field (CR4, CR10; Q6): front, back and right walk with the field set; standing shows the turnaround still
 // for the facing. Left: a set's own `walk-left` and `run-left` when it has them (requested from uma-platform after the
-// owner's 2026-11-08 feedback, D17), standing on the left turnaround still; until then the battle set's `walk`, `run`
+// owner's 2026-11-08 feedback), standing on the left turnaround still; until then the battle set's `walk`, `run`
 // and `idle`, as format.md §7.2 has it. Nothing is mirrored (DN25).
 export type Facing = 'left' | 'right' | 'front' | 'back'
 

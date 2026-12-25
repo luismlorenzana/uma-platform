@@ -1,4 +1,4 @@
-// Seeded, tileable noise for the kit painter (P147): integer hashing, so every run and every machine draws the same.
+// Seeded, tileable noise for the kit painter: integer hashing, so every run and every machine draws the same.
 // Periods are in lattice cells: a texture that's `period` cells across a 128-texel tile repeats seamlessly. Pure.
 
 /** A hash of integer coordinates and a seed, in [0, 1). */

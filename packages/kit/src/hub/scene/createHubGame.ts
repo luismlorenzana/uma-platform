@@ -1,4 +1,4 @@
-// Creates the Phaser game for the Hub map inside a host element (uma-racer's `hub/scene/createHubGame.ts`; P48). Loaded
+// Creates the Phaser game for the Hub map inside a host element (uma-racer's `hub/scene/createHubGame.ts`). Loaded
 // lazily by `HubCanvas`: Phaser never enters a game's entry chunk. Scale NONE at zoom 1/dpr (dpr capped at 2) with a
 // ResizeObserver, and no audio. `canvas` forces the Canvas renderer (preview screenshots can't capture WebGL); `debug`
 // exposes `window.__hub`.
@@ -57,7 +57,7 @@ export function createHubGame(host: HTMLElement, initial: HubSceneState, options
           state = next
           scene.configure(next, dpr, true)
         },
-        // Pausing stops the scene's updates but keeps the last frame on screen (uma-rpg D39).
+        // Pausing stops the scene's updates but keeps the last frame on screen.
         setPaused(paused) {
           if (paused) game.scene.pause('hub')
           else game.scene.resume('hub')

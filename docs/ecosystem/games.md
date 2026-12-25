@@ -1,8 +1,7 @@
 # The three games
 
 > **Status: 21 December 2026.** What each game is, what is live and where its docs are. The current truth is each game's
-> health page (the running commit) and the shared ledger, `docs/three-game-ledger.md`, kept identical in all three repos
-> ([read it](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-ledger.md)).
+> health page (the running commit) and its issues, in the [roadmap](roadmap.md)'s order.
 
 ## Side by side
 
@@ -40,7 +39,7 @@ Morning actions, one crew shift, three Afternoon actions), then an estate night 
 | **Rules reference** | [game-mechanics.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md) (its tables are generated from the code) |
 | **Design** | [Lanternwell build plan](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-build.md), [systems](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-systems.md), [road cities](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/lanternwell-road-cities.md) |
 | **Release and saves** | [Lanternwell release contract](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/lanternwell-release-contract.md), [architecture](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/architecture.md), [infrastructure](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/infrastructure.md) |
-| **Queue** | [handoff](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/README.md), [two-party release](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/lanternwell-two-party-release.md), [canon entry](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/farm-canon-entry.md) |
+| **Queue** | [Its issues](https://github.com/luismlorenzana/uma-farm/issues), in the [roadmap](roadmap.md)'s order |
 
 ## Uma Quest
 
@@ -69,25 +68,25 @@ on separate clocks. Ground battles use rigs, Tech and Charge; sorties are fought
 
 | | |
 |---|---|
-| **Live content** | The synced edition (UC43): 40 parties, 600 dates, 200 personal nights, 200 perks, five Prism chapters |
+| **Live content** | The synced edition: 40 parties, 600 dates, 200 personal nights, 200 perks, five Prism chapters |
 | **The older game** | The ranked four-act campaign keeps its own book, entry and save |
 | **Its saves** | One canonical profile per Captain, pinned to its book, on the device and in the cloud |
 | **Packages it pins** | uma-art 2.29.0, uma-data 1.12.0, uma-kit 0.19.0, uma-server 0.2.0, uma-stage 0.10.0, uma-work 0.1.0 |
 | **Rules reference** | [The manual](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/game/README.md), [calendar, dates and Morale](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-calendar-morale.md) |
 | **Design** | [The Campaign Edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md), [its roadmap](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/edition-implementation-roadmap.md), with the live 40-party counts |
 | **Release and saves** | [Release boundary](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-release-boundary.md), [art publishing](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/campaign-art-publishing.md), [infrastructure](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/infrastructure.md) |
-| **Queue** | [handoff](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/README.md), [canonical entry](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/handoff/tasks/canonical-campaign-entry.md) |
+| **Queue** | [Its issues](https://github.com/luismlorenzana/uma-cyberpunk/issues), in the [roadmap](roadmap.md)'s order |
 
 ## The new editions
 
-The [shared-engine rebuild](program.md) (P260) is paused under P276. Its plan calls for one engine, a shared relationship
+The shared-engine rebuild picked up again on 25 December ([roadmap](roadmap.md)). Its plan calls for one engine, a shared relationship
 model and a separate RPG for each game. See each game's RPG definition for its development entry point.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
 | **The fight in one line** | Hit her weakness and go again; pass the light down the chain until they're all Dazzled | Save up, break her shield, then spend it all in one big turn | Where you stand is the part you hit |
 | **What you explore** | Ten regions of the Hollow, lantern raised or lowered, then the Court below | Roads, towns with proper and cheeky ways to ask, and castles you crack, storm and crown | Missions on a board, the bench where you build rigs, and the ship |
-| **Its foes** ([one rule each](../canon/pages/antagonists.md#one-rule-each-uc70)) | Lost things you can talk down; ten covens in masks | Ten powers who flirt, and the flirt is a rule | Ten peoples with a habit each, machines and soldiers |
+| **Its foes** ([one rule each](http://127.0.0.1:4328/#/antagonists/one-rule-each)) | Lost things you can talk down; ten covens in masks | Ten powers who flirt, and the flirt is a rule | Ten peoples with a habit each, machines and soldiers |
 | **Playable so far** | Her opening; all five together; a Herald with three masks, with your bonds in the fight | The first fight; the Toll Road, its campfire and two more fights | The last lift; the bench; Shift change, for three |
 | **In a pull request** | `/next`, from the title to the first fight ([241](https://github.com/luismlorenzana/uma-farm/pull/241)) | `/next` ([51](https://github.com/luismlorenzana/uma-quest/pull/51)); the town by the bridge ([54](https://github.com/luismlorenzana/uma-quest/pull/54)) | `/next` ([185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185)); the dry lock, with all five ([189](https://github.com/luismlorenzana/uma-cyberpunk/pull/189)) |
 | **Its rules** | [The Hollow's definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) | [The road's definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) | [The board's definition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
@@ -95,8 +94,8 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 | Shared by all three | Where |
 |---|---|
 | **The engine**: scenes, saves, packs, the `/next` shell | [contracts](contracts.md) |
-| **Relationships and the calendar**: four visits and one evening a day | [Uma Life's definition](../life/definition.md), [the canon's page](../canon/pages/duality.md#the-shape-of-a-day-uc72) |
-| **A stand-in story for any Heroine**, marked on her page until hers lands (UC62) | `packages/stand-in-story` |
+| **Relationships and the calendar**: four visits and one evening a day | [Uma Life's definition](../life/definition.md), [the canon's page](http://127.0.0.1:4328/#/duality/the-shape-of-a-day) |
+| **A golden default story for any Heroine**, marked on her page until hers lands | The roads in `uma-story/golden/` (private), built by `packages/stand-in-story` |
 | **A stand-in picture for every slot** | `packages/stand-in-art` |
 | **What the old games had, and what's worth keeping** | [The atlas](../atlas/README.md) |
 
@@ -104,9 +103,9 @@ model and a separate RPG for each game. See each game's RPG definition for its d
 
 | Shared | How |
 |---|---|
-| **The road with a heroine** | Met, Friend, Trusted, Dating, True Love, then her ending: the same five names and meanings (UC55, [her road](../canon/pages/bonds.md)) |
-| **Two entries to her chapter** | **Chapters → Party → Heroine**, and her own page under **Heroines** (UC54) |
-| **Two clocks** | Dates and nights spend the bond half's time; battles never do (UC32, UC33) |
+| **The road with a heroine** | Met, Friend, Trusted, Dating, True Love, then her ending: the same five names and meanings ([her road](http://127.0.0.1:4328/#/bonds)) |
+| **Two entries to her chapter** | **Chapters → Party → Heroine**, and her own page under **Heroines** |
+| **Two clocks** | Dates and nights spend the bond half's time; battles never do |
 | **Save rule** | A save keeps the story release it started on. A new release is taken up only at an idle point, and only when it declares that save's release as its predecessor |
 | **Sign-in** | One account, checked by every API but the health page |
 | **The app's shell and dialogue** | uma-kit and uma-stage, from this repo |

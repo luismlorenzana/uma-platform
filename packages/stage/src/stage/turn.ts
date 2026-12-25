@@ -1,6 +1,6 @@
 // The turned stage (NG6, HD3; Q4): uma-quest's scene always draws landscape. When the viewport is taller than wide (iOS
 // keeps a Home Screen app upright with the rotation lock on), the stage is turned 90° clockwise, so the phone turned to its
-// left (notch on the left) shows it upright (D10). When iOS has rotated the page itself, the stage isn't turned. A portrait
+// left (notch on the left) shows it upright. When iOS has rotated the page itself, the stage isn't turned. A portrait
 // game (uma-farm, FR3; ST2) asks for the `portrait` layout: never turned, the viewport as it is. Pure: the layout, the CSS
 // transform, the touch map and the turned safe areas, all tested.
 

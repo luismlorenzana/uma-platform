@@ -22,7 +22,7 @@
 
 ### Minor Changes
 
-- ac04637: Profile pictures (uma-farm F88, P180): each dialogue portrait base may carry a `profile`, a 192 px square lossy WebP of it
+- ac04637: Profile pictures (uma-farm F88): each dialogue portrait base may carry a `profile`, a 192 px square lossy WebP of it
   around her face, `{ path, width, height, bytes, sha256, crop: { left, top, size } }`. `client.dialoguePortraits` checks
   each against the release; `dialogueProfileFor(portraits, outfit)` picks that outfit's, else her first in Farm Life's
   order that has one. `syntheticDialoguePortraits(…, { profiles: true })` for tests. Older readers ignore the field.
@@ -31,22 +31,22 @@
 
 ### Minor Changes
 
-- 54202e9: The `illustrations` family (uma-farm F84, P176): an art index `illustrations` map from character id to her manifest, `parseIllustrations`, `client.illustrations(manifest, art, characterId)` (checked against the release), `illustrationFor(ills, moment)`, `illustrationById`, `illustrationPaths`, `ILLUSTRATION_MOMENTS`, and `syntheticIllustrations()` with `buildMemoryRelease(undefined, { illustrations })` for tests. Older clients ignore the map.
+- 54202e9: The `illustrations` family (uma-farm F84): an art index `illustrations` map from character id to her manifest, `parseIllustrations`, `client.illustrations(manifest, art, characterId)` (checked against the release), `illustrationFor(ills, moment)`, `illustrationById`, `illustrationPaths`, `ILLUSTRATION_MOMENTS`, and `syntheticIllustrations()` with `buildMemoryRelease(undefined, { illustrations })` for tests. Older clients ignore the map.
 
 ## 1.7.0
 
 ### Minor Changes
 
-- f4ab5da: The `dialogue-portraits` family (uma-farm F75, P170): the art index's `dialoguePortraits` map, `DialoguePortraits` (bases by outfit, each with its face position, and faces by expression), `parseDialoguePortraits`, `client.dialoguePortraits(manifest, art, characterId)`, `dialoguePortraitFor`, `dialoguePortraitChoices`, `dialoguePortraitPaths`, `DIALOGUE_PORTRAIT_OUTFITS` and `DIALOGUE_PORTRAIT_EXPRESSIONS`; tests get `syntheticDialoguePortraits()` and `buildMemoryRelease(…, { dialoguePortraits })`. Older clients ignore the map.
+- f4ab5da: The `dialogue-portraits` family (uma-farm F75): the art index's `dialoguePortraits` map, `DialoguePortraits` (bases by outfit, each with its face position, and faces by expression), `parseDialoguePortraits`, `client.dialoguePortraits(manifest, art, characterId)`, `dialoguePortraitFor`, `dialoguePortraitChoices`, `dialoguePortraitPaths`, `DIALOGUE_PORTRAIT_OUTFITS` and `DIALOGUE_PORTRAIT_EXPRESSIONS`; tests get `syntheticDialoguePortraits()` and `buildMemoryRelease(…, { dialoguePortraits })`. Older clients ignore the map.
 
 ## 1.6.0
 
 ### Minor Changes
 
-- 9eb3d8e: The `enemies` set and the `enemy-keys` family (uma-quest Q16 part A, P152; docs/sprites/enemy-keys.md), both additive:
+- 9eb3d8e: The `enemies` set and the `enemy-keys` family (uma-quest Q16 part A; docs/sprites/enemy-keys.md), both additive:
 
   - `enemies`, an optional set (`OPTIONAL_SET_NAMES`): every unit on the owner's enemy boards by a stable id from 700001,
-    with her franchise code, tier (`regular`, `key`, `boss`) and name. `parseEnemy`, `parseOptionalSet('enemies', …)`,
+    with her tier (`regular`, `key`, `boss`) and display name. `parseEnemy`, `parseOptionalSet('enemies', …)`,
     and `client.enemies(manifest)`, null for a release without it.
   - `enemy-keys`: one manifest per published enemy (her tier's poses, each pose's anchors, a boss's battle layers with
     pivots, her canvas and display targets) and her lossless WebP images, listed in the art index's new optional
@@ -61,7 +61,7 @@
 ### Minor Changes
 
 - 834b88e: Add the `outfit-renders` image family: each outfit's full-body 3D render, head to toe (768 × 1024, transparent,
-  lossless WebP). Additive: an older reader skips the family and reads the rest of the art index as before (P137).
+  lossless WebP). Additive: an older reader skips the family and reads the rest of the art index as before.
 
 ## 1.4.0
 
@@ -73,7 +73,7 @@
 
 ### Minor Changes
 
-- fc7906f: The `outfit-glass-order` image family: each window's pane map, for lighting it pane by pane (P84). A game on 1.2.0 drops
+- fc7906f: The `outfit-glass-order` image family: each window's pane map, for lighting it pane by pane. A game on 1.2.0 drops
   it when parsing.
 
 ## 1.2.0

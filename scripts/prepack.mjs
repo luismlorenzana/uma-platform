@@ -1,4 +1,4 @@
-// Every published package's `prepack` (P172): build the package before it's packed, unless the release workflow already
+// Every published package's `prepack`: build the package before it's packed, unless the release workflow already
 // built every package in dependency order (`UMA_PACKAGES_BUILT=1`) and its dist is there. `changeset publish` packs
 // several packages at once, so their prepacks run in parallel; a rebuild starts with `rm -rf dist`, and a dependent
 // compiling at that moment can't find the types it builds against (uma-data 1.7.0 and uma-stage 0.7.0, 2026-11-14).

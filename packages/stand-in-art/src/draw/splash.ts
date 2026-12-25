@@ -24,9 +24,9 @@ export function momentOf(game: Game, name: string, id: string): Moment {
   if (/night-in|(^|[-/. ])night|ember|invit/.test(t) && !/not-tonight|lantern-night/.test(t)) return m('bedroom', 'night', 'outing', 'loving', 'door')
   if (/not-tonight|farewell|decline/.test(t)) return m('street', 'night', 'outing', 'tender')
   if (/morning/.test(t)) return m('kitchen', 'morning', 'spring', 'tender', 'figure', 'cups')
-  // Each world has its own promise (UC64): a wedding, an oath on the Empty Crown, a vow aboard.
+  // Each world has its own promise: a wedding, an oath on the Empty Crown, a vow aboard.
   if (/wedding|true-love|vow|oath/.test(t)) return game === 'farm' ? m('chapel', 'day', 'wedding', 'loving', 'figure', 'petals') : game === 'quest' ? m('hall', 'dusk', 'outing', 'loving', 'figure', 'petals') : m('lounge', 'night', 'outing', 'loving')
-  // Before the ship comes, she's a voice on a channel, and so are you (UC66).
+  // Before the ship comes, she's a voice on a channel, and so are you.
   if (/channel|call|radio/.test(t) || (game === 'cyberpunk' && /(^|[-/])met/.test(t))) return m('rooftop', 'night', 'spring', 'thinking')
   if (/ending|after|epilogue/.test(t)) return m('rooftop', 'dusk', 'spring', 'loving', 'figure', 'fireworks')
   if (/birthday/.test(t)) return m('cafe', 'dusk', 'outing', 'tearful-joy', 'figure', 'cake')

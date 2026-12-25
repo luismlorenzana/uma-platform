@@ -1,16 +1,15 @@
 # Enemy keys: the format (v1)
 
-> **Status: 2026-11-12, the format every enemy is drawn, checked and published to (uma-quest Q16 part A, P152).** It
-> writes down the owner's three enemy tiers from uma-quest's
+> **Legacy sprite format, introduced 2026-11-12 (uma-quest Q16 part A).** It records the three tiers from uma-quest's
 > [enemy art review](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/enemy-art-review.md) (EN1–EN13,
-> D33) as a contract any game can read: the poses a tier has, the canvas, the anchors, a boss's layers, the checks,
+>) as a contract any game can read: the poses a tier has, the canvas, the anchors, a boss's layers, the checks,
 > the `enemies` roster and the `enemy-keys` family in master data's private release, and the tools that build and
 > publish them. It sits beside [format.md](format.md) (the Umas' sprite sets) and mirrors
 > [pipeline.md](pipeline.md) §3–§7. Visual page: [previews/enemy-keys.html](previews/enemy-keys.html).
 >
-> **No names appear here, or anywhere in git.** An enemy is an opaque numeric id; her name, franchise and tier are in
-> master data's private `enemies` set, read at run time. Enemy art derives from original characters, so it's private
-> like an Uma's: authored in `content/authoring/enemies/`, published only to master data's private release.
+> This page documents the legacy enemy sprite release. Its private `enemies` set uses opaque numeric IDs.
+> For current enemy art, start with [art authoring](../ecosystem/art-authoring.md). For current cast,
+> placements and parties, use the [neutral roster feed](../platform-app/neutral-roster.md).
 
 ## The short answer
 
@@ -21,9 +20,7 @@
   pivots.
 - **One canvas per tier:** Regular 512 × 768, Key 640 × 768, Boss 768 × 768 (up to 1024 × 1024 for wide rigging),
   with a clear border of at least 8 px. Facing **right**, never mirrored; effects are never baked in.
-- **The roster** is master data's new optional set `enemies`: every unit on the owner's enemy boards, by a stable id
-  from **700001**, with her franchise code, tier and name. The ids live in a private ledger, so a unit keeps hers when
-  she moves boards.
+- **The sprite release roster** is the optional `enemies` set. Its ledger keeps numeric IDs stable across rank changes.
 - **The art** is the new family `enemy-keys`: one manifest per published enemy (her poses, anchors, layers and display
   targets) and her images as lossless WebP, listed in the art index's `enemyKeys` map. Both arrive in **uma-data
   1.6.0**, a minor: older clients skip them.
@@ -139,10 +136,9 @@ it needs the drawn figure, so it belongs to drawing, not to packing.
 ```text
 content/authoring/                              durable, gitignored, backed up (pnpm sprites:backup)
   tiers/
-    plan.json                                   the owner's tier boards (the Ranker writes it)
+    plan.json                                   the owner's tier plan (`--plan`)
     enemy-ids.json                              the id ledger (enemies:pack writes it; §8)
   enemies/
-    assets/  imports/  catalog.json             the units' imported faces, figures and splashes (TA4)
     keys/
       reviews.json                              the owner's two reviews per revision (below)
       <enemyId>/
@@ -193,29 +189,13 @@ every PNG it names as they are now; it prints why it skips any other. It runs ch
 and writes the roster and the packed keys into the local release (`content/release/`). The same roster and images
 always write the same bytes. It prints counts and ids, never a name.
 
-## 8. The roster: the `enemies` set
+## 8. The sprite release roster
 
-```json
-{ "set": "enemies", "items": [ { "id": 700001, "franchise": "source01", "tier": "boss", "name": "…" } ] }
-```
-
-- **Every unit on the enemy boards** of the private tier plan, whatever her rank: the seven boss boards
-  (`<franchise>-bosses`), Key enemies and Regular enemies. A unit's id never depends on a ranking.
-- **Ids are numeric, opaque and stable,** from **700001** up (to 799999), clear of every outfit, card and character id.
-  The private ledger `content/authoring/tiers/enemy-ids.json` (`{ schemaVersion, next, ids: { <unit key>: <id> } }`)
-  keeps them: a unit keeps her id when she moves boards or ranks; a new unit takes `next`, which only counts up, so an
-  id is never reused; a unit who leaves every board keeps her ledger entry (and leaves the set). New units are numbered
-  in board order (the boss boards as the plan lists them, then Key enemies, then Regular enemies; each board's ranked
-  order, then its unranked), so the first pack is reproducible.
-- **Her tier is the board group that casts her** (SS, S or A), cascading as the boards do: a boss board's cast is
-  `boss`; else Key enemies' cast is `key`; else `regular`. (A boss board's B, F and unranked flow into Key enemies' pool,
-  and Key enemies' into Regular enemies', so every unit ends on some board.)
-- **The `franchise` field** carries the private catalog's source code in legacy packs. It is a lowercase code of
-  2–16 characters. Use the stable numeric enemy ID for sprite keys.
-- **Names live only here,** in master data's private release. A game keeps ids in git and reads names at run time (as
-  uma-quest's `story/cast.ts` reads outfits'). uma-rpg keeps its frozen roster separate.
-
-The first pack (2026-11-12) gave **1006 units: 325 boss, 105 key, 576 regular, from 8 franchises**, ids 700001–701006.
+- **Stable IDs.** The private ledger `content/authoring/tiers/enemy-ids.json` assigns opaque numbers from 700001
+  through 799999. The packer retains IDs across rank changes and removals. The test fixture uses 799999.
+- **Tier.** A placement maps to `boss`, `key` or `regular`. The enemy key’s own tier controls which poses the game draws.
+- **Release readers.** `client.enemies(manifest)` reads the optional set. The runtime `parseEnemy` schema validates
+  the complete record. The games use stable numeric IDs to resolve enemy keys.
 
 ## 9. The release
 

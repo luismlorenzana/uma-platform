@@ -1,4 +1,4 @@
-// The numbers in docs/canon/pages/voice.md ("What a gate can measure"), counted. They catch a flat scene; they never
+// The numbers in uma-canon/pages/voice.md ("What a gate can measure"), counted. They catch a flat scene; they never
 // prove a good one.
 import type { Step } from './contracts.ts'
 import { walk } from './parse.ts'

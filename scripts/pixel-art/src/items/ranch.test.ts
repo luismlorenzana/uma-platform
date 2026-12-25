@@ -15,7 +15,7 @@ const apart = (a: Uint8Array, b: Uint8Array) => {
   return x.filter((v, i) => v !== y[i]).length / x.filter((v, i) => v || y[i]).length
 }
 
-describe('F83: the ranch goods, egg to goat milk (P178)', () => {
+describe('F83: the ranch goods, egg to goat milk', () => {
   it('freezes all 362 published item frames, their metadata and the whole old sheet', () => {
     const { img, index } = savedAtlas('items'), old = baseline.items
     const retained = Object.fromEntries(Object.entries(index.frames).slice(0, old.frames))

@@ -1,4 +1,4 @@
-// Builds the ecosystem docs' visual pages (P256): docs/ecosystem/*.md → docs/ecosystem/site/*.html, and paths.md from
+// Builds the ecosystem docs' visual pages: docs/ecosystem/*.md → docs/ecosystem/site/*.html, and paths.md from
 // paths.json, the register of every repo, folder, link, port, bucket and command.
 //   pnpm docs:build           writes the pages and rebuilds the canon's site too
 // Run it after an edit and commit both; scripts/docs/docs.test.mjs fails when a page is behind its source.
@@ -14,8 +14,8 @@ const read = (p) => lf(readFileSync(p, 'utf8'))
 
 /** [source, page name, nav label]; a README becomes the set's index. */
 export const PAGES = [
-  ['README', 'index', 'Overview'], ['games', 'games', 'Games'], ['initiatives', 'initiatives', 'Initiatives'],
-  ['program', 'program', 'The rebuild'], ['contracts', 'contracts', 'Contracts'], ['moving-over', 'moving-over', 'Moving over'],
+  ['README', 'index', 'Overview'], ['games', 'games', 'Games'], ['roadmap', 'roadmap', 'Roadmap'],
+  ['contracts', 'contracts', 'Contracts'], ['moving-over', 'moving-over', 'Moving over'],
   ['story-authoring', 'story-authoring', 'Story authoring'], ['art-authoring', 'art-authoring', 'Art authoring'],
   ['delivery', 'delivery', 'Releases'], ['sessions', 'sessions', 'Sessions'], ['paths', 'paths', 'Paths'],
 ]
@@ -37,6 +37,12 @@ export function pathsPage(reg) {
 ${table(['Repo', 'Branch', 'Who can see it', 'What it is', 'Start with'], reg.repos.map((r) => [
     `[${r.id}](https://github.com/luismlorenzana/${r.id})`, code(r.branch), r.visibility + (r.state === 'dormant' ? ', dormant' : ''), cell(r.role),
     r.docs.map((d) => gh(r, d)).join(', ') || 'Not checked out on this machine']))}
+
+## Private workspaces
+
+Folders beside the repos, never in git, each kept in step with its own private bucket folder.
+
+${table(['Folder', 'In the cloud', 'What it is', 'Keep it in step'], (reg.workspaces ?? []).map((w) => [code(w.path), code(w.cloud), cell(w.role), code(w.sync)]))}
 
 ## Folders
 

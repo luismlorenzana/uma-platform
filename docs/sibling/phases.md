@@ -1,9 +1,8 @@
 # The remaining phases: B to E
 
 > Part of the [sibling apps plan](README.md). Brief, 2026-10-16, after Phase A shipped (uma-kit 0.2.0 in both games:
-> uma-rpg D147–D149, uma-racer D367–D369). It replaces the short outlines at the end of [hub-rework.md](hub-rework.md).
-> Each phase is approved on its own. **The packets for every phase, with parallel tracks and states, are in
-> [docs/handoff/](../handoff/README.md)** (P51).
+>). It replaces the short outlines at the end of [hub-rework.md](hub-rework.md).
+> Each phase is approved on its own. Its packets are done or retired; what's open is in the [roadmap](../ecosystem/roadmap.md) (25 December 2026).
 
 **How to read the tables.** Each row is one element of a phase:
 - **Common:** what goes in the shared package, coded once.
@@ -23,12 +22,12 @@ A dash means the game has nothing of its own there.
   - later, push.
 
   A React kit shouldn't carry NestJS, and the APIs shouldn't install React.
-- **Who does what** ([change protocol](../change-protocol.md), P50):
+- **Who does what** ([change protocol](../change-protocol.md)):
   - A uma-platform session builds the shared part, tests it inside both games, releases it, and moves uma-rpg onto it.
   - uma-racer's session moves uma-racer.
   - ChatGPT takes any pixel-art packet.
 - **Done means checked locally, then on the phone.** Each packet passes its game's tests and is looked at in the
-  local dev server; the owner checks the phone after the deploy. No session drives the iOS Simulator (P60).
+  local dev server; the owner checks the phone after the deploy. No session drives the iOS Simulator.
 - **No forks.** A game that needs a different behaviour gets an option in the kit.
 
 ## Phase B: one Uma album
@@ -107,7 +106,7 @@ becomes the one rule; where they differ, each keeps its own (the table below).
 | Kinds | The kind interface: plan items, pay outputs | Gather, refine, craft (the Forge), cut (the Lapidary) | Gather, craft (the Pantry), cook (the Kitchen), Training sessions |
 | Job rules | 1–10 items, queue 3, Collect part-way, Recall, Repeat, Speed Tickets of 30 minutes, Finish | The same | The same |
 | Facility levels | Levels add slots and speed; the cost comes from the game | 3/4/5 slots, speed at Lv3, paid in Laurels and items | Its own table and Prize Money |
-| Worker levels and EXP | A hook: the kind says what EXP an item pays, and the game levels the Uma | Craft Level: one curve, the same for every Uma (D139) | Farm Level per tier, with aptitude-boosted EXP |
+| Worker levels and EXP | A hook: the kind says what EXP an item pays, and the game levels the Uma | Craft Level: one curve, the same for every Uma | Farm Level per tier, with aptitude-boosted EXP |
 | Grade gates | A hook: the kind refuses a grade above the Uma's level | Craft Level opens grades | Farm Level opens grades |
 | Batch size | The engine takes 1–10; the screens' chips take a game rule | By count; ×1–×40 when refining | By duration, fitted to the next check-in |
 | Targets | `planRequirements` netting (targets → items → raw) | "For your targets" at each facility | Feeds its planner and Needs tab |

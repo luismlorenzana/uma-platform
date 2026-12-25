@@ -1,6 +1,6 @@
 # Uma sprites: the format (v1)
 
-> **Status: 2026-11-07, the format every Uma sprite set is drawn, checked and published to (P91).** It is ChatGPT's
+> **Status: 2026-11-07, the format every Uma sprite set is drawn, checked and published to.** It is ChatGPT's
 > experimental work as built, written down as the rule: H168's baseline in uma-rpg, the five-Uma batch and art set
 > version 2, all private in `content/`. It replaces uma-rpg's
 > [animation-spec.md](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/sprites/animation-spec.md)
@@ -44,7 +44,7 @@ owner approves it in the Studio ([pipeline.md](pipeline.md) §4).
 | **Front** (toward the camera) | Walking down the screen, emotes, a speaker turned to the camera | The field set and the emotes |
 | **Back** (away from the camera) | Walking up the screen | The field set |
 | **Right** (three-quarter, turned to image-right) | Walking right; a rival on the foes' side | The field set and the rival add-on |
-| **Left** (turned to image-left, as the left turnaround still) | Walking left in the field (P105) | The field set |
+| **Left** (turned to image-left, as the left turnaround still) | Walking left in the field | The field set |
 
 The battle facing and the field's left both turn to image-left, but they aren't the same drawing. The battle set holds
 the fight stance. The field's left is a relaxed walk drawn to match the left turnaround still, the way the right walk
@@ -161,13 +161,13 @@ records every reuse.
 | `walk-front`, `walk-back`, `walk-right`, `walk-left` | 6 each | 110 each | Loop | Drawn | `back` (at rest, or hidden by her body facing back) |
 | `run-front`, `run-back`, `run-right`, `run-left` | 6 each | 75 each | Loop | Drawn | `back` |
 
-- **Walking left** is `walk-left` and `run-left`, drawn to match the left turnaround still (P105). The battle `walk`
+- **Walking left** is `walk-left` and `run-left`, drawn to match the left turnaround still. The battle `walk`
   and `run` are for fights.
 - **Standing in the field** is the turnaround still for that facing, left included. The game may add a one-texel
   breathing bob. No new idle frames are drawn.
-- **Sets drawn before P105** (batch 1's first published revisions, 118 frames) have no `walk-left` or `run-left`. Until
+- **Sets drawn before the left walks** (batch 1's first published revisions, 118 frames) have no `walk-left` or `run-left`. Until
   their next revision, a game walks them left with the battle `walk` and `run` and stands them on the battle `idle`, as
-  uma-quest does (its D17).
+  uma-quest does.
 - Contact frames land on row 240. Run flight phases are `air`. A facing's standing height matches its turnaround still
   within 4 px (check 13).
 - Dash in a dungeon (uma-quest DN26) plays `run-*`. Followers in single file (DN24) use the same actions.
@@ -203,7 +203,7 @@ fights (DN12), so a hurt party starts its next fight weary. It was uma-rpg's "la
 
 The key (1), `turnaround` (4), `walk-front`, `walk-back`, `walk-right` and `walk-left` (24), and the six emotes (16),
 with both blink patches. She has no fight, run or `weary` frames. `walk-left` takes the place of the battle `walk` she
-had before P105. She never fights, so the battle walk only ever stood in for left. Her key is a single battle-facing
+had before. She never fights, so the battle walk only ever stood in for left. Her key is a single battle-facing
 still; standing in the field, she shows the turnaround still for her facing.
 
 ### 7.6 The rival add-on: about 25 frames, facing right
@@ -304,7 +304,7 @@ They run on every revision, and a failure means a fix or a redraw. The report is
 | 14 | **Repeat:** a second export of the revision is byte for byte the same |
 
 Checks 1–9 and 14 are what ChatGPT's `verify.cjs` runs today. Checks 10–13 are new and come with UA2; 10 and 11 were
-run once by hand on batch 1 (P92).
+run once by hand on batch 1.
 
 ## 12. The authoring atlas
 
@@ -348,7 +348,7 @@ Published sets travel in master data's private release as the art family **`outf
 - **Only approved revisions are published.** A published sprite set file never changes; a newer revision is a new file
   in a newer release.
 
-**How `pnpm sprites:pack` builds it (UA5, P100):**
+**How `pnpm sprites:pack` builds it (UA5):**
 - **Trim:** each frame and face patch is cut to the rectangle of every pixel with any alpha, so the antialiased edge
   outside the opaque `bounds` is kept. `bounds` stays as the opaque rectangle (alpha ≥ 128); a turnaround still with
   none recorded gets it from its pixels, and `air` defaults to false.
@@ -360,7 +360,7 @@ Published sets travel in master data's private release as the art family **`outf
   one page of about 1,730–1,830 × 1,900–1,960 px.
 
 **The encoding: lossy WebP, quality 90, alpha quality 100.** Batch 1's whole traveler sets (118 frames, 7 patches,
-before P105's left walks), measured on 2026-11-08:
+before the left walks), measured on 2026-11-08:
 
 | Outfit | Lossless | Lossy q90 | PSNR (opaque pixels) | Alpha |
 |---|---|---|---|---|
@@ -373,7 +373,7 @@ before P105's left walks), measured on 2026-11-08:
 Lossless is over the 3 MB line for every traveler, so the rule picks lossy. The side-by-side at 1× and 2× (nearest
 neighbour, lossless, lossy and the difference ×8, on each set's worst frame and its key) shows no visible difference;
 the error sits in faint grain and in fully transparent pixels, which never draw. Lossy is 62% smaller: about 1.45 MB a
-traveler, 7.2 MB for batch 1, ~145 MB for all 100. P105's 12 left-walk frames add about a tenth: ~1.6 MB a traveler,
+traveler, 7.2 MB for batch 1, ~145 MB for all 100. The 12 left-walk frames add about a tenth: ~1.6 MB a traveler,
 ~160 MB for all 100, still well under the 3 MB line. A set loads only while its Uma is on screen.
 
 ## 14. What changed from uma-rpg's animation spec
@@ -402,21 +402,21 @@ traveler, 7.2 MB for batch 1, ~145 MB for all 100. P105's 12 left-walk frames ad
 
 | Id | Call |
 |---|---|
-| CR1 | A sprite set is one outfit's art at one revision. Three profiles say what it must have: traveler (130 frames since P105, 118 before), townsfolk (45), rival add-on (≈25) |
+| CR1 | A sprite set is one outfit's art at one revision. Three profiles say what it must have: traveler (130 frames, 118 before), townsfolk (45), rival add-on (≈25) |
 | CR2 | A 256 × 256 working texture, full colour, clean antialiased edges; logical cell 64; foot (128, 240); a clear border (replaces SA2 and SA15) |
 | CR3 | On the iPhone one texel is one device pixel: a cell is 85⅓ pt, a standing Uma about 69 pt; no fractional scaling |
-| CR4 | Five facings, all drawn: battle (three-quarter left, the fight stance), front, back, right (three-quarter right) and the field's left (as the left turnaround still, P105); nothing is mirrored |
+| CR4 | Five facings, all drawn: battle (three-quarter left, the fight stance), front, back, right (three-quarter right) and the field's left (as the left turnaround still); nothing is mirrored |
 | CR5 | Seven layers; the hand crop redraws her fist over the handle; the body holds no item, shadow, floor or glow |
 | CR6 | The face-only lock: locked frames match the key exactly inside the face box; hair and ornaments keep each pose's drawing (replaces SA5 and SA6) |
 | CR7 | Seven patches: the six of SA7 plus `weary`; the game runs blinks, in the battle facing only; other facings carry no patches in v1 |
 | CR8 | Per-frame fields as built, plus `bounds`, `handOcclusion` and `view`; events `impact`, `release`, `hold`, `repeat` |
 | CR9 | The battle set is the built 14 entries and 62 frames, with recorded reuse allowed |
-| CR10 | The field set: walk and run facing front, back, right and left, 48 frames (left added by P105); standing in the field uses the turnaround stills, left included |
+| CR10 | The field set: walk and run facing front, back, right and left, 48 frames (left added later); standing in the field uses the turnaround stills, left included |
 | CR11 | `weary`, a 4-frame low-HP idle with its patch, joins the traveler profile, because uma-quest carries HP between fights |
 | CR12 | Six front-facing emotes, 16 frames: `nod`, `surprise`, `laugh`, `sad`, `angry`, `wave`. Bubbles are uma-art, cheering is `victory`, and there's no talk patch |
 | CR13 | The rival add-on: her fight actions facing right (about 25 frames), only for travelers cast as bosses; escorts are bestiary foes, not Umas |
 | CR14 | Ten held-item kinds in uma-art, 128 px cells with a grip and an angle, one look per kind; the six placeholders stand in until then |
 | CR15 | Every set opens with its identity sheet (key, turnaround, checklist with each ornament's side per facing), approved before anything else is drawn |
-| CR16 | Fourteen automatic checks on every revision; 10 (specks), 11 (standing scale), 12 (approved frames kept) and 13 (facings agree) are new (P92) |
+| CR16 | Fourteen automatic checks on every revision; 10 (specks), 11 (standing scale), 12 (approved frames kept) and 13 (facings agree) are new |
 | CR17 | The authoring atlas is today's format version 1, plus `revision` and `profile`, without names |
 | CR18 | The release family `outfit-sprites`: one sprite set file an outfit, trimmed frames packed on WebP pages, and a `sprites` map in the art index (a uma-data minor) |

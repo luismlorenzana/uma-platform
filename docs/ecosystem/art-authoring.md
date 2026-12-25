@@ -8,11 +8,10 @@
 ## The short answer
 
 - **Two kinds of art, two makers.** ChatGPT draws every character: looks, faces, splashes, character sprites, enemies.
-  Claude draws everything else in code, here: pixel art and the HD-2D kits (P126, P147).
+  Claude draws everything else in code, here: pixel art and the HD-2D kits.
 - **One checkout for character art:** `uma-art-authoring`. Its code and guides are in git, public; the art is in its
   git-ignored `content/`, on the U: drive.
-- **One roster:** the Ranker's official 200, five boards of 40, the same in every game. A folder is named by the
-  character's stable id, never by her tier.
+- **One original roster:** the canon's 200 Heroines, shared by the three games. The [neutral roster feed](../platform-app/neutral-roster.md) supplies their placements. Get the soul ID for album paths, keys and bindings, and the display name for gallery labels, from the canon's Heroines register (`uma-canon/registers/heroines.json`). Use the owner's original Uma designs and follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
 - **The owner approves the exact picture,** by its hash. Only approved bytes are published, and only on the owner's word.
 - **The games never read the art checkout.** They read what was published to the private Platform storage and master data.
 
@@ -30,7 +29,7 @@
 
 | Setting | What it changes |
 |---|---|
-| `UMA_PLATFORM_ROOT`, `UMA_CONTENT_DIR` | Which Platform checkout, and which private content, to read the Ranker's export from |
+| `UMA_PLATFORM_ROOT`, `UMA_CONTENT_DIR` | Which Platform checkout, and which private content, to read the roster feed from |
 | `UMA_ART_CONTENT` | Where the art tree is |
 
 ## The tree
@@ -40,23 +39,23 @@ uma-art-authoring/content/
 ├─ uma-farm/  uma-cyberpunk/  uma-quest/
 │  ├─ roster/
 │  │  ├─ actors/<actor-id>/          one album per character: identity, looks, faces, splashes, sprites
-│  │  ├─ ranker/character-index.json who is on which board, tier and spot, at which Ranker revision
+│  │  ├─ ranker/character-index.json who is on which board, tier and spot, at which roster revision
 │  │  ├─ ranker/official-checklist.md   dlc-checklist.md
-│  │  └─ originals/<collection>/     casts that come from no franchise
+│  │  └─ originals/<collection>/     original Uma collections
 │  ├─ enemies/                       the ranked enemy boards, by slot
 │  ├─ work/                          shared studies, batches, reviews, the active references
 │  └─ archive/                       retired batches and audits
 └─ published/ and reference-cache/   what went out, and shared references
 ```
 
-| Game | Its universe id in the Ranker and the app | Actor folders |
+| Game | Its universe id in the app | Actor folders |
 |---|---|---|
 | Uma Farm | `farm-life` | 440 |
 | Uma Cyberpunk | `cyberpunk` | 311 |
 | Uma Quest | `high-fantasy` | 311 |
 
-Tiers 1 to 4 are official. The stored tiers `T5` to `T8` are DLC 1 to 4. The [Heroine roster](../canon/pages/heroines.md)
-uses Group 1 through Group 5 in the neutral export. The installed art index still uses the legacy Ranker plan.
+Tiers 1 to 4 are official. The stored tiers `T5` to `T8` are DLC 1 to 4. The [Heroine roster](http://127.0.0.1:4328/#/heroines)
+uses Group 1 through Group 5 in the neutral export.
 A character keeps her folder when her place changes.
 
 ## The outfit slots
@@ -86,16 +85,18 @@ Spring is then the base for its other looks.
 | **Facial Expressions** | Eleven square faces: Neutral, Happy, Worried, Pouting, Tender, Flustered, Loving, Determined, Angry, Relieved, Thinking. Each one a whole new picture, cut to one frame measured from her face | [Face emotes](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/face-emotes.md) |
 | **Splash Art** | Full scenes: outfit dates, nights, duos | [Duos](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/duo-splash-authoring.md), [Cyberpunk](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-character-splash-art.md) |
 | **Sprites** | The Farm's walking sets; Cyberpunk's combat sets with loadouts and motion | [Farm](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-character-sprites.md), [Cyberpunk](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/cyberpunk-combat-sprites.md) |
-| **Enemies** | Ranked foes, by slot | [Enemy authoring](../platform-app/enemy-authoring.md) |
-| **Original casts** | Characters from no franchise | [Original collections](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/original-character-authoring.md) |
+| **Enemies** | Ranked foes, by slot | By stable slot ID, in its own album |
+| **Original casts** | Independently conceived Uma characters | [Original collections](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/original-character-authoring.md) |
 
 ## How a picture is made and approved
 
+Every picture follows. Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
+
 ```text
-the owner moves someone in the Ranker
-→  uma-platform: pnpm ranker:pull --neutral    (the canon roster and installed release bindings)
+the owner moves someone in the roster
+→  uma-platform: pnpm roster:pull              (the canon roster and installed release bindings)
 →  uma-art-authoring: pnpm ranker:albums --universe <universe> --dry-run, then for real; pnpm roster:check
-→  ChatGPT takes one outfit and a batch: brief, pinned references with their hashes, a new version folder
+→  ChatGPT takes one outfit and a batch: Uma brief, pinned original Uma references when needed, a new version folder
 →  a review page in the gallery, beside the references
 →  the owner approves the exact file; the approval records its sha256
 →  the album's active version points at it; anything made from the old one is re-checked
@@ -148,4 +149,4 @@ master data.
 - Put character art in git, in `uma-art`, or at a public address.
 - Publish without the owner's word, even when every picture is approved.
 - Copy `character-art`, `character-universes` or `splash-art` to a bucket by hand. They live on this machine only
-  (P165, P177).
+ .

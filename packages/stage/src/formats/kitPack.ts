@@ -1,4 +1,4 @@
-// Kit format v2 (LK2, P166): a 3D kit pack for the look path. One glb holds every piece as a named root node; this
+// Kit format v2 (LK2): a 3D kit pack for the look path. One glb holds every piece as a named root node; this
 // manifest says what each piece is: its role, its kind by the size rule (LR1), its footprint on the 2 m grid and its
 // height, the pieces set into it (a wall's window or door), and where it came from with its licence. Pure: no three.js,
 // so a game's tools, a native engine's importer (LK4) or the platform app can read it. Written by `pnpm look:pack`.

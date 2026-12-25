@@ -21,8 +21,7 @@
 <div class="col cyber"><b>Uma Cyberpunk</b>check → pack → verify-local → stage → verify → select. A select names the prior release and the pointer's exact generation.</div>
 </div>
 
-All three follow the same four gates, from the shared
-[rollout plan](https://github.com/luismlorenzana/uma-quest/blob/main/docs/three-game-rollout.md):
+All three follow the same four gates:
 
 | Gate | Passes when |
 |---|---|
@@ -76,12 +75,12 @@ and only if it names the save's release as its predecessor. An open scene, date 
 and nothing is overwritten. A change that removes or renames something a live game reads needs the owner's yes first
 ([master-data.md](../master-data.md)).
 
-## The Ranker's changes
+## Roster changes
 
 | Step | Where |
 |---|---|
-| The owner edits the Ranker online | https://uma-platform.web.app/ranker |
-| `pnpm ranker:pull --neutral` | Mirrors the canon roster and installed release bindings into the local authoring cache |
+| The owner changes the cast, tiers or parties | The owner's roster tool, outside this repo; it writes a new feed revision |
+| `pnpm roster:pull` | Mirrors the canon roster and installed release bindings into the local authoring cache |
 | Each book, album and game | Pins the revision it took. The first release pins 1664, and party revision 575 |
 
 A tier move changes nothing live by itself. Each reader takes a newer revision on purpose.
@@ -90,10 +89,10 @@ A tier move changes nothing live by itself. Each reader takes a newer revision o
 
 | What | Where | How |
 |---|---|---|
-| **The canon and these docs** | Git, and `authoring/story-canon/` | A commit; `snapshot.mjs canon` for a second copy |
-| **The books** | `gs://uma-platform-authoring/authoring/<game>-story/` | `node docs/canon/snapshot.mjs <game> <what>`, at each acceptance |
-| **Platform's own authoring** (sprites, the Ranker's mirror) | `gs://uma-platform-authoring` | `pnpm sprites:backup` |
-| **Character art masters** | This machine only | By the owner's choice (P165, P177) |
+| **Canon and Platform docs** | Private uma-canon workspace and Platform Git | Edit creative source in uma-canon and commit operational docs in Platform |
+| **The books and golden stories** | `gs://uma-platform-content/uma-story/`, versioned | `node tools/story-viewer/sync.mjs push`, after every change |
+| **Platform's own authoring** (sprites, the roster feed) | `gs://uma-platform-authoring` | `pnpm sprites:backup` |
+| **Character art masters** | This machine only | By the owner's choice |
 | **Saves** | Each game's database, with point-in-time recovery | Automatic |
 | **Live releases** | Kept in their buckets; nothing is overwritten | Automatic |
 

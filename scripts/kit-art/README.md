@@ -1,13 +1,13 @@
 # kit-art: HD-2D kits drawn in code
 
-Claude's full-colour kits for the Uma games' HD-2D stage (P147): a small deterministic painter and the drawings it makes,
-exported as uma-art families. **The code is the master** (P97): no painted sources, no image generation, no Uma art.
+Claude's full-colour kits for the Uma games' HD-2D stage: a small deterministic painter and the drawings it makes,
+exported as uma-art families. **The code is the master**: no painted sources, no image generation, no Uma art.
 
-| Kit | For | Frames | Decision |
-|---|---|---|---|
-| `kit-farm` | uma-farm F9, wave 1 | 87 | P148 |
-| `kit-town-spellblade`, `-mage`, `-summoner`, `-healer` | uma-quest Q32 | 32 each, the Warrior town kit's | P151 |
-| `kit-meadow`, `kit-ruins`, `kit-marsh`, `kit-coast` | uma-quest Q33 | 29 each, the forest kit's roles | P151 |
+| Kit | For | Frames |
+|---|---|---|
+| `kit-farm` | uma-farm F9, wave 1 | 87 |
+| `kit-town-spellblade`, `-mage`, `-summoner`, `-healer` | uma-quest Q32 | 32 each, the Warrior town kit's |
+| `kit-meadow`, `kit-ruins`, `kit-marsh`, `kit-coast` | uma-quest Q33 | 29 each, the forest kit's roles |
 
 ```sh
 pnpm art:kit-farm                                  # packages/art/kit-farm

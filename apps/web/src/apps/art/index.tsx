@@ -1,2 +1,2 @@
-// Uma Character Art (CA1, P135): uma-quest's Album, moved here and laid out by the Ranker.
+// Uma Character Art (CA1): uma-quest's Album, moved here.
 export { default } from './ArtScreen'

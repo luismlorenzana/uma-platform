@@ -48,7 +48,7 @@ describe('H156 appended collections buildings', () => {
 
   it('fills the last three cells on the same sheet, in order, at ground line 44 without smoke', () => {
     const { index, img } = savedAtlas('buildings')
-    // F25 part A (P126) appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
     expect([index.width, index.height, Object.keys(index.frames).length]).toEqual([288, 480, 58])
     expect(PLACES.slice(51, 54)).toEqual(COLLECTIONS) // F25 part A appends two after them.
     expect(COLLECTIONS.map(p => p.id)).toEqual(['gallery', 'trials', 'drill-yard'])

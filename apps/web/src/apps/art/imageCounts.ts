@@ -9,7 +9,7 @@ const worlds = [
 
 /** Published image files on this identity's page, grouped by world. Composed states and animation frames aren't files. */
 export function imageCountsOf(data: Pick<AlbumData, 'art'>, all: readonly Universe[], entry: AlbumEntry): WorldImageCount[] {
-  const groups = looksOf(all, entry.characterId, entry.sister ? entry.outfitId : undefined)
+  const groups = looksOf(all, entry.characterId)
   const counts = new Map(groups.map(({ universe, looks, splash, pieces, profiles }) => [
     universe.id, new Set([...looks, ...splash, ...pieces, ...profiles].map(image => image.path)).size,
   ]))

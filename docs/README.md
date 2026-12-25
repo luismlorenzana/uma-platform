@@ -5,11 +5,11 @@ Start with what you need. The visual sets are served at http://127.0.0.1:4401 (t
 | You want | Open |
 |---|---|
 | **How everything fits together**: games, story, art, sessions, releases, every path | [ecosystem](ecosystem/README.md) · [pages](ecosystem/site/index.html) |
-| **The story canon** the three books share | [canon](canon/README.md) · [pages](canon/site/index.html) · http://127.0.0.1:4327 |
+| **The story canon** the three books share | [canon](canon/README.md) · [pages](canon/site/index.html) · http://127.0.0.1:4328 |
 | **How relationships and the calendar will play** in all three games | [life](life/definition.md) · [pages](life/site/index.html) |
-| **What is being worked on** | [initiatives](ecosystem/initiatives.md), then the [roadmap](roadmap.md) |
+| **What is being worked on** | The [roadmap](ecosystem/roadmap.md), and each repo's GitHub issues |
 | **A path, port, bucket or command** | [paths](ecosystem/paths.md), built from [paths.json](ecosystem/paths.json) |
-| **What was decided, and why** | [decisions](decisions.md) (P1 onward, append-only) |
+| **What was decided, and why** | decisions (onward, append-only) |
 
 ## Everything else, by topic
 
@@ -17,12 +17,10 @@ Start with what you need. The visual sets are served at http://127.0.0.1:4401 (t
 |---|---|
 | **The shared foundation** | [architecture](architecture.md), [master data](master-data.md), [racer mapping](racer-mapping.md), [new Umas](new-umas.md) |
 | **Shared app and stage** | [sibling plan](sibling/README.md), [kit](sibling/kit.md), [full-frame dialogue](stage/full-frame-dialogue.md), [change protocol](change-protocol.md) |
-| **The Uma Platform app** | [design](platform-app/README.md), [infrastructure](platform-app/infrastructure.md), [Ranker tiers](platform-app/ranker-tiers.md), [Ranker authoring](platform-app/ranker-authoring.md), [parties](platform-app/party-casting.md), [enemies](platform-app/enemy-authoring.md), [art layout](platform-app/art-layout.md), [storage](platform-app/storage.md), [Uma Story](platform-app/story.md) |
-| **Older character art guides** | Kept as a record, each with a note on what replaced it: [Cyberpunk characters](authoring/cyberpunk-characters/README.md) and three retired packets that filed Heroines as foes ([one](authoring/cyberpunk-enemies/README.md), [two](authoring/cyberpunk-enemies-casual/README.md), [three](authoring/cyberpunk-enemies-lieutenants/README.md)), [Farm characters](authoring/farm-life-characters/README.md) and [Farm splashes](authoring/farm-life-splash-art/README.md). The current workflow is in uma-art-authoring ([art authoring](ecosystem/art-authoring.md)) |
+| **The Uma Platform app** | [design](platform-app/README.md), [infrastructure](platform-app/infrastructure.md), [neutral roster](platform-app/neutral-roster.md), [canon releases](platform-app/canon-game-releases.md), [art layout](platform-app/art-layout.md), [storage](platform-app/storage.md), [Uma Story](platform-app/story.md) |
+| **Older character art guides** | [Cyberpunk characters](authoring/cyberpunk-characters/README.md), [Farm characters](authoring/farm-life-characters/README.md) and [Farm splashes](authoring/farm-life-splash-art/README.md). For current character and enemy art workflows, see [art authoring](ecosystem/art-authoring.md). |
 | **Sprites and portraits** | [format](sprites/format.md), [pipeline](sprites/pipeline.md), [portraits](sprites/dialogue-portraits.md), [illustrations](sprites/illustrations.md), [enemy keys](sprites/enemy-keys.md), [identities](sprites/character-art-identities.md) |
 | **The look** | [look bible](look/bible.md), [HD-2D quality](look/hd2d-quality.md) |
-| **Tier authoring** | [tiers](authoring/tiers.md), [franchises](authoring/franchises.md) |
-| **Packets** | [handoff](handoff/README.md), [new apps](new-apps/README.md) |
 
 ## Editing
 

@@ -1,4 +1,4 @@
-// uma-farm F55 (P126): the romance core's marks. Native pixel art: the homestead's two small houses and the ring bench
+// uma-farm F55: the romance core's marks. Native pixel art: the homestead's two small houses and the ring bench
 // (24px), the Hearts tab's marks (16px) and a Memory's frame (48px, a 12px nine-slice), and the five plays' icons (16px).
 // Nothing here depicts the farmer or an Uma (RS2, RM61).
 import { Mask, shadeDome, type Point } from '../shape.ts'

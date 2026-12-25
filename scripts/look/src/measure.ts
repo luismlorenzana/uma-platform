@@ -1,4 +1,4 @@
-// The look measures (P157, LR12): what a frame's pixels say about its look, so a capture can be held against the
+// The look measures (LR12): what a frame's pixels say about its look, so a capture can be held against the
 // references' ranges before anyone looks at it. They flag flat, evenly lit, uniformly sharp frames; they don't judge
 // taste. Pure, on straight 8-bit RGBA, after the frame is scaled to a standard width so every image is read alike.
 
@@ -28,7 +28,7 @@ const lin = (c: number) => { const v = c / 255; return v <= 0.04045 ? v / 12.92 
 const LIN = Float64Array.from({ length: 256 }, (_, i) => lin(i))
 const f = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : (24389 / 27 * t + 16) / 116)
 
-/** CIELAB (D65) of every pixel: L*, a*, b*, as three arrays. */
+/** CIELAB of every pixel: L*, a*, b*, as three arrays. */
 export function lab(image: Rgba): { L: Float64Array; a: Float64Array; b: Float64Array } {
   const n = image.width * image.height, L = new Float64Array(n), A = new Float64Array(n), B = new Float64Array(n)
   for (let i = 0; i < n; i++) {

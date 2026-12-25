@@ -1,4 +1,4 @@
-// The tappable, accessible layer over the Phaser map (uma-racer's `hub/PlaceTargets.tsx`, from uma-rpg's D33; P48): one
+// The tappable, accessible layer over the Phaser map (uma-racer's `hub/PlaceTargets.tsx`): one
 // link per place, sitting on its building through the scene's own grid math, so the canvas underneath only draws. Each
 // covers its building down to the ground line, then its name pill with the counter and its slot pips, and carries the
 // Ready badge, a lock when closed, and its VoiceOver line. A plaza is a slot: one figure standing on the road, or a small

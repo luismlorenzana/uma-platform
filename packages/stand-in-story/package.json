@@ -2,7 +2,7 @@
   "name": "@uma-platform/stand-in-story",
   "version": "0.0.0",
   "private": true,
-  "description": "The stand-in stories (UC62, P260): one complete road per game that any Heroine can play, with its checker, its pack compiler and a local reading page. Never published.",
+  "description": "The golden stories' tools: the .road format, its checker and its pack compiler, and a local reading page. The roads are private, in uma-story/golden/. Never published.",
   "license": "UNLICENSED",
   "type": "module",
   "sideEffects": false,
@@ -15,7 +15,7 @@
   },
   "scripts": {
     "check": "node scripts/check.ts",
-    "build": "node scripts/build.ts",
+    "pack": "node scripts/build.ts",
     "read": "node scripts/read.ts",
     "lint": "tsc --noEmit",
     "test": "vitest run"

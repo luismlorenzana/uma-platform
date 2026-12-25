@@ -24,7 +24,7 @@ describe('art encoding', () => {
     expect(encoded.width).toBe(64)
   })
 
-  it('keeps the full-body render whole: its own size, transparent, pixel for pixel (P137)', async () => {
+  it('keeps the full-body render whole: its own size, transparent, pixel for pixel', async () => {
     const rgba = Buffer.alloc(768 * 1024 * 4)
     for (let i = 0; i < 768 * 1024; i += 1) rgba.set([i % 251, (i >> 3) % 241, (i >> 7) % 239, i % 3 === 0 ? 0 : 255], i * 4)
     const source = await sharp(rgba, { raw: { width: 768, height: 1024, channels: 4 } }).png().toBuffer()

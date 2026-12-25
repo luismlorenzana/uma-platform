@@ -21,7 +21,7 @@ export function useLife() {
   const next = useNext()
   const state = next.state<LifeState>('life'), story = next.state<StoryState>('story'), { game } = next.config
   const words = useMemo(() => wordsOf(game), [game]), air = useMemo(() => onAir(words), [words])
-  /** Still a voice on the channel, so the words are the ones you'd say down a line (UC66). */
+  /** Still a voice on the channel, so the words are the ones you'd say down a line. */
   const away = useCallback((id: HeroineId | undefined) => game === 'cyberpunk' && !!id && !!state && !bondOf(state, id).aboard, [game, state])
   const friends = useMemo(() => [asFriends(words), asFriends(air, true)] as const, [words, air])
   /** What's said to her: down the line, and only ever as a friend when that's what she is. */

@@ -1,6 +1,6 @@
 // Keep original-game content out of Git, including forced additions (copied from uma-quest at 47ca16d, which copied
 // uma-rpg's guard; AP6). Master data, art, boards and authoring live in the ignored content/ folder locally and in
-// private buckets. The Uma Platform app's code (apps/, packages/tiers, infra/) carries no pictures but its own icons.
+// private buckets. The Uma Platform app's code (apps/, packages/art-library, infra/) carries no pictures but its own icons.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -30,7 +30,7 @@ test('master data, art, boards and authoring all remain ignored', () => {
 })
 
 test('the app carries no pictures but its own generated icons', () => {
-  const pictures = git(root, ['ls-files', '--', 'apps', 'packages/tiers', 'infra']).split('\n')
+  const pictures = git(root, ['ls-files', '--', 'apps', 'packages/art-library', 'infra']).split('\n')
     .filter((path) => /\.(png|webp|jpe?g|gif|avif|bmp)$/i.test(path))
   const icons = /^apps\/web\/public\/icons\/(icon-(64|192|512)|apple-touch-icon)\.png$/
   assert.deepEqual(pictures.filter((path) => !icons.test(path)), [], 'Art is read from the buckets at run time, never committed under apps/')

@@ -1,0 +1,122 @@
+/* The story viewer's own layout. The look (colours, type, tables) comes from the canon's canon.css. */
+.top { padding-bottom: 12px; }
+.viewer { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 34px; max-width: 1400px; margin: 0 auto; padding: 26px 28px 60px; }
+.side { position: sticky; top: 74px; align-self: start; max-height: calc(100vh - 92px); overflow: auto; font-size: 14px; }
+#doc { max-width: 980px; }
+#doc h2, #doc h3 { scroll-margin-top: 84px; }
+
+/* Contents */
+#q { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; font: inherit; background: var(--card); color: var(--ink); margin-bottom: 14px; }
+#q:focus { outline: 2px solid var(--cyber); outline-offset: 1px; }
+#nav .group { margin: 16px 12px 4px; text-transform: uppercase; letter-spacing: .8px; font-size: 11px; color: var(--muted); font-weight: 700; }
+#nav .group::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; background: var(--night); }
+#nav .group.farm { color: var(--farm-ink); } #nav .group.farm::before { background: var(--farm); }
+#nav .group.quest { color: var(--quest-ink); } #nav .group.quest::before { background: var(--quest); }
+#nav .group.cyberpunk { color: var(--cyber-ink); } #nav .group.cyberpunk::before { background: var(--cyber); }
+#nav a { display: flex; justify-content: space-between; gap: 8px; padding: 5px 12px; border-radius: 8px; color: var(--ink); }
+#nav a.sub { padding-left: 24px; color: var(--muted); font-size: 13.5px; }
+#nav a i { font-style: normal; color: var(--muted); font-size: 12px; }
+#nav a:hover { background: rgba(30, 34, 48, .06); text-decoration: none; }
+#nav a.on { background: var(--night); color: #fff; font-weight: 700; }
+#nav a.on i { color: #c9cede; }
+#results .tt { text-transform: uppercase; letter-spacing: .8px; font-size: 11.5px; color: var(--muted); font-weight: 700; margin-bottom: 8px; }
+#results a { display: block; padding: 7px 10px; border-radius: 8px; color: var(--ink); font-size: 13.5px; }
+#results a:hover { background: rgba(30, 34, 48, .06); text-decoration: none; }
+#results a span { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; word-break: break-all; }
+#results mark, #doc mark { background: #ffe8a3; color: inherit; border-radius: 3px; padding: 0 1px; }
+
+/* Pages */
+.crumb a { color: inherit; }
+.crumb .sep { margin: 0 6px; opacity: .5; }
+.crumb.cyberpunk { color: var(--cyber-ink); }
+.facts { display: flex; flex-wrap: wrap; gap: 6px; margin: -6px 0 18px; }
+.facts span { font-size: 12.5px; padding: 2px 10px; border-radius: 99px; background: #eceef3; color: #2e3446; }
+.facts span b { font-weight: 700; }
+.books { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; margin: 10px 0 28px; }
+.book { display: block; padding: 16px 18px; border-radius: 12px; background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--night); color: var(--ink); }
+.book:hover { text-decoration: none; box-shadow: 0 3px 14px rgba(0, 0, 0, .08); }
+.book.farm { border-top-color: var(--farm); } .book.quest { border-top-color: var(--quest); } .book.cyberpunk { border-top-color: var(--cyber); }
+.book b { display: block; font-size: 18px; margin-bottom: 4px; }
+.book span { display: block; color: var(--muted); font-size: 13.5px; }
+table.list { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--card); border-radius: 10px; overflow: hidden; }
+table.list th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+table.list td { padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.list td.num { text-align: right; color: var(--muted); white-space: nowrap; }
+table.list td.path { color: var(--muted); font-size: 12.5px; word-break: break-all; }
+table.list tr.dir td:first-child a::before { content: "▸ "; color: var(--muted); }
+.filter { width: 100%; max-width: 420px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 14px; margin: 0 0 12px; background: var(--card); }
+.badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; }
+.badge.liked { background: #dff3e4; color: #1d6b35; } .badge.rework { background: #fde4dc; color: #8a2d12; } .badge.question { background: #fff1c7; color: #6b5200; }
+.empty { color: var(--muted); font-style: italic; }
+
+/* Verdicts */
+.verdict { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 22px; padding: 10px 14px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; font-size: 13.5px; }
+.verdict .tt { font-weight: 700; color: var(--muted); margin-right: 4px; }
+.verdict button { font: inherit; font-size: 13px; padding: 4px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); cursor: pointer; }
+.verdict button[aria-pressed="true"].liked { background: #1d6b35; border-color: #1d6b35; color: #fff; }
+.verdict button[aria-pressed="true"].rework { background: #8a2d12; border-color: #8a2d12; color: #fff; }
+.verdict button[aria-pressed="true"].question { background: #8a6a00; border-color: #8a6a00; color: #fff; }
+.verdict textarea { flex: 1 1 260px; min-height: 34px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 9px; font: inherit; font-size: 13.5px; resize: vertical; }
+.verdict .save { background: var(--night); color: #fff; border-color: var(--night); }
+.verdict .when { color: var(--muted); font-size: 12px; }
+
+/* A script: scenes, lines and branches */
+.scene { margin: 26px 0; padding: 4px 0 6px; }
+.scene > h3 { margin: 0 0 4px; font-size: 17px; }
+.scene > .meta { color: var(--muted); font-size: 12.5px; margin-bottom: 12px; }
+.narr { margin: 10px 0; color: #3a4054; font-style: italic; max-width: 760px; }
+.say { margin: 8px 0; max-width: 760px; }
+.say b { margin-right: 6px; }
+.say .emote, .cue .emote { font-size: 11.5px; padding: 0 7px; border-radius: 99px; background: #eceef3; color: var(--muted); margin-right: 6px; font-weight: 600; }
+.say.thought { color: #4b5266; }
+.say.you b { color: var(--cyber-ink); }
+.cue { margin: 6px 0; font-size: 12.5px; color: var(--muted); }
+.cue::before { content: "◆ "; opacity: .6; }
+.branches { margin: 12px 0; padding: 10px 14px; border-left: 3px solid var(--line); background: rgba(255, 255, 255, .6); border-radius: 0 10px 10px 0; }
+.branches > .tt, .cond > .tt { font-size: 11.5px; text-transform: uppercase; letter-spacing: .7px; font-weight: 700; color: var(--muted); margin: 4px 0; }
+.branches > ol { margin: 0; padding-left: 20px; }
+.branches > ol > li { margin: 10px 0; }
+.opt { margin: 0 0 4px; font-weight: 600; }
+.opt .tag { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 6px; }
+.branch { padding-left: 12px; border-left: 2px dotted var(--line); }
+.cond { margin: 12px 0; padding: 8px 14px; border-left: 3px solid #c8b6e6; background: #f6f2fc; border-radius: 0 10px 10px 0; }
+.book-farm .branches { border-left-color: var(--farm); } .book-quest .branches { border-left-color: var(--quest); } .book-cyberpunk .branches { border-left-color: var(--cyber); }
+
+/* Any other JSON */
+dl.kv { display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: 4px 14px; margin: 6px 0 14px; }
+dl.kv > dt { font-weight: 700; font-size: 13px; color: var(--muted); padding-top: 2px; }
+dl.kv > dd { margin: 0; min-width: 0; }
+dl.kv dl.kv { margin: 2px 0 6px; padding-left: 10px; border-left: 2px solid var(--line); }
+ol.items { margin: 2px 0 8px; padding-left: 22px; }
+ol.items > li { margin: 4px 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips span { font-size: 12.5px; padding: 1px 9px; border-radius: 99px; background: #eceef3; }
+.nil { color: var(--muted); }
+details.more > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+pre.raw { white-space: pre-wrap; word-break: break-word; font: 12.5px/1.5 Consolas, "Cascadia Mono", monospace; background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; max-height: 70vh; overflow: auto; }
+.tools { display: flex; gap: 8px; margin: -8px 0 16px; font-size: 13px; }
+.tools button { font: inherit; font-size: 12.5px; padding: 3px 11px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; }
+
+/* A road: the golden stories' plain-text format */
+.road .piece { font-size: 19px; margin: 30px 0 6px; padding-top: 14px; border-top: 1px solid var(--line); }
+.road .dir { display: inline-block; font: 12px Consolas, monospace; padding: 1px 8px; border-radius: 6px; background: #eceef3; color: var(--muted); margin: 3px 0; }
+.road .ask { font-weight: 700; margin: 12px 0 2px; }
+.road .opt { margin: 6px 0 2px 12px; }
+.road .in { margin-left: 26px; }
+.road .note { color: var(--muted); font-size: 13px; }
+
+#toast { position: fixed; right: 22px; bottom: 22px; background: var(--night); color: #fff; padding: 10px 16px; border-radius: 10px; font-size: 13.5px; box-shadow: 0 4px 18px rgba(0, 0, 0, .25); }
+.brand .back { font-size: 24px; line-height: 1; padding: 0 4px; text-decoration: none; }
+#menu { display: none; margin-left: auto; font: inherit; font-size: 12.5px; font-weight: 700; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(255, 255, 255, .5); background: transparent; color: #fff; cursor: pointer; }
+html.menu #menu { background: #fff; color: var(--night); }
+@media (max-width: 860px) {
+  .top { padding: 10px 14px 10px; }
+  .brand .sub { display: none; }
+  #menu { display: inline-block; }
+  .viewer { grid-template-columns: 1fr; padding: 14px 14px 48px; gap: 14px; }
+  .side { display: none; position: static; max-height: none; }
+  html.menu .side { display: block; }
+  html.menu #doc { display: none; }
+  dl.kv { grid-template-columns: 1fr; }
+  table.list td.path { display: none; }
+}

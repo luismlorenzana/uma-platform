@@ -1,7 +1,7 @@
-// The hero scene by day (LK1, P158): a town square laid out from the look bible: a hall at the back with banners and
+// The hero scene by day (LK1): a town square laid out from the look bible: a hall at the back with banners and
 // braziers, houses around a paved square, a market stall, bunting, a well, trees and flowers at the edges, a foreground
 // roof to blur in front, petals and embers in the air, light shafts in the haze, and our Umas standing in it. Built from
-// the CC0 modules (P159) on a 2 m grid, with the pieces they lack made in props.ts.
+// the CC0 modules on a 2 m grid, with the pieces they lack made in props.ts.
 import { CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type Camera, type Object3D, type PointLight } from 'three'
 import { embers, shafts, stepEmbers, WIND } from './atmos.js'
 import { batchStatic } from './batch.js'
@@ -146,7 +146,7 @@ const CAMERAS: Record<'front' | 'tactics' | 'high', CameraPreset> = {
 export function buildSquare(kit: LookKit, cast: readonly { sprite: LookSprite; spot: CastSpot }[], spritePixels: number | null): LookScene {
   const root = new Group()
   const lights: PointLight[] = []
-  // Olive greens from the references (ref-01, ref-04); one large texture repeating only every 48 m (P160).
+  // Olive greens from the references (ref-01, ref-04); one large texture repeating only every 48 m.
   const grassTex = pixelGround(['#2e3a17', '#3b4a1e', '#4c5d24', '#5d6f2b', '#70822f', '#86953a', '#9ca64a'], 1024)
   grassTex.repeat.set(72 / 48, 72 / 48)
   const grass = new MeshStandardMaterial({ map: grassTex, roughness: 1 })

@@ -1,10 +1,10 @@
-// `pnpm portraits:pack` (uma-farm F75, P170; docs/sprites/dialogue-portraits.md): a universe's published dialogue
+// `pnpm portraits:pack` (uma-farm F75; docs/sprites/dialogue-portraits.md): a universe's published dialogue
 // portraits → master data's `dialogue-portraits` family. The source is what the art pipeline published to the app's
 // bucket, `art/universes/<universe>/portraits/` (an `index.json` of `kind: universe-portraits`, `bases/` and `faces/`),
 // mirrored privately: everything in that index is owner-approved (its `approvedOn`). Each character is matched to master
 // data by her name; each base's face position is the one its approved states place every face at; every file must still
 // have the index's SHA-256 and size. PNGs go to the release as lossless WebP, checked to decode to their pixels. Each base
-// also gives her profile picture (P180, profiles.ts): a square around her face, scaled to 192 px, lossy WebP.
+// also gives her profile picture (profiles.ts): a square around her face, scaled to 192 px, lossy WebP.
 
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
@@ -31,7 +31,7 @@ export interface UniversePortraitsIndex {
 export interface PortraitPlan {
   characterId: number
   outfitId?: number
-  /** The universe's id for her (`kitasan-black`). */
+  /** The character ID used by this universe's portrait manifest. */
   key: string
   bases: { outfit: string; path: string; sha256: string; width: number; height: number; face: { left: number; top: number } }[]
   faces: { expression: string; path: string; sha256: string; width: number; height: number }[]

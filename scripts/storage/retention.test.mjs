@@ -7,12 +7,12 @@ const old = '2026-01-01T00:00:00Z'
 const versions = (name, count) => Array.from({ length: count }, (_, i) => ({ name, generation: String(9007199254741999n - BigInt(i)), size: '10', ...(i === 0 ? {} : { timeDeleted: old }) }))
 
 test('only old noncurrent metadata beyond the newer-version floor qualifies', () => {
-  const rule = POLICIES['uma-platform-content']
-  const objects = versions('ranker/plan.json', 52)
+  const rule = [{ condition: { isLive: false, daysSinceNoncurrentTime: 30, numNewerVersions: 50, matchesPrefix: ['metadata/'], matchesSuffix: ['.json'] } }]
+  const objects = versions('metadata/plan.json', 52)
   assert.equal(candidates(objects, rule, now).length, 2)
   objects[51].timeDeleted = '2026-02-10T00:00:00Z'
   assert.equal(candidates(objects, rule, now).length, 1)
-  assert.equal(candidates(versions('ranker/boards/test.json', 50), rule, now).length, 0)
+  assert.equal(candidates(versions('metadata/test.json', 50), rule, now).length, 0)
 })
 
 test('art, source archives, authoring originals, releases and live temporary uploads are protected', () => {
@@ -28,7 +28,7 @@ test('art, source archives, authoring originals, releases and live temporary upl
 test('policy validation rejects every widening of the reviewed policy', () => {
   for (const [bucket, rules] of Object.entries(POLICIES)) {
     assert.doesNotThrow(() => assertSafePolicy(bucket, rules))
-    for (const change of [rule => { rule.condition.isLive = true }, rule => { rule.condition.matchesPrefix = ['art/'] }, rule => { delete rule.condition.numNewerVersions }]) {
+    for (const change of [rule => { rule.condition.isLive = true }, rule => { rule.condition.matchesPrefix = ['art/'] }, rule => { rule.condition.daysSinceNoncurrentTime = 1 }]) {
       const changed = structuredClone(rules); change(changed[0])
       assert.throws(() => assertSafePolicy(bucket, changed))
     }

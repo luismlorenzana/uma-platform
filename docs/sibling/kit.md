@@ -27,7 +27,7 @@
 | Help button (i) with its sheet | Both | Both | uma-rpg's `HelpButton` | High | `uma-ui` | A |
 | Progress bar, with tones | Variant | uma-rpg's `Bar` (HP, MP, EXP, Limit); uma-racer's bars | uma-rpg's API, uma-racer's look | High | `uma-ui` | A |
 | Animated number | Both | uma-racer | uma-racer | High | `uma-ui` | A |
-| Time display: `useNow`, durations ("2h 05m") | Both | Both (uma-racer's D366 durations) | uma-racer's words, uma-rpg's hook | High | `uma-ui/time` | A |
+| Time display: `useNow`, durations ("2h 05m") | Both | Both (durations) | uma-racer's words, uma-rpg's hook | High | `uma-ui/time` | A |
 | Device preferences (remembered tabs, views) | Both | Both wrap `localStorage` with try/catch | Either | High | `uma-ui` | A |
 | PWA update prompt | Both | Both | Either | High | `uma-ui` | A |
 
@@ -39,7 +39,7 @@
 | Top bar: disc, tier crest, three currency chips, sync chip | Variant | Different in each | uma-racer's chips and marks | High | `uma-ui/shell` | A |
 | Bottom bar: five slots, raised centre, badges | Variant | uma-racer has it; uma-rpg has four tabs | uma-racer | High | `uma-ui/shell` | A |
 | Menu sheet: every place by page, extra rows | Variant | Both | uma-racer's "Every place" | High | `uma-ui/shell` | A |
-| Side panel (Peek) | Both | Both (copied, D363) | Either | High | `uma-ui/shell` | A |
+| Side panel (Peek) | Both | Both (copied) | Either | High | `uma-ui/shell` | A |
 | Place page frame and sticky header | Both | Both | uma-racer's `PlaceHeader` | High | `uma-ui/shell` | A |
 | Overlay routing: `?peek=`, `?sheet=`, back or replace | Both | uma-racer's `nav.ts`; uma-rpg's `navigation.ts` | uma-racer | High | `uma-ui/shell` | A |
 | Floating action pill (Collect all, Check-in) | Variant | Both | uma-racer | High | `uma-ui/shell` | A |
@@ -50,7 +50,7 @@
 | Element | Verdict | Today | Start from | Viability | Package | Phase |
 |---|---|---|---|---|---|---|
 | Phaser host: lazy load, pause under overlays, destroy | Both | Both | uma-racer's copy | High | `uma-scene` | A |
-| Hub scene: terrain, roads and lanes, buildings, ambient | Both | Both (racer D363; uma-racer added lanes and centring) | uma-racer | High | `uma-scene/hub` | A |
+| Hub scene: terrain, roads and lanes, buildings, ambient | Both | Both (uma-racer added lanes and centring) | uma-racer | High | `uma-scene/hub` | A |
 | Place registry type: id, page, kind, slots, map spot, building frame | Variant | Both (the same shape) | uma-racer's `domain/hub` | High | `uma-scene/hub` (types); places stay in each game | A |
 | Page config: tile page, palette, props | Variant | Both | uma-racer's palettes file | High | `uma-scene/hub` | A |
 | Place buttons: pill, pips, progress rings, counters, Ready | Both | Both | Either, merged | High | `uma-scene/hub` | A |

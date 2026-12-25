@@ -1,4 +1,4 @@
-// uma-racer's `ui/Panel` (P48).
+// uma-racer's `ui/Panel`.
 import type { HTMLAttributes, ReactNode } from 'react'
 
 /** Ordinary content surface: a panel, hairline, one radius. */

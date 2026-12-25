@@ -1,4 +1,4 @@
-// `pnpm release:publish -- --portraits-only` and/or `--illustrations-only` (uma-farm F75 and F84; P170, P176): a release
+// `pnpm release:publish -- --portraits-only` and/or `--illustrations-only` (uma-farm F75 and F84): a release
 // that is the published `latest` plus the local release's per-character families (`pnpm portraits:pack`,
 // `pnpm illustrations:pack`). Every file of `latest` is carried byte for byte except its art index, which is replaced by
 // the same index with each family's map merged in; the sets never change. Earlier characters stay unless a newer pack
