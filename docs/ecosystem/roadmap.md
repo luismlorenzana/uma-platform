@@ -205,7 +205,7 @@ Each launch packet lists the whole bar.
    owner's word or eye, and label that issue `owner`.
 10. **New work is a new issue** in the repo it lands in, with a wave, a track, a game and a size, linked from this page.
 11. **One lane each.** A code session never takes a `lane:story` packet and never writes in uma-story or uma-canon. The
-    story lane never writes code.
+    story lane never writes the games' code; each book's own kit and gates, in uma-story, are its own.
 
 ### On every machine
 

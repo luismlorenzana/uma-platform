@@ -27,7 +27,7 @@
 
 | Who | Works in | Does | Never |
 |---|---|---|---|
-| **ChatGPT,** one thread per lane: a book, or the golden stories | `uma-story/books/<game>/` and `uma-story/golden/<game>/`, through packets | Plans a packet, writes it, runs the gate, hands it back and pushes | Accepts its own work; writes code, the canon, or anything on GitHub |
+| **ChatGPT,** one thread per lane: a book, or the golden stories | `uma-story/books/<game>/` and `uma-story/golden/<game>/`, through packets | Plans a packet, writes it, runs the gate, hands it back and pushes; keeps each book's own kit and gates | Accepts its own work; writes the games' code, the canon, or anything on GitHub |
 | **Uma Story Review** (Claude), opened in `uma-story` | The packets' handbacks and reviews | Reviews every handback, accepts it or names the blockers, pins accepted states, and keeps the `lane:story` issues current by path and count | Writes the story, the code or the canon |
 | **Uma Story Canon** (Claude), opened in uma-platform | `uma-canon`, `docs/canon`, `docs/ecosystem`, and the story home's own pages | Keeps the canon on the owner's word, and the lane's plan | A book's text |
 
