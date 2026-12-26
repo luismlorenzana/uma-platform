@@ -65,9 +65,9 @@
     { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story/books/cyberpunk", "why": "As above, for Cyberpunk" }
   ],
   "sites": [
-    { "url": "https://uma-farm.web.app", "what": "Uma Farm: a placeholder until launch", "health": null },
-    { "url": "https://uma-quest.web.app", "what": "Uma Quest: a placeholder until launch", "health": null },
-    { "url": "https://uma-cyberpunk.web.app", "what": "Uma Cyberpunk: a placeholder until launch", "health": null },
+    { "url": "https://uma-farm.web.app", "what": "Uma Farm: the placeholder until M1's stop, then live at each milestone's stop", "health": null },
+    { "url": "https://uma-quest.web.app", "what": "Uma Quest: the placeholder until M1's stop, then live at each milestone's stop", "health": null },
+    { "url": "https://uma-cyberpunk.web.app", "what": "Uma Cyberpunk: the placeholder until M1's stop, then live at each milestone's stop", "health": null },
     { "url": "https://uma-platform.web.app", "what": "The Uma Platform app: the tiles below", "health": "https://uma-platform.web.app/api/health" },
     { "url": "https://uma-platform.web.app/character-art", "what": "Uma Character Art", "health": null },
     { "url": "https://uma-platform.web.app/enemy-art", "what": "Uma Enemy Art", "health": null },

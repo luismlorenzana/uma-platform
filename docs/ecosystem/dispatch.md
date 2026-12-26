@@ -11,7 +11,7 @@
   owner, the canon and story pulled, and the read guard installed.
 - **Take a packet** in the roadmap's [current milestone](roadmap.md#milestones-where-every-session-stops) whose needs are
   closed, say so on the issue before starting, work on a branch named for it, and close it with your pull request. When
-  the milestone has nothing left for you, stop and report.
+  the milestone has nothing left for you, stop and report. uma-platform's session keeps going in the waves' order.
 - **Two lanes.** Code sessions take every packet except those labelled `lane:story`. The story lane, on the story
   machine, takes those: ChatGPT writes, and a Claude review session accepts ([below](#two-lanes-code-and-story)).
 - **Code sessions read the canon and the story; they never edit them.** Pull both before work. A canon question goes to

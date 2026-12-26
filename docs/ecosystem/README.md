@@ -40,9 +40,9 @@
   STORY   book session plans and packets ─► ChatGPT writes ─► gate ─► accepted ─► packs ─► game bucket
   ART     brief ─► ChatGPT draws ─► the owner approves the exact picture ─► publisher ─► platform bucket / master data
   DATA    importer ─► candidate ─► read-back ─► latest ─► every game
-  CODE    branch ─► pull request ─► CI ─► a merge to main deploys (each game's placeholder, until launch)
+  CODE    branch ─► pull request ─► CI ─► a merge to main deploys (each game: staging; production at a milestone's stop)
 
-  THE GAMES   uma-farm · uma-quest · uma-cyberpunk   offline until launch; each new game reads its packs,
+  THE GAMES   uma-farm · uma-quest · uma-cyberpunk   live at each milestone's stop; each new game reads its packs,
               its art and master data through its own signed-in API, and pins what a save started with
 ```
 
