@@ -306,11 +306,15 @@ menu's button on it, and `menu` adds your places to that menu ([how](../../packa
 The shell reads your fight ahead of time, from her first chapter on, and keeps the scene on screen until it's ready. So
 `battle.load` may be called before anybody fights, and only once.
 
+**A place you walk** is uma-stage's `PlaceView`, in a screen you load on demand. The place is data in your repo: its kit, ground,
+buildings, doors and spots, checked by `parsePlace` and `placesProblems` in your tests. Life says who's where, you hand her in by id,
+and her name comes from the pack ([how](../../packages/stage/README.md#a-place-you-walk-0120)).
+
 | Rule | Why |
 |---|---|
 | **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the game already loads lands in its first load, which stays under 180 KB |
 | **`load` every screen on demand** | The same |
-| **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does, and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
+| **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does (`PlaceView` is at home in it), and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
 | **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
 
 ## Where content is served

@@ -5,6 +5,7 @@
 import { CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type Camera, type Object3D, type PointLight } from 'three'
 import { embers, shafts, stepEmbers, WIND } from './atmos.js'
 import { batchStatic } from './batch.js'
+import { disposeTree } from './dispose.js'
 import { disposeFigure, lookFigure, stepFigure, type CastSpot, type LookSprite } from './figures.js'
 import type { LookKit } from './kit.js'
 import {
@@ -222,19 +223,4 @@ export function buildSquare(kit: LookKit, cast: readonly { sprite: LookSprite; s
     },
     dispose() { for (const f of figures) disposeFigure(f); disposeTree(root) },
   }
-}
-
-/** Frees the scene's own geometries, materials and textures (the kit's are freed with the kit). */
-export function disposeTree(root: Object3D): void {
-  root.traverse((o) => {
-    const m = o as Mesh
-    if (!m.isMesh && !(o as { isPoints?: boolean }).isPoints) return
-    if (m.userData.figure || m.userData.kit) return
-    m.geometry?.dispose()
-    for (const mat of (Array.isArray(m.material) ? m.material : [m.material]) as MeshStandardMaterial[]) {
-      if (!mat || mat.userData.original) continue
-      mat.map?.dispose()
-      mat.dispose()
-    }
-  })
 }

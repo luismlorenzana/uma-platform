@@ -11,7 +11,8 @@ import { disposeFigure, lookFigure, stepFigure, type CastSpot, type LookSprite }
 import type { LookKit } from './kit.js'
 import { box, BRICK, cylinder, drift, flame, hangingLamp, pixelTex, PLANKS, SACK, seeded, solid, STAVES, stepDrift, stepFire } from './props.js'
 import { CAMERA_LABELS, type CameraPreset, type LookScene, type SceneLight } from './scene.js'
-import { disposeTree, STOREY } from './town.js'
+import { disposeTree } from './dispose.js'
+import { STOREY } from './town.js'
 
 const W = 14, D = 10, H = 2 * STOREY
 

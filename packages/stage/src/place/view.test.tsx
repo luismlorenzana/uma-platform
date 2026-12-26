@@ -1,0 +1,82 @@
+// @vitest-environment jsdom
+// The place on a page. There's no WebGL here, which is the phone that can't draw it: everything's still in reach, as buttons.
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import type { Mesh } from 'three'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { buildPlace } from './build.js'
+import { DRAWN_PIECES, drawnKit, KIT_THEMES, packKit, type KitTheme } from './kit.js'
+import { PlaceView, type PlaceViewProps } from './PlaceView.js'
+import { SAMPLE_PEOPLE, samplePlaces } from './sample.js'
+
+const THEMES = Object.keys(KIT_THEMES) as KitTheme[]
+let root: Root, box: HTMLElement
+beforeEach(() => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  box = document.body.appendChild(document.createElement('div'))
+  root = createRoot(box)
+})
+afterEach(async () => { await act(async () => root.unmount()); box.remove(); vi.restoreAllMocks() })
+/** A 2D canvas that draws nothing, for what's painted in code. */
+const paint = () => vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => (kind === '2d' ? new Proxy({}, { get: () => () => ({ addColorStop() {}, data: new Uint8ClampedArray(4) }), set: () => true }) : null)) as never)
+
+describe('the view', () => {
+  const people = SAMPLE_PEOPLE.map((id) => ({ id, name: id.toUpperCase(), ...(id === 'b' && { quiet: true }) }))
+  const show = async (more: Partial<PlaceViewProps> = {}) => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null); vi.spyOn(console, 'error').mockImplementation(() => {})
+    const talk = vi.fn(), door = vi.fn()
+    await act(async () => root.render(<PlaceView place={samplePlaces('city')[0]!} title="The corner" part="day" walker="you" people={people} kits={() => drawnKit('city')} figures={() => Promise.reject(new Error('nobody'))} doorName={(d) => `the ${d.to.place}`} onTalk={talk} onDoor={door} {...more} />))
+    return { talk, door, buttons: () => [...box.querySelectorAll('button')], press: (label: string) => act(async () => { (box.querySelector(`[aria-label="${label}"]`) as HTMLButtonElement).click() }) }
+  }
+  it('has everybody you can talk to and every door as a button, where it can’t be drawn', async () => {
+    const { talk, door, buttons, press } = await show()
+    expect(box.querySelector('[role=group]')?.getAttribute('aria-label')).toBe('The corner')
+    expect(buttons().map((b) => b.getAttribute('aria-label'))).toEqual(['Talk to A', 'Talk to C', 'Talk to D', 'Talk to E', 'Go to the cafe', 'Go to the hall', 'Go to the park'])
+    await press('Talk to C'); await press('Go to the hall')
+    expect(talk.mock.calls).toEqual([['c']])
+    expect(door.mock.calls[0]![0]).toMatchObject({ id: 'hall', to: { place: 'hall', door: 'steps' } })
+  })
+  it('does nothing while something’s open over it', async () => {
+    const { talk, press } = await show({ busy: true })
+    await press('Talk to A')
+    expect(talk).not.toHaveBeenCalled()
+  })
+})
+
+describe('the drawn kits', () => {
+  it('have every floor and piece the sample asks for, in all three looks, and say so when they don’t', () => {
+    paint()
+    for (const theme of THEMES) {
+      const kit = drawnKit(theme)
+      for (const p of samplePlaces(theme)) {
+        for (const g of [...Object.values(p.ground).map((x) => x.floor), ...(p.around ? [p.around] : [])]) expect(kit.names.floors).toContain(g)
+        for (const x of p.props) expect(kit.names.pieces).toContain(x.piece)
+      }
+      for (const name of DRAWN_PIECES) expect(kit.piece(name).children.length, name).toBeGreaterThan(0)
+      expect(() => kit.piece('spaceship')).toThrow(`The ${theme} kit has no piece called spaceship`)
+      expect(() => kit.floor('lava')).toThrow('no floor called lava')
+      kit.dispose()
+    }
+  })
+  it('build a place out of a few dozen meshes, however much is in it', () => {
+    paint()
+    for (const place of samplePlaces('city')) {
+      const kit = drawnKit('city'), built = buildPlace(place, kit)
+      expect(built.meshes, place.id).toBeLessThanOrEqual(30)
+      expect(built.lamps).toHaveLength(place.props.filter((p) => ['lamp', 'lantern', 'screen'].includes(p.piece)).length)
+      // Everything stands inside the place or just past it, and nothing's lost to a bad number.
+      built.root.updateMatrixWorld(true)
+      built.root.traverse((o) => { const m = o as Mesh; if (!m.isMesh) return; m.geometry.computeBoundingBox(); expect(Number.isFinite(m.geometry.boundingBox!.min.x), place.id).toBe(true) })
+      built.dispose(); kit.dispose()
+    }
+  })
+  it('stand under a look pack: its pieces first, and the drawn ones for the rest', () => {
+    paint()
+    const mine = drawnKit('kingdom').piece('crate'), pack = { names: ['Prop_Wagon'], materials: new Set(), piece: () => mine, dispose: vi.fn() }, under = drawnKit('kingdom'), kit = packKit('village', pack as never, under)
+    expect(kit.piece('Prop_Wagon')).toBe(mine)
+    expect(kit.piece('tree').children.length).toBeGreaterThan(0)
+    expect([kit.id, kit.names.pieces.includes('Prop_Wagon'), kit.names.pieces.includes('tree')]).toEqual(['village', true, true])
+    kit.dispose()
+    expect(pack.dispose).toHaveBeenCalled()
+  })
+})

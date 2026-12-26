@@ -1,5 +1,14 @@
 # @luismlorenzana/uma-stage
 
+## 0.12.0
+
+### Minor Changes
+
+- - **A place you walk, at `/place`.** A place is data: its kit, ground, buildings, props, doors and spots. `PlaceView` plays it: tap to walk, round what's in the way, talk to whoever's there, go through doors, with the camera following and the light of the part of the day. `parsePlace` and `placesProblems` (in `/formats` too, with no three.js) say where one is wrong.
+  - **Kits drawn in code,** `drawnKit('city' | 'kingdom' | 'ship')`, so no place waits for art. `packKit` puts a look pack over one.
+  - **A budget for a mid-range phone,** `PLACE_BUDGET`, and a stage that draws less by itself when the phone can't keep up.
+  - `/look` has `SceneStage`, the core `LookStage` runs on, for a scene of your own without the slice's. `LookStage` is as it was.
+
 ## 0.11.0
 
 ### Minor Changes
