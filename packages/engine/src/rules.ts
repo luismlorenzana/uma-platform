@@ -51,14 +51,18 @@ export interface Applied<S> { state: S; events?: GameEvent[] }
 export interface Module<S = unknown, C extends Command = Command> {
   /** Its slice's name and its commands' first word: `story`, `life`, `rpg`. */
   id: string
-  /** Raise it when a stored slice needs changing, and say how in `upgrade`. */
+  /** Raise it by one when a stored slice needs changing, and say how in `upgrade`. */
   version: number
   start(world: World): S
   /** The next state, or {@link refuse}. */
   apply(state: S, command: C, world: World): Applied<S>
   /** Something another module did. Can't refuse. */
   hear?(state: S, event: GameEvent, world: World): S
-  upgrade?(state: unknown, from: number): S
+  /**
+   * A stored slice, from version `from` to the one after it and no further. A save three versions behind goes through three
+   * of these, so a new version only ever adds a step, and never touches the ones before it.
+   */
+  upgrade?(state: unknown, from: number): unknown
   /** Two commands in a row that one can stand for, such as moving on a line. Null keeps both. */
   squash?(last: C, next: C): C | null
   /** A few words for the save's card, such as `Spring 12`. Shown on Continue, and when two devices differ. */

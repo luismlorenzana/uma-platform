@@ -23,6 +23,20 @@ export class SaveTrouble extends Error {
   }
 }
 
+/** One format of a save to the next. It only knows those two. */
+export type FormatStep = (row: Record<string, unknown>) => Record<string, unknown>
+/** `FORMATS[0]` takes a save from format 1 to 2, and so on. Add a step here when `Save` itself changes, never when a slice does. */
+const FORMATS: readonly FormatStep[] = []
+
+/** A stored save in today's format, one step at a time. */
+export function inFormat(row: Record<string, unknown>, steps: readonly FormatStep[] = FORMATS): Record<string, unknown> {
+  const from = row.schema
+  if (typeof from !== 'number' || !Number.isSafeInteger(from) || from < 1) throw new SaveTrouble("This save can't be read.", 'damaged')
+  if (from > steps.length + 1) throw new SaveTrouble(NEWER, 'newer')
+  return steps.slice(from - 1).reduce((now, step, i) => ({ ...step(now), schema: from + i + 1 }), row)
+}
+const NEWER = 'This save was made by a newer version of the game. Update to open it.'
+
 /** Entries kept before the oldest are folded into the checkpoint. */
 export const JOURNAL_LIMIT = 200
 
@@ -99,16 +113,22 @@ export function createRules(game: Game, list: readonly Module<any, any>[]): Rule
       }
       return { ...save, checkpoint, journal, seq, state, savedAt: at }
     },
-    open(save) {
+    open(stored) {
+      const save = inFormat(stored as unknown as Record<string, unknown>) as unknown as Save, moved = save !== stored
       const newer = modules.some((m) => (save.rules[m.id] ?? 0) > m.version)
-      if (newer) throw new SaveTrouble('This save was made by a newer version of the game. Update to open it.', 'newer')
+      if (newer) throw new SaveTrouble(NEWER, 'newer')
       const missing = modules.filter((m) => save.rules[m.id] === undefined)
       const older = modules.filter((m) => save.rules[m.id] !== undefined && save.rules[m.id]! < m.version)
-      if (!missing.length && !older.length) return { save, changed: false }
+      if (!missing.length && !older.length) return { save, changed: moved }
       let state = save.state
       for (const m of older) {
         if (!m.upgrade) throw new SaveTrouble(`"${m.id}" changed without saying how old saves follow.`, 'damaged')
-        state = { ...state, [m.id]: m.upgrade(state[m.id], save.rules[m.id]!) }
+        let slice = state[m.id]
+        try { for (let from = save.rules[m.id]!; from < m.version; from++) slice = m.upgrade(slice, from) } catch (error) {
+          console.error(`Upgrading "${m.id}":`, error)
+          throw new SaveTrouble("This save couldn't be brought up to date. It's still here, just as it was.", 'damaged')
+        }
+        state = { ...state, [m.id]: slice }
       }
       state = fresh(save, save.savedAt, save.seq, state, missing)
       // Old commands belong to old rules, so the journal starts again from here.
@@ -127,8 +147,9 @@ const whole = (v: unknown): v is number => typeof v === 'number' && Number.isSaf
 
 /** Checks a save's outside. Its inside belongs to the modules. The server and every device use this same check. */
 export function parseSave(value: unknown, game: Game, owner: string): Save {
-  const row = value as Partial<Save> | null
-  if (!plain(row) || row.schema !== 1 || !isGame(row.game)) throw new SaveTrouble("This save can't be read.", 'damaged')
+  if (!plain(value)) throw new SaveTrouble("This save can't be read.", 'damaged')
+  const row = inFormat(value) as Partial<Save>
+  if (!isGame(row.game)) throw new SaveTrouble("This save can't be read.", 'damaged')
   if (row.game !== game || row.family !== saveFamily(game) || row.owner !== owner) throw new SaveTrouble('This save belongs to another account or another game.', 'elsewhere')
   const pins = row.packs as Partial<PackPins> | undefined
   const refs = [pins?.standIn, ...(pins?.authored ? [pins.authored] : [])]
@@ -138,6 +159,7 @@ export function parseSave(value: unknown, game: Game, owner: string): Save {
     refs.some((r) => typeof r?.release !== 'string' || !hex.test(r.sha256 ?? '')) || !plain(row.rules) || !Object.values(row.rules).every(whole) ||
     !plain(row.checkpoint) || !whole(row.checkpoint.seq) || !plain(row.checkpoint.state) || !plain(row.state) ||
     !Array.isArray(row.journal) || !row.journal.every(entry) || (row.journal.at(-1)?.seq ?? row.checkpoint.seq) !== row.seq ||
+    (row.device !== undefined && (typeof row.device !== 'string' || row.device.length > 64)) ||
     (row.where !== undefined && (typeof row.where !== 'string' || row.where.length > 300))) throw new SaveTrouble("This save can't be read.", 'damaged')
   return row as Save
 }

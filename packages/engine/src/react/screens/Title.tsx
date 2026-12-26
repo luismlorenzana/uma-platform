@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { SaveCopies } from './Saves.js'
+import { SaveCopies, SaveFiles } from './Saves.js'
 import { SettingsRows, Sheet } from '../Presenter.js'
 import { Picture } from '../picture.js'
 import { ago } from '../road.js'
 import { useGame } from '../context.js'
 
-const CLOUD = { off: 'Saved on this device', saving: 'Saving online…', saved: 'Saved online', offline: 'Offline. Saved on this device', ask: 'Two saves differ' } as const
+const CLOUD = { off: 'Saved on this device', saving: 'Saving online…', saved: 'Saved online', offline: 'Offline. Saved on this device', ask: 'Two saves differ', newer: 'Update the game to save online. Saved on this device' } as const
 
 export default function Title() {
   const { config, view, save, session, go, state, sound } = useGame()
@@ -13,6 +13,7 @@ export default function Title() {
   const scene = state<{ run?: unknown }>('story')?.run
   const tell = save && session.tell()
   useEffect(() => { sound.music('music/title'); return () => sound.music(undefined) }, [sound])
+  useEffect(() => { void session.sync() }, [session])
   const start = () => { sound.play('ui/choose'); go('new') }
   return (
     <section className="ue-title">
@@ -29,7 +30,7 @@ export default function Title() {
         </div>
       </nav>
       {view.ready && save && <p className="ue-cloud" data-state={view.cloud}>{CLOUD[view.cloud]}</p>}
-      {open === 'settings' && <Sheet title="Settings" onClose={() => setOpen(undefined)}><SettingsRows /></Sheet>}
+      {open === 'settings' && <Sheet title="Settings" onClose={() => setOpen(undefined)}><SettingsRows /><SaveFiles onOpen={() => setOpen(undefined)} /></Sheet>}
       {open === 'saves' && <Sheet title="Saves" onClose={() => setOpen(undefined)}><SaveCopies onOpen={() => setOpen(undefined)} /></Sheet>}
       {open === 'over' && <Sheet title="Start a new game?" onClose={() => setOpen(undefined)}>
         <p>{save?.player.name}’s game is kept under Saves, and you can go back to it.</p>

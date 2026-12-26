@@ -13,6 +13,7 @@ export interface Entry { seq: number; at: number; command: Command }
  * replayed, undone and checked.
  */
 export interface Save {
+  /** The format of everything here but `state`, whose slices have versions of their own in `rules`. */
   schema: 1
   game: Game
   /** Which line of saves this is. One of another family is never read as this one. */
@@ -31,6 +32,8 @@ export interface Save {
   state: State
   /** The screen to open on Continue. */
   where?: string
+  /** The device that wrote it last, by the name it gave itself. */
+  device?: string
   savedAt: number
 }
 

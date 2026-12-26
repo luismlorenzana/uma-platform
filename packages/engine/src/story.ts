@@ -76,6 +76,20 @@ export const hasPlayed = (state: StoryState | undefined, scene: PieceId): boolea
 /** The last time a scene was played. */
 export const lastPlayed = (state: StoryState | undefined, scene: PieceId): Played | undefined => state?.played.filter((p) => p.scene === scene).at(-1)
 
+/** How far a playthrough has come, for a save's card: the scenes finished, and how many Heroines are at each tier. */
+export interface Progress { scenes: number; tiers: Partial<Record<Tier, number>>; last?: PieceId }
+export function progressOf(state: StoryState | undefined): Progress {
+  const highest = new Map<HeroineId, number>()
+  for (const { heroine, earned } of state?.played ?? []) {
+    if (!heroine) continue
+    for (const e of earned) if (e.startsWith('tier/')) highest.set(heroine, Math.max(highest.get(heroine) ?? 0, TIERS.indexOf(e.slice(5) as Tier)))
+  }
+  const tiers: Progress['tiers'] = {}
+  for (const at of highest.values()) tiers[TIERS[at]!] = (tiers[TIERS[at]!] ?? 0) + 1
+  const last = state?.run?.scene ?? state?.played.at(-1)?.scene
+  return { scenes: state?.played.length ?? 0, tiers, ...(last && { last }) }
+}
+
 /** Answers a scene's `when` from everything played so far. */
 export const askStory = (state: StoryState | undefined, heroine?: HeroineId): Ask => (question) => {
   if (question.startsWith('tier/')) {
