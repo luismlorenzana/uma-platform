@@ -9,9 +9,10 @@ import { readCanonCalendar } from './calendar.ts'
 import { homes as ours, readIfThere, type Homes } from './homes.ts'
 import type { Pictures } from './pictures.ts'
 import { readApprovals, readRegisters } from './registers.ts'
+import { readSheets, type Sheets } from './sheets.ts'
 
 export type Built = Awaited<ReturnType<typeof buildPack>>
-export interface Sources { game: Game; road: Road; registers: Registers; approved: string[]; standIn: Piece[]; authored: Piece[]; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
+export interface Sources { game: Game; road: Road; registers: Registers; approved: string[]; standIn: Piece[]; authored: Piece[]; /** How everybody fights. Its pieces are in `standIn`. */ sheets: Omit<Sheets, 'pieces'>; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
 
 /** Names for the places Life puts people in, where the Farm's register has them. A place with none reads as its id. */
 function placesFor(game: Game, homes: Homes, have: ReadonlySet<string>): Piece[] {
@@ -28,7 +29,8 @@ export function read(game: Game, homes = ours()): Sources {
   const road = loadRoadFrom(game, join(homes.story, 'golden', game)), registers = readRegisters(game, homes), approved = readApprovals(homes)
   const golden = packPieces(road, { registers, approved }), have = new Set(golden.map(({ id }) => id))
   const calendar: Piece = { id: CALENDAR_PIECE, kind: 'calendar', source: 'stand-in', data: readCanonCalendar(game, homes) }
-  return { game, road, registers, approved, standIn: [...golden, calendar, ...placesFor(game, homes, have)], authored: authoredPieces(game, homes) }
+  const { pieces: fighting, ...sheets } = readSheets(game, homes, registers)
+  return { game, road, registers, approved, sheets, standIn: [...golden, calendar, ...placesFor(game, homes, have), ...fighting], authored: authoredPieces(game, homes) }
 }
 
 export async function build({ game, standIn, authored, pictures }: Sources, previous: { standIn?: PackRef; authored?: PackRef } = {}): Promise<{ standIn: Built; authored?: Built }> {
@@ -42,8 +44,8 @@ export async function build({ game, standIn, authored, pictures }: Sources, prev
 }
 
 /** What's golden, what's authored and what isn't written, by kind and count. Never by its words. */
-export interface Counts { heroines: number; approved: number; parties: number; foes: number; authored: number; pictures: number; golden: Missing[]; unnamed: number }
-export function counts({ game, road, registers, approved, standIn, authored, pictures }: Sources): Counts {
+export interface Counts { heroines: number; approved: number; parties: number; foes: number; authored: number; pictures: number; golden: Missing[]; unnamed: number; sheets: { heroines: number; foes: number } }
+export function counts({ game, road, registers, approved, standIn, authored, pictures, sheets: { heroines, foes } }: Sources): Counts {
   const have = new Set(standIn.map(({ id }) => id)), places = MAPS[game].areas.flatMap((area) => [area.id, ...area.spots.map(({ id }) => id)])
-  return { heroines: registers.people.length, approved: approved.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, pictures: Object.keys(pictures?.index.files ?? {}).length, golden: missing(road), unnamed: places.filter((id) => !have.has(`place/${id}`)).length }
+  return { heroines: registers.people.length, approved: approved.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, pictures: Object.keys(pictures?.index.files ?? {}).length, golden: missing(road), unnamed: places.filter((id) => !have.has(`place/${id}`)).length, sheets: { heroines, foes } }
 }

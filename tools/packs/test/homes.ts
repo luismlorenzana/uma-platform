@@ -54,6 +54,12 @@ export function writeHomes(folder: string): Homes {
     const theirs = slots.filter((slot) => slot.system === system && slot.position === position)
     return { position: `${position}: in a sentence`, queen: position === 'outer' ? { name: `Foe ${system}.outer.queen`, kept: true } : { story: { name: `Foe ${system}.inner.queen` } }, generals: theirs.filter(({ rank }) => rank === 'herald').map(officer), lieutenants: theirs.filter(({ rank }) => rank === 'lieutenant').map(officer) }
   }) })) })
+  // One sheet each is enough to see them through.
+  farm('sheets.json', { sheets: { [soul(1)]: { element: 'gale', style: 'blade', part: 'striker', habit: 'held', flourish: 'finisher' } } })
+  farm('foe-sheets.json', { sheets: { 'first.outer.herald-1': { coven: 'wind', rank: 'herald', twist: 'double' } } })
+  quest('sheets.json', { sheets: { [soul(1)]: { way: 'healer', arm: 'staff', art: 'light', gift: 'a-gift', manner: 'sly', lean: 'left' } } })
+  quest('foe-sheets.json', { sheets: { 'first.outer.queen': { weak: ['axe', 'ice', 'light'], fate: 'waits', threads: [{ heroine: soul(1), kind: 'debt' }] } } })
+  cyber('sheets.json', { sheets: { [soul(1)]: { role: 'medic', stats: { speed: 5, stamina: 1, power: 3, guts: 3, wit: 3 }, habit: 'patient', signature: { shape: 'line', twist: 'mend' } } } })
   return homes
 }
 export const secret = SECRET
