@@ -1,64 +1,56 @@
 # Sessions and paths · who writes what, where
 
-> **Status: the story's home, 25 December 2026.** Four sessions: one canon session for the world all three books
-> share, and one session per book. The books live in the story home: the private `uma-story` folder beside the repos
+> **Status: the story lane, 25 December 2026.** The story is written apart from all code, on the story machine: ChatGPT
+> writes, **Uma Story Review** reviews and accepts, and the owner leaves verdicts. **Uma Story Canon** keeps the canon
+> and the story home's own pages. The books live in the story home: the private `uma-story` folder beside the repos
 > (never in git) and its one cloud copy, `gs://uma-platform-content/uma-story/`, on one layout ([authoring](authoring.md));
-> its `README.md` is the map. The creative canon is the private uma-canon workspace and its cloud copy. Platform's canon
-> tools stay in `uma-platform/docs/canon/`.
+> its `README.md` is the map and its `AUTHORING.md` the lane's plan. The creative canon is the private uma-canon
+> workspace and its cloud copy. Platform's canon tools stay in `uma-platform/docs/canon/`.
 
 ## The short answer
 
-- **Four sessions**. **Uma Story Canon** keeps the canon, the shared world-building, the structure and its
-  tools, and each book's sync list. **Uma Farm Story, Uma Quest Story and Uma Cyberpunk Story** each own one book:
-  they write its packets for ChatGPT and review what comes back.
+- **The story lane.** ChatGPT plans and writes every book and the golden stories, through packets, one thread per
+  lane. **Uma Story Review**, one Claude session on the story machine, reviews each handback against the canon, the
+  voice page and the lines, and accepts it or names the blockers. Its packets are the GitHub issues labelled
+  `lane:story`, and code sessions never take them.
+- **Uma Story Canon** keeps the canon, the shared world-building, the story home's structure and its tools.
 - **Every game's folder looks the same:** the front (`README.md`, `BOOK.json`, `CANON.md`, `canon/`), the book in
   `book/`, and everything earlier in `archives/`.
 - **One shared canon:** the private uma-canon workspace, read in the canon viewer, with one cloud copy that every session
-  pulls and pushes ([a session's copy](#a-sessions-copy-of-the-canon)). Platform's canon tools are linked beside the books as `uma-story/books/canon/`. Each book session reads its game's `CANON.md` before its next packet, and
-  asks the canon session for any change to the canon.
-- **Roles and review.** The book session owns bases, structure, gates, authoring packets, and acceptance.
-  An independent reviewer examines each new Story scope. The owner decides changes to canon and unresolved creative
-  direction. The authoring and reviewer roles can be filled by an authorized human or agent.
+  pulls and pushes ([a session's copy](#a-sessions-copy-of-the-canon)). The story lane reads each game's `CANON.md`
+  before its next packet, and asks the owner for any change to the canon.
+- **Roles and review.** The author never gives the only verdict on their own work: ChatGPT writes, Uma Story Review
+  accepts, and the owner decides the canon and unresolved creative direction.
 
-## The four sessions
+## The story lane's sessions
 
-| | Uma Story Canon | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
-|---|---|---|---|---|
-| **Owns** | uma-canon, `uma-platform/docs/canon/` and `docs/ecosystem/`, the story home's `README.md`, every game's front and `archives/README.md`, the golden stories | `uma-story/books/farm/book/` | `uma-story/books/quest/book/` | `uma-story/books/cyberpunk/book/` |
-| **Start here** | `canon/README.md`, the uma-canon pages | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | `quest/README.md`, `quest/CANON.md` | `cyberpunk/README.md`, `cyberpunk/CANON.md` |
-| **Writes** | UC calls and pages, shared world-building, standardization, the tools | Bibles, registers, kit and gates, packets, reviews, game handoffs | Same as the Farm | Same as the Farm |
-| **Never** | A book's packets, a book's text | Another book, `books/canon/` | Another book, `books/canon/` | Another book, `books/canon/` |
-| **Read it at** | http://127.0.0.1:4328 | The story viewer, http://127.0.0.1:4329/#/books/farm | http://127.0.0.1:4329/#/books/quest | http://127.0.0.1:4329/#/books/cyberpunk |
-| **The game** | All three, read only | uma-farm | uma-quest | uma-cyberpunk |
-| **Gates** | `names-check.mjs` | `book/kit/nb2-check.mjs` | `book/kit/qs1-check.mjs` | `kit/ne-check.mjs` (run from uma-cyberpunk with `node --import tsx`), `kit/rl-check.mjs`, `kit/uc43-check.mjs` |
-| **History** | The canon bucket's versions | The story bucket's versions | The story bucket's versions | The story bucket's versions |
-| **Where it stands** | One road, one release target, a home in git, and what the new editions brought in | Lanternwell's first release is installed. Story work is open again (25 December). | The local slice list is cleared. Story work is open again (25 December). | UC43 is installed. The local approval was retired. Story work is open again (25 December). |
+| | Uma Story Canon | ChatGPT, the writer | Uma Story Review |
+|---|---|---|---|
+| **Owns** | uma-canon, `uma-platform/docs/canon/` and `docs/ecosystem/`, the story home's `README.md`, `AUTHORING.md` and `AGENTS.md`, every game's front | The open packets it runs, in `uma-story/books/<game>/book/packets/` and `uma-story/golden/<game>/packets/` | Each packet's review, the receipts in `book/kit/slices/`, and "Where it stands" in `AUTHORING.md` |
+| **Start here** | `canon/README.md`, the uma-canon pages | `uma-story/AGENTS.md`, then `AUTHORING.md` | `uma-story/CLAUDE.md`, then `AUTHORING.md` |
+| **Writes** | Pages, shared world-building, standardization, the tools | Bibles, registers, kit and gates, text, handbacks | Reviews, acceptances, the lane's GitHub comments, by path and count |
+| **Never** | A book's text | Its own acceptance, code, the canon, GitHub | The story, code, the canon |
+| **Gates** | `names-check.mjs` | Each book's own (`book/kit/`), and `packages/stand-in-story/scripts/check.ts` for the golden stories | The same, to accept |
+| **History** | The canon bucket's versions | The story bucket's versions | The story bucket's versions |
 
-**The rebuild** has tracks for an atlas, the engine, the golden stories, stand-in art, relationships, and an RPG for
-each game. It paused on 22 December and picked up again on 25 December. They write no book.
-[The roadmap](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md) gives the order and links
-every issue, and a session can log a canon call when a track needs one settled (came that way).
+Code sessions, on the code machine, read the canon and the story and never write in either. The roadmap gives the
+[order](https://github.com/luismlorenzana/uma-platform/blob/main/docs/ecosystem/roadmap.md#the-story-lane-beside-every-wave)
+and links every issue.
 
 ## What's shared, and where it lives
 
 | What | Where | Who changes it |
 |---|---|---|
 | The cast, the parties, the relationships, the tiers | The roster; its handoff, read by the books' gates beside the books (`books/ranker-handoff/`) | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
-| The books and the golden stories | The story home: `uma-story/` and `gs://uma-platform-content/uma-story/`, read in the story viewer (http://127.0.0.1:4329) or Uma Story (https://uma-platform.web.app/story) | Each book's session; the golden stories, the canon session |
+| The books and the golden stories | The story home: `uma-story/` and `gs://uma-platform-content/uma-story/`, read in the story viewer (http://127.0.0.1:4329) or Uma Story (https://uma-platform.web.app/story) | The story lane: ChatGPT writes, Uma Story Review accepts |
 | The creative canon | The private uma-canon workspace: `pages/` and `games/<game>/`, kept in `gs://uma-platform-content/canon/` and read in the canon viewer (http://127.0.0.1:4328) or Uma Canon (https://uma-platform.web.app/canon) | The canon session, on the owner's word |
 | The enemy roster | `uma-canon/registers/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | The canon session; each book fills the slots by id |
 | The names | The Names page's signature lists in uma-canon; `names-check.mjs` reads them, and `--sync` keeps the copy the story checker reads, `uma-canon/registers/names.json` | The session that coins or renames a name |
 | The tools | `docs/canon/`: `build.mjs`, `roster.mjs`, `names-check.mjs`, `fronts.mjs`, `move.mjs <plan>`; `tools/canon-viewer/` and `tools/story-viewer/` (each a viewer and a sync) | The canon session; every session pulls and pushes |
 
-## Each session's sync items
+## Before every packet
 
-Before planning, writing, drawing or reviewing a packet, every Story and Art session applies the canon's [original art and story](http://127.0.0.1:4328/#/heroines/original-art-and-story) rule to the work and its creative references. Carry this rule in each brief.
-
-| Session | Its packet | What it carries |
-|---|---|---|
-| **Uma Farm Story** | Done: the re-pin (W131). Open: NB2 with Part S first | The roster: 130 to 90, factions to covens, General to Herald. Elements on every sheet; the elemental weakness battle steps; the Heroines’ relationship routes; the Relay to the Prism (with root-lore re-pinned); Spark; the player rule (no "he" in notes); the five city renames and Stillwell; the move to `farm/book/`; dates, each ending in a night, before marriage too (W10's first-kiss rule lifted), at the notch; Spark; every date night Ember, and she makes the move |
-| **Uma Quest Story** | One re-sync packet, one big run | The 40 parties (40 castles crowned, 10 held as the powers' strongholds); the roster: 250 to 90 under its own ten powers; Queen, Herald, Lieutenant; the Crownbearer and the player rule; the Crownwheel; Vow and the rank perks; the Prism (four beats, one true ending); the Silencing, the Dimmed, the Mistress titles; the bound queens; the move to `quest/book/`; `names-check.mjs` clean; the notch everywhere; dates, each ending in a night; Heroines; every date night Ember, and she makes the move |
-| **Uma Cyberpunk Story** | One sync packet | Generals to Heralds; the relationship lane; the Relay to the Prism (CN31, CN35) with four beats and a true ending; Morale over CN32's edge; Quest's words in E9 and R7; the move to `cyberpunk/book/` after the game's GH6 and GH7 import; officers become Heroines in its docs, and its game's label; dates on Free watches and shore leave, each ending in a night; the notch; every date night Ember, and she makes the move, the relationship lane's nights included |
+Before planning, writing, drawing or reviewing a packet, every story and art session applies the canon's [original art and story](http://127.0.0.1:4328/#/heroines/original-art-and-story) rule to the work and its creative references. Carry this rule in each brief.
 
 ## A session's copy of the canon
 
@@ -82,7 +74,7 @@ The same steps, with the story's own commands. Run them from uma-platform.
 | **Before work** | `sync.mjs status`, then `pull`. A pull keeps edits not pushed yet, and stops when a file changed on both sides; verdicts merge item by item |
 | **After a change** | `sync.mjs push`. It stops while the bucket has changes this folder doesn't: pull first |
 | **Read it** | The story viewer on this machine (`node tools/story-viewer/serve.mjs`, http://127.0.0.1:4329), or Uma Story anywhere, signed in (https://uma-platform.web.app/story) |
-| **Release it** | Each game's own release command, reading `uma-story/books/<game>` (the home's README lists them). Games never read the home |
+| **Release it** | The packs (uma-platform #276) compile accepted text into each game's own bucket. Games never read the home |
 | **History** | The bucket keeps every earlier version of each file, and a deleted file for seven days |
 
 ## How a change to the canon travels
@@ -92,7 +84,7 @@ The owner marks a page  →  the canon session edits the page
 →  the canon viewer shows it at once
 →  node tools/canon-viewer/sync.mjs push  →  Uma Canon shows it
 →  node docs/canon/names-check.mjs  →  node docs/canon/fronts.mjs (after a book moves)
-→  each book session pulls it (sync.mjs pull), and its next packet carries it
+→  the story lane pulls it (sync.mjs pull), and its next packet carries it
 ```
 
 ## roster notes

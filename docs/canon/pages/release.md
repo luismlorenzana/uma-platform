@@ -74,4 +74,4 @@ on all 40 parties.
 |---|---|
 | **The target and what "done" means** | This page (the canon session, on the owner's word) |
 | **The status** | Each game's session, in its issues: what's written, accepted, installed and live |
-| **Story acceptance** | Each book's session, by receipt |
+| **Story acceptance** | Uma Story Review, by receipt |

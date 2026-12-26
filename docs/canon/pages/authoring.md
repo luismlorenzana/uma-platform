@@ -103,12 +103,12 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 | **Live paths** | `farm/book/` for Lanternwell | `quest/canon/backstories.json` | `cyberpunk/book/stories/` for the Campaign Edition |
 | **Links** | None | None | `cyberpunk-edition` → `cyberpunk/book/` |
 | **Read it** | http://127.0.0.1:4329/#/books/farm | http://127.0.0.1:4329/#/books/quest | http://127.0.0.1:4329/#/books/cyberpunk |
-| **Game import** | uma-farm `pnpm lanternwell:compile-checked --source <book>` | uma-quest `pnpm stories:stage-elarion --canon --campaign <file>` | uma-cyberpunk `pnpm campaign:edition check --book <BOOK.json>` |
-| **Session** | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
+| **Game import** | The packs (uma-platform #276) | The packs | The packs |
+| **Session** | The story lane | The story lane | The story lane |
 
 ## How a book moves
 
-1. Its session picks the safe point: no ChatGPT run writing and no game import reading the book.
+1. Uma Story Review picks the safe point: no ChatGPT run writing and no game import reading the book.
 2. One plan file, run with `node docs/canon/move.mjs <plan> --dry-run`, then
    for real: the book to `books/<game>/book/`, earlier passes to `<game>/archives/`, a link where an outside reader
    still looks. The plan records every step; `--undo` puts it back.
@@ -140,8 +140,8 @@ A game can ship a closed slice of a book before ChatGPT's whole run lands. It's 
 | Step | Who | Where |
 |---|---|---|
 | **The game asks** | The game's packet (its consumer id) | A handback in the book's open packet: `packets/<packet>/handback/<slice>/` |
-| **The book reviews** | An independent reviewer checks the new scope. The book session keeps acceptance authority | Held: `packets/<packet>/review-<slice>.md` with its blockers. Accepted: a receipt |
-| **The receipt** | The book's session, with the book's slice tool | `book/kit/slices/<id>.json`: pieces and sha256s, pins, closure, conditions, the full-book status; art in `<id>-art.md` |
+| **The book reviews** | An independent reviewer checks the new scope. Uma Story Review keeps acceptance authority | Held: `packets/<packet>/review-<slice>.md` with its blockers. Accepted: a receipt |
+| **The receipt** | Uma Story Review, with the book's slice tool | `book/kit/slices/<id>.json`: pieces and sha256s, pins, closure, conditions, the full-book status; art in `<id>-art.md` |
 | **The lock** | The book's gate | Fails if an accepted piece changes; a new receipt supersedes the old |
 | **The run** | ChatGPT | Writes around the locked pieces; still one run, one review |
 | **The end** | The book's one-step acceptance | Marks every receipt `superseded`; the game moves to the whole book |

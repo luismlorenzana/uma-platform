@@ -7,10 +7,10 @@ import { join } from 'node:path'
 import { manifest, mergeReviews, parseReviews, storyAllowed, storyFiles, withVerdict } from './model.mjs'
 
 test('only the story’s own text files move, never a private one', () => {
-  for (const f of ['README.md', 'reviews.json', 'books/farm/BOOK.json', 'books/quest/book/text/heroines/soul-00000000-0000-0000-0000-000000000001.json',
+  for (const f of ['README.md', 'AUTHORING.md', 'AGENTS.md', 'reviews.json', 'books/farm/BOOK.json', 'books/quest/book/text/heroines/soul-00000000-0000-0000-0000-000000000001.json',
     'books/cyberpunk/book/kit/ne-check.mjs', 'books/farm/book/packets/NB2/work/run.log', 'golden/farm/1-opening.road', 'golden/quest/9-days.lines', 'golden/README.md',
     'reports/alignment.md']) assert.ok(storyAllowed(f), f)
-  for (const f of ['manifest.json', '.story-sync.json', 'notes.md', 'books/other/BOOK.json', 'books/farm/owner-private/a.md',
+  for (const f of ['manifest.json', '.story-sync.json', 'notes.md', 'CLAUDE.md', 'books/other/BOOK.json', 'books/farm/owner-private/a.md',
     'books/farm/book/art-private/x.json', 'books/farm/a.private.json', 'books/farm/picture.png', 'books/farm/.hidden/a.md',
     'books/farm/node_modules/x/index.mjs', 'golden/farm/../x.md', 'reports/a b.md', 'books/farm/ranker-handoff/a.json']) assert.ok(!storyAllowed(f), f)
 })

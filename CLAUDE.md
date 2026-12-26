@@ -5,8 +5,9 @@
 - `AGENTS.md` holds the shared rules. **[docs/ecosystem](docs/ecosystem/README.md) is the map** of the games, the story, the
   art, the sessions and every path; `docs/architecture.md` and `docs/ecosystem/roadmap.md` are the cross-game plan.
 - **Check your session's title** ([sessions](docs/ecosystem/sessions.md)). Uma Story Canon owns the sibling uma-canon workspace and
-  `docs/ecosystem`; Uma Farm Story, Uma Quest Story and Uma Cyberpunk Story each own one book in the sibling story home,
-  `uma-story/books/<game>/`. Any other session here works on the platform.
+  `docs/ecosystem`; the books and golden stories in the sibling story home
+  are the story lane's (`uma-story/AUTHORING.md`): ChatGPT writes and Uma Story Review accepts, on the story machine.
+  Any other session here is a code session: it reads the story and never writes in it.
 - Claude drives the roadmap across the active repos (uma-platform, uma-farm, uma-quest, uma-cyberpunk, and the two
   authoring repos). uma-rpg, uma-racer and uma-puzzle are dormant. Keep the roadmap and the ecosystem pages current when a
   phase starts or ends.

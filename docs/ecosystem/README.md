@@ -52,7 +52,7 @@
 |---|---|---|
 | **The cast, tiers, parties, relationships, enemy picks** | The [neutral roster feed](../platform-app/neutral-roster.md); mirrored at `uma-platform/content/authoring/neutral-roster/v2.json` | The owner |
 | **The shared story canon** | `uma-canon`, kept in `gs://uma-platform-content/canon/`; its tools in [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
-| **A game's story** | `uma-story/books/<game>/book/`, kept in `gs://uma-platform-content/uma-story/` | That game's story session plans and accepts; ChatGPT writes |
+| **A game's story** | `uma-story/books/<game>/book/`, kept in `gs://uma-platform-content/uma-story/` | The story lane: ChatGPT writes, Uma Story Review accepts |
 | **A game's golden roads and campaign** | `uma-story/golden/<game>/` | The canon session; every Heroine and chapter without its own released story plays them |
 | **A game's rules, screens and saves** | That game's repo | That game's sessions |
 | **Character art** | `uma-art-authoring/content/<game>/roster/` | ChatGPT draws; the owner approves |

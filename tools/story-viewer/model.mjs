@@ -1,6 +1,7 @@
 // What Uma Story is made of, for the sync, the local viewer and the API alike. The story's home is a folder,
 // ../uma-story beside this repo (not git), and its copy in the cloud, gs://uma-platform-content/uma-story/:
 //   README.md               what the home is and how to use it
+//   AUTHORING.md, AGENTS.md the story lane's plan, and the rules for ChatGPT and every agent
 //   reviews.json            the owner's verdicts, one per file: { schemaVersion: 1, items: { <path>: { status, note, updatedAt } } }
 //   books/<game>/           each game's book: BOOK.json, README.md, CANON.md, book/… and canon/ (the readers' exports)
 //   golden/<game>/          each game's golden default story, the one a Heroine plays until her own is written
@@ -14,9 +15,9 @@ export const GAMES = ['farm', 'quest', 'cyberpunk']
 export const TITLES = { farm: 'Uma Farm', quest: 'Uma Quest', cyberpunk: 'Uma Cyberpunk' }
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9._-]{0,119}'
 const TEXT = '(md|json|mjs|ts|txt|log|env|road|lines)'
-/** A story file's path: one of the home's own files, a text file inside a game's book, a game's golden story, the golden
+/** A story file's path: one of the home's own files (its README, the lane's plan, the agents' rules, the verdicts), a text file inside a game's book, a game's golden story, the golden
  * stories' shared pages (golden/README.md), or the reports. */
-export const STORY_FILE = new RegExp(`^(README\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
+export const STORY_FILE = new RegExp(`^(README\\.md|AUTHORING\\.md|AGENTS\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
 /** Never moved and never shown, wherever they are (uma-story-authoring's AGENTS.md). */
 export const PRIVATE = new Set(['owner-private', 'owner-only', 'private-variants', 'private-art-outbox', 'art-private', 'ranker-handoff', 'node_modules'])
 
