@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-server
 
+## 1.0.1
+
+### Patch Changes
+
+- The API keeps a save of any format: the game checks that when it opens, so a new format never waits for the API.
+
 ## 1.0.0
 
 ### Major Changes

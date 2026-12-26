@@ -86,7 +86,7 @@ export function TwoSaves() {
       <small>{title}</small><b>{s.player.name}</b><span>{[session.tell(s), chapters[which]].filter(Boolean).join(' · ')}</span><span>{farOf(s)}</span><small>Played {ago(s.savedAt)}</small></button>
   )
   return (
-    <Sheet title="Which game do you want to go on with?" onClose={() => {}}>
+    <Sheet title="Which game do you want to go on with?">
       <p>There are two games here, and they went different ways. The one you don’t pick is kept under Saves.</p>
       <div className="ue-two">{card('here', 'On this device', view.ask.here)}{card('there', view.ask.there.device && view.ask.there.device === view.ask.here.device ? 'Saved online before' : 'On your other device', view.ask.there)}</div>
       {failed && <p role="alert">That didn’t go through. Check your connection and pick again.</p>}

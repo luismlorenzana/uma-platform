@@ -16,7 +16,8 @@ export interface Playthrough { title: string; leftAt: number; cameBackAt: number
 export async function playOpening({ open, settle, act }: Stage, name = 'Rook'): Promise<Playthrough> {
   const all = <T extends Element>(css: string) => [...document.querySelectorAll<T>(css)]
   const labelOf = (b: Element) => b.getAttribute('aria-label') ?? b.textContent ?? ''
-  const find = (label: string) => all<HTMLButtonElement>('button').find((b) => labelOf(b).includes(label))
+  // A button that's still disabled can't be pressed yet, so it isn't there yet.
+  const find = (label: string) => all<HTMLButtonElement>('button').find((b) => !b.disabled && labelOf(b).includes(label))
   async function wait<T>(what: string, look: () => T | undefined | null | false): Promise<T> {
     for (let i = 0; i < 100; i++) { const found = look(); if (found) return found; await settle(20) }
     throw new Error(`${what} never came. On screen: ${document.body.textContent?.slice(0, 300)}`)

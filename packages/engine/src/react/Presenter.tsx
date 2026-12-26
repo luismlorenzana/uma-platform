@@ -240,11 +240,12 @@ function Log({ reading, at, say, name, onClose }: { reading: Reading; at: number
   )
 }
 
-export function Sheet({ title, onClose, wide, children }: { title: string; onClose: () => void; wide?: boolean; children: ReactNode }) {
+/** Without `onClose` it's a question that has to be answered, so there's no way to close it. */
+export function Sheet({ title, onClose, wide, children }: { title: string; onClose?: () => void; wide?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null
-    box.current?.querySelector<HTMLElement>('.ue-close')?.focus({ preventScroll: true })
+    box.current?.querySelector<HTMLElement>('.ue-close, .ue-sheet-body button')?.focus({ preventScroll: true })
     return () => from?.focus?.({ preventScroll: true })
   }, [])
   const hold = (e: React.KeyboardEvent) => {
@@ -254,9 +255,9 @@ export function Sheet({ title, onClose, wide, children }: { title: string; onClo
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last?.focus() } else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus() }
   }
   return (
-    <div className="ue-veil" onClick={(e) => { if (e.target === e.currentTarget) onClose() }}>
+    <div className="ue-veil" onClick={(e) => { if (e.target === e.currentTarget) onClose?.() }}>
       <div ref={box} className="ue-sheet" role="dialog" aria-modal aria-label={title} data-wide={wide} onKeyDown={hold}>
-        <header><h2>{title}</h2><button type="button" className="ue-close" onClick={onClose} aria-label="Close" /></header>
+        <header><h2>{title}</h2>{onClose && <button type="button" className="ue-close" onClick={onClose} aria-label="Close" />}</header>
         <div className="ue-sheet-body">{children}</div>
       </div>
     </div>

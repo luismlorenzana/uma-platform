@@ -33,18 +33,62 @@ Manage Actions access) for its CI to install it.
 
 ## How a save works
 
+A save is one envelope, the same in all three games, around the game's own state:
+
+| Field | What |
+|---|---|
+| `schema` | The envelope's format |
+| `game`, `family`, `owner`, `id` | Whose game it is, and which playthrough |
+| `savedAt`, `device` | When it was written, and by which of the player's devices |
+| `player`, `packs`, `where` | Name and pronouns, the content it plays, and the screen Continue opens |
+| `state` | **The game's own,** one slice for each module: `story`, `life`, `rpg` |
+| `rules` | The version of each slice in `state` |
+| `checkpoint`, `journal`, `seq`, `seed` | How `state` came to be, so it can be replayed and checked |
+
+### Putting your game's state in it
+
+You never read or write the save. Give an extension a `module`, and its slice is saved, sent, restored and shown with the rest:
+
+```ts
+export const rpg: Module<RpgState, RpgCommand> = {
+  id: 'rpg',                                    // its slice is state.rpg, and its commands start with rpg/
+  version: 3,
+  start: () => ({ party: [], fuel: 10 }),       // a new game, or an old save that never had it
+  apply: (state, command, world) => …,          // the next state, or refuse('…')
+  tell: (state) => `Fuel ${state.fuel}`,       // a few words for the save's card
+  upgrade: (state, from) => (from === 1 ? addFuel(state) : renameParty(state)),   // 1 to 2, then 2 to 3
+}
+```
+
+- **Changed the shape?** Raise `version` by one and add that one step to `upgrade`. A save three versions behind goes through
+  three steps in order, so earlier steps never change. Test each with a save of the version it starts from. The save from
+  before is kept, and one that can't be upgraded is left just as it was.
+- **Changed the envelope?** Add a step to `FORMATS` in `src/game.ts`. The same rule holds.
 - **A command is refused or it happens.** `rules.send(save, command, at)` gives the next save or throws a `Refusal` with words
   for the player. The old save is never touched.
 - **`state` is always `checkpoint` with `journal` played on it.** Opening needs no replay; tests check the two agree. After 200
   entries the oldest hundred fold into the checkpoint.
-- **A write names the save it was made from.** Another tab's newer one wins, and this tab opens it.
-- **New rules:** raise the module's `version` and add `upgrade`. The save from before is kept, and its journal starts again.
+
+### When it saves
+
+- **On the device, at every step.** Every command is written as it happens, so there's no save button and nothing to remember to
+  call: a scene, a part of the day and a battle are all in before the next one starts. A write is one transaction. If the tab
+  closes in the middle, the last good save is still there.
+- **Online, when the game is quiet:** soon after a scene, a day's step or a battle, at most once a minute while a scene is being
+  read, and as the player leaves the app. `session.leave()` does it now.
+- **Looked at on the title screen,** and when the game comes back to the front. A write names the save it was made from: another
+  tab's newer one wins and this tab opens it, and the server refuses a stale one.
+- **Without signing in** the owner is `GUEST`, and the game stays on the device. At the first sign-in it becomes the account's.
+- **As a file:** `session.toFile()` and `session.fromFile(text)`, on the title's Settings. The file never holds the account's id,
+  and opening one keeps the game it replaces.
 
 ## Looking at it
 
 ```bash
 pnpm --filter @luismlorenzana/uma-engine review      # http://127.0.0.1:6200/?game=farm, quest or cyberpunk
 ```
+
+Once a game has begun, `&saves=two` gives it another device's game to choose between.
 
 In a game's checkout, start its API and web app. To try a stand-in turning into the written scene:
 

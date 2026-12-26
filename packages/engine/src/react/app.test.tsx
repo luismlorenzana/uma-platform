@@ -4,7 +4,7 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
-import { buildPack, checkPieces, GAMES, memoryFiles, type Game, type Piece, type StoryState } from '../index.js'
+import { buildPack, checkPieces, GAMES, memoryFiles, type Game, type CloudSave, type Piece, type StoryState } from '../index.js'
 import { GameDatabase, openStore } from '../device/index.js'
 import { samplePack, samplePieces, SAMPLES } from '../sample.js'
 import { frameLayout, GameApp, useGame, type Extension, type GameWords } from './index.js'
@@ -22,7 +22,7 @@ let root: Root | undefined
 afterEach(async () => { await act(async () => { root?.unmount() }); root = undefined; document.body.innerHTML = '' })
 
 let n = 0
-async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at = '/', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined } = {}) {
+async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at = '/', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined, cloud = false } = {}) {
   await act(async () => { root?.unmount() })
   const box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
@@ -30,7 +30,7 @@ async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at 
   await db.notes.put({ key: 'settings', value: { text: 'whole', still: true } })
   await act(async () => {
     root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/*', element: createElement(GameApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read }, ...(sound !== undefined && { sound }),
-      open: { db, cloud: false, files: { read: memoryFiles(files), picture: async (p) => p } } }) }))))
+      open: { db, cloud, files: { read: memoryFiles(files), picture: async (p) => p } } }) }))))
   })
   await settle()
   return db
@@ -273,6 +273,59 @@ describe('the shell', () => {
     await press('New game'); await type('   ')
     expect(button('That’s me').disabled).toBe(true)
     expect(await openStore(db, 'me').load()).toBeUndefined()
+  })
+})
+
+describe('two games that went different ways', () => {
+  /** A server that already has another device's game on it. */
+  async function twoGames() {
+    const db = new GameDatabase('farm', `app-${n++}`)
+    await open('farm', { db }); await begin('farm')
+    const mine = (await openStore(db, 'me').load())!.save
+    let online: CloudSave = { revision: 7, device: 'tablet', save: { ...mine, id: 'save-tablet', device: 'tablet', player: { name: 'Wren', pronouns: 'they' } } }
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit = {}) => {
+      if (init.method === 'PUT') {
+        const next = JSON.parse(String(init.body)) as CloudSave
+        if (next.revision !== online.revision) return new Response('{}', { status: 409 })
+        online = { ...next, revision: online.revision + 1 }
+      }
+      return new Response(JSON.stringify(online))
+    }))
+    await open('farm', { db, cloud: true }); await settle(20)
+    return { db, online: () => online }
+  }
+  afterEach(() => { vi.unstubAllGlobals() })
+  it('shows both, with how far each has come, and keeps the one not picked', async () => {
+    const { db, online } = await twoGames()
+    const cards = [...document.querySelectorAll('.ue-two button')].map((b) => b.textContent ?? '')
+    expect(cards).toHaveLength(2)
+    expect(document.querySelector('.ue-close')).toBeNull()
+    expect(cards[0]).toMatch(/On this device.*Rook.*0 scenes finished.*Played/)
+    expect(cards[1]).toMatch(/On your other device.*Wren.*0 scenes finished.*Played/)
+    for (const card of cards) expect(card).toContain(SAMPLES.farm.met.title)
+    await press('On your other device', 20)
+    expect(document.querySelector('.ue-two')).toBeNull()
+    expect((await openStore(db, 'me').load())!.save.player.name).toBe('Wren')
+    expect(await openStore(db, 'me').copies()).toMatchObject([{ why: 'other-device', save: { player: { name: 'Rook' } } }])
+  })
+  it('sends this one over the other when it’s the pick, and keeps the other here', async () => {
+    const { db, online } = await twoGames()
+    await press('On this device', 20)
+    expect(online().save!.player.name).toBe('Rook')
+    expect(await openStore(db, 'me').copies()).toMatchObject([{ why: 'other-device', save: { player: { name: 'Wren' } } }])
+  })
+  it('goes online as the game is put away, and not at every line', async () => {
+    const { db, online } = await twoGames()
+    await press('On this device', 20)
+    const sent = online().save!.seq
+    await press('Continue'); await press('Next', 20)
+    const here = (await openStore(db, 'me').load())!.save.seq
+    expect(here).toBeGreaterThan(sent)
+    expect(online().save!.seq).toBe(sent)
+    const seen = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+    document.dispatchEvent(new Event('visibilitychange')); await settle(20)
+    seen.mockRestore()
+    expect(online().save!.seq).toBe(here)
   })
 })
 

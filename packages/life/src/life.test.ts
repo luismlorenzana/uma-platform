@@ -306,7 +306,7 @@ describe('her road', () => {
   it('upgrades a previous cast restriction without losing the bond', () => {
     const prior = game('farm', { 'actor-0': DATING }).state()
     const old = { ...prior, cast: { ...prior.cast, 'actor-0': { ...prior.cast['actor-0'], held: true } } }
-    const upgraded = life.upgrade!(old, 2)
+    const upgraded = life.upgrade!(old, 2) as LifeState
     expect(upgraded.day).toBe(prior.day)
     expect(upgraded.cast['actor-0']?.courtshipRestricted).toBe(true)
     expect(bondOf(upgraded, 'actor-0').tier).toBe('trusted')
@@ -507,7 +507,7 @@ describe('what Life hears', () => {
   })
   it('opens a save from 0.1.0 where it was', () => {
     const old = { day: 9, part: 'second', visitsLeft: 1, bonds: { 'actor-0': { tier: 'trusted', bar: 55 } }, toTalkAbout: [] }
-    expect(life.upgrade!(old, 1)).toMatchObject({ day: 9, part: 'second', bonds: { 'actor-0': { tier: 'trusted', bar: 55, steps: 5 } } })
+    expect(life.upgrade!(life.upgrade!(old, 1), 2)).toMatchObject({ day: 9, part: 'second', bonds: { 'actor-0': { tier: 'trusted', bar: 55, steps: 5 } } })
   })
   it('refuses a cast it can’t trust', () => {
     expect(() => go(at(), { type: 'life/cast', cast: { 'Not An Id': {} } })).toThrow(/read/)
