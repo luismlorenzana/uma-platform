@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NAME_LIMIT, playerName, PRONOUNS, type Pronouns } from '../../player.js'
 import { useGame } from '../context.js'
 import { Picture } from '../picture.js'
@@ -12,7 +12,7 @@ export default function NewGame() {
   const [trouble, setTrouble] = useState('')
   const [busy, setBusy] = useState(false), [asking, setAsking] = useState(false)
   // Anybody whose story's released can be the first. With only one, there's nothing to ask.
-  const choice = library.released(), parties = useMemo(() => [...new Set(choice.map((id) => person(id)?.party))], [choice, person])
+  const choice = library.released()
   const good = playerName(name)
   useEffect(() => { sound.music('music/title'); return () => sound.music(undefined) }, [sound])
 
@@ -32,10 +32,10 @@ export default function NewGame() {
     setBusy(false)
   }
   if (asking) return (
-    <section className="ue-pick ue-first" aria-busy={busy || undefined}>
+    <section className="ue-pick" aria-busy={busy || undefined}>
       <header><button type="button" className="ue-button" onClick={() => setAsking(false)}>Back</button><h2>{config.words.askHeroine}</h2></header>
       {trouble && <p role="alert">{trouble}</p>}
-      {parties.map((party) => <div key={party ?? 'none'} className="ue-cards">{choice.filter((id) => person(id)?.party === party).map((id) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={workOf(person, id)} onPick={() => { void begin(id) }} />)}</div>)}
+      <div className="ue-cards">{choice.map((id, i) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={workOf(person, id)} next={i > 0 && person(id)?.party !== person(choice[i - 1]!)?.party} onPick={() => { void begin(id) }} />)}</div>
     </section>
   )
   return (
@@ -55,7 +55,7 @@ export default function NewGame() {
 }
 
 /** Her picture is read only once her card is near the screen: a full roster is 200 of them. */
-export function HeroineCard({ id, name, work, onPick }: { id: string; name: string; work?: string; onPick: () => void }) {
+export function HeroineCard({ id, name, work, next, onPick }: { id: string; name: string; work?: string; /** The first of another party. */ next?: boolean; onPick: () => void }) {
   const box = useRef<HTMLButtonElement>(null)
   const [near, setNear] = useState(typeof IntersectionObserver === 'undefined')
   useEffect(() => {
@@ -64,5 +64,5 @@ export function HeroineCard({ id, name, work, onPick }: { id: string; name: stri
     seen.observe(box.current)
     return () => seen.disconnect()
   }, [near])
-  return <button ref={box} type="button" className="ue-card" onClick={onPick}>{near && <Picture slot={{ kind: 'portrait', subject: id }} />}<span><b>{name}</b>{work && <small className="ue-work">{work}</small>}</span></button>
+  return <button ref={box} type="button" className="ue-card" data-next={next || undefined} onClick={onPick}>{near && <Picture slot={{ kind: 'portrait', subject: id }} />}<span><b>{name}</b>{work && <small className="ue-work">{work}</small>}</span></button>
 }

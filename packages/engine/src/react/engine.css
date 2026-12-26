@@ -195,8 +195,7 @@
 .ue-home-side nav { display: grid; gap: .5em; min-height: 0; overflow: auto; padding: .2em; }
 .ue-journal { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fill, minmax(17em, 1fr)); gap: .6em; align-content: start; }
 .ue-journal button { width: 100%; display: flex; align-items: center; gap: .8em; min-height: 60px; padding: .4em !important; text-align: left; background: rgb(from var(--ue-ink) r g b / .06) !important; border: 1px solid var(--ue-panel-edge) !important; border-radius: var(--ue-round); }
-.ue-first { overflow: auto; }
-.ue-first .ue-cards { flex: none; overflow: visible; margin-bottom: .9em; }
+.ue-cards > [data-next] { margin-left: 1.6em; }
 .ue-journal button[data-fresh] { border-color: var(--ue-accent) !important; }
 .ue-journal q { quotes: none; font-size: .92em; line-height: 1.35; text-wrap: pretty; }
 .ue-root .ue-threads { display: grid; gap: .3em; margin: 0 0 .8em; padding: .1em 0 .1em .9em; border-left: 3px solid var(--ue-accent); }

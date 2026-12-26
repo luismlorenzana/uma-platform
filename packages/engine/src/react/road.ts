@@ -16,7 +16,7 @@ export async function openingOf(library: Library, wanted?: PieceId, her?: Heroin
     const piece = await written(wanted), whose = piece?.heroine ?? her ?? /^heroine\/([^/]+)\//.exec(wanted)?.[1]
     if (piece) return { scene: wanted, ...(whose && { heroine: whose }) }
   }
-  for (const heroine of her ? [her] : library.released().slice(0, 5)) for (const name of FIRST) if (await written(`heroine/${heroine}/${name}`)) return { scene: `heroine/${heroine}/${name}`, heroine }
+  for (const heroine of her ? [her] : (library.released().length ? library.released() : heroinesOf(library)).slice(0, 5)) for (const name of FIRST) if (await written(`heroine/${heroine}/${name}`)) return { scene: `heroine/${heroine}/${name}`, heroine }
   return undefined
 }
 

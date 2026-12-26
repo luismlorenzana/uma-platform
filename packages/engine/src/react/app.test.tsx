@@ -92,7 +92,8 @@ describe.each(GAMES)('%s', (game) => {
     expect(text()).toContain('You two have met')
     await press('You two have met')
     expect(text()).toContain(SAMPLES[game].friend1.title)
-    expect(text()).toContain('Stand-in story')
+    // Which story it is isn't the player's to wonder about.
+    expect(text()).not.toContain('Stand-in story')
     const save = (await openStore(db, 'me').load())!.save
     expect(save).toMatchObject({ game, family: `${game}-v1`, player: { name: 'Rook', pronouns: 'she' } })
     expect((save.state.story as StoryState).played).toHaveLength(1)
@@ -346,6 +347,33 @@ describe('the menu, the settings and what the app adds', () => {
     await press('When I tap'); await press('Back')
     await press('Next with her')
     expect(button('Skip').disabled).toBe(true)
+  })
+  it('asks who comes first when more than one story is released, and runs the game’s first scene into hers', async () => {
+    const who = (id: string, party: number): Piece => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id.toUpperCase(), party, work: `the ${id} works` } })
+    const scene = (id: string, title: string, her?: string): Piece => ({ id, kind: 'scene', source: 'stand-in', ...(her && { heroine: her }), data: { title, place: 'here', cast: her ? [her] : [], steps: [{ narrate: `${title}.` }] } }) as Piece
+    const pieces = [who('mara', 2), who('ines', 1), who('noa', 7), { id: 'release/parties', kind: 'release', source: 'stand-in', data: { parties: [1, 2] } } as Piece, scene('story/first-day', 'You arrive'),
+      ...['mara', 'ines', 'noa'].flatMap((id) => [scene(`heroine/${id}/opening-1`, `${id} one`, id), scene(`heroine/${id}/opening-2`, `${id} two`, id)])]
+    const { files } = await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces }), title = () => document.querySelector('.ue-scene')?.getAttribute('aria-label')
+    await open('farm', { files, opening: 'story/first-day' })
+    await begin('farm')
+    // In the order their parties join, and nobody whose story isn't out.
+    expect([...document.querySelectorAll('.ue-cards button')].map((b) => b.textContent)).toEqual(['INESthe ines works', 'MARAthe mara works'])
+    await press('Back'); await press('That’s me'); await press('MARA')
+    expect(title()).toBe('You arrive')
+    await press('Next'); await settle(30); expect(title()).toBe('mara one')
+    await press('Next'); await settle(30); expect(title()).toBe('mara two')
+  })
+  it('marks a golden story for a developer, and never for a player', async () => {
+    window.history.replaceState(null, '', '?dev=1')
+    const db = await toTheDay()
+    expect(text()).toContain('Stand-in story')
+    window.history.replaceState(null, '', '/')
+    await open('farm', { db, at: '/home' })
+    expect(text()).toContain('Stand-in story')
+    window.history.replaceState(null, '', '?dev=0')
+    await open('farm', { db, at: '/home' })
+    expect(text()).not.toContain('Stand-in story')
+    window.history.replaceState(null, '', '/')
   })
   it('closes the door on a night, writes it in the journal, offers a talk, and says her perk in her own words', async () => {
     const her = { kind: 'scene', source: 'stand-in', heroine: 'mara' } as const, scene = (id: string, title: string, steps: Piece<'scene'>['data']['steps'], more: object = {}): Piece => ({ id, ...her, data: { title, place: 'here', cast: ['mara'], steps, ...more } })

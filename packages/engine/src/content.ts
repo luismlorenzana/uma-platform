@@ -149,7 +149,7 @@ export interface Library {
   place(id: PlaceId): Promise<Place | undefined>
   /** Everyone who can be met. Known once {@link Library.meet} has read the names. */
   heroines(): readonly HeroineId[]
-  /** Who a new game may start with: the released parties' women, or everyone when the pack doesn't say. Known with {@link Library.heroines}. */
+  /** Who a new game may start with: the released parties' women. Empty when the pack doesn't say. Known with {@link Library.heroines}. */
   released(): readonly HeroineId[]
   /** Courtship requires a reviewed identity in the current pack. */
   restrictsCourtship(heroine: HeroineId): boolean
@@ -243,14 +243,14 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
 
   const withRoads = new Set(layers.flatMap((l) => Object.keys(l.pack.parts).flatMap((n) => split(n)?.who ?? [])))
   let met: readonly HeroineId[] = [...withRoads].sort()
-  let approved = new Set<HeroineId>(), first: readonly HeroineId[] | undefined
+  let approved = new Set<HeroineId>(), first: readonly HeroineId[] = []
   return {
     layers, find, list,
     versions: async (id) => (await restricted(id) ? [] : await Promise.all(sources(id).map((look) => look().catch(() => undefined)))).filter((p): p is Piece => !!p),
     person: async (id) => (await find(personPiece(id), 'person'))?.data,
     place: async (id) => (await find(placePiece(id), 'place'))?.data,
     heroines: () => met,
-    released: () => first ?? met,
+    released: () => first,
     restrictsCourtship: (heroine) => heroine !== ANYONE && !approved.has(heroine),
     meet: async () => {
       const all = new Set(withRoads)
@@ -265,11 +265,9 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
       // A pack with a road and nobody to walk it is still worth trying.
       met = all.size ? [...all].sort() : lends ? [ANYONE] : []
       const out = (await find(RELEASE_PIECE, 'release').catch(() => undefined))?.data.parties
-      if (!out) { first = undefined; return }
+      if (!out) { first = []; return }
       const theirs = await Promise.all(met.map(async (id) => [id, (await find(personPiece(id), 'person').catch(() => undefined))?.data.party ?? Infinity] as const))
-      const free = theirs.filter(([, party]) => out.includes(party)).sort(([, a], [, b]) => a - b).map(([id]) => id)
-      // A list that names nobody here would leave nobody to start with.
-      first = free.length ? free : undefined
+      first = theirs.filter(([, party]) => out.includes(party)).sort(([, a], [, b]) => a - b).map(([id]) => id)
     },
   }
 }
