@@ -16,8 +16,7 @@ them runs in CI, which has no golden folder: the repo's `pnpm build` skips this 
 | `node packages/stand-in-story/scripts/check.ts [game] [--whole]` | The road is whole, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met. Then what isn't written yet, by kind and count. With `--whole`, a gap there fails too |
 | `node packages/stand-in-story/scripts/read.ts` | The reading page, http://127.0.0.1:6400: **Play** steps through a scene the way a game would, **Read** shows a whole road with every branch |
 | `node packages/stand-in-story/scripts/build.ts --out <folder>` | Checks, then writes one pack a game into `<folder>/<game>/`, in the layout of a release ([contracts](../../docs/ecosystem/contracts.md#where-content-is-served)). Copy it into a game's git-ignored `content/packs/` to play it. Private output: never commit it |
-| `node packages/stand-in-story/scripts/publish.ts [game] [--dry-run]` | Builds, then publishes each game's golden pack to the folder its `/next` reads in its private bucket: `gs://uma-farm-content/next/`, `gs://uma-quest-content/next/`, `gs://uma-platform-content/campaign/cyberpunk/next/`. The pointer goes last. Run it after changing a golden road |
-| `… --names`, `… --roster` | Also includes the private roster's shared scenes, or personalizes them with party members' names. Private output |
+| `node packages/stand-in-story/scripts/build.ts --names`, or `--roster` | Also includes the private roster's shared scenes, or personalizes them with party members' names. Private output |
 | `node packages/stand-in-story/scripts/shares.ts <game>` | Which scenes carry the most narration |
 
 ## What's here
