@@ -32,21 +32,27 @@ for account in "${DEPLOY_SA}" "${PREVIEW_SA}"; do
   done
 done
 
-# --- 2. GitHub's way in: main for the deployer, and this repo's own pull requests for the previews. A fork's token has neither. ---
-FLAGS=(
-  --location=global --workload-identity-pool="${POOL}" --display-name="${SITE}" --issuer-uri="https://token.actions.githubusercontent.com"
-  --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref,attribute.door=assertion.repository + ':' + (assertion.ref == 'refs/heads/main' ? 'main' : assertion.event_name)"
-  --attribute-condition="assertion.repository == '${REPOSITORY}' && (assertion.ref == 'refs/heads/main' || assertion.event_name == 'pull_request')"
-)
-if gcloud iam workload-identity-pools providers describe "${PROVIDER}" --location=global --workload-identity-pool="${POOL}" >/dev/null 2>&1; then
-  gcloud iam workload-identity-pools providers update-oidc "${PROVIDER}" "${FLAGS[@]}" >/dev/null; say "way in ${PROVIDER} exists"
-else gcloud iam workload-identity-pools providers create-oidc "${PROVIDER}" "${FLAGS[@]}" >/dev/null; say "created way in ${PROVIDER}"; fi
+# --- 2. GitHub's two ways in, which never meet: main's is the deployer's, and this repo's own pull requests have one for previews. ---
+# One that's there is left exactly as it is. A grant holds for the whole pool, whichever way somebody came in, so what the deployer
+# trusts (attribute.repository) is something the previews' way in must never give out. A fork's token gets through neither.
+way_in() {
+  if gcloud iam workload-identity-pools providers describe "$1" --location=global --workload-identity-pool="${POOL}" >/dev/null 2>&1; then say "way in $1 exists"
+  else
+    gcloud iam workload-identity-pools providers create-oidc "$1" --location=global --workload-identity-pool="${POOL}" --display-name="$1" \
+      --issuer-uri="https://token.actions.githubusercontent.com" --attribute-mapping="$2" --attribute-condition="$3" >/dev/null
+    say "created way in $1"
+  fi
+}
 may_be() {
   gcloud iam service-accounts add-iam-policy-binding "$1" --role="roles/iam.workloadIdentityUser" \
-    --member="principalSet://iam.googleapis.com/${POOL_NAME}/attribute.door/${REPOSITORY}:$2" >/dev/null
+    --member="principalSet://iam.googleapis.com/${POOL_NAME}/$2/${REPOSITORY}" >/dev/null
 }
-may_be "${DEPLOY_SA}" main
-may_be "${PREVIEW_SA}" pull_request
+way_in "${PROVIDER}" "google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
+  "assertion.repository == '${REPOSITORY}' && assertion.ref == 'refs/heads/main'"
+way_in "${PROVIDER}-previews" "google.subject=assertion.sub,attribute.preview=assertion.repository" \
+  "assertion.repository == '${REPOSITORY}' && assertion.event_name == 'pull_request'"
+may_be "${DEPLOY_SA}" attribute.repository
+may_be "${PREVIEW_SA}" attribute.preview
 say "main deploys as ${DEPLOY_SA%%@*}, and a pull request previews as ${PREVIEW_SA%%@*}"
 
 # --- 3. The site, the web app and sign-in's domain ---------------------------------------------------------------------
@@ -67,5 +73,6 @@ else say "sign-in knows ${SITE}.web.app"; fi
 echo
 echo "WIF_PROVIDER=${POOL_NAME}/providers/${PROVIDER}"
 echo "DEPLOY_SA=${DEPLOY_SA}"
+echo "PREVIEW_WIF_PROVIDER=${POOL_NAME}/providers/${PROVIDER}-previews"
 echo "PREVIEW_SA=${PREVIEW_SA}"
 echo "STAGING_ENABLED=true"
