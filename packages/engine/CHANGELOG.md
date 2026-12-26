@@ -1,5 +1,20 @@
 # @luismlorenzana/uma-engine
 
+## 1.6.0
+
+### Minor Changes
+
+- The scene player is whole.
+
+  - **Skip stops at the first line that hasn't been read,** in any playing of the scene, and it's the default. Settings can let it run to the next answer.
+  - **`{ door: true }`** closes a night at the threshold. Nothing past it is ever shown.
+  - **`{ note, thread }`** writes in the journal, which now says what's next and marks her ending.
+  - **Talks:** a scene with `opens` waits in the menu with a mark, and `useChats()` offers it at a place.
+  - **A new tier's card** has her perk line in her own words.
+  - **Answers always fit,** clear of the toolbar, at every text size on a small phone.
+
+  `Presenter` needs `maySkip`.
+
 ## 1.5.0
 
 ### Minor Changes

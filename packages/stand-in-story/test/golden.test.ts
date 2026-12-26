@@ -75,6 +75,21 @@ describe.each(GAMES)('an invented %s', (game) => {
     expect(all(3)).not.toMatch(/actor-7-|under-7|"(ally1|sister|lieutenant2?|herald)"|\{(party|home|sisterparty|lieutenant|herald)\}/)
     expect(chapters.get(`pair/3/${id}`)!.foes).toContain('under-5')
   })
+  it('writes a chapter in the journal as it ends, and opens a talk with each one', () => {
+    for (const [id, { steps, journal, thread }] of chapters) {
+      const last = (byId.get(steps.at(-1)!.scene)!.data as Scene).steps
+      expect(last.at(-1), id).toEqual({ note: journal, thread })
+      for (const { scene } of steps.slice(0, -1)) expect(JSON.stringify(byId.get(scene)!.data), scene).not.toContain('"note"')
+    }
+    const party = CHAPTERS[game].filter(({ per }) => per === 'party').map(({ id }) => `party/3/${id}`), opens = (kind: string, n: number) => (byId.get(`party/3/chat/${kind}/${n}`)!.data as Scene).opens
+    expect(opens('two', 1)).toEqual({ after: [party[0]] })
+    expect(opens('five', 1)).toEqual({ after: [party[1]] })
+    if (game === 'farm') expect(opens('lamp', 2)).toEqual({ after: [party[1]], at: 'lamp' })
+  })
+  it('closes the door on every night, and on nothing else', () => {
+    const road = roadFor(loadRoadFrom(game, join(folder, game))), shut = road.filter(({ kind, data }) => kind === 'scene' && (data as Scene).steps.some((step) => 'door' in step)).map(({ id }) => id.replace('heroine/anyone/', ''))
+    expect(shut).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `date/${n}/night`))
+  })
   it('reaches an end down every branch of every chapter and chat', () => {
     let ends = 0
     const play = (scene: Scene, answers: Answers) => {
@@ -147,6 +162,11 @@ describe('what the checker says about the new kinds', () => {
     expect(rules(replace('campaign/chapters.road', /(?<=# chapter\/strike\/hook \|[^\n]+\n)/, 'Her Spark is low.\n'), 'chapter/strike/hook')).toContain('bar')
     expect(rules(replace('world/lines.road', 'foe: ', ''), 'foe/lieutenant/talk/1')).toContain('line')
     expect(rules(replace('world/lines.road', /(?<=# street\/1 \|[^\n]+\n)/, 'Ask {ally1}. '), 'street/1')).toContain('cast')
+  })
+  it('nothing is written past a door, or behind one that isn’t a night’s', () => {
+    expect(rules(replace('1-road.road', /(?<=# date\/1\/night \|[^\n]+\n)/, 'It is late.\n@door\n'), 'date/1/night')).toContain('door')
+    expect(rules(replace('1-road.road', /(?<=# met \|[^\n]+\n)/, '@door\n'), 'met')).toContain('door')
+    expect(rules(replace('1-road.road', '@earn tier/met', '@earn tier/met\n@note It went {well}.'), 'met')).toContain('token')
   })
   it('a way is one of the six', () => { expect(() => rules(replace('1-road.road', '[listen]', '[shout]'), '')).toThrow('no way called "shout"') })
 })

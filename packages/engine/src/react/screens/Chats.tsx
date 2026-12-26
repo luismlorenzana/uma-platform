@@ -31,7 +31,7 @@ export default function Chats() {
         return (
           <li key={chat.id}><button type="button" data-fresh={chat.fresh || undefined} onClick={() => { void play(chat) }}>
             {chat.cast[0] && <Picture slot={{ kind: 'expression', subject: chat.cast[0] }} />}
-            <span><b>{chat.title}</b><small>{[who.length > 3 ? `${who[0]} and the others` : who.join(' and '), chat.fresh ? 'New' : 'Heard'].filter(Boolean).join(' · ')}</small></span>
+            <span><b>{chat.title}</b><small>{[who.length > 3 ? `${who[0]} and the others` : [who.slice(0, -1).join(', '), who.at(-1)].filter(Boolean).join(' and '), chat.fresh ? 'New' : 'Heard'].filter(Boolean).join(' · ')}</small></span>
           </button></li>)
       })}</ul>
     </section>

@@ -105,6 +105,9 @@ export function Presenter({ reading, at, title, heroine, words, mode, maySkip, o
       {door && <div className="ue-door" role="img" aria-label="The door closes"><i /><i /></div>}
       {!waiting && <button ref={tap} type="button" className="ue-tap" onClick={advance} aria-label={door || typing.done ? 'Next' : 'Show the whole line'} />}
 
+      {/* The answers sit on the line, and the line gives way when both don't fit. */}
+      <div className="ue-foot">
+      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); buzz('choose'); onAnswer(id) }} />}
       {!fighting && !door && (
         <div className="ue-box" data-kind={shown.kind} data-side={speaker ? sideOf(stage, speaker) : undefined} style={plate(person(speaker ?? '')?.colour)}>
           {shown.who && <div className="ue-name">{shown.who}{shown.kind === 'thought' && <small> · thinking</small>}</div>}
@@ -113,7 +116,7 @@ export function Presenter({ reading, at, title, heroine, words, mode, maySkip, o
           {!waiting && <span className="ue-more" data-on={typing.done || undefined} aria-hidden />}
         </div>
       )}
-      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); buzz('choose'); onAnswer(id) }} />}
+      </div>
       {fighting && battle?.(beat.encounter, !!beat.canLose)}
 
       <div className="ue-tools" role="toolbar" aria-label="Scene">

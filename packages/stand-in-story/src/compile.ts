@@ -63,7 +63,10 @@ export function roadFor(road: Road, temper?: Voiced): Piece[] {
     } else if (id.startsWith('perk/') || id.startsWith('battle/')) {
       const [line] = scene(id).steps
       out.push(piece(id, 'line', line as Piece<'line'>['data']))
-    } else out.push(piece(id, 'scene', id === 'ending' ? scene(id, [{ earn: 'ending' }]) : { ...scene(id), ...(id.endsWith('/night') && { time: 'night' }) }))
+    } else if (id.endsWith('/night')) {
+      // Every night ends at the threshold. The morning is a scene of its own.
+      out.push(piece(id, 'scene', { ...scene(id, byId.get(id)!.steps.some((step) => 'door' in step) ? [] : [{ door: true }]), time: 'night' }))
+    } else out.push(piece(id, 'scene', scene(id, id === 'ending' ? [{ earn: 'ending' }] : [])))
   }
   if (!temper) for (const { id, data } of road.days?.tells ?? []) out.push(piece(id, 'tell', data))
   return out
