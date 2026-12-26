@@ -69,7 +69,8 @@ maintains the hosted readers and the master-data release pipeline.
 
 ## Develop
 
-Node 22 and pnpm 10 (`corepack enable`).
+Node 22 (22.18 or later) and pnpm 10 (`corepack enable`). `pnpm run doctor` checks the whole machine, and says how to fix
+whatever is missing.
 
 ```bash
 pnpm install

@@ -1,4 +1,5 @@
 // Dev only: SVGs side by side as a PNG. draw.ts out.png <what> [game]
+import { fileURLToPath } from 'node:url'
 import { createRequire } from 'node:module'
 import { readdirSync } from 'node:fs'
 import { MOODS, LOOKS, type Game } from '../src/ids.js'
@@ -11,7 +12,7 @@ import { fx, FX_KINDS } from '../src/draw/fx.js'
 import { map } from '../src/draw/map.js'
 import { splash } from '../src/draw/splash.js'
 import { expression, portrait } from '../src/draw/portrait.js'
-const root = new URL('../../../node_modules/.pnpm/', import.meta.url), dir = readdirSync(root).find((d) => d.startsWith('sharp@0.35'))!, sharp = createRequire(import.meta.url)(new URL(`${dir}/node_modules/sharp`, root).pathname)
+const root = new URL('../../../node_modules/.pnpm/', import.meta.url), dir = readdirSync(root).find((d) => d.startsWith('sharp@0.35'))!, sharp = createRequire(import.meta.url)(fileURLToPath(new URL(`${dir}/node_modules/sharp`, root)))
 const [, , out, what, game = 'farm', scale = '1', extra = ''] = process.argv as [string, string, string, Game, string, string]
 const sitter = (id: string, look: (typeof LOOKS)[number], mood: (typeof MOODS)[number], g: Game = game) => { const d = dress(g, look); return { game: g, person: personOf(id), outfit: d.outfit, mood, traits: d.wings ? { wings: d.wings } : {} } }
 let pics: string[] = [], cols = 4

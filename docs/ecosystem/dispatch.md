@@ -7,7 +7,7 @@
 
 - **A packet is a GitHub issue** with a goal, what to build, a "done when" and what it needs. The roadmap gives the order
   and the lanes that run side by side.
-- **Set a machine up once:** the eight Uma folders side by side, Node 22.18 or later, pnpm, `gh` and gcloud signed in as the
+- **Set a machine up once:** the eight Uma folders side by side, Node 22 (22.18 or later), pnpm, `gh` and gcloud signed in as the
   owner, the canon and story pulled, and the read guard installed.
 - **Take a packet** whose needs are closed, say so on the issue before starting, work on a branch named for it, and close it
   with your pull request.
@@ -28,8 +28,10 @@
    mkdir uma-canon uma-story                                                     # not git: pulled from the cloud below
    ```
 
-2. **Tools:** Node 22.18 or later (TypeScript type stripping needs it), pnpm through `corepack enable`, and `gh auth login`
-   as the owner. The shared packages install from GitHub Packages:
+2. **Tools:** Node 22, at 22.18 or later: TypeScript type stripping needs it, CI runs that line, and some tests fail on a
+   newer major. Each repo's `.nvmrc` names it, for nvm or fnm. Without either, pnpm brings its own, a command at a time:
+   `pnpm --config.use-node-version=22.24.0 run test`. Then pnpm through `corepack enable`, and `gh auth login` as the
+   owner. The shared packages install from GitHub Packages:
 
    ```sh
    cd uma-platform && NODE_AUTH_TOKEN=$(gh auth token) pnpm install --frozen-lockfile
@@ -56,8 +58,8 @@
 5. **The read guard,** into all eight folders: `node tools/claude-guard/install.mjs`, then `--check` to confirm. Start
    every session inside one of the eight folders, so its guard runs.
 
-6. **Check:** once [#272](https://github.com/luismlorenzana/uma-platform/issues/272) lands, `pnpm doctor` in uma-platform checks all of the above and names anything missing.
-   Until then, `pnpm test` in uma-platform and in the game repo you'll work in must pass.
+6. **Check:** `pnpm run doctor` in uma-platform checks all of the above and says how to fix whatever is missing. (`pnpm
+   doctor` alone is pnpm's own command.) Then `pnpm test` in uma-platform and in the game repo you'll work in must pass.
 
 ## Taking a packet
 
