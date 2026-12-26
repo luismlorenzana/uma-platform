@@ -22,7 +22,9 @@ export type Beat = { /** Played once as this beat arrives. */ sounds?: SoundSlot
   | { kind: 'narrate'; line: string; stage: Stage }
   | { kind: 'choice'; id: string; prompt?: string; options: Pick<Option, 'id' | 'label' | 'tone'>[]; picked?: string; stage: Stage }
   /** `canLose` when the scene has something to say about losing. Otherwise the player tries again. */
-  | { kind: 'battle'; encounter: string; canLose?: true; outcome?: 'won' | 'lost'; stage: Stage })
+  | { kind: 'battle'; encounter: string; canLose?: true; outcome?: 'won' | 'lost'; stage: Stage }
+  /** The door closes. It's always the last beat. */
+  | { kind: 'door'; stage: Stage })
 
 export interface Reading {
   /** Every beat up to the first unanswered one, which is last. */
@@ -33,7 +35,10 @@ export interface Reading {
   earned: Earned[]
   /** What it asked outside the scene, and was told. A replay is given the same, so it plays as it did. */
   asked: Record<string, string>
+  /** The journal's line, given these answers. */
+  note?: Note
 }
+export interface Note { line: string; thread?: string }
 
 export const battleAnswer = (encounter: string): string => `battle:${encounter}`
 
@@ -46,7 +51,7 @@ export function readScene(scene: Scene, answers: Answers, her?: CastId, ask: Ask
   const earned: Earned[] = []
   const asked: Record<string, string> = {}
   const who = (id: CastId) => (id === 'her' ? her ?? scene.cast[0] ?? id : id)
-  let once: SoundSlot[] = []
+  let once: SoundSlot[] = [], note: Note | undefined, closed = false
   const add = (beat: Beat) => { beats.push(once.length ? { ...beat, sounds: once } : beat); once = [] }
   let stage: Stage = { place: scene.place, ...(scene.time && { time: scene.time }), show: null, cast: [] }
   const looks = new Map<CastId, Look>()
@@ -72,6 +77,8 @@ export function readScene(scene: Scene, answers: Answers, her?: CastId, ask: Ask
 
   function walk(steps: readonly Step[]): boolean {
     for (const step of steps) {
+      // Past the door, a scene only gives. Whatever else was written there is never shown.
+      if (closed && !('earn' in step || 'note' in step || 'when' in step)) continue
       if ('say' in step) {
         const id = who(step.say)
         place(id, undefined, step.mood ?? 'neutral')
@@ -103,16 +110,29 @@ export function readScene(scene: Scene, answers: Answers, her?: CastId, ask: Ask
         else once.push(step.sound)
       }
       else if ('earn' in step) { if (!earned.includes(step.earn)) earned.push(step.earn) }
+      else if ('note' in step) note = { line: step.note, ...(step.thread && { thread: step.thread }) }
+      else if ('door' in step) { add({ kind: 'door', stage: { ...stage, show: null, cast: [] } }); closed = true }
     }
     return true
   }
   const whole = walk(scene.steps)
-  return { beats, whole, earned: whole ? earned : [], asked }
+  return { beats, whole, earned: whole ? earned : [], asked, ...(whole && note && { note }) }
 }
 
-/** Where Skip lands: the next thing that needs the player, or the last beat. */
-export function skipTo({ beats }: Reading, at: number): number {
-  const next = beats.findIndex((b, i) => i > at && ((b.kind === 'choice' && !b.picked) || (b.kind === 'battle' && !b.outcome)))
+/** What somebody says, or the world does, as one thing that can have been read. A choice, a fight and a door are never passed over as read. */
+export const lineKey = (beat: Beat): string | undefined => (beat.kind === 'say' ? `${beat.who}: ${beat.line}` : beat.kind === 'narrate' ? beat.line : undefined)
+
+/**
+ * Where Skip lands: the next thing that needs the player, or the last beat. Given what's been read, it also stops at the
+ * first line that hasn't been.
+ */
+export function skipTo({ beats }: Reading, at: number, read?: ReadonlySet<string>): number {
+  const next = beats.findIndex((b, i) => {
+    if (i <= at) return false
+    if ((b.kind === 'choice' && !b.picked) || (b.kind === 'battle' && !b.outcome) || b.kind === 'door') return true
+    const line = lineKey(b)
+    return !!read && line !== undefined && !read.has(line)
+  })
   return next < 0 ? Math.max(at, beats.length - 1) : next
 }
 
@@ -186,6 +206,13 @@ export function checkScene(piece: PieceId, scene: Scene, known?: { cast?: (id: C
       else if ('place' in step) atPlace(at, step.place)
       else if ('sound' in step) { if (step.sound !== 'quiet' && !isSoundSlot(step.sound)) bad(at, `"${String(step.sound)}" is not a sound`) }
       else if ('earn' in step) { if (!EARNED.test(step.earn)) bad(at, `"${step.earn}" is not something a scene can give`) }
+      else if ('note' in step) { line(at, step.note); if (step.thread !== undefined) line(at, step.thread) }
+      else if ('door' in step) {
+        // Nothing past the threshold is written, so nothing can be shown by mistake.
+        const after = (steps as Step[]).slice(i + 1).find((s) => s && !('earn' in s || 'note' in s))
+        if (after) bad(at, 'closes the door, and the scene goes on after it')
+        if (path !== 'steps') bad(at, 'closes the door inside a branch: it ends the whole scene')
+      }
       else bad(at, 'is not a step this version knows')
     })
     return spoken

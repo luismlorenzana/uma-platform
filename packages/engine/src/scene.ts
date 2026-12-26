@@ -30,6 +30,16 @@ export type Step =
   | { battle: string; won?: Step[]; lost?: Step[] }
   /** Counted when the scene ends, and only if this step was reached. */
   | { earn: Earned }
+  /**
+   * A line for the journal, once the scene ends, and one thread home: what's next, in the story's own words. The last one
+   * reached is the one that's written.
+   */
+  | { note: string; thread?: string }
+  /**
+   * The night closes at the threshold. It fades here, and nothing after it is ever shown: only what the scene gives. The
+   * morning is a scene of its own.
+   */
+  | { door: true }
 
 export interface Option { id: string; label: string; then?: Step[]; tone?: 'warm' | 'steady' | 'wry' }
 
@@ -43,6 +53,8 @@ export interface Scene {
   /** What she wears, when the scene decides. Otherwise the game's season does. */
   look?: Look
   steps: Step[]
+  /** A short talk that waits until it's wanted. It opens once everything in `after` is done, in the menu and at a place. */
+  opens?: { after: PieceId[]; at?: PlaceId }
 }
 
 /** One line in her voice: a perk, a greeting, a battle cry. */

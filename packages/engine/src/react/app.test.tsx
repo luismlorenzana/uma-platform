@@ -51,6 +51,8 @@ const type = async (value: string) => act(async () => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 })
 const line = () => document.querySelector('.ue-hear')?.textContent ?? ''
+/** Through lines nobody's read yet, to the choice. */
+const toChoice = async () => { for (let i = 0; i < 20 && !document.querySelector('.ue-choices'); i++) await press('Next') }
 const begin = async (_game: Game) => {
   await press('New game'); await type('Rook'); await press('She / her'); await press('That’s me')
 }
@@ -70,8 +72,9 @@ describe.each(GAMES)('%s', (game) => {
     const first = line()
     await press('Next')
     expect(line()).not.toBe(first)
-    // Up to the choice, and no further.
-    await press('Skip')
+    // None of it's been read, so there's nothing to skip.
+    expect(button('Skip').disabled).toBe(true)
+    await toChoice()
     expect(document.querySelectorAll('.ue-choices button')).toHaveLength(2)
     expect(button('Skip').disabled).toBe(true)
 
@@ -116,7 +119,7 @@ describe('the shell', () => {
     await press('Continue')
     // Still the scene that was being played.
     expect(document.querySelector('.ue-scene')?.getAttribute('aria-label')).toBe(SAMPLES.farm.met.title)
-    await press('Skip'); await settle(340)
+    await toChoice(); await settle(340)
     await press('Hold the lantern')
     for (let i = 0; i < 20 && document.querySelector('.ue-scene'); i++) await press('Next')
     await press('You two have met')
@@ -308,7 +311,7 @@ describe('the menu, the settings and what the app adds', () => {
   /** Through her first scene, to the day. */
   const toTheDay = async (o: Parameters<typeof open>[1] = {}, game: Game = 'farm') => {
     const db = await open(game, o)
-    await begin(game); await press('Skip'); await settle(340)
+    await begin(game); await toChoice(); await settle(340)
     await press((document.querySelector('.ue-choices button') as HTMLButtonElement).textContent!)
     for (let i = 0; i < 20 && document.querySelector('.ue-scene'); i++) await press('Next')
     await press('You two have met')
@@ -335,7 +338,7 @@ describe('the menu, the settings and what the app adds', () => {
     const db = await toTheDay()
     await press('Menu'); await press('Settings')
     expect(document.querySelector('.ue-frame')?.getAttribute('data-size')).toBe('normal')
-    await press('Largest'); await press('By themselves'); await press('Only scenes I’ve played')
+    await press('Largest'); await press('By themselves'); await press('Only what I’ve read')
     expect(document.querySelector('.ue-frame')?.getAttribute('data-size')).toBe('largest')
     expect((await db.notes.get('settings'))?.value).toMatchObject({ size: 'largest', auto: true, skip: 'read' })
     // Nothing here can buzz, and sound is parked, so neither has a switch.
@@ -343,6 +346,36 @@ describe('the menu, the settings and what the app adds', () => {
     await press('When I tap'); await press('Back')
     await press('Next with her')
     expect(button('Skip').disabled).toBe(true)
+  })
+  it('closes the door on a night, writes it in the journal, offers a talk, and says her perk in her own words', async () => {
+    const her = { kind: 'scene', source: 'stand-in', heroine: 'mara' } as const, scene = (id: string, title: string, steps: Piece<'scene'>['data']['steps'], more: object = {}): Piece => ({ id, ...her, data: { title, place: 'here', cast: ['mara'], steps, ...more } })
+    const pieces: Piece[] = [
+      { id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara', party: 1 } }, { id: 'person/ines', kind: 'person', source: 'stand-in', data: { name: 'Ines', party: 1 } },
+      { id: 'heroine/mara/perk/friend', kind: 'line', source: 'stand-in', heroine: 'mara', data: { say: 'her', line: 'Behind me, {name}. *Always.*' } },
+      scene('heroine/mara/opening-1', 'Late', [{ say: 'her', line: 'Come in, then.' }, { door: true }, { earn: 'tier/friend' }, { note: '{her} left the light on.', thread: 'She’ll want it back, {name}.' }]),
+      { ...scene('party/1/chat/two/1', 'About the soup', [{ say: 'mara', line: 'It was soup.' }, { say: 'ines', line: 'It was not.' }], { cast: ['mara', 'ines'], opens: { after: ['heroine/mara/opening-1'] } }), heroine: undefined } as unknown as Piece,
+    ]
+    const { files } = await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces })
+    await open('farm', { files })
+    await begin('farm')
+    expect(line()).toBe('Mara: Come in, then.')
+    await press('Next')
+    // Nothing on screen but the door: no line, no log, nobody.
+    expect(document.querySelector('.ue-door')?.getAttribute('aria-label')).toBe('The door closes')
+    expect([document.querySelector('.ue-box'), document.querySelector('.ue-figure:not([data-out])')]).toEqual([null, null])
+    await press('Next'); await settle(30)
+    expect(text()).toContain('“Behind me, Rook. Always.”')
+    await press('Friends'); await press('Menu')
+    expect(places()).toEqual(['Journal', 'Talks', 'Settings', 'Title'])
+    expect(button('Talks, 1 new')).toBeTruthy()
+    await press('Journal')
+    expect(document.querySelector('.ue-threads')?.textContent).toBe('She’ll want it back, Rook.')
+    expect(document.querySelector('.ue-journal q')?.textContent).toBe('Mara left the light on.')
+    await press('Back'); await press('Talks')
+    expect(text()).toContain('Mara and Ines · New')
+    await press('About the soup'); await press('Next'); await press('Next'); await settle(30)
+    await press('Menu'); await press('Talks')
+    expect(text()).toContain('Mara and Ines · Heard')
   })
   it('closes the sheet on top when the phone goes back, and stays where it was', async () => {
     await toTheDay()

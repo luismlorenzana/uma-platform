@@ -81,9 +81,9 @@ describe('a playthrough on one device', () => {
     session.begin(player)
     await session.play('heroine/mara/met')
     const scene = (await session.running())!
-    scene.skip()
+    scene.skip(true)
     expect(scene.reading()!.beats[storyOf(session).run!.at]!.kind).toBe('choice')
-    expect(scene.skip()).toMatchObject({ ok: false })
+    expect(scene.skip(true)).toMatchObject({ ok: false })
     scene.back()
     expect(storyOf(session).run!.at).toBe(1)
     scene.next()
@@ -187,6 +187,31 @@ describe('a playthrough on one device', () => {
     expect((await later.running())!.piece.data.steps).toHaveLength(3)
     expect(storyOf(later).run!.at).toBe(0)
     expect(later.view().note).toMatch(/rewritten/)
+  })
+  it('skips what’s been read and stops at the first line that hasn’t', async () => {
+    const { session } = await phone(), at = () => storyOf(session).run!.at, open = async () => { await session.play('heroine/mara/met'); return (await session.running())! }
+    session.begin(player)
+    let scene = await open()
+    expect(scene.maySkip()).toBe(false)
+    // Unread, so it's no more than a tap.
+    scene.skip(); expect(at()).toBe(1)
+    // Gone back over, so it's read.
+    scene.back(); expect(scene.maySkip()).toBe(true)
+    scene.next(); scene.next(); scene.answer('no')
+    // A second time, up to the choice in one go. The other answer's line is new.
+    scene = await open()
+    expect(scene.maySkip()).toBe(true)
+    scene.skip(); expect(scene.reading()!.beats[at()]!.kind).toBe('choice')
+    scene.answer('yes'); expect(at()).toBe(3)
+    expect(scene.maySkip()).toBe(false)
+    // Put down before it ended, it still counts.
+    session.send({ type: 'story/leave' })
+    expect(storyOf(session).left).toMatchObject({ 'heroine/mara/met': { most: 3, answers: { stay: 'yes' } } })
+    scene = await open()
+    scene.skip(); scene.answer('yes')
+    scene.next()
+    expect(storyOf(session)).toMatchObject({ played: [{}, { earned: ['tier/met'] }] })
+    expect(storyOf(session).left).toBeUndefined()
   })
   it('keeps the old game when a new one starts, and can bring it back', async () => {
     const { session } = await phone()

@@ -5,7 +5,7 @@ import { compareSaves, SaveTrouble, type Rules, type Synced } from '../game.js'
 import type { HeroineId, PieceId } from '../ids.js'
 import type { PackPins, Piece } from '../pack.js'
 import type { Player } from '../player.js'
-import { battleAnswer, readScene, skipTo, type Reading } from '../read.js'
+import { battleAnswer, lineKey, readScene, skipTo, type Reading } from '../read.js'
 import { Refusal, type Command } from '../rules.js'
 import type { CloudSave, Save } from '../save.js'
 import { askStory, type Played, type StoryState } from '../story.js'
@@ -71,7 +71,10 @@ export interface RunningScene {
   /** Read it as it stands now. */
   reading(): Reading | null
   next(): Reply
-  skip(): Reply
+  /** On to the first line that hasn't been read, or the next thing that needs the player. `everything` passes unread lines too. */
+  skip(everything?: boolean): Reply
+  /** Whether the next line's been read before, so there's something to skip. */
+  maySkip(): boolean
   back(): Reply
   answer(option: string): Reply
   fought(report: BattleReport): Reply
@@ -366,6 +369,12 @@ export function createSession(o: SessionOptions): Session {
       }
       if (!found) return null
       const { piece } = found
+      // Every line of this scene that's been on screen before: in the times it was played, and the time it was put down.
+      const read = new Set<string>(), before = storyOf(), earlier = [...(before?.played.filter((p) => p.scene === piece.id) ?? []).map((p) => ({ ...p, most: Infinity })), ...(before?.left?.[piece.id] ? [{ ...before.left[piece.id]!, scene: piece.id, asked: {} as Record<string, string> }] : [])]
+      for (const time of earlier) {
+        const kept = await wordsOf(time).catch(() => null)
+        if (kept?.same) readScene(kept.piece.data, time.answers, time.heroine, (q) => time.asked[q]).beats.forEach((beat, i) => { const line = lineKey(beat); if (line !== undefined && i <= time.most) read.add(line) })
+      }
       const now_ = () => { const r = storyOf()?.run; return r && r.scene === piece.id ? r : undefined }
       const reading = () => { const r = now_(); return r ? readScene(piece.data, r.answers, r.heroine, askStory(storyOf(), r.heroine)) : null }
       /** Apply portrayal eligibility to rewards from an opened scene. */
@@ -378,20 +387,23 @@ export function createSession(o: SessionOptions): Session {
         if (beat && ((beat.kind === 'choice' && !beat.picked) || (beat.kind === 'battle' && !beat.outcome))) return { ok: false, reason: 'She is waiting for your answer.', code: 'waiting' }
         const at = to(r, run.at)
         if (at < r.beats.length) return send({ type: 'story/go', at } as Command)
-        return r.whole ? send({ type: 'story/finish', earned: gives(r, run.heroine), asked: r.asked } as Command) : gone
+        return r.whole ? send({ type: 'story/finish', earned: gives(r, run.heroine), asked: r.asked, ...(r.note && { note: r.note }) } as Command) : gone
       }
+      /** What's been read, with everything up to the furthest this time. */
+      const known = (r: Reading) => { const { at = 0, most = at } = now_() ?? {}; return new Set([...read, ...r.beats.slice(0, most + 1).flatMap((beat) => lineKey(beat) ?? [])]) }
       const give = (choice: string, option: string): Reply => {
         const run = now_()!
         const after = readScene(piece.data, { ...run.answers, [choice]: option }, run.heroine, askStory(storyOf(), run.heroine))
         const last = run.at + 1 >= after.beats.length
         const said = send({ type: 'story/answer', choice, option, at: last ? run.at : run.at + 1 } as Command)
         // Nothing follows this answer, so it ends the scene.
-        return said.ok && last && after.whole ? send({ type: 'story/finish', earned: gives(after, run.heroine), asked: after.asked } as Command) : said
+        return said.ok && last && after.whole ? send({ type: 'story/finish', earned: gives(after, run.heroine), asked: after.asked, ...(after.note && { note: after.note }) } as Command) : said
       }
       return {
         piece, reading,
         next: () => move((_, at) => at + 1),
-        skip: () => move((r, at) => { const to = skipTo(r, at); return to === at ? at + 1 : to }),
+        skip: (everything = false) => move((r, at) => { const to = skipTo(r, at, everything ? undefined : known(r)); return to === at ? at + 1 : to }),
+        maySkip: () => { const r = reading(), run = now_(), next = r && run && r.beats[run.at + 1], line = next && lineKey(next); return !!r && !!line && known(r).has(line) },
         back: () => { const run = now_(); return run && run.at > 0 ? send({ type: 'story/go', at: run.at - 1 } as Command) : gone },
         answer: (option) => {
           const run = now_(), beat = run && reading()?.beats[run.at]

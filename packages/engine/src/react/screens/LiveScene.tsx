@@ -1,14 +1,15 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { BattleReport } from '../../battle.js'
 import type { RunningScene } from '../../device/index.js'
-import type { Words } from '../../player.js'
-import { TIERS, type Step, type Tier } from '../../scene.js'
+import { fill, type Words } from '../../player.js'
+import { PERKS, perkPiece, TIERS, type PerkName, type Step, type Tier } from '../../scene.js'
 import { hasPlayed, tiersEarned, type Played, type StoryState } from '../../story.js'
 import { heroinePiece } from '../../ids.js'
 import { useGame } from '../context.js'
 import type { Extension } from '../extension.js'
 import { Picture } from '../picture.js'
 import { Presenter } from '../Presenter.js'
+import { unstarred } from '../typing.js'
 
 export function useWords(heroine?: string, place?: string): Words {
   const { person, place: placeOf, config } = useGame()
@@ -34,7 +35,7 @@ const hasFight = (steps: readonly Step[]): boolean => steps.some((s) => 'battle'
 
 /** The scene the save is in. It opens where it was left, on the words it started with. */
 export default function LiveScene() {
-  const { session, state, go, save, view, config } = useGame()
+  const { session, state, go, save, view, config, settings } = useGame(), everything = settings.skip === 'all'
   const story = state<StoryState>('story')
   const run = story?.run
   const [scene, setScene] = useState<RunningScene | null>()
@@ -75,8 +76,8 @@ export default function LiveScene() {
   if (scene === null) return <Lost />
   if (!run || !scene || !reading) return <div className="ue-wait" role="status"><i /></div>
   return (
-    <Presenter key={run.piece} reading={reading} at={run.at} title={scene.piece.data.title} heroine={run.heroine} words={words} mode="play"
-      onNext={() => settle(scene.next)} onSkip={() => settle(scene.skip)} onBack={() => scene.back()} onAnswer={(o) => settle(() => scene.answer(o))}
+    <Presenter key={run.piece} reading={reading} at={run.at} title={scene.piece.data.title} heroine={run.heroine} words={words} mode="play" maySkip={everything || scene.maySkip()}
+      onNext={() => settle(scene.next)} onSkip={() => settle(() => scene.skip(everything))} onBack={() => scene.back()} onAnswer={(o) => settle(() => scene.answer(o))}
       onLeave={() => go('')}
       battle={(encounter, canLose) => <Fight encounter={encounter} canLose={canLose} heroine={run.heroine} onLeave={() => go('home')} onDone={(report) => settle(() => scene.fought(report))} />} />
   )
@@ -114,19 +115,26 @@ function Fight({ encounter, canLose, heroine, onDone, onLeave }: { encounter: st
 
 /** What a scene gave, once, in the game's own words. A scene that gave nothing just ends. */
 export function Earned({ played, before, onDone }: { played: Played; before: StoryState; onDone: () => void }) {
-  const { config, person, sound, buzz } = useGame()
+  const { config, person, sound, buzz, library, save } = useGame(), [line, setLine] = useState(''), words = useWords(played.heroine)
   const tier = [...TIERS].reverse().find((t: Tier) => played.earned.includes(`tier/${t}`))
   const show = tier && played.heroine && !tiersEarned(before, played.heroine).has(tier)
   const own = config.extensions.find((e) => e.earned)?.earned
   const Own = useMemo(() => own && lazy(own.load), [own])
   useEffect(() => { if (!show) { onDone(); return } buzz('earned'); if (!own) sound.play('ui/earned') }, [show])  // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
+  // The perk it unlocks, in her own words. Never a number.
+  const perk = tier && (Object.keys(PERKS) as PerkName[]).find((name) => PERKS[name] === tier), hers = perk && played.heroine && perkPiece(played.heroine, perk)
+  useEffect(() => {
+    let live = true
+    if (show && hers && !own) void library.find(hers, 'line').then((found) => { if (live && found) setLine(found.data.line) }, () => undefined)
+    return () => { live = false }
+  }, [library, show, hers, own])
   if (!show || !tier || !played.heroine) return null
   if (Own) return <Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Own heroine={played.heroine} tier={tier} played={played} onDone={onDone} /></Suspense>
   const her = person(played.heroine)
   return (
     <button type="button" className="ue-earned" autoFocus onClick={onDone}>
       {played.heroine && <Picture slot={{ kind: 'portrait', subject: played.heroine, mood: 'happy' }} className="ue-earned-her" />}
-      <span className="ue-earned-text"><small>{her ? her.name : ''}</small><b>{config.words.tiers[tier]}</b><i aria-hidden /></span>
+      <span className="ue-earned-text"><small>{her ? her.name : ''}</small><b>{config.words.tiers[tier]}</b>{line && save && <em className="ue-earned-line">“{unstarred(fill(line, save.player, words))}”</em>}<i aria-hidden /></span>
     </button>
   )
 }
