@@ -216,12 +216,21 @@ The Life track owns the left side. Each RPG owns the right. They meet at `BondVi
 
 | Shape | Made by | Says |
 |---|---|---|
-| `BondView` | Life | Her tier, her bar (0 to 100: Spark, Vow or Morale), and which perks are earned and lit |
+| `BondView` | Life | Her tier, her romance bar (0 to 100), her lights, her perks earned and lit, and her ties |
 | `Battle<State, Move>` | Each RPG | `prepare(order)`, `step(state, move)`, `result(state)`: pure and seeded |
 | `BattleReport` | Each RPG | Won or not, who fought, how much of each bar it used, and `moments` |
 
-- **Which perks are lit is Life's,** the same in all three games: her bar is four lights, and each perk needs one more. Read
-  `perks`, don't work them out. Life also adds `ties` and `lights` to `BondView`.
+**The romance bar** is one contract, in uma-engine (`bar.ts`), after the canon's `pages/duality.md`. A game tunes how much, never what:
+
+| | The rule |
+|---|---|
+| **Reads** | `world.bond(her)` in a rule, `useGame().bond(her)` on a screen. A battle never imports Life. `battleOrder(party, encounter, seed, world.bond)` puts everybody's in a battle's order |
+| **Lights** | Friend above 0, trusted above 25, dating above 50, true love above 75. `perks` is what works right now, so read it and don't work it out. `earned` is hers for good, for a screen that shows one waiting |
+| **Drains** | By a battle she was in, through `barSpent`, after the fight: what she had at the door is what she fights with. Never by days, and never for a woman who stayed home |
+| **Fills** | By time together, and her night fills it to full. A gift never does: there's no way to say it |
+| **Empty** | Her base and no perks. Never below it |
+| **Its name** | Each game's own, in `BAR_NAMES`, on a screen. No scene says it, or a number |
+
 - **A night, a road or a mission in progress** lives in the RPG's own slice of the save. `Battle` covers one fight.
 - `BattleReport` can also say what was `found` and which foes were `freed`.
 - `moments` are things worth talking about later: `{ kind: 'covered', by, whom }`. Life turns them into scenes. No battle writes

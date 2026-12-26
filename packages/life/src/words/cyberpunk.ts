@@ -42,7 +42,7 @@ export const cyberpunk: Words = {
     quiet: { name: 'Stay quiet', say: ['Stand there and look at the stars', 'Pour two, and say nothing'] },
   },
   landed: {
-    sunny: ['She laughs so loudly that somebody opens a hatch to look. *Log:* Morale, rising. Cause, the Captain.', '“Say it on the *open* channel,” says {her}. You do. Somebody two decks down drops a tray.'],
+    sunny: ['She laughs so loudly that somebody opens a hatch to look. *Log:* Cause, the Captain.', '“Say it on the *open* channel,” says {her}. You do. Somebody two decks down drops a tray.'],
     'fired-up': ['“Right,” says {her}. “*Right*.” She’s already taken her jacket off, and given it to you to hold.', '“Time me,” says {her}, and she’s gone. You haven’t got a watch. You count. You tell her that it was a record.'],
     'worn-out': ['She puts her head on your shoulder for the length of one breath. Then for several more.', 'She gives you her mug to hold, and leans on the wall, and lets out all of her breath. “Stay till it’s cold,” says {her}.'],
     elsewhere: ['It’s a while before she says anything. When she does, it’s to you, and not to the window.', '“It’s the smell of rain,” says {her}. “I can’t remember if it comes before or after.” You work it out between you. It’s both.'],
@@ -156,7 +156,7 @@ export const cyberpunk: Words = {
   friends: {
     tier: { friend: { battle: 'One strip of her {bar}, and she’s got something for you', you: 'You’ll know what sort of watch she’s had, and there’s a seat kept for you in the mess.' }, trusted: { battle: 'Two strips, and she’s got another', you: 'You’ll know why. She’s stopped saying “fine”, and she’s started telling you when you’re wrong.' } },
     landed: { 'worn-out': ['She slides down the wall and sits there. “Don’t get up,” says {her}. You both have your feet in the corridor for a while.', 'She gives you her mug to hold, and slides down the wall. “Two minutes,” says {her}. It’s eleven. You don’t say so.'], elsewhere: ['It’s a while before she says anything. When she does, it’s all of it, and it’s mostly about a bicycle.', '“It’s the smell of rain,” says {her}. “I can’t remember if it comes before or after.” You work it out between you. It’s both.'], restless: ['She grins at you. It’s the first time that she’s stood still all day.', '“Show me,” says {her}. It’s only a hatch that you’ve never opened. It’s the best hatch that either of you’s ever seen.'] },
-    spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* Morale, one of four. It goes up with company, and it goes down in a fight. The log recommends friends.', yours: 'That’s three times now. The log’s given it a name.', tonight: 'Supper’s on the bill, tonight',
+    spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* It goes up with company, and it goes down in a fight. The log recommends friends.', yours: 'That’s three times now. The log’s given it a name.', tonight: 'Supper’s on the bill, tonight',
   },
   restricted: { none: 'Her story isn’t here yet', noneLine: 'She’ll still take the rig next to yours. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   first: {
@@ -164,7 +164,7 @@ export const cyberpunk: Words = {
     ring: 'There’s an old frequency that nobody uses. Somebody’s using it.', go: 'Answer',
     done: 'There’s a light on your board now, and it’s hers. She’ll be there tomorrow. So will you.',
   },
-  spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* Morale, one of four. It goes up with company, and it goes down in a fight. The log recommends company.',
+  spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* It goes up with company, and it goes down in a fight. The log recommends company.',
   waits: { evening: 'She’d like a night with you first', aboard: 'When the ship reaches her' },
   tier: {
     met: { you: '*Log:* one contact added. She’s in the crew book, in pencil.' },
@@ -218,7 +218,7 @@ export const cyberpunk: Words = {
       friends: ['{a} and {b} have started singing, nine hours apart. It’s nearly in time.', '{b} can tell that it’s {a} from the click.'],
       close: ['{a} has gone to sleep with the line open. {b} whispers for the rest of it.', '{a} and {b} say goodnight to each other, four times.'],
     },
-    spark: 'There’s a light come on, on the board in front of you, next to her name. *Log:* Morale, one of four. It goes up with company. The log recommends soup.',
+    spark: 'There’s a light come on, on the board in front of you, next to her name. *Log:* It goes up with company. The log recommends soup.',
     threads: { birthday: 'It’s {her}’s birthday. She’s got a cake on the roof', 'late-birthday': 'It was {her}’s birthday. She’s saved you a slice, to look at' },
     acts: { new: 'Somebody’s calling', hello: 'Answer', there: 'She’s on the channel', who: 'Who’s that?', eat: 'Eat with her', outing: 'Stay on all watch', leave: 'Click off', supper: 'Supper tonight?' },
     evening: {

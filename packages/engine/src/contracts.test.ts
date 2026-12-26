@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { artKey, fill, isId, isPieceId, parsePlayer, partOf, playerName, PERKS, refuse, Refusal, TIER_SCENE, TIERS, unknownTokens, ROAD,
+import { artKey, BAR_NAMES, barsUsed, drainBar, earnedPerks, fill, fillBar, FULL_BAR, GAMES, lightsOf, litPerks, PERK_LINES, PERK_ORDER, viewBond, isId, isPieceId, parsePlayer, partOf, playerName, PERKS, refuse, Refusal, TIER_SCENE, TIERS, unknownTokens, ROAD,
   type GameEvent, type Piece } from './index.js'
 
 // A track adds its own pieces and events by declaring the engine's interfaces again.
@@ -43,6 +43,29 @@ describe('the player', () => {
     expect(unknownTokens('{name} {They|go|goes} {her}')).toEqual([])
     expect(unknownTokens('{nmae} {her|a|b} {}')).toEqual(['nmae', 'her|a|b', ''])
   })
+})
+
+describe('the romance bar', () => {
+  it('has a line for each perk, lowest tier first, and a light for each line', () => {
+    expect(PERK_ORDER.map((p) => [PERKS[p], PERK_LINES[p]])).toEqual([['friend', 0], ['trusted', 25], ['dating', 50], ['true-love', 75]])
+    expect([0, 1, 25, 26, 50, 51, 75, 76, 100, 400, -3, Number.NaN].map(lightsOf)).toEqual([0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 0, 0])
+  })
+  it('lights what is earned and nothing more, and keeps what is earned when it goes out', () => {
+    expect(litPerks('trusted', 100)).toEqual({ friend: true, trusted: true, dating: false, trueLove: false })
+    expect(litPerks('true-love', 0)).toEqual({ friend: false, trusted: false, dating: false, trueLove: false })
+    expect(earnedPerks('true-love')).toEqual({ friend: true, trusted: true, dating: true, trueLove: true })
+    expect(viewBond('mara', { tier: null, bar: 90 })).toMatchObject({ tier: 'met', perks: { friend: false }, ties: [] })
+  })
+  it('stays between empty and full, whatever a battle or a rule says', () => {
+    expect([drainBar(30, 10), drainBar(5, 10), drainBar(30, -10), drainBar(30, Number.NaN)]).toEqual([20, 0, 30, 30])
+    expect([fillBar(10, 'visit', 10), fillBar(95, 'meal', 25), fillBar(10, 'date', -5), fillBar(3, 'night')]).toEqual([20, FULL_BAR, 10, FULL_BAR])
+    // @ts-expect-error -- a gift isn't time together, so a rule that fills with one doesn't compile
+    fillBar(10, 'gift', 5)
+  })
+  it('takes only from those who fought', () => {
+    expect(barsUsed({ fought: ['a', 'b', 'a'], barSpent: { a: 4, c: 9 } })).toEqual({ a: 4, b: 0 })
+  })
+  it('has a name of its own in each game', () => { expect(new Set(GAMES.map((g) => BAR_NAMES[g])).size).toBe(3) })
 })
 
 describe('the shared words', () => {

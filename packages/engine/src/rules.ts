@@ -1,4 +1,4 @@
-import type { BattleReport } from './battle.js'
+import type { BattleReport, BondView } from './battle.js'
 import type { Game, HeroineId, PieceId, Source } from './ids.js'
 import type { Player } from './player.js'
 import type { Earned } from './scene.js'
@@ -42,6 +42,8 @@ export interface World {
   random(label?: string): () => number
   /** Another module's state, read only. Undefined when the game hasn't got that module. */
   read<T>(module: string): T | undefined
+  /** Her bond with the player, as a battle may see it. Whoever isn't known yet is at her base. */
+  bond(heroine: HeroineId): BondView
 }
 
 /** A rule's answer: the next state, and what the other modules should hear. */
@@ -65,6 +67,8 @@ export interface Module<S = unknown, C extends Command = Command> {
   upgrade?(state: unknown, from: number): unknown
   /** Two commands in a row that one can stand for, such as moving on a line. Null keeps both. */
   squash?(last: C, next: C): C | null
+  /** Her bond, from whichever module keeps bonds: Life. Everybody else asks `world.bond(her)`. */
+  bond?(state: S, heroine: HeroineId): BondView
   /** A few words for the save's card, such as `Spring 12`. Shown on Continue, and when two devices differ. */
   tell?(state: S): string | undefined
 }

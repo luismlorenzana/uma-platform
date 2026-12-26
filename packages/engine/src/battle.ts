@@ -1,14 +1,22 @@
 import type { FoeSlot, HeroineId } from './ids.js'
 import type { PerkName, Tier } from './scene.js'
 
-/** What a battle may know about a bond. Life makes it; a battle never writes one. */
+export type Lights = 0 | 1 | 2 | 3 | 4
+
+/** What a battle may know about a bond, from `world.bond(her)` or `useGame().bond(her)`. A battle never writes one. */
 export interface BondView {
   heroine: HeroineId
   tier: Tier
-  /** 0 to 100: Spark, Vow or Morale. */
+  /** Her romance bar, 0 to 100. At 0 she fights at her base, and never below it. */
   bar: number
-  /** Earned, and lit by the bar. Life decides, the same in every game: read these, don't work them out. */
+  /** How many of her four lights are on. */
+  lights: Lights
+  /** Hers for good. A screen may show one that isn't lit. */
+  earned: Record<PerkName, boolean>
+  /** Working in this battle: earned, and lit by her bar. The same in every game: read these, don't work them out. */
   perks: Record<PerkName, boolean>
+  /** Her party, her sisters and her own picks. */
+  ties: HeroineId[]
 }
 
 export interface BattleOrder { party: HeroineId[]; bonds: BondView[]; encounter: string; seed: number }
@@ -25,7 +33,7 @@ export interface BattleReport {
   encounter: string
   won: boolean
   fought: HeroineId[]
-  /** How much of each bar the battle used. Life takes it off. */
+  /** How much of each bar the battle used, win or lose. It comes off afterwards, and only from those who fought. */
   barSpent: Record<HeroineId, number>
   /** Things worth talking about later. */
   moments: Moment[]

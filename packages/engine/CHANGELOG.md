@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-engine
 
+## 1.3.0
+
+### Minor Changes
+
+- The romance bar's rules, one contract for three battles: `world.bond(her)` and `useGame().bond(her)` give a battle her bond without
+  importing Life, and `battleOrder` puts everybody's in its order. `BondView` gains `lights`, `earned` and `ties`.
+
 ## 1.2.0
 
 ### Minor Changes

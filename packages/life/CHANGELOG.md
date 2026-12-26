@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-life
 
+## 2.2.0
+
+### Minor Changes
+
+- Life keeps the bars by uma-engine's rules, and a battle only drains whoever was in it. Its lines no longer say the bar's name or
+  count. Needs uma-engine 1.3.0.
+
 ## 2.1.0
 
 ### Minor Changes

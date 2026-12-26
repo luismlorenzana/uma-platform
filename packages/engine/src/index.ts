@@ -5,6 +5,7 @@ export * from './sound.js'
 export * from './scene.js'
 export * from './pack.js'
 export * from './battle.js'
+export * from './bar.js'
 export * from './save.js'
 export * from './rules.js'
 /** The version of the contracts page these types match. */

@@ -3,7 +3,8 @@ import { useLocation, useNavigate } from 'react-router'
 import type { ArtResolver, ArtSlot } from '../art.js'
 import type { Library } from '../content.js'
 import { createRules } from '../game.js'
-import type { CastId, Game, PieceId, PlaceId } from '../ids.js'
+import type { BondView } from '../battle.js'
+import type { CastId, Game, HeroineId, PieceId, PlaceId } from '../ids.js'
 import type { PackRef } from '../pack.js'
 import type { Player } from '../player.js'
 import type { ReadFile } from '../content.js'
@@ -109,7 +110,7 @@ const GameContext = createContext<RunningGame | null>(null)
  * What a screen needs: the save, a way to change it, pictures, sounds and names. `path` is the address, without its first
  * slash, `go('rpg/map')` moves there, and `back()` returns to the screen before, or to the day. Use these instead of react-router: anything new from it lands in the first load.
  */
-export function useGame(): RunningGame & { save: Save | undefined; send: (command: Command) => Reply; go: (path: string) => void; back: () => void; path: string; state: <T>(module: string) => T | undefined } {
+export function useGame(): RunningGame & { save: Save | undefined; send: (command: Command) => Reply; bond: (heroine: HeroineId) => BondView; go: (path: string) => void; back: () => void; path: string; state: <T>(module: string) => T | undefined } {
   const game = useContext(GameContext)
   if (!game) throw new Error('useGame needs the GameApp around it')
   const view = useSyncExternalStore(game.session.subscribe, game.session.view)
@@ -121,7 +122,7 @@ export function useGame(): RunningGame & { save: Save | undefined; send: (comman
   const back = useCallback(() => { if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) void navigate(-1); else go(home) }, [navigate, go, home])
   const { pathname } = useLocation()
   const path = pathname.replace(/^\/+|\/+$/g, '')
-  return { ...game, view, save, send: game.session.send, go, back, path, state: <T,>(id: string) => save?.state[id] as T | undefined }
+  return { ...game, view, save, send: game.session.send, bond: game.session.bond, go, back, path, state: <T,>(id: string) => save?.state[id] as T | undefined }
 }
 export const useArt = (slot: ArtSlot) => useGame().art.resolve(slot)
 /** The player and their words, for {@link import('../player.js').fill}. */
