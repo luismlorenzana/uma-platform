@@ -29,7 +29,7 @@
 | **Owns** | uma-canon, `uma-platform/docs/canon/` and `docs/ecosystem/`, the story home's `README.md`, `AUTHORING.md` and `AGENTS.md`, every game's front | The open packets it runs, in `uma-story/books/<game>/book/packets/` and `uma-story/golden/<game>/packets/` | Each packet's review, the receipts in `book/kit/slices/`, and "Where it stands" in `AUTHORING.md` |
 | **Start here** | `canon/README.md`, the uma-canon pages | `uma-story/AGENTS.md`, then `AUTHORING.md` | `uma-story/CLAUDE.md`, then `AUTHORING.md` |
 | **Writes** | Pages, shared world-building, standardization, the tools | Bibles, registers, kit and gates, text, handbacks | Reviews, acceptances, the lane's GitHub comments, by path and count |
-| **Never** | A book's text | Its own acceptance, code, the canon, GitHub | The story, code, the canon |
+| **Never** | A book's text | Its own acceptance, the games' code, the canon, GitHub | The story, the games' code, the canon |
 | **Gates** | `names-check.mjs` | Each book's own (`book/kit/`), and `packages/stand-in-story/scripts/check.ts` for the golden stories | The same, to accept |
 | **History** | The canon bucket's versions | The story bucket's versions | The story bucket's versions |
 

@@ -102,9 +102,9 @@ packet, and keep the packet open until the last one lands.
 | **Where** | The code machine | The story machine, beside the story home |
 | **Who** | Claude Code sessions, one per packet | ChatGPT writes; **Uma Story Review**, a Claude session, reviews and accepts; the owner leaves verdicts |
 | **Takes** | Every open packet without `lane:story` | Only `lane:story` packets, in the order `uma-story/AUTHORING.md` gives |
-| **Writes in** | The repos, through pull requests | `uma-story/books/` and `uma-story/golden/`, through the story sync |
+| **Writes in** | The repos, through pull requests | `uma-story/books/` and `uma-story/golden/`, each book's own kit and gates included, through the story sync |
 | **Reads** | The canon and the story, pulled fresh | The canon, and the code lane's contracts |
-| **Never** | Writes in uma-story or uma-canon, or pushes either sync | Writes code or the canon, or story text on GitHub |
+| **Never** | Writes in uma-story or uma-canon, or pushes either sync | Writes the games' code or the canon, or story text on GitHub |
 
 **Where they meet:** the pack ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)) compiles accepted text as each book writes it; the pieces
 list ([pieces.md](../../packages/stand-in-story/docs/pieces.md)) names every kind of piece a game reads; and each book's format is in its `kit/`. A
