@@ -21,10 +21,10 @@ export function useFrame(): FrameLayout {
 }
 
 /** Said the right way up for a phone held upright, for a moment, each time it's turned that way. The game plays either way. */
-function TurnHint({ theme }: { theme: string }) {
+function TurnHint() {
   const [on, setOn] = useState(true)
   useEffect(() => { const t = setTimeout(() => setOn(false), 4200); return () => clearTimeout(t) }, [])
-  return on ? <p className="ue-turn-hint" data-game={theme} role="status"><i aria-hidden />Turn your phone sideways</p> : null
+  return on ? <p className="ue-turn-hint" role="status"><i aria-hidden />Turn your phone sideways</p> : null
 }
 
 const px = (s: string) => Number.parseFloat(s) || 0
@@ -59,9 +59,8 @@ export function Frame({ theme, size = 'normal', className = '', children }: { th
     <FrameContext.Provider value={layout}>
       <div ref={probe} aria-hidden className="ue-probe" />
       <div className="ue-frame" data-game={theme} data-size={size} data-turned={layout.turned || undefined} style={style}>
-        <div className={`ue-root ${className}`}>{children}</div>
+        <div className={`ue-root ${className}`}>{children}{layout.turned && <TurnHint />}</div>
       </div>
-      {layout.turned && <TurnHint theme={theme} />}
     </FrameContext.Provider>
   )
 }

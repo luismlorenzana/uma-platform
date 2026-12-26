@@ -12,7 +12,10 @@ const FIRST = ['opening-1', 'met'] as const
 /** The scene a new game opens on: the game's own, or else the first Heroine's opening. Nothing when none can be read. */
 export async function openingOf(library: Library, wanted?: PieceId): Promise<{ scene: PieceId; heroine?: HeroineId } | undefined> {
   const written = (id: PieceId) => library.find(id, 'scene').catch(() => undefined)
-  if (wanted) { const piece = await written(wanted); if (piece) return { scene: wanted, ...(piece.heroine && { heroine: piece.heroine }) } }
+  if (wanted) {
+    const piece = await written(wanted), whose = piece?.heroine ?? /^heroine\/([^/]+)\//.exec(wanted)?.[1]
+    if (piece) return { scene: wanted, ...(whose && { heroine: whose }) }
+  }
   for (const heroine of heroinesOf(library).slice(0, 5)) for (const name of FIRST) if (await written(`heroine/${heroine}/${name}`)) return { scene: `heroine/${heroine}/${name}`, heroine }
   return undefined
 }

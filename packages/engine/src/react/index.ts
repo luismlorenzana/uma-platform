@@ -1,5 +1,5 @@
 export { GameApp, type GameAppProps } from './GameApp.js'
-export { SETTINGS, useArt, useGame, usePlayer, type GameWords, type GameConfig, type RunningGame, type Settings } from './context.js'
+export { canBuzz, SETTINGS, useArt, useGame, usePlayer, type AppParts, type Buzz, type GameWords, type GameConfig, type RunningGame, type Settings } from './context.js'
 export type { About, EarnedProps, Extension, HeroineTab, GameScreen, StoryBattleProps } from './extension.js'
 export { Frame, frameLayout, useFrame, type FrameLayout, type Insets } from './frame.js'
 export { Picture, usePreload } from './picture.js'
