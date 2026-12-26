@@ -12,8 +12,8 @@ export const soul = (n: number) => `soul-${String(n).padStart(3, '0')}`
 const SECRET = 'not-for-a-pack'
 
 const HUB = {
-  farm: '| **The day** | Morning, afternoon and evening |\n| **The four big festivals** | The Bun Parade (Spring 4), the Duck Fair (Summer 5), the Hat Cup (Autumn 6) and pie night (Winter 7) |',
-  quest: '| **The seasons** | **Bud**, **Leaf**, **Seed** and **Frost**, thirty days each |\n| **The day** | Three bells: **Early**, **Midday** and **Late** |\n| **The big festivals** | Somebody’s Hat Day (Bud 2), the Race of Five (Leaf 9), the Big Lunch (Seed 11) and Sockmas, the longest night (Frost 30) |',
+  farm: '| **The day** | Morning, afternoon and evening |\n| **The four big festivals** | The Bun Parade (Spring 4), the Duck Fair (Summer 5), the Hat Cup (Autumn 6) and pie night (Winter 7) |\n| **The smaller ones** | The Spoon Table (Summer 26) and the Sock and Button Show (Autumn 8) |\n| **The city Days** | Here Day, There Day and Yonder Day, when each one’s people come. The game sets the dates |',
+  quest: '| **The seasons** | **Bud**, **Leaf**, **Seed** and **Frost**, thirty days each |\n| **The day** | Three bells: **Early**, **Midday** and **Late** |\n| **The big festivals** | Somebody’s Hat Day (Bud 2), the Race of Five (Leaf 9), the Big Lunch (Seed 11) and Sockmas, the longest night (Frost 30) |\n| **The Hat Days** | One for each of them: Somebody’s (Bud 2), Nobody’s (Leaf 6) and the Middle’s (Frost 12) |',
   cyberpunk: '| **The seasons** | **One**, **Two**, **Three** and **Four**, thirty days each |\n| **The day** | Three watches: Duty, Free and Night |\n| **The big festivals** | The First Table (One 1), Loud Day (Two 16), the Slow Watch (Three 15) and Lights On (Four 29) |',
 }
 

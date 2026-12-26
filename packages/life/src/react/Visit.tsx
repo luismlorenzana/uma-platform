@@ -99,6 +99,8 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
         <div className="ul-ways" data-one><button type="button" autoFocus onClick={() => { void call('meet') }}><small>{knowsHer(state, her) ? words.acts.there : words.acts.new}</small>{words.acts.hello}</button></div>
       ) : (
         <>
+          <div className="ul-do">
+          {!done && next && !next.ready && tier && <p className="ul-next"><Beads done={next.done} of={next.of} />{next.waits ? words.waits[next.waits] : say('then {what}', { what: words.steps[next.step] })}</p>}
           <div className="ul-also">
             {next?.ready && <button type="button" className="ul-road" onClick={() => { void call('road') }}><i className="ul-dot" data-of="way" />{say('{her} has {what}', { ...names, what: words.steps[next.step] })}</button>}
             {birthday && <button type="button" onClick={() => { void call('birthday') }}>{words.acts.happy}</button>}
@@ -110,10 +112,10 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
             {tonight && <button type="button" onClick={() => { if (act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
           </div>
           <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small><Said>{variant(words.ways[way].say, her, state.day, way)}</Said></button>)}</div>
+          </div>
           <button type="button" className="ul-back" onClick={onDone} aria-label={words.acts.leave}>‹</button>
         </>
       )}
-      {!done && next && !next.ready && tier && <p className="ul-next"><Beads done={next.done} of={next.of} />{next.waits ? words.waits[next.waits] : say('then {what}', { what: words.steps[next.step] })}</p>}
       {trouble && !story?.run && <p className="ul-trouble" role="alert">{trouble}</p>}
     </section>
   )

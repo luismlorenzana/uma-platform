@@ -1,11 +1,12 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useEffect, useRef, useState } from 'react'
-import { bondOf, hasTier } from '../index.js'
+import { bondOf, hasTier, mayFair } from '../index.js'
 import { Book } from './Book.js'
 import { Calendar } from './Calendar.js'
 import { Day } from './Day.js'
 import { Evening } from './Evening.js'
 import { Desk, matterOn } from './Desk.js'
+import { Fair, FairAsk } from './Fair.js'
 import { Her } from './Her.js'
 import { Messages } from './Messages.js'
 import { useCast, useLife } from './life.js'
@@ -21,7 +22,7 @@ export default function Home() {
   useEffect(() => { const idle = setTimeout(() => { void import('./Tier.js').catch(() => undefined) }, 1200); return () => clearTimeout(idle) }, [])
   const it = useLife(), { state, story, view, save, go, path, play, act } = it
   const ready = useCast(it)
-  const [turning, setTurning] = useState<'day' | 'evening'>()
+  const [turning, setTurning] = useState<'day' | 'evening'>(), [ordinary, setOrdinary] = useState(0)
   useEffect(() => { if (view.ready && !save) go('') }, [view.ready, save, go])
   // A scene that's open is where you are.
   const run = story?.run
@@ -50,6 +51,9 @@ export default function Home() {
   if (path.startsWith('life/') && page === 'desk' && (matterOn(it) !== undefined || state.desk?.day === state.day)) return <Desk it={it} />
   if (path.startsWith('life/') && page === 'book') return <Book it={it} />
   if (path.startsWith('life/') && page === 'her' && one && state.cast[one]) return <Her it={it} her={one as HeroineId} />
-  return state.part === 'evening' ? <Evening it={it} onTurn={turn} /> : <Day it={it} onTurn={turn} />
+  if (state.fair) return <Fair it={it} onHome={(her, festival) => { if (her) void play(`heroine/${her}/festival/${festival}`, her) }} />
+  // The whole day's the festival's, unless you'd rather it wasn't.
+  if (mayFair(state, it.game) && ordinary !== state.day) return <FairAsk it={it} onStay={() => setOrdinary(state.day)} />
+  return state.part === 'evening' ? <Evening it={it} onTurn={turn} /> : <Day it={it} onTurn={turn} onFair={mayFair(state, it.game) ? () => setOrdinary(0) : undefined} />
 }
 export const together = (state: Parameters<typeof bondOf>[0], her: HeroineId) => hasTier(bondOf(state, her).tier, 'dating')

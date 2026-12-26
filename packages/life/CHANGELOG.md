@@ -1,5 +1,13 @@
 # @luismlorenzana/uma-life
 
+## 3.2.0
+
+### Minor Changes
+
+- - **A festival takes the whole day.** Go with her, with her five or by yourself, stop at four stalls of seven, and do the one thing everybody does at dusk. An ordinary day, and the lights at dusk, is still there.
+  - **The smaller festivals too,** from the pack's calendar, and `life/keep-day` for a day a game's own story makes. A pack's `fair/<festival>` gives a festival its own stalls.
+  - **No layout fault in a week, at any text size,** at 844×390 and 667×375, in all three games. The screens that are pictures grow their words until the picture's full, and every button is a thumb wide.
+
 ## 3.1.0
 
 ### Minor Changes

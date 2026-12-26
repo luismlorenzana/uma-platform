@@ -13,10 +13,18 @@ export interface Festival {
   name: string
   season: number
   day: number
+  /** One of the smaller ones: a whole day too, and nobody has a scene for it. */
+  small?: true
+}
+/** What a festival has: seven stalls, and the one thing everybody does at dusk. `{her}` is who you're with, `{met}` is who you ran into
+ * by yourself, and `{a}` and `{b}` in a pick are two women who are there. */
+export interface Fairground {
+  stalls: readonly (readonly [name: string, together: string, alone: string])[]
+  dusk: { go: string; line: string; ask: string; picks: readonly string[]; then: string }
 }
 declare module '@luismlorenzana/uma-engine' {
-  // One in a pack: `calendar/year`.
-  interface PieceKinds { calendar: Calendar }
+  // One in a pack: `calendar/year`. And one for each festival that has its own fair: `fair/<festival>`.
+  interface PieceKinds { calendar: Calendar; fair: Fairground }
 }
 /** A game's year, as its pack names it. */
 export interface Calendar {
@@ -64,6 +72,9 @@ const years: Record<Game, Calendar> = { ...PLAIN }
 export const calendarOf = (game: Game): Calendar => years[game]
 export const CALENDAR_PIECE = 'calendar/year'
 
+/** Whether a festival has a name, an id and a day of the year. */
+export const onADay = (f: Festival): boolean => isId(f.id) && typeof f.name === 'string' && !!f.name.trim() && Number.isInteger(f.season) && f.season >= 0 && f.season < SEASONS_A_YEAR && Number.isInteger(f.day) && f.day > 0 && f.day <= DAYS_A_SEASON
+
 /** What's wrong with a pack's calendar. A week of another length would move every day in a save. */
 export function calendarProblems(game: Game, year: Calendar): string[] {
   const plain = PLAIN[game], said = (list: unknown, count: number) => Array.isArray(list) && list.length === count && list.every((name) => typeof name === 'string' && !!name.trim())
@@ -71,7 +82,8 @@ export function calendarProblems(game: Game, year: Calendar): string[] {
     ...(said(year?.seasons, SEASONS_A_YEAR) ? [] : ['needs four seasons']), ...(said(year?.weekdays, plain.weekdays.length) ? [] : [`needs ${plain.weekdays.length} days in a week`]),
     ...(PARTS.every((part) => typeof year?.parts?.[part] === 'string') ? [] : ['needs a name for each part of the day']), ...(year?.rest === plain.rest ? [] : ['has another day of rest']),
     ...(year?.ports === undefined || said(year.ports, year.ports.length) ? [] : ['has a port with no name']),
-    ...(Array.isArray(year?.festivals) && year.festivals.length > 0 && year.festivals.every((f) => isId(f.id) && typeof f.name === 'string' && Number.isInteger(f.season) && f.season >= 0 && f.season < SEASONS_A_YEAR && Number.isInteger(f.day) && f.day > 0 && f.day <= DAYS_A_SEASON) ? [] : ['has a festival on no day']),
+    ...(Array.isArray(year?.festivals) && year.festivals.length > 0 && year.festivals.every(onADay) ? [] : ['has a festival on no day']),
+    ...(Array.isArray(year?.festivals) && new Set(year.festivals.map((f) => f.season * DAYS_A_SEASON + f.day)).size < year.festivals.length ? ['has two festivals on one day'] : []),
   ]
 }
 /** Takes a game's calendar from its pack, or its plain one back when the pack has none that fits. */
@@ -98,9 +110,10 @@ export function dateOf(game: Game, day: number): CalendarDate {
     weekday: at % week,
   }
 }
-export function festivalOn(game: Game, day: number): Festival | undefined {
-  const at = dateOf(game, day)
-  return years[game].festivals.find((f) => f.season === at.season && f.day === at.day)
+/** The festival on a day of the save. `kept` is the days this save has come to keep (`LifeState.days`). */
+export function festivalOn(game: Game, day: number, kept: readonly Festival[] = []): Festival | undefined {
+  const at = dateOf(game, day), here = (f: Festival) => f.season === at.season && f.day === at.day
+  return years[game].festivals.find(here) ?? kept.find(here)
 }
 const PORT_DAYS: readonly number[] = [2, 5]
 /** Uma Cyberpunk puts in twice a week: shore leave in the free watch, and back by morning. */
@@ -109,6 +122,6 @@ export function portOn(game: Game, day: number): string | undefined {
   return game !== 'cyberpunk' || n < 0 ? undefined : ports[(at.week * PORT_DAYS.length + n) % ports.length]
 }
 /** The next one from this day on, and how many days off it is. */
-export function nextFestival(game: Game, day: number): { festival: Festival; inDays: number } {
-  for (let n = 0; ; n++) { const festival = festivalOn(game, day + n); if (festival) return { festival, inDays: n } }
+export function nextFestival(game: Game, day: number, kept: readonly Festival[] = []): { festival: Festival; inDays: number } {
+  for (let n = 0; ; n++) { const festival = festivalOn(game, day + n, kept); if (festival) return { festival, inDays: n } }
 }

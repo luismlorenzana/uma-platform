@@ -92,7 +92,7 @@ describe.each(GAMES)('%s', (game) => {
     expect([...library.released()].sort()).toEqual(Array.from({ length: 10 }, (_, i) => soul(i + 1)))
     expect(await library.find(`heroine/${soul(200)}/opening-1`, 'scene')).toBeDefined()
     expect(await library.find('party/40/chat/five/1', 'scene')).toBeDefined()
-    expect((await library.find('calendar/year', 'calendar'))?.data.festivals).toHaveLength(4)
+    expect((await library.find('calendar/year', 'calendar'))?.data.festivals.filter((f) => !f.small)).toHaveLength(4)
   })
 })
 
@@ -203,10 +203,15 @@ describe('the canon’s calendar', () => {
     expect(quest).toMatchObject({ seasons: ['Bud', 'Leaf', 'Seed', 'Frost'], parts: { first: 'Early', second: 'Midday', evening: 'Late' } })
     expect((quest as Calendar).festivals).toEqual([
       { id: 'crown-day', name: 'Somebody’s Hat Day', season: 0, day: 2 }, { id: 'tourney-of-five', name: 'The Race of Five', season: 1, day: 9 },
-      { id: 'harvest-oath', name: 'The Big Lunch', season: 2, day: 11 }, { id: 'veilnight', name: 'Sockmas', season: 3, day: 30 }])
+      { id: 'harvest-oath', name: 'The Big Lunch', season: 2, day: 11 }, { id: 'veilnight', name: 'Sockmas', season: 3, day: 30 },
+      // One of the homes' days is a big one already.
+      { id: 'nobodys-hat-day', name: 'Nobody’s Hat Day', season: 1, day: 6, small: true }, { id: 'the-middles-hat-day', name: 'The Middle’s Hat Day', season: 3, day: 12, small: true }])
+    expect((read('farm', homes).standIn.find(({ id }) => id === 'calendar/year')!.data as Calendar).festivals.slice(4).map((f) => [f.name, f.season, f.day, f.small])).toEqual([
+      ['The Spoon Table', 1, 26, true], ['The Sock and Button Show', 2, 8, true], ['Here Day', 0, 9, true], ['There Day', 1, 4, true], ['Yonder Day', 2, 16, true]])
     expect(read('farm', homes).standIn.find(({ id }) => id === 'place/observatory')?.data).toEqual({ name: 'The looking tower' })
   })
   it('stops when the canon’s table says something else', () => {
     expect(() => calendarFrom('quest', '| **The seasons** | **A**, **B**, **C** and **D** |\n| **The big festivals** | One Day (A 2) |')).toThrow('one big festival a season')
+    expect(() => calendarFrom('quest', '| **The seasons** | **A**, **B**, **C** and **D** |\n| **The big festivals** | One (A 2), Two (B 2), Three (C 2) and Four (D 2) |\n| **The smaller ones** | Five (E 2) |')).toThrow('Five is in a season')
   })
 })
