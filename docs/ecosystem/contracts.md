@@ -135,6 +135,16 @@ golden stories, with its id and its reader, is in [the pieces list](../../packag
 | `sound` | `music/…` and `place/…` go on until the next one, and `quiet` stops them. `effect/…` plays once, with the next line |
 | `battle`, `won?`, `lost?` | Hands over to the game's battle and waits for its report. With no `lost` steps, a lost fight can be tried again |
 | `earn` | `tier/<tier>`, `perk/<friend, trusted, dating or true-love>`, `ending` or `fact/<id>`. Counted when the scene ends, and only if it was reached |
+| `note`, `thread?` | A line for the journal once the scene ends, and one thread home: what's next, in the story's own words. A chapter's last scene writes its chapter's |
+| `door` | The night closes at the threshold. The scene fades there, and nothing after it is shown, only given. `checkPieces` refuses anything written past it |
+
+**A talk that waits.** A scene with `opens: { after, at? }` isn't played by the story. Once everything in `after` is done, it's
+offered under **Talks** in the menu, with a mark until it's been heard, and at the place `at` names. Party chats and two-woman
+chats are these (`party/<n>/chat/<kind>/<n>`). They're free: nothing about them costs a visit or a day. `useChats()` gives a
+game's own places the ones that are open.
+
+**Skip** stops at the first line nobody's read, at an answer, at a fight and at a door. The player can let it run to the next
+answer in Settings.
 
 Nobody needs placing: one person stands in the middle, two face each other, three share the frame. A `move` keeps someone
 where you put them. A fourth takes the first one's place.

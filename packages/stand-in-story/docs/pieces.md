@@ -28,6 +28,10 @@ Beside the three games, `uma-story/golden/tempers.json` says who has which tempe
 
 The last three folders and `tempers.json` are new. One that isn't there yet means nothing in it is written, and that's fine.
 
+**Two steps any scene may have:** `@note <line> | <thread home>` writes in the journal when the scene ends, and the thread is
+optional. `@door` closes the door on a date's night: the scene fades there, and nothing may be written after it. The compiler
+adds it to a night that hasn't got one.
+
 ## Her road
 
 One for everybody, made out to her. In a pack it's `heroine/<id>/<piece>`, or `heroine/anyone/<piece>` for whoever has none of
@@ -126,7 +130,8 @@ else, since everybody plays it.
 ### Chats
 
 Free, 30 to 170 words, with no fight and no conditions. Read by [#279](https://github.com/luismlorenzana/uma-platform/issues/279).
-In a pack they're `party/<n>/chat/<kind>/<n>`.
+In a pack they're `party/<n>/chat/<kind>/<n>`, and each says when it opens: one of each kind with every chapter the party finishes,
+in order. The lamps' are offered at a lamp too (`opens.at` is `lamp`).
 
 | Written as | Who talks | How many |
 |---|---|---|
@@ -169,6 +174,7 @@ Short scenes with the id they're written under. No Heroine is in them, so they c
 | `choice`, `consent` | An answer that leads nowhere, or two that say the same. An invitation or a promise with no way to say no |
 | `token`, `place`, `cast`, `when`, `sound` | A name nobody fills, a place or person who isn't there, a question that can never be true, a sound nobody would hear |
 | `lines`, `claims` | A youth word, a counted age, anatomy, restraint, the player's body or clothes, an unnamed "he", a family she hasn't claimed |
+| `door` | A door anywhere but a date's night, or anything written after it |
 | `bar` | A chapter, a chat or a line that names her romance bar |
 | `name` | Another game's names |
 | `shape` | A temperament's version where something else happens |

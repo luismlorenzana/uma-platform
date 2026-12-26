@@ -192,6 +192,10 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
     if ('show' in step && step.show?.kind !== 'splash') add(piece.id, 'art', 'a road only asks for a full picture of her')
     if ('when' in step) checkWhen(piece, step, byId, add)
   }
+  // A night ends at the threshold, and nothing else does. Nothing is written past it.
+  const door = steps.findIndex((step) => 'door' in step)
+  if (all.some((step) => 'door' in step) && (door < 0 || !beat.id.endsWith('/night'))) add(piece.id, 'door', 'only a date’s night closes the door, and never inside an answer')
+  else if (door >= 0 && steps.slice(door + 1).some((step) => !('earn' in step || 'note' in step))) add(piece.id, 'door', 'goes on after the door closes')
   for (const run of flatRuns(steps)) add(piece.id, 'rhythm', `three lines the same length: ${run}`)
 }
 
@@ -357,6 +361,7 @@ function checkWhen(piece: ParsedPiece, step: Extract<Step, { when: string }>, by
 function textsOf(step: Step): string[] {
   if ('say' in step) return [step.line]
   if ('narrate' in step) return [step.narrate]
+  if ('note' in step) return [step.note, ...(step.thread ? [step.thread] : [])]
   if ('choice' in step) return step.options.map((option) => option.label)
   return []
 }

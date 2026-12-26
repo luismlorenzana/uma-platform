@@ -4,6 +4,7 @@ import { GameProvider, useGame, type GameConfig } from './context.js'
 import type { GameScreen } from './extension.js'
 import { Frame, useFrame, type FrameLayout } from './frame.js'
 import Home from './screens/Home.js'
+import Chats from './screens/Chats.js'
 import { Journal, Replay } from './screens/Journal.js'
 import LiveScene from './screens/LiveScene.js'
 import Menu, { Hud } from './screens/Menu.js'
@@ -94,6 +95,7 @@ function screenAt(rest: string, screens: readonly Loaded[]): ReactNode {
     case 'menu': return <Menu />
     case 'settings': return <SettingsScreen />
     case 'scene': return <LiveScene />
+    case 'talks': return <Chats />
     case 'journal': return second ? <Replay n={Number(second)} /> : <Journal />
     case 'home': { const home = screens.find((s) => s.home); return home ? <home.View /> : <Home /> }
     default: return <Title />

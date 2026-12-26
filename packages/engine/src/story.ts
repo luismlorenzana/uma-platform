@@ -1,6 +1,6 @@
 import type { HeroineId, PieceId, Source } from './ids.js'
 import type { PackRef } from './pack.js'
-import type { Answers, Ask } from './read.js'
+import type { Answers, Ask, Note } from './read.js'
 import { refuse, type Module } from './rules.js'
 import { TIERS, type Earned, type Tier } from './scene.js'
 
@@ -14,22 +14,26 @@ export interface Run {
   piece: string
   /** How many beats in, given the answers so far. */
   at: number
+  /** The furthest it's been read, which is past `at` when the player's gone back. */
+  most?: number
   answers: Answers
 }
 /** A scene that ended, kept so the Journal can replay the version that was played. */
-export interface Played extends Omit<Run, 'at'> { earned: Earned[]; asked: Record<string, string>; when: number }
+export interface Played extends Omit<Run, 'at' | 'most'> { earned: Earned[]; asked: Record<string, string>; when: number; /** What the journal says of it. */ note?: Note }
 
 export interface StoryState {
   run?: Run
   played: Played[]
   facts: Record<string, true>
+  /** Scenes put down before they ended, and how far they'd been read, so Skip still knows those lines. */
+  left?: Record<PieceId, Pick<Run, 'piece' | 'pack' | 'source' | 'answers' | 'heroine'> & { most: number }>
 }
 
 export type StoryCommand =
   | { type: 'story/start'; scene: PieceId; heroine?: HeroineId; source: Source; pack: PackRef; piece: string }
   | { type: 'story/go'; at: number }
   | { type: 'story/answer'; choice: string; option: string; at: number }
-  | { type: 'story/finish'; earned: Earned[]; asked: Record<string, string> }
+  | { type: 'story/finish'; earned: Earned[]; asked: Record<string, string>; note?: Note }
   /** Puts the scene down without an ending. It can be started again. */
   | { type: 'story/leave' }
 
@@ -49,20 +53,23 @@ export const story: Module<StoryState, StoryCommand> = {
     }
     if (!run) return refuse('No scene is open.', 'closed')
     switch (command.type) {
-      case 'story/go': return { state: { ...state, run: { ...run, at: spot(command.at) } } }
+      case 'story/go': return { state: { ...state, run: { ...run, at: spot(command.at), most: Math.max(run.most ?? run.at, run.at, command.at) } } }
       case 'story/answer':
         if (Object.hasOwn(run.answers, command.choice)) return refuse('You already answered that.', 'answered')
-        return { state: { ...state, run: { ...run, at: spot(command.at), answers: { ...run.answers, [command.choice]: command.option } } } }
-      case 'story/leave': { const { run: _, ...rest } = state; return { state: rest } }
+        return { state: { ...state, run: { ...run, at: spot(command.at), most: Math.max(run.most ?? run.at, run.at, command.at), answers: { ...run.answers, [command.choice]: command.option } } } }
+      case 'story/leave': {
+        const { run: { scene, piece, pack, source, answers, heroine, at, most = at }, ...rest } = { ...state, run }
+        return { state: { ...rest, left: { ...state.left, [scene]: { piece, pack, source, answers, ...(heroine && { heroine }), most } } } }
+      }
       case 'story/finish': {
-        const { run: _, ...rest } = state
-        const { at: __, ...kept } = run
+        const { run: _, left, ...rest } = state, { [run.scene]: ___, ...others } = left ?? {}
+        const { at: __, most: ____, ...kept } = run
         const before = state.played.filter((p) => p.scene === run.scene)
         const again = before.length > 0 && command.earned.every((e) => before.some((p) => p.earned.includes(e)))
         const facts = { ...state.facts }
         for (const e of command.earned) if (e.startsWith('fact/')) facts[e.slice(5)] = true
         return {
-          state: { ...rest, facts, played: [...state.played, { ...kept, earned: command.earned, asked: command.asked, when: world.at }] },
+          state: { ...rest, ...(Object.keys(others).length && { left: others }), facts, played: [...state.played, { ...kept, earned: command.earned, asked: command.asked, when: world.at, ...(command.note && { note: command.note }) }] },
           events: [{ type: 'story/done', scene: run.scene, ...(run.heroine && { heroine: run.heroine }), source: run.source, earned: command.earned, again }],
         }
       }

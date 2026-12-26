@@ -10,6 +10,7 @@
 //   @if piece/opening-2 = played       a condition, its steps indented; @else if there is one
 //   - hold [hand] | Hold the ladder.    how you say it, on an answer in a talk: Life reads it
 //   % he = Geoffrey the pigeon         who a "he" in this piece is; any other % line is a note
+//   @note It rained. | She wants the ladder back.    the journal's line, and one thread home · @door ends a date's night
 //   @show splash her bloom · @battle opening · @earn tier/friend · @sound music/tender, effect/door.close, quiet
 
 import { MOODS, SOUND, WAYS, type ArtSlot, type Mood, type Option, type Scene, type Step, type Way } from './contracts.ts'
@@ -102,6 +103,8 @@ function parseSteps(rows: Row[], file: string, cast: ReadonlySet<string>): Step[
         steps.push({ sound: value as Extract<Step, { sound: unknown }>['sound'] })
       } else if (word === 'battle' && value) steps.push({ battle: value })
       else if (word === 'earn' && value) steps.push({ earn: value as Extract<Step, { earn: unknown }>['earn'] })
+      else if (word === 'door' && !value) steps.push({ door: true })
+      else if (word === 'note' && value) { const [note, thread] = value.split(' | '); steps.push({ note: note!, ...(thread && { thread }) }) }
       else fail(`unknown direction @${word}`)
       continue
     }

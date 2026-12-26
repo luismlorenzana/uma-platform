@@ -13,6 +13,7 @@ export const CONTRACTS = 1
 export * from './read.js'
 export * from './content.js'
 export * from './resolver.js'
+export * from './chats.js'
 export * from './story.js'
 export * from './game.js'
 export * from './file.js'

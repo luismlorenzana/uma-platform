@@ -279,6 +279,7 @@ export function checkPieces(pieces: readonly Piece[], others: readonly Piece[] =
     if (piece.kind === 'scene') found.push(...checkScene(piece.id, (piece as Piece<'scene'>).data, known))
     if (piece.kind === 'line') for (const token of unknownTokens((piece as Piece<'line'>).data.line ?? '', lentTokens(piece.id))) found.push({ piece: piece.id, at: 'line', says: `nothing fills {${token}}` })
     if ((piece.kind === 'person' || piece.kind === 'place') && !(piece as Piece<'person'>).data.name?.trim()) found.push({ piece: piece.id, at: 'name', says: 'is missing' })
+    if (piece.kind === 'scene') for (const id of (piece as Piece<'scene'>).data.opens?.after ?? []) if (!id.startsWith('heroine/') && !all.has(id)) found.push({ piece: piece.id, at: 'opens', says: `nothing is called "${id}", so it would never open` })
     if (piece.kind === 'party') for (const id of (piece as Piece<'party'>).data.members) if (!known.cast(id)) found.push({ piece: piece.id, at: 'members', says: `nobody is called "${id}"` })
     if (piece.kind === 'chapter') {
       const { steps, after, cast, foes } = (piece as Piece<'chapter'>).data, bad = (at: string, says: string) => found.push({ piece: piece.id, at, says })

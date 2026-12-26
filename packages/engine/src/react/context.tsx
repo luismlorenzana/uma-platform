@@ -25,14 +25,14 @@ export interface Settings extends Volume {
   size: 'normal' | 'large' | 'largest'
   /** Lines move on by themselves. */
   auto: boolean
-  /** What Skip may pass over: only scenes played before, or anything up to the next choice. */
+  /** What Skip may pass over: only lines that have been read, or anything up to the next choice. */
   skip: 'read' | 'all'
   /** Less movement. */
   still: boolean
   /** A short buzz with a choice, on phones that can. */
   haptics: boolean
 }
-export const SETTINGS: Settings = { text: 'normal', size: 'normal', auto: false, skip: 'all', still: false, haptics: true, music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
+export const SETTINGS: Settings = { text: 'normal', size: 'normal', auto: false, skip: 'read', still: false, haptics: true, music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
 
 /** The few words that are each game's own. */
 export interface GameWords {

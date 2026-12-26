@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { inFormat, progressOf, ANYONE, artResolver, eligibleRewards, askStory, buildPack, checkPieces, checkScene, comingArt, type Chapter, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
-  lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
+  lend, nearest, openLayer, openChats, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
   type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
 const REF = { release: 'r1', sha256: 'a'.repeat(64) }
@@ -59,6 +59,35 @@ describe('reading a scene', () => {
     expect(told.beats.some((b) => b.kind === 'say' && b.line.includes('left road'))).toBe(true)
     expect(told.asked).toEqual({ 'party/1/strike#side': 'left' })
     expect(readScene(bridge, answers, 'mara', (q) => told.asked[q]).beats).toEqual(told.beats)
+  })
+  it('ends a night at the door, writes one line for the journal, and shows nothing past either', () => {
+    const night: Scene = { title: 'Late', place: 'mill', cast: ['mara'], steps: [{ say: 'her', line: 'Come in.' }, { note: 'It rained.', thread: 'She said Tuesday.' }, { door: true }, { earn: 'fact/night' }, { note: 'It rained, and nobody minded.' }] }
+    const read = readScene(night, {}, 'mara')
+    expect(read.beats.map(({ kind }) => kind)).toEqual(['say', 'door'])
+    expect(read).toMatchObject({ whole: true, earned: ['fact/night'], note: { line: 'It rained, and nobody minded.' } })
+    expect(read.beats[1]!.stage).toMatchObject({ cast: [], show: null })
+    expect(skipTo(read, 0, new Set(['mara: Come in.']))).toBe(1)
+    expect(checkScene('x', night)).toEqual([])
+    // Whatever was written past it is a mistake, and it's never shown.
+    const past: Scene = { ...night, steps: [...night.steps, { narrate: 'And then.' }] }
+    expect(readScene(past, {}, 'mara').beats).toHaveLength(2)
+    expect(checkScene('x', past).map(({ says }) => says)).toEqual(['closes the door, and the scene goes on after it'])
+    expect(checkScene('x', { ...night, steps: [{ say: 'her', line: 'Well?' }, { choice: 'in', options: [{ id: 'yes', label: 'Yes.', then: [{ door: true }] }, { id: 'no', label: 'No.' }] }] }).map(({ says }) => says)).toEqual(['closes the door inside a branch: it ends the whole scene'])
+  })
+  it('opens a talk once what it waits for is done, for the parties you know', async () => {
+    const said = (id: string, opens?: Scene['opens']): Piece => ({ id, kind: 'scene', source: 'stand-in', data: { title: id, place: 'here', cast: ['mara'], steps: [{ narrate: 'Hm.' }], ...(opens && { opens }) } })
+    const chapter: Piece<'chapter'> = { id: 'party/1/strike', kind: 'chapter', source: 'stand-in', data: { title: 'T', act: 1, steps: [{ kind: 'hook', scene: 'party/1/strike/hook' }, { kind: 'end', scene: 'party/1/strike/end' }], after: [], cast: ['mara'], foes: [], journal: 'J', thread: 'T' } }
+    const pieces: Piece[] = [{ id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara', party: 1 } }, chapter, said('party/1/strike/hook'), said('party/1/strike/end'),
+      said('party/1/chat/five/1', { after: ['party/1/strike'] }), said('party/1/chat/two/1', { after: ['heroine/mara/met'], at: 'mill' }), said('party/1/chat/two/2'), said('party/2/chat/five/1', { after: [] })]
+    expect(checkPieces(pieces)).toEqual([])
+    expect(checkPieces([said('x', { after: ['party/9/strike'] })]).map(({ at }) => at)).toContain('opens')
+    const { ref, files } = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces }), library = openLibrary(await openLayer(ref, memoryFiles(files), 'farm'), undefined)
+    const state = (...scenes: string[]) => ({ facts: {}, played: scenes.map((scene) => ({ scene, ...(scene.startsWith('heroine/') && { heroine: 'mara' }), source: 'stand-in' as const, pack: ref, piece: '', answers: {}, earned: [], asked: {}, when: 0 })) }), open = async (...scenes: string[]) => (await openChats(library, state(...scenes))).map(({ id, fresh, at }) => [id, fresh, at].filter((x) => x !== undefined))
+    expect(await open()).toEqual([])
+    expect(await open('heroine/mara/met')).toEqual([['party/1/chat/two/1', true, 'mill']])
+    expect(await open('heroine/mara/met', 'party/1/strike/hook')).toHaveLength(1)
+    // Its last scene ends a chapter. What's been heard goes last.
+    expect(await open('heroine/mara/met', 'party/1/chat/two/1', 'party/1/strike/end')).toEqual([['party/1/chat/five/1', true], ['party/1/chat/two/1', false, 'mill']])
   })
   it('skips to the next choice or battle, else to the last beat, and never past one', () => {
     const start = readScene(bridge, {}, 'mara')

@@ -94,6 +94,20 @@ export const rpg: Module<RpgState, RpgCommand> = {
 - **As a file:** `session.toFile()` and `session.fromFile(text)`, on the title's Settings. The file never holds the account's id,
   and opening one keeps the game it replaces.
 
+## The scene player
+
+Every beat of story in every game plays through `Presenter`, and no game writes its own dialogue.
+
+| Part | What it does |
+|---|---|
+| **A line** | Her face, her name on a plate, the place behind her. A tap shows the whole line, and the next one goes on |
+| **Log, Auto, Skip** | Skip stops at the first line that hasn't been read, in any playing of that scene |
+| **Answers** | Two to four, always whole and always clear of the toolbar, at every text size. The line under them gives way |
+| **The door** | A night ends when it closes. Nothing is on screen with it |
+| **Talks** | Short scenes that wait under Talks in the menu. `useChats()` offers a place its own |
+| **The journal** | Each scene's line, what's next, and her ending. Every one replays as it was played |
+| **A new tier** | Her card, with what the perk is in her own words. A track can show its own |
+
 ## Which story a device plays
 
 1. **The packs it kept last time,** or on a new device the ones the build was made with (`GameConfig.packs`, by hash), or

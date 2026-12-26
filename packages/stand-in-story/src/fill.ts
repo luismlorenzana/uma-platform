@@ -48,6 +48,7 @@ function filler(road: Road, registers: Registers, at: Owner, who: Readonly<Recor
   const steps = (list: readonly Step[]): Step[] => list.map((step): Step => {
     if ('say' in step) return { ...step, say: speaker(step.say), line: words(step.line) }
     if ('narrate' in step) return { narrate: words(step.narrate) }
+    if ('note' in step) return { note: words(step.note), ...(step.thread && { thread: words(step.thread) }) }
     if ('choice' in step) return { ...step, options: step.options.map((o) => ({ ...o, label: words(o.label), ...(o.then && { then: steps(o.then) }) })) }
     if ('when' in step) {
       // `choice/chapter/strike/choice/<choice>`: the checker lets a chapter ask about nothing else.
@@ -93,14 +94,23 @@ export function campaignPieces(road: Road, registers: Registers): Piece[] {
       const [journal, thread] = card.scene.steps.map((step) => ('narrate' in step ? words(step.narrate) : ''))
       const foes = (chapter.foes ?? []).flatMap((rank) => [at.also[rank], at.also[`${rank}2`]]).filter((slot): slot is string => !!slot)
       const data: Chapter = { title: words(card.title), act: chapter.act, steps: chapter.scenes.map((s) => ({ kind: s.id, scene: `${base}/${s.id}` })), after: waits(chapter, at, all), cast: [...at.five], foes, journal: journal!, thread: thread! }
-      out.push({ id: base, kind: 'chapter', source, data } as Piece, ...chapter.scenes.map((s, i) => scene(`${base}/${s.id}`, scenes[i]!, at, base)))
+      out.push({ id: base, kind: 'chapter', source, data } as Piece, ...chapter.scenes.map((s, i) => {
+        const played = scene(`${base}/${s.id}`, scenes[i]!, at, base) as Piece<'scene'>
+        // Its last scene ends it, and writes what the journal says of all of it.
+        return i < chapter.scenes.length - 1 ? played : { ...played, data: { ...played.data, steps: [...played.data.steps, { note: journal!, thread: thread! }] } }
+      }))
     }
   }
   for (const at of all.filter((x) => x.per === 'party')) {
+    // One opens with each chapter they finish, in order: the two-woman talks from their first supper on, the five's from the one after.
+    const theirs = CHAPTERS[road.game].filter(({ id, per }) => per === 'party' && out.some((piece) => piece.id === `${at.id}/${id}`)).map(({ id }) => `${at.id}/${id}`)
+    const after = (nth: number): PieceId[] => [theirs[Math.min(nth, theirs.length - 1)] ?? `heroine/${at.five[0]}/gathering`]
     // Two of them: each with the next one round, and at a lamp with the one after. So everybody talks to all four.
     for (const [kind, count] of Object.entries(CHATS[road.game])) for (let n = 1; n <= count; n++) {
       const chat = written.get(`chat/${kind}/${n}`), a = at.five[(n - 1) % 5], b = at.five[(n - 1 + (kind === 'lamp' ? 2 : 1)) % 5]
-      if (chat) out.push(scene(`${at.id}/chat/${kind}/${n}`, chat, at, at.id, kind === 'five' ? whoIn(at) : { ...whoIn(at), a, b }))
+      if (!chat) continue
+      const talk = scene(`${at.id}/chat/${kind}/${n}`, chat, at, at.id, kind === 'five' ? whoIn(at) : { ...whoIn(at), a, b }) as Piece<'scene'>
+      out.push({ ...talk, data: { ...talk.data, opens: { after: after(kind === 'five' ? n : n - 1), ...(kind === 'lamp' && { at: 'lamp' }) } } })
     }
   }
   return out

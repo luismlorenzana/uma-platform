@@ -7,7 +7,6 @@ import { useLayer } from './layers.js'
 import { Picture, usePreload } from './picture.js'
 import { autoWait, emphasis, unstarred, useTyping } from './typing.js'
 import { SOUND_KINDS, type SoundKind } from '../sound.js'
-import { hasPlayed, type StoryState } from '../story.js'
 
 export interface PresenterProps {
   /** The scene as it's been answered so far, and how many beats in. */
@@ -18,6 +17,8 @@ export interface PresenterProps {
   words: Words
   /** `replay` answers itself with what was picked then. */
   mode: 'play' | 'replay'
+  /** Whether there's anything Skip would pass over. */
+  maySkip: boolean
   onNext(): void
   onBack(): void
   onSkip(): void
@@ -30,25 +31,23 @@ export interface PresenterProps {
 /** Long enough that a tap meant for the last line can't pick an answer. */
 const GUARD = 320
 
-export function Presenter({ reading, at, title, heroine, words, mode, onNext, onBack, onSkip, onAnswer, onLeave, battle }: PresenterProps) {
+export function Presenter({ reading, at, title, heroine, words, mode, maySkip, onNext, onBack, onSkip, onAnswer, onLeave, battle }: PresenterProps) {
   const running = useGame()
   const player = usePlayer()
   const { settings, sound, person, place, set, buzz } = running
-  // Playing it is what makes it read, so the scene that's open now doesn't count.
-  const story = running.state<StoryState>('story')
-  const maySkip = mode === 'replay' || settings.skip === 'all' || (!!story?.run && hasPlayed(story, story.run.scene))
   const [open, setOpen] = useState<'log' | 'menu'>()
   const beat = reading.beats[Math.min(at, reading.beats.length - 1)]!
   const say = useCallback((line: string) => fill(line, player, words), [player, words])
   const name = useCallback((id: string) => person(id)?.name ?? '', [person])
 
+  const door = beat.kind === 'door'
   const asking = beat.kind === 'choice' && (mode === 'play' ? !beat.picked : false)
   const fighting = beat.kind === 'battle' && mode === 'play' && !beat.outcome
   const line = useMemo(() => lineOf(beat, say, name), [beat, say, name])
   // While an answer is wanted, what she just said stays up unless the choice asks something of its own.
   const before = useMemo(() => (asking && !beat.prompt ? [...reading.beats.slice(0, at)].reverse().find((b) => b.kind === 'say' || b.kind === 'narrate') : undefined), [asking, beat, reading, at])
   const shown = before ? lineOf(before, say, name) : line
-  const words_ = unstarred(shown.text)
+  const words_ = door ? '' : unstarred(shown.text)
   const typing = useTyping(words_, before ? `kept:${at}` : `${title}:${at}`, before ? 'whole' : settings.text, settings.still)
   usePreload(useMemo(() => comingArt(reading, at), [reading, at]))
 
@@ -68,10 +67,11 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   const go = useRef(advance)
   go.current = advance
   useEffect(() => {
-    if (!settings.auto || waiting || open || !typing.done) return
+    // The door stays shut until somebody says so.
+    if (!settings.auto || waiting || open || door || !typing.done) return
     const timer = setTimeout(() => { if (document.visibilityState === 'visible') go.current() }, autoWait(words_))
     return () => clearTimeout(timer)
-  }, [settings.auto, waiting, open, typing.done, words_, at])
+  }, [settings.auto, waiting, open, door, typing.done, words_, at])
 
   const skip = () => { if (!waiting && maySkip) { sound.play('ui/next'); onSkip() } }
   const toggle = (what: 'log' | 'menu') => { sound.play(open === what ? 'ui/back' : 'ui/move'); setOpen(open === what ? undefined : what) }
@@ -96,15 +96,19 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   const full = stage.show && !running.art.resolve(stage.show).hold ? stage.show : undefined
   const where = stage.place === 'here' ? words.place : place(stage.place)?.name
   return (
-    <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined} data-fighting={fighting || undefined}>
+    <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined} data-fighting={fighting || undefined} data-door={door || undefined}>
       <Backdrop stage={stage} />
       <Figures stage={stage} speaker={speaker} name={name} away={!!full} />
       {full && <Picture slot={full} className="ue-show" alt={title} />}
       <div className="ue-shade" aria-hidden />
       <TitleCard title={say(title)} where={where} quiet={at > 0} />
-      {!waiting && <button ref={tap} type="button" className="ue-tap" onClick={advance} aria-label={typing.done ? 'Next' : 'Show the whole line'} />}
+      {door && <div className="ue-door" role="img" aria-label="The door closes"><i /><i /></div>}
+      {!waiting && <button ref={tap} type="button" className="ue-tap" onClick={advance} aria-label={door || typing.done ? 'Next' : 'Show the whole line'} />}
 
-      {!fighting && (
+      {/* The answers sit on the line, and the line gives way when both don't fit. */}
+      <div className="ue-foot">
+      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); buzz('choose'); onAnswer(id) }} />}
+      {!fighting && !door && (
         <div className="ue-box" data-kind={shown.kind} data-side={speaker ? sideOf(stage, speaker) : undefined} style={plate(person(speaker ?? '')?.colour)}>
           {shown.who && <div className="ue-name">{shown.who}{shown.kind === 'thought' && <small> · thinking</small>}</div>}
           <p className="ue-line" aria-hidden><Typed line={shown.text} count={typing.count} /></p>
@@ -112,12 +116,12 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
           {!waiting && <span className="ue-more" data-on={typing.done || undefined} aria-hidden />}
         </div>
       )}
-      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); buzz('choose'); onAnswer(id) }} />}
+      </div>
       {fighting && battle?.(beat.encounter, !!beat.canLose)}
 
       <div className="ue-tools" role="toolbar" aria-label="Scene">
         {mode === 'replay' && <span className="ue-mark">Replay</span>}
-        {!fighting && <>
+        {!fighting && !door && <>
         <button type="button" onClick={() => toggle('log')} aria-expanded={open === 'log'}>Log</button>
         <button type="button" aria-pressed={settings.auto} onClick={() => { sound.play('ui/move'); set({ auto: !settings.auto }) }}>Auto</button>
         <button type="button" onClick={skip} disabled={waiting || !maySkip}>Skip</button>
@@ -160,6 +164,7 @@ function lineOf(beat: Beat, say: (s: string) => string, name: (id: string) => st
       return picked ? { kind: 'you', who: 'You', text: say(picked.label) } : { kind: 'narrate', who: '', text: beat.prompt ? say(beat.prompt) : '' }
     }
     case 'battle': return { kind: 'narrate', who: '', text: beat.outcome === 'lost' ? 'The fight is lost.' : 'The fight is won.' }
+    case 'door': return { kind: 'narrate', who: '', text: 'The door closes.' }
   }
 }
 const plate = (colour?: string) => (colour ? { '--ue-her': colour } as CSSProperties : undefined)
@@ -293,7 +298,7 @@ export function SettingsRows() {
       {pick('Text size', s.size, [['normal', 'Normal'], ['large', 'Large'], ['largest', 'Largest']], (size) => set({ size }))}
       {pick('Words appear', s.text, [['slow', 'Slowly'], ['normal', 'Normally'], ['fast', 'Quickly'], ['whole', 'At once']], (text) => set({ text }))}
       {pick('Lines move on', s.auto ? 'auto' : 'tap', [['tap', 'When I tap'], ['auto', 'By themselves']], (v) => set({ auto: v === 'auto' }))}
-      {pick('Skip passes', s.skip, [['all', 'Up to a choice'], ['read', 'Only scenes I’ve played']], (skip) => set({ skip }))}
+      {pick('Skip passes', s.skip, [['all', 'Up to a choice'], ['read', 'Only what I’ve read']], (skip) => set({ skip }))}
       {pick('Movement', s.still ? 'less' : 'full', [['full', 'Full'], ['less', 'Less']], (v) => set({ still: v === 'less' }))}
       {canBuzz() && pick('Buzz on a choice', s.haptics ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], (v) => set({ haptics: v === 'on' }))}
       {hasSound && <>
