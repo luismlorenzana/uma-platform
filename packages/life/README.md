@@ -39,6 +39,36 @@ const order = battleOrder(party, encounter, world.seq, world.bond)     // on a s
 the one who leads first. A name is there once you've met her. Her page has her portrait and the ladder of five, then **Her**,
 **Perks**, **Road**, **Ties** and any page an RPG adds. Which story is a stand-in shows only after opening the game with `?dev=1`.
 
+## A day you walk
+
+```tsx
+import { lifeWith } from '@luismlorenzana/uma-life/react'
+
+extensions={[lifeWith({ place: () => import('./city/CityDay') }), rpg]}
+```
+
+A game's own place stands where Life draws its street, the people on it and its tram. The day's page, the ribbon, the corner and the
+ticket stay Life's, over the place. The page is there on a fresh morning, folds away as soon as you set off, and comes back at a tap on
+the ribbon.
+
+```tsx
+export default function CityDay({ area, onArea, people, onVisit, busy }: DayPlaceProps) {
+  const here = useMemo(() => people.filter((p) => p.area === area).map((p) => ({ id: p.heroine, name: nameOf(p), quiet: !p.may })), [people, area])
+  return <PlaceView place={placeOf(area)} people={here} busy={busy} onTalk={onVisit} onDoor={(door) => onArea(areaOf(door.to.place))} … />
+}
+```
+
+- **It stays mounted while a visit is open,** so closing one brings you back to where you stood. A scene is another screen, so after one
+  it's built again: keep `stage.where` if you want her to be standing there still.
+- **`people` is everybody you know or are looking for,** in every area, whoever matters most first. `may` is false once you've seen her,
+  when the day has no time left, and while you're somewhere else.
+- **`onArea` is refused** for an area that isn't open today, and `area` stays as it was. A line on the day's page sets it too.
+- **On the ship,** whoever's on the channel stays Life's, over the deck: nobody can walk up to a voice.
+- **If the place can't load,** the day draws its own street, and nothing is out of reach.
+- **A visit has an address,** `life/visit/<heroine>`, with a place or without one. One that can't be made goes back to the day.
+
+[The demo's](demo/CityDay.tsx) is uma-stage's sample place: `?place=1`.
+
 ## Festivals
 
 A festival takes the whole day, and Life plays all of it: who you go with, seven stalls, and dusk

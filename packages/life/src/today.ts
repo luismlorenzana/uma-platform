@@ -108,6 +108,18 @@ export function openAreas(state: LifeState, game: Game) {
   return areas.filter((a) => (a.id === CHANNEL ? channel : a.id === PORT ? ashore : true)).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
 }
 
+/**
+ * Whether you could call on her this minute: somebody you know or are looking for, somewhere you can go today, not seen yet, with
+ * time left. `to` is Uma Quest's town that the two of you are setting out for.
+ */
+export function mayCallOn(state: LifeState, game: Game, heroine: HeroineId, to?: string): boolean {
+  const entry = state.cast[heroine], met = !!bondOf(state, heroine).tier
+  if (!entry || state.part === 'evening' || state.evening || state.fair || !state.visitsLeft || state.visited.includes(heroine)) return false
+  if (!met && (entry.unwritten || (!knowsHer(state, heroine) && newFace(state, game)?.heroine !== heroine))) return false
+  const { area } = placeOf(state, game, heroine)
+  return to !== undefined || openAreas(state, game).some((a) => a.open && a.area.id === area)
+}
+
 /** How much of her you can read. The closer you are, the plainer she is. */
 export type Reading = 'tell' | 'name' | 'reason' | 'told'
 export function readingOf(state: LifeState, heroine: HeroineId): Reading {

@@ -1,5 +1,6 @@
 // The bond half on its own, for looking at.   ?game=farm   &at=new (a new game), friends (a few days in), dating,
 // festival (the one with a scene), birthday (hers, today), late (two days after it), love (True Love, with her ending ahead)
+// &place=1 makes the day a place you walk, uma-stage's sample one (&place=0 puts the street back).
 // It plays the stand-in story's roads once demo/roads.mjs has fetched them, and its own short one until then (&road=own).
 import { isGame, type Game, type Piece } from '@luismlorenzana/uma-engine'
 import { GameApp, type GameWords } from '@luismlorenzana/uma-engine/react'
@@ -11,7 +12,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { birthdayOf, calendarOf, STRANGER, type Bond, type LifeState } from '../src/index.js'
-import { lifeExtension } from '../src/react/index.js'
+import { lifeWith } from '../src/react/index.js'
 import { lifeModule as life } from '../src/react/life.js'
 import '../src/react/life.css'
 import '../src/react/looks/quest.css'
@@ -47,7 +48,8 @@ if (at === 'festival') { const day = dayOf(calendarOf(game).festivals.find((f) =
 if (at === 'birthday' || at === 'late') STARTS[at] = { ...STARTS.dating, day: dayOf(birthdayOf(game, 'hanne')) + (at === 'late' ? 2 : 0) }
 // On the ship, the first five have come aboard in `dating`. In `friends` it's about to reach them.
 if (game === 'cyberpunk' && !['new', 'friends'].includes(at)) for (const id of ['hanne', 'odile', 'bryn', 'maren', 'sunniva']) STARTS[at]!.bonds![id] = { ...(STARTS[at]!.bonds![id] ?? STRANGER), aboard: true }
-const start = { ...lifeExtension, module: { ...life, start: (world: Parameters<typeof life.start>[0]) => ({ ...life.start(world), ...STARTS[at] }) } }
+if (asked.has('place')) sessionStorage.setItem('place', asked.get('place')!)
+const start = { ...lifeWith(sessionStorage.getItem('place') === '1' ? { place: () => import('./CityDay.js') } : {}), module: { ...life, start: (world: Parameters<typeof life.start>[0]) => ({ ...life.start(world), ...STARTS[at] }) } }
 if (asked.has('road')) sessionStorage.setItem('road', asked.get('road')!)
 const road = sessionStorage.getItem('road') === 'own' ? undefined : await fetch(`/roads/${game}.json`).then((r) => r.json() as Promise<Piece[]>).catch(() => undefined)
 const { ref, read } = await demoPack(game, road)

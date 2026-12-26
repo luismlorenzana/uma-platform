@@ -5,6 +5,7 @@ import { useEffect, useImperativeHandle, useRef, useState, type CSSProperties, t
 import type { Faces, PlaceDesign, PlaceDoor } from '../formats/index.js'
 import { seatPeople } from '../formats/index.js'
 import type { TierName } from '../look/sceneStage.js'
+import { Room } from './room.js'
 import { PlaceStage, type PlaceMark, type PlacePerson, type PlaceStageOptions } from './stage.js'
 
 export interface PlaceViewPerson extends PlacePerson {
@@ -46,7 +47,7 @@ const STEP = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRig
 
 export function PlaceView(props: PlaceViewProps) {
   const { place, title, part, walker, people, doorName, through, at, busy, className } = props
-  const canvas = useRef<HTMLCanvasElement>(null), marks = useRef(new Map<string, HTMLButtonElement>()), now = useRef(props), entered = useRef<PlaceDesign | null>(null)
+  const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), marks = useRef(new Map<string, HTMLButtonElement>()), now = useRef(props), entered = useRef<PlaceDesign | null>(null)
   const [stage, setStage] = useState<PlaceStage | null>(null), [flat, setFlat] = useState(false), [shown, setShown] = useState(false), [near, setNear] = useState('')
   now.current = props
   useImperativeHandle<PlaceStage | null, PlaceStage | null>(props.stage, () => stage, [stage])
@@ -55,23 +56,31 @@ export function PlaceView(props: PlaceViewProps) {
     let made: PlaceStage
     const { lights, tier, saver, still } = now.current
     let close = ''
+    const all = box.current!, room = new Room(all)
+    /** Puts every mark where it goes, and hides what has no room. */
+    const arrange = () => {
+      const marked = made.marks(), here = marked.filter((m) => m.shown).sort((a, b) => Number(a.kind === 'door') - Number(b.kind === 'door') || a.far - b.far)
+      const own = here.flatMap((m) => { const key = `${m.kind}/${m.id}`, el = marks.current.get(key); if (!el) return []; put(el, m, all.clientWidth, all.clientHeight); return [{ key, el }] })
+      const wait = room.crowded(own), shown = new Set(own.map(({ key }) => key))
+      for (const [key, el] of marks.current) el.style.visibility = shown.has(key) && !wait.has(key) ? 'visible' : 'hidden'
+      const by = marked.filter((m) => m.kind === 'door' && m.far < NEAR).map((m) => m.id).join()
+      if (by !== close) { close = by; setNear(by) }
+    }
     try {
       made = new PlaceStage({
         canvas: canvas.current!, kits: (name) => now.current.kits(name), figures: (id) => now.current.figures(id), ...(lights && { lights }), ...(tier && { tier }), ...(saver && { saver }), ...(still && { still }),
         onTier: (to) => now.current.onTier?.(to), onDoor: (door) => now.current.onDoor(door), onTalk: (id) => now.current.onTalk(id),
-        onDraw: () => {
-          const all = made.marks()
-          for (const m of all) lay(marks.current.get(`${m.kind}/${m.id}`), m)
-          const by = all.filter((m) => m.kind === 'door' && m.far < NEAR).map((m) => m.id).join()
-          if (by !== close) { close = by; setNear(by) }
-        },
+        onDraw: () => arrange(),
       })
     } catch { setFlat(true); return }
     setStage(made)
+    // Something's been put on the page, or taken off it: the marks make room before anybody sees it.
+    const page = new MutationObserver((changes) => { if (changes.some((c) => !all.contains(c.target))) { room.look(); arrange() } })
+    page.observe(document.body, { childList: true, subtree: true })
     // A phone can take the canvas back. It's drawn again from the data when it's given again.
     const lost = (e: Event) => { e.preventDefault(); made.stop() }, back = () => made.start(), c = canvas.current!
     c.addEventListener('webglcontextlost', lost); c.addEventListener('webglcontextrestored', back)
-    return () => { c.removeEventListener('webglcontextlost', lost); c.removeEventListener('webglcontextrestored', back); made.dispose(); setStage(null); entered.current = null }
+    return () => { page.disconnect(); c.removeEventListener('webglcontextlost', lost); c.removeEventListener('webglcontextrestored', back); made.dispose(); setStage(null); entered.current = null }
   }, [])
 
   // Another place: it goes dark, and comes back when everything in it is ready.
@@ -113,7 +122,7 @@ export function PlaceView(props: PlaceViewProps) {
   const list: CSSProperties = { ...FILL, overflow: 'auto', display: 'flex', flexWrap: 'wrap', gap: '.6em', alignContent: 'center', justifyContent: 'center', padding: '1em' }
   const look = flat ? { minHeight: 44, padding: '.4em 1em' } : MARK
   return (
-    <div role="group" aria-label={title} className={className} style={{ ...FILL, overflow: 'hidden' }} onKeyDown={step} data-place={place.id} data-ready={shown || flat || undefined}>
+    <div ref={box} role="group" aria-label={title} className={className} style={{ ...FILL, overflow: 'hidden' }} onKeyDown={step} data-place={place.id} data-ready={shown || flat || undefined}>
       {!flat && <canvas ref={canvas} aria-hidden style={{ ...FILL, width: '100%', height: '100%', touchAction: 'none', opacity: shown ? 1 : 0, transition: props.still ? 'none' : 'opacity .28s' }} onPointerUp={tap} />}
       <div style={flat ? list : { ...FILL, pointerEvents: 'none', opacity: shown && !busy ? 1 : 0, transition: props.still ? 'none' : 'opacity .2s' }} inert={!flat && (!shown || busy) ? true : undefined}>
         {here.map((p) => (
@@ -133,10 +142,9 @@ function Talk({ word }: { word?: string }) {
     <i aria-hidden style={{ position: 'absolute', left: '50%', bottom: -4, width: 8, height: 8, marginLeft: -4, background: 'inherit', transform: 'rotate(45deg)', zIndex: -1 }} /></span>
 }
 
-/** Puts a mark's button where it belongs: its foot over the point, on whole pixels. */
-function lay(el: HTMLButtonElement | undefined, m: PlaceMark): void {
-  if (!el) return
-  el.style.visibility = m.shown ? 'visible' : 'hidden'
+/** Puts a mark's button where it belongs: its foot over the point, on whole pixels, and whole on the screen. */
+function put(el: HTMLElement, { x, y }: PlaceMark, w: number, h: number): void {
+  const half = el.offsetWidth / 2, tall = el.offsetHeight
   el.style.pointerEvents = 'auto'
-  if (m.shown) el.style.transform = `translate(${Math.round(m.x)}px, ${Math.round(m.y)}px) translate(-50%, -100%)`
+  el.style.transform = `translate(${Math.round(Math.min(Math.max(x, half), w - half))}px, ${Math.round(Math.min(Math.max(y, tall), h))}px) translate(-50%, -100%)`
 }

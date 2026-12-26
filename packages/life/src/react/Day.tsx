@@ -1,7 +1,7 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useFrame } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { areaOf, bondOf, CHANNEL, calendarOf, dateOf, freeTonight, happenings, knowsHer, lightsOf, moodOf, newFace, openAreas, PARTS, placeOf, PORT, portOn, readingOf, SHIP, skyOf, today, TUNINGS, weatherOn, whoIsAt, nextWith, type Seen, type Sky, type Thread } from '../index.js'
+import { areaOf, bondOf, CHANNEL, calendarOf, dateOf, freeTonight, happenings, knowsHer, mayCallOn, lightsOf, moodOf, newFace, openAreas, PARTS, placeOf, PORT, portOn, readingOf, SHIP, skyOf, today, TUNINGS, weatherOn, whoIsAt, nextWith, type Seen, type Sky, type Thread } from '../index.js'
 import { Face, Said } from './bits.js'
 import { ROOMS, Hull, Space, Wave } from './Ship.js'
 import { say, type Life } from './life.js'
@@ -11,10 +11,22 @@ import { Crossroads } from './Quest.js'
 import { deskNews, matterOn } from './Desk.js'
 import { unread } from './Messages.js'
 import { Visit } from './Visit.js'
+import { useDayPeople, Walk, type DayPlace } from './Walk.js'
 
 const DOT: Record<Thread['kind'], string> = { road: 'way', plan: 'said', festival: 'now', birthday: 'now', 'talk-about': 'now', asks: 'way', off: 'now', mood: 'now', new: 'new' }
 
-export function Day({ it, onTurn, onFair }: { it: Life; onTurn: () => void; /** The day can still go to the festival. */ onFair?: (() => void) | undefined }) {
+interface DayProps {
+  it: Life
+  onTurn: () => void
+  /** The day can still go to the festival. */
+  onFair?: (() => void) | undefined
+  /** Whoever the address says you're calling on, and in Uma Quest the town the two of you are setting out for. */
+  calling?: HeroineId | undefined
+  to?: string | undefined
+  /** The game's own place to walk, in place of the street, its people and its tram. */
+  Place?: DayPlace | undefined
+}
+export function Day({ it, onTurn, onFair, calling, to, Place }: DayProps) {
   const { game, words, name, act, go, trouble } = it, state = it.state!, moment = useMoments()
   const sky = useMemo(() => skyOf(state, game), [state.seed, state.cast, state.bonds, game]) // eslint-disable-line react-hooks/exhaustive-deps -- only what the world is made of
   // One town a day in Uma Quest, so once you're there the page is about who's in it.
@@ -22,11 +34,16 @@ export function Day({ it, onTurn, onFair }: { it: Life; onTurn: () => void; /** 
   const areas = openAreas(state, game)
   const where = (id: HeroineId) => placeOf(state, game, id)
   const [area, setArea] = useState(() => state.at ?? (list.flatMap((t) => ('heroine' in t ? [where(t.heroine).area] : []))[0] ?? areas[0]!.area.id))
-  const [calling, setCalling] = useState<HeroineId>(), [to, setTo] = useState<string>()
   useEffect(() => { if (state.at) setArea(state.at) }, [state.at])
   const first = state.day === 1 && !Object.values(state.bonds).some((b) => b.tier)
   useEffect(() => { if (state.part === 'first' && !state.visited.length) moment('morning') }, [state.day]) // eslint-disable-line react-hooks/exhaustive-deps -- once a morning
-  if (calling) return <Visit it={it} her={calling} to={to} onDone={() => { setCalling(undefined); setTo(undefined) }} />
+  // Uma Quest hasn't gone anywhere yet today: the crossroads comes first.
+  const setting = !!words.road && !state.at, call = calling && <Call key={calling} it={it} her={calling} to={to} />
+  // On the ship, it's the ship you walk. Whoever's on the channel is only ever a voice.
+  const walked = area === CHANNEL ? SHIP : area, people = useDayPeople(state, game, Place && walked)
+  // The day's page is there on a fresh morning. A place needs the room, so it folds away as soon as you set off.
+  const [page, setPage] = useState(() => state.part === 'first' && !state.visited.length)
+  if (call && (!Place || setting)) return call
 
   const place = areaOf(game, area) ?? areas[0]!.area, wanted = newFace(state, game)?.heroine
   // A few faces, never a crowd: the one you're looking for, and everyone you know here, two to a spot.
@@ -40,23 +57,48 @@ export function Day({ it, onTurn, onFair }: { it: Life; onTurn: () => void; /** 
   // Four long threads fill the page by themselves. The street's news can wait for a quieter day.
   const roomy = list.reduce((n, t) => n + Math.max(24, told(t, it).length), 0) < 150
   const tonight = state.plans.find((p) => p.day === state.day), free = freeTonight(state, game).length
-  const visit = (id: HeroineId) => { moment('visit-open'); setCalling(id) }
+  const visit = (id: HeroineId, town?: string) => { moment('visit-open'); go(['life/visit', id, ...(town ? [town] : [])].join('/')) }
   const follow = (t: Thread) => {
     if (t.kind === 'festival') { onFair?.(); return }
     if (t.kind === 'plan') return
     const w = where(t.heroine)
     if (state.visited.includes(t.heroine) || !state.visitsLeft) return
+    setPage(false)
     if (w.area !== area && game !== 'cyberpunk') { if (areas.find((a) => a.area.id === w.area)?.open) { moment('visit-open'); setArea(w.area) } } else visit(t.heroine)
   }
-  // Uma Quest hasn't gone anywhere yet today: the crossroads comes first.
-  const setting = !!words.road && !state.at, beside = state.beside
+  const beside = state.beside
   const stacked = new Map<string, number>(), person = (w: Seen, size: number) => <Person key={w.heroine} it={it} sky={sky} w={w} size={size} onVisit={visit} />
+  const inPlace = !!Place && !setting, date = <><b>{first ? words.firstMorning : `${weekdays[at.weekday]} · ${seasons[at.season]} ${at.day}`}</b>{(first || !setting) && <span>{first ? `${seasons[at.season]} ${at.day}` : words.weather[weatherOn(sky, state.day)]}</span>}</>
+  /** What the day draws by itself: the street, who's on it, and the tram. */
+  const own = game === 'cyberpunk' ? <Aboard it={it} wanted={wanted} person={person} /> : <>
+    <Street area={place} part={state.part} weather={weatherOn(sky, state.day)} seed={state.seed} game={game} />
+    <div className="ul-people">{here.map((w) => {
+      const n = stacked.get(w.spot) ?? 0
+      stacked.set(w.spot, n + 1)
+      return <span key={w.heroine} className="ul-stand" style={{ left: `calc(${spotX(place, w.spot) * 100}% + ${n} * max(5.4cqw, 44px))`, top: `${46 + (n % 2) * 9}%` } as CSSProperties}>{person(w, 3.1)}</span>
+    })}</div>
+    <div className="ul-signs" aria-hidden>{place.spots.map((s) => <span key={s.id} style={{ left: `${spotX(place, s.id) * 100}%` }}>{it.placeName(s.id)}</span>)}</div>
+    {!words.road && <nav className="ul-tram" aria-label="Where to go">
+      <span>{parts[state.part]} in</span><i className="ul-line" />
+      {areas.map(({ area: a, open }) => {
+        const count = list.filter((t) => 'heroine' in t && !state.visited.includes(t.heroine) && where(t.heroine).area === a.id).length
+        return <button key={a.id} type="button" aria-pressed={a.id === area} disabled={!open} onClick={() => { moment('play-tick'); setArea(a.id) }}><i>{count > 0 && open ? count : ''}</i>{it.placeName(a.id)}</button>
+      })}
+    </nav>}
+  </>
   return (
-    <section className="ul-day" data-part={state.part} data-setting={setting || undefined}>
-      {setting ? <Crossroads it={it} sky={sky} list={list} wanted={wanted} tell={(t) => told(t, it)} onWalk={(her, town) => { setTo(town); setCalling(her) }} /> : game === 'cyberpunk' ? <Aboard it={it} wanted={wanted} person={person} /> : <Street area={place} part={state.part} weather={weatherOn(sky, state.day)} seed={state.seed} game={game} />}
-      <header className="ul-ribbon"><b>{first ? words.firstMorning : `${weekdays[at.weekday]} · ${seasons[at.season]} ${at.day}`}</b>{(first || !setting) && <span>{first ? `${seasons[at.season]} ${at.day}` : words.weather[weatherOn(sky, state.day)]}</span>}</header>
+    <section className="ul-day" data-part={state.part} data-setting={setting || undefined} data-walked={inPlace || undefined}>
+      {setting ? <Crossroads it={it} sky={sky} list={list} wanted={wanted} tell={(t) => told(t, it)} onWalk={visit} /> : !Place ? own : <Walk own={own}>
+        <div className="ul-walk" onPointerDownCapture={() => { if (page) setPage(false) }}>
+          <Place area={walked} people={people} busy={!!call} onVisit={visit} onArea={(id) => { if (areas.some((a) => a.open && a.area.id === id)) setArea(id) }} />
+        </div>
+        {game === 'cyberpunk' && !call && <Calls it={it} wanted={wanted} person={person} />}
+      </Walk>}
+      {inPlace && call}
+      {!(inPlace && call) && <>
+      <header className="ul-ribbon">{inPlace ? <button type="button" aria-expanded={page} aria-label={`${weekdays[at.weekday]}, ${seasons[at.season]} ${at.day}. What’s on today`} onClick={() => { moment('play-tick'); setPage(!page) }}>{date}</button> : date}</header>
 
-      {!setting && <div className="ul-paper ul-today">
+      {!setting && (page || !inPlace) && <div className="ul-paper ul-today">
         <h2>{state.part === 'first' ? words.morning : parts[state.part]}</h2>
         <ul>{list.map((t) => {
           const her = 'heroine' in t ? t.heroine : undefined, w = her && where(her), gone = !!her && t.kind !== 'plan' && state.visited.includes(her)
@@ -73,20 +115,6 @@ export function Day({ it, onTurn, onFair }: { it: Life; onTurn: () => void; /** 
       </div>}
 
       {beside && !setting && <p className="ul-with"><Face id={beside} size={2.1} />{say(words.road!.here, { her: name(beside) })}</p>}
-      {game !== 'cyberpunk' && !setting && <><div className="ul-people">{here.map((w) => {
-        const n = stacked.get(w.spot) ?? 0
-        stacked.set(w.spot, n + 1)
-        return <span key={w.heroine} className="ul-stand" style={{ left: `calc(${spotX(place, w.spot) * 100}% + ${n} * max(5.4cqw, 44px))`, top: `${46 + (n % 2) * 9}%` } as CSSProperties}>{person(w, 3.1)}</span>
-      })}</div>
-      <div className="ul-signs" aria-hidden>{place.spots.map((s) => <span key={s.id} style={{ left: `${spotX(place, s.id) * 100}%` }}>{it.placeName(s.id)}</span>)}</div>
-
-      {!words.road && <nav className="ul-tram" aria-label="Where to go">
-        <span>{parts[state.part]} in</span><i className="ul-line" />
-        {areas.map(({ area: a, open }) => {
-          const count = list.filter((t) => 'heroine' in t && !state.visited.includes(t.heroine) && where(t.heroine).area === a.id).length
-          return <button key={a.id} type="button" aria-pressed={a.id === area} disabled={!open} onClick={() => { moment('play-tick'); setArea(a.id) }}><i>{count > 0 && open ? count : ''}</i>{it.placeName(a.id)}</button>
-        })}
-      </nav>}</>}
       <div className="ul-corner">
         <span className="ul-visits" role="status" aria-label={`${state.visitsLeft} visits left`}>{Array.from({ length: TUNINGS[game].visits }, (_, i) => <i key={i} data-on={i < state.visitsLeft || undefined} />)}{others > 2 && !first && game === 'farm' ? `and ${others} more about` : ''}</span>
         {!first && <div className="ul-tools"><button type="button" onClick={() => { act({ type: 'life/read' }); go('life/messages') }}>{words.mail.title}{mail > 0 && <i>{mail}</i>}</button>
@@ -99,8 +127,18 @@ export function Day({ it, onTurn, onFair }: { it: Life; onTurn: () => void; /** 
         {tonight && <Face id={tonight.heroine} size={2.5} lit />}
       </button>}
       {trouble && <p className="ul-trouble" role="alert">{trouble}</p>}
+      </>}
     </section>
   )
+}
+
+/** A visit has an address, `life/visit/<her>`, so a map or a message can open one too. One that can't be made goes back to the day. */
+function Call({ it, her, to }: { it: Life; her: HeroineId; to?: string | undefined }) {
+  const { state, game, go, back } = it
+  // Asked as it opens: by the time it's over, she's been seen today.
+  const [may] = useState(() => mayCallOn(state!, game, her, to))
+  useEffect(() => { if (!may) go('home') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
+  return may ? <Visit it={it} her={her} to={to} onDone={back} /> : null
 }
 
 /** Someone about, wherever this game puts her: her face if you know it. */
@@ -114,9 +152,15 @@ function Person({ it, sky, w, size, onVisit }: { it: Life; sky: Sky; w: Seen; si
   )
 }
 
+interface Deck { it: Life; wanted: HeroineId | undefined; person: (w: Seen, size: number) => ReactNode }
+/** Whoever's on the channel: a voice, and a light on the board. */
+function Calls({ it, wanted, person }: Deck) {
+  const line = whoIsAt(it.state!, it.game, CHANNEL), all = line.filter((w) => w.met), calls = [...all.slice(0, 4), ...line.filter((w) => !w.met && w.heroine === wanted)]
+  return calls.length > 0 && <div className="ul-calls"><Wave live={!!wanted && calls.some((w) => w.heroine === wanted)} /><small>{it.placeName(CHANNEL)}</small>{calls.map((w) => person(w, 2.6))}{all.length > 4 && <small>+{all.length - 4}</small>}</div>
+}
 /** Uma Cyberpunk's day: your ship cut open, and the channel under it. Every woman who boards lights a room. */
-function Aboard({ it, wanted, person }: { it: Life; wanted: HeroineId | undefined; person: (w: Seen, size: number) => ReactNode }) {
-  const { game, air } = it, state = it.state!, crew = whoIsAt(state, game, SHIP), line = whoIsAt(state, game, CHANNEL), all = line.filter((w) => w.met), calls = [...all.slice(0, 4), ...line.filter((w) => !w.met && w.heroine === wanted)]
+function Aboard({ it, wanted, person }: Deck) {
+  const { game, air } = it, state = it.state!, crew = whoIsAt(state, game, SHIP)
   // A room on the smallest phones has room for one fewer. Whoever isn't drawn is still counted, and still on the list.
   const small = useFrame().width < 760
   // On a port day the hangar's open, and whoever's off watch is out of it.
@@ -129,7 +173,7 @@ function Aboard({ it, wanted, person }: { it: Life; wanted: HeroineId | undefine
         const shore = room.id === 'hangar' && !!port, inside = shore ? out : crew.filter((w) => w.spot === room.id), faces = inside.filter(known).slice(0, (room.w > 24 ? 3 : 2) - (small ? 1 : 0)), more = inside.length - faces.length
         return room.open && <div key={room.id} className="ul-room" data-shore={shore || undefined} data-lit={shore || lit.has(room.id) || room.id === 'bridge' || undefined} style={{ left: `${room.x}%`, top: `${room.y}%`, width: `${room.w}%`, height: `${room.h}%` }}><small><span>{shore ? port : it.placeName(room.id)}</span>{more > 0 && <b>+{more}</b>}</small>{faces.map((w) => person(w, 2.15))}</div>
       })}{!crew.length && <p className="ul-alone">{air.you?.[0]}</p>}</Hull>
-      {calls.length > 0 && <div className="ul-calls"><Wave live={!!wanted && calls.some((w) => w.heroine === wanted)} /><small>{it.placeName(CHANNEL)}</small>{calls.map((w) => person(w, 2.6))}{all.length > 4 && <small>+{all.length - 4}</small>}</div>}
+      <Calls it={it} wanted={wanted} person={person} />
     </>
   )
 }

@@ -113,9 +113,9 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
           </div>
           <div className="ul-ways">{now.ways.map((way) => <button key={way} type="button" onClick={() => { void call('talk', way) }}><small>{words.ways[way].name}</small><Said>{variant(words.ways[way].say, her, state.day, way)}</Said></button>)}</div>
           </div>
-          <button type="button" className="ul-back" onClick={onDone} aria-label={words.acts.leave}>‹</button>
         </>
       )}
+      {!done && <button type="button" className="ul-back" onClick={onDone} aria-label={words.acts.leave}>‹</button>}
       {trouble && !story?.run && <p className="ul-trouble" role="alert">{trouble}</p>}
     </section>
   )

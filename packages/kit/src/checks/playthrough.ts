@@ -109,7 +109,9 @@ const spot = (find: string) => `(async () => {
   return then && Math.abs(then.x - first.x) + Math.abs(then.y - first.y) < 1 ? then : null
 })()`
 const saying = (what: string | RegExp) => `[...document.querySelectorAll('button, a[href]')].find((b) => { const t = (b.getAttribute('aria-label') ?? b.textContent ?? '').trim(); return !b.disabled && ${typeof what === 'string' ? `(t === ${JSON.stringify(what)} || t.startsWith(${JSON.stringify(what)}))` : `${what.toString()}.test(t)`} })`
-const at = (selector: string) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find((b) => !b.disabled)`
+/** It can be pressed, as far as the page says: a mark in a place is hidden while she's out of sight. */
+const OPEN = `((b) => !b.disabled && getComputedStyle(b).visibility !== 'hidden')`
+const at = (selector: string) => `[...document.querySelectorAll(${JSON.stringify(selector)})].find(${OPEN})`
 /** The same words a minute later: "just now" has gone by. */
 const lasting = (words: readonly string[]) => words.map((w) => w.replace(/just now|a (?:moment|minute) ago|\d+ (?:seconds?|minutes?|min) ago/gi, '…')).join('\n')
 
@@ -128,7 +130,7 @@ export function judge(met: ReadonlyMap<BarId, number>, notYet: Partial<Record<Ba
 
 const FACE = '.ue-figure:not([data-out]) img, .ue-figure:not([data-out]) canvas, .ue-figure:not([data-out]) svg'
 /** The way to whoever the first days point at, the first of these that's there. */
-const FIND = ['.ul-turn', '.ue-earned', '.ul-tier', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-visit button:not(.ul-back)', '.ul-person[data-wants]', '.ul-person[data-new]', '.ul-today li button', '.ul-set-out', '.ul-evening .ul-main', '.ul-early', '.ul-ticket', '.ul-main']
+const FIND = ['.ul-turn', '.ue-earned', '.ul-tier', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-visit button:not(.ul-back)', '.ul-person[data-wants]', '.ul-person[data-new]', '[data-place] [aria-label^="Talk to"]', '.ul-today li button', '.ul-ribbon [aria-expanded=false]', '.ul-set-out', '.ul-evening .ul-main', '.ul-early', '.ul-ticket', '.ul-main']
 /** The way on through Life's days, the first of these that's there: whatever is open is finished before the day goes on. */
 const ONWARD = ['.ul-turn', '.ue-earned', '.ul-tier', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-evening .ul-main', '.ul-ticket', '.ul-main', '.ul-visit button:not(.ul-back)', '.ul-booths button', '.ue-root button:not(.ul-back, .ue-menu-button, .ul-quiet)']
 
@@ -151,10 +153,12 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   const bar = (id: BarId) => { if (!met.has(id)) met.set(id, minutes()) }
   /** You've met: the card that says so has been and gone. */
   let together = false
-  const press = async (what: string, find: string) => {
+  /** Presses it once a thumb can. With `patience` it gives up after so long and says false, and without it the playthrough stops there. */
+  const press = async (what: string, find: string, patience?: number): Promise<boolean> => {
     let there: { x: number; y: number } | null = null
     for (const from = Date.now(); !there; await sleep(40)) {
       there = await raw.eval<{ x: number; y: number } | null>(spot(find)).catch(() => null)
+      if (!there && patience && Date.now() - from > patience) return false
       if (!there && Date.now() - from > (game.trouble.length ? 4000 : 12_000)) {
         const under = await raw.eval<boolean>(`!!${find}`).catch(() => false), screen = (await raw.eval<string[]>(WORDS).catch(() => [])).join(' · ').slice(0, 240)
         throw new Error(`${what} ${under ? 'is there, but a thumb can’t reach it' : 'never came'}, at minute ${minutes()}. On the screen: ${screen || 'nothing'}${game.trouble.length ? `. It broke: ${game.trouble.slice(0, 3).join(' | ')}` : ''}`)
@@ -165,11 +169,12 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     tell?.(`${minutes().toFixed(1).padStart(5)}  ${what}`)
     await game.touch(there.x, there.y)
     await sleep(90)
+    return true
   }
   const page: PlayPage = {
     ...raw, minutes,
-    tap: (what) => press(`A button that says ${String(what)}`, saying(what)),
-    touch: (selector) => press(selector, at(selector)),
+    async tap(what) { await press(`A button that says ${String(what)}`, saying(what)) },
+    async touch(selector) { await press(selector, at(selector)) },
     async press(selector) { const there = await raw.eval<boolean>(`!!${at(selector)}`); if (there) await press(selector, at(selector)); return there },
     async at(route, path) {
       const known = routes.get(route)
@@ -227,9 +232,10 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   const day = () => raw.eval<number>(DAY).catch(() => 0)
   /** Presses the first of these that's there. Says false when none is. */
   const onward = async (ways: readonly string[]) => {
-    const next = await raw.eval<string | null>(`document.querySelector('.ue-wait') ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some((b) => !b.disabled)) ?? null`)
+    const next = await raw.eval<string | null>(`document.querySelector('.ue-wait') ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some(${OPEN})) ?? null`)
     if (!next) { await sleep(120); return false }
-    await page.touch(next)
+    // You may be walking up to her, and there. What was the way on a moment ago is under her visit now, so it's asked again.
+    if (!await press(next, at(next), 700)) return false
     for (let j = 0; j < 30 && next === '.ul-turn' && await raw.has('.ul-turn'); j++) await sleep(80)
     return true
   }
@@ -250,12 +256,13 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
    */
   const withHerToday = async (her: string) => {
     const name = JSON.stringify(her.toLowerCase()), says = `document.querySelector('.ue-root').innerText.toLowerCase().includes(${name})`
-    const offer = `(() => { const all = [...document.querySelectorAll('.ue-root button')].filter((b) => !b.disabled && !b.matches('.ue-menu-button, .ul-done, .ul-door, .ul-ticket, .ul-early')); return all.find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').toLowerCase().includes(${name})) ?? (${says} ? all.find((b) => b.matches('.ul-main, [data-main]')) : undefined) })()`
+    const offer = `(() => { const all = [...document.querySelectorAll('.ue-root button')].filter((b) => (${OPEN})(b) && !b.matches('.ue-menu-button, .ul-done, .ul-door, .ul-ticket, .ul-early')); return all.find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').toLowerCase().includes(${name})) ?? (${says} ? all.find((b) => b.matches('.ul-main, [data-main]')) : undefined) })()`
     await sleep(400)
     const words = async () => (await raw.eval<string[]>(WORDS)).join(), was = await words()
     if (await raw.eval<boolean>(`!!${offer}`)) {
       await press('Something to do with her today', offer)
-      for (let i = 0; i < 25; i++) { if (await words() !== was && await raw.eval<boolean>(`${says} && !document.querySelector('.ue-wait')`)) return true; await sleep(100) }
+      // In a place you walk, she may be a few seconds away.
+      for (let i = 0; i < 70; i++) { if (await words() !== was && await raw.eval<boolean>(`${says} && !document.querySelector('.ue-wait')`)) return true; await sleep(100) }
       await raw.go('/home'); await raw.until('.ue-menu-button')
     }
     await page.touch('.ue-menu-button'); await page.tap('Everyone'); await page.tap(/lately\?$/); await page.touch('.ul-port[data-known]'); await raw.until('.ul-page h1')

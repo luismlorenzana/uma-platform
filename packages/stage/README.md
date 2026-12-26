@@ -62,7 +62,7 @@ every time. `stage.left` is who there was no room for.
 | | |
 |---|---|
 | **Moving** | Tap the ground, somebody, or a door. She goes round what's in the way, straight where there's room, and hurries when it's far. A tap on a roof goes to the front of the house. The arrow keys work too |
-| **Talking** | A mark over everybody with something to say. You walk up beside her, look at each other, and `onTalk` is yours. `quiet: true` takes the mark off, and `mark: '!'` changes it |
+| **Talking** | A mark over everybody with something to say. You walk up beside her, look at each other, and `onTalk` is yours. `quiet: true` takes the mark off, and `mark: '!'` changes it. A mark is there whole or not at all: it waits while something of yours covers it or somebody nearer has the room |
 | **The camera** | One view for every place (`PLACE_VIEW`), following you, stopped at the edges. No zoom to set |
 | **Being seen** | What's between you and the camera opens in an arch over your feet, so a house never hides you |
 | **Light** | `morning`, `day`, `dusk`, `night`, `indoor`, `indoor-night`, or your own in `lights`. Windows and lamps come on by themselves, and it turns slowly when `part` changes |

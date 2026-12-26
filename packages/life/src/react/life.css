@@ -161,3 +161,10 @@
 .ul-notes { grid-template-columns: repeat(7, minmax(0, 1fr)); } .ul-week[data-whole] .ul-notes { grid-template-columns: repeat(10, minmax(0, 1fr)); } .ue-root .ul-note small { overflow-wrap: anywhere; } .ul-week > header > :not(p) { flex: none; white-space: nowrap; } .ul-week > header p { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ue-root .ul-acts button { white-space: normal; flex: 0 1 auto; min-width: 0; min-height: 44px; line-height: 1.2; }
 @container (max-width: 760px) { .ue-root .ul-acts button { font-size: .8em !important; padding-inline: .7em !important; } }
+/* A place of the game's own, walked: it has the whole screen, and the day's page folds away under its ribbon. */
+.ul-walk { position: absolute; inset: 0; background: var(--ul-night); }
+.ue-root .ul-ribbon button { display: flex; gap: .7em; align-items: center; min-height: 44px; margin: -.35em -1.7em -.35em -.9em; padding: .35em 1.7em .35em .9em; color: inherit; font: inherit; }
+.ul-day[data-walked] .ul-ribbon { min-height: 44px; } .ul-day[data-walked] .ul-ribbon button::after { content: ''; align-self: center; width: .5em; height: .5em; border: solid currentColor; border-width: 0 .14em .14em 0; rotate: 45deg; translate: 0 -.12em; } .ul-day[data-walked] .ul-ribbon button[aria-expanded='true']::after { rotate: 225deg; translate: 0 .12em; }
+.ue-root .ul-day[data-walked] .ul-quiet { padding: 0 .9em; border-radius: 1.2em; background: var(--ul-paper); color: var(--ul-on); text-decoration: none; box-shadow: 0 .3em .9em rgb(30 20 10 / .3); }
+.ul-day[data-walked] .ul-today { top: calc(max(.8em, var(--inset-top)) + max(2.7em, 52px)); }
+.ue-frame:is([data-size='large'], [data-size='largest']) .ul-day[data-walked] .ul-ribbon span { display: none; }
