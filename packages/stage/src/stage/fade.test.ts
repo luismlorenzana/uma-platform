@@ -91,7 +91,7 @@ describe('fit-to-width', () => {
   })
 })
 
-describe("ST4: which figures count for the fade", () => {
+describe("which figures count for the fade", () => {
   const her = { id: 'ready-1', tile: { x: 4, z: 2 }, moving: false }
   it('takes ids, or any test of her id, tile and walking', () => {
     expect(figureFilter(['ready-1'])(her)).toBe(true)

@@ -112,13 +112,13 @@ const TITLES: Record<string, [string, string]> = {
 }
 /** One kit's review page: its sheets, the scene uma-quest's builder draws, and every frame by name. */
 function kitPage(kit: KitDef): string {
-  const [title, look] = TITLES[kit.id]!, town = kit.kind === 'town', packet = town ? 'Q32' : 'Q33'
+  const [title, look] = TITLES[kit.id]!, town = kit.kind === 'town'
   const rows = kit.specs.map((f) => `<tr><td>${f.name}</td><td>${f.role}</td><td>${f.w} × ${f.h}</td><td>${f.foot ? `${f.foot.x}, ${f.foot.y}` : ''}</td><td>${f.blocks === undefined ? '' : f.blocks ? 'yes' : 'no'}</td><td>${f.light ? `${f.light.color} r${f.light.radius}` : ''}</td></tr>`).join('')
   const fig = (file: string, caption: string) => `<figure><figcaption>${caption}</figcaption><img src="${file}" alt="${caption}"></figure>`
   return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${kit.id} review</title>
 <style>body{margin:0;background:#142125;color:#e8eee5;font:16px/1.5 system-ui}header,main{max-width:1240px;margin:auto;padding:24px}h1{margin:0 0 8px;font-size:28px}p{color:#c2cebf}a{color:#9fd8ef}
 figure{margin:0 0 32px}figcaption{margin:0 0 8px;font-weight:600}img{display:block;max-width:100%;border-radius:6px}table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #2c3d42;padding:4px 8px;text-align:left}</style>
-<header><p><a href="../../code-kits.html">All eight kits</a></p><h1>${packet} · ${title} (${kit.id})</h1><p>${look}</p><p>${kit.specs.length} original frames drawn by code, ${town ? 'the Warrior town kit’s 32 by name, size, foot and blocking' : 'the forest kit’s roles, sizes and feet, and its five decorations'}. No text, no Uma art. The owner approves the look here.</p></header>
+<header><p><a href="../../code-kits.html">All eight kits</a></p><h1>${title} (${kit.id})</h1><p>${look}</p><p>${kit.specs.length} original frames drawn by code, ${town ? 'the Warrior town kit’s 32 by name, size, foot and blocking' : 'the forest kit’s roles, sizes and feet, and its five decorations'}. No text, no Uma art. The owner approves the look here.</p></header>
 <main>${fig(town ? 'town-1x.png' : 'room-1x.png', `uma-quest’s test ${town ? 'town' : 'room'} built from this kit by uma-stage’s StageEngine (the stand-in party for scale)`)}
 ${fig(town ? 'building-1x.png' : 'battle-1x.png', town ? 'A one- and a two-storey building with their doors and signs, props and the stand-in traveler' : 'The fight: the far layer, the ground strip, the three middle pieces and two stand-in travelers')}
 ${fig('beside-1x.png', `Beside the painted ${town ? 'Warrior town' : 'forest'} kit (top) the same frames drawn in code (bottom): for the look decision`)}
