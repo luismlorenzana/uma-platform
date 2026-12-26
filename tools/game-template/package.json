@@ -1,0 +1,17 @@
+{
+  "name": "@uma-platform/game-template",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Tests the game skeleton (templates/game) against this checkout's packages.",
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@luismlorenzana/uma-engine": "workspace:*",
+    "@luismlorenzana/uma-kit": "workspace:*",
+    "@luismlorenzana/uma-life": "workspace:*",
+    "@luismlorenzana/uma-server": "workspace:*",
+    "@luismlorenzana/uma-stand-in-art": "workspace:*"
+  }
+}

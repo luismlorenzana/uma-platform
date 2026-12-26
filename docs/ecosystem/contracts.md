@@ -306,7 +306,8 @@ uma-platform/packages/engine          ids, packs, scenes, saves, the art resolve
 uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page
 uma-platform/packages/stand-in-story  the golden packs' format, checker and compiler; the roads: uma-story/golden/ (private)
 uma-platform/packages/stand-in-art    the stand-in pictures' generator
-<game>/packages/rules                 the game's own rules: its battle, and its week's flavour
+uma-platform/templates/game           what a game's repo starts from (templates/game/apply.mjs)
+<game>/packages/rules                 the game's own rules: its battle (@<game>/rules/battle), and its week's flavour
 <game>/apps/web                       the game: its look, its words, its places and its battle's screens
 <game>/apps/api                       uma-server, with the game's name in game.env (templates/game)
 ```

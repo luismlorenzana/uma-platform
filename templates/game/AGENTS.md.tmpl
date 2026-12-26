@@ -1,0 +1,30 @@
+# AGENTS.md — guide for AI coding agents
+
+__TITLE__ is a personal game for one phone, played as an installed app held sideways. Read this before changing anything.
+
+## Read first
+
+1. Your GitHub issue, and uma-platform's roadmap and dispatch guide (`../uma-platform/docs/ecosystem/`).
+2. The canon, in the private sibling `../uma-canon`: `pages/` and `games/__GAME__/`. Never commit or copy from it.
+3. The spec page of the system you're changing, in `docs/`.
+
+## Hard rules
+
+- **Original-game content, canon and story never go in git,** in an issue or in a pull request. Test with invented fixtures.
+  `scripts/check-private-content.test.mjs` runs in CI.
+- **Owner-private art is off limits:** never open, search or describe it. The full rule is in uma-art-authoring's `AGENTS.md`.
+- **Don't push to `main`.** Work on `feat/<issue>-<slug>`, `fix/…` or `docs/…`, open a pull request, and merge it once CI passes. Never
+  bypass repository protection, and never commit a secret.
+- **Don't touch production infrastructure** unless your task says so: `.github/workflows/`, `infra/`, `firebase.json`. The bootstrap
+  creates cloud pieces, so it runs on the owner's word only.
+- **This game stands alone:** it never imports from another game. A change to shared code happens in uma-platform and is released.
+- **A shared library's version is uma-engine's list's.** `scripts/versions.test.mjs` fails when one drifts.
+
+## Conventions
+
+- TypeScript strict. Vitest beside the code, and no network in a test.
+- Landscape first, at 844×390: 44 pt targets, and clear of the safe areas.
+- The first load is 180 KB compressed at most. Everything but the first screen loads on demand.
+- Rules are pure and live in `packages/rules`. A screen only shows what they say.
+- What a player reads is short and plain: no ids, no code names, nothing left over from building it.
+- Conventional Commits. The body says why.

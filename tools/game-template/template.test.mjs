@@ -1,0 +1,88 @@
+// The game skeleton (templates/game) for real: applied to an empty folder, installed with this checkout's own packages, then its
+// own checks, the ones its CI runs. GAMES=all does it for all three games; one is enough here, since they differ by names only.
+import assert from 'node:assert/strict'
+import { execFile } from 'node:child_process'
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { after, before, test } from 'node:test'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
+import { apply, GAMES, skeleton } from '../../templates/game/apply.mjs'
+
+const repo = fileURLToPath(new URL('../..', import.meta.url)), windows = process.platform === 'win32'
+const packs = mkdtempSync(join(tmpdir(), 'uma-packs-'))
+after(() => rmSync(packs, { recursive: true, force: true }))
+
+const exec = promisify(execFile)
+async function run(cwd, file, args) {
+  // Nothing of this repo's own run leaks into the game's: it starts as a session would, in its own folder.
+  const env = Object.fromEntries(Object.entries({ ...process.env, NODE_AUTH_TOKEN: process.env.NODE_AUTH_TOKEN ?? 'none', CI: 'true' }).filter(([k]) => !/^(?:npm_|pnpm_|NODE_TEST_CONTEXT|TURBO_HASH|INIT_CWD)/i.test(k)))
+  try { return (await exec(file, args, { cwd, env, shell: windows, maxBuffer: 1 << 26 })).stdout } catch (error) {
+    throw new Error(`${file} ${args.join(' ')} failed in the new game:\n${error.stdout ?? ''}${error.stderr ?? ''}`.slice(-6000))
+  }
+}
+
+/** This checkout's packages, as they'd be published, so the skeleton is tested against the code beside it. */
+let overrides = {}
+before(async () => {
+  const used = [...new Set([...skeleton('farm')].filter(([path]) => path.endsWith('package.json')).flatMap(([, bytes]) => { const p = JSON.parse(bytes); return Object.keys({ ...p.dependencies, ...p.devDependencies }) }))].filter((name) => name.startsWith('@luismlorenzana/'))
+  overrides = Object.fromEntries(await Promise.all(used.map(async (name) => {
+    const folder = join(repo, 'packages', name.split('/uma-')[1])
+    assert.ok(existsSync(join(folder, 'dist')), `${name} isn't built: pnpm build`)
+    const [{ filename }] = JSON.parse(await run(folder, 'npm', ['pack', '--ignore-scripts', '--json', '--pack-destination', packs]))
+    return [name, `file:${join(packs, filename)}`]
+  })))
+})
+
+test('nothing in a game’s repo is left to fill in, and only its own name is there', () => {
+  for (const [game, { title, scope }] of Object.entries(GAMES)) {
+    const files = skeleton(game), text = (path) => files.get(path).toString()
+    for (const [path, bytes] of files) if (!path.endsWith('.png') && path !== '.claude/hooks/guard.mjs') assert.doesNotMatch(bytes.toString(), /__[A-Z_]+__/, path)
+    assert.match(text('apps/api/game.env'), new RegExp(`^GAME=${game}$`, 'm'))
+    assert.equal(JSON.parse(text('packages/rules/package.json')).name, `@${scope}/rules`)
+    assert.match(text('README.md'), new RegExp(`^# ${title}$`, 'm'))
+    assert.match(text('CLAUDE.md'), /Read only the eight Uma folders/)
+    assert.equal(JSON.parse(text('.claude/settings.json')).includeGitInstructions, false)
+    for (const file of ['.gitignore', '.gitattributes', '.npmrc', '.nvmrc', '.github/workflows/check.yml', '.claude/hooks/guard.mjs', 'apps/web/public/icons/icon-512.png']) assert.ok(files.has(file), file)
+    const others = Object.entries(GAMES).filter(([g]) => g !== game).map(([, g]) => g.title)
+    for (const [path, bytes] of files) if (/\.(?:json|tsx?|html|env)$/.test(path)) for (const other of others) assert.ok(!bytes.toString().includes(other), `${path} names ${other}`)
+  }
+  assert.throws(() => skeleton('chess'), /farm, quest, cyberpunk/)
+})
+
+test('a game that has started keeps what it has', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'uma-started-'))
+  try {
+    apply('farm', folder)
+    const mine = join(folder, 'apps/web/src/settings.ts')
+    writeFileSync(mine, '// mine\n')
+    rmSync(join(folder, 'packages/rules/battle/battle.test.ts')); rmSync(join(folder, 'turbo.json'))
+    const again = apply('farm', folder)
+    assert.deepEqual({ wrote: again.wrote, differs: again.differs, kept: again.kept }, { wrote: ['turbo.json'], differs: ['apps/web/src/settings.ts'], kept: ['docs', 'packages/rules'] })
+    assert.equal(readFileSync(mine, 'utf8'), '// mine\n')
+    assert.ok(!existsSync(join(folder, 'packages/rules/battle/battle.test.ts')))
+  } finally { rmSync(folder, { recursive: true, force: true }) }
+})
+
+for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpunk']) {
+  test(`${game}: an empty folder becomes a repo whose checks pass`, { timeout: 300_000 }, async () => {
+    const folder = mkdtempSync(join(tmpdir(), `uma-${game}-`))
+    try {
+      apply(game, folder)
+      const file = join(folder, 'package.json'), pkg = JSON.parse(readFileSync(file, 'utf8'))
+      writeFileSync(file, JSON.stringify({ ...pkg, pnpm: { ...pkg.pnpm, overrides } }))
+      await run(folder, 'git', ['init', '-q'])
+      await run(folder, 'pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'])
+      await run(folder, 'pnpm', ['lint'])
+      // Both to their end, so a failure is told whole and nothing is still writing when the folder goes.
+      const [tests, built] = (await Promise.allSettled([run(folder, 'pnpm', ['test']), run(folder, 'pnpm', ['build'])])).map((r) => { if (r.status === 'rejected') throw r.reason; return r.value })
+      assert.match(tests, /# fail 0|ℹ fail 0/)
+      assert.match(built, /Initial JS|gzip/i)
+      const dist = readdirSync(join(folder, 'apps/web/dist'))
+      for (const name of ['index.html', 'sw.js', 'manifest.webmanifest', 'icons']) assert.ok(dist.includes(name), name)
+      assert.equal(JSON.parse(readFileSync(join(folder, 'apps/web/dist/manifest.webmanifest'), 'utf8')).name, GAMES[game].title)
+      assert.equal(await run(folder, 'git', ['status', '--short', '--ignored', '--', 'apps/web/dist']), '!! apps/web/dist/\n')
+    } finally { rmSync(folder, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }) }
+  })
+}

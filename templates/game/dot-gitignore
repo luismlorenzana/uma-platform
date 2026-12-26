@@ -1,0 +1,29 @@
+node_modules
+dist
+.vite
+.turbo
+*.tsbuildinfo
+*.log
+.DS_Store
+
+# env. The game's own name and its local settings are in git, and so is the web app's public sign-in config.
+.env
+.env.*
+!apps/web/.env.production
+
+# Original-game content, and everything private: never commit it.
+/content/
+**/.cache/
+owner-private/
+owner-only/
+private-variants/
+private-art-outbox/
+art-private/
+*.private.*
+
+# local only
+apps/api/.data/
+.firebase/
+firebase-debug.log
+.claude/settings.local.json
+.claude/worktrees/
