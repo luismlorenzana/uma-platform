@@ -1,59 +1,53 @@
 # Sessions
 
-> **Status: 25 December 2026.** Who works where. A session's title says its job: check yours before you write. The story
-> sessions' full split is canon ([sessions and paths](../canon/pages/sessions.md)).
+> **Status: 25 December 2026.** Who works where. Two lanes, on two machines: the code lane builds the games and the
+> story lane writes them. A session's title says its job, so check yours before you write. The story lane's full plan is
+> `uma-story/AUTHORING.md`, in the private story home.
 
 ## The short answer
 
-- **Four Claude sessions keep the story:** one for the canon, one per book.
-- **The new release's code is packets:** GitHub issues in each repo, in the [roadmap](roadmap.md)'s waves. Any code
-  session, on any machine, takes one as [dispatch](dispatch.md) says: claim it, one writer per package, merge your own.
-- **ChatGPT writes the books and draws the characters,** in its own threads. Whether it writes game code is the owner's
-  word.
-- **The uma-platform session** keeps the shared packages, the Platform app, master data and code-drawn art.
+- **Two lanes, never mixed.** The **code lane** takes every packet that isn't labelled `lane:story`, on the code machine,
+  as [dispatch](dispatch.md) says. The **story lane** takes the `lane:story` packets, on the story machine, in the story
+  home.
+- **In the story lane,** ChatGPT writes the books and the golden stories, **Uma Story Review** (a Claude session)
+  reviews and accepts them, and the owner leaves verdicts.
+- **Uma Story Canon** keeps the canon and the story home's own pages.
+- **Code sessions read the canon and the story, and never write in either.** A code packet that needs a line it doesn't
+  have opens a `lane:story` issue.
 - **Nobody writes in another's folder.** Ask the owning session, or leave a packet.
 
-## Claude's sessions
-
-| Session | Owns | Reads first | Never |
-|---|---|---|---|
-| **Uma Story Canon** | The canon in `uma-canon`, `docs/canon`, `docs/ecosystem`, the story home's structure | [The canon](../canon/README.md) | A book's packets or text |
-| **Uma Farm Story** | `uma-story/books/farm/` | `books/farm/README.md`, `CANON.md`, `book/README.md` | Another book, the canon, uma-farm's code |
-| **Uma Quest Story** | `uma-story/books/quest/` | `books/quest/README.md`, `CANON.md` | Another book, the canon, uma-quest's code |
-| **Uma Cyberpunk Story** | `uma-story/books/cyberpunk/` | `books/cyberpunk/README.md`, `CANON.md`, `book/status.json` | Another book, the canon, uma-cyberpunk's code |
-| **uma-platform** (opened when needed) | This repo's packages, apps, scripts and the roadmap | [CLAUDE.md](../../CLAUDE.md), the [roadmap](roadmap.md) | A game's story; character art |
-
-The five sessions in this table open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude
-app, so each one can message the others.
-
-## Code sessions
+## The code lane
 
 | Session | Takes | Works in | Merges |
 |---|---|---|---|
-| **One per packet** | One packet at a time, claimed on its issue with a comment and an empty `feat/<n>-<slug>` branch | The packet's repo; a step in another repo only where the packet names it | Its own, once CI passes |
+| **One per packet,** on the code machine | Any open packet not labelled `lane:story` or `owner`, claimed on its issue with a comment and an empty `feat/<n>-<slug>` branch | The packet's repo; a step in another repo only where the packet names it | Its own, once CI passes |
 | **The owner's packets** | Labelled `owner`: the calls, the picture and branch lists, and the launches | Prepared by any session, decided by the owner | On the owner's yes |
 
-A code session never writes in a book or the canon. A book's session never waits for code: the golden roads and
-campaign stand in for a story until it lands.
+## The story lane
 
-## ChatGPT's threads
+| Who | Works in | Does | Never |
+|---|---|---|---|
+| **ChatGPT,** one thread per lane: a book, or the golden stories | `uma-story/books/<game>/` and `uma-story/golden/<game>/`, through packets | Plans a packet, writes it, runs the gate, hands it back and pushes | Accepts its own work; writes code, the canon, or anything on GitHub |
+| **Uma Story Review** (Claude), opened in `uma-story` | The packets' handbacks and reviews | Reviews every handback, accepts it or names the blockers, pins accepted states, and keeps the `lane:story` issues current by path and count | Writes the story, the code or the canon |
+| **Uma Story Canon** (Claude), opened in uma-platform | `uma-canon`, `docs/canon`, `docs/ecosystem`, and the story home's own pages | Keeps the canon on the owner's word, and the lane's plan | A book's text |
 
-ChatGPT's threads come and go; what matters is the lane each one is in. Its working copies are its own, and the packet
-says where the result goes.
+A code session never writes in a book or the canon. The story lane never waits for code: the golden roads and campaign
+stand in for a story until it's accepted.
+
+## ChatGPT's art lanes
 
 | Lane | Works in | Starts from | Hands over |
 |---|---|---|---|
-| **A book's writing**, one per book | `uma-story/books/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
-| **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into an acceptance, or named blockers |
-| **Character art**, by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page; then the approved album version |
+| **Character art,** by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page, then the approved album version |
 | **Publishing art** | The art publisher | An approval, and the owner's word | A readback |
-| **Rules, reviews and tools** | `uma-art-authoring`; the story tools in `uma-platform/tools/story-viewer/` | Each repo's `AGENTS.md` | A pull request |
+| **Art rules and reviews** | `uma-art-authoring` | Its `AGENTS.md` | A pull request |
 
 ## The owner
 
 | Does | Where |
 |---|---|
 | Picks the cast, tiers, parties and enemies | Their own roster tool; the result is the [neutral roster feed](../platform-app/neutral-roster.md) |
+| Leaves verdicts on the story | The story viewer, or Uma Story signed in |
 | Approves pictures | The [gallery](http://127.0.0.1:4323)'s review pages |
 | Settles the canon | The canon's own pages |
 | Decides the `owner` packets | Their issues |
@@ -65,24 +59,25 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 
 | From | To | As |
 |---|---|---|
-| The owner's idea about the shared world | Uma Story Canon | The pages, pushed, and a message to the books |
-| The canon | A book | A row in `CANON.md`; the book's next packet carries it |
+| The owner's idea about the shared world | Uma Story Canon | The pages, pushed, and a row in each book's `CANON.md` |
+| The canon | The story lane | A row in `CANON.md`; the next packet carries it |
 | The canon | A game's code | The packets cite canon pages by path; a canon change that moves a packet updates its issue |
-| A book | ChatGPT | One packet: `packets/<ID>/README.md` and `prompt.md` |
-| A book | Its game | Accepted text, which the packs compile |
-| A game | Its book | A request naming the chapters or lines it needs |
+| ChatGPT | Uma Story Review | A handback in the packet's folder |
+| Uma Story Review | ChatGPT | A review that names the blockers, or an acceptance |
+| A book | Its game | Accepted text, which the packs compile ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)) |
+| A game | The story lane | A `lane:story` issue naming the kind of piece it needs, never the words |
 | A game | uma-platform | "Both apps:" for shared code ([change protocol](../change-protocol.md)) |
 | The roster feed | Books, albums, games | An export with a revision number; each one takes it on purpose |
 
 ## Starting a new session
 
-| For | Open in | Then read |
+| For | Open in | Then |
 |---|---|---|
+| **A code packet,** on the code machine | uma-platform, or the packet's repo | [The code prompt](dispatch.md#starting-a-code-session) |
+| **ChatGPT's story writing,** on the story machine | uma-story | The ChatGPT prompt in `uma-story/AUTHORING.md` |
+| **Uma Story Review,** on the story machine | uma-story | The review prompt in `uma-story/AUTHORING.md` |
 | **The shared story world** | uma-platform | [The canon's README](../canon/README.md) |
-| **One book** | uma-platform, or its game's repo | `uma-story/books/<game>/README.md` (pull it first: `node tools/story-viewer/sync.mjs pull`) |
-| **A packet** | Its repo | That repo's `AGENTS.md`, then [dispatch](dispatch.md) and the packet's issue |
 | **Character art** | uma-art-authoring | Its `AGENTS.md`, then the [shared workflow](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
-| **Shared code or the Platform app** | uma-platform | [AGENTS.md](../../AGENTS.md), then its [issues](https://github.com/luismlorenzana/uma-platform/issues) |
 
 ## Working side by side
 

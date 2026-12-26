@@ -20,7 +20,7 @@
 The old games each had their own publisher, and they're retired with the old games: never run them. The new route is
 one for all three:
 
-1. **The book,** in `uma-story/books/<game>/`, written and accepted by its story session.
+1. **The book,** in `uma-story/books/<game>/`, written by ChatGPT and accepted by Uma Story Review, in the story lane.
 2. **The golden roads and campaign,** in `uma-story/golden/<game>/`, for every Heroine and chapter not yet written
    ([golden](https://github.com/luismlorenzana/uma-platform/issues/277)).
 3. **Compile** in `tools/packs/`, from accepted text only.

@@ -33,10 +33,10 @@
       { "path": "uma-story/books/farm/BOOK.json", "what": "The Farm's map: every role's path, gate, receipt and live folder", "owner": "Uma Story Canon" },
       { "path": "uma-story/books/quest/BOOK.json", "what": "Quest's map", "owner": "Uma Story Canon" },
       { "path": "uma-story/books/cyberpunk/BOOK.json", "what": "Cyberpunk's map", "owner": "Uma Story Canon" },
-      { "path": "uma-story/books/farm/book", "what": "The Farm book: Lanternwell", "owner": "Uma Farm Story" },
-      { "path": "uma-story/books/quest/book", "what": "The Quest book: Elarion", "owner": "Uma Quest Story" },
-      { "path": "uma-story/books/cyberpunk/book", "what": "The Cyberpunk book: the Homestretch edition", "owner": "Uma Cyberpunk Story" },
-      { "path": "uma-story/books/cyberpunk/book/stories", "what": "Cyberpunk Campaign Edition story source", "owner": "Uma Cyberpunk Story" },
+      { "path": "uma-story/books/farm/book", "what": "The Farm book: Lanternwell", "owner": "The story lane" },
+      { "path": "uma-story/books/quest/book", "what": "The Quest book: Elarion", "owner": "The story lane" },
+      { "path": "uma-story/books/cyberpunk/book", "what": "The Cyberpunk book: the Homestretch edition", "owner": "The story lane" },
+      { "path": "uma-story/books/cyberpunk/book/stories", "what": "Cyberpunk Campaign Edition story source", "owner": "The story lane" },
       { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The cast and party list, as the books' gates read it (linked beside the books as uma-story/books/ranker-handoff)", "owner": "uma-platform" }
     ] },
     { "group": "The art (private, never in git)", "rows": [

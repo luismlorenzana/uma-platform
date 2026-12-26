@@ -20,6 +20,9 @@
 - **The target is the full new release** of all three games: the canon's first release, each game whole from its first
   chapter to its ending and the true ending. Parties 1 and 2 and the chapters every party shares are written in full;
   every other party plays the golden campaign, and every other Heroine the golden road. Each game launches when it meets [the bar](#the-bar-for-launch).
+- **Two lanes.** The code lane takes every packet but the story lane's, on the code machine. The story lane writes the
+  books and the golden stories on the story machine: its packets are labelled `lane:story`, and code sessions never
+  take them ([dispatch](dispatch.md#two-lanes-code-and-story)). Neither waits for the other.
 - **Five waves:** the wipe, the shared foundation, each game's systems, the first release's story and art, then the launch.
   Within a wave, the lanes below run side by side.
 - **The canon decides.** Every packet cites the canon pages it builds from, by path. Where a packet and the canon differ,
@@ -32,14 +35,15 @@
 | **The canon** | `uma-canon/`, and `gs://uma-platform-content/canon/` | `node tools/canon-viewer/sync.mjs pull`, then http://127.0.0.1:4328 |
 | **The books, golden roads, reports and verdicts** | `uma-story/`, and `gs://uma-platform-content/uma-story/` | `node tools/story-viewer/sync.mjs pull`, then http://127.0.0.1:4329 |
 | **What a game plays** | Released packs in each game's content bucket (`release/<channel>/`, from [#276](https://github.com/luismlorenzana/uma-platform/issues/276)) | `pnpm pack:release <game> <channel>` |
-| **Tasks** | GitHub issues, in each repo | `gh issue list -R luismlorenzana/<repo> --label wave:<n>` |
+| **Tasks** | GitHub issues, in each repo; the story lane's are labelled `lane:story` | `gh issue list -R luismlorenzana/<repo> --label wave:<n>` |
 | **Specs** | Each game's `docs/<system>.md`, written by its packets from the canon; shared rules in this repo's `docs/` | Code and tests cite these pages, never record ids |
 | **The order of work** | This page | Change it in the same pull request that changes the order |
 
 **Labels**, in every repo: `wave:0` to `wave:4`; `track:wipe`, `track:foundation`, `track:life`, `track:battle`,
 `track:world`, `track:ux`, `track:story`, `track:art`, `track:platform`, `track:launch`; `game:farm`, `game:quest`,
 `game:cyberpunk`, `game:all`; `size:S` (an hour or two), `size:M` (a day or so), `size:L` (several days); `owner` when
-it needs the owner's word, hands or eye; `parked` when the owner has set it aside.
+it needs the owner's word, hands or eye; `parked` when the owner has set it aside; `lane:story` for the story
+lane's packets, which code sessions never take.
 
 ## The waves
 
@@ -61,7 +65,7 @@ All in uma-platform. Start with the two that need nothing, then follow the arrow
 |---|---|
 | **Machines** | [#272](https://github.com/luismlorenzana/uma-platform/issues/272): every machine gets to green tests in one pass. Start now, beside the wipe |
 | **Libraries** | [#271](https://github.com/luismlorenzana/uma-platform/issues/271) first. Then side by side: the skeleton ([#273](https://github.com/luismlorenzana/uma-platform/issues/273)), the API ([#274](https://github.com/luismlorenzana/uma-platform/issues/274)), the bar contract ([#283](https://github.com/luismlorenzana/uma-platform/issues/283)) and the stage ([#281](https://github.com/luismlorenzana/uma-platform/issues/281)) |
-| **Story into the game** | The golden roads and campaign ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)), then packs ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)). Can start beside [#271](https://github.com/luismlorenzana/uma-platform/issues/271) |
+| **Story into the game** | The golden stories' tools ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)), then packs ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)). Can start beside [#271](https://github.com/luismlorenzana/uma-platform/issues/271) |
 | **Saves and shell** | Saves ([#275](https://github.com/luismlorenzana/uma-platform/issues/275), after [#274](https://github.com/luismlorenzana/uma-platform/issues/274)), then the shell ([#278](https://github.com/luismlorenzana/uma-platform/issues/278)), then the scene player ([#279](https://github.com/luismlorenzana/uma-platform/issues/279), after [#276](https://github.com/luismlorenzana/uma-platform/issues/276)) |
 | **What fills the shell** | After the shell and packs: pictures ([#280](https://github.com/luismlorenzana/uma-platform/issues/280)), the cast ([#282](https://github.com/luismlorenzana/uma-platform/issues/282)), Life ([#284](https://github.com/luismlorenzana/uma-platform/issues/284), after [#279](https://github.com/luismlorenzana/uma-platform/issues/279) and [#283](https://github.com/luismlorenzana/uma-platform/issues/283)) and the cross-game record ([#285](https://github.com/luismlorenzana/uma-platform/issues/285)) |
 | **Feel and checks** | The UX rules ([#286](https://github.com/luismlorenzana/uma-platform/issues/286)) any time; then the phone playthrough and atlas ([#287](https://github.com/luismlorenzana/uma-platform/issues/287)) and deploys ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), after [#273](https://github.com/luismlorenzana/uma-platform/issues/273) |
@@ -72,7 +76,7 @@ that order, or land as small pull requests rebased often. The same goes for uma-
 ### Wave 2: each game's systems
 
 Three game lanes, side by side. Each game starts from its scaffold, once its wipe has merged and the skeleton and shell
-are released. Inside a game, the battle lane and the world lane run side by side, and the story lane joins them.
+are released. Inside a game, the battle lane and the world lane run side by side, and the story-in-play lane joins them.
 
 | | Farm | Quest | Cyberpunk |
 |---|---|---|---|
@@ -80,21 +84,34 @@ are released. Inside a game, the battle lane and the world lane run side by side
 | **World lane** | [Farm #275](https://github.com/luismlorenzana/uma-farm/issues/275), then [Farm #276](https://github.com/luismlorenzana/uma-farm/issues/276) | [Quest #81](https://github.com/luismlorenzana/uma-quest/issues/81), then [Quest #82](https://github.com/luismlorenzana/uma-quest/issues/82) | [Cyberpunk #220](https://github.com/luismlorenzana/uma-cyberpunk/issues/220), then [Cyberpunk #221](https://github.com/luismlorenzana/uma-cyberpunk/issues/221) |
 | **Battle lane** | [Farm #277](https://github.com/luismlorenzana/uma-farm/issues/277), [Farm #278](https://github.com/luismlorenzana/uma-farm/issues/278), then [Farm #279](https://github.com/luismlorenzana/uma-farm/issues/279) | [Quest #83](https://github.com/luismlorenzana/uma-quest/issues/83), [Quest #84](https://github.com/luismlorenzana/uma-quest/issues/84), then [Quest #85](https://github.com/luismlorenzana/uma-quest/issues/85) | [Cyberpunk #222](https://github.com/luismlorenzana/uma-cyberpunk/issues/222), [Cyberpunk #223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223), then [Cyberpunk #224](https://github.com/luismlorenzana/uma-cyberpunk/issues/224) |
 | **Where the battle goes** | [Farm #280](https://github.com/luismlorenzana/uma-farm/issues/280), then [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281) | [Quest #86](https://github.com/luismlorenzana/uma-quest/issues/86), then [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87) | [Cyberpunk #225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225), then [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226) |
-| **Story lane** | [Farm #282](https://github.com/luismlorenzana/uma-farm/issues/282), then [Farm #283](https://github.com/luismlorenzana/uma-farm/issues/283) | [Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88), then [Quest #89](https://github.com/luismlorenzana/uma-quest/issues/89) | [Cyberpunk #227](https://github.com/luismlorenzana/uma-cyberpunk/issues/227), then [Cyberpunk #228](https://github.com/luismlorenzana/uma-cyberpunk/issues/228) |
+| **Story in play** | [Farm #282](https://github.com/luismlorenzana/uma-farm/issues/282), then [Farm #283](https://github.com/luismlorenzana/uma-farm/issues/283) | [Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88), then [Quest #89](https://github.com/luismlorenzana/uma-quest/issues/89) | [Cyberpunk #227](https://github.com/luismlorenzana/uma-cyberpunk/issues/227), then [Cyberpunk #228](https://github.com/luismlorenzana/uma-cyberpunk/issues/228) |
 | **The first ten minutes** | [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284) | [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90) | [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) |
 
 ### Wave 3: the first release's story and art
 
 | Packet | Who |
 |---|---|
-| The Farm's book: Parties 1 and 2 ([Farm #285](https://github.com/luismlorenzana/uma-farm/issues/285)) | The Farm book's story session, in `uma-story/books/farm/` |
-| Quest's book ([Quest #91](https://github.com/luismlorenzana/uma-quest/issues/91)) | Quest's story session |
-| Cyberpunk's book, rebuilt to the canon first ([Cyberpunk #230](https://github.com/luismlorenzana/uma-cyberpunk/issues/230)) | Cyberpunk's story session |
+| The Farm's book: Parties 1 and 2 ([Farm #285](https://github.com/luismlorenzana/uma-farm/issues/285)) | The story lane, in `uma-story/books/farm/` |
+| Quest's book ([Quest #91](https://github.com/luismlorenzana/uma-quest/issues/91)) | The story lane |
+| Cyberpunk's book, rebuilt to the canon first ([Cyberpunk #230](https://github.com/luismlorenzana/uma-cyberpunk/issues/230)) | The story lane |
 | The first release's pictures ([#289](https://github.com/luismlorenzana/uma-platform/issues/289)) | The art track and the owner |
-| The books' shared gate: the voice measures ([#261](https://github.com/luismlorenzana/uma-platform/issues/261)) | Before the books' first release |
+| The books' shared gate: the voice measures ([#261](https://github.com/luismlorenzana/uma-platform/issues/261)) | The story lane, first |
 
-The books can start now, beside waves 1 and 2: they live in uma-story, not in the game repos. A game plays them once its
-story lane and the packs are in.
+The books start now, beside every wave: they live in uma-story, not in the game repos. A game plays them once its story
+code and the packs are in.
+
+### The story lane, beside every wave
+
+Labelled `lane:story`, and worked on the story machine in the order `uma-story/AUTHORING.md` gives:
+
+| Order | Packets |
+|---|---|
+| 1 | The voice measures in every book's gate ([#261](https://github.com/luismlorenzana/uma-platform/issues/261)) |
+| 2 | Quest's chapter format, step 1 of [Quest #91](https://github.com/luismlorenzana/uma-quest/issues/91), which Quest's story code reads ([Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88)) |
+| 3 | The golden texts for the Farm ([#294](https://github.com/luismlorenzana/uma-platform/issues/294)), Quest ([#295](https://github.com/luismlorenzana/uma-platform/issues/295)) and Cyberpunk ([#296](https://github.com/luismlorenzana/uma-platform/issues/296)): temperaments and the pieces Life and the battles read |
+| 4 | Parties 1 and 2's openings in each book ([Farm #285](https://github.com/luismlorenzana/uma-farm/issues/285), [Quest #91](https://github.com/luismlorenzana/uma-quest/issues/91), [Cyberpunk #230](https://github.com/luismlorenzana/uma-cyberpunk/issues/230)) |
+| 5 | The golden campaign, once [#277](https://github.com/luismlorenzana/uma-platform/issues/277) sets its format |
+| 6 | The rest of each book, to the game's ending and the true ending |
 
 ### Wave 4: launch
 
@@ -187,6 +204,8 @@ Each launch packet lists the whole bar.
    makes goes into the spec page it changes, with its reason, in the same pull request. Ask only for what needs the
    owner's word or eye, and label that issue `owner`.
 10. **New work is a new issue** in the repo it lands in, with a wave, a track, a game and a size, linked from this page.
+11. **One lane each.** A code session never takes a `lane:story` packet and never writes in uma-story or uma-canon. The
+    story lane never writes code.
 
 ### On every machine
 

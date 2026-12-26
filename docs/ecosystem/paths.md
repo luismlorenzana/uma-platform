@@ -52,10 +52,10 @@ Folders beside the repos, never in git, each kept in step with its own private b
 | `uma-story/books/farm/BOOK.json` | The Farm's map: every role's path, gate, receipt and live folder | Uma Story Canon |
 | `uma-story/books/quest/BOOK.json` | Quest's map | Uma Story Canon |
 | `uma-story/books/cyberpunk/BOOK.json` | Cyberpunk's map | Uma Story Canon |
-| `uma-story/books/farm/book` | The Farm book: Lanternwell | Uma Farm Story |
-| `uma-story/books/quest/book` | The Quest book: Elarion | Uma Quest Story |
-| `uma-story/books/cyberpunk/book` | The Cyberpunk book: the Homestretch edition | Uma Cyberpunk Story |
-| `uma-story/books/cyberpunk/book/stories` | Cyberpunk Campaign Edition story source | Uma Cyberpunk Story |
+| `uma-story/books/farm/book` | The Farm book: Lanternwell | The story lane |
+| `uma-story/books/quest/book` | The Quest book: Elarion | The story lane |
+| `uma-story/books/cyberpunk/book` | The Cyberpunk book: the Homestretch edition | The story lane |
+| `uma-story/books/cyberpunk/book/stories` | Cyberpunk Campaign Edition story source | The story lane |
 | `uma-story-authoring/content/ranker-handoff/current.json` | The cast and party list, as the books' gates read it (linked beside the books as uma-story/books/ranker-handoff) | uma-platform |
 
 ### The art (private, never in git)

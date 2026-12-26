@@ -12,11 +12,11 @@
   and sends a change with `push` (from uma-platform). It replaces uma-story-authoring's `content/` and its tgz snapshots.
 - **Read it in the story viewer:** http://127.0.0.1:4329 (`node tools/story-viewer/serve.mjs`), or Uma Story signed in at
   https://uma-platform.web.app/story. Leave verdicts in either.
-- **Each game has one book** at `uma-story/books/<game>/book/`, worked by its own session, and its **golden roads and
+- **Each game has one book** at `uma-story/books/<game>/book/`, worked by the story lane, and its **golden roads and
   campaign** at `uma-story/golden/<game>/`, which every Heroine and chapter without its own released story plays. The creative canon
   lives in the private sibling uma-canon workspace; Platform's book tools are linked beside the books at `books/canon/`.
-- **ChatGPT writes; the book's session plans, packets, reviews and accepts.** One big run with its own gate, then one
-  review.
+- **ChatGPT plans and writes; Uma Story Review reviews and accepts.** One big run with its own gate, then one review.
+  The story lane's order and prompts are in `uma-story/AUTHORING.md`; no code session writes here.
 - **Nothing ships on trust.** A story reaches a game only behind a gate that passes and a receipt that pins every file.
 
 ## The tree
@@ -43,11 +43,11 @@ Inside every book:
 
 | Folder | Holds | Who writes it |
 |---|---|---|
-| `bibles/` | The world in prose | The book's session, or an accepted packet |
-| `registers/` | The world as data: heroines, parties, enemies, places, the plan | The book's session; frozen while a run is open |
-| `kit/` | The gate, the base builder, the slice tool, reading sheets | The book's session |
-| `kit/slices/` | Slice receipts | The book's session only |
-| `packets/<ID>/` | Open work: `README.md`, `prompt.md`, `work/`, `handback/` | The session writes the packet; ChatGPT writes the rest |
+| `bibles/` | The world in prose | ChatGPT, through an accepted packet |
+| `registers/` | The world as data: heroines, parties, enemies, places, the plan | ChatGPT, through an accepted packet; frozen while another run is open |
+| `kit/` | The gate, the base builder, the slice tool, reading sheets | ChatGPT, through an accepted packet |
+| `kit/slices/` | Slice receipts | Uma Story Review only |
+| `packets/<ID>/` | Open work: `README.md`, `prompt.md`, `work/`, `handback/` | ChatGPT writes the packet and the work; Uma Story Review writes the review |
 | `text/` | The story the game imports | ChatGPT, inside a packet |
 | `archives/` | Accepted states and finished packets | The gate's acceptance step |
 
@@ -58,7 +58,7 @@ them; `BOOK.json` maps them.
 
 | | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **Session** | Uma Farm Story | Uma Quest Story | Uma Cyberpunk Story |
+| **Session** | The story lane | The story lane | The story lane |
 | **Text** | `text/home`, `text/chapters`, `text/world`, `text/foes.json` | `text/`, with canon backstories exported by soul ID | `stories/chapters`, `stories/worlds`, `relationships` |
 | **Gate** | `kit/nb2-check.mjs` | `kit/qs1-check.mjs` | `kit/ne-check.mjs` |
 | **Slice tool** | `kit/nb2-slice.mjs` | `kit/qs1-slice.mjs` | Pending a fresh Story review |
@@ -80,18 +80,18 @@ Every brief and review applies. Work from the book's own Uma canon and original 
 
 ```text
 the owner says what they want
-→  the book's session updates the registers and writes one packet: README.md (what and how), prompt.md (paste this)
+→  ChatGPT plans one packet: README.md (what, the issue it serves, the canon pages it writes from)
 →  ChatGPT runs it to the end, over as many sessions as it takes, writing in work/ and text/
 →  the gate runs with --partial during the run and --all at the end
 →  ChatGPT hands back: handback/ with a progress log, its own review and the gate's output
-→  the book's session reads it, fixes small lines, and either accepts or holds it with named blockers
-→  acceptance pins the state and archives the packet; the session pushes the home
+→  Uma Story Review reads it and either accepts it or holds it with named blockers
+→  acceptance pins the state and archives the packet; Uma Story Review pushes the home
 ```
 
 - **One big run, never a relay of small ones.** The packet says how to resume, so a new ChatGPT session can pick it up.
 - **A gate passing means the shapes are right.** Someone still reads the prose.
 - **The author never gives the only verdict on their own addition**. An independent reviewer can be a person or an
-  agent; the book's session issues the receipt.
+  agent; Uma Story Review issues the receipt.
 - **A held packet names its blockers** in `review-<what>.md`, and says what is already accepted so nobody rewrites it.
 
 ### What a gate checks
@@ -127,7 +127,7 @@ way, as a checked pack ([packs](https://github.com/luismlorenzana/uma-platform/i
 
 | Step | What |
 |---|---|
-| **Accept** | The book's session accepts the text, behind its gate |
+| **Accept** | Uma Story Review accepts the text, behind its gate |
 | **Stand in** | The golden roads and campaign cover every Heroine and chapter not yet written ([golden](https://github.com/luismlorenzana/uma-platform/issues/277)) |
 | **Compile and check** | `tools/packs/` compiles accepted text only, and checks names, counts and links |
 | **Release** | To the game's own bucket: `dev` while it's built, `prod` with its launch |

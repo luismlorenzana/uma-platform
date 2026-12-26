@@ -11,8 +11,10 @@
   owner, the canon and story pulled, and the read guard installed.
 - **Take a packet** whose needs are closed, say so on the issue before starting, work on a branch named for it, and close it
   with your pull request.
-- **Code sessions read the canon and the story; they never edit them.** Pull both before work. A canon or story change goes
-  to the owner.
+- **Two lanes.** Code sessions take every packet except those labelled `lane:story`. The story lane, on the story
+  machine, takes those: ChatGPT writes, and a Claude review session accepts ([below](#two-lanes-code-and-story)).
+- **Code sessions read the canon and the story; they never edit them.** Pull both before work. A canon question goes to
+  the owner, and a missing line of story becomes a `lane:story` issue.
 
 ## Setting up a machine
 
@@ -60,7 +62,8 @@
 ## Taking a packet
 
 1. **Find one:** `gh issue list -R luismlorenzana/<repo> --label wave:<n> --state open`. Pick the earliest wave with open
-   packets, in the roadmap's lane order. Leave `owner` packets to the owner unless the owner is there.
+   packets, in the roadmap's lane order. Never take a `lane:story` packet: it's the story lane's. Leave `owner`
+   packets to the owner unless the owner is there. `--search "-label:lane:story -label:owner"` leaves both out.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
 3. **Claim it** before writing anything, with one comment: `Taking this: <machine>, branch feat/<n>-<slug>`. Push the
@@ -90,14 +93,46 @@ packet, and keep the packet open until the last one lands.
   one list. A game takes a new version in its own pull request.
 - **Before every push:** `git fetch` and rebase on `main`. If someone else's merge changed your files, rerun the suite.
 
+## Two lanes: code and story
+
+| | The code lane | The story lane |
+|---|---|---|
+| **Where** | The code machine | The story machine, beside the story home |
+| **Who** | Claude Code sessions, one per packet | ChatGPT writes; **Uma Story Review**, a Claude session, reviews and accepts; the owner leaves verdicts |
+| **Takes** | Every open packet without `lane:story` | Only `lane:story` packets, in the order `uma-story/AUTHORING.md` gives |
+| **Writes in** | The repos, through pull requests | `uma-story/books/` and `uma-story/golden/`, through the story sync |
+| **Reads** | The canon and the story, pulled fresh | The canon, and the code lane's contracts |
+| **Never** | Writes in uma-story or uma-canon, or pushes either sync | Writes code or the canon, or story text on GitHub |
+
+**Where they meet:** the pack ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)) compiles accepted text as each book writes it; the pieces
+list ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)) names every kind of piece a game reads; and each book's format is in its `kit/`. A
+code packet that needs a line it doesn't have opens a `lane:story` issue naming the kind of piece and its id pattern,
+never the words, and builds on the golden stand-in until it's accepted. Neither lane waits for the other.
+
+## Starting a code session
+
+On the code machine, open Claude Code in `~/workspace/uma-platform` and paste this. Several sessions can run it side
+by side: the claim comments keep them apart.
+
+```text
+You're a code session for the Uma games, on the code machine. Read uma-platform/docs/ecosystem/dispatch.md and
+the roadmap beside it, and follow them exactly. If this machine isn't set up yet, do "Setting up a machine" first,
+and stop at anything that needs my sign-in. Then take the earliest open packet in the roadmap's order that's free
+and ready, and never one labelled lane:story or owner: claim it, build it on its branch with its tests, open the
+pull request, watch its CI, merge it once it passes, and take the next. You read the canon and the story; you never
+write in uma-canon or uma-story, and never push either sync. When a packet needs a line of story it doesn't have,
+open a lane:story issue naming the kind of piece, never the words, and build on the golden stand-in. Tell me only
+what needs my hands or my word.
+```
+
 ## Two machines and the private folders
 
 - **uma-canon and uma-story aren't git.** Their one copy is the bucket, and the sync is three-way: `pull` brings the other
   side's changes and keeps yours, and `push` refuses a conflict until it's settled.
 - **Code sessions pull and read.** They don't edit the canon or the story. When a packet finds a gap or a conflict in the
   canon, comment on the packet citing the page by path, add `owner`, and carry on with what doesn't depend on it.
-- **Story sessions** work in `uma-story/books/<game>/` through their own packets and gates, pull before and push after, and
-  push only what they changed.
+- **The story lane** works in `uma-story/books/` and `uma-story/golden/` through its own packets and gates, on the story
+  machine. It pulls before and pushes after. A code machine pulls the story and never pushes it.
 - **Nothing private goes public.** No canon or story text, names, places, plot, art or captures go into a public repo's
   commits, issues or pull requests (the roadmap's rule 4). uma-quest is private, but the same care keeps its packets
   portable.
