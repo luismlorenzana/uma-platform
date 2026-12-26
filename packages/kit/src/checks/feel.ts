@@ -82,7 +82,16 @@ async function open(chrome: string): Promise<Chrome> {
   await Promise.all([send('Page.enable'), send('Runtime.enable')])
   return {
     send, trouble,
-    async close() { socket.close(); process.off('exit', kill); await new Promise<void>((done) => { if (child.exitCode !== null) { done(); return } child.once('exit', () => done()); child.kill() }); rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }) },
+    async close() {
+      const gone = new Promise<void>((done) => { if (child.exitCode !== null || child.signalCode !== null) done(); else child.once('exit', () => done()) })
+      // Asked, it closes its helpers too. Killed, they go on writing to its folder for a moment.
+      void send('Browser.close').catch(() => undefined)
+      await Promise.race([gone, sleep(4000)])
+      kill(); await gone
+      process.off('exit', kill); socket.close()
+      // It's in the system's temporary folder, so one that won't go is no reason to fail a check.
+      try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }) } catch { /* the system clears it */ }
+    },
   }
 }
 
@@ -107,7 +116,9 @@ export async function checkFeel({ dist, walk = opening, rules, allow = [], chrom
   }
   const size = (at: keyof typeof PHONES) => send('Emulation.setDeviceMetricsOverride', { width: PHONES[at][0], height: PHONES[at][1], deviceScaleFactor: 2, mobile: true, screenOrientation: { type: 'landscapePrimary', angle: 90 } })
   const wait = async <T,>(what: string, script: string, ms = 12_000): Promise<T> => {
-    for (const end = Date.now() + ms; Date.now() < end; await sleep(60)) { const is = await run<T | null>(script).catch(() => null); if (is) return is }
+    const from = Date.now()
+    // Once it's broken, it isn't coming.
+    for (; Date.now() - from < (browser.trouble.length ? Math.min(ms, 4000) : ms); await sleep(60)) { const is = await run<T | null>(script).catch(() => null); if (is) return is }
     throw new Error(`${what} never came. On the screen: ${(await run<string>('document.body.innerText').catch(() => '')).replace(/\s+/g, ' ').slice(0, 200) || 'nothing'}${browser.trouble.length ? `. It broke: ${browser.trouble.slice(0, 3).join(' | ')}` : ''}`)
   }
   const page: FeelPage = {
