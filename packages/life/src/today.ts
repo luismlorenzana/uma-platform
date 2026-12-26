@@ -44,8 +44,8 @@ export function newFace(state: LifeState, game: Game): { heroine: HeroineId; thr
 }
 
 /**
- * Where she is now, as the player finds her. In Uma Quest a town is for the whole day, so by Highbell whoever you might meet has
- * come to where you are: the road's full of people looking for the Crownbearer.
+ * Where she is now, as the player finds her. In Uma Quest a town is for the whole day, so by the afternoon whoever you might meet has
+ * come to where you are: the road's full of people looking for you.
  */
 export function placeOf(state: LifeState, game: Game, heroine: HeroineId, part: DayPart = state.part): Whereabouts {
   const at = whereIs(skyOf(state, game), heroine, state.day, part)

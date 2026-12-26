@@ -32,7 +32,7 @@ function Country() {
 
 /** Uma Quest's morning: a town for the day, and one place beside you on the way. */
 export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; sky: Sky; list: readonly Thread[]; wanted: HeroineId | undefined; tell: (t: Thread) => string; onWalk: (her: HeroineId, to: string) => void }) {
-  const { game, name, act, words } = it, state = it.state!, road = words.road!, moment = useMoments(), { areas } = MAPS[game]
+  const { game, name, placeName, act, words } = it, state = it.state!, road = words.road!, moment = useMoments(), { areas } = MAPS[game]
   const near = (id: HeroineId) => whereIs(sky, id, state.day, state.part).area
   // Whoever has something for you walks first, then whoever you know best.
   const walkers = useMemo(() => Object.keys(state.bonds).filter((id) => bondOf(state, id).tier && state.cast[id] && !state.visited.includes(id))
@@ -50,7 +50,7 @@ export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; 
         const here = whoIsAt(state, game, a.id).filter((w) => (w.met || w.heroine === wanted) && w.heroine !== mate).slice(0, 4), news = list.find((t) => 'heroine' in t && t.kind !== 'plan' && t.heroine !== mate && near(t.heroine) === a.id)
         return (
           <button key={a.id} type="button" className="ul-town" aria-pressed={town === a.id} onClick={() => { moment('play-tick'); setTown(a.id) }}>
-            <Skyline area={a} /><b>{a.name}</b>
+            <Skyline area={a} /><b>{placeName(a.id)}</b>
             <p data-news={!!news || undefined}>{news ? tell(news) : road.towns[a.id]?.[hash(state.seed, state.day, a.id) % 2]}</p>
             <span>{here.map((w) => knowsHer(state, w.heroine) ? <Face key={w.heroine} id={w.heroine} size={1.75} label={undefined} /> : <span key={w.heroine} className="ul-unknown">?</span>)}</span>
           </button>

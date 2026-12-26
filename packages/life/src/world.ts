@@ -1,6 +1,6 @@
 import type { Game, HeroineId, PlaceId } from '@luismlorenzana/uma-engine'
 import type { Bond } from './bond.js'
-import { CALENDARS, dateOf, DAYS_A_YEAR, PARTS, portOn, type DayPart } from './calendar.js'
+import { calendarOf, dateOf, DAYS_A_YEAR, PARTS, portOn, type DayPart } from './calendar.js'
 import { closeTo, type Cast } from './cast.js'
 import { hash, pick, roll, shuffled } from './dice.js'
 import { isCourtshipRestricted } from './portrayal.js'
@@ -30,7 +30,7 @@ export interface Whereabouts {
 /** Half the ship works one Duty watch and half the next. Elsewhere, everyone has the week's rest day and one of her own. */
 export function isOff({ game, seed }: Sky, heroine: HeroineId, day: number): boolean {
   if (game === 'cyberpunk') return (hash(seed, 'watch', heroine) + day) % 2 === 0
-  const { weekday } = dateOf(game, day), { rest, weekdays } = CALENDARS[game]
+  const { weekday } = dateOf(game, day), { rest, weekdays } = calendarOf(game)
   return weekday === rest || weekday === hash(heroine, 'off') % (weekdays.length - 1)
 }
 const works = (sky: Sky, heroine: HeroineId, day: number, part: DayPart): boolean => {
@@ -99,7 +99,7 @@ export function waysFor(sky: Sky, heroine: HeroineId, day: number): Way[] {
 export function birthdayOf(game: Game, heroine: HeroineId): { season: number; day: number } {
   for (let n = 0; ; n++) {
     const { season, day } = dateOf(game, (hash(heroine, 'birthday', n) % DAYS_A_YEAR) + 1)
-    if (!CALENDARS[game].festivals.some((f) => f.season === season && f.day === day)) return { season, day }
+    if (!calendarOf(game).festivals.some((f) => f.season === season && f.day === day)) return { season, day }
   }
 }
 /** Days since her last birthday: 0 today. */

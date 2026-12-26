@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useMemo, useState, type CSSProperties } from 'react'
-import { birthdayOf, bondOf, CALENDARS, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
+import { birthdayOf, bondOf, calendarOf, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
 import { Face } from './bits.js'
 import { say, type Life } from './life.js'
 import { useMoments } from './sound.js'
@@ -11,7 +11,7 @@ const RIM = Array.from({ length: DAYS_A_SEASON }, (_, i) => { const a = i * 12 -
 /** The Crownwheel: turn it to a day, and promise that day to somebody. */
 export function Wheel({ it }: { it: Life }) {
   const { game, name, act, go, words, trouble } = it, state = it.state!, moment = useMoments(), sky = useMemo(() => skyOf(state, game), [state, game])
-  const { seasons, weekdays, rest } = CALENDARS[game], [day, setDay] = useState(state.day), d = dateOf(game, day), start = day - d.day + 1, away = day - state.day
+  const { seasons, weekdays, rest } = calendarOf(game), [day, setDay] = useState(state.day), d = dateOf(game, day), start = day - d.day + 1, away = day - state.day
   const turn = (by: number) => { const next = Math.max(state.day, day + by); if (next !== day) { moment('play-tick'); setDay(next) } }
   const people = Object.keys(state.bonds).filter((id) => bondOf(state, id).tier && state.cast[id]).sort((a, b) => bondOf(state, b).steps - bondOf(state, a).steps || (a < b ? -1 : 1))
   const birthday = (n: number) => people.find((id) => { const on = dateOf(game, n), b = birthdayOf(game, id); return hasTier(bondOf(state, id).tier, 'friend') && b.season === on.season && b.day === on.day })

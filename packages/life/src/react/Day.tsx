@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
-import { areaOf, bondOf, CHANNEL, CALENDARS, dateOf, freeTonight, happenings, knowsHer, lightsOf, moodOf, newFace, openAreas, PARTS, placeOf, PORT, portOn, readingOf, SHIP, skyOf, today, TUNINGS, weatherOn, whoIsAt, nextWith, type Seen, type Sky, type Thread } from '../index.js'
+import { areaOf, bondOf, CHANNEL, calendarOf, dateOf, freeTonight, happenings, knowsHer, lightsOf, moodOf, newFace, openAreas, PARTS, placeOf, PORT, portOn, readingOf, SHIP, skyOf, today, TUNINGS, weatherOn, whoIsAt, nextWith, type Seen, type Sky, type Thread } from '../index.js'
 import { Face, Said } from './bits.js'
 import { ROOMS, Hull, Space, Wave } from './Ship.js'
 import { say, type Life } from './life.js'
@@ -32,7 +32,7 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const here = whoIsAt(state, game, place.id).filter((w) => w.met || w.heroine === wanted).slice(0, 7)
   const others = whoIsAt(state, game, place.id).filter((w) => !w.met && w.heroine !== wanted).length
   const aboard = (id: HeroineId) => game !== 'cyberpunk' || !!bondOf(state, id).aboard
-  const at = dateOf(game, state.day), { seasons, weekdays, parts } = CALENDARS[game], news = first ? [] : happenings(sky, state.day, 1, it.news.length).filter((h) => aboard(h.a) && aboard(h.b))
+  const at = dateOf(game, state.day), { seasons, weekdays, parts } = calendarOf(game), news = first ? [] : happenings(sky, state.day, 1, it.news.length).filter((h) => aboard(h.a) && aboard(h.b))
   const after = parts[state.part === PARTS[0] ? 'second' : 'evening'], onward = game === 'quest' ? `On to ${after}` : `On to the ${after.toLowerCase()}`
   const mail = unread(it), matter = matterOn(it), street = deskNews(it), port = portOn(game, state.day)
   // Four long threads fill the page by themselves. The street's news can wait for a quieter day.
@@ -60,7 +60,7 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
           return (
             <li key={`${t.kind}${her ?? ''}`}><button type="button" onClick={() => follow(t)} disabled={gone || t.kind === 'festival' || t.kind === 'plan'} data-gone={gone || undefined}>
               <i className="ul-dot" data-of={DOT[t.kind]} />
-              <span>{told(t, it)}{w && !gone && w.area !== area && game === 'farm' && <small> · {areaOf(game, w.area)?.name}</small>}</span>
+              <span>{told(t, it)}{w && !gone && w.area !== area && game === 'farm' && <small> · {it.placeName(w.area)}</small>}</span>
             </button></li>
           )
         })}</ul>
@@ -75,13 +75,13 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
         stacked.set(w.spot, n + 1)
         return <span key={w.heroine} className="ul-stand" style={{ left: `${spotX(place, w.spot) * 100 + n * 5.4}%`, top: `${46 + (n % 2) * 9}%` } as CSSProperties}>{person(w, 3.1)}</span>
       })}</div>
-      <div className="ul-signs" aria-hidden>{place.spots.map((s) => <span key={s.id} style={{ left: `${spotX(place, s.id) * 100}%` }}>{s.name}</span>)}</div>
+      <div className="ul-signs" aria-hidden>{place.spots.map((s) => <span key={s.id} style={{ left: `${spotX(place, s.id) * 100}%` }}>{it.placeName(s.id)}</span>)}</div>
 
       {!words.road && <nav className="ul-tram" aria-label="Where to go">
         <span>{parts[state.part]} in</span><i className="ul-line" />
         {areas.map(({ area: a, open }) => {
           const count = list.filter((t) => 'heroine' in t && !state.visited.includes(t.heroine) && where(t.heroine).area === a.id).length
-          return <button key={a.id} type="button" aria-pressed={a.id === area} disabled={!open} onClick={() => { moment('play-tick'); setArea(a.id) }}><i>{count > 0 && open ? count : ''}</i>{a.name}</button>
+          return <button key={a.id} type="button" aria-pressed={a.id === area} disabled={!open} onClick={() => { moment('play-tick'); setArea(a.id) }}><i>{count > 0 && open ? count : ''}</i>{it.placeName(a.id)}</button>
         })}
       </nav>}</>}
       <div className="ul-corner">
@@ -105,7 +105,7 @@ function Person({ it, sky, w, size, onVisit }: { it: Life; sky: Sky; w: Seen; si
   const { game, name } = it, state = it.state!, knows = knowsHer(state, w.heroine), seen = state.visited.includes(w.heroine)
   return (
     <button type="button" className="ul-person" disabled={seen || !state.visitsLeft} data-new={(!w.met && !knows) || undefined} data-wants={(!w.met && knows) || undefined} data-seen={seen || undefined} onClick={() => onVisit(w.heroine)}
-      aria-label={knows ? `${name(w.heroine)}, ${areaOf(game, w.area)?.spots.find((s) => s.id === w.spot)?.name}` : 'Someone new'}>
+      aria-label={knows ? `${name(w.heroine)}, ${it.placeName(w.spot)}` : 'Someone new'}>
       {knows ? <Face id={w.heroine} mood={w.met && readingOf(state, w.heroine) !== 'tell' ? moodOf(sky, w.heroine, state.day) : undefined} lit={lightsOf(bondOf(state, w.heroine).bar) === 4} size={size} label={name(w.heroine)} /> : <span className="ul-unknown">?</span>}
     </button>
   )
@@ -122,9 +122,9 @@ function Aboard({ it, wanted, person }: { it: Life; wanted: HeroineId | undefine
       <Space night={state.part === 'evening'} />
       <Hull lit={lit}>{ROOMS.map((room) => {
         const shore = room.id === 'hangar' && !!port, inside = shore ? out : crew.filter((w) => w.spot === room.id), faces = inside.filter(known).slice(0, room.w > 24 ? 3 : 2), more = inside.length - faces.length
-        return room.name && <div key={room.id} className="ul-room" data-shore={shore || undefined} data-lit={shore || lit.has(room.id) || room.id === 'bridge' || undefined} style={{ left: `${room.x}%`, top: `${room.y}%`, width: `${room.w}%`, height: `${room.h}%` }}><small>{shore ? port : room.name}{more > 0 && ` +${more}`}</small>{faces.map((w) => person(w, 2.15))}</div>
+        return room.open && <div key={room.id} className="ul-room" data-shore={shore || undefined} data-lit={shore || lit.has(room.id) || room.id === 'bridge' || undefined} style={{ left: `${room.x}%`, top: `${room.y}%`, width: `${room.w}%`, height: `${room.h}%` }}><small>{shore ? port : it.placeName(room.id)}{more > 0 && ` +${more}`}</small>{faces.map((w) => person(w, 2.15))}</div>
       })}{!crew.length && <p className="ul-alone">{air.you?.[0]}</p>}</Hull>
-      {calls.length > 0 && <div className="ul-calls"><Wave live={!!wanted && calls.some((w) => w.heroine === wanted)} /><small>{areaOf(game, CHANNEL)!.name}</small>{calls.map((w) => person(w, 2.6))}{all.length > 4 && <small>+{all.length - 4}</small>}</div>}
+      {calls.length > 0 && <div className="ul-calls"><Wave live={!!wanted && calls.some((w) => w.heroine === wanted)} /><small>{it.placeName(CHANNEL)}</small>{calls.map((w) => person(w, 2.6))}{all.length > 4 && <small>+{all.length - 4}</small>}</div>}
     </>
   )
 }

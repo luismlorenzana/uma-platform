@@ -85,7 +85,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
         {tier && known && <span className="ul-mood" data-of={now.mood}>{words.moods[now.mood]}</span>}
         {tier && (now.reading === 'reason' || now.reading === 'told') && !done && <small><Said>{sees.why}</Said></small>}
       </div>
-      <div className="ul-plate"><b>{knowsHer(state, her) ? name(her) : words.acts.who}</b><small>{to ? words.road!.to : spot?.name}</small>
+      <div className="ul-plate"><b>{knowsHer(state, her) ? name(her) : words.acts.who}</b><small>{to ? words.road!.to : spot && it.placeName(spot.id)}</small>
         {tier && <Lights name={words.bar} bar={bond.bar} {...(done && { from: now.bar })} onLight={(n) => moment(`light-${n}`)} />}</div>
 
       {done ? (

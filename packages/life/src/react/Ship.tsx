@@ -5,13 +5,14 @@ import { SHIP, spotOf } from '../places.js'
 // The Homestretch, cut open, with her nose towards wherever you're going. Real art takes over through the art slots.
 const roll = (...p: (string | number)[]) => hash(...p) / 4294967296
 const W = 560, H = 236
-type Room = { id: string; name?: string; x: number; y: number; w: number; h: number }
-const room = (id: string, x: number, y: number, w: number, name = spotOf('cyberpunk', id)?.name.replace(/^The /, '')): Room => ({ id, ...(name && { name: name[0]!.toUpperCase() + name.slice(1) }), x: (x / W) * 100, y: (y / H) * 100, w: (w / W) * 100, h: (62 / H) * 100 })
+/** `open` is a room people are in. */
+type Room = { id: string; open: boolean; x: number; y: number; w: number; h: number }
+const room = (id: string, x: number, y: number, w: number, open = !!spotOf('cyberpunk', id)): Room => ({ id, open, x: (x / W) * 100, y: (y / H) * 100, w: (w / W) * 100, h: (62 / H) * 100 })
 /** In shares of the hull. The two nobody visits stay dark: a ship has more rooms than you need. */
 export const ROOMS: readonly Room[] = [
   room('medbay', 142, 19, 104), room('garden', 251, 19, 122), room('observation', 378, 19, 118),
   room('bridge', 46, 87, 112), room('mess', 163, 87, 146), room('gym', 314, 87, 104), room('engine-room', 423, 87, 104),
-  room('hangar', 118, 155, 122, 'Hangar'), room('workshop', 245, 155, 122), room('quarters', 372, 155, 110, 'Quarters'),
+  room('hangar', 118, 155, 122, true), room('workshop', 245, 155, 122), room('quarters', 372, 155, 110, true),
 ]
 
 export function Hull({ lit, children, far }: { lit: ReadonlySet<string>; children?: ReactNode; far?: boolean }) {

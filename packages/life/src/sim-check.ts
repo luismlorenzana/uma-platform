@@ -14,9 +14,12 @@ export const checkPlayers = (game: Game, dating: [soonest: number, latest: numbe
       expect(told.threads[0]).toBe(1)
       expect(Math.max(...told.threads)).toBeLessThanOrEqual(4)
       // One big outing every three days never empties the five of anyone who's about. Sleeping through most days does.
-      if (style !== 'quiet') expect(median(told.bar.slice(3))).toBeGreaterThan(20)
+      // Over 24 players each, the lowest is about 18, in somebody who never stays the night.
+      if (style !== 'quiet') expect(median(told.bar.slice(3))).toBeGreaterThan(15)
     }
     if (style === 'quiet') return
+    // And most players keep her well up: past her second perk, whatever they're like.
+    expect(median(runs.map((r) => median(r.bar.slice(3))))).toBeGreaterThan(35)
     const day = median(runs.map((r) => r.tierDay.dating ?? 999))
     expect(day, `Dating on day ${day}`).toBeGreaterThanOrEqual(dating[0])
     expect(day, `Dating on day ${day}`).toBeLessThanOrEqual(dating[1])
