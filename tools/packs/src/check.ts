@@ -1,0 +1,62 @@
+// What a pack has to hold before it's released: everything resolves, every name belongs to this game, the golden text keeps the
+// voice page's numbers and the lines, and every one of the 200 has a road to play.
+import { ALLIES, ANYONE, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
+import { registerProblems, checkRoad, nameOwners, OWNER, SHARED } from '@uma-platform/stand-in-story/tools'
+import { build, type Sources } from './compile.ts'
+
+/** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
+export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private'; piece: string; says: string }
+
+/** What a full road has at least, and what she can play while her portrayal waits for its review. */
+const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship', 'true-love', 'birthday', 'ending'] as const
+const PENDING = ['opening-1', 'opening-2', 'gathering'] as const
+
+/** Every string a player could read, in a piece. */
+function* said(value: unknown): Generator<string> {
+  if (typeof value === 'string') yield value
+  else if (value && typeof value === 'object') for (const inner of Object.values(value)) yield* said(inner)
+}
+/** Fields of the books' registers that are nobody's business but the owner's. None is ever read; this makes sure of it. */
+const PRIVATE = new Set(['pick', 'picks', 'board', 'ranker', 'outfit', 'faces', 'facing', 'was', 'kept', 'tier'])
+function* keys(value: unknown): Generator<string> {
+  if (value && typeof value === 'object') for (const [key, inner] of Object.entries(value)) { if (!Array.isArray(value)) yield key; yield* keys(inner) }
+}
+
+export async function check(sources: Sources, owners = nameOwners()): Promise<Problem[]> {
+  const { game, road, registers, standIn, authored, approved } = sources, found: Problem[] = []
+  const add = (rule: Problem['rule'], piece: string, says: string) => { found.push({ rule, piece, says }) }
+  for (const says of registerProblems(registers)) add('register', 'the registers', says)
+  for (const { piece, at, says } of [...checkPieces(standIn), ...checkPieces(authored, standIn)]) add('reference', piece, `${at} ${says}`)
+  for (const { piece, rule, detail } of checkRoad(road, owners).findings) add('golden', piece, `${rule}: ${detail}`)
+
+  const foreign = Object.entries(owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, names]) => names), pattern = foreign.length && new RegExp(`(?<![\\p{L}])(?:${foreign.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})s?(?![\\p{Ll}])`, 'u')
+  const all: Piece[] = [...standIn, ...authored]
+  // The 200 are the same women in every game, so a name of theirs is never another game's.
+  const women = new Set(registers.people.map(({ id }) => `person/${id}`))
+  for (const piece of all) {
+    const hit = pattern && !women.has(piece.id) && [...said(piece.data)].map((text) => pattern.exec(text)?.[0]).find(Boolean)
+    if (hit) add('name', piece.id, `"${hit}" belongs to another game`)
+    // A tier is something a scene asks about, never a field of a person.
+    for (const key of keys(piece.data)) if (PRIVATE.has(key) && !(key === 'faces' && piece.kind === 'scene')) add('private', piece.id, `has a field called ${key}`)
+  }
+
+  if (found.some(({ rule }) => rule === 'reference' || rule === 'register')) return found // A road can't be walked through a hole.
+  const packs = await build(sources), open = (pack: typeof packs.standIn) => openLayer(pack.ref, memoryFiles(pack.files), game)
+  const library = openLibrary(await open(packs.standIn), packs.authored && await open(packs.authored))
+  await library.meet()
+  const met = new Set(library.heroines())
+  for (const { id } of registers.people) {
+    if (!met.has(id)) { add('road', id, 'can’t be met'); continue }
+    for (const name of approved.includes(id) ? ROAD : PENDING) {
+      const scene = (await library.find(`heroine/${id}/${name}`, 'scene').catch(() => undefined))?.data
+      if (!scene) add('road', id, `has no ${name}`)
+      else if (JSON.stringify(scene).match(new RegExp(`"(?:${[ANYONE, ...ALLIES].join('|')})"|\\{ally\\d\\}`))) add('road', id, `${name} still names nobody`)
+    }
+    // Closed until it's opened: nothing past her opening for anybody whose portrayal hasn't been reviewed.
+    if (!approved.includes(id)) for (const row of await library.list(`heroine/${id}`)) {
+      const name = row.id.split('/').slice(2).join('/')
+      if (row.source === 'stand-in' && !SHARED.some((shared) => shared === name || (shared.endsWith('/*') && name.startsWith(shared.slice(0, -1))))) add('road', id, `${name} is open before her review`)
+    }
+  }
+  return found
+}

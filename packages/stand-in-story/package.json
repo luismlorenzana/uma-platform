@@ -8,6 +8,7 @@
   "sideEffects": false,
   "exports": {
     ".": "./src/index.ts",
+    "./tools": "./src/tools.ts",
     "./package.json": "./package.json"
   },
   "engines": {

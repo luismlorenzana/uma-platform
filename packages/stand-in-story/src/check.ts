@@ -62,7 +62,8 @@ export function nameOwners(): Record<string, string[]> {
   }
   return existsSync(at) ? (JSON.parse(readFileSync(at, 'utf8')) as { owners: Record<string, string[]> }).owners : {}
 }
-const OWNER: Record<Game, string> = { farm: 'farm', quest: 'quest', cyberpunk: 'cyber' }
+/** Whose names are whose, as the canon's register calls the games. */
+export const OWNER: Readonly<Record<Game, string>> = { farm: 'farm', quest: 'quest', cyberpunk: 'cyber' }
 
 export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwners()): { findings: Finding[]; measures: Measures; repeated: { phrase: string; count: number }[] } {
   const { game, book, pieces } = road
