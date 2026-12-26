@@ -2,35 +2,46 @@
 // The scripts run here for real, against a stand-in for gcloud that writes down what it's asked.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { chmodSync, cpSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { delimiter, join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { filled } from '../templates/game/apply.mjs'
 
 const template = fileURLToPath(new URL('../templates/game', import.meta.url))
 const GAMES = { farm: 'farm', quest: 'quest', cyberpunk: 'cyber' }
 const walk = (dir) => readdirSync(dir).flatMap((name) => { const path = join(dir, name); return statSync(path).isDirectory() ? walk(path) : [path] })
 
 /** Runs one of the template's scripts for a game. `has` says which pieces are there already. */
-function run(game, script, { args = [], has = false, env = {}, curl = '' } = {}) {
+function run(game, script, { args = [], has = false, env = {}, curl = '', built = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'uma-template-')), bin = join(dir, 'bin'), log = join(dir, 'asked')
   try {
     cpSync(template, join(dir, 'game'), { recursive: true })
     writeFileSync(join(dir, 'game', 'apps', 'api', 'game.env'), `GAME=${game}\n`)
+    if (Object.hasOwn(GAMES, game)) writeFileSync(join(dir, 'game', 'firebase.json'), filled(readFileSync(join(template, 'firebase.json'), 'utf8'), game))
+    if (built) { mkdirSync(join(dir, 'game', 'apps', 'web', 'dist'), { recursive: true }); writeFileSync(join(dir, 'game', 'apps', 'web', 'dist', 'index.html'), 'x') }
     cpSync(join(dir, 'game', 'infra'), bin, { recursive: true }) // Any folder will do: it only has to be on the PATH.
     writeFileSync(log, '')
     writeFileSync(join(bin, 'gcloud'), `#!/usr/bin/env bash
 printf '%s\\t' "$@" >> "$ASKED"; printf '%s\\n' "project=$CLOUDSDK_CORE_PROJECT" >> "$ASKED"
-case "$*" in *"value(status.url)"*) echo https://api.example.test ;; *describe*) exit ${has ? 0 : 1} ;; esac
+case "$*" in *"value(status.url)"*) echo https://api.example.test ;; "projects describe"*) echo 12345 ;; *describe*) exit ${has ? 0 : 1} ;; esac
 `)
-    writeFileSync(join(bin, 'curl'), `#!/usr/bin/env bash\n${curl}\n`)
-    for (const name of ['gcloud', 'curl']) chmodSync(join(bin, name), 0o755)
+    writeFileSync(join(bin, 'curl'), `#!/usr/bin/env bash\nprintf 'curl %s\\n' "$*" | grep -v Bearer.not-a-token >> "$ASKED.web"\n${curl}\n`)
+    // Firebase, which is asked for with its config: the service it would send /api to is what matters.
+    writeFileSync(join(bin, 'pnpm'), `#!/usr/bin/env bash
+for arg in "$@"; do case "$arg" in --config=*) SENT="$(tr -d ' \\n' < "\${arg#--config=}" | grep -o '"serviceId":"[^"]*"')" ;; esac; done
+printf 'firebase %s %s\\n' "$*" "$SENT" | sed 's/--config=[^ ]*//' >> "$ASKED.web"
+echo 'Some words first'; echo '{ "status": "success", "result": { "the-site": { "url": "https://a-channel.example.test" } } }'
+`)
+    writeFileSync(join(bin, 'docker'), `#!/usr/bin/env bash\nprintf 'docker %s\\n' "$*" >> "$ASKED.web"\n`)
+    writeFileSync(`${log}.web`, '')
+    for (const name of ['gcloud', 'curl', 'pnpm', 'docker']) chmodSync(join(bin, name), 0o755)
     let out = '', code = 0
     try {
       out = execFileSync('bash', [join(dir, 'game', 'infra', script), ...args], { encoding: 'utf8', stdio: 'pipe', env: { ...process.env, ...env, ASKED: log, PATH: `${bin}${delimiter}${process.env.PATH}` } })
     } catch (error) { code = error.status; out = `${error.stdout}${error.stderr}` }
-    return { code, out, asked: readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('\t').join(' ')) }
+    return { code, out, web: readFileSync(`${log}.web`, 'utf8').trim().split('\n').filter(Boolean), asked: readFileSync(log, 'utf8').trim().split('\n').filter(Boolean).map((l) => l.split('\t').join(' ')) }
   } finally { rmSync(dir, { recursive: true, force: true }) }
 }
 // Windows runs these through Git's bash, whose paths these stand-ins don't know. The scripts themselves run in CI.
@@ -97,4 +108,67 @@ test('a deploy fails when the API is open, when an old build answers, and when n
     assert.notEqual(code, 0)
     assert.deepEqual(asked, [])
   }
+})
+
+// What the site answers, once it's up: its page, its headers, its API's health and a shut door.
+const site = (build = 'abc') => `case "$*" in *--head*) echo 'cache-control: no-cache' ;; */api/health*) echo '{"ok":true,"game":"quest","build":"${build}"}' ;; */api/save*) echo 401 ;; *) echo '<title>Uma Quest</title>' ;; esac`
+
+test('a pull request gets an address of its own for a week, on staging’s API', { skip }, () => {
+  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['preview', '42'], curl: site() })
+  assert.equal(code, 0, out)
+  assert.match(web[0], /^firebase dlx firebase-tools@\S+ hosting:channel:deploy pr-42 --only uma-quest --expires 7d --json --project=uma-rpg +--non-interactive "serviceId":"quest-api-dev"$/)
+  assert.equal(out.trim().split('\n').at(-1), 'https://a-channel.example.test')
+  for (const args of [['preview'], ['preview', '../live'], ['preview', '4;ls'], ['everywhere', 'abc'], []]) { const wrong = run('quest', 'deploy-web.sh', { args, curl: site() }); assert.notEqual(wrong.code, 0); assert.deepEqual(wrong.web, []) }
+})
+
+test('a merge goes to staging on the dev API, and fails when another build answers or nothing was built', { skip }, () => {
+  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['staging', 'abc'], curl: site() })
+  assert.equal(code, 0, out)
+  assert.match(web[0], /hosting:channel:deploy staging --only uma-quest --expires 30d .*"serviceId":"quest-api-dev"$/)
+  assert.match(run('quest', 'deploy-web.sh', { args: ['staging', 'new'], curl: site() }).out, /Another build answers/)
+  assert.match(run('farm', 'deploy-web.sh', { args: ['staging', 'abc'], curl: site() }).out, /isn't Uma Farm/)
+  const empty = run('quest', 'deploy-web.sh', { args: ['staging', 'abc'], curl: site(), built: false })
+  assert.match(empty.out, /no build/); assert.deepEqual(empty.web, [])
+})
+
+test('production is the launch’s and nobody else’s', { skip }, () => {
+  for (const [script, args] of [['deploy-web.sh', ['live', 'abc']], ['deploy-api.sh', ['img:abc', 'prod', 'abc']]]) {
+    const shut = run('quest', script, { args, env: deploy.env, curl: site() })
+    assert.equal(shut.code, 1); assert.match(shut.out, /Only the launch workflow/); assert.deepEqual([shut.web, shut.asked], [[], []])
+  }
+  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['live', 'abc'], env: { LAUNCH: 'yes' }, curl: site() })
+  assert.equal(code, 0, out)
+  assert.match(web[0], /^firebase dlx firebase-tools@\S+ deploy --only hosting:uma-quest .*"serviceId":"quest-api"$/)
+  // In the workflows too: only one of them says so, and it won't start without the owner's yes.
+  const flows = join(template, 'dot-github', 'workflows'), text = (name) => readFileSync(join(flows, name), 'utf8')
+  for (const name of readdirSync(flows)) assert.equal(/LAUNCH|\bprod\b"?\s|deploy-web\.sh live/.test(text(name).replace(/^\s*#.*$/gm, '')), name === 'launch.yml', name)
+  assert.match(text('launch.yml'), /^on:\n {2}workflow_dispatch:\n/m)
+  assert.match(text('launch.yml'), /owners_yes:\n[^\n]*\n {8}required: true/)
+  assert.ok(text('launch.yml').indexOf('Read the owner') < text('launch.yml').indexOf('actions/checkout'))
+  // Nothing typed into a form is ever pasted into a command.
+  for (const name of readdirSync(flows)) for (const block of text(name).split(/\brun: /).slice(1)) assert.doesNotMatch(block.split(/\n {6}- /)[0].replace(/env:[\s\S]*/, ''), /\$\{\{ *(?:inputs|github\.event)/, name)
+})
+
+// Google's answers for a project that has other apps in it.
+const cloud = (domains) => `case "$*" in *updateMask*|*POST*) echo '{}' ;; *identitytoolkit*) echo '${domains}' ;; *webApps*) echo '{"apps":[{"displayName":"Another app"}]}' ;; *) echo 404 ;; esac`
+for (const [game, short] of Object.entries(GAMES)) {
+  test(`${game}: the site’s set-up makes its own pieces, and leaves every other app’s alone`, { skip }, () => {
+    const { code, out, asked, web } = run(game, 'site.sh', { curl: cloud('{"authorizedDomains":["localhost","another.example.test"]}') })
+    assert.equal(code, 0, out)
+    for (const line of [...asked, ...web]) { assert.doesNotMatch(line, /\b(?:delete|DELETE|PUT|set-iam-policy|config set)\b/); for (const other of Object.keys(GAMES).filter((g) => g !== game)) assert.ok(!line.includes(`uma-${other}`), line) }
+    // The two ways in are two accounts: a pull request can't be the one that deploys.
+    const binds = asked.filter((l) => l.includes('workloadIdentityUser'))
+    assert.deepEqual(binds.map((l) => [/binding (\S+?)@/.exec(l)[1], /attribute\.door\/(\S+)/.exec(l)[1]]), [[`${short}-deploy`, `luismlorenzana/uma-${game}:main`], [`${short}-preview`, `luismlorenzana/uma-${game}:pull_request`]])
+    assert.match(asked.find((l) => l.includes('create-oidc')), new RegExp(`assertion\\.repository == 'luismlorenzana/uma-${game}' && `))
+    assert.ok(!asked.some((l) => l.includes(`${short}-preview@`) && /run\.admin|artifactregistry|storage/.test(l)))
+    // Sign-in's domains are every app's, so this one's is added to them.
+    assert.match(web.find((l) => l.includes('updateMask=authorizedDomains')), new RegExp(`\\["localhost","another\\.example\\.test","uma-${game}\\.web\\.app"\\]`))
+  })
+}
+
+test('the site’s set-up touches sign-in only when there’s something to add, and never without its list', { skip }, () => {
+  const again = run('farm', 'site.sh', { curl: cloud('{"authorizedDomains":["localhost","uma-farm.web.app"]}') })
+  assert.equal(again.code, 0, again.out); assert.ok(!again.web.some((l) => l.includes('updateMask=authorizedDomains')))
+  const lost = run('farm', 'site.sh', { curl: cloud('{}') })
+  assert.notEqual(lost.code, 0); assert.match(lost.out, /left alone/); assert.ok(!lost.web.some((l) => l.includes('updateMask=authorizedDomains')))
 })
