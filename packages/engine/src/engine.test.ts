@@ -256,6 +256,22 @@ describe('the art resolver', () => {
     expect(art.resolve({ kind: 'splash', subject: 'mara', look: 'date-1' }).key).toBe('splash/mara/date-1/-')
     expect(art.resolve({ kind: 'place', subject: 'ines', look: 'night' }).key).toBe('place/ines/night/-')
   })
+  it('never draws a stand-in for the title, an opening, a promise, an ending or a wedding', () => {
+    const drawn = { source: 'stand-in' as const, find: (key: string) => ({ url: `drawn:${key}`, width: 1, height: 1 }) }, keys = ['opening-1', 'opening-2', 'true-love', 'wedding', 'wedding/night', 'ending']
+    const none = artResolver([drawn]), splash = (look: string) => ({ kind: 'splash', subject: 'mara', look }) as const
+    for (const look of keys) expect(none.resolve(splash(look)), look).toMatchObject({ hold: true, source: 'stand-in' })
+    expect(none.resolve({ kind: 'splash', subject: 'title' })).toMatchObject({ hold: true })
+    // It's still wanted, so it's still in the art queue.
+    expect(none.wanted().map(({ key }) => key)).toContain('splash/mara/true-love/-')
+    // Any other moment, and she herself in a wedding scene, is drawn: her in what she wears every day.
+    expect(none.resolve(splash('festival'))).toMatchObject({ url: 'drawn:splash/mara/festival/-' })
+    expect(none.resolve({ kind: 'portrait', subject: 'mara', look: 'wedding', mood: 'happy' }).url).toBe('drawn:portrait/mara/spring/happy')
+    // Once it's approved, it's shown.
+    const real = artResolver([drawn, indexLayer(index('authored', 'splash/mara/true-love/-', 'portrait/mara/wedding/-'), (path) => path)])
+    expect(real.resolve(splash('true-love'))).toMatchObject({ source: 'authored', key: 'splash/mara/true-love/-' })
+    expect(real.resolve(splash('true-love')).hold).toBeUndefined()
+    expect(real.resolve({ kind: 'portrait', subject: 'mara', look: 'wedding', mood: 'happy' })).toMatchObject({ source: 'authored', key: 'portrait/mara/wedding/-' })
+  })
   it('never tries the same slot twice', () => {
     const keys = nearest({ kind: 'portrait', subject: 'mara', look: 'spring', mood: 'neutral' })
     expect(new Set(keys.map((k) => JSON.stringify(k))).size).toBe(keys.length)

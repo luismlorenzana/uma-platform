@@ -108,6 +108,16 @@ other four in place of `ally1` to `ally4` (her `party/<n>` piece says who), and 
 
 A track that needs something from the pack before anything plays, such as a calendar, reads it in its extension's `ready`.
 
+## Which picture a slot shows
+
+1. **Approved art first,** from the exact slot to the nearest one: her look matters more than her mood.
+2. **Then a stand-in,** drawn by whoever draws them.
+3. **Never a stand-in** for the title, an opening, a promise, an ending or a wedding (`isKeyArt`). `Art.hold` says there's nothing
+   to show, and `Picture` draws nothing. In a wedding she's drawn in what she wears every day.
+
+`Picture` loads the small copy when that fills its frame on this screen. A slow one has a still shape in its place, and the last
+one stays until the next is ready. `art.wanted()` lists everything that wasn't approved art, most met first.
+
 ## Looking at it
 
 ```bash

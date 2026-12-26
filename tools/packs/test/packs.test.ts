@@ -30,6 +30,7 @@ function shelf() {
     read: async (path) => files.get(path),
     add: async (more) => { for (const [path, bytes] of more) if (!files.has(path)) { files.set(path, bytes); wrote.push(path) } },
     point: async (path, bytes) => { files.set(path, bytes); wrote.push(path) },
+    list: async () => new Set(files.keys()),
   }
   return { store, files, wrote }
 }

@@ -1,5 +1,13 @@
 # @luismlorenzana/uma-engine
 
+## 1.5.0
+
+### Minor Changes
+
+- - **No stand-in on a title, an opening, a promise, an ending or a wedding.** Until there's approved art the resolver says `hold`, and `Picture` shows what's behind it. It's still in the art queue.
+  - **Pictures have a small copy.** `Picture` loads it when it fills the frame, so a page of faces doesn't load full portraits.
+  - **A slow picture has a still shape in its place** until it arrives.
+
 ## 1.4.0
 
 ### Minor Changes

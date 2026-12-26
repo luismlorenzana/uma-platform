@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { ContentTrouble, openLayer, parsePointer, pointerPath, type Game, type PackRef, type Source } from '@luismlorenzana/uma-engine'
 import { gcloudCommand } from '../../sync/sync.mjs'
 import { build, type Built, type Sources } from './compile.ts'
+import { LIBRARY, mayShow, slotOf, type ReadLibrary } from './pictures.ts'
 
 export const CHANNELS = ['dev', 'prod'] as const
 export type Channel = (typeof CHANNELS)[number]
@@ -20,16 +21,28 @@ export interface Store {
   add(files: ReadonlyMap<string, Uint8Array>): Promise<void>
   /** Moves a pointer. */
   point(path: string, bytes: Uint8Array): Promise<void>
+  /** What's in `files/`, by path. */
+  list(): Promise<ReadonlySet<string>>
 }
 
-/** Google Cloud Storage, through this machine's gcloud. Scoped here, so the machine's own account and project never change. */
+/** This machine's gcloud. Scoped here, so the machine's own account and project never change. */
+function gcloud(...args: string[]) {
+  const env = { ...process.env, CLOUDSDK_ACTIVE_CONFIG_NAME: 'default', CLOUDSDK_CORE_PROJECT: 'uma-rpg', PYTHONWARNINGS: 'ignore' }, { file, args: with_, shell } = gcloudCommand(args)
+  const run = spawnSync(file, with_, { env, shell, maxBuffer: 256 * 1024 * 1024 })
+  return { ok: run.status === 0, out: new Uint8Array(run.stdout ?? []), says: `${run.stderr ?? ''}`.trim() }
+}
+const nothingThere = (says: string) => /matched no objects|not found|404/i.test(says) && !/bucket/i.test(says)
+const cat = async (url: string): Promise<Uint8Array | undefined> => {
+  const run = gcloud('storage', 'cat', url)
+  if (!run.ok && !nothingThere(run.says)) throw new Error(`gcloud: ${run.says}`)
+  return run.ok ? run.out : undefined
+}
+/** The art library's published pictures. Only ever read. */
+export const library: ReadLibrary = (path) => cat(LIBRARY + path)
+
+/** A game's own bucket, at one channel. */
 export function bucket(game: Game, channel: Channel): Store {
-  const at = releaseFolder(game, channel), env = { ...process.env, CLOUDSDK_ACTIVE_CONFIG_NAME: 'default', CLOUDSDK_CORE_PROJECT: 'uma-rpg', PYTHONWARNINGS: 'ignore' }
-  const gcloud = (...args: string[]) => {
-    const { file, args: with_, shell } = gcloudCommand(args)
-    const run = spawnSync(file, with_, { env, shell, maxBuffer: 256 * 1024 * 1024 })
-    return { ok: run.status === 0, out: new Uint8Array(run.stdout ?? []), says: `${run.stderr ?? ''}`.trim() }
-  }
+  const at = releaseFolder(game, channel)
   const must = (run: ReturnType<typeof gcloud>) => { if (!run.ok) throw new Error(`gcloud: ${run.says || 'failed'}`) }
   const inFolder = <T>(files: ReadonlyMap<string, Uint8Array>, use: (folder: string) => T): T => {
     const folder = mkdtempSync(join(tmpdir(), 'pack-'))
@@ -39,12 +52,8 @@ export function bucket(game: Game, channel: Channel): Store {
     } finally { rmSync(folder, { recursive: true, force: true }) }
   }
   return {
-    read: async (path) => {
-      const run = gcloud('storage', 'cat', at + path)
-      if (run.ok) return run.out
-      if (/matched no objects|not found|404/i.test(run.says) && !/bucket/i.test(run.says)) return undefined
-      throw new Error(`gcloud: ${run.says}`)
-    },
+    read: (path) => cat(at + path),
+    list: async () => { const run = gcloud('storage', 'ls', `${at}files/`); if (!run.ok && !nothingThere(run.says)) must(run); return new Set(new TextDecoder().decode(run.out).split(/\r?\n/).filter(Boolean).map((url) => url.slice(at.length))) },
     add: async (files) => inFolder(files, (folder) => {
       for (const kind of new Set([...files.keys()].map((path) => path.split('/')[0]!))) must(gcloud('storage', 'cp', '--recursive', '--no-clobber', '--cache-control=private, max-age=31536000, immutable', join(folder, kind), at))
     }),
@@ -64,7 +73,8 @@ export async function live(store: Store): Promise<Live> {
 export async function readBack(store: Store, game: Game, ref: PackRef): Promise<{ parts: number; bytes: number }> {
   const read = async (path: string) => { const bytes = await store.read(path); if (!bytes) throw new ContentTrouble(`${path} isn't there`, 'missing'); return bytes }
   const layer = await openLayer(ref, read, game), names = Object.keys(layer.pack.parts)
-  for (const name of names) await layer.part(name)
+  // The pictures' and the sounds' lists aren't pieces, so each has its own reader. All of them check the hash.
+  await Promise.all(names.map((name) => (name === 'art' ? layer.art() : name === 'sound' ? layer.sound() : layer.part(name))))
   return { parts: names.length, bytes: names.reduce((sum, name) => sum + layer.pack.parts[name]!.bytes, 0) }
 }
 
@@ -79,6 +89,9 @@ async function send(store: Store, game: Game, packs: Partial<Record<'standIn' | 
     const pointer = pointerPath(source)
     await store.add(new Map([...pack.files].filter(([path]) => path !== pointer)))
     await readBack(store, game, pack.ref)
+    // The parts were read back word for word. Pictures are checked by gcloud as they're sent, so what's asked is that all are there.
+    const there = await store.list(), lost = [...pack.files.keys()].filter((path) => path.startsWith('files/') && !there.has(path))
+    if (lost.length) throw new Error(`${lost.length} files didn't arrive. The game still has the pack before.`)
     await store.point(pointer, pack.files.get(pointer)!)
     out.push({ source, ref: pack.ref, done: 'released' })
   }
@@ -87,7 +100,16 @@ async function send(store: Store, game: Game, packs: Partial<Record<'standIn' | 
 
 export async function release(sources: Sources, store: Store): Promise<Outcome[]> {
   const now = await live(store)
-  return send(store, sources.game, await build(sources, now), now)
+  return send(store, sources.game, await build({ ...sources, ...(!sources.pictures && await carried(sources, store, now)) }, now), now)
+}
+/** A release that brings no pictures keeps the ones the game has, except any she may not be shown in any more. */
+async function carried({ game, approved }: Sources, store: Store, now: Live): Promise<Pick<Sources, 'pictures'>> {
+  if (!now.authored) return {}
+  const read = async (path: string) => { const bytes = await store.read(path); if (!bytes) throw new ContentTrouble(`${path} isn't there`, 'missing'); return bytes }
+  const art = await (await openLayer(now.authored, read, game)).art()
+  if (!art) return {}
+  const reviewed = new Set(approved), { release: _, ...index } = art
+  return { pictures: { index: { ...index, files: Object.fromEntries(Object.entries(art.files).filter(([key]) => mayShow(slotOf(key), reviewed))) }, files: new Map() } }
 }
 
 /** Production gets what dev has, file for file, and never a build of its own. `expected` is the release that was looked at. */
@@ -102,6 +124,7 @@ export async function promote(game: Game, dev: Store, prod: Store, expected: str
     const files = new Map<string, Uint8Array>(), read = async (path: string) => { const bytes = await dev.read(path); if (!bytes) throw new ContentTrouble(`${path} isn't on dev`, 'missing'); files.set(path, bytes); return bytes }
     const layer = await openLayer(ref, read, game)
     for (const { path } of Object.values(layer.pack.parts)) await read(path)
+    for (const file of Object.values((await layer.art())?.files ?? {})) { await read(file.path); if (file.small) await read(file.small.path) }
     await read(pointerPath(source))
     packs[key] = { ref, files }
   }

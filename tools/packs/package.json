@@ -16,8 +16,10 @@
   "devDependencies": {
     "@luismlorenzana/uma-engine": "workspace:*",
     "@luismlorenzana/uma-life": "workspace:*",
+    "@luismlorenzana/uma-stand-in-art": "workspace:*",
     "@types/node": "^22.20.5",
     "@uma-platform/stand-in-story": "workspace:*",
+    "sharp": "^0.34.5",
     "typescript": "~5.9.3",
     "vitest": "^3.2.7"
   }

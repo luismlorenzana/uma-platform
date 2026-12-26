@@ -23,7 +23,7 @@ let root: Root | undefined
 afterEach(async () => { await act(async () => { root?.unmount() }); root = undefined; document.body.innerHTML = '' })
 
 let n = 0
-async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at = '/', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined, cloud = false, ...more } = {} as Partial<GameAppProps> & { db?: GameDatabase; at?: string; extensions?: Extension[]; files?: Map<string, Uint8Array>; cloud?: boolean }) {
+async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at = '/', extensions = [] as Extension[], picture = async (path: string) => path, files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined, cloud = false, ...more } = {} as Partial<GameAppProps> & { db?: GameDatabase; at?: string; extensions?: Extension[]; files?: Map<string, Uint8Array>; cloud?: boolean; picture?: (path: string) => Promise<string> }) {
   await act(async () => { root?.unmount() })
   const box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
@@ -31,7 +31,7 @@ async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at 
   await db.notes.put({ key: 'settings', value: { text: 'whole', still: true } })
   await act(async () => {
     root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/*', element: createElement(GameApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read }, ...more, ...(sound !== undefined && { sound }),
-      open: { db, cloud, files: { read: memoryFiles(files), picture: async (p) => p } } }) }))))
+      open: { db, cloud, files: { read: memoryFiles(files), picture } } }) }))))
   })
   await settle()
   return db
@@ -262,6 +262,30 @@ describe('the shell', () => {
     await press('Next'); await press('mara is now met')
     expect(document.querySelector('.ue-home')).not.toBeNull()
     quiet.mockRestore()
+  })
+  it('waits for a picture with a still shape, takes the small copy for a small frame, and holds a moment that isn’t approved', async () => {
+    const file = (name: string, width: number) => ({ path: `files/${name}.webp`, sha256: '', bytes: 1, width, height: width * 4 / 3 }), full = { ...file('full', 1050), small: file('small', 264) }
+    const pieces = hers('met', [{ say: 'her', line: 'Hm.' }, { show: { kind: 'splash', subject: 'her', look: 'opening-2' } }, { say: 'her', line: 'Oh.' }, { show: { kind: 'splash', subject: 'her', look: 'festival' } }, { narrate: 'It stops.' }])
+    const high = await buildPack({ game: 'farm', source: 'authored', release: 'a1', pieces: [], art: { schema: 1, game: 'farm', source: 'authored', release: 'a1', files: { 'portrait/mara/spring/-': full } } })
+    const asked: string[] = [], arrive: ((url: string) => void)[] = []
+    const size = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ width: 90, height: 120 } as DOMRect)
+    const drawn: Extension = { id: 'drawn', art: [{ source: 'stand-in', find: (key, slot) => (slot.kind === 'splash' ? { url: `data:,${key}`, width: 1, height: 1 } : undefined) }] }
+    await open('farm', { files: new Map([...await packed(pieces), ...high.files]), extensions: [drawn], picture: (path) => { asked.push(path); return new Promise((done) => { arrive.push(done) }) } })
+    await start()
+    const her = () => [...document.querySelectorAll('.ue-figure img')].at(-1)?.getAttribute('src') ?? ''
+    expect(asked).toContain('files/small.webp')
+    await settle(200)
+    expect(her()).toMatch(/^data:image\/svg/)
+    await act(async () => { for (const done of arrive) done('blob:her') }); await settle()
+    expect(her()).toBe('blob:her')
+    // Her opening's picture isn't approved, so the scene goes on over its place. A festival's is drawn.
+    await press('Next')
+    expect(document.querySelector('.ue-show')).toBeNull()
+    expect(document.querySelector('.ue-figures')?.hasAttribute('data-hidden')).toBe(false)
+    await press('Next')
+    expect(document.querySelector('.ue-show img')?.getAttribute('src')).toBe('data:,splash/mara/festival/-')
+    expect(document.querySelector('.ue-figures')?.hasAttribute('data-hidden')).toBe(true)
+    size.mockRestore()
   })
   it('keeps a screen that breaks away from the rest', async () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})

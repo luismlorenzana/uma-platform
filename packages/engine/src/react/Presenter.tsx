@@ -92,12 +92,14 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
   useEffect(() => { if (!waiting && !open) tap.current?.focus({ preventScroll: true }) }, [waiting, open, at])
 
   const speaker = beat.kind === 'say' ? beat.who : before?.kind === 'say' ? before.who : undefined
+  // A picture that isn't approved yet isn't shown, so everybody stays where they are.
+  const full = stage.show && !running.art.resolve(stage.show).hold ? stage.show : undefined
   const where = stage.place === 'here' ? words.place : place(stage.place)?.name
   return (
     <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined} data-fighting={fighting || undefined}>
       <Backdrop stage={stage} />
-      <Figures stage={stage} speaker={speaker} name={name} />
-      {stage.show && <Picture slot={stage.show} className="ue-show" alt={title} />}
+      <Figures stage={stage} speaker={speaker} name={name} away={!!full} />
+      {full && <Picture slot={full} className="ue-show" alt={title} />}
       <div className="ue-shade" aria-hidden />
       <TitleCard title={say(title)} where={where} quiet={at > 0} />
       {!waiting && <button ref={tap} type="button" className="ue-tap" onClick={advance} aria-label={typing.done ? 'Next' : 'Show the whole line'} />}
@@ -172,7 +174,7 @@ function Backdrop({ stage }: { stage: Stage }) {
   )
 }
 
-function Figures({ stage, speaker, name }: { stage: Stage; speaker?: string; name: (id: string) => string }) {
+function Figures({ stage, speaker, name, away }: { stage: Stage; speaker?: string; name: (id: string) => string; /** A full picture is over the place. */ away: boolean }) {
   // Someone who leaves stays for as long as it takes to walk off.
   const [leaving, setLeaving] = useState<Stage['cast']>([])
   const last = useRef(stage.cast)
@@ -187,7 +189,7 @@ function Figures({ stage, speaker, name }: { stage: Stage; speaker?: string; nam
   const alone = stage.cast.length === 1
   const out = leaving.filter((p) => !stage.cast.some((q) => q.id === p.id))
   return (
-    <div className="ue-figures" data-hidden={stage.show ? true : undefined}>
+    <div className="ue-figures" data-hidden={away || undefined}>
       {[...stage.cast.map((p) => ({ ...p, out: false })), ...out.map((p) => ({ ...p, out: true }))].map((p) => (
         <div key={p.id} className="ue-figure" data-spot={p.spot} data-alone={alone || undefined} data-out={p.out || undefined}
           data-lit={!speaker || speaker === p.id || undefined}>

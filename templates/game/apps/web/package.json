@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@__SCOPE__/rules": "workspace:*",
-    "@luismlorenzana/uma-engine": "1.4.0",
+    "@luismlorenzana/uma-engine": "1.5.0",
     "@luismlorenzana/uma-kit": "1.1.0",
     "@luismlorenzana/uma-life": "3.0.0",
     "@luismlorenzana/uma-stand-in-art": "2.0.0",
