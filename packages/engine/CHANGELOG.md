@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 1.0.1
+
+### Patch Changes
+
+- The shared version list names uma-server 1.0.0, the games' API.
+
 ## 1.0.0
 
 ### Major Changes
