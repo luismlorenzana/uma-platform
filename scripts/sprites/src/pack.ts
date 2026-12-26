@@ -1,4 +1,4 @@
-// `pnpm sprites:pack` (UA5): approved revisions → master data's `outfit-sprites` family (format.md §13).
+// `pnpm sprites:pack`: approved revisions → master data's `outfit-sprites` family (format.md §13).
 // Each approved outfit's frames and face patches are trimmed to their visible pixels, packed on WebP pages and
 // described by one sprite set file; the local release's art index gains a `sprites` map. Deterministic: a second pack
 // of the same revisions writes the same bytes.
@@ -31,7 +31,7 @@ import type { NativeAtlas, NativeFrame, Pixels } from './types.js'
 export const SPRITE_PAGE_MAX = 4096
 export const SPRITE_PADDING = 2
 export type SpriteEncoding = 'lossless' | 'lossy'
-/** UA5's measured choice for batch 1 (format.md §13). */
+/** The measured choice for batch 1 (format.md §13). */
 export const DEFAULT_SPRITE_ENCODING: SpriteEncoding = 'lossy'
 const FAMILY_SETS = 'art/outfit-sprites'
 const FAMILY_PAGES = 'atlases'

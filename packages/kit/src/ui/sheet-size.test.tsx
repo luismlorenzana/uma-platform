@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// The wide side sheet (0.20.0, uma-farm's F74): on a landscape stage `size="wide"` takes up to `min(34rem, 75cqw)` for a
+// The wide side sheet (0.20.0): on a landscape stage `size="wide"` takes up to `min(34rem, 75cqw)` for a
 // content-heavy panel instead of `min(26rem, 62cqw)`. A bottom sheet is full width already, so the size changes nothing
 // there.
 import { act, type ReactNode } from 'react'

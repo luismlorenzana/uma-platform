@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// KL1 (0.18.0) adds a landscape layout inside a `KitStage`. Outside a stage every piece must draw exactly what it drew
+// 0.18.0 adds a landscape layout inside a `KitStage`. Outside a stage every piece must draw exactly what it drew
 // before: these snapshots were taken from 0.17.0's markup, before the change, and must never move.
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

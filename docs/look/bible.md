@@ -1,9 +1,9 @@
 # The look bible (v0): what the owner's references say
 
-> **Status: 2026-11-13, v0, from LK0's first 12 references.** The owner chose 12 frames from Square Enix's HD-2D
+> **Status: 2026-11-13, v0, from the first 12 references.** The owner chose 12 frames from Square Enix's HD-2D
 > games: towns and a market by day, a port, a battle, a castle under a grade, and night streets and interiors. They are
 > private (`content/authoring/look/refs/`, tagged in `references.json`, never in git). This page turns them into the
-> target LK1 builds to: what each layer of the look does, and the ranges the look measures (LR12) read off them. The
+> target the look slice builds to: what each layer of the look does, and the ranges the look measures read off them. The
 > research is [hd2d-quality.md](hd2d-quality.md); the visual page is
 > [previews/hd2d-quality.html](previews/hd2d-quality.html#bible); the private side-by-side is
 > `content/authoring/look/board.html` (`pnpm look:measure -- <captures>` rebuilds it).
@@ -66,9 +66,9 @@ battle HUD. The world carries the frame.
 
 ## The target, measured
 
-The look measures (LR12, `scripts/look`) on all 12 references, at 640 px wide, and on four of our review captures. Our
+The look measures (`scripts/look`) on all 12 references, at 640 px wide, and on four of our review captures. Our
 review captures include padding and blank bands that a game frame wouldn't, so their shadow, vignette and focus numbers
-are rough; LK1 measures real game frames.
+are rough; the look slice measures real game frames.
 
 | Measure | References: min – median – max | Forest kit | Warrior town kit | Mage town kit (code) | Farm kit (phone) |
 |---|---|---|---|---|---|
@@ -83,16 +83,16 @@ are rough; LK1 measures real game frames.
 
 **What the numbers say:** our frames are flat (half the references' contrast) and poor in colour (a fifth of their
 palette), the two robust signals; the farm's light runs cold where the references run warm. The references' numbers
-become LK1's acceptance ranges: contrast 60–99, palette 100 or more, warm-over-cool 0–24, a vignette under 0.9 and a
+become the look slice's acceptance ranges: contrast 60–99, palette 100 or more, warm-over-cool 0–24, a vignette under 0.9 and a
 focus band of 1.5–3.5 on a town by day.
 
-## What it means for LK1
+## What it means for the look slice
 
-| Layer | LK1 builds |
+| Layer | The slice builds |
 |---|---|
 | Camera | Perspective, 40–55° down, a narrow field of view; a foreground occluder and a background layer in every hero shot |
 | Pixel scale | One texel size for the frame: sprites and environment textures at the references' density, the 3D scene rendered low and upscaled |
-| **Characters** | **A finding:** our Uma sprites stand about 210 texels tall and are painted smooth; the references' are about 30-texel pixel art. One scale is the look's first rule, so LK1 shows our sets beside a pixel pass of them (about 48–64 texels tall, a reduced palette, done by a tool from the approved sets, not redrawn) for the owner to choose |
+| **Characters** | **A finding:** our Uma sprites stand about 210 texels tall and are painted smooth; the references' are about 30-texel pixel art. One scale is the look's first rule, so the slice shows our sets beside a pixel pass of them (about 48–64 texels tall, a reduced palette, done by a tool from the approved sets, not redrawn) for the owner to choose |
 | Volume | Buildings as 3D pieces with roofs and trims; trees, bushes and flowers as 2.5D clusters; edging between ground materials |
 | Light | A warm key with silhouette shadows, ambient occlusion, cool shadows; night scenes with warm pools, glows and a cool ambient |
 | Grade | Tone mapping, a per-scene LUT, a vignette, saturated focal props |

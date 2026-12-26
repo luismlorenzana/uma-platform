@@ -1,4 +1,4 @@
-// Room and town designs (Q5): the shapes the world builder turns into 3D, and the format the dungeon generator (Q10)
+// Room and town designs: the shapes the world builder turns into 3D, and the format the dungeon generator
 // reads. A design is a grid of tiles, one character a tile, with heights in levels (a level is one tile high; walls are two
 // levels tall). Pure: the types, strict parsers and the reachability check.
 
@@ -31,7 +31,7 @@ export const SPOT_KINDS: readonly SpotKind[] = ['entrance', 'exit-down', 'spring
 export type RoomTag = 'start' | 'end' | 'boss-room' | 'rest' | 'corridor' | 'small' | 'large'
 export const ROOM_TAGS: readonly RoomTag[] = ['start', 'end', 'boss-room', 'rest', 'corridor', 'small', 'large']
 
-/** One room design: a biome's dungeons are generated from 15–25 of them (DN6, Q10). */
+/** One room design: a biome's dungeons are generated from 15–25 of them. */
 export interface RoomDesign {
   id: string
   biome: string
@@ -41,7 +41,7 @@ export interface RoomDesign {
   heights?: string[]
   /** Where corridors may join: a side, and the column (n, s) or row (e, w) of its edge tile. */
   sockets: { side: Side; at: number }[]
-  /** What the generator may place here (DN15, DN16, DN22, DN9). */
+  /** What the generator may place here. */
   spots: { kind: SpotKind; x: number; z: number }[]
   tags: RoomTag[]
   /** How often the generator picks it, relative to the biome's others. */
@@ -51,10 +51,10 @@ export interface RoomDesign {
 export type BuildingKind = 'inn' | 'shop' | 'house'
 export type MarkerKind = 'inn' | 'shop' | 'chapter' | 'world-map' | 'spawn'
 
-/** A town (CM21, CM22): its streets as a grid, its buildings, the townsfolk's paths and its markers. */
+/** A town: its streets as a grid, its buildings, the townsfolk's paths and its markers. */
 export interface TownDesign {
   id: string
-  /** The region whose town kit it uses: `warrior` in the slice (SL4). */
+  /** The region whose town kit it uses: `warrior` in the slice. */
   region: string
   cells: string[]
   heights?: string[]

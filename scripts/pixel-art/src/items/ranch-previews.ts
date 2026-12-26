@@ -1,4 +1,4 @@
-// F83 review sheets: the four ranch goods, then the farm's familiar neighbours for scale and readability (a tonic's
+// Review sheets: the four ranch goods, then the farm's familiar neighbours for scale and readability (a tonic's
 // bottle beside the milk's, the potato beside the eggs).
 import { hex } from '../color.ts'
 import { drawIcon } from '../icon.ts'
@@ -47,7 +47,7 @@ body{margin:0;padding:16px;background:#e8edf1;color:#192530;font:14px/1.45 syste
 .cards{display:grid;grid-template-columns:repeat(4,minmax(200px,1fr));gap:8px;padding:10px;overflow:auto}.light{background:#fff}.dark{background:#17202b;color:#eef2f5}
 figure{margin:0}figure div{display:flex;align-items:end;gap:10px;min-height:128px}img{image-rendering:pixelated}figcaption{font-size:13px;font-weight:600;margin-top:6px}figcaption span{display:block;font-weight:400;font-size:12px;opacity:.75}
 .sheet{max-width:100%;overflow:auto}.sheet img{display:block}
-</style></head><body><h1>Ranch goods (uma-farm F83)</h1><p>The Coop's and the Barn's eggs and milk, original 32×32 item icons in the farm's grade order, appended as one raw row
+</style></head><body><h1>Ranch goods</h1><p>The Coop's and the Barn's eggs and milk, original 32×32 item icons in the farm's grade order, appended as one raw row
 at the foot of uma-art's items atlas (y 1216, x = (grade − 1) × 32): an upright hen's egg, a slim milk bottle, a duck egg in its nest and a goat-milk jug.
 Then four familiar neighbours for comparison. Each row shows on white and on inventory dark, at 4×, 2× and 1×.</p>
 ${section('Ranch goods, G1 → G4', goods!, true)}${section('Comparison strip', comparison!, false)}

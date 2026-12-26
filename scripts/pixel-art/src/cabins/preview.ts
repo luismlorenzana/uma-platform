@@ -1,4 +1,4 @@
-// The cabins' review sheets (CY14): icon contact sheets on night and light grounds (the six lines as sets, then the
+// The cabins' review sheets: icon contact sheets on night and light grounds (the six lines as sets, then the
 // keepsakes and gifts), the room-size pieces by line, and a mock 640 × 360 cabin with one full line placed by its
 // frames' `mount` and `foot`. The room is drawn here only for review; the game draws its own.
 import { hex } from '../color.ts'

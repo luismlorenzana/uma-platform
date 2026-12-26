@@ -8,7 +8,7 @@ import { drawGearIcon } from './render.ts'
 import baseline from './legacy-2.4.0.json'
 
 const sha = (bytes: Uint8Array | string) => createHash('sha256').update(bytes).digest('hex')
-describe('H28 append-only feet and accessory art', () => {
+describe('append-only feet and accessory art', () => {
   it('retains all 340 published 2.4.0 frames and their exact RGBA bytes', () => {
     const index = JSON.parse(readFileSync(new URL('../../../../packages/art/gear/atlas.json', import.meta.url), 'utf8')) as { frames: Record<string, unknown> }
     expect(sha(JSON.stringify(Object.entries(index.frames).slice(0, 340)))).toBe(baseline.frames)

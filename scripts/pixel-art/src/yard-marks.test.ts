@@ -23,7 +23,7 @@ const contrast = (a: readonly number[], b: readonly number[]) => {
   return (hi! + .05) / (lo! + .05)
 }
 
-describe('A05 Card Ticket and Training Yard marks', () => {
+describe('Card Ticket and Training Yard marks', () => {
   it('freezes all 58 published records, cutouts and pixels, including the gaps', () => {
     const saved = savedAtlas('ui'), generated = packUi(uiFrames()), old = baseline.ui
     expect(FRAME_SPECS.slice(0, 58).map(f => f.id)).toEqual(Object.keys(old.frames))
@@ -38,7 +38,7 @@ describe('A05 Card Ticket and Training Yard marks', () => {
   it('keeps all 18 other atlas files and 94 older preview PNGs byte-identical', () => {
     expect(Object.keys(baseline.artFiles)).toHaveLength(18)
     expect(Object.keys(baseline.previews)).toHaveLength(94)
-    // F25 part A's fresh 2.24.0 baseline owns the buildings sheet and its two general previews, which grew by one row.
+    // The farm set's fresh 2.24.0 baseline owns the buildings sheet and its two general previews, which grew by one row.
     const f25 = ['buildings/atlas.png', 'buildings/atlas.json', 'buildings.png', 'buildings-contact-3x.png', ...F83_ITEMS]
     for (const [file, sha] of Object.entries(baseline.artFiles)) if (!f25.includes(file)) expect(hash(readFileSync(new URL(`packages/art/${file}`, root))), file).toBe(sha)
     for (const [file, sha] of Object.entries(baseline.previews)) if (!f25.includes(file)) expect(hash(readFileSync(new URL(`assets/previews/${file}`, root))), file).toBe(sha)
@@ -46,9 +46,9 @@ describe('A05 Card Ticket and Training Yard marks', () => {
 
   it('appends exactly the requested native cells without overlapping earlier frames', () => {
     const { index } = savedAtlas('ui')
-    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // The farm set appends ten farm marks and the romance set sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([index.width, index.height, Object.keys(index.frames).length]).toEqual([120, 380, 87])
-    expect(FRAME_SPECS.slice(58, 61).map(f => f.id)).toEqual(ids) // F25 part A appends ten after them.
+    expect(FRAME_SPECS.slice(58, 61).map(f => f.id)).toEqual(ids) // The farm set appends ten after them.
     expect(YARD_MARKS).toEqual(['fatigue', 'rest'])
     expect(ids.map(id => index.frames[id])).toEqual([
       { x: 0, y: 220, w: 16, h: 16, group: 'currency', key: 'card-ticket' },

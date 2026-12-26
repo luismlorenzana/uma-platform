@@ -1,4 +1,4 @@
-// The app icon (SH1): four rounded tiles, the platform's tile home, in light ink on a deep teal, drawn in code so it costs
+// The app icon: four rounded tiles, the platform's tile home, in light ink on a deep teal, drawn in code so it costs
 // no art and exports the same bytes every time (adapted from uma-quest's scripts/make-icons.mjs at 47ca16d). iOS keeps
 // the icon it saw at Add to Home Screen, so a change means a reinstall.
 // Run: pnpm --filter @uma-platform/web icons (writes apps/web/public/icons/).

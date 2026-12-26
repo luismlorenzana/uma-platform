@@ -12,7 +12,7 @@ const root = new URL('../../../', import.meta.url)
 const frames = uiFrames().filter(f => f.group === 'star' || f.group === 'stat')
 const silhouette = (px: Uint8Array) => hash(Uint8Array.from(px, (value, i) => i % 4 === 3 && value === 255 ? 1 : 0))
 
-describe('H141 star crests and stat marks', () => {
+describe('star crests and stat marks', () => {
   it('freezes every 2.18.0 record, cutout and the entire old UI region, including its gaps', () => {
     const { index, img } = savedAtlas('ui'), generated = packUi(uiFrames())
     expect(Object.keys(baseline.ui.frames)).toHaveLength(45)
@@ -26,9 +26,9 @@ describe('H141 star crests and stat marks', () => {
     for (const atlas of [img, generated.atlas]) expect(hash(atlas.crop(0, 0, baseline.ui.width, baseline.ui.height).px)).toBe(baseline.ui.rgba)
   })
 
-  it('keeps earlier previews and other atlas files exact outside H156’s appended buildings', () => {
-    // H156 owns a new 2.19.0 building freeze, allowing only its three formerly empty cells and general overviews.
-    // A05 owns the fresh 2.20.0 UI freeze; only its three appended frames may change that sheet.
+  it('keeps earlier previews and other atlas files exact outside the collections set’s appended buildings', () => {
+    // The collections set owns a new 2.19.0 building freeze, allowing only its three formerly empty cells and general overviews.
+    // The yard set owns the fresh 2.20.0 UI freeze; only its three appended frames may change that sheet.
     for (const [file, sha] of Object.entries(baseline.previews)) if (![...F83_ITEMS, 'buildings.png', 'buildings-contact-3x.png'].includes(file))
       expect(hash(readFileSync(new URL(`assets/previews/${file}`, root))), file).toBe(sha)
     for (const [file, sha] of Object.entries(baseline.artFiles)) if (![...F83_ITEMS, 'buildings/atlas.png', 'buildings/atlas.json', 'ui/atlas.png', 'ui/atlas.json'].includes(file))
@@ -37,7 +37,7 @@ describe('H141 star crests and stat marks', () => {
 
   it('retains the thirteen named star/stat frames in their original native cells', () => {
     const { index, img } = savedAtlas('ui')
-    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // The farm set appends ten farm marks and the romance set sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([img.w, img.h, Object.keys(index.frames).length]).toEqual([120, 380, 87])
     expect(STAR_BODIES).toEqual(['planet', 'prowess', 'vigor', 'guard', 'template'])
     expect(STAT_MARKS).toEqual(['hp', 'mp', 'atk', 'matk', 'def', 'mdef', 'evasion', 'limit'])

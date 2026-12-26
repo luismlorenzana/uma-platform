@@ -11,7 +11,7 @@ import { useMoments } from './sound.js'
 import { Extras } from './Visit.js'
 import { Street } from './Street.js'
 
-/** Who gets the evening, and then the evening itself (LF3). */
+/** Who gets the evening, and then the evening itself. */
 export function Evening({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const { state } = it, night = state!.evening
   if (!night) return it.words.first && state!.day === 1 && !Object.values(state!.bonds).some((b) => b.tier) && newFace(state!, it.game) ? <FirstCall it={it} her={newFace(state!, it.game)!.heroine} /> : <Ask it={it} onTurn={onTurn} />

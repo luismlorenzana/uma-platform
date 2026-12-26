@@ -1,4 +1,4 @@
-// kit-farm's props and mounted pieces (KF4, KF8): upright cards at the sprites' density, standing on their foot (bottom
+// kit-farm's props and mounted pieces: upright cards at the sprites' density, standing on their foot (bottom
 // middle, 6 texels up), drawn in code. Lit from the top front-left; no cast shadows on the ground (the stage draws
 // one under each card); no text, no faces.
 import { hex, mix, shade, smooth, type RGB, type RGBA } from '../color.js'
@@ -152,7 +152,7 @@ function reeds(): Canvas {
 
 // --- Stations --------------------------------------------------------------------------------------------------------------
 
-/** The Mill's sails, mounted at their hub (KF4): four latticed arms with cloth, turned to an X. */
+/** The Mill's sails, mounted at their hub: four latticed arms with cloth, turned to an X. */
 function millSails(): Canvas {
   const c = new Canvas(384, 384), cx = 192, cy = 192
   for (let k = 0; k < 4; k++) {

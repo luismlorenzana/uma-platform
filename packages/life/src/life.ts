@@ -63,11 +63,11 @@ export interface LifeState {
   toTalkAbout: Moment[]
   /** Uma Quest: who owes whom supper. */
   owes?: Record<HeroineId, 'you' | 'her'>
-  /** The Farm: the last small matter on your desk, and what you did about it (LF28). */
+  /** The Farm: the last small matter on your desk, and what you did about it. */
   desk?: { day: number; matter: number; choice: 0 | 1 }
   /** The day you last read your messages. */
   mail?: number
-  /** Words somebody has already explained (LF31). */
+  /** Words somebody has already explained. */
   taught: string[]
   last?: Outcome
 }
@@ -86,14 +86,14 @@ export type LifeCommand =
   /** Uma Quest: set out for a town by yourself. */
   | { type: 'life/go'; to: string }
   | { type: 'life/evening'; as: EveningKind; with: HeroineId[]; guest?: HeroineId; date?: number; early?: true; piece?: PieceId }
-  /** On to the date's next beat: past a scene her pack hasn't got, or her half-minute with you. How that went changes nothing (LF13). */
+  /** On to the date's next beat: past a scene her pack hasn't got, or her half-minute with you. How that went changes nothing. */
   | { type: 'life/played' }
   /** Your answer, when no scene asked for it. */
   | { type: 'life/answer'; answer: Answer }
   | { type: 'life/morning-done' }
   | { type: 'life/plan'; plan: Plan }
   | { type: 'life/unplan'; day: number }
-  /** Ask around for someone you haven't met: she's about tomorrow (LF23). */
+  /** Ask around for someone you haven't met: she's about tomorrow. */
   | { type: 'life/ask'; heroine: HeroineId }
   | { type: 'life/find'; gift: string }
   | { type: 'life/give'; gift: string; to: HeroineId; piece?: PieceId }
@@ -201,13 +201,13 @@ const closer = (state: LifeState, who: readonly HeroineId[], by: number): LifeSt
   who.forEach((a, i) => who.slice(i + 1).forEach((b, j) => { ties[pairOf(a, b)] = (ties[pairOf(a, b)] ?? 0) + (j === 0 ? by : 1) }))
   return { ...state, ties }
 }
-/** The third time makes it yours (LF25). */
+/** The third time makes it yours. */
 function habit(state: LifeState, game: World['game'], key: string): LifeState {
   const times = (state.habits[key] ?? 0) + 1
   return { ...state, habits: { ...state.habits, [key]: times }, ...(times === TUNINGS[game].traditionAt && state.last && { last: { ...state.last, tradition: key } }) }
 }
 
-/** Uma Quest goes to one town a day (LF4). */
+/** Uma Quest goes to one town a day. */
 function mayGo(state: LifeState, game: World['game'], to: string): void {
   if (MAPS[game].moves !== 'day' || !MAPS[game].areas.some((a) => a.id === to)) refuse('There’s no road there.')
   if (state.at) refuse('You’ve already set out today.')
@@ -299,7 +299,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
   return taken({ ...(guest && { guest }) }, guest ? { ...fed, asked: guest } : fed)
 }
 
-/** Both answers move her road on the same (LF14). Only the light differs, and the canon sets that. */
+/** Both answers move her road on the same. Only the light differs, and the canon sets that. */
 function answered(state: LifeState, answer: Answer, world: World): LifeState {
   const night = state.evening
   if (night?.as !== 'date' || night.stage === 'done' || night.stage === 'night' || night.stage === 'goodnight') return refuse('Nobody asked.')

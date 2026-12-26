@@ -1,4 +1,4 @@
-// Loading a traveler's sprite set (Q6, CR18, N5): by outfit id from master data's `outfit-sprites` family through
+// Loading a traveler's sprite set: by outfit id from master data's `outfit-sprites` family through
 // uma-data's client (hash-checked), each page's verified bytes decoded into an image for the GPU. The service worker caches
 // the hash-named files, so a set downloads once (CacheFirst on /api/master/files/).
 import type { ArtIndex, ReleaseClient, ReleaseManifest, SpriteSet } from '@luismlorenzana/uma-data'

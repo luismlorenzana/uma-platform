@@ -33,7 +33,7 @@ const dictionary = new Set(existsSync('/usr/share/dict/words') ? readFileSync('/
 // The franchise characters' names come from private source lists outside this repo: name their folder to run this check.
 const listFolder = process.env.FRANCHISE_LISTS_DIR
 const sourceLists = !listFolder ? [] : ['catalog/enemies.json', ...['genshin', 'hsr', 'wuwa', 'zzz', 'hi3'].map(id => `imports/${id}.json`)].map(path => resolve(listFolder, path))
-it.skipIf(!sourceLists.length)('keeps the franchise characters\' names out of the enemy tools, uma-data and the sprite docs (Q16)', () => {
+it.skipIf(!sourceLists.length)('keeps the franchise characters\' names out of the enemy tools, uma-data and the sprite docs', () => {
   const lists = sourceLists.map(path => JSON.parse(readFileSync(path, 'utf8')) as { units?: { name: string }[]; enemies?: { name: string }[] })
   const names = [...new Set(lists.flatMap(list => list.units ?? list.enemies ?? []).map(unit => unit.name.toLowerCase()).filter(name => name.length > 3))]
     // A name that is one dictionary word ("label", "seed") can't be told from prose, so it's left out.

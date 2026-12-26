@@ -18,7 +18,7 @@ function biome(): KitAtlas {
   }
 }
 
-describe('kit atlases (Q5)', () => {
+describe('kit atlases', () => {
   it('parses a complete biome kit', () => expect(parseKitAtlas(structuredClone(biome()))).toEqual(biome()))
   it('lists what a kit lacks', () => {
     const k = biome()

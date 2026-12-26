@@ -1,4 +1,4 @@
-// The kit pieces the look slice's scenes use (LK1), by kit: `pnpm look:pack` packs exactly these from the private CC0
+// The kit pieces the look slice's scenes use, by kit: `pnpm look:pack` packs exactly these from the private CC0
 // kits (content/authoring/licensed/quaternius/) into one glb, and `LookKit.piece` refuses any other name.
 // Names only: the files stay private.
 

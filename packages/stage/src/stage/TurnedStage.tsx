@@ -1,8 +1,8 @@
-// The turned stage as a React box (NG6; Q4): a fixed landscape box, turned on an upright phone (or, with
-// `layout="portrait"`, a portrait box that never turns; ST2), with its safe areas as CSS variables (--inset-top,
+// The turned stage as a React box: a fixed landscape box, turned on an upright phone (or, with
+// `layout="portrait"`, a portrait box that never turns), with its safe areas as CSS variables (--inset-top,
 // --inset-right, --inset-bottom, --inset-left) on its own edges. Everything inside turns with it, including fixed-position
 // children, since a transformed box contains them. A probe element reads env(safe-area-inset-*).
-// Inside it, uma-kit's `KitStage` (0.18, KL1; Q21): the kit's sheets portal into the stage, size by it, slide in from its
+// Inside it, uma-kit's `KitStage` (0.18): the kit's sheets portal into the stage, size by it, slide in from its
 // right edge and read drags through its turn.
 import { KitStage } from '@luismlorenzana/uma-kit/ui'
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
@@ -10,7 +10,7 @@ import { stageLayout, stageTransform, type Insets, type StageLayout, type StageL
 
 const px = (s: string): number => Number.parseFloat(s) || 0
 
-/** The stage box: `landscape` (uma-quest's, turned on an upright phone) or `portrait` (uma-farm's, never turned; ST2). */
+/** The stage box: `landscape` (uma-quest's, turned on an upright phone) or `portrait` (uma-farm's, never turned). */
 export function TurnedStage({ children, layout: kind = 'landscape' }: { children: (layout: StageLayout) => ReactNode; layout?: StageLayoutKind }) {
   const probe = useRef<HTMLDivElement>(null)
   const [layout, setLayout] = useState<StageLayout>(() => stageLayout(window.innerWidth, window.innerHeight, undefined, kind))

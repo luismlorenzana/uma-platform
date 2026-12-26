@@ -1,4 +1,4 @@
-// Q16 part A: the enemies set and the enemy-keys family through the local release, the enemies-only release on
+// The enemies set and the enemy-keys family through the local release, the enemies-only release on
 // latest, the local folder a dry run publishes into, and the image checks both tools share.
 import { createReleaseClient, releasePaths, type ArtIndex, type EnemyTier } from '@luismlorenzana/uma-data'
 import { buildMemoryRelease, syntheticArtIndex, syntheticEnemies, syntheticMasterData } from '@luismlorenzana/uma-data/testing'

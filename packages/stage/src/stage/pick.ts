@@ -1,4 +1,4 @@
-// Tap picking and projection (uma-platform ST2; uma-farm F57's ask 8, FR9): a tap answers with what's drawn under it, a
+// Tap picking and projection: a tap answers with what's drawn under it, a
 // marker, a prop, a building or a figure, by casting the tap's ray into the world and taking the nearest thing it meets.
 // The camera never turns, so a tap's ray is straight down its 35° view. Points are in stage CSS px: on the turned
 // layout, map a touch with `toStage` first. Pure; also projects a world point to the stage (a bubble over an Uma's head).
@@ -8,7 +8,7 @@ import type { Vec3 } from '../world/geometry.js'
 import { CAMERA_PITCH, cameraOffset, spriteStretch, TEXELS_PER_UNIT } from './camera.js'
 
 /** The camera as a tap sees it: the point it looks at, the stage's CSS size and pixel ratio, and its scale (fit-to-width,
- * ST3; 1 is one texel a device pixel). */
+ * and 1 is one texel a device pixel). */
 export interface View { look: Vec3; width: number; height: number; ratio: number; scale?: number }
 
 export type PickRef =

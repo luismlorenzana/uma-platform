@@ -1,4 +1,4 @@
-// The look measures (LR12): what a frame's pixels say about its look, so a capture can be held against the
+// The look measures: what a frame's pixels say about its look, so a capture can be held against the
 // references' ranges before anyone looks at it. They flag flat, evenly lit, uniformly sharp frames; they don't judge
 // taste. Pure, on straight 8-bit RGBA, after the frame is scaled to a standard width so every image is read alike.
 

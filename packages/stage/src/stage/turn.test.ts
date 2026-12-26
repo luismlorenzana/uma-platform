@@ -4,14 +4,14 @@ import { fromStage, stageLayout, stageTransform, toStage } from './turn.js'
 // An iPhone 15 Pro held upright: 393 × 852 pt, the notch's inset on top and the home bar's at the bottom.
 const UPRIGHT = stageLayout(393, 852, { top: 59, right: 0, bottom: 34, left: 0 })
 
-describe('the turned stage (NG6, HD3)', () => {
+describe('the turned stage', () => {
   it('is always landscape, turned on an upright phone', () => {
     expect(UPRIGHT).toMatchObject({ turned: true, width: 852, height: 393 })
     expect(stageLayout(852, 393)).toMatchObject({ turned: false, width: 852, height: 393 })
     expect(stageLayout(500, 500).turned).toBe(false)
   })
 
-  it('never turns the portrait layout (ST2, FR3): the viewport as it is', () => {
+  it('never turns the portrait layout: the viewport as it is', () => {
     const portrait = stageLayout(393, 852, { top: 59, right: 0, bottom: 34, left: 0 }, 'portrait')
     expect(portrait).toMatchObject({ turned: false, width: 393, height: 852, insets: { top: 59, right: 0, bottom: 34, left: 0 } })
     expect(stageTransform(portrait)).toBe('none')

@@ -1,4 +1,4 @@
-// Shared authenticated release/pack bytes and bounded held art URLs (SE2, hardened for SE4).
+// Shared authenticated release/pack bytes and bounded held art URLs.
 import type { ReleaseClient, ReleaseFile, ReleaseManifest } from '@luismlorenzana/uma-data'
 import { defaultCache, releaseCacheKey, verifiedBytes } from './bytes.js'
 import { contentUrls } from './urls.js'

@@ -18,10 +18,10 @@ const apart = (a: Uint8Array, b: Uint8Array) => {
   const x = silhouette(a), y = silhouette(b)
   return x.filter((v, i) => v !== y[i]).length / x.filter((v, i) => v || y[i]).length
 }
-// The two general buildings previews show every place, so they grow with each addition (H156's rule).
+// The two general buildings previews show every place, so they grow with each addition (the collections set's rule).
 const GENERAL = ['buildings.png', 'buildings-contact-3x.png']
 
-describe('F25 part A: the farm\'s M4 marks and places', () => {
+describe('the farm\'s M4 marks and places', () => {
   it('freezes all 61 published UI records, cutouts and pixels, including the gaps', () => {
     const saved = savedAtlas('ui'), generated = packUi(frames), old = baseline.ui
     expect(FRAME_SPECS.slice(0, 61).map((f) => f.id)).toEqual(Object.keys(old.frames))
@@ -46,7 +46,7 @@ describe('F25 part A: the farm\'s M4 marks and places', () => {
   it('keeps every other atlas file and every older preview PNG byte-identical', () => {
     expect(Object.keys(baseline.artFiles)).toHaveLength(24)
     expect(Object.keys(baseline.previews)).toHaveLength(103)
-    // F83's fresh 2.29.0 baseline owns the items sheet and its contact sheet.
+    // The fresh 2.29.0 baseline owns the items sheet and its contact sheet.
     for (const [file, sha] of Object.entries(baseline.artFiles)) if (!F83_ITEMS.includes(file)) expect(hash(readFileSync(new URL(`packages/art/${file}`, root))), file).toBe(sha)
     for (const [file, sha] of Object.entries(baseline.previews)) {
       if (!GENERAL.includes(file) && !F83_ITEMS.includes(file)) expect(hash(readFileSync(new URL(`assets/previews/${file}`, root))), file).toBe(sha)
@@ -56,7 +56,7 @@ describe('F25 part A: the farm\'s M4 marks and places', () => {
   it('appends the ten marks on two new rows and the two places on a new row, nothing else', () => {
     const ui = savedAtlas('ui').index, buildings = savedAtlas('buildings').index
     expect([ui.width, ui.height, Object.keys(ui.frames).length]).toEqual([120, 380, 87])
-    expect(FRAME_SPECS.slice(61, 71).map((f) => f.id)).toEqual([...FARM_MARK_IDS]) // F55 appends sixteen after them.
+    expect(FRAME_SPECS.slice(61, 71).map((f) => f.id)).toEqual([...FARM_MARK_IDS]) // The romance set appends sixteen after them.
     expect(FARM_MARK_IDS.map((id) => ui.frames[id])).toEqual([
       { x: 0, y: 244, w: 16, h: 16, group: 'currency', key: 'gold' },
       ...FARM_MARKS.map((key, i) => ({ x: 16 + i * 16, y: 244, w: 16, h: 16, group: 'farm', key })),

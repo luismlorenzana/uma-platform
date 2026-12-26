@@ -3,8 +3,8 @@
 Original art for the Uma games. Pixel families come from `scripts/pixel-art` (`pnpm art:draw`); full-colour sprite props come from authored masters and `scripts/authored-art` (`pnpm art:props`). Never edit exported files by hand.
 
 - `items/atlas.png`: every item icon (32×32) on one sheet, ten grades across, one row per family side (raw, refined),
-  then the ungraded Speed Ticket (A02), ten graded tonics (A04), three made-item grade rows and the Branch Gem (H73),
-  and uma-farm's ranch goods (F83, 2.30.0): one row of four, G1–G4.
+  then the ungraded Speed Ticket, ten graded tonics, three made-item grade rows and the Branch Gem,
+  and uma-farm's ranch goods (2.30.0): one row of four, G1–G4.
 - `items/atlas.json`: `{ schemaVersion: 1, cell, width, height, frames }`, where `frames[itemId]` is
   `{ x, y, name, family, side, effect, grade, refined }`. Item ids follow uma-rpg's catalog (`docs/design/items.md`).
   Tonics add `{ x, y, w, h, name, kind: 'tonic', grade }`; made items add
@@ -40,13 +40,13 @@ Original art for the Uma games. Pixel families come from `scripts/pixel-art` (`p
 
 A bundler imports the files directly, e.g. Vite: `import atlasUrl from '@luismlorenzana/uma-art/items/atlas.png?url'`.
 
-## Farm conversations and inventory (F112)
+## Farm conversations and inventory
 
 - `farm-items/atlas.png` and `atlas.json` contain 187 native 32px frames. The ten ring IDs, twelve processed-good IDs and 120 Restaurant dish IDs match Farm stock. Tools use `tool/<tool>/tier-<1…5>`, heirlooms `heirloom/<piece>`, and the six map props `building/<place>`.
 - `farm-scenes/manifest.json` indexes 52 original location plates at 896 and 1600 px and ten 384 px `ring-gN.webp` close-ups. A plate records light, eligible season, focal position, and exact source and export hashes. Request images on demand. Game aliases and selection stay in Farm.
 - `pnpm art:draw` rebuilds the atlas. `python scripts/authored-art/farm-scenes.py <art-authoring-repo>` (Pillow 11.3.0) encodes selected plates and checks source hashes and image budgets. The Art Authoring source index, masters and prompts stay private.
 
-## Cabin furniture, keepsakes and gifts (uma-cyberpunk CY14)
+## Cabin furniture, keepsakes and gifts
 
 Two original pixel families for uma-cyberpunk's cabins, keyed by the game's item ids (`neon-bed`,
 `keepsake-photo`, `gift-buns`…), in its night-and-neon look. No characters, no master data.
@@ -62,7 +62,7 @@ floor (its lowest solid row and span: put `foot.y` on the floor line, centre on 
 piece its bottom edge; for a rug, which lies flat, its whole cell (`{ x: 0, y: 149, w: 150 }`). Keepsakes show in the
 diorama by their icon, so they have no room frame. Review: `assets/previews/cabins.html`.
 
-## Held items and emote bubbles (UA8, 2.22.0)
+## Held items and emote bubbles (2.22.0)
 
 Two original full-colour families match the 256px character sprites, with clean antialiased transparency and moderate
 light from the top front-left. They contain no character art. `assets/authored/` holds the generated masters, prompts
@@ -89,7 +89,7 @@ gallery shows anchors, its animation desk reads these assets, and the scene prev
 Private attachment sheets cover **6,480 combinations** (81 grip frames × 16 props × five travelers), with grip error
 zero and drawn-bow nock error below 1e-12 texel; all 635 character runtime files remain unchanged.
 
-## Collections buildings (H156, 2.20.0)
+## Collections buildings (2.20.0)
 
 Three native 48px buildings fill the last row's remaining cells. The sheet stays **288×432**; all 51 older records
 and RGBA cutouts stay exact. Each new frame has `anchorY: 44` and no `smoke`.
@@ -103,9 +103,9 @@ and RGBA cutouts stay exact. Each new frame has `anchorY: 44` and no `smoke`.
 The window's static glow is alpha 32, within the 65 limit and two pixels clear of the frame edges. Every new
 silhouette differs by at least 25% from its neighbours and the other additions. `collections-buildings-{1x,2x}.png`
 compare the three with the Healer Sanctum, Scenario Gate and Rift on their own ground; `buildings.html#collections`
-labels the rows. RPG H158 pins this release and maps its `drills` place to `drill-yard`; H156 changes no game.
+labels the rows. It changes no game.
 
-## Star crests and stat marks (H141, 2.19.0)
+## Star crests and stat marks (2.19.0)
 
 Thirteen original icons append below the 2.18.0 UI sheet. Every earlier record and pixel stays exact; the width
 remains 120. Always read dimensions and positions from `ui/atlas.json`, and render at native size or an integer scale.
@@ -119,9 +119,9 @@ remains 120. Always read dimensions and positions from `ui/atlas.json`, and rend
 The stat marks carry rose, blue, ember, blue-violet, steel, steel/blue-violet, sky and gold respectively. No green:
 the game's Ready indicator keeps that colour. The house's 1px outline and top-left shading work on white and dark
 panels. `assets/previews/star-crests-{1x,2x,4x}.png` compare the two panel colours and the chart's night sky;
-`ui.html#star-crests` labels the native icons. RPG H144 pins this release and replaces its vector stand-ins.
+`ui.html#star-crests` labels the native icons.
 
-## The Healer Sanctum (H135, 2.17.0)
+## The Healer Sanctum (2.17.0)
 
 `healer-sanctum` appends after the Charm Forge at **(96, 384)**, native 48×48, `page: learning`, `anchorY: 44`,
 without smoke. The buildings sheet stays **288×432**, now 51 frames; every older record and pixel is unchanged.
@@ -134,10 +134,10 @@ The existing `knights-bastion` and `cleric-chapel` remain available, unchanged.
 `healer-sanctum-2x.png` compares the Knight's Bastion, Sanctum and Cleric Chapel on Learning ground; the general
 buildings contact sheet, named cards and Learning mock include the new temple. All other preview PNGs stay exact.
 The published-sheet baseline and `sanctum.test.ts` guard old records/pixels, the new cell, deterministic drawing,
-edge/glow clearance and distinct silhouettes. RPG H133 (or its first later adopter) pins this version and uses
+edge/glow clearance and distinct silhouettes. A game that adopts it uses
 `healer-sanctum` directly, dropping the keep override when the game's Sanctum exists.
 
-## Wilds trios (H113, 2.14.0)
+## Wilds trios (2.14.0)
 
 Eight new frames append after the Rift, growing the buildings atlas from **288×336 to 288×432**. All 42 older
 frames retain their exact metadata and RGBA pixels, including the original `forge`, `workbench` and `arcane-armory`.
@@ -164,7 +164,7 @@ rows, at **1.5 CSS pixels per art pixel**, with 112px names and connected paths 
 `wilds-trios-{1x,1.5x,3x}.png` provides the same composition without labels; `buildings-contact-3x.png` contains
 all fifty old and new frames in atlas order. Placement, names and production rules remain game-owned.
 
-## Racer Hub (A01, 2.6.0)
+## Racer Hub (2.6.0)
 
 Four buildings append after the 36 RPG places, with `anchorY: 44`: `card-library` (`town`), `gym` (`learning`),
 `racecourse` and `trophy-hall` (`racing`). Books and cards, athletic equipment, a roofed grandstand and a columned
@@ -182,11 +182,11 @@ Gate, left to right. `racing-tiles-2x.png` shows the terrain alone; `racing-hub-
 on a 12×22-tile sample, including the reused Scenario Gate and Tier Finale. These are review layouts, not game rules.
 Vitest freezes every published 2.5.0 building/tile frame, metadata and RGBA byte in `buildings/legacy-2.5.0.json`.
 
-## The romance core's marks and places (uma-farm F55, 2.26.0)
+## The romance core's marks and places (2.26.0)
 
-Sixteen marks append on four new rows below F25's, growing the UI sheet to **120×380**; the Farmhouse and the house take
+Sixteen marks append on four new rows below the farm set's, growing the UI sheet to **120×380**; the Farmhouse and the house take
 two free cells in the Dorm's row, so the buildings sheet stays **288×480**. Every earlier record, cutout and pixel is
-unchanged. Nothing here depicts the farmer or an Uma (uma-farm RS2, RM61).
+unchanged. Nothing here depicts the farmer or an Uma.
 
 | Frame | Position | What |
 |---|---|---|
@@ -203,10 +203,10 @@ unchanged. Nothing here depicts the farmer or an Uma (uma-farm RS2, RM61).
 `farm-romance-marks-{1x,2x,4x}.png` (the marks on white and navy, three mock Hearts rows, a mock plays picker, the frame
 native and stretched) and `farm-romance-buildings-{1x,2x}.png` (a map row with one lot dimmed).
 
-## The farm's M4 marks and places (uma-farm F25 part A, 2.25.0)
+## The farm's M4 marks and places (2.25.0)
 
 The first art drawn by Claude (pixel art is Claude's, character art ChatGPT's). Ten 16px marks append on two
-new rows below A05's, growing the UI sheet to **120×276**; two 48px places append on a new row, growing the buildings
+new rows below the yard set's, growing the UI sheet to **120×276**; two 48px places append on a new row, growing the buildings
 sheet to **288×480**. Every earlier record, cutout and pixel stays exact, including the empty gaps.
 
 | Frame | Position | What |
@@ -226,7 +226,7 @@ sheet to **288×480**. Every earlier record, cutout and pixel stays exact, inclu
 crops, a mock account bar) and `farm-m4-buildings-{1x,2x}.png` (beside the Pantry, Kitchen and Fields). The cast's
 three busts (part B) are ChatGPT's and ship in their own release.
 
-## Card Ticket and Training Yard (A05, 2.21.0)
+## Card Ticket and Training Yard (2.21.0)
 
 Three original frames append below the 58 earlier UI records on the **120×244** sheet:
 
@@ -245,7 +245,7 @@ additive group. Every earlier record and pixel stays exact, including the empty 
 on white and stage navy, then Fatigue / Rest on `#101a24`, `#e4eaf2` and `#0b1118`. `ui.html#racer-yard` labels them.
 Racer's own session pins the release and swaps its stand-ins; no game code changes with this publication.
 
-## Racer marks (A02, 2.7.0)
+## Racer marks (2.7.0)
 
 The `ui` sheet grows from 120×36 to **120×52** without moving or repainting any class/status frame. The appended
 row contains `currency/prize-money` (round gold coin with a horseshoe stamp), `currency/speed-ticket` (teal horizontal
@@ -262,10 +262,10 @@ resized bitmap. No game economy or ticket quantities live in the package.
 
 `assets/previews/racer-marks-{1x,2x,4x}.png` shows Prize Money, Speed Ticket, Uma Ticket, Tier 1, Tier 2, Tier 3 in
 that order, on the account bar's white panel (top) and inverse dark stage (bottom). `racer-ticket-items-2x.png`
-compares the item to Wheat and Apple. `ui.html` labels every icon. H11's `ui.png` and `ui-1x.png` stay byte-identical.
+compares the item to Wheat and Apple. `ui.html` labels every icon. The first UI set's `ui.png` and `ui-1x.png` stay byte-identical.
 `ui/legacy-2.6.0.json` and tests freeze both preceding sheets' positions, metadata and RGBA bytes.
 
-## Racer tonic items (A04, 2.10.0)
+## Racer tonic items (2.10.0)
 
 Ten native **32×32** frames, `tonic-1` … `tonic-10`, append as a complete grade row at **y=1056**, x=0…288.
 The items sheet is now **320×1088**, 331 frames. Every prior frame's position, metadata and RGBA pixels are
@@ -283,7 +283,7 @@ The 16px/24px sheets and labelled `racer-tonics.html` additionally check the com
 preceding item field/pixel, each fresh painter/standalone/atlas cutout, colour-independent structural differences,
 legendary glint clearance, transparent borders and deterministic comparison sheets. Other art families are unchanged.
 
-## Ranch goods (uma-farm F83, 2.30.0)
+## Ranch goods (2.30.0)
 
 Four native **32×32** frames append on a row of their own after the Branch Gem, keyed by uma-farm's ids, in its grade
 order from the left: `egg` (G1) at **(0, 1216)**, `milk` (G2) at **(32, 1216)**, `duck-egg` (G3) at **(64, 1216)**
@@ -297,7 +297,7 @@ silhouette (at least a quarter apart from the others, and the bottle from a toni
 1 px border and no glints. Standalone files are in `assets/items/ranch/`; `assets/previews/ranch-goods-{1x,2x,4x}.png`
 shows them and four familiar neighbours on white and `#17202b`, and `ranch-goods.html` labels each with its id and cell.
 
-## Made items (H73, 2.13.0)
+## Made items (2.13.0)
 
 Thirty-one native **32×32** frames append after the tonics: `weapon-gem-g1…g10` at **y=1088**,
 `armor-fittings-g1…g10` at **y=1120**, `accessory-setting-g1…g10` at **y=1152**, then `branch-gem` at
@@ -316,7 +316,7 @@ Gem and a comparison strip on white and `#17202b`; `made-items.html` labels the 
 baseline freezes all 331 prior frame records and the complete old RGBA rectangle. Tests also pin order/positions,
 standalones, atlas cutouts, structural grade differences, distinct G5 silhouettes, clear glints and repeatable sheets.
 
-## Star Gems and the Lapidary (H29, 2.8.0)
+## Star Gems and the Lapidary (2.8.0)
 
 The new **320×320** `gems` sheet follows uma-rpg's `GEM_IDENTITIES` order: eight ten-grade moon rows (HP, MP,
 ATK, M.ATK, DEF, M.DEF, Speed, Limit), sixteen bridges, then four Sun prisms. IDs are `gem-<effect>-<1…10>`,
@@ -337,7 +337,7 @@ and exact RGBA cutout is frozen in `buildings/legacy-2.7.0.json` and tested.
 Review `assets/previews/gems-{1x,2x}.png`, labelled `gems.html`, `gems-planets-2x.png` (G8 against each planet's
 map colour), and `lapidary-2x.png` (Workbench, Lapidary, Forge). Preview layouts are illustrative, not game rules.
 
-## Laurel and Battle terrain (H31, 2.9.0)
+## Laurel and Battle terrain (2.9.0)
 
 `currency/laurel` is a native 16×16 green wreath, sharing the RPG's `#8fd18a` hue. It fills the previously empty
 rectangle at **(84, 36)**; the UI sheet stays **120×52**, now 22 frames. All 21 preceding entries retain every
@@ -355,7 +355,7 @@ order, on white chips (top) and dark chips (bottom). `battle-tiles-2x.png` shows
 not a game layout. Roads never close a 2×2 block; all furniture clears both footprints, names and paths.
 `testing/legacy-h31-2.8.0.json` freezes both preceding atlases. Game wiring and package adoption stay with Phase A.
 
-## The Rift (H38, 2.11.0)
+## The Rift (2.11.0)
 
 uma-rpg's end-of-tier event. Original art in the world atlas's `rift` biome palette (indigo, lilac and a
 `#cfb3ef` glow), so the Battle page building and the world map read as one place.
@@ -387,11 +387,11 @@ The `ui` sheet grows from 120×52 to **120×140**, 37 frames; the old 120×52 is
 - One frame per badge, no tints. Draw at native size or a whole-number scale (a cut-in at 4× holds up).
 
 Review `assets/previews/rift-2x.png` (Scenario Gate, Tier Finale, Rift on Battle ground), `rift-battle-hub-2x.png`
-(H31's review page with the Rift in the Tier Finale's lot) and `rift-marks-{1x,2x,4x}.png` (crests then badges on
+(the battle-page set's review page with the Rift in the Tier Finale's lot) and `rift-marks-{1x,2x,4x}.png` (crests then badges on
 white and `#17202b` chips); `ui.html` labels each one. `src/testing/legacy-h38-2.10.0.json` freezes every prior
 `ui`/`buildings` frame and pixel.
 
-## The Paladin (H54, 2.12.0)
+## The Paladin (2.12.0)
 
 uma-rpg's sixth class. `class/paladin` is a native 24×24 emblem at **(24, 116)**, the free cell beside
 `achievement/crossover`: the class row at y=0 is full, and published frames never move. The `ui` sheet stays
@@ -408,7 +408,7 @@ Review `assets/previews/paladin-emblems-{1x,2x,4x}.png` (the six emblems in game
 and `paladin-bastion-2x.png` (Spell Blade Salle, Knight's Bastion with the emblem beside it, Cleric Chapel, on
 Learning ground); `ui.html` labels it. `src/testing/legacy-h54-2.11.0.json` freezes the older frames.
 
-## Classes v3 (H127; base families redrawn in H138, 2.18.0)
+## Classes v3 (base families redrawn in the base-class set, 2.18.0)
 
 Seven native 24×24 class emblems append after the Paladin, growing `ui` from **120×140 to 120×164**, 45 frames.
 Every older frame retains its metadata and pixels. The last cell at (96, 116) remains empty.
@@ -423,7 +423,7 @@ Every older frame retains its metadata and pixels. The last cell at (96, 116) re
 | `class/caller` · Summoner | (72, 140) | Open violet tome with the Summoner family's pale familiar rising from its pages |
 | `class/apprentice` · Mage | (96, 140) | Fire above Ice and Lightning, joined by a small spark |
 
-H138 deliberately replaces only these five base-class cells in place, following the family names and retiring
+The base-class set deliberately replaces only these five base-class cells in place, following the family names and retiring
 the plain hollow forms. All 45 records, the sheet bounds and every other pixel match 2.17.0 exactly. The heart omits
 wings to keep its lobes and halo clear at native 24px. The hybrids share their mirrors'
 geometry helpers and receive top-left light after mirroring. A blue-grey edge on Tome Spellblade's steel ring makes
@@ -460,9 +460,9 @@ spheres use the game's element colours; Arms Orb spheres stay polished steel wit
 The build rejects object/outline pixels in the bottom-right 9×9 (`x >= 23`, `y >= 23`) and removes only soft shadows
 or glow there, so the complete corner is transparent. Its row, grade, material and clear-zone contracts are tested.
 
-## Armor rows (H27, since 2.1.0)
+## Armor rows (since 2.1.0)
 
-H27 appends eight rows to the 2.0.0 gear sheet, growing it to **320×1088** without moving or repainting rows 0–25.
+The second gear set appends eight rows to the 2.0.0 gear sheet, growing it to **320×1088** without moving or repainting rows 0–25.
 
 | Rows | Types, in order |
 |---|---|
@@ -483,10 +483,10 @@ rather than retaining the old 832px sheet height.
 right. Each side has grades 1–10 across. `gear-armor-d103-1x.png` shows just the new rows at native size;
 `gear.html` provides labelled cards at both 1× and 3×. Tests freeze every 2.0.0 pixel row and frame metadata hash.
 
-## Feet and defensive accessories (H28, 2.5.0)
+## Feet and defensive accessories (2.5.0)
 
 Twelve rows append after Bracers, growing the gear atlas to **320×1472**. All first 34 rows keep their positions,
-metadata and exact RGBA bytes, including every H27 piece and the six retired rows.
+metadata and exact RGBA bytes, including every second gear set piece and the six retired rows.
 
 | Rows | Types, in order |
 |---|---|
@@ -520,7 +520,7 @@ grade's ingot (copper to orichalcum), as a Tome's fittings are its grade's gem, 
 Arm's own light. The colored Orbs wear the Arm's color with a white emblem, as the element Orbs do. The plain rows stay
 for consumers that want metal by grade (`symbols.ts` exports `ARM_COLORS`).
 
-## World atlas (H06, complete)
+## World atlas (complete)
 
 `world/atlas.png` / `.json` is an original-art family for the RPG's map screens. The family contains **502 frames**
 (310 original map frames, 19 battle backdrops and 173 four-tile building/frontier frames): nineteen biomes, ocean,
@@ -565,9 +565,9 @@ are separate 2× examples; `world-markers-1x.png` shows every marker at native s
 ground seams, all corner/edge masks, and ground lines;
 Vitest additionally pins non-overlap, seed repeatability, filled ponds, marker shapes, and connected no-loop roads.
 
-`maps-full.ts` describes the cell/sprite/spot compositions for H07: 16×44 continent, forty 4×3 plots, five inter-band Springs, a 16×4 capital plaza; 16×22 world, five staggered 6×4 islands in their continents' two dominant biomes with corner-mask shores. `world-layouts.json` records the synthetic sample positions. No text is painted into the maps.
+`maps-full.ts` describes the cell/sprite/spot compositions for a game: 16×44 continent, forty 4×3 plots, five inter-band Springs, a 16×4 capital plaza; 16×22 world, five staggered 6×4 islands in their continents' two dominant biomes with corner-mask shores. `world-layouts.json` records the synthetic sample positions. No text is painted into the maps.
 
-The complete H06 contract has 310 frames (including ocean); the 19 battle horizon strips are added separately by H08.
+The complete world set contract has 310 frames (including ocean); the 19 battle horizon strips are added separately by the backdrop set.
 
 ## Compact stage towers (2.4.0)
 
@@ -584,7 +584,7 @@ Use whichever structure family fits a screen; compact art is authored at 32px, n
 `stage-compact-{1x,2x}.png` and `stage-compact.html` show nine states per biome. `stage-compact-sample.png` pairs
 open/cleared regular, elite and boss art for Meadow, Coast, Volcano, Glacier and Underworld at 3×.
 
-## Full-colour forest kit (Q7)
+## Full-colour forest kit
 
 `kit-forest/atlas.png` and `kit-forest/atlas.json` export 37 original full-colour frames for uma-quest's 128-texel kit
 contract (`formatVersion: 1`, `kind: "biome"`). One 2048×2048 page holds four weighted floors, three walls, a wall top,
@@ -596,7 +596,7 @@ lantern (warm, radius 4, flicker), spring (cool, radius 3) and waystone (soft, r
 All prior uma-art files are unchanged. Masters and [review sheets](../../assets/authored/kit-forest/review/index.html)
 stay in the repo; only the atlas files ship. `pnpm art:kits kit-forest` repeats their exact bytes.
 
-## Full-colour Warrior town kit (Q15)
+## Full-colour Warrior town kit
 
 `kit-town-warrior/atlas.png` and `.json` export 32 original frames on one 2048×2048 page (`formatVersion: 1`,
 `kind: "town"`, 128 texels per tile). Ten street/terrace frames accompany eight facade/roof modules, two pictogram
@@ -610,7 +610,7 @@ All prior runtime files, including the forest kit, are byte-identical. The [revi
 shows native/2× sheets, one- and two-storey buildings and original scale stand-ins, rendered by Quest's builder.
 `pnpm art:kits kit-town-warrior` repeats the shipped atlas bytes. Masters and reviews stay out of the package.
 
-## Battle backdrops (H08)
+## Battle backdrops
 
 The world atlas also includes nineteen `backdrop/<biome>` frames, **128×48** each, bringing the family to **329**
 frames on the 2.2.0 **256×976** sheet (2.3.0 appends buildings below it). The original 310 positions and pixels are unchanged. Read atlas dimensions from JSON;
@@ -639,14 +639,14 @@ not screen-wide overlays, so they can fit two rows of foes. Familiar frames have
 
 Play hits in frame order 0–3; the last pose remains readable on its own for reduced motion. Familiar frames 0–1
 alternate their bob/wing/tail pose. The game controls duration, battle speed, lifecycle, and procedural fallback;
-there is no animation runtime in this package. H10's game integration follows publication of this family.
+there is no animation runtime in this package.
 
 `pnpm art:draw` regenerates `assets/previews/fx.png` (3×), `fx-1x.png` (native size), and `fx.html`. The HTML preview
 has 1×/2×/4× speed buttons and a reduced-motion final-pose toggle, and honours the OS preference as well. The build
 checks every id, size, kind/frame, readable pose and unclipped outline; Vitest pins byte repeatability and every
 checked-in index/frame. All art is drawn from code, with no third-party source images.
 
-## Farm kit, wave 1 (uma-farm F9)
+## Farm kit, wave 1
 
 `kit-farm/atlas.png` and `kit-farm/atlas.json` export 87 original full-colour frames for uma-farm's HD-2D farm
 (`formatVersion: 1`, `kind: "farm"`, 128 texels a tile), the first kit drawn by deterministic code (`scripts/kit-art`, `pnpm art:kit-farm`). One 2048 page holds wave 1 of [kit-farm.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/kit-farm.md) §6:
@@ -664,7 +664,7 @@ shows no seams; cut-outs keep a clear gap. Every earlier uma-art file is byte-id
 [review](../../assets/authored/kit-farm/review/index.html) live outside the package; only the atlas files ship. Wave 2's
 30 frames come in a later minor, every wave-1 frame unchanged.
 
-## Four region town kits (uma-quest Q32)
+## Four region town kits
 
 `kit-town-spellblade`, `kit-town-mage`, `kit-town-summoner` and `kit-town-healer` (`kind: "town"`, one 2048 page each,
 0.5–0.6 MB) are drawn by code (`scripts/kit-art`, `pnpm art:code-kits`). Each holds **the Warrior town kit's
@@ -680,7 +680,7 @@ region's (Mage's is a cool `#cfe6ff` without flicker; Summoner's amber `#ffb347`
 | Summoner | Boardwalk streets, log terraces, dark board walls, reed thatch, moss green and amber cloth, a willow, a rain barrel on its post, a rope fence |
 | Healer | Sandy flagstones, whitewash with sea-blue trim and a blue base band, terracotta roofs with blue glazed tiles, pale gold cloth, a palm, a domed well, a low wall |
 
-## Four band-1 biome kits (uma-quest Q33)
+## Four band-1 biome kits
 
 `kit-meadow`, `kit-ruins`, `kit-marsh` and `kit-coast` (`kind: "biome"`, one 2048 page each, 0.8–1.1 MB), drawn by
 code. Each holds the forest kit's roles at its sizes and feet: `floor-1`–`4`, `wall-1`–`3`, `wall-top`, `riser-1`–`2`,

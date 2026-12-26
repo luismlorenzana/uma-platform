@@ -1,4 +1,4 @@
-// The world builder's pure half (Q5, DN28): what a room or town design makes, as textured faces and props, before any
+// The world builder's pure half: what a room or town design makes, as textured faces and props, before any
 // three.js. The camera never turns (yaw 0, pitched 35° down), so only tops and south-facing faces are ever seen: east,
 // west and north faces aren't built. A level is one tile high; a wall is two levels; stairs are four steps.
 import { gridOf, kitVariants, pickVariant, townGrid, WALL_LEVELS, type Grid, type KitAtlas, type KitRole, type RoomDesign, type TownDesign } from '../formats/index.js'
@@ -6,7 +6,7 @@ import { gridOf, kitVariants, pickVariant, townGrid, WALL_LEVELS, type Grid, typ
 export interface Vec3 { x: number; y: number; z: number }
 /** One textured quad: corners bottom-left, bottom-right, top-right, top-left as seen from its front, and the part of the
  * kit frame it shows (u0, v0 bottom-left to u1, v1 top-right, in 0–1 of the frame). `repeat` tiles the frame. A farm
- * building's faces name their `owner` (ST3's fade). */
+ * building's faces name their `owner` (for the fade). */
 export interface Face { frame: string; corners: [Vec3, Vec3, Vec3, Vec3]; uv: [number, number, number, number]; repeat?: [number, number]; owner?: string }
 /** An upright card standing at `foot` (a tile's middle, at its level). A building's mounted piece names its `owner`. */
 export interface Prop { frame: string; foot: Vec3; blocks: boolean; owner?: string }
@@ -142,7 +142,7 @@ function place(kit: KitAtlas, frame: string, x: number, z: number, level: number
 }
 
 /** A room design, or any grid in its format (a generated floor), built from a biome kit. Chests on `opened` tiles
- * (`x,z`) show open (Q11). */
+ * (`x,z`) show open. */
 export function roomGeometry(design: Pick<RoomDesign, 'cells' | 'heights' | 'spots'>, kit: KitAtlas, opened: ReadonlySet<string> = new Set()): WorldGeometry {
   const g = gridOf(design)
   const out: WorldGeometry = { w: g.w, d: g.d, faces: [], props: [], lights: [], blocked: new Set() }
@@ -190,5 +190,5 @@ export function townGeometry(design: TownDesign, kit: KitAtlas): WorldGeometry {
   return out
 }
 
-/** The builders' face and prop helpers, for the farm's builder (ST2). */
+/** The builders' face and prop helpers, for the farm's builder. */
 export { front as frontFace, place as placeProp, top as topFace }

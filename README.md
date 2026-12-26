@@ -30,7 +30,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
 | `uma-kit` | 1.0.0 | The shared app: theme, shell, sign-in, content |
 | `uma-stage` | 0.11.0 | The HD-2D stage and full-frame dialogue |
-| `uma-server` | 0.3.1 | The NestJS guard, the content proxy and the new edition's save and content routes |
+| `uma-server` | 0.3.1 | The NestJS guard, the content proxy, and the save and content routes |
 | `uma-engine` | 1.0.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
 | `uma-life` | 2.0.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
 | `uma-stand-in-art` | 2.0.0 | A picture drawn in code for any slot without approved art |
@@ -44,7 +44,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `scripts/docs` | Builds and checks those pages: `pnpm docs:build`, `pnpm docs:check [--local]` |
 | `packages/data` | `@luismlorenzana/uma-data`: master types, runtime parsers, release client ([master-data.md](docs/master-data.md)) |
 | `packages/art` | `@luismlorenzana/uma-art`: the original art atlases ([README](packages/art/README.md)) |
-| `packages/kit` | `@luismlorenzana/uma-kit`: the shared app, theme, shell, Hub map, sign-in and place frames ([README](packages/kit/README.md), [sibling plan](docs/sibling/README.md)) |
+| `packages/kit` | `@luismlorenzana/uma-kit`: the shared app, theme, shell, Hub map, sign-in and place frames ([README](packages/kit/README.md)) |
 | `packages/server` | `@luismlorenzana/uma-server`: the NestJS pieces both game APIs share, starting with the auth guard ([README](packages/server/README.md)) |
 | `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
@@ -53,7 +53,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `scripts/authored-art` | Original full-colour props: committed masters → deterministic held/emote atlases (`pnpm art:props`) |
 | `apps/web`, `apps/api` | **The Uma Platform app** at https://uma-platform.web.app: one signed-in site with a tile for each sub-app ([design](docs/platform-app/README.md), [infrastructure](docs/platform-app/infrastructure.md)) |
 | `packages/art-library` | `@uma-platform/art-library` (private): the published albums' folders, categories and source layout, shared by the app and the data tools |
-| `scripts/roster` | `pnpm roster:pull` and the canon release tools ([neutral roster](docs/platform-app/neutral-roster.md), [canon releases](docs/platform-app/canon-game-releases.md)) |
+| `scripts/roster` | `pnpm roster:pull` and the check that reads a game's parties from it ([neutral roster](docs/platform-app/neutral-roster.md)) |
 | `tools/studio` | Uma Studio (`pnpm studio`): the sprite queue, animation desk, gates and props |
 | `scripts/assets` | Art importer: icon atlases and per-record WebP art ([README](scripts/assets/README.md)) |
 | `scripts/pixel-art` | Original pixel art drawn from code: `pnpm art:draw` ([README](scripts/pixel-art/README.md)) |
@@ -109,7 +109,7 @@ pnpm release:check -- --channel candidate --against latest           # read it b
 pnpm release:publish -- --promote <version>                          # then move latest
 ```
 
-**Enemies** (the `enemies` roster and the `enemy-keys` family, uma-quest Q16) publish the same way, on top of
+**Enemies** (the `enemies` roster and the `enemy-keys` family) publish the same way, on top of
 `latest`, once the owner approves an enemy's set review ([enemy-keys.md](docs/sprites/enemy-keys.md) §10):
 
 ```bash
@@ -119,11 +119,11 @@ pnpm release:check -- --channel candidate --against latest
 pnpm release:publish -- --promote <version>
 ```
 
-**Dialogue portraits and illustrations** (per character, uma-farm F75 and F84) come from the art the
+**Dialogue portraits and illustrations** (per character) come from the art the
 pipeline published to the app's bucket ([dialogue-portraits.md](docs/sprites/dialogue-portraits.md),
 [illustrations.md](docs/sprites/illustrations.md)). `pnpm art:release [universe] [--dry-run]` packs portraits, verifies
 the candidate against latest and promotes it if latest still matches the base. It carries the current illustration
-family forward. Use a working edition for the Farm outfit-date illustration cutover. To build both families:
+family forward. To build both families:
 
 ```bash
 pnpm portraits:pack                                                  # a universe's portraits and profile pictures → content/release/
@@ -225,7 +225,6 @@ accepts every newer release, so new characters, cards and skills arrive without 
 | [docs/master-data.md](docs/master-data.md) | Every master set and field, the release layout and the client |
 | [Farm Life character authoring](docs/authoring/farm-life-characters/README.md) | A new character from identity references through a varied wardrobe, reusable dialogue pieces, local review and approval; prompts and handoff templates for ChatGPT |
 | [Farm Life splash art authoring](docs/authoring/farm-life-splash-art/README.md) | A new character's nine event illustrations from approved outfits and expressions; starter prompt, private study commands and review workflow |
-| [docs/racer-mapping.md](docs/racer-mapping.md) | uma-racer's current packs → master data, for the Phase 3 refactor |
 | [AGENTS.md](AGENTS.md) | Rules for any agent working here |
 
 ### Cloud storage reporting

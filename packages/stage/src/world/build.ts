@@ -1,4 +1,4 @@
-// The world builder's three.js half (Q5): turns a world's faces and props into a few merged meshes, one a kit page for
+// The world builder's three.js half: turns a world's faces and props into a few merged meshes, one a kit page for
 // the ground and walls and one for the props, so a room draws in a handful of calls. Light is painted into the kit; the
 // meshes take the scene's sky light, key light and up to four live lights near the party.
 import { BufferGeometry, Float32BufferAttribute, Group, Mesh, MeshLambertMaterial, type Texture } from 'three'
@@ -88,7 +88,7 @@ function propCard(out: Buffers, kit: KitAtlas, f: KitFrame, at: Vec3): void {
 
 /**
  * The world as `buildWorld` makes it, but with what `partOf` names kept apart: a group a part (a farm building with its
- * mounted pieces, a blocking prop), each mesh with its own material, so one can fade on its own (ST3); everything else
+ * mounted pieces, a blocking prop), each mesh with its own material, so one can fade on its own; everything else
  * merged into `shared` as before. Faces and props are drawn the same, so a world built either way looks the same.
  */
 export function buildWorldParts(geo: WorldGeometry, kit: KitAtlas, pages: readonly Texture[],

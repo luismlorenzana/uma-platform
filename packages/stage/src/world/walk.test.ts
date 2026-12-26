@@ -12,7 +12,7 @@ const go = (w: typeof room, from: Spot, x: number, y: number, seconds: number, d
   return at
 }
 
-describe('walking a built world (Q5)', () => {
+describe('walking a built world', () => {
   it('walks and stops at the walls', () => {
     const at = go(room, { x: 6.5, z: 9.5 }, 1, 0, 4)
     expect(at.x).toBeGreaterThan(12.5)

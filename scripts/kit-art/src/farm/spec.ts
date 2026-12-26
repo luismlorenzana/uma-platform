@@ -1,5 +1,5 @@
-// kit-farm's wave 1 (uma-farm kit-farm.md §4, §6, KF3, KF8, KF12): every frame's name, role, size, set, foot, blocking
-// and light, as uma-stage 0.2.1's parser reads them. The names are the farm's API (KF14). Pure.
+// kit-farm's wave 1 (uma-farm kit-farm.md §4, §6): every frame's name, role, size, set, foot, blocking
+// and light, as uma-stage 0.2.1's parser reads them. The names are the farm's API. Pure.
 
 export type Role = 'floor' | 'riser' | 'building-wall' | 'window' | 'door' | 'roof' | 'prop' | 'sign' | 'wall' | 'wall-top' | 'stairs' | 'void'
   | 'battle-ground' | 'battle-back' | 'battle-mid'
@@ -8,7 +8,7 @@ export interface FrameSpec {
   role: Role
   w: number
   h: number
-  /** Building pieces: the set a design picks (KF3). */
+  /** Building pieces: the set a design picks. */
   set?: string
   /** Props and mounted pieces: the point that stands on the ground, or where it's fixed. */
   foot?: { x: number; y: number }
@@ -57,7 +57,7 @@ const PROPS: FrameSpec[] = [
   prop('flowers-1', 128, 64, false), prop('flowers-2', 128, 64, false), prop('bush-1', 160, 128, true), prop('bush-2', 160, 128, true),
   prop('rock-small', 96, 64, false), prop('lantern', 64, 192, true, LAMP),
 ]
-/** The crops (KF6): three shared stages and twelve ripe families, each a 128-wide card on its plot's tile. */
+/** The crops: three shared stages and twelve ripe families, each a 128-wide card on its plot's tile. */
 const CROPS: FrameSpec[] = [
   prop('crop-sprout', 128, 64, false), prop('crop-growing', 128, 96, false), prop('crop-withered', 128, 96, false),
   prop('crop-root', 128, 96, false), prop('crop-leafy', 128, 96, false), prop('crop-herb', 128, 96, false), prop('crop-grain', 128, 160, false),

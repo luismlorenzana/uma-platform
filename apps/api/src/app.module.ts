@@ -6,12 +6,12 @@ import { ConfigModule, ConfigService } from '@nestjs/config'
 import { SUB_APP_MODULES } from './apps'
 import { HealthController } from './health.controller'
 
-// The Uma Platform app's API (AP1–AP7), wired as uma-quest's at 47ca16d. Every route sits behind the shared owner
+// The Uma Platform app's API, wired as uma-quest's at 47ca16d. Every route sits behind the shared owner
 // guard: a Firebase ID token for the owner's email, or the fixed local user with AUTH_MODE=disabled.
 // `@Public()` opens a route (only /api/health).
 // Master data is this repo's private release, proxied to the signed-in owner at /api/master/…: MASTER_BUCKET in
 // production, the local release folder (content/release) in dev.
-// Each sub-app adds its own module under /api/<id>/… through the registry in ./apps (AP1).
+// Each sub-app adds its own module under /api/<id>/… through the registry in ./apps.
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),

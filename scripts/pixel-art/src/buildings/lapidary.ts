@@ -1,4 +1,4 @@
-// H29: a stone gem-cutter's workshop, between the timber Workbench and slate-roofed Forge.
+// A stone gem-cutter's workshop, between the timber Workbench and slate-roofed Forge.
 import { BASE, col, dome, door, hline, line, M, rect, roofSide, vline, wall, window } from './kit.ts'
 import type { Place } from './types.ts'
 

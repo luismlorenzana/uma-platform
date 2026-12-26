@@ -74,7 +74,7 @@ describe('the atlas player (format.md §6–§7)', () => {
   })
 })
 
-describe('blinks (CR7)', () => {
+describe('blinks', () => {
   it('blink every 2.4–5 s: half, closed, half', () => {
     const b = new Blinker(() => 0.5)
     expect(b.tick(3_000)).toBeNull()
@@ -92,7 +92,7 @@ describe('blinks (CR7)', () => {
   })
 })
 
-describe('facings in the field (CR4, CR10)', () => {
+describe('facings in the field', () => {
   it('face the larger axis of the move, and keep their facing at rest', () => {
     expect(facingOf(-1, 0.2, 'front')).toBe('left')
     expect(facingOf(1, 0, 'front')).toBe('right')
@@ -130,7 +130,7 @@ describe('facings in the field (CR4, CR10)', () => {
   })
 })
 
-describe('single file (DN24)', () => {
+describe('single file', () => {
   it('starts in a line behind the leader', () => {
     const t = new Trail({ x: 5, z: 5 })
     expect(t.at(FOLLOW_GAP)).toEqual({ x: 5, z: 5 + FOLLOW_GAP })
@@ -155,7 +155,7 @@ describe('single file (DN24)', () => {
   })
 })
 
-describe('tint (HD10)', () => {
+describe('tint', () => {
   it('is the base light away from live lights, warmer by a lantern', () => {
     const base: [number, number, number] = [0.9, 0.9, 0.9]
     expect(tintAt({ x: 0, y: 0, z: 0 }, base, [])).toEqual(base)
@@ -167,7 +167,7 @@ describe('tint (HD10)', () => {
   })
 })
 
-describe('the set cache (N5)', () => {
+describe('the set cache', () => {
   it('loads a set once, and frees it a minute after its last Uma leaves', async () => {
     let loads = 0
     const freed: string[] = []

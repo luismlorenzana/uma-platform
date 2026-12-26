@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// KL1 (0.18.0): uma-kit on a game's stage. The turn maps pointer movement onto the stage; sheets portal into the stage
+// uma-kit on a game's stage. The turn maps pointer movement onto the stage; sheets portal into the stage
 // and size by it; on a landscape stage they come from the right edge and close by a rightward drag on the stage, however
 // it's turned; the frame, the bars and the side panel become rails and read swipes in the stage's directions. Outside a
 // stage, portrait.test.tsx pins the markup to 0.17.0's.

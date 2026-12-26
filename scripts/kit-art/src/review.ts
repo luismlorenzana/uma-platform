@@ -1,4 +1,4 @@
-// `pnpm --filter @uma-platform/kit-art review`: kit-farm's review sheets (KF13, kits.md §8) under
+// `pnpm --filter @uma-platform/kit-art review`: kit-farm's review sheets (kits.md §8) under
 // assets/authored/kit-farm/review/: the kit on light and dark, every floor family tiled in mixed order, the ripe crops on
 // their soil, and a scale sheet with uma-quest's stand-in traveler beside a door, a tree and the bin. The sheets carry no
 // text (names are on the page). The sample band is captured from uma-stage's BandStage by `review-band/`.
@@ -105,7 +105,7 @@ function page(): string {
 figure{margin:0 0 32px}figcaption{margin:0 0 8px;font-weight:600}img{display:block;max-width:100%;image-rendering:auto;border-radius:6px}body.twice img{max-width:none;width:auto;zoom:2;image-rendering:pixelated}
 .phones{display:flex;gap:24px;flex-wrap:wrap}.phones img{width:375px}button{font:inherit;border:0;border-radius:8px;padding:6px 12px;margin-right:6px}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid #2c3d42;padding:4px 8px;text-align:left}</style>
-<header><h1>F9 · kit-farm, wave 1</h1><p>87 original frames drawn by code: 17 ground, 20 building pieces in sets, 35 props and mounted pieces, 15 crops. One 2048 page, 128 texels a tile, lit from the top front-left in a neutral late-spring light; the seasons are the stage's grade (KF10). No text, no Uma art. The owner approves the look here (KF13).</p>
+<header><h1>kit-farm, wave 1</h1><p>87 original frames drawn by code: 17 ground, 20 building pieces in sets, 35 props and mounted pieces, 15 crops. One 2048 page, 128 texels a tile, lit from the top front-left in a neutral late-spring light; the seasons are the stage's grade (KF10). No text, no Uma art. The owner approves the look here (KF13).</p>
 <p><button onclick="document.body.className=''">Native</button><button onclick="document.body.className='twice'">2×</button></p></header>
 <main>${fig('band-1x.png', 'The sample band at one texel a pixel: the Fields, the Mill (plaster, thatch, sails mounted), the overgrown Coop and the path row, rendered by uma-stage’s BandStage with stand-in figures')}
 <div class="phones">${fig('farm-phone.png', 'The stand-in farm on a 2× phone, fit to width (uma-stage 0.3.0)')}${fig('farm-phone-night.png', 'The same farm under a night grade: the lanterns lit')}</div>

@@ -1,4 +1,4 @@
-// The live grade (uma-platform ST2; uma-farm F57's ask 12, KF10): the light and colour a game sets per scene, so the
+// The live grade: the light and colour a game sets per scene, so the
 // farm's four seasons, and its nights, are light rather than repainted tiles. The kit is lit by the sky and key lights,
 // the sprites and standees are tinted, the sky behind the world takes the background, and the kit's lamps fade in and
 // out. Pure: the values and their blend; the stage applies them.

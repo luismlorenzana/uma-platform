@@ -1,11 +1,11 @@
-// CLI for `pnpm release:check` (UA5): reads a published channel back the way a game will and checks it.
+// CLI for `pnpm release:check`: reads a published channel back the way a game will and checks it.
 //   pnpm release:check -- --channel candidate --against latest [--added-families=outfit-renders] [--local <dir>]
 // It loads the channel with the release client (every set and the art index, hash-checked), confirms the bucket holds
 // every file at its size, loads each sprite set with `spriteSet` and decodes each of its pages, reads the `enemies` set
 // and each enemy key with `enemyKey` and checks her images (enemy-keys.md §6), reads each character's dialogue portraits
 // and illustrations and decodes their pictures, and with `--against` confirms every file
 // of the other channel's release is carried byte for byte. `--local <dir>` reads a release written there by
-// `release:publish -- --local <dir>` first, then the bucket (Q16 part A's dry run).
+// `release:publish -- --local <dir>` first, then the bucket (the dry run).
 
 import { BOSS_LAYERS, createReleaseClient, ENEMY_BORDER, enemyKeyPaths, parseArtIndex, ReleaseSourceError, type ReleaseSource } from '@luismlorenzana/uma-data'
 import { resolve } from 'node:path'
@@ -90,7 +90,7 @@ async function main(): Promise<void> {
   }
   if (sprites.length > 0) console.log(`Sprite pages: ${pages} decoded, ${(pageBytes / 1024 / 1024).toFixed(2)} MB, every hash checked`)
 
-  // The enemies set and the enemy-keys family (Q16 part A), read like a game reads them. Counts only: no names.
+  // The enemies set and the enemy-keys family, read like a game reads them. Counts only: no names.
   const enemies = await client.enemies(manifest)
   if (enemies) {
     const count = (tier: string) => enemies.filter((enemy) => enemy.tier === tier).length
@@ -129,7 +129,7 @@ async function main(): Promise<void> {
   }
   if (keyIds.length > 0) console.log(`Enemy images: ${images} decoded, ${(imageBytes / 1024 / 1024).toFixed(2)} MB, every hash checked`)
 
-  // The dialogue-portraits family (uma-farm F75), read like a game reads it: every picture a WebP at its declared size.
+  // The dialogue-portraits family, read like a game reads it: every picture a WebP at its declared size.
   const portraitIds = Object.keys(art?.dialoguePortraits ?? {}).sort()
   let portraitImages = 0, portraitBytes = 0
   for (const key of portraitIds) {
@@ -161,7 +161,7 @@ async function main(): Promise<void> {
   }
   if (portraitIds.length > 0) console.log(`Dialogue portrait images: ${portraitImages} decoded, ${(portraitBytes / 1024 / 1024).toFixed(2)} MB, every hash checked`)
 
-  // The illustrations family (uma-farm F84), read like a game reads it: every scene an opaque WebP at its declared size.
+  // The illustrations family, read like a game reads it: every scene an opaque WebP at its declared size.
   const illustrationIds = Object.keys(art?.illustrations ?? {}).sort()
   let sceneImages = 0, sceneBytes = 0
   const checkedScenes = new Set<string>()

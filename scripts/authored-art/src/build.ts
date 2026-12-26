@@ -48,7 +48,7 @@ export async function render(master: Uint8Array, spec: Spec) {
 }
 export async function build(root = project, destination = resolve(root, 'packages/art')) {
   const config = JSON.parse(await readFile(resolve(root, 'assets/authored/ua8-config.json'), 'utf8')) as Config
-  if (config.schemaVersion !== 1 || config.assets.length !== 24) throw new Error('Expected 24 UA8 assets')
+  if (config.schemaVersion !== 1 || config.assets.length !== 24) throw new Error('Expected 24 assets')
   const records: unknown[] = []
   for (const family of ['held', 'emote'] as const) {
     const specs = config.assets.filter(s => s.family === family), cell = family === 'held' ? 128 : 64, columns = family === 'held' ? 4 : 8

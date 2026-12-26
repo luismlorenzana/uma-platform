@@ -1,10 +1,10 @@
-// The `enemies` set (uma-quest Q16 part A; docs/master-data.md#enemies): every unit on the owner's enemy boards, by a
+// The `enemies` set (docs/master-data.md#enemies): every unit on the owner's enemy boards, by a
 // numeric, opaque and stable id, with her franchise, her tier and her name. Optional in a release: an older release
 // has none, and a client that doesn't know the set ignores it. Names live only in master data's private release.
 
 import { fail, fields, id, oneOf, text, type Parser } from '../parse.js'
 
-/** The three enemy tiers (the enemy art review's EN1): the board group a unit is cast from. */
+/** The three enemy tiers: the board group a unit is cast from. */
 export const ENEMY_TIERS = ['regular', 'key', 'boss'] as const
 export type EnemyTier = (typeof ENEMY_TIERS)[number]
 

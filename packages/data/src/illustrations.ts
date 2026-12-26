@@ -1,4 +1,4 @@
-// The `illustrations` family (uma-farm F84; docs/sprites/illustrations.md): an Uma's full-screen
+// The `illustrations` family (docs/sprites/illustrations.md): an Uma's full-screen
 // scene illustrations as the owner approved them in a universe (Farm Life's "splash" art), each tied to a story moment.
 // One manifest a character, by character id, in the art index's `illustrations` map; every picture an opaque WebP at the
 // art's own size. Private: it shows franchise characters.

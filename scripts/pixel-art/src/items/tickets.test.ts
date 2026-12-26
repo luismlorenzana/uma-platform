@@ -5,10 +5,10 @@ import { decodePng, hash, savedAtlas } from '../testing/atlas.ts'
 import baseline from '../ui/legacy-2.6.0.json'
 import { speedTicketItem } from './tickets.ts'
 
-describe('A02 appended utility item', () => {
+describe('appended utility item', () => {
   it('keeps every published item position, metadata field and RGBA byte', () => {
     const { img, index } = savedAtlas('items'), old = baseline.items
-    expect([index.width, index.height, index.cell]).toEqual([320, 1248, 32]) // F83 appends the ranch row
+    expect([index.width, index.height, index.cell]).toEqual([320, 1248, 32]) // The ranch set appends the ranch row
     expect(Object.keys(index.frames)).toHaveLength(366)
     const retained = Object.fromEntries(Object.keys(old.frames).map(id => [id, index.frames[id]]))
     expect(hash(JSON.stringify(retained))).toBe(old.metadata)

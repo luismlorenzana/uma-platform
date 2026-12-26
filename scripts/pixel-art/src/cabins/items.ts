@@ -1,4 +1,4 @@
-// uma-cyberpunk's cabin items (its CY14; uma-platform CY14): the ids, names, slots, styles and colours the
+// uma-cyberpunk's cabin items: the ids, names, slots, styles and colours the
 // art is keyed by. Copied from uma-cyberpunk's packages/domain/src/cabins/items.ts at 891e50e (the request's commit);
 // only what the art needs, so a renamed piece keeps its id here as there. The game's comfort numbers stay in the game.
 

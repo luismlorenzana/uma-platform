@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "The Uma Platform app's site (P127): uma-kit's shell, Google sign-in and a tile for each sub-app.",
+  "description": "The Uma Platform app's site: uma-kit's shell, Google sign-in and a tile for each sub-app.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",

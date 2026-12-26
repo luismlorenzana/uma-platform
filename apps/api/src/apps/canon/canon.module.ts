@@ -1,4 +1,4 @@
-// Uma Canon's API (CN1), under /api/canon, behind the owner guard like every route: the canon's page list and one page
+// Uma Canon's API, under /api/canon, behind the owner guard like every route: the canon's page list and one page
 // at a time, read only. The canon is `canon/` in the app's bucket, sent from the owner's machine by
 // tools/canon-viewer/sync.mjs; the page's viewer is tools/canon-viewer/app, served at /canon-viewer/ and framed by /canon.
 // Run locally it reads a folder in the same layout (CANON_DIR), which `sync.mjs push --to <folder>` writes.
@@ -55,7 +55,7 @@ export class CanonController {
   @Header('Cache-Control', 'private, no-store')
   file(@Query('path') path: unknown) { return this.canon.file(path) }
 
-  /** A few numbers for the tile (AP4). */
+  /** A few numbers for the tile. */
   @Get('summary')
   @Header('Cache-Control', 'private, no-cache')
   summary() { return this.canon.summary() }

@@ -1,4 +1,4 @@
-// A02, Racer manual 11 §10.3: tiny account-bar marks and tier shields, distinct even without their palettes.
+// Tiny account-bar marks and tier shields, distinct even without their palettes.
 import { Mask, shadeDome } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'
 import { speedTicket } from '../ticket.ts'

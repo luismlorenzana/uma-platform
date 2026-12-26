@@ -6,7 +6,7 @@ import { packWorld, worldFrames } from './atlas.ts'
 import { checkWorldFrames } from './check.ts'
 import { BIOME_IDS } from './spec.ts'
 
-describe('H08 battle horizons', () => {
+describe('battle horizons', () => {
   it.each(BIOME_IDS)('%s: native dimensions, transparent sky, opaque ground foot, exact repeating edges and deterministic bytes', (biome) => {
     const img = backdrop(biome)
     expect([img.w, img.h]).toEqual([128, 48])

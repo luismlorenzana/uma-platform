@@ -1,4 +1,4 @@
-// A look scene (LK1): what a hero scene hands the look stage: its objects, its light and grade (the per-scene LUT, as
+// A look scene: what a hero scene hands the look stage: its objects, its light and grade (the per-scene LUT, as
 // parameters), its camera families, its switchable layers and its per-frame life.
 import type { Camera, Group, Mesh, Object3D } from 'three'
 import type { PostSettings } from './post.js'

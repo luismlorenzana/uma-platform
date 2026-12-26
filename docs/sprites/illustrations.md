@@ -2,8 +2,8 @@
 
 Outfit-specific identities can coexist with the original character since 1.10.0; see [identity keys and authoring aliases](character-art-identities.md).
 
-> **Historical F84 release, 2026-11-14: master data `e7cdecde7c15`, uma-data 1.8.0.** uma-farm's F84 opens its big
-> moments onto these. The first Uma is character 1068: her 9 Farm Life splash scenes, 1672 × 941. These assets belong
+> **First released 2026-11-14: master data `e7cdecde7c15`, uma-data 1.8.0.** A game opens its big moments onto
+> these. The first Uma is character 1068: her 9 Farm Life splash scenes, 1672 × 941. These assets belong
 > to the historical private master data release.
 > [Desktop page](previews/illustrations.html).
 
@@ -25,7 +25,7 @@ The moments, in story order: `meeting`, `beach`, `confession`, `confession-yes`,
 `wedding-night-end`, `night-in`, `companion` (`ILLUSTRATION_MOMENTS`). The parser accepts new names in the same form
 (lowercase words joined by hyphens), for moments and outfits, so a new one needs no uma-data release.
 
-Legacy event mapping in retained Farm releases:
+The event mapping in earlier Farm releases:
 
 | Moment | Outfit | Her scene |
 |---|---|---|
@@ -62,8 +62,7 @@ Legacy event mapping in retained Farm releases:
 2. Farm's standard splash authoring uses one `date-look-<outfit>` slot per fresh base from
    the [outfit-date scene set](../authoring/farm-life-splash-art/scene-set.json). The slot is both the scene ID and
    its moment. The packer requires a `sourceBaseSha256` that matches the same character's approved full-body base
-   marked `wardrobeRevision: "farm-outfit-dates-v1"`. The older event pictures stay with their retained editions.
-   Farm's game maps the older confession, swimsuit and wedding cues onto matching outfit-date paintings.
+   marked `wardrobeRevision: "farm-outfit-dates-v1"`.
 
    For other universes, each scene's moment comes from the universe's splash brief,
    [`docs/authoring/<universe>-splash-art/scene-set.json`](../authoring/farm-life-splash-art/scene-set.json): the
@@ -86,8 +85,8 @@ Legacy event mapping in retained Farm releases:
    reads it back; `--promote <version>` moves latest.
 
 Routine `pnpm art:release farm-life` publishes portraits and profile pictures and carries forward latest's illustration
-family. For the outfit-date edition, pack the illustrations into its working release, verify the new slot and fallback
-coverage, and use the existing Farm edition candidate and promotion steps. Use the
+family. For the outfit dates, pack the illustrations into a working release, verify the new slot and fallback coverage,
+and use the candidate and promotion steps above. Use the
 [Farm outfit-date packet](../authoring/farm-life-splash-art/README.md) to prepare each local set.
 
 ### Farm duo night illustrations

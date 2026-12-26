@@ -9,28 +9,23 @@ owns its own design docs for everything else. The order of work is in the [roadm
 | Repo | Role | Owns |
 |---|---|---|
 | `uma-platform` | Shared foundation | Master data pipeline and releases, shared packages, original art, the story canon ([canon](canon/README.md)), the Uma Platform app, this cross-game plan |
-| `uma-racer` | Game, dormant | Racing, training, cards, collection, Farm |
-| `uma-rpg` | Game, dormant | Party battles and chapter maps, its own farm, loop and goals |
-| `uma-puzzle` | Game, dormant | Puzzle battles (never started) |
-| `uma-quest` | Game | Uma Quest: Elarion, a sword-and-sorcery party RPG ([game](https://github.com/luismlorenzana/uma-quest/blob/main/docs/game.md)) |
-| `uma-farm` | Game | Uma Farm: Lanternwell, a city life sim with magical-girl battles ([mechanics](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md)) |
-| `uma-cyberpunk` | Game | Uma Cyberpunk: the Homestretch, ship life and tactical battles ([edition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md)) |
+| `uma-farm` | Game | Uma Farm: a city life sim with magical-girl battles ([its battle spec](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md)) |
+| `uma-quest` | Game | Uma Quest: a sword-and-sorcery party RPG ([its battle spec](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md)) |
+| `uma-cyberpunk` | Game | Uma Cyberpunk: ship life and tactical battles ([its battle spec](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md)) |
 | `uma-story-authoring` | Retired | Its books moved to the story home, `uma-story` beside the repos and `gs://uma-platform-content/uma-story/` ([guide](ecosystem/story-authoring.md)) |
 | `uma-art-authoring` | Authoring | The Art Gallery and publisher, and the private art in its git-ignored `content/` ([guide](ecosystem/art-authoring.md)) |
 
-All are under `github.com/luismlorenzana`. uma-farm, uma-cyberpunk, uma-story-authoring and
-uma-art-authoring are public, with no original-game content, story text or character art in git. uma-platform, uma-quest,
-uma-rpg, uma-racer and uma-puzzle are private; uma-platform holds the story canon and stays private. Everything is
-personal and never distributed.
+All are under `github.com/luismlorenzana`. uma-platform, uma-farm, uma-cyberpunk, uma-story-authoring and
+uma-art-authoring are public, with no original-game content, canon, story text or character art in git. uma-quest is
+private. Everything is personal and never distributed.
 
 **Each game stands alone**: its own save format, game rules, game-only content, docs, decisions and release
-cycle, and its own GCP/Firebase project, except that uma-quest and uma-farm share uma-rpg's project with every piece
-of their own, and uma-cyberpunk joins them from its CY2. Games never import from each other and never read each other's saves. The one shared economy is
-uma-farm's one-way parcels, capped by each receiving game.
-New games start with fresh saves; nothing carries over from uma-racer.
+cycle. The three share one Google Cloud project, `uma-rpg`, with every piece of their own. Games never import from each
+other and never read each other's saves; what they share is one small cross-game record
+([the packet](https://github.com/luismlorenzana/uma-platform/issues/285)). Every game starts with fresh saves.
 
 uma-platform also runs **the Uma Platform app** ([design](platform-app/README.md)): one signed-in site for the
-platform's own tools, in uma-rpg's project with every piece its own, like the games. It reads master data and what the
+platform's own tools, in the `uma-rpg` project with every piece its own, like the games. It reads master data and what the
 games publish, and writes only to its own bucket.
 
 Character Art uses `character-art/<universe>/<group>/<soul-id>/<category>` for the canon roster. The five neutral
@@ -59,17 +54,8 @@ The shared data package defines schemas and release readers. [Original authoring
 | Career objectives | `ura-objectives` | Per character |
 | Art | Catalog previews | Icons, portraits, and other reference media |
 
-**Not master data.** Each game owns its interpretations and authored overlays:
-
-| Game | Owns |
-|---|---|
-| uma-racer | Flair overlay, card-focus overrides, Spark Rival rosters, release eras as tiers, card effects mapped to its training model |
-| uma-rpg | Chapters, class catalog, the legacy guest catalog enemy art |
-| uma-puzzle | Cast, catalog, monster atlases |
-
-**Rule: master data stays neutral.** A field that only makes sense inside one game's rules belongs in that game's
-adapter (§2.4). uma-racer's current normalizers import racer types (`UmaTemplate`, `eraOf`, `sourceCardEffect`), so
-Phase 0 replaces them with neutral master types instead of moving them as they are.
+**Rule: master data stays neutral.** Each game owns its interpretations and authored overlays, and a field that only
+makes sense inside one game's rules belongs in that game's adapter (§2.4).
 
 ### 2.2 Pipeline and releases
 
@@ -83,7 +69,7 @@ enemy boards + approved keys ─ pnpm enemies:pack ▶ enemies, enemy-keys  ─�
 - **Original-game content never goes in git or on a public host** (the owner-written story canon in `docs/canon` is not
   original-game content). Packs, images and caches live only in the
   gitignored `/content/` folder locally and in the private bucket in production. Test fixtures are small and synthetic.
-- A release is a **content-addressed manifest**, as in uma-racer today: every file is named by its hash, the manifest
+- A release is a **content-addressed manifest**: every file is named by its hash, the manifest
   lists them, files upload before the manifest, and old files are kept.
 - Bucket layout (final; every set and field is in [master-data.md](master-data.md)):
 
@@ -98,7 +84,7 @@ enemy boards + approved keys ─ pnpm enemies:pack ▶ enemies, enemy-keys  ─�
   Files and manifests are never overwritten or deleted; moving the channel is the only replace. The release client in
   `uma-data` reads channel → manifest → files and checks every hash.
 - Each game's API service account gets **read-only** access to the bucket. Games serve master data to their web app
-  through their own logged-in API, exactly as uma-racer's `/api/content/*` does now.
+  through their own logged-in API.
 
 ### 2.3 Versioning: import once, available everywhere
 
@@ -117,7 +103,7 @@ enemy boards + approved keys ─ pnpm enemies:pack ▶ enemies, enemy-keys  ─�
 - Saves store IDs plus the game's own progress, never copies of master records. A save stays valid when a release
   corrects a record.
 - Each game has **one adapter module** that turns master records into its own shapes. Uma levels, classes, stats and
-  unlocks are per game: leveling an Uma in uma-rpg changes nothing in uma-racer.
+  unlocks are per game: leveling an Uma in one game changes nothing in another.
 - Games handle IDs they don't know (new release, old client) and IDs that vanish (record removed) without crashing.
 
 ## 3. Shared code
@@ -167,7 +153,7 @@ What two games need alike is built once, here. No shared package is created befo
 
 ## 4. Game baseline
 
-New games start from the uma-racer stack, which already runs well on the owner's iPhone.
+Every game is built on one stack, which runs well on the owner's iPhone.
 
 | Layer | Choice |
 |---|---|
@@ -175,12 +161,12 @@ New games start from the uma-racer stack, which already runs well on the owner's
 | Web | React 19, Vite, Tailwind 4, Motion (`LazyMotion strict`), Zustand + Dexie, TanStack Query for network data only, PWA |
 | Canvas scenes | **three.js**, through uma-stage |
 | API | NestJS on Cloud Run: `AuthGuard` (Firebase token + owner allowlist), save and sync, content proxy |
-| Hosting | Firebase Hosting (classic), one Firebase/GCP project per game; uma-quest and uma-farm in uma-rpg's, isolated |
+| Hosting | Firebase Hosting, one site a game, in the `uma-rpg` project, isolated |
 | Deploy | GitHub Actions with keyless Workload Identity Federation |
 
-Rules that carry over from uma-racer (`docs/research/game-web-tech.md` there):
+Rules every game keeps:
 
-- Mobile first at 390×844 portrait: 44 pt touch targets and safe-area padding.
+- Mobile first, in landscape at 844×390: 44 pt touch targets and safe-area padding.
 - Main JS ≤ 180 KB gzip. Engines, Firebase and scenes are lazy-loaded.
 - One canvas engine alive at a time, destroyed when its screen closes and paused when hidden.
 - Game rules are pure and tested. Scenes only play back the events the rules produce.
@@ -201,14 +187,14 @@ Rules that carry over from uma-racer (`docs/research/game-web-tech.md` there):
   published only in the master-data release's `outfit-sprites` family ([the pipeline](sprites/pipeline.md)). Their
   props and emote bubbles are original, so they're uma-art. Original art never contains copied game art.
 
-## 6. Infrastructure (set up in Phase 0, runbook in `infra/README.md`)
+## 6. Infrastructure (runbook in `infra/README.md`)
 
 | Thing | Value |
 |---|---|
 | GCP project | `uma-platform-lm` (`uma-platform` was taken) |
 | Bucket | `gs://uma-platform-master-data`: private, `us-central1`, uniform access, public access prevention on |
 | Authoring backup | `gs://uma-platform-authoring`: private, `us-central1`, uniform access, public access prevention, object versioning and default seven-day soft delete; owner approved 2026-11-08. No game service accounts granted access. Rebuildable model/binary/dependency caches excluded |
-| Read access | Each game's Cloud Run service account: `roles/storage.objectViewer` on the bucket. Planned: `quest-api-runtime` and `farm-api-runtime` (project `uma-rpg`), granted by their Q2 and F2; `platform-api-runtime`, the Uma Platform app's, granted by SH2 |
+| Read access | Each game's Cloud Run service account: `roles/storage.objectViewer` on the bucket, granted when its API is made; `platform-api-runtime`, the Uma Platform app's, has it |
 | Publishing | From the owner's machine, with gcloud scoped by environment variables |
 | The Uma Platform app | In project `uma-rpg`: site `uma-platform`, Cloud Run `platform-api`, bucket `gs://uma-platform-content`; `platform-api-runtime` reads the master bucket, and uma-quest's `traveler-keys/` under an IAM condition ([infrastructure](platform-app/infrastructure.md)) |
 

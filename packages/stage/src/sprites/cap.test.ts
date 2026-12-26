@@ -1,11 +1,11 @@
-// ST2's cap on live sprite sets (uma-farm F57's ask 11, FR13): at most 8, nearest the camera's centre, stable.
+// The cap on live sprite sets: at most 8, nearest the camera's centre, stable.
 import { describe, expect, it } from 'vitest'
 import { LIVE_SETS, liveSets, type SetCandidate } from './cap.js'
 
 const fig = (id: string, set: string | null, z: number, x = 4.5): SetCandidate => ({ id, set, x, z })
 const row = (n: number, from = 0) => Array.from({ length: n }, (_, i) => fig(`u${i + from}`, `s${i + from}`, 10 + i + from))
 
-describe('live sprite sets (F57 ask 11)', () => {
+describe('live sprite sets', () => {
   it('keeps at most 8 sets live, nearest the centre first', () => {
     expect(LIVE_SETS).toBe(8)
     const live = liveSets(row(12), { x: 4.5, z: 10 })

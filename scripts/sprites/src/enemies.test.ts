@@ -1,4 +1,4 @@
-// `pnpm enemies:pack` (Q16 part A) on synthetic boards and the code-drawn test enemy: no unit of the real boards here.
+// `pnpm enemies:pack` on synthetic boards and the code-drawn test enemy: no unit of the real boards here.
 import { FIXTURE_ENEMY_ID } from '@uma-platform/data-pipeline/enemy-fixture'
 import { encodePng, decodeRgba } from '@uma-platform/data-pipeline/enemy-images'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'

@@ -84,12 +84,12 @@ Each is a folder junction. Never delete one while a reader still looks there.
 |---|---|---|
 | `uma-platform/content` | `U:/workspace/uma-platform/content` | Private content sits on the U: drive |
 | `uma-art-authoring/content` | `U:/workspace/uma-art-authoring/content` | Private art sits on the U: drive |
-| `uma-story/books/canon` | `uma-platform/docs/canon` | Every gate, packet and pointer that names content/canon or canon/ keeps working (UC59) |
+| `uma-story/books/canon` | `uma-platform/docs/canon` | Every gate, packet and pointer that names content/canon or canon/ keeps working |
 | `uma-story/books/ranker-handoff` | `uma-story-authoring/content/ranker-handoff` | The books' gates find their root beside it; never synced, never opened |
 | `uma-story-authoring/content/farm` | `uma-story/books/farm` | Old paths in a gate or a packet still land on the one copy |
 | `uma-story-authoring/content/quest` | `uma-story/books/quest` | Old paths in a gate or a packet still land on the one copy |
 | `uma-story-authoring/content/cyberpunk` | `uma-story/books/cyberpunk` | Old paths in a gate or a packet still land on the one copy |
-| `uma-farm/content/story-authoring` | `uma-story/books/farm` | The game's session opens its book and canon from its own repo (UC51) |
+| `uma-farm/content/story-authoring` | `uma-story/books/farm` | The game's session opens its book and canon from its own repo |
 | `uma-quest/content/story-authoring` | `uma-story/books/quest` | As above, for Quest |
 | `uma-cyberpunk/content/story-authoring` | `uma-story/books/cyberpunk` | As above, for Cyberpunk |
 

@@ -1,4 +1,4 @@
-// `pnpm look:upload` (LK1): the pack (content/authoring/look/pack/, from `pnpm look:pack`) to the platform app's
+// `pnpm look:upload`: the pack (content/authoring/look/pack/, from `pnpm look:pack`) to the platform app's
 // private bucket under `look/pack/`, where the Look sub-app's signed-in route reads it for the phone test. Mirrors the
 // folder (an old kit is removed). gcloud is scoped to the owner's default configuration and the games' project; never
 // `config set`.

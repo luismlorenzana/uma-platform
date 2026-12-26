@@ -1,4 +1,4 @@
-// The code-drawn kits' scene captures (Q32, Q33): uma-stage's StageEngine draws uma-quest's test room or test town from
+// The code-drawn kits' scene captures: uma-stage's StageEngine draws uma-quest's test room or test town from
 // each kit; each capture is POSTed back here and written into assets/authored/<kit>/review/. Local only
 // (`pnpm --filter @uma-platform/kit-art review:scenes`).
 import { writeFileSync } from 'node:fs'

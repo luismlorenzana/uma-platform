@@ -1,4 +1,4 @@
-// The guard both game APIs ran, written once (uma-platform SD1): a Firebase ID token whose email is the owner's. A
+// The guard both game APIs ran, written once: a Firebase ID token whose email is the owner's. A
 // missing or invalid token is 401; a valid token for anyone else is 403. `mode: 'disabled'` lets every request in as
 // `local-dev` without calling Firebase. `@Public()` routes skip it.
 import { ForbiddenException, Inject, Injectable, UnauthorizedException, type CanActivate, type ExecutionContext } from '@nestjs/common'

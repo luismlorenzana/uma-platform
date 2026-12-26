@@ -1,4 +1,4 @@
-// The band stage (uma-platform ST2; uma-farm F57's asks 7–12): a stage the game drives, beside uma-quest's `StageEngine`.
+// The band stage: a stage the game drives, beside uma-quest's `StageEngine`.
 // It draws a farm design from a `farm` kit, pans up and down on the band camera, answers taps with what's under them,
 // moves figures (sprites, or standees for outfits with no set) along the paths by grid path-finding, keeps at most 8
 // sprite sets live, and takes a live grade per scene. three.js, loaded on demand with the stage; one engine alive at once.
@@ -42,23 +42,23 @@ export interface BandFigure {
 }
 export interface BandStageOptions {
   saver: boolean
-  /** Live sprite sets at once (FR13): 8. */
+  /** Live sprite sets at once: 8. */
   cap?: number
   /** A band's depth in tiles: 4. */
   band?: number
-  /** ST3: `'width'` scales the camera down so the design's width fills a narrower canvas (a 2× phone); never up. */
+  /** `'width'` scales the camera down so the design's width fills a narrower canvas (a 2× phone); never up. */
   fit?: 'none' | 'width'
-  /** ST3: buildings and blocking props fade while they cover a figure, a marker of the named kinds or a bubble's anchor. */
+  /** Buildings and blocking props fade while they cover a figure, a marker of the named kinds or a bubble's anchor. */
   fade?: FadeOptions | boolean
   onFirstFrame?: () => void
   /**
-   * ST4: called once each time the stage comes to rest (the camera, every walk, every fade and the grade still), after a
+   * Called once each time the stage comes to rest (the camera, every walk, every fade and the grade still), after a
    * frame of that rest is drawn: the saver's pacing never skips it. A change made at rest (a figure placed, a rebuild, a
    * set going live) counts as motion, so it settles again once drawn. Idle loops (breathing, blinks) don't count.
    */
   onSettled?: () => void
 }
-/** How `setWorld` treats what's already on the stage (ST4). Without them, the camera goes back to the top and every walk stops. */
+/** How `setWorld` treats what's already on the stage. Without them, the camera goes back to the top and every walk stops. */
 export interface BandWorldOptions {
   /** Keep the camera where it is (held inside the new farm's range), as a rebuild of the same farm should. */
   keepCamera?: boolean
@@ -71,7 +71,7 @@ export interface BandWorldOptions {
 export interface BandDebug {
   centre: number
   settled: boolean
-  /** ST6 adds `action`, what her sprite plays (null for a standee), and `emote`, the one-off playing (or null). */
+  /** Since 0.5.0, `action`, what her sprite plays (null for a standee), and `emote`, the one-off playing (or null). */
   figures: { id: string; x: number; z: number; sprite: boolean; moving: boolean; action: string | null; emote: string | null }[]
   liveSets: string[]
   grade: StageGrade
@@ -105,7 +105,7 @@ interface Live {
   actor: SpriteActor | null
   path: Spot[]
   done: ((arrived: boolean) => void) | null
-  /** A one-off action playing (ST6): its name, how long it's played, one pass of a looping one, and who's waiting. */
+  /** A one-off action playing: its name, how long it's played, one pass of a looping one, and who's waiting. */
   emote: { name: string; ms: number; cycle: number; done: (played: boolean) => void } | null
 }
 
@@ -181,7 +181,7 @@ export class BandStage {
 
   /**
    * Builds a farm from its design and kit (refused, with what's wrong, when the kit can't build it). Figures stay, on their
-   * tiles; `options` (ST4) keeps the camera and the walks that still stand.
+   * tiles; `options` keeps the camera and the walks that still stand.
    */
   setWorld(design: FarmDesign, kit: LoadedKit, options: BandWorldOptions = {}): FarmWorld {
     const problems = farmProblems(design, kit.kit)
@@ -211,7 +211,7 @@ export class BandStage {
     for (const f of this.figures.values()) {
       const here = { x: Math.floor(f.x), z: Math.floor(f.z) }
       if (options.keepWalks && f.path.length && pathStands(built.grid, here, f.path.map((p) => ({ x: Math.floor(p.x), z: Math.floor(p.z) })))) continue
-      // A one-off (ST6) carries on through a rebuild that keeps walks while her tile still stands; any other is cut.
+      // A one-off carries on through a rebuild that keeps walks while her tile still stands; any other is cut.
       if (!(options.keepWalks && f.emote && pathStands(built.grid, here, []))) this.endEmote(f, false)
       this.stopWalk(f, false)
       this.placeAt(f, here)
@@ -242,7 +242,7 @@ export class BandStage {
   }
 
   /**
-   * Which figures the fade keeps in view from now on (ST4): these ids, or any test (`(f) => ready.has(f.id)`). Every figure
+   * Which figures the fade keeps in view from now on: these ids, or any test (`(f) => ready.has(f.id)`). Every figure
    * counts until this is called, so a figure that doesn't count leaves the roof in front of her whole.
    */
   setFadeFigures(which: FadeFigures): void {
@@ -250,7 +250,7 @@ export class BandStage {
     this.settle.wake()
   }
 
-  /** Fit-to-width (ST3): the camera's scale for the canvas and the design, its frustum, the band's view, and the kit's
+  /** Fit-to-width: the camera's scale for the canvas and the design, its frustum, the band's view, and the kit's
    * mipmaps (on only while scaled, so one texel a pixel stays crisp). */
   private applyScale(): void {
     const w = this.world?.built.w ?? 0
@@ -352,7 +352,7 @@ export class BandStage {
     this.settle.wake()
   }
 
-  /** Puts a figure on a tile at once (the farm's counts never wait on a walk, FR14). */
+  /** Puts a figure on a tile at once (the farm's counts never wait on a walk). */
   placeFigure(id: string, tile: Tile, facing?: Facing): void {
     const f = this.figures.get(id)
     if (!f) return
@@ -390,7 +390,7 @@ export class BandStage {
   }
 
   /**
-   * Plays one action once on a figure (ST6): a `nod`, an emote. Only a sprite figure standing still can: it resolves false,
+   * Plays one action once on a figure: a `nod`, an emote. Only a sprite figure standing still can: it resolves false,
    * with nothing played, for a standee or a set not live yet, an action her set lacks, a figure walking, or an unknown id.
    * It resolves true when the action ends (one pass of a looping one), and she goes back to her stance and facing. A walk,
    * `placeFigure`, `removeFigure`, a new set, or a rebuild that doesn't keep her cuts it short (false). A new one replaces
@@ -437,7 +437,7 @@ export class BandStage {
     f.standee.group.visible = f.standee.shadowMesh.visible = true
   }
 
-  /** The cap (FR13): the sets of figures in view, nearest the camera's centre first, at most `cap` live. */
+  /** The cap: the sets of figures in view, nearest the camera's centre first, at most `cap` live. */
   private weighCap(): void {
     const top = this.band.top, depth = viewDepthOf(this.device.height / this.scale)
     const inView = [...this.figures.values()].filter((f) => f.z >= top - 2 && f.z <= top + depth + 1)
@@ -483,7 +483,7 @@ export class BandStage {
 
   // --- The loop ----------------------------------------------------------------------------------------------------------
 
-  /** Battery saver (DN27): 30 fps and no tilt-shift or bloom. */
+  /** Battery saver: 30 fps and no tilt-shift or bloom. */
   setSaver(saver: boolean): void { this.saver = saver; this.pacer.setFps(saver ? SAVER_FPS : null) }
   private effectsOn(): Effects | null {
     if (this.saver) return null
@@ -502,7 +502,7 @@ export class BandStage {
       const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000))
       this.last = now
       this.update(dt)
-      // The pacer may skip a frame, but never the one the stage comes to rest on when the game listens for it (ST4).
+      // The pacer may skip a frame, but never the one the stage comes to rest on when the game listens for it.
       if (this.pacer.shouldDraw(now) || this.settling) this.draw(now)
     }
     this.raf = requestAnimationFrame(tick)
@@ -511,7 +511,7 @@ export class BandStage {
   /** Runs one frame by hand (a hidden preview pane runs no animation frames). */
   step(dt = 1 / 30): void { this.update(dt); this.draw(performance.now()) }
 
-  /** Stops the loop. `{ draw: true }` (ST4) first draws the stage as it is now, so a paced loop never stops on an undrawn frame. */
+  /** Stops the loop. `{ draw: true }` first draws the stage as it is now, so a paced loop never stops on an undrawn frame. */
   stop(options: { draw?: boolean } = {}): void {
     if (this.raf) cancelAnimationFrame(this.raf)
     this.raf = 0
@@ -519,7 +519,7 @@ export class BandStage {
     this.recorder.pause()
   }
 
-  /** Whether nothing moved on the last frame (ST4): the camera, every walk, every fade and the grade still. */
+  /** Whether nothing moved on the last frame: the camera, every walk, every fade and the grade still. */
   get atRest(): boolean { return this.resting }
 
   private update(dt: number): void {
@@ -565,10 +565,10 @@ export class BandStage {
     if (this.settle.update(busy) && this.onSettled) this.settling = true
   }
 
-  /** A figure as the fade's figure test sees her (ST4). */
+  /** A figure as the fade's figure test sees her. */
   private fadeFigure(f: Live): FadeFigure { return { id: f.spec.id, tile: { x: Math.floor(f.x), z: Math.floor(f.z) }, moving: f.moving } }
 
-  /** The fade (ST3): each part covering a target eases toward the fade's opacity, the rest back to full. True while any eases. */
+  /** The fade: each part covering a target eases toward the fade's opacity, the rest back to full. True while any eases. */
   private stepFades(dt: number): boolean {
     const fade = this.occlusion, world = this.world
     if (!fade || !world || !world.parts.size) return false
@@ -592,7 +592,7 @@ export class BandStage {
         const m = mesh.material as MeshLambertMaterial
         m.opacity = part.alpha
         // A material first drawn opaque has a shader that writes alpha 1 whatever its opacity: switching it to transparent
-        // needs a new program (ST4's fix: before it, a part opaque on its first frame never visibly faded).
+        // needs a new program (before this, a part opaque on its first frame never visibly faded).
         if (m.transparent !== faded) { m.transparent = faded; m.needsUpdate = true }
         m.depthWrite = !faded
         // The kit's cut-out edge, scaled with the fade so a faded texel isn't cut away.

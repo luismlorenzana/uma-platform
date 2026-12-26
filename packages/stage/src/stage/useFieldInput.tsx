@@ -1,4 +1,4 @@
-// The field's controls (Q4, DN26, SL17), shared by the town and the dungeon: the floating stick on the left half, and the
+// The field's controls, shared by the town and the dungeon: the floating stick on the left half, and the
 // keyboard on a desktop (arrows or WASD, Shift to dash, E or Enter to interact, Escape for the menu). Moving by hand
 // calls `onManual` (a run's Auto-explore stops).
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type RefObject } from 'react'

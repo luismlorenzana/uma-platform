@@ -1,10 +1,10 @@
-// ST2's review page (uma-stage 0.2.0): a portrait stand-in farm band on the band stage, built from the stand-in `farm`
-// kit, as uma-farm's F57 asks to see it: a building from sets, a mounted piece, a two-column door, a tap that picks a slot,
-// a standee walking a path, and a second season's grade. ST3 (0.3.0) adds fit-to-width (all 9 tiles on a 2× phone) and
-// the occluder fade (a roof in front of a figure or a slot fades). ST4 (0.4.0) adds a figure that doesn't count for the
+// The review page (uma-stage 0.2.0): a portrait stand-in farm band on the band stage, built from the stand-in `farm`
+// kit, as uma-farm asked to see it: a building from sets, a mounted piece, a two-column door, a tap that picks a slot,
+// a standee walking a path, and a second season's grade. 0.3.0 adds fit-to-width (all 9 tiles on a 2× phone) and
+// the occluder fade (a roof in front of a figure or a slot fades). 0.4.0 adds a figure that doesn't count for the
 // fade (the idler behind the second house leaves its roof whole), a rebuild that keeps the camera and a walk, and the stage
-// saying when it's at rest. ST6 (0.5.0) has the two workers nod now and then (`emote`), every 4–7 s seeded by their ids,
-// none with reduced motion, as uma-farm's F12 plays it; the stage rests between nods. Built into docs/stage/previews/farm-band.html by
+// saying when it's at rest. 0.5.0 has the two workers nod now and then (`emote`), every 4–7 s seeded by their ids,
+// none with reduced motion, as uma-farm plays it; the stage rests between nods. Built into docs/stage/previews/farm-band.html by
 // `pnpm --filter @luismlorenzana/uma-stage review`. No Uma art: the sprites are the stand-ins, the faces plain drawings.
 import { StrictMode, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -18,7 +18,7 @@ import type { FarmDesign } from '../../src/formats/index.js'
 import { SAMPLE_FARM } from '../../src/world/farmSample.js'
 import { standInFarmKit } from '../../src/world/standInFarm.js'
 
-/** A stand-in set with a `nod` (ST6): its one pose dipping four texels and back, 120 ms a frame. */
+/** A stand-in set with a `nod`: its one pose dipping four texels and back, 120 ms a frame. */
 function nodding(index: number) {
   const src = standInSet(index), pose = src.set.actions.idle!.frames[0]!
   src.set.actions.nod = { loop: false, events: {}, frames: [0, 3, 6, 6, 3, 0].map((dy) => ({ ...pose, ms: 120, dy })) }
@@ -30,11 +30,11 @@ function nodWaits(id: string): () => number {
   return () => { seed = (Math.imul(seed, 1_664_525) + 1_013_904_223) >>> 0; return 4000 + (seed / 2 ** 32) * 3000 }
 }
 
-/** The sample farm with its first crop grown or not: what a rebuild changes (ST4). */
+/** The sample farm with its first crop grown or not: what a rebuild changes. */
 const grown = (on: boolean): FarmDesign => ({ ...SAMPLE_FARM,
   props: (SAMPLE_FARM.props ?? []).map((p) => (p.x === 0 && p.z === 0 ? { ...p, name: on ? 'crop-growing' : 'crop-sprout' } : p)) })
 
-/** The seasons as light (KF10): the farm's own values are uma-farm's; these only show the stage taking them. */
+/** The seasons as light: the farm's own values are uma-farm's; these only show the stage taking them. */
 const GRADES: Record<string, StageGrade> = {
   Spring: { sky: '#e8f4ff', ground: '#4a5a30', skyLight: 1.5, sun: '#fff6e0', sunLight: 1.35, tint: '#ffffff', background: '#9fd3ee', lamps: 0 },
   Autumn: { sky: '#ffe0b4', ground: '#5a3a20', skyLight: 1.25, sun: '#ffac62', sunLight: 1.6, tint: '#ffe2c2', background: '#e2a46e', lamps: 0.25 },
@@ -92,9 +92,9 @@ function FarmBand({ layout }: { layout: StageLayout }) {
     s.addFigure({ id: 'worker-1', tile: { x: 1, z: 22 }, set: 'stand-in-0', loadSet: async () => nodding(0), face: null })
     s.addFigure({ id: 'worker-2', tile: { x: 4, z: 18 }, set: 'stand-in-1', loadSet: async () => nodding(1), face: null })
     s.addFigure({ id: 'helper', tile: { x: 7, z: 18 }, set: null, face: plainFace('#c0503a', '#9fd8b0') })
-    // Behind the Sawmill's roof: it fades so she shows through (ST3).
+    // Behind the Sawmill's roof: it fades so she shows through.
     s.addFigure({ id: 'miller', tile: { x: 4, z: 2 }, set: 'stand-in-2', loadSet: async () => standInSet(2), face: null })
-    // Behind the second house, but she doesn't count for the fade (ST4): its roof stays whole.
+    // Behind the second house, but she doesn't count for the fade: its roof stays whole.
     s.addFigure({ id: 'idler', tile: { x: 7, z: 15 }, set: null, face: plainFace('#3a8a5a', '#f2e6d0') })
     s.setFadeFigures((f) => f.id !== 'idler')
     s.scrollTo(SAMPLE_FARM.cells.length, true)
@@ -107,7 +107,7 @@ function FarmBand({ layout }: { layout: StageLayout }) {
     }
     follow()
     ;(window as unknown as { __band: BandStage }).__band = s
-    // ST6: each worker nods every 4–7 s (seeded by her id), none with reduced motion; the game owns the timing.
+    // Each worker nods every 4–7 s (seeded by her id), none with reduced motion; the game owns the timing.
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     const timers: number[] = []
     if (!reduced) for (const id of ['worker-1', 'worker-2']) {
@@ -136,7 +136,7 @@ function FarmBand({ layout }: { layout: StageLayout }) {
       void s.walkTo('walker', { x: to.x, z: to.z }).then((arrived) => { if (arrived) setDone((d) => ({ ...d, walk: true })) })
     }
   }
-  /** A rebuild mid-walk (a crop grows): the camera and the walk stay (ST4). */
+  /** A rebuild mid-walk (a crop grows): the camera and the walk stay. */
   const rebuild = () => {
     const s = stage.current
     if (!s) return
@@ -154,9 +154,9 @@ function FarmBand({ layout }: { layout: StageLayout }) {
     ['A building from sets', true], ['A mounted piece (sails, chimneys, boxes)', true], ['A two-column door (Barn, Warehouse)', true],
     ['A tap that picks a slot', done.tap], ['A standee walking a path', done.walk], ["A second season's grade", done.grade],
     ['All 9 tiles across (fit-to-width)', true], ['A roof fades over a figure behind it', true],
-    ["A roof stays whole over a figure who doesn't count (ST4)", !idlerCounts], ['A rebuild keeps the camera and a walk (ST4)', done.kept],
-    [`The stage says when it's at rest (ST4): ${rests}`, rests > 0],
-    [`Workers nod now and then (ST6): ${nods.played}`, nods.played > 0], [`…and the stage rests between nods (ST6): ${nods.restedAfter}`, nods.restedAfter > 0],
+    ["A roof stays whole over a figure who doesn't count", !idlerCounts], ['A rebuild keeps the camera and a walk', done.kept],
+    [`The stage says when it's at rest: ${rests}`, rests > 0],
+    [`Workers nod now and then: ${nods.played}`, nods.played > 0], [`…and the stage rests between nods: ${nods.restedAfter}`, nods.restedAfter > 0],
   ]
   return (
     <div style={{ position: 'absolute', inset: 0 }}>

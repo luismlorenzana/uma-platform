@@ -1,7 +1,7 @@
-// Facings in the field (CR4, CR10; Q6): front, back and right walk with the field set; standing shows the turnaround still
+// Facings in the field: front, back and right walk with the field set; standing shows the turnaround still
 // for the facing. Left: a set's own `walk-left` and `run-left` when it has them (requested from uma-platform after the
 // owner's 2026-11-08 feedback), standing on the left turnaround still; until then the battle set's `walk`, `run`
-// and `idle`, as format.md §7.2 has it. Nothing is mirrored (DN25).
+// and `idle`, as format.md §7.2 has it. Nothing is mirrored.
 export type Facing = 'left' | 'right' | 'front' | 'back'
 
 /** The facing a move gives, by its larger axis; stage up (−y) walks into the scene, away from the camera. */

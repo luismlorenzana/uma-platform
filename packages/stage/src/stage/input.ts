@@ -1,5 +1,5 @@
-// The controls (DN26; Q4): a floating stick on the stage's left half, Interact and Dash on the right, and the keyboard on a
-// desktop (SL17). Pure: a stick's vector from where the thumb landed and where it is, and the keys' vector.
+// The controls: a floating stick on the stage's left half, Interact and Dash on the right, and the keyboard on a
+// desktop. Pure: a stick's vector from where the thumb landed and where it is, and the keys' vector.
 import type { Point } from './turn.js'
 
 /** Full speed at 40 pt from where the thumb landed; nothing inside 6 pt. */

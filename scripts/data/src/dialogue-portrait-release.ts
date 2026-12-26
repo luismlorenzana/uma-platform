@@ -1,4 +1,4 @@
-// Writes the `dialogue-portraits` family into the local release (`pnpm portraits:pack`, uma-farm F75;
+// Writes the `dialogue-portraits` family into the local release (`pnpm portraits:pack`;
 // docs/sprites/dialogue-portraits.md): per character her bases and faces (lossless WebP), each base's profile picture
 // (lossy WebP) and one manifest naming them,
 // by character id. The art index gains a `dialoguePortraits` map; every other file and index entry is kept as it is.

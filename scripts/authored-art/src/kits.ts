@@ -1,4 +1,4 @@
-// Original authored kit masters → fixed-density frames → a padded atlas (Q7/Q15, kit spec §2–5).
+// Original authored kit masters → fixed-density frames → a padded atlas (kit spec §2–5).
 import { createHash } from 'node:crypto'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'

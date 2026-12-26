@@ -1,4 +1,4 @@
-// Single file (DN24; Q6): the followers walk in the leader's steps, each a fixed distance behind her along her path, and
+// Single file: the followers walk in the leader's steps, each a fixed distance behind her along her path, and
 // stop when she stops. Pure: the leader's path as points with distances, read back at any distance behind.
 
 export interface Point2 { x: number; z: number }

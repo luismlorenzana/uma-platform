@@ -1,10 +1,10 @@
-// The band camera and the tap-or-pan gesture (uma-platform ST2; uma-farm F57's asks 7 and 8, FR6). The farm's camera
+// The band camera and the tap-or-pan gesture. The farm's camera
 // pans only up and down: a drag moves it with the finger, a flick glides it and it settles with the top of the view on a
 // band (4 tiles: a row of plots and its path), no zoom and no sideways pan. The engine snaps it to the device pixel grid
 // as it does uma-quest's follow camera. Pure: the game or the stage feeds it pointer moves and frame times.
 import { CAMERA_PITCH, follow, TEXELS_PER_UNIT } from './camera.js'
 
-/** A band's depth in tiles (kit-farm KF2). */
+/** A band's depth in tiles. */
 export const BAND_TILES = 4
 /** How far beyond the farm's back and front edges the view may go, in tiles (what stands on the back row rises above it). */
 export const BAND_OVERSCAN = { top: 2, bottom: 1 } as const

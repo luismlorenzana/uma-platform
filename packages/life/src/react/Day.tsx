@@ -111,7 +111,7 @@ function Person({ it, sky, w, size, onVisit }: { it: Life; sky: Sky; w: Seen; si
   )
 }
 
-/** Uma Cyberpunk's day: your ship cut open, and the channel under it. Every woman who boards lights a room (LF29). */
+/** Uma Cyberpunk's day: your ship cut open, and the channel under it. Every woman who boards lights a room. */
 function Aboard({ it, wanted, person }: { it: Life; wanted: HeroineId | undefined; person: (w: Seen, size: number) => ReactNode }) {
   const { game, air } = it, state = it.state!, crew = whoIsAt(state, game, SHIP), line = whoIsAt(state, game, CHANNEL), all = line.filter((w) => w.met), calls = [...all.slice(0, 4), ...line.filter((w) => !w.met && w.heroine === wanted)]
   // On a port day the hangar's open, and whoever's off watch is out of it.

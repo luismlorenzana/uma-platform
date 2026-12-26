@@ -1,4 +1,4 @@
-// `pnpm release:publish -- --sprites-only` (UA5, CR27): a release that is the published `latest` plus the local
+// `pnpm release:publish -- --sprites-only`: a release that is the published `latest` plus the local
 // release's sprite sets. Every file of `latest` is carried byte for byte except its art index, which is replaced by
 // the same index with a `sprites` map. A catalog refresh in the local release never rides along.
 

@@ -27,7 +27,7 @@ const ROOM: RoomDesign = {
   tags: ['start'], weight: 5,
 }
 
-describe('room designs (Q5)', () => {
+describe('room designs', () => {
   it('parses a room with stairs, a drop and two sockets', () => expect(parseRoomDesign(structuredClone(ROOM))).toEqual(ROOM))
 
   it('climbs only by stairs, and never off their sides', () => {
@@ -91,7 +91,7 @@ const TOWN: TownDesign = {
   markers: [{ kind: 'spawn', x: 5, z: 5 }, { kind: 'inn', x: 2, z: 3 }, { kind: 'chapter', x: 6, z: 2 }, { kind: 'world-map', x: 5, z: 6 }],
 }
 
-describe('town designs (Q5)', () => {
+describe('town designs', () => {
   it('parses a town with buildings, a path and markers', () => expect(parseTownDesign(structuredClone(TOWN))).toEqual(TOWN))
   it('blocks walking where buildings stand', () => {
     const g = townGrid(TOWN)

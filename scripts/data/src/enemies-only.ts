@@ -1,4 +1,4 @@
-// `pnpm release:publish -- --enemies-only` (uma-quest Q16 part A): a release that is the published `latest` plus the
+// `pnpm release:publish -- --enemies-only`: a release that is the published `latest` plus the
 // local release's `enemies` set and `enemy-keys` family (`pnpm enemies:pack`). Every file of `latest` is carried byte
 // for byte except its art index, which is replaced by the same index with an `enemyKeys` map, and the manifest's sets
 // gain or replace `enemies` only. A catalog refresh or a sprite set in the local release never rides along. Older

@@ -1,7 +1,7 @@
-// Where a sub-app's files live (AP9, AP10): a folder of `gs://uma-platform-content` in production (`story/`,
+// Where a sub-app's files live: a folder of `gs://uma-platform-content` in production (`story/`,
 // `story/<book>/`), a local folder with the same layout in dev. Every write names the generation it read, so two saves
 // can never overwrite each other: the bucket's own `ifGenerationMatch`, or a content hash under one in-process queue
-// locally. Shared by the sub-apps, so it lives outside src/apps/ (AP1).
+// locally. Shared by the sub-apps, so it lives outside src/apps/.
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
 import { dirname, join, relative, resolve, sep } from 'node:path'

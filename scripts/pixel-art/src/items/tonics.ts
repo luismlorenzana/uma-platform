@@ -1,4 +1,4 @@
-// A04: ten original herbal/sports tonics. The flat shoulders, paper stride label and ribbed stopper are not potion art.
+// Ten original herbal/sports tonics. The flat shoulders, paper stride label and ribbed stopper are not potion art.
 import { ramp } from '../color.ts'
 import { Mask, shadeDome } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'

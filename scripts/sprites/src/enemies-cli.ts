@@ -1,4 +1,4 @@
-// CLI for `pnpm enemies:pack --plan <file> [--fixture] [--release-dir <dir>]` (uma-quest Q16 part A; docs/sprites/enemy-keys.md §7).
+// CLI for `pnpm enemies:pack --plan <file> [--fixture] [--release-dir <dir>]` (docs/sprites/enemy-keys.md §7).
 // Writes the enemies set and every approved enemy key into the local release, and records new ids in the private
 // ledger. `--fixture` adds the code-drawn test boss (799999) for a dry run; pack again without it afterwards.
 // It prints counts and ids only, never a name.

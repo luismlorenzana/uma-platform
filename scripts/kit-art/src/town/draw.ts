@@ -1,4 +1,4 @@
-// The town kits (uma-quest Q32): the Warrior kit's 32 frames drawn in code in each region's look. One set of
+// The town kits: the Warrior kit's 32 frames drawn in code in each region's look. One set of
 // drawings takes a region's style: its street, its walls and roofs, its windows and door, its cloth and lamps, and its
 // tree, well and fence. Lit from the top front-left, no text (signs are pictograms), no Uma art.
 import { hex, mix, shade, smooth, type RGB, type RGBA } from '../color.js'

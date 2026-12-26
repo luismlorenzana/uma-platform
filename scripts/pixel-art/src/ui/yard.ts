@@ -1,4 +1,4 @@
-// Racer A05: original native marks for the Card Ticket and Training Yard pieces.
+// Original native marks for the Card Ticket and Training Yard pieces.
 import { Mask, shadeDome } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'
 import { add, stroke } from '../tiles/props/kit.ts'

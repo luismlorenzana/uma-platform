@@ -20,7 +20,7 @@ const apart = (a: Uint8Array, b: Uint8Array) => {
 const GENERAL = ['buildings.png', 'buildings-contact-3x.png']
 const STAGES = ['hearts/friendship', 'hearts/romance', 'hearts/spouse'] as const
 
-describe('F55: the romance core\'s marks and places', () => {
+describe('the romance core\'s marks and places', () => {
   it('freezes all 71 published UI records, cutouts and pixels, including the gaps', () => {
     const saved = savedAtlas('ui'), generated = packUi(frames), old = baseline.ui
     expect(FRAME_SPECS.slice(0, 71).map((f) => f.id)).toEqual(Object.keys(old.frames))
@@ -50,7 +50,7 @@ describe('F55: the romance core\'s marks and places', () => {
   it('keeps every other atlas file and every older preview PNG byte-identical', () => {
     expect(Object.keys(baseline.artFiles)).toHaveLength(24)
     expect(Object.keys(baseline.previews)).toHaveLength(108)
-    // F83's fresh 2.29.0 baseline owns the items sheet and its contact sheet.
+    // The fresh 2.29.0 baseline owns the items sheet and its contact sheet.
     for (const [file, sha] of Object.entries(baseline.artFiles)) if (!F83_ITEMS.includes(file)) expect(hash(readFileSync(new URL(`packages/art/${file}`, root))), file).toBe(sha)
     for (const [file, sha] of Object.entries(baseline.previews)) {
       if (!GENERAL.includes(file) && !F83_ITEMS.includes(file)) expect(hash(readFileSync(new URL(`assets/previews/${file}`, root))), file).toBe(sha)

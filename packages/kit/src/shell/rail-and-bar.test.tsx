@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
-// The rail-and-bar arrangement (0.20.0, uma-farm's F74): on a landscape stage `AppFrame landscape="rail-and-bar"` puts
+// The rail-and-bar arrangement (0.20.0): on a landscape stage `AppFrame landscape="rail-and-bar"` puts
 // `bottom` (`BottomBar side="left"`) down the left edge, full height, and `top` (`AccountBar landscape="bar"`) across the
-// top of the page column. Each is opt-in: without the new props a landscape stage draws KL1's rails (stage.test.tsx), and
+// top of the page column. Each is opt-in: without the new props a landscape stage draws the plain rails (stage.test.tsx), and
 // off a landscape stage the props change nothing.
 import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

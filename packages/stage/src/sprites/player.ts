@@ -1,5 +1,5 @@
-// The atlas player (Q6, format.md §6–§7): plays a set's action at its frames' times (1×, or faster for a fight's 2× and
-// 4×), loops or ends, holds, repeats for extra hits, and emits the format's events. Pure: Q9 drives fights through it.
+// The atlas player (format.md §6–§7): plays a set's action at its frames' times (1×, or faster for a fight's 2× and
+// 4×), loops or ends, holds, repeats for extra hits, and emits the format's events. Pure: a game drives fights through it.
 import type { SpriteAction, SpriteFrame } from '@luismlorenzana/uma-data'
 
 export type SpriteEvent = { kind: 'impact' | 'release' | 'end'; frame: number } | { kind: 'hold'; frame: number }

@@ -1,4 +1,4 @@
-// The look measures (LR12) on synthetic frames: each one reads what it should, so a flat, evenly lit, uniformly sharp
+// The look measures on synthetic frames: each one reads what it should, so a flat, evenly lit, uniformly sharp
 // frame is told apart from a lit, focused one.
 import { describe, expect, it } from 'vitest'
 import { against, measure, type Rgba } from './measure.js'

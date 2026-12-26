@@ -1,4 +1,4 @@
-// The look slice's own pieces (LK1): what the CC0 kits lack, drawn here as small pixel textures on simple shapes, at the
+// The look slice's own pieces: what the CC0 kits lack, drawn here as small pixel textures on simple shapes, at the
 // slice's pixel scale: grounds, cloth, stone, wood, banners, bunting, fires, lamps, furniture and particles.
 import {
   AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, ConeGeometry, CylinderGeometry, DoubleSide, Group, InstancedMesh, Matrix4, Mesh,

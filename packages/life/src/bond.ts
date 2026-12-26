@@ -16,7 +16,7 @@ declare module '@luismlorenzana/uma-engine' {
 
 const clamp = (bar: number) => (Number.isFinite(bar) ? Math.min(FULL_BAR, Math.max(0, bar)) : 0)
 
-/** A light burns while there's anything left in it, so 25 is one light and 26 is two (LF19). */
+/** A light burns while there's anything left in it, so 25 is one light and 26 is two. */
 export const lightsOf = (bar: number): Lights => Math.ceil(clamp(bar) / (FULL_BAR / LIGHTS)) as Lights
 
 /** The perks in the order they light: the lowest tier first, so the top one goes out first. */

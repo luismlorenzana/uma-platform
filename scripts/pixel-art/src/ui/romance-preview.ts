@@ -1,4 +1,4 @@
-// uma-farm F55: the review sheet for the romance core's marks, at integer scales on the farm's light and dark grounds.
+// The review sheet for the romance core's marks, at integer scales on the farm's light and dark grounds.
 import { hex } from '../color.ts'
 import { Img } from '../tiles/image.ts'
 import { drawUi } from './atlas.ts'

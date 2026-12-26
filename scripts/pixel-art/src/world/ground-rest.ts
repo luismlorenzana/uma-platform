@@ -1,4 +1,4 @@
-// H06 part 2: the remaining biome textures and the world ocean. Reuse the Hub's toroidal stamp dealer.
+// The remaining biome textures and the world ocean. Reuse the Hub's toroidal stamp dealer.
 import { ramp, type RGBA } from '../color.ts'
 import { groundTile, type GroundStyle, type Stamp } from '../tiles/ground.ts'
 import type { Biome, PhaseOneBiome } from './spec.ts'

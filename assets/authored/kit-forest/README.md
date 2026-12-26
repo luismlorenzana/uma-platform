@@ -1,4 +1,4 @@
-# Q7 forest kit
+# The forest kit
 
 37 original full-colour assets, authored with the built-in imagegen tool to uma-quest's
 [kit contract](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md).

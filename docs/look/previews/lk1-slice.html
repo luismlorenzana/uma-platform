@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Look Slice Review</title>
-<!-- LK1's review page: the look slice as built, its frames (environment only: Uma art stays private),
+<!-- The look slice's review page: the slice as built, its frames (environment only: Uma art stays private),
      its layers, its look measures against the references, the phone test and the calls. Self-contained, uma-kit's
      tokens, light and dark. -->
 <style>
@@ -104,7 +104,7 @@
 </head>
 <body>
 <main>
-  <h1>Look slice (LK1): the review</h1>
+  <h1>The look slice: the review</h1>
   <p>The hero scene at the target look, built from the owner's references, the CC0 kits we author on top of
   and the owner's three notes on milestone 1. <b>Status, 2026-11-13: built and live; waiting on the phone run and
   the owner's verdict</b>.</p>
@@ -154,7 +154,7 @@
 
   <section class="card" id="measures">
     <h2>The look measures against the references</h2>
-    <p>The look measures (LR12) on each frame at 640 px wide, against the twelve references' range. Green is within.</p>
+    <p>The look measures on each frame at 640 px wide, against the twelve references' range. Green is within.</p>
     <div class="scroll"><table>
       <tr><th>Measure</th><th class="num">References</th><th class="num">Square, front</th><th class="num">Square, 3/4</th><th class="num">Tavern, front</th><th class="num">Tavern, 3/4</th></tr>
       <tr><td><b>Contrast</b> (lightness p5–p95)</td><td class="num">58 – 99</td><td class="num in">66</td><td class="num in">67</td><td class="num in">68</td><td class="num in">69</td></tr>
@@ -186,7 +186,7 @@
         </ol>
       </div>
       <div>
-        <h3>What it runs, and the budgets (LR6)</h3>
+        <h3>What it runs, and the budgets</h3>
         <table>
           <tr><th>Step</th><th class="num">Time</th><th>Budget</th></tr>
           <tr><td>High</td><td class="num">10 min</td><td>30 fps held 95% of seconds; about 400 MB of GPU memory; the first minute against the last (heat)</td></tr>
@@ -195,7 +195,7 @@
           <tr><td>First load</td><td class="num">—</td><td>About 15 MB: the kit (3.2 MB, kept on the device after) and eight sprite sets</td></tr>
         </table>
         <p class="note">On this Mac every tier holds 120 fps; the phone is the test. If High misses, the tiers say where the
-        budget goes; if every tier misses, LK4 weighs the same slice in Godot or Unity.</p>
+        budget goes; if every tier misses, the same slice is weighed in Godot or Unity.</p>
       </div>
     </div>
   </section>
@@ -216,24 +216,24 @@
   <section class="card" id="next">
     <h2>Next</h2>
     <table>
-      <tr><th>Packet</th><th>What</th><th>When</th></tr>
-      <tr><td class="id">LK1</td><td>Done when the owner says "this is the bar" (or lists what's missing, worked here) and the phone run is in</td><td><span class="pill you">your verdict and one run</span></td></tr>
-      <tr><td class="id">LK2</td><td>The pipeline from the slice: kit format v2 (2D, 2.5D, 3D pieces), the importer (the pack, generalised), batching at build time, sprite normal maps, the look measures in CI, a look-tuning page</td><td><span class="pill later">after LK1</span></td></tr>
-      <tr><td class="id">LK3</td><td>Each game's roll-out on the look path: uma-quest's towns first</td><td><span class="pill later">after LK2</span></td></tr>
-      <tr><td class="id">LK4</td><td>Only if the phone can't hold the budgets: the same slice in Godot 4 or Unity</td><td><span class="pill later">only if needed</span></td></tr>
+      <tr><th>What</th><th>When</th></tr>
+      <tr><td>Done when the owner says "this is the bar" (or lists what's missing, worked here) and the phone run is in</td><td><span class="pill you">your verdict and one run</span></td></tr>
+      <tr><td>The pipeline from the slice: kit format v2 (2D, 2.5D, 3D pieces), the importer (the pack, generalised), batching at build time, sprite normal maps, the look measures in CI, a look-tuning page</td><td><span class="pill later">after the slice</span></td></tr>
+      <tr><td>Each game's roll-out on the look path: uma-quest's towns first</td><td><span class="pill later">after the pipeline</span></td></tr>
+      <tr><td>Only if the phone can't hold the budgets: the same slice in Godot 4 or Unity</td><td><span class="pill later">only if needed</span></td></tr>
     </table>
   </section>
 
   <section class="card" id="calls">
-    <h2>Calls</h2>
+    <h2>The rules</h2>
     <table>
       <tr><td>The owner's 12 references are the look bible v0 and the measures' target ranges; the hero scene is a town square by day with a tavern at night</td></tr>
       <tr><td>No paid packs, ever: Claude authors the kits, with free CC0 kits as reference and raw material</td></tr>
       <tr><td>The owner's three notes: sprites stretched upright and animated, front and three-quarter camera families, natural grass</td></tr>
-      <tr><td>LK1 in full: the look path as a package export, the tavern at night, every layer, the pack and batching, the phone test on the platform site</td></tr>
+      <tr><td>The slice in full: the look path as a package export, the tavern at night, every layer, the pack and batching, the phone test on the platform site</td></tr>
     </table>
-    <p class="note">Sources: <a href="../hd2d-quality.md">hd2d-quality.md</a> (LR1–LR14), <a href="../bible.md">bible.md</a>,
-    <a href="https://github.com/luismlorenzana/uma-platform/issues/247">the LK1 issue</a>, <a href="../../decisions.md">decisions.md</a>.</p>
+    <p class="note">Sources: <a href="../hd2d-quality.md">hd2d-quality.md</a>, <a href="../bible.md">bible.md</a>,
+    <a href="https://github.com/luismlorenzana/uma-platform/issues/247">its phone run</a>.</p>
   </section>
 </main>
 </body>

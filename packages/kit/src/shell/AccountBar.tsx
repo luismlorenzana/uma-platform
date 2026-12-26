@@ -4,11 +4,11 @@
 // supplies the values, words and links; the kit draws them the same in both games. With `tierShifter` (0.12.0) the crest
 // is a link of its own at the same spot (uma-rpg's Tier shifter); without it the bar is unchanged.
 //
-// On a landscape `KitStage` (0.18.0, KL1) it is the frame's left rail: the initial on top, the chips stacked under it, and
+// On a landscape `KitStage` (0.18.0) it is the frame's left rail: the initial on top, the chips stacked under it, and
 // the Menu at its foot when the game passes `menu` (on a landscape stage the menu lives here, by the left thumb, and the
 // bottom bar's rail keeps only the actions). Outside a stage it is exactly as before.
 //
-// With `landscape="bar"` (0.20.0, uma-farm's F74) a landscape stage draws it as a thin bar across the top instead, for
+// With `landscape="bar"` (0.20.0) a landscape stage draws it as a thin bar across the top instead, for
 // `AppFrame landscape="rail-and-bar"`: one 44 pt row, clear of the stage's top and side insets, the initial (when given)
 // and the chips in a row from the left, then at the right end the game's `actions` and the Menu. Elsewhere `landscape`
 // changes nothing.

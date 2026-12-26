@@ -20,7 +20,7 @@ function flipped(img: Img) {
   return out
 }
 
-describe('H127 Classes v3 emblems', () => {
+describe('Classes v3 emblems', () => {
   it('freezes every published frame record and the entire old UI region except the two newly occupied empty cells', () => {
     const { index, img } = savedAtlas('ui')
     expect(Object.keys(baseline.ui.frames)).toHaveLength(38)
@@ -34,9 +34,9 @@ describe('H127 Classes v3 emblems', () => {
   })
   it('appends the seven exact keys, positions and 24px painters, with transparent corners', () => {
     const { index, img } = savedAtlas('ui')
-    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // The farm set appends ten farm marks and the romance set sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([index.width, index.height]).toEqual([120, 380])
-    expect(Object.keys(index.frames)).toHaveLength(87) // F25 part A appends ten farm marks, F55 sixteen.
+    expect(Object.keys(index.frames)).toHaveLength(87) // The farm set appends ten farm marks, the romance set sixteen.
     expect(FRAME_SPECS.slice(38, 45).map(f => f.id)).toEqual(NEW.map(k => `class/${k}`))
     NEW.forEach((key, i) => {
       const [x, y] = positions[i]!, spec = FRAME_SPECS.find(f => f.id === `class/${key}`)!
@@ -47,7 +47,7 @@ describe('H127 Classes v3 emblems', () => {
       for (const [xx, yy] of [[0, 0], [23, 0], [0, 23], [23, 23]] as const) expect(a.get(xx, yy)[3]).toBe(0)
     })
   })
-  // H138 deliberately replaces the five hollow beginners; its own 2.17.0 baseline guards that exception.
+  // The base-class set deliberately replaces the five hollow beginners; its own 2.17.0 baseline guards that exception.
   it('mirrors the two family motifs while changing their channel colours, distinct from every other Tier 1', () => {
     const classes = uiFrames().filter(f => f.group === 'class')
     for (const [key, mirror] of [['tomeblade', 'spellblade'], ['armsummoner', 'summoner']] as const) {
@@ -55,7 +55,7 @@ describe('H127 Classes v3 emblems', () => {
       expect(1 - difference(a, b), key).toBeGreaterThanOrEqual(.9)
       const painted = opaque(a), changed = painted.filter((v, i) => v && [0, 1, 2].reduce((sum, k) => sum + Math.abs(a.px[i * 4 + k]! - b.px[i * 4 + k]!), 0) >= 60).length
       expect(changed / painted.filter(Boolean).length, key).toBeGreaterThanOrEqual(.6)
-      // H138 intentionally shares the spirit with its base classes; their motifs are guarded in base-classes.test.ts.
+      // The base-class set intentionally shares the spirit with its base classes; their motifs are guarded in base-classes.test.ts.
       for (const c of classes.filter(f => f.key !== key && f.key !== mirror && !(TIER0 as readonly string[]).includes(f.key))) expect(difference(a, c.img), `${key}/${c.key}`).toBeGreaterThanOrEqual(.25)
     }
   })

@@ -1,12 +1,12 @@
 # @luismlorenzana/uma-server
 
-The NestJS pieces both Uma game APIs repeat (uma-platform SD1). A React kit shouldn't carry NestJS and the APIs
+The NestJS pieces both Uma game APIs repeat. A React kit shouldn't carry NestJS and the APIs
 shouldn't install React, so server code ships here, one subpath per area:
 
 | Subpath | What | Since |
 |---|---|---|
-| `/auth` | The Firebase ID token and owner allowlist guard, `CurrentUid`, `@Public()` | 0.1.0 (SD1) |
-| `/content` | The master data release proxy and a game's private packs | 0.2.0 (SE2) |
+| `/auth` | The Firebase ID token and owner allowlist guard, `CurrentUid`, `@Public()` | 0.1.0 |
+| `/content` | The master data release proxy and a game's private packs | 0.2.0 |
 | `/next` | The new edition's saves and content, the same in all three games | 0.3.0 |
 
 CommonJS (both APIs build with `nest build` to CommonJS), with types. Peer dependencies: `@nestjs/common` and
@@ -91,7 +91,7 @@ import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-serve
 - **No traversal,** no hidden or empty path segments, at most 300 characters. Types for JSON, WebP, PNG, AVIF, MP3
   and OGG.
 
-### Moving an API onto it (SD3, SD4)
+### Moving an API onto it
 
 1. Pin `@luismlorenzana/uma-server` (exact version) in `apps/api`, and import `AuthModule.forRootAsync` in `AppModule`
    as above.

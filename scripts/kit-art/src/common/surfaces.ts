@@ -1,4 +1,4 @@
-// Surfaces the town and biome kits share (Q32, Q33): stone laid as flags or courses, boards, and the pieces every
+// Surfaces the town and biome kits share: stone laid as flags or courses, boards, and the pieces every
 // kit of uma-quest's format holds: floors that meet in any variant order, walls two levels tall, wall tops, risers
 // whose top 16 texels are the lip, stairs in four bands and roofs in courses. Each takes a palette, so a region's look
 // is its colours and its finish. Lit from the top front-left (kits.md §5). Pure.

@@ -26,7 +26,7 @@ function colored(s: Sprite, color: string, box: readonly [number, number, number
   return [...s.mat].filter((value, i) => value === id && i % SIZE >= box[0] && i % SIZE < box[2] && Math.floor(i / SIZE) >= box[1] && Math.floor(i / SIZE) < box[3]).length
 }
 
-describe('H156 appended collections buildings', () => {
+describe('appended collections buildings', () => {
   it('freezes every published record and cutout, and every pixel outside the three previously empty cells', () => {
     const { index, img } = savedAtlas('buildings'), old = baseline.buildings
     expect(Object.keys(old.frames)).toHaveLength(51)
@@ -41,16 +41,16 @@ describe('H156 appended collections buildings', () => {
   })
 
   it('keeps every other atlas and all earlier dedicated preview PNGs byte-identical', () => {
-    // A05's fresh 2.20.0 baseline guards the UI sheet while allowing three frames below the old region.
+    // The fresh 2.20.0 baseline guards the UI sheet while allowing three frames below the old region.
     for (const [file, sha] of Object.entries(baseline.artFiles)) if (![...F83_ITEMS, 'ui/atlas.png', 'ui/atlas.json'].includes(file)) expect(hash(readFileSync(new URL(`packages/art/${file}`, root))), file).toBe(sha)
     for (const [file, sha] of Object.entries(baseline.previews)) if (!F83_ITEMS.includes(file)) expect(hash(readFileSync(new URL(`assets/previews/${file}`, root))), file).toBe(sha)
   })
 
   it('fills the last three cells on the same sheet, in order, at ground line 44 without smoke', () => {
     const { index, img } = savedAtlas('buildings')
-    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // The farm set appends the Dorm and the shipping bin on a new row (288×480); the romance set adds two places to that row.
     expect([index.width, index.height, Object.keys(index.frames).length]).toEqual([288, 480, 58])
-    expect(PLACES.slice(51, 54)).toEqual(COLLECTIONS) // F25 part A appends two after them.
+    expect(PLACES.slice(51, 54)).toEqual(COLLECTIONS) // The farm set appends two after them.
     expect(COLLECTIONS.map(p => p.id)).toEqual(['gallery', 'trials', 'drill-yard'])
     expect(COLLECTIONS.map(p => p.at)).toEqual([{ x: .5, y: .84 }, { x: .2, y: .52 }, { x: .8, y: .52 }])
     COLLECTIONS.forEach((p, i) => {

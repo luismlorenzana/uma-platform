@@ -1,4 +1,4 @@
-// The hero scene's interior at night (LK1; ref-11, ref-08): a tavern seen through its missing front wall, as
+// The hero scene's interior at night (ref-11, ref-08): a tavern seen through its missing front wall, as
 // HD-2D shows a room. A dark base broken by warm pools (a hearth, hanging lamps, candles), a cool moon through the back
 // windows with shafts, gilded pillars, a patterned rug, a bar with barrels and bottles, tables, dust in the lamplight,
 // and our Umas at the tables and the bar. A side wall the camera stands behind is hidden, so the 3/4 view sees in.

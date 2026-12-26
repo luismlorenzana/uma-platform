@@ -1,4 +1,4 @@
-// `pnpm portraits:pack` (uma-farm F75; docs/sprites/dialogue-portraits.md): a universe's published dialogue
+// `pnpm portraits:pack` (docs/sprites/dialogue-portraits.md): a universe's published dialogue
 // portraits → master data's `dialogue-portraits` family. The source is what the art pipeline published to the app's
 // bucket, `art/universes/<universe>/portraits/` (an `index.json` of `kind: universe-portraits`, `bases/` and `faces/`),
 // mirrored privately: everything in that index is owner-approved (its `approvedOn`). Each character is matched to master

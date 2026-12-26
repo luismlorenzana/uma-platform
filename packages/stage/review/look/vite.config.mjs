@@ -1,4 +1,4 @@
-// LK1's look slice: a local review app, never built into git. It reads the private CC0 kits
+// The look slice: a local review app, never built into git. It reads the private CC0 kits
 // (content/authoring/licensed/), the private references (content/authoring/look/) and our private sprite sets
 // (content/release/) straight from disk, so it serves to localhost only.
 import { mkdirSync, writeFileSync } from 'node:fs'

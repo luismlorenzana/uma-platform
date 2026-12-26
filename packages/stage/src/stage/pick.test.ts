@@ -1,4 +1,4 @@
-// ST2's taps (uma-farm F57's ask 8, FR9): a tap answers with what's drawn under it, nearest first, on either layout.
+// The taps: a tap answers with what's drawn under it, nearest first, on either layout.
 import { describe, expect, it } from 'vitest'
 import { farmGeometry } from '../world/farm.js'
 import { SAMPLE_FARM } from '../world/farmSample.js'
@@ -31,7 +31,7 @@ describe('projection', () => {
   })
 })
 
-describe('tap picking (F57 ask 8)', () => {
+describe('tap picking', () => {
   it("answers a slot's tile with its marker", () => {
     const s = at({ x: 8.5, y: 1, z: 14.3 })
     expect(first(s.x, s.y)).toEqual({ kind: 'marker', marker: DORM_SLOT })

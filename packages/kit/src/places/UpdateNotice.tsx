@@ -1,7 +1,7 @@
-// "Update ready · Restart" under the top safe area (both games' `UpdateNotice`; SD2). Never forced: the owner taps
+// "Update ready · Restart" under the top safe area (both games' `UpdateNotice`). Never forced: the owner taps
 // Restart, and a tap that hasn't saved yet finishes first.
 //
-// With `clearSides` (0.20.0, uma-farm's F74) it keeps clear of the left and right safe areas too, as on a landscape stage,
+// With `clearSides` (0.20.0) it keeps clear of the left and right safe areas too, as on a landscape stage,
 // where the notch and the home bar sit on the sides. Where those insets are 0 it sits where it always did.
 import { useSyncExternalStore } from 'react'
 import { appUpdateLifecycle, type UpdateLifecycle, type UpdateSnapshot } from './update-lifecycle.js'

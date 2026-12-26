@@ -1,8 +1,8 @@
-// The universe looks in Character Art (CA4): the owner-approved pictures of an Uma in another world, published by
+// The universe looks in Character Art: the owner-approved pictures of an Uma in another world, published by
 // `pnpm art:push`. They sit on her own page, beside her full-body render and the rest of her input data, universe by
 // universe (the owner: "visible on a per-uma basis, on the same menu that shows the full uma input data"). A look opens
 // full size. Each PNG is read through the art pack route, checked against its hash and kept on the device.
-// CA5 adds her dialogue portrait pieces under each universe: her outfits' neutral crops and her expressions' faces,
+// They hold her dialogue portrait pieces under each universe: her outfits' neutral crops and her expressions' faces,
 // shown as they are. The page never composes a state; the games do, from the recipe the API gives them. Her profile
 // pictures follow: the square crops master data ships, one an outfit, for the owner's review.
 import { Button } from '@luismlorenzana/uma-kit/ui'

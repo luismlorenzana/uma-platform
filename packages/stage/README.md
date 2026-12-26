@@ -1,6 +1,6 @@
 # @luismlorenzana/uma-stage
 
-The Uma games' HD-2D stage (uma-platform ST1; ST2; ST3; ST4; ST5, ST6): a three.js world built from 2D kits, pixel sprites
+The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites
 from master data, lights, fog and post effects, on uma-kit's turned landscape stage or a portrait one. It began as
 uma-quest's engine and is shared now that uma-farm is its second user. Private; personal use only.
 
@@ -9,8 +9,8 @@ uma-quest's engine and is shared now that uma-farm is its second user. Private; 
 | Import | What | Needs |
 |---|---|---|
 | `@luismlorenzana/uma-stage` | Everything: the stage, the world builder, the sprite player, and the formats | three.js, React, uma-kit, uma-data (peers) |
-| `@luismlorenzana/uma-stage/formats` | Only the kit and design formats, and (ST4) `farmProblems`, `standInFarmAtlas` and `SAMPLE_FARM`: pure, no three.js or DOM, **ESM and CommonJS** | Nothing |
-| `@luismlorenzana/uma-stage/look` | **The look path (LK1), opt-in:** `LookStage`, the town square by day and the tavern at night, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before LK3; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
+| `@luismlorenzana/uma-stage/formats` | Only the kit and design formats, and `farmProblems`, `standInFarmAtlas` and `SAMPLE_FARM`: pure, no three.js or DOM, **ESM and CommonJS** | Nothing |
+| `@luismlorenzana/uma-stage/look` | **The look path, opt-in:** `LookStage`, the town square by day and the tavern at night, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before the roll-out; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
 
 A game's rules and its API import `formats` (uma-quest's `@quest/domain` re-exports it), so a server never installs or
 loads three.js. A farm's domain checks its designs there too: `farmProblems(design, standInFarmAtlas())` is what
@@ -33,11 +33,11 @@ bundle doesn't grow. Constants and small helpers (`BUTTON_SIZE`, `markStageReque
 | Layout | Who | What it does |
 |---|---|---|
 | `<TurnedStage>` (`layout="landscape"`, the default) | uma-quest | The stage always draws landscape; on an upright phone it's turned 90° clockwise, and touches go through `toStage` |
-| `<TurnedStage layout="portrait">` | uma-farm (FR3) | Never turned: the viewport as it is, about 9 tiles across on a 3× phone. uma-kit's `KitStage` gets `layout: 'portrait'`, so its sheets stay portrait |
+| `<TurnedStage layout="portrait">` | uma-farm | Never turned: the viewport as it is, about 9 tiles across on a 3× phone. uma-kit's `KitStage` gets `layout: 'portrait'`, so its sheets stay portrait |
 
 `stageLayout(width, height, insets, layout)` is the pure half: a game that passes no layout gets 0.1.0's behaviour.
 
-## The farm's openings (0.2.0, ST2)
+## The farm's openings (0.2.0)
 
 Each is opt-in: a game that uses none of them runs exactly as on 0.1.0. They answer uma-farm's
 [F57](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/F57-uma-stage.md) asks 4–12 and
@@ -57,29 +57,29 @@ Each is opt-in: a game that uses none of them runs exactly as on 0.1.0. They ans
 | **The set cap** | At most `cap` (8) live sprite sets, for the figures in view nearest the camera's centre first; a live set stays while its figure is in view. `loadSet` is the game's cached loader |
 | **The grade** | `setGrade(grade, ms)`: the sky and key light, the sprites' tint, the background and the lamps, blended over `ms` |
 
-### ST3 (0.3.0): the fade and fit-to-width
+### The fade and fit-to-width (0.3.0)
 
-Both are `BandStage` options, off unless asked (uma-farm F11's request; here):
+Both are `BandStage` options, off unless asked:
 
 | Option | What it does |
 |---|---|
 | `fade: true` or `{ opacity, markers, ms }` | A building (with its mounted pieces) or a blocking prop fades to `opacity` (0.35) while it covers a target, easing over `ms` (150; at once with reduced motion). Targets are every figure with her bubble's anchor, and the markers of the named kinds (`slot`, `gate`, `lot`; the middle of their tile). `setFadeMarkers(kinds or test)` changes which markers count at any time, say only the slots of the sheet that's open. Each part is its own mesh while the fade is on (`buildWorldParts`) |
 | `fit: 'width'` | When the canvas is narrower than the design at one texel a pixel (a 2× phone), the camera scales down so the design's width fills it (`fitScale`); never up. The kit's page is mipmapped only while scaled; taps, `headOf` and `project` follow the scale |
 
-With KF2's layout and the default marker kinds, most buildings cover some slot behind them, so most stand faded at
+With 4-tile bands and the default marker kinds, most buildings cover some slot behind them, so most stand faded at
 rest; the review page's toggle shows both ways.
 
 **A finding for the farm's layout:** the camera is uma-quest's, pitched 35°, so whatever stands tall hides the ground
 behind it. A one-storey building's roof (its ridge 3 levels up) hides about four tiles behind it, a two-storey one about
-seven, and a 384-texel prop (the gate arch) about five. With kit-farm KF2's 4-tile bands, a band's buildings hide the
+seven, and a 384-texel prop (the gate arch) about five. With 4-tile bands, a band's buildings hide the
 apron and path row of the band behind them; taps still reach what's hidden (`pointerUp` lists it under what's in
 front), but it isn't seen. The sample shows it. And on a 2× phone (an iPhone SE, 750 px; an iPhone 11, 828 px) the
 9-tile farm (1,152 px) is wider than the screen: the view shows its middle six tiles or so, and the band camera doesn't
-pan sideways (FR6).
+pan sideways.
 
-### ST4 (0.4.0): four more options and a three-free check
+### Four more options and a three-free check (0.4.0)
 
-uma-farm F12's stage request. Each is opt-in, so a game that uses none runs as on 0.3.0:
+Each is opt-in, so a game that uses none runs as on 0.3.0:
 
 | Option | What it does |
 |---|---|
@@ -95,9 +95,9 @@ compiles an opaque material's shader to write alpha 1 whatever its opacity. The 
 when it starts or stops fading (`needsUpdate`, once a toggle; three.js caches both programs). The sample only showed
 0.3.0's fade because its miller stood behind the Sawmill from the first frame.
 
-### ST5 and ST6 (0.5.0): a tunable post layer and a one-off action
+### A tunable post layer and a one-off action (0.5.0)
 
-**ST5, uma-cyberpunk's CY7 request:** `Effects` takes options and changes live. A game that passes nothing
+**The post layer:** `Effects` takes options and changes live. A game that passes nothing
 draws as before: the same passes and uniforms (uma-quest's `StageEngine` and uma-farm's `BandStage` pass nothing).
 
 | Call | What it does |
@@ -110,7 +110,7 @@ The bloom keeps texels whose linear luminance (0.299 R + 0.587 G + 0.114 B) pass
 glows; saturated cyan (`#2ee6ff`, 0.587) needs 0.58 or less, a warm lamp (`#ffb84d`) 0.58, magenta (`#ff3dc8`) 0.39. The
 battery saver still turns the whole layer off. Review page: [effects.html](../../docs/stage/previews/effects.html).
 
-**ST6, uma-farm F12's request:** `BandStage.emote(id, name): Promise<boolean>` plays one action once on a
+**A one-off action:** `BandStage.emote(id, name): Promise<boolean>` plays one action once on a
 figure (one pass of a looping one) and puts her back to her stance and facing; it resolves true when it ends.
 
 | Case | Result |
@@ -125,7 +125,7 @@ each figure's `action` and `emote`.
 
 **The review page:** [docs/stage/previews/farm-band.html](../../docs/stage/previews/farm-band.html), a portrait stand-in
 farm band (`SAMPLE_FARM` on the stand-in `farm` kit) at phone width, built by `pnpm --filter @luismlorenzana/uma-stage review`.
-ST4 adds an idler behind the second house who doesn't count (its roof stays whole; a toggle counts her), a rebuild
+It has an idler behind the second house who doesn't count (its roof stays whole; a toggle counts her), a rebuild
 button that grows a crop mid-walk (the camera and the walk stay), and a count of the times the stage came to rest. ST6
 has the two workers nod every 4–7 s, seeded by their ids, and counts the rests between nods.
 
@@ -133,10 +133,10 @@ has the two workers nod every 4–7 s, seeded by their ids, and counts the rests
 
 The package holds no game content. The game passes it:
 - **its kits:** a parsed atlas and its page's URL, through `checkedKit` and `loadKitPage` (uma-quest passes uma-art's
-  `kit-forest`; uma-farm will pass `kit-farm`, F9);
+  `kit-forest`; uma-farm will pass `kit-farm`);
 - **its worlds:** room and town designs, and dungeon floors it generates itself (`StageFloor`: cells, heights, spots,
   the floor's number and where the party arrives); the test room's dungeon comes from `EngineOptions.testDungeon`; a farm
-  design it builds from its own rules (uma-farm F11);
+  design it builds from its own rules;
 - **its sprites:** sets loaded through its own master data client (`loadSpriteSet(client, …)`), and faces for standees.
 
 The test room's screen, measurement uploads and the sprite batches stay in each game.

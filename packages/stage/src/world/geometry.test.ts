@@ -9,7 +9,7 @@ const isTop = (f: Face) => f.corners.every((c) => c.y === f.corners[0]!.y)
 const isFront = (f: Face) => f.corners.every((c) => c.z === f.corners[0]!.z)
 const tiny = (cells: string[], heights?: string[]): RoomDesign => ({ id: 'tiny', biome: 'forest', cells, ...(heights ? { heights } : {}), sockets: [{ side: 's', at: 1 }], spots: [], tags: [], weight: 1 })
 
-describe('the stand-in kits (Q5)', () => {
+describe('the stand-in kits', () => {
   it('are complete kits by the spec, and parse', () => {
     expect(kitMissing(biome)).toEqual([])
     expect(kitMissing(town)).toEqual([])
@@ -25,7 +25,7 @@ describe('the test scenes', () => {
   })
 })
 
-describe('room geometry (DN28)', () => {
+describe('room geometry', () => {
   it('builds only tops and south faces: the camera never sees the rest', () => {
     const g = roomGeometry(TEST_ROOM, biome)
     expect(g.faces.every((f) => isTop(f) || isFront(f))).toBe(true)

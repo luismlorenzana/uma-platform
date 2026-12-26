@@ -1,4 +1,4 @@
-// H06 part 3: pure sample compositions, matching map-art.md's runtime cell/sprite/spot contract.
+// Pure sample compositions, matching map-art.md's runtime cell/sprite/spot contract.
 // Cells use tile coordinates; sprites and spots use art pixels. No labels are painted in the canvas.
 import { rng } from '../rng.ts'
 import { maskAt } from '../tiles/compose.ts'

@@ -1,4 +1,4 @@
-// The look bible's atmosphere and motion (rule 9) and the rest of LK1's layers: height fog, wind on foliage, light
+// The look bible's atmosphere and motion (rule 9) and the rest of the slice's layers: height fog, wind on foliage, light
 // shafts, embers, and a staged rim on the characters. Each is cheap enough for the phone: shader patches, a few
 // additive cards, a few hundred points.
 import {
@@ -55,7 +55,7 @@ export function windy(mat: Material, strength: number): void {
   m.needsUpdate = true
 }
 
-/** The characters' staged light (LK1 layer 3): a warm rim on the side the key comes from, read off
+/** The characters' staged light: a warm rim on the side the key comes from, read off
  * the silhouette normal map in texture space, so it sits on the outline whatever the camera does. */
 export const RIM = { strength: { value: 0.75 }, dir: { value: [-0.62, 0.78] }, colour: { value: new Color('#ffd9a0') } }
 export function rimmed(mat: MeshStandardMaterial): void {

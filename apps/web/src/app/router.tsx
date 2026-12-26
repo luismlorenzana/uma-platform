@@ -1,4 +1,4 @@
-// The routes: Home's tiles, then one lazy route a sub-app (AP1), each from the registry in ../apps. A sub-app that throws
+// The routes: Home's tiles, then one lazy route a sub-app, each from the registry in ../apps. A sub-app that throws
 // shows its error inside the shell, so the "Update ready · Restart" prompt stays above it: an old build kept on the device
 // that can't read a newer API can still restart into the new one.
 import { lazy, Suspense } from 'react'

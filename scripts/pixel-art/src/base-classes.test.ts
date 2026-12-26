@@ -18,12 +18,12 @@ function coloredPixels(s: Sprite, color: string, [left, top, right, bottom]: rea
   return Array.from(s.mat).filter((value, i) => value === id && i % 24 >= left && i % 24 < right && Math.floor(i / 24) >= top && Math.floor(i / 24) < bottom).length
 }
 
-describe('H138 base classes, the five family emblems', () => {
+describe('base classes, the five family emblems', () => {
   it('redraws exactly the five authorised cells and freezes all metadata and every other pixel from 2.17.0', () => {
     const { index, img } = savedAtlas('ui'), changed: string[] = []
-    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // The farm set appends ten farm marks and the romance set sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([index.width, index.height, Object.keys(index.frames).length]).toEqual([120, 380, 87])
-    // H141 appends below the 2.18.0 sheet; the original prefix and H138's exact redraw still hold.
+    // The star set appends below the 2.18.0 sheet; the original prefix and the base-class set's exact redraw still hold.
     expect(Object.keys(index.frames).slice(0, 45)).toEqual(Object.keys(baseline.ui.frames))
     for (const [id, { rgba, ...record }] of Object.entries(baseline.ui.frames)) {
       expect(index.frames[id], id).toEqual(record)

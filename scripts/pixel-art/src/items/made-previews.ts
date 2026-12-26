@@ -1,4 +1,4 @@
-// H73 review sheets: the three grade ladders, Branch Gem and familiar silhouettes for scale/readability.
+// Review sheets: the three grade ladders, Branch Gem and familiar silhouettes for scale/readability.
 import { hex } from '../color.ts'
 import { drawGearIcon } from '../gear/render.ts'
 import { GEAR } from '../gear/index.ts'
@@ -57,9 +57,9 @@ const figures = (row: PreviewIcon[]) => row.map(({ name, px }) =>
 export function madePreviewHtml(): string {
   const [weapon, armor, accessory, branch, comparison] = madeRows()
   const section = (title: string, row: PreviewIcon[]) => `<section><h2>${title}</h2><div class="cards light">${figures(row)}</div><div class="cards dark">${figures(row)}</div></section>`
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>H73 · Made items</title><style>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Made items</title><style>
 body{margin:0;padding:16px;background:#e8edf1;color:#192530;font:14px/1.45 system-ui,sans-serif}h1{font-size:22px;margin:0}h2{font-size:17px;margin:24px 0 8px}.cards{display:grid;grid-template-columns:repeat(10,minmax(92px,1fr));gap:8px;padding:10px;overflow:auto}.light{background:#fff}.dark{background:#17202b;color:#eef2f5}figure{margin:0;min-width:82px}figure div{display:flex;align-items:end;gap:8px;min-height:64px}img{image-rendering:pixelated}figcaption{font-size:11px;margin-top:5px}.sheet{max-width:100%;overflow:auto}.sheet img{display:block}
-</style></head><body><h1>H73 · Made items</h1><p>Original 32×32 slot components: ten grades of Weapon Gem, Armor Fittings and Accessory Setting, one Branch Gem, then eight existing silhouettes for comparison. Every row repeats on white and inventory dark.</p>
+</style></head><body><h1>Made items</h1><p>Original 32×32 slot components: ten grades of Weapon Gem, Armor Fittings and Accessory Setting, one Branch Gem, then eight existing silhouettes for comparison. Every row repeats on white and inventory dark.</p>
 ${section('Weapon Gems', weapon!)}${section('Armor Fittings', armor!)}${section('Accessory Settings', accessory!)}${section('Branch Gem', branch!)}${section('Comparison strip', comparison!)}
 ${MADE_PREVIEW_SCALES.map(scale => `<h2>${scale}× sheet</h2><div class="sheet"><img src="made-items-${scale}x.png" alt="Made items and comparisons at ${scale}×"></div>`).join('')}</body></html>`
 }

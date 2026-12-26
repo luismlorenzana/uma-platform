@@ -1,6 +1,6 @@
 // Look's private files through the signed-in API: the pack (the kit, hash-checked and kept on the device, and the
 // cast) from /api/look/content, our sprite sets from master data through /api/master. Bytes are counted for the
-// first-load budget. Copied patterns, not imports, from Character Art (AP1).
+// first-load budget. Copied patterns, not imports, from Character Art.
 import { idToken } from '@luismlorenzana/uma-kit/auth'
 import { createContentClient } from '@luismlorenzana/uma-kit/content'
 import { parsePackIndex, type LookAssets } from '@luismlorenzana/uma-stage/look'

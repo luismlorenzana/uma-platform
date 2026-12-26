@@ -1,4 +1,4 @@
-// Our Uma sprite sets in the look slice (LK1): lit, shadow-casting standees that play an action's loop. Upright like
+// Our Uma sprite sets in the look slice: lit, shadow-casting standees that play an action's loop. Upright like
 // uma-stage's sprites and stretched by 1/cos of the camera's pitch to each (uma-stage's `spriteStretch`), so a camera
 // looking down doesn't squash them; a warm rim from the key's side (atmos.ts) and a contact shadow at the feet.
 import type { SpriteSet } from '@luismlorenzana/uma-data'

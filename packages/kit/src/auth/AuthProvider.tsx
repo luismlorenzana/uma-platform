@@ -1,4 +1,4 @@
-// Who is signed in, for the whole app (uma-platform SD2): both games' providers, merged. The SDK loads after the first
+// Who is signed in, for the whole app: both games' providers, merged. The SDK loads after the first
 // render. With auth off (no config) the user is the fixed local one at once. After Google's redirect comes back, a
 // failed sign-in is kept as `error` so the sign-in gate can say so, instead of silently showing the button again.
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'

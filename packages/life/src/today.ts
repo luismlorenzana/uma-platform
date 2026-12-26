@@ -8,7 +8,7 @@ import { CHANNEL, MAPS, PORT } from './places.js'
 import { TUNINGS, type DayMood } from './tuning.js'
 import { isOff, moodOf, sinceBirthday, whereIs, type Whereabouts } from './world.js'
 
-/** Something worth doing today (LF6). The screen words it. */
+/** Something worth doing today. The screen words it. */
 export type Thread =
   | { kind: 'road'; heroine: HeroineId }
   | { kind: 'plan'; heroine: HeroineId; plan: Plan }
@@ -108,7 +108,7 @@ export function openAreas(state: LifeState, game: Game) {
   return areas.filter((a) => (a.id === CHANNEL ? channel : a.id === PORT ? ashore : true)).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
 }
 
-/** How much of her you can read (LF9). The closer you are, the plainer she is. */
+/** How much of her you can read. The closer you are, the plainer she is. */
 export type Reading = 'tell' | 'name' | 'reason' | 'told'
 export function readingOf(state: LifeState, heroine: HeroineId): Reading {
   const { tier } = bondOf(state, heroine)
@@ -117,7 +117,7 @@ export function readingOf(state: LifeState, heroine: HeroineId): Reading {
   return hasTier(tier, 'friend') || state.read.includes(heroine) ? 'name' : 'tell'
 }
 
-/** Which of these to play next: never heard first, then longest ago. Nothing repeats while something new fits (LF24). */
+/** Which of these to play next: never heard first, then longest ago. Nothing repeats while something new fits. */
 export function choosePiece(state: LifeState, ids: readonly PieceId[]): PieceId | undefined {
   return [...ids].sort((a, b) => (state.heard[a] ?? 0) - (state.heard[b] ?? 0) || a.localeCompare(b, 'en', { numeric: true }))[0]
 }

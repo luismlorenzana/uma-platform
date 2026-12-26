@@ -1,4 +1,4 @@
-// Static batching (LK1): a scene's still pieces merged into one mesh per material, so the phone draws dozens of meshes a
+// Static batching: a scene's still pieces merged into one mesh per material, so the phone draws dozens of meshes a
 // pass instead of thousands (the town square was about 5,000 draws a frame on High across its passes). Kit pieces and
 // `solid` props are candidates; anything moving (figures, flames, banners, lamps, particles) is left as it is, and a
 // subtree marked `userData.batch = false` is skipped (the tavern's walls, which hide one by one).

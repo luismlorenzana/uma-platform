@@ -26,13 +26,13 @@ const draw = (place: Place) => {
 const opaque = (img: Img) => Array.from({ length: img.w * img.h }, (_, i) => img.px[i * 4 + 3] === 255)
 const TITLES = ACHIEVEMENTS.slice(5)
 
-describe('H38 append-only Rift art', () => {
+describe('append-only Rift art', () => {
   it('preserves every published 2.10.0 ui and buildings frame, its metadata and its pixels', () => {
     const ui = savedAtlas('ui'), b = savedAtlas('buildings')
     expect(ui.index.width).toBe(baseline.ui.width)
     for (const [id, frame] of Object.entries(baseline.ui.frames)) expect(ui.index.frames[id], id).toEqual(frame)
     expect(hash(ui.img.crop(0, 0, baseline.ui.width, baseline.ui.height).px)).toBe(baseline.ui.rgba)
-    expect([b.index.width, b.index.height]).toEqual([baseline.buildings.width, 480]) // H113 appends two rows, F25 one.
+    expect([b.index.width, b.index.height]).toEqual([baseline.buildings.width, 480]) // The trios set appends two rows, the farm set one.
     for (const [id, frame] of Object.entries(baseline.buildings.frames)) expect(b.index.frames[id], id).toEqual(frame)
     // The Rift's cell was entirely RGBA zero in 2.10.0, checked when the baseline was taken; zero it to compare the rest.
     const rest = b.img.crop(0, 0, baseline.buildings.width, baseline.buildings.height).copy(new Img(SIZE, SIZE), 240, 288)
@@ -52,10 +52,10 @@ describe('H38 append-only Rift art', () => {
 
   it('appends the Rift as place 41 at (240, 288) on the Battle page, drawn the same every time', () => {
     const { index, img } = savedAtlas('buildings')
-    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // The farm set appends the Dorm and the shipping bin on a new row (288×480); the romance set adds two places to that row.
     expect(Object.keys(index.frames)).toHaveLength(58)
     expect(PLACES.indexOf(RIFT)).toBe(41)
-    expect(PLACES.slice(0, 42).at(-1)).toBe(RIFT) // H113 follows the published 42-frame block.
+    expect(PLACES.slice(0, 42).at(-1)).toBe(RIFT) // The trios set follows the published 42-frame block.
     expect(RIFT).toMatchObject({ id: 'rift', name: 'The Rift', page: 'battle', at: { x: .5, y: .72 } })
     expect(index.frames.rift).toEqual({ x: 240, y: 288, w: 48, h: 48, page: 'battle', anchorY: GROUND })
     const a = draw(RIFT), b = draw(RIFT)
@@ -87,9 +87,9 @@ describe('H38 append-only Rift art', () => {
 
   it('appends four 16px front crests at y=52 and eleven 24px achievements from y=68, at the end of the spec', () => {
     const { index, img } = savedAtlas('ui')
-    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // The farm set appends ten farm marks and the romance set sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([index.width, index.height]).toEqual([120, 380])
-    expect(Object.keys(index.frames)).toHaveLength(87) // H54/H127 append classes; H141 star/stat marks; F25 ten farm marks; F55 sixteen.
+    expect(Object.keys(index.frames)).toHaveLength(87) // The Paladin and class sets append classes; the star set crests and stat marks; the farm set ten marks; the romance set sixteen.
     expect(FRONTS).toEqual(['iron', 'arcane', 'duel', 'horde'])
     expect(ACHIEVEMENTS).toEqual(['seal-iron', 'seal-arcane', 'seal-duel', 'seal-horde', 'rift-conquered',
       'iron-will', 'arcane-purity', 'untouched', 'swift-convergence', 'bestiary', 'crossover'])
@@ -126,7 +126,7 @@ describe('H38 append-only Rift art', () => {
     for (const other of ['seal-iron', 'rift-conquered']) expect(silhouette(other)).not.toBe(silhouette('iron-will'))
   })
 
-  it('composes the Rift into the Tier Finale lot of H31 review page, which keeps its own default', () => {
+  it('composes the Rift into the Tier Finale lot of the battle-page set review page, which keeps its own default', () => {
     const ground = [0, 1, 2, 3].map(v => groundTile(TERRAIN.battle, v))
     const paths = MASKS.map(mask => PATH.battle(mask, ground[0]!))
     const props: PropSprite[] = BATTLE_PROPS.map(p => {

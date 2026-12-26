@@ -1,6 +1,6 @@
-// The stage's engine (Q4): three.js, loaded on demand with this module (N1). It draws the test room's stand-in blocks and
+// The stage's engine: three.js, loaded on demand with this module (N1). It draws the test room's stand-in blocks and
 // a stand-in Uma, follows her with the orthographic camera, keeps her on whole device pixels, and paces its frames for
-// battery saver. Q5's builder replaces the room; Q6 brings the real sprites.
+// battery saver.
 import {
   Color, DirectionalLight, Fog, Group, HemisphereLight, Mesh, MeshBasicMaterial, NearestFilter, OrthographicCamera, PointLight, Scene,
   SRGBColorSpace, Vector3, WebGLRenderer,
@@ -27,7 +27,7 @@ export type SceneName = 'room' | 'town' | 'dungeon'
  * arrives. A game's own floors (uma-quest's generated ones) fit it as they are.
  */
 export interface StageFloor extends Pick<RoomDesign, 'cells' | 'heights' | 'spots'> { floor: number; start: Tile }
-/** What the test room's dungeon scene walks: a game's fixed test dungeon, five floors (uma-quest Q10). */
+/** What the test room's dungeon scene walks: a game's fixed test dungeon, five floors. */
 export interface StageDungeon { floors: readonly StageFloor[] }
 export interface EngineOptions {
   saver: boolean
@@ -35,14 +35,14 @@ export interface EngineOptions {
   /** The test room's dungeon, made on first use; without it the dungeon scene shows the test room. */
   testDungeon?: () => StageDungeon
 }
-/** Live lights at once: the four nearest the party (Q5). */
+/** Live lights at once: the four nearest the party. */
 export const LIVE_LIGHTS = 4
 
 interface World { name: SceneName; group: Group; walk: WalkWorld; lights: LightSource[]; loop: readonly Spot[]; start: Spot }
 
-/** A foe standing visible on a run's floor (DN9): the mini-boss or the boss, on its spot. */
+/** A foe standing visible on a run's floor: the mini-boss or the boss, on its spot. */
 export interface FieldFoe { kind: 'miniboss' | 'boss'; x: number; z: number; source: ActorSource }
-/** A townsperson (Q12): who she is, her set, and where she stands or the route she walks. */
+/** A townsperson: who she is, her set, and where she stands or the route she walks. */
 export interface TownFolk { outfitId: number; source: ActorSource; stand?: Tile; route?: readonly Tile[] }
 /** How fast townsfolk stroll, in tiles a second, and how long they pause at each point of their route. */
 const FOLK_SPEED = 1.2
@@ -51,7 +51,7 @@ const FOLK_PAUSE = 1.2
 const HEAD_Y = 2.15
 interface Body { actor: SpriteActor; x: number; z: number; facing: Facing; moving: boolean }
 interface Folk extends Body { outfitId: number; route: Spot[]; leg: number; pause: number; home: Spot | null }
-/** What the leader did this frame, for the run's rules (Q11). */
+/** What the leader did this frame, for the run's rules. */
 export interface StepInfo { at: Spot; moved: number; dash: boolean; dt: number }
 
 export interface EngineDebug {
@@ -126,7 +126,7 @@ export class StageEngine {
     this.saver = options.saver
     this.pacer = new FramePacer(options.saver ? SAVER_FPS : null)
     this.firstFrame = options.onFirstFrame ?? null
-    // No antialiasing: the stage is pixel art at one texel a device pixel, and it's cheaper (DN27).
+    // No antialiasing: the stage is pixel art at one texel a device pixel, and it's cheaper.
     this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'default' })
     this.renderer.outputColorSpace = SRGBColorSpace
     // Count a frame's draw calls across every pass (the effects draw several).
@@ -137,7 +137,7 @@ export class StageEngine {
     sun.position.set(-4, 8, 6)
     this.scene.add(sun)
     for (let i = 0; i < LIVE_LIGHTS; i++) { const l = new PointLight(0xffffff, 0, 6, 2); this.live.push(l); this.scene.add(l) }
-    // The party (Q6): five stand-ins until the published sets arrive (setParty).
+    // The party: five stand-ins until the published sets arrive (setParty).
     for (let i = 0; i < 5; i++) {
       const actor = new SpriteActor(standInSet(i))
       this.party.push(actor)
@@ -146,7 +146,7 @@ export class StageEngine {
     this.load('room')
   }
 
-  /** A kind's kit: the one given by `setKit` (Q37: the forest's art), else the stand-in drawn once (Q5). */
+  /** A kind's kit: the one given by `setKit` (the forest's art), else the stand-in drawn once. */
   private kitFor(kind: 'biome' | 'town'): LoadedKit {
     const cached = this.kits.get(kind)
     if (cached) return cached
@@ -155,7 +155,7 @@ export class StageEngine {
     return made
   }
 
-  /** Builds with a loaded kit from now on (Q37), rebuilding the scene shown if it's of that kind, the party where she stands. */
+  /** Builds with a loaded kit from now on, rebuilding the scene shown if it's of that kind, the party where she stands. */
   setKit(kind: KitKind, loaded: LoadedKit): void {
     this.kits.set(kind, loaded)
     if (!this.world || (kind === 'town') !== (this.world.name === 'town')) return
@@ -208,7 +208,7 @@ export class StageEngine {
     this.foes = []
   }
 
-  /** A run's floor (Q11): built from the biome kit with its opened chests open and its visible foes standing, the party
+  /** A run's floor: built from the biome kit with its opened chests open and its visible foes standing, the party
    * arriving on `at`. */
   loadFloor(floor: StageFloor, at: Tile, opened: ReadonlySet<string>, foes: readonly FieldFoe[]): void {
     this.dropWorld()
@@ -227,7 +227,7 @@ export class StageEngine {
     this.placeParty({ x: at.x + 0.5, z: at.z + 0.5 })
   }
 
-  /** A town (Q12): built from the town kit, its townsfolk standing or strolling their routes, the party arriving on `at`. */
+  /** A town: built from the town kit, its townsfolk standing or strolling their routes, the party arriving on `at`. */
   loadTown(design: TownDesign, at: Tile, folk: readonly TownFolk[]): void {
     this.dropWorld()
     this.clearFoes()
@@ -272,7 +272,7 @@ export class StageEngine {
   /** The party's outfit ids in field order, leader first, whatever sets have loaded: how scenes find each one. */
   setPartyOrder(ids: readonly number[]): void { this.partyIds = [...ids] }
 
-  // --- Scenes (Q12, CM17): everyone a puppet the scene runner moves --------------------------------------------------
+  // --- Scenes: everyone a puppet the scene runner moves --------------------------------------------------
 
   /** Starts a scene: the party stops following, and townsfolk stop strolling, until `endScene`. */
   beginScene(): void {
@@ -375,7 +375,7 @@ export class StageEngine {
     this.scene.fog = new Fog('#16241f', 34, 52)
   }
 
-  /** A visible foe beaten: gone from the floor (DN9). */
+  /** A visible foe beaten: gone from the floor. */
   removeFoe(kind: FieldFoe['kind']): void {
     for (const f of this.foes.filter((x) => x.kind === kind)) { this.scene.remove(f.actor.group, f.actor.shadowMesh); f.actor.dispose() }
     this.foes = this.foes.filter((x) => x.kind !== kind)
@@ -384,7 +384,7 @@ export class StageEngine {
   /** Called every frame with what the leader did (the run's danger meter, rooms and pieces). */
   setOnStep(fn: ((info: StepInfo) => void) | null): void { this.onStep = fn }
 
-  /** Auto-explore's walk (DN26): tile to tile through `path`'s middles while nothing else moves her; `onEnd` when she
+  /** Auto-explore's walk: tile to tile through `path`'s middles while nothing else moves her; `onEnd` when she
    * reaches its last. Null stops it. */
   setPath(path: readonly Tile[] | null, onEnd: (() => void) | null = null): void {
     this.path = path ? path.map((t) => ({ x: t.x + 0.5, z: t.z + 0.5 })) : null
@@ -400,11 +400,11 @@ export class StageEngine {
 
   get sceneName(): SceneName { return this.world.name }
 
-  /** The renderer, lent to the fight stage while the field is stopped (Q9). */
+  /** The renderer, lent to the fight stage while the field is stopped. */
   get webgl(): WebGLRenderer { return this.renderer }
   /** The party's sets in party order, for a fight (the stand-ins where a set hasn't loaded). */
   partySources(): ActorSource[] { return this.party.map((a) => a.current) }
-  /** The sets of these outfits, by the field order `setPartyOrder` gave (a fight's own order, Q12). */
+  /** The sets of these outfits, by the field order `setPartyOrder` gave (a fight's own order). */
   partySourcesFor(ids: readonly number[]): ActorSource[] {
     return ids.map((id, i) => this.party[this.partyIds.indexOf(id)]?.current ?? this.party[i]!.current)
   }
@@ -416,7 +416,7 @@ export class StageEngine {
     if (this.world.name === 'dungeon') this.load('dungeon')
   }
 
-  /** Puts the published sets on the party, leader first (Q6); a missing one keeps its stand-in. */
+  /** Puts the published sets on the party, leader first; a missing one keeps its stand-in. */
   setParty(sources: readonly (ActorSource | null)[]): void {
     sources.forEach((source, i) => { if (source && this.party[i]) this.party[i]!.setSource(source) })
   }
@@ -435,7 +435,7 @@ export class StageEngine {
   setMove(move: Move): void { this.move = move }
   setDash(dash: boolean): void { this.dash = dash }
   setAuto(auto: boolean): void { this.auto = auto }
-  /** Battery saver (DN27): 30 fps and no tilt-shift or bloom. */
+  /** Battery saver: 30 fps and no tilt-shift or bloom. */
   setSaver(saver: boolean): void { this.saver = saver; this.pacer.setFps(saver ? SAVER_FPS : null) }
   private effectsOn(): Effects | null {
     if (this.saver) return null
@@ -493,7 +493,7 @@ export class StageEngine {
       const was = this.at
       this.at = walk(this.world.walk, this.at, move, dt, this.dash)
       this.trail.push(this.at)
-      // Single file (DN24): each follower a gap further back along the leader's path, facing her own way.
+      // Single file: each follower a gap further back along the leader's path, facing her own way.
       this.party.forEach((actor, i) => {
         const was = this.spots[i]!, now = i === 0 ? this.at : this.trail.at(i * FOLLOW_GAP)
         const dx = now.x - was.x, dz = now.z - was.z, moving = Math.hypot(dx, dz) > 1e-4

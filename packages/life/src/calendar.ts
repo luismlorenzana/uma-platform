@@ -1,6 +1,6 @@
 import type { Game } from '@luismlorenzana/uma-engine'
 
-/** A day is two parts of visits, then one evening (LF1). Each game has its own words for them. */
+/** A day is two parts of visits, then one evening. Each game has its own words for them. */
 export const PARTS = ['first', 'second', 'evening'] as const
 export type DayPart = (typeof PARTS)[number]
 
@@ -19,7 +19,7 @@ export interface Festival {
 export interface Calendar {
   seasons: readonly [string, string, string, string]
   parts: Readonly<Record<DayPart, string>>
-  /** The days of the week, by name. Each game keeps its own length (LF5). */
+  /** The days of the week, by name. Each game keeps its own length. */
   weekdays: readonly string[]
   /** The weekday nobody works, if there is one. */
   rest?: number

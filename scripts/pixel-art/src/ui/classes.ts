@@ -40,7 +40,7 @@ export function classEmblem(s: Sprite, kind: Class): void {
     dome(Mask.circle(12, 7, 4, 24, 24).subtract(Mask.circle(12, 7, 2.5, 24, 24)), gold)
     for (const [x, y] of [[12, 1], [6, 7], [18, 7], [8, 3], [16, 3]] as const) s.paint(x, y, gold, 5)
   } else if (kind === 'paladin') {
-    // H54: a tall tower shield face on, in the Knight's Bastion banner's blue and gold, a sword's hilt rising behind
+    // A tall tower shield face on, in the Knight's Bastion banner's blue and gold, a sword's hilt rising behind
     // its flat top. Told apart by silhouette: tall and upright with a cross on top, not a small heater under a halo.
     const blue = add(s, '#3858b8', { lift: 0.18 }), crest = add(s, '#e6b640', { lift: 0.4 })
     const tower = (inset: number) => Mask.from((px, py) => {
@@ -99,7 +99,7 @@ function familiar(s: Sprite, spirit: number, eye: number, { flipped = false, sca
   for (const x of [10, 14]) s.paint(Math.round((flipped ? 23 - x : x) * scale + dx), Math.round(8 * scale + dy), eye, 1)
 }
 
-/** H138: the five base classes wear their hall's family motif, at the same native scale as their promotions. */
+/** The five base classes wear their hall's family motif, at the same native scale as their promotions. */
 function baseClassEmblem(s: Sprite, kind: Class) {
   const { poly, dome } = geometry(s)
   if (kind === 'recruit') {

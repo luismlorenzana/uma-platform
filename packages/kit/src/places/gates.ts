@@ -1,4 +1,4 @@
-// The boot sequence as a pure machine (uma-platform SD2): splash → sign-in → boot → first launch → start page, in that
+// The boot sequence as a pure machine: splash → sign-in → boot → first launch → start page, in that
 // order, always. Each game supplies what happens at each step; the order is the kit's.
 
 export type Gate = 'splash' | 'sign-in' | 'boot' | 'failed' | 'first-launch' | 'start' | 'ready'

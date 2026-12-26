@@ -5,7 +5,7 @@ import { closesBlock } from '../tiles/maps.ts'
 import { continentBandY, continentComposition, drawComposition, sampleContinent, worldComposition } from './maps-full.ts'
 import { regionLayout } from './maps.ts'
 
-describe('world sample compositions (H06 part 3)', () => {
+describe('world sample compositions', () => {
   const c = sampleContinent(), continent = continentComposition(c)
   const world = worldComposition(Array.from({ length: 5 }, (_, n) => sampleContinent('synthetic-continent-' + (n + 1))))
   it('is seeded and deterministic, including input plot order', () => {

@@ -1,4 +1,4 @@
-// Copied from uma-quest at 47ca16d (apps/api/src/main.ts), with this app's dev origin (AP3).
+// Copied from uma-quest at 47ca16d (apps/api/src/main.ts), with this app's dev origin.
 import 'reflect-metadata'
 import { NestFactory } from '@nestjs/core'
 import { ConfigService } from '@nestjs/config'

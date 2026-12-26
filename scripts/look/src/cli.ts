@@ -1,4 +1,4 @@
-// `pnpm look:measure [capture …]` (LR11–LR12): measures the private references and any captures, prints each
+// `pnpm look:measure [capture …]`: measures the private references and any captures, prints each
 // capture against the references' ranges, and writes `content/authoring/look/measures.json` and a private side-by-side
 // board, `content/authoring/look/board.html` (the references are copyrighted frames: never in git).
 import { readFile, writeFile } from 'node:fs/promises'
@@ -64,7 +64,7 @@ function board(refs: { id: string; file: string; scene: string; light: string; w
 h1{font-size:22px;margin:0 0 4px}p{color:var(--soft)}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}figure{margin:0;background:var(--panel);border-radius:10px;overflow:hidden}figure img{width:100%;display:block}
 figcaption{padding:8px 10px;font-size:12px;color:var(--soft)}figcaption b{color:var(--ink)}table{border-collapse:collapse;width:100%;font-size:13px;margin:12px 0 24px}td,th{padding:6px 8px;border-bottom:1px solid #ffffff14;text-align:left;vertical-align:top}
 td small{display:block;color:var(--soft);font-size:11px}.num{text-align:right;font-variant-numeric:tabular-nums}.below,.above{color:var(--warn)}.within{color:var(--ok)}h2{font-size:16px;margin:24px 0 8px}</style></head><body><main>
-<h1>Look board (private: never in git)</h1><p>The references the owner chose (LK0) beside our captures, and the look measures (LR12): each capture against the references' range. The measures flag flat, evenly lit, uniformly sharp frames; the owner's eye decides.</p>
+<h1>Look board (private: never in git)</h1><p>The references the owner chose beside our captures, and the look measures: each capture against the references' range. The measures flag flat, evenly lit, uniformly sharp frames; the owner's eye decides.</p>
 <h2>Measures</h2><table><tr><th>Measure</th><th class="num">References</th>${captures.map((c) => `<th class="num">${esc(label(c.file))}</th>`).join('')}</tr>${rows}</table>
 ${captures.length ? `<h2>Our captures</h2><div class="grid">${captures.map((c) => fig(relative(look, c.file), label(c.file), '')).join('')}</div>` : ''}
 <h2>References</h2><div class="grid">${refs.map((r) => fig(r.file, r.id, `${r.scene} · ${r.light} · ${r.what}`)).join('')}</div>

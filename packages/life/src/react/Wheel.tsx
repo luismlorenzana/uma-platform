@@ -8,7 +8,7 @@ import { useMoments } from './sound.js'
 const at = (r: number, a: number): string => `${(100 + r * Math.sin((a * Math.PI) / 180)).toFixed(2)} ${(100 - r * Math.cos((a * Math.PI) / 180)).toFixed(2)}`
 const RIM = Array.from({ length: DAYS_A_SEASON }, (_, i) => { const a = i * 12 - 5.7, b = a + 11.4; return `M${at(64, a)}L${at(94, a)}A94 94 0 0 1 ${at(94, b)}L${at(64, b)}A64 64 0 0 0 ${at(64, a)}Z` })
 
-/** The Crownwheel: turn it to a day, and promise that day to somebody (LF17). */
+/** The Crownwheel: turn it to a day, and promise that day to somebody. */
 export function Wheel({ it }: { it: Life }) {
   const { game, name, act, go, words, trouble } = it, state = it.state!, moment = useMoments(), sky = useMemo(() => skyOf(state, game), [state, game])
   const { seasons, weekdays, rest } = CALENDARS[game], [day, setDay] = useState(state.day), d = dateOf(game, day), start = day - d.day + 1, away = day - state.day

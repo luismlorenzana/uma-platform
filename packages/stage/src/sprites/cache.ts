@@ -1,4 +1,4 @@
-// Sprite sets in memory (N5, CR28; Q6): a set is loaded while its Uma is on screen and freed a minute after she leaves,
+// Sprite sets in memory: a set is loaded while its Uma is on screen and freed a minute after she leaves,
 // so at most a party's sets (about 14 MB of GPU memory each) stay resident. Pure, clock passed in.
 
 export const KEEP_MS = 60_000

@@ -1,4 +1,4 @@
-// H156: three original 48px collections places. Old painters and game layouts stay untouched.
+// Three original 48px collections places. Old painters and game layouts stay untouched.
 import type { Sprite } from '../sprite.ts'
 import { BASE, col, dome, door, fill, glow, hline, line, M, rect, roofGable, roofSide, slab, vline, wall } from './kit.ts'
 import type { Place } from './types.ts'

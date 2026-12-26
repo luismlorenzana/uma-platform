@@ -9,7 +9,7 @@ import { useMoments } from '../sound.js'
 
 interface PlayProps { it: Life; her: HeroineId; kind: DateKind; onDone: () => void }
 
-/** Half a minute in your hands (LF13). Seven kinds, and a way to play each; none can be failed, and none decides her move. */
+/** Half a minute in your hands. Seven kinds, and a way to play each; none can be failed, and none decides her move. */
 export function Play(props: PlayProps) {
   const { it, kind, her, onDone } = props, { words, name } = it
   const [on, setOn] = useState(false)
@@ -92,7 +92,7 @@ function Walk({ it, onDone }: PlayProps) {
   )
 }
 
-/** Three each, at a board that won't keep still. You can lose, and it's the better story (LF13). */
+/** Three each, at a board that won't keep still. You can lose, and it's the better story. */
 function Throw({ it, her, onDone }: PlayProps) {
   const { settings, words, name } = it, { seed, day } = it.state!, moment = useMoments(), marker = useRef<HTMLElement>(null)
   const [mine, setMine] = useState<number[]>([]), over = mine.length >= 3

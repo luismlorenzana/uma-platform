@@ -1,4 +1,4 @@
-// H141 / uma-rpg PP30. Native 24px celestial crests and 16px stat marks, never resampled from one another.
+// Native 24px celestial crests and 16px stat marks, never resampled from one another.
 import { Mask, shadeDome, type Point } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'
 import { add, stroke } from '../tiles/props/kit.ts'

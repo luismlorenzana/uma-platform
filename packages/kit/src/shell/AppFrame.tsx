@@ -6,11 +6,11 @@
 // A `tint` (0.12.0, uma-rpg's tiers) shifts the accent: theme.css reads it from `<html data-tint>`,
 // not from the frame, because sheets portal to `document.body` and must tint too. `day`, the default, sets nothing.
 //
-// On a landscape `KitStage` (0.18.0, KL1) the frame is a row: `top` becomes the left rail and `bottom` the right rail, so a
+// On a landscape `KitStage` (0.18.0) the frame is a row: `top` becomes the left rail and `bottom` the right rail, so a
 // game passes the same bars and they draw themselves as rails (the account and the menu on the left, the actions on the
 // right, where the thumbs are). Outside a stage it is exactly as before.
 //
-// `landscape="rail-and-bar"` (0.20.0, uma-farm's F74) arranges a landscape stage the other way: `bottom` (the pages,
+// `landscape="rail-and-bar"` (0.20.0) arranges a landscape stage the other way: `bottom` (the pages,
 // `BottomBar side="left"`) is a full-height rail down the left edge, and `top` (`AccountBar landscape="bar"`) a thin bar
 // across the top of the page column, over the page. The rail clears the stage's left inset, so the column sets
 // `--inset-left` to 0 and a `pl-safe` inside it (the bar's) adds nothing. The page keeps clear of the right and bottom

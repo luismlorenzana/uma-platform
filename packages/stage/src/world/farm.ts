@@ -1,4 +1,4 @@
-// The farm's builder (uma-platform ST2; uma-farm F57's asks 5 and 6, KF1–KF4): a farm design and a `farm` kit as faces and
+// The farm's builder: a farm design and a `farm` kit as faces and
 // props, like a town's. Ground by family (`grass-1` … for grass), risers by what lies below (a bank over water), the
 // Mine's rock as a two-level cliff, buildings from their wall and roof sets with a one- or two-column door, and mounted
 // pieces on a building's front or roof. Pure: no three.js.

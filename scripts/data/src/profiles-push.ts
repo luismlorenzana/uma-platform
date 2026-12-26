@@ -1,4 +1,4 @@
-// The profile pictures' review copy (uma-farm F88): `pnpm profiles:push` sends each Uma's profile pictures, as the
+// The profile pictures' review copy: `pnpm profiles:push` sends each Uma's profile pictures, as the
 // master data release ships them, to the platform app's bucket, `art/universes/<universe>/profiles/`, where Uma Character
 // Art shows them on her page for the owner's review. This builds that folder's index and file names; the CLI reads the
 // release and uploads. The index names each Uma by the universe's id for her, as the portraits index does, never by a game's id.

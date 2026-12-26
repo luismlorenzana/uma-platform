@@ -1,6 +1,6 @@
-// @luismlorenzana/uma-stage (uma-platform ST1; ST2): uma-quest's HD-2D stage, shared. A three.js world built from 2D
+// @luismlorenzana/uma-stage: uma-quest's HD-2D stage, shared. A three.js world built from 2D
 // kits (the formats), pixel sprites from master data, lights, fog and post effects, on uma-kit's turned landscape stage or
-// a portrait one; and the band stage a portrait farm drives (ST2). A game hands in its own content: its kits, its designs
+// a portrait one; and the band stage a portrait farm drives. A game hands in its own content: its kits, its designs
 // and floors, its sprite sets. Load it lazily: three.js is large.
 export * from './formats/index.js'
 export * from './stage/band.js'

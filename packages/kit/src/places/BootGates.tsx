@@ -1,4 +1,4 @@
-// Getting in, the same in both games (uma-platform SD2): splash → sign-in → boot → first launch → start page. The order
+// Getting in, the same in both games: splash → sign-in → boot → first launch → start page. The order
 // is fixed (`nextGate`); the game passes each step's content and words. Auth comes in as a value (`useAuth()` from
 // `/auth`, or the game's own), so this frame never loads Firebase.
 import { useEffect, useRef, useState, type ReactNode } from 'react'

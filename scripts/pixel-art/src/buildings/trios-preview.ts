@@ -1,4 +1,4 @@
-// H113 review composition only. The games own their live layouts and naming.
+// Review composition only. The games own their live layouts and naming.
 import { Sprite } from '../sprite.ts'
 import { groundTile } from '../tiles/ground.ts'
 import { Img } from '../tiles/image.ts'

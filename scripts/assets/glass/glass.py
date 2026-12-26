@@ -1,4 +1,4 @@
-"""A bust portrait becomes a leaded window (docs/master-data.md#art, P81).
+"""A bust portrait becomes a leaded window (docs/master-data.md#art).
 
 Pure image code: an RGBA bust and the Uma's two colours in, an RGB window out. bake.py runs it over the roster and
 src/glass.ts decides what needs baking. Voronoi and superpixel filters ruin anime faces, so this works as a real window
@@ -415,7 +415,7 @@ def background(size, cx, cy, tone, accent, rng, border=44):
 
 
 def pane_order(labels, face, border, lead, offset, cx, cy):
-    """Each pane's place in the reveal (`outfit-glass-order`, P84): 0 the lead, 255 the face, 1–250 the rest, outside in.
+    """Each pane's place in the reveal (`outfit-glass-order`): 0 the lead, 255 the face, 1–250 the rest, outside in.
 
     The frame first, then the glass behind her from its rim toward her head, then her figure from the bottom up. A game
     lights every pane at or under 250 × lit ÷ (steps − 1), and the face with the last step.

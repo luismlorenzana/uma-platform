@@ -1,4 +1,4 @@
-// A04 review: labelled originals plus light/dark comparison sheets at native, enlarged and compact chip sizes.
+// Review: labelled originals plus light/dark comparison sheets at native, enlarged and compact chip sizes.
 import { hex } from '../color.ts'
 import { drawIcon } from '../icon.ts'
 import { CAKES } from '../dishes/cakes.ts'
@@ -30,9 +30,9 @@ export function tonicPreviewHtml(): string {
     const uri = `data:image/png;base64,${encodePng(32, 32, px).toString('base64')}`
     return `<figure><div class="sizes">${[16, 24, 32].map(size => `<img src="${uri}" width="${size}" height="${size}" alt="${name}, ${size}px">`).join('')}</div><figcaption>${name}</figcaption></figure>`
   }).join('')
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>A04 · Tonic icons</title><style>
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tonic icons</title><style>
 body{margin:0;padding:16px;background:#e8edf1;color:#192530;font:14px/1.5 system-ui,sans-serif}h1{font-size:22px}h2{font-size:17px}h3{font-size:15px}img{image-rendering:pixelated;display:block;max-width:none}.scroll{overflow:auto}.cards{display:flex;flex-wrap:wrap;gap:8px;padding:12px}.light{background:#fff;color:#192530}.dark{background:#17202b;color:#eef2f5}figure{margin:0;width:152px;padding:8px}.sizes{display:flex;align-items:center;gap:12px;min-height:40px}figcaption{font-size:12px}.sheet{max-width:100%;overflow:auto}
-</style></head><body><h1>A04 · Ten tonic icons</h1><p>Original code-drawn 32×32 herbal/sports flasks. Grades 1–5, then 6–10. Comparison row: ${comparisons.map(item => item.name).join(', ')} and Speed Ticket. Each sheet repeats white above dark.</p>
+</style></head><body><h1>Ten tonic icons</h1><p>Original code-drawn 32×32 herbal/sports flasks. Grades 1–5, then 6–10. Comparison row: ${comparisons.map(item => item.name).join(', ')} and Speed Ticket. Each sheet repeats white above dark.</p>
 <h2>Real CSS chip sizes: 16, 24, 32 px</h2><div class="cards light">${cards}</div><div class="cards dark">${cards}</div>
 ${TONIC_PREVIEW_SIZES.map(size => `<h2>${size / 32}× · ${size}px</h2><div class="sheet"><img src="racer-tonics-${size}px.png" width="${5 * (size + 8) + 8}" alt="All ten tonics and three comparisons at ${size}px, white above dark"></div>`).join('')}
 </body></html>`

@@ -93,7 +93,7 @@ in. A cloud session has no canon.
 
 ## The hosted page: Uma Canon
 
-**https://uma-platform.web.app/canon**, a tile of the Uma Platform app (CN1), behind its Google sign-in for the owner's
+**https://uma-platform.web.app/canon**, a tile of the Uma Platform app, behind its Google sign-in for the owner's
 email. The app's build copies this viewer (`app/`, `render.mjs`, `canon.css`) to `/canon-viewer/`, and its `/canon`
 page frames it full screen. In there the viewer reads `/api/canon/manifest` and `/api/canon/file?path=<file>` with the
 owner's token, which the framing page lends it, and the address follows the page (`/canon#/games/farm/hub`). Opened on

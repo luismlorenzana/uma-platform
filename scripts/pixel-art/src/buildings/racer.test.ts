@@ -45,7 +45,7 @@ function paint(place: Place): Uint8Array {
   return s.render()
 }
 
-describe('A01 append-only Hub art', () => {
+describe('append-only Hub art', () => {
   for (const family of ['buildings', 'tiles'] as const) it(`freezes every 2.5.0 ${family} frame and every old pixel`, () => {
     const { index, img } = atlas(family), old = baseline[family]
     expect(index.width).toBe(old.width)

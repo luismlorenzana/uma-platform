@@ -1,4 +1,4 @@
-// uma-farm F25 part A: the review sheet for the farm's ten marks, at integer scales on the account bar's colours.
+// The review sheet for the farm's ten marks, at integer scales on the account bar's colours.
 import { hex } from '../color.ts'
 import { drawIcon } from '../icon.ts'
 import { FAMILIES } from '../items/index.ts'

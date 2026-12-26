@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { FpsRecorder, FramePacer, SettleWatch } from './frames.js'
 
-describe('battery saver pacing (DN27)', () => {
+describe('battery saver pacing', () => {
   it('draws every frame without a cap', () => {
     const p = new FramePacer(null)
     expect([0, 16, 33, 50].map((t) => p.shouldDraw(t))).toEqual([true, true, true, true])
@@ -22,7 +22,7 @@ describe('battery saver pacing (DN27)', () => {
   })
 })
 
-describe('the frame-rate numbers (R17)', () => {
+describe('the frame-rate numbers', () => {
   it('reports the mean, the 1 % low, the slowest frame and a 10 s series', () => {
     const r = new FpsRecorder()
     let t = 0

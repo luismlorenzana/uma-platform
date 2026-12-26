@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { CAMERA_PITCH, cameraOffset, deviceSize, follow, frustum, snapToGrid, SPRITE_QUAD, spriteStretch, TEXELS_PER_UNIT } from './camera.js'
 
-describe('the camera and the pixel grid (HD4, CR3)', () => {
+describe('the camera and the pixel grid', () => {
   it('shows 128 device pixels a world unit', () => {
     const f = frustum(2556, 1179) // an iPhone 15 Pro in landscape at DPR 3
     expect((f.right - f.left) * TEXELS_PER_UNIT).toBe(2556)

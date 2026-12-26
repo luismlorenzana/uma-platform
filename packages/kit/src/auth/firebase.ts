@@ -1,4 +1,4 @@
-// The Firebase sign-in client both games ran (uma-platform SD2): Google sign-in by redirect, which works inside the iOS
+// The Firebase sign-in client both games ran: Google sign-in by redirect, which works inside the iOS
 // Home Screen app, and the signed-in owner's ID token for API calls. The SDK loads only by `import()` on first use, so
 // it stays out of the startup bundle, and importing this module never loads it. The game passes its own config: the kit
 // never reads `import.meta.env`. Without a complete config (local development) auth is off: nobody signs in and the

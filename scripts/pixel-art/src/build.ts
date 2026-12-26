@@ -76,7 +76,7 @@ frames['speed-ticket'] = { x: 0, y: FAMILIES.length * 2 * SIZE, name: 'Speed Tic
 rows.push([ticket])
 cards.push(`<section><h2>Tickets</h2><div class="grid"><figure><img src="data:image/png;base64,${ticketPng.toString('base64')}" width="96" height="96" alt="Speed Ticket at 3×"><img class="x1" src="data:image/png;base64,${ticketPng.toString('base64')}" width="32" height="32" alt="Speed Ticket at 1×"><figcaption>Speed Ticket</figcaption></figure></div></section>`)
 
-// A04 gets a new complete row, including retaining the old utility row's empty cells verbatim.
+// The tonic set gets a new complete row, including retaining the old utility row's empty cells verbatim.
 const tonicDir = join(OUT, 'tonics'), tonicRow = FAMILIES.length * 2 + 1
 if (TONICS.length !== ATLAS_COLUMNS || TONICS.some((item, col) => item.grade !== col + 1 || item.id !== `tonic-${col + 1}`)) throw new Error('Expected tonic-1…10 in grade order')
 mkdirSync(tonicDir, { recursive: true })
@@ -90,7 +90,7 @@ const tonicPixels = TONICS.map((item, col) => {
 rows.push(tonicPixels)
 cards.push(`<section><h2>Tonics</h2><div class="grid">${TONICS.map((item, index) => card(item, `data:image/png;base64,${encodePng(SIZE, SIZE, tonicPixels[index]!).toString('base64')}`)).join('')}</div></section>`)
 
-// H73 appends three complete grade rows and one Branch Gem. These are crafting outputs, not another material family.
+// The made-item set appends three complete grade rows and one Branch Gem. These are crafting outputs, not another material family.
 const madeDir = join(OUT, 'made'), madeFirstRow = FAMILIES.length * 2 + 2
 mkdirSync(madeDir, { recursive: true })
 for (const [offset, line, label, items] of [
@@ -116,7 +116,7 @@ writeFileSync(join(madeDir, `${BRANCH_GEM.id}.png`), branchPng)
 rows.push([branch])
 cards.push(`<section><h2>Branch Gem</h2><div class="grid">${card(BRANCH_GEM, `data:image/png;base64,${branchPng.toString('base64')}`)}</div></section>`)
 
-// F83 appends the ranch's eggs and milk on one raw row of their own, G1–G4 from the left, so uma-farm's
+// The ranch set appends the ranch's eggs and milk on one raw row of their own, G1–G4 from the left, so uma-farm's
 // `x = (grade − 1) × 32` finds them. The farm's own grades; no refined row, and no material family or RPG effect.
 const ranchDir = join(OUT, 'ranch'), ranchRow = branchRow + 1
 if (RANCH_GOODS.some((item, col) => item.grade !== col + 1)) throw new Error('Expected the ranch goods G1…G4 in grade order')

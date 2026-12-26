@@ -26,7 +26,7 @@ export function bestStyles(strategy: Strategy): (typeof STYLES[number])[] {
   return STYLES.filter((style) => GRADES.indexOf(strategy[style]) === top)
 }
 
-/** Local planning adapter of uma-rpg Classes v3 §5 / CV19. Never part of neutral master data. */
+/** Local planning adapter of uma-rpg's Classes v3. Never part of neutral master data. */
 export function bucketOf(strategy: Strategy): Bucket {
   const best = bestStyles(strategy)
   if (best.includes('front')) return 'front'

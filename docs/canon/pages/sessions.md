@@ -89,7 +89,7 @@ The owner marks a page  →  the canon session edits the page
 
 ## roster notes
 
-- **The roster's "Quest enemy board"** shaped the Farm's 130 Hollowed slots (W117). The roster's 90 slots replace it in
+- **The roster's "Quest enemy board"** shaped the Farm's 130 Hollowed slots. The roster's 90 slots replace it in
   every book; the board's label is a tidy-up for the platform later.
 - **System names** (Arclight, Nacre, Cindervale, Far Meridian, Virelai) are Cyberpunk's systems and the roster's labels
   for every book's party roots and the roster's courts. Outside Cyberpunk they appear only in writers' tables.

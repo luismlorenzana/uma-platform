@@ -1,4 +1,4 @@
-// `@luismlorenzana/uma-server/auth`: the Firebase token and owner allowlist guard both game APIs run (SD1).
+// `@luismlorenzana/uma-server/auth`: the Firebase token and owner allowlist guard both game APIs run.
 export { AuthModule, type AuthModuleAsyncOptions, type AuthModuleExtras } from './auth.module.js'
 export { AuthGuard, bearerToken, LOCAL_DEV_UID, type AuthedRequest } from './auth.guard.js'
 export { CurrentUid } from './current-uid.js'

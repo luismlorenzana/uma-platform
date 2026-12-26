@@ -19,7 +19,7 @@ const entry = (outfitId: number, over: Partial<AlbumEntry> = {}): AlbumEntry => 
   outfitId, characterId: Math.floor(outfitId / 100), name: `Runner ${outfitId}`, title: 'Test', ...over,
 })
 
-describe('Character Art (CA1)', () => {
+describe('Character Art', () => {
   it('shows a shared duo splash under both Farm identities and under no unrelated sister', () => {
     const shared: UniverseLook = { id: 'shared', character: 'Pilot One', characterId: 9001, kind: 'splash', category: 'duo-splash', outfit: 'duo', title: 'Together', path: 'shared.png', bytes: 24, sha256: 'ab'.repeat(32), width: 2, height: 1, approvedOn: null, publishedAt: null,
       duo: { id: 'pair-one', members: [
@@ -53,7 +53,7 @@ describe('Character Art (CA1)', () => {
   })
 })
 
-describe('the universe looks (CA4)', () => {
+describe('the universe looks', () => {
   // Invented looks of invented riders; never a picture.
   const look = (id: string, character: string, characterId: number | null): UniverseLook => ({
     id, character, characterId, outfit: id, title: id, path: `universes/u/images/${id}.0123456789abcdef.png`, bytes: 10, sha256: '0'.repeat(64), width: 64, height: 96, approvedOn: null, publishedAt: null,
