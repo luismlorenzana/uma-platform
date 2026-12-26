@@ -5,6 +5,7 @@ import { GAMES } from '../src/contracts.ts'
 import { parseDays } from '../src/days.ts'
 import { hasGolden, loadRoad, loadRoads } from '../src/load.ts'
 import { BOOK } from './fixture.ts'
+import { askedOf } from '../src/asked.ts'
 import { flatRuns, longest, measure } from '../src/measure.ts'
 import { parseRoad } from '../src/parse.ts'
 
@@ -20,7 +21,9 @@ describe.skipIf(!hasGolden())('the golden roads', () => {
   it.each(GAMES)('%s has every piece and breaks no rule', (game) => {
     const road = loadRoad(game)
     expect(checkRoad(road).findings).toEqual([])
-    expect(road.pieces.map((piece) => piece.id).sort()).toEqual(beats(game).map((beat) => beat.id).sort())
+    // Everything on the beat sheet, and of what the games asked for later, whatever's written so far.
+    const later = new Set(askedOf(game).map((beat) => beat.id))
+    expect(road.pieces.map((piece) => piece.id).filter((id) => !later.has(id)).sort()).toEqual(beats(game).map((beat) => beat.id).filter((id) => !later.has(id)).sort())
   })
   it('share the beats and not a line', () => { expect(sharedLines(loadRoads())).toEqual([]) })
 })

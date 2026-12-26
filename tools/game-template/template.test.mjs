@@ -92,7 +92,7 @@ for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpun
       assert.match(built, /Feel: 1\d screens at every size, 0 faults/)
       // And as a person plays it: each promise of the first ten minutes in time, a fight that can be lost, and a save that survives.
       assert.match(built, /by minute  2 +minute [01][\d.]* [\s\S]*by minute  5 +minute [234][\d.]* [\s\S]*by minute  8 +minute [\d.]+ [\s\S]*by minute 20 +minute [\d.]+ /)
-      assert.match(built, /Play: 11 screens, \d+ words, [\d.]+ minutes for a person, 0 faults/)
+      assert.match(built, /Play: 12 screens, \d+ words, [\d.]+ minutes for a person, 0 faults/)
       // The atlas grades that same run: everything the skeleton has can be played, and there's one woman of two hundred in it.
       const data = load(), played = publicRun(JSON.parse(readFileSync(join(folder, 'node_modules/.cache/record/run.json'), 'utf8')), { packs: 'invented', tests: {}, counts: {} })
       const grades = Object.fromEntries(data.routes.map((route) => [route.id, grade(data, route, { run: played })]))

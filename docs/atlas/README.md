@@ -2,7 +2,7 @@
 
 # The atlas · what each game really has
 
-> **Nothing has been run yet.** Every
+> **Last runs: The skeleton, 26 December 2026, with the invented scene.** Every
 > grade is worked out from a run: the game's own playthrough, from its title with a new save, at a phone's size. None comes from
 > a plan or a pull request.
 
@@ -21,6 +21,56 @@
 
 Where there's nothing to count, such as Settings, 3 is as far as a run can say. A story counts once it's hers and accepted: a
 stand-in is named beside it and never counted. A game launches when it meets [the bar](../ecosystem/roadmap.md#the-bar-for-launch).
+
+## Every route, side by side
+
+|  | Route | The skeleton |
+|---|---|---|
+| **Starting** | The title | **3** |
+|  | A new game | **3** |
+|  | The menu | **3** |
+|  | Settings | **3** |
+|  | The journal | **3** |
+| **Story** | Her opening | **3** |
+|  | Her road | **0** |
+|  | The party's chapters | **0** |
+|  | Her ending | **0** |
+| **Her** | Her page | **3** |
+|  | Everyone | **3** |
+|  | How she fights | **0** |
+| **Days** | The day | **3** |
+|  | The calendar | **3** |
+|  | An evening | **3** |
+|  | A date | **0** |
+|  | A festival | **0** |
+|  | Messages | **0** |
+| **World** | The hub | **0** |
+|  | Places you go into | **0** |
+|  | Getting around | **0** |
+| **Battle** | A fight | **0** |
+|  | Who fights | **0** |
+|  | A night, a road, an operation | **0** |
+|  | The big one | **0** |
+
+## The first ten minutes
+
+Every game is held to [this](../ecosystem/roadmap.md#the-first-ten-minutes), from the title, with a new save. The minutes are a
+person's: every word once at 200 a minute, and a moment for each press. Where the game itself takes longer, its time counts.
+
+| By minute | The player has | The skeleton |
+|---|---|---|
+| 2 | A full-screen scene with a face, a place and a choice that’s answered | Minute 0.7 |
+| 5 | A fight won that could have been lost | Not yet: [uma-cyberpunk#223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223) |
+| 8 | A Heroine met, and her page seen | Minute 1.6 |
+| 20 | The calendar open, and something to do with her today | Minute 2.5 |
+
+The fifth, that nobody ever meets a word that wasn't explained, is the words check's in each game's `lint` ([the rules](../ux.md)).
+
+## Each game
+
+| Game | Routes at 3 or more | Words in the run | A person’s minutes | Between it and launch |
+|---|---|---|---|---|
+| [The skeleton](skeleton.md) | 11 of 25 | 388 | 2.5 | It isn’t a game |
 
 ## Running it
 
