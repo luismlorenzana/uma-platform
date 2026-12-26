@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 3.3.0
+
+### Minor Changes
+
+- e390998: - **Life's rules load as the game opens,** so they're out of every game's first load. `lifeExtension.module` is now how to load them. For the rules themselves, import `life` from `@luismlorenzana/uma-life`. Needs uma-engine 1.8.
+
 ## 3.2.0
 
 ### Minor Changes

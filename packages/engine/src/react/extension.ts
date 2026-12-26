@@ -54,8 +54,12 @@ export interface About {
 /** What a track adds to the game. A game's battle exports one as the default of `apps/web/src/battle/extension.tsx`. */
 export interface Extension {
   id: string
+  /**
+   * Its rules: a module, or how to load one, `() => import('@farm/rules/battle').then((m) => m.rpg)`. Loaded, they stay out of the
+   * first load. The save isn't opened until every module's here, and never without one.
+   */
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each module types its own state and commands
-  module?: Module<any, any>
+  module?: Module<any, any> | (() => Promise<Module<any, any>>)
   /** Reads what its rules need from the pack, such as the calendar. Nothing plays until it's done. */
   ready?: (library: Library) => Promise<void>
   screens?: GameScreen[]

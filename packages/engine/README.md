@@ -72,6 +72,9 @@ export const rpg: Module<RpgState, RpgCommand> = {
 }
 ```
 
+- **Load it as the game opens,** so your rules aren't in its first load:
+  `module: () => import('@farm/rules/battle').then((m) => m.rpg)`. The game doesn't open until every module's here. If one
+  doesn't come, it says so, offers to try again, and leaves the save as it was. After the first launch they're on the phone.
 - **Changed the shape?** Raise `version` by one and add that one step to `upgrade`. A save three versions behind goes through
   three steps in order, so earlier steps never change. Test each with a save of the version it starts from. The save from
   before is kept, and one that can't be upgraded is left just as it was.
