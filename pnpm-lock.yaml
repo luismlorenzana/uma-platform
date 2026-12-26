@@ -292,6 +292,9 @@ importers:
       '@luismlorenzana/uma-engine':
         specifier: workspace:*
         version: link:../engine
+      '@luismlorenzana/uma-kit':
+        specifier: workspace:*
+        version: link:../kit
       '@luismlorenzana/uma-stage':
         specifier: workspace:*
         version: link:../stage
@@ -382,6 +385,9 @@ importers:
       '@luismlorenzana/uma-kit':
         specifier: workspace:*
         version: link:../kit
+      '@luismlorenzana/uma-stand-in-art':
+        specifier: workspace:*
+        version: link:../stand-in-art
       '@types/node':
         specifier: ^22.20.5
         version: 22.20.5

@@ -61,6 +61,7 @@
   },
   "devDependencies": {
     "@luismlorenzana/uma-engine": "workspace:*",
+    "@luismlorenzana/uma-kit": "workspace:*",
     "@luismlorenzana/uma-stage": "workspace:*",
     "@luismlorenzana/uma-stand-in-art": "workspace:*",
     "@types/node": "^22.20.5",
