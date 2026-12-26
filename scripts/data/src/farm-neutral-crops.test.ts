@@ -2,14 +2,16 @@ import { createReleaseClient, type ArtIndex } from '@luismlorenzana/uma-data'
 import { syntheticMasterData } from '@luismlorenzana/uma-data/testing'
 import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { afterEach, expect, it } from 'vitest'
 import { writeDialoguePortraitRelease, type PackedDialoguePortraits } from './dialogue-portrait-release'
 import { decodeRgba, encodePng, imageDistance } from './enemy-images'
 import { FACE_SIZE, loadFarmNeutralFrames, NEUTRAL_SIZE, packFarmNeutralBase, renderFarmNeutral, replaceFarmNeutrals, requireFarmNeutralApproval } from './farm-neutral-crops'
 import { writeDataSets } from './pack'
 
+// Git-ignored, and not the system's temp folder: macOS keeps that inside a folder named "private", which cropping refuses.
+const cache = join(dirname(fileURLToPath(import.meta.url)), '.cache')
 const dirs: string[] = []
 afterEach(async () => { await Promise.all(dirs.splice(0).map(dir => rm(dir, { recursive: true, force: true }))) })
 const sha = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex')
@@ -17,7 +19,8 @@ const outfits = ['spring', 'summer', 'fall', 'winter', 'farm-work', 'garden-part
 const crop = { left: 10, top: 15 }, face = { left: 151, top: 145 }
 
 async function fixture() {
-  const dir = await mkdtemp(join(tmpdir(), 'neutral-'))
+  await mkdir(cache, { recursive: true })
+  const dir = await mkdtemp(join(cache, 'neutral-'))
   dirs.push(dir)
   const root = join(dir, 'content')
   const width = 540, height = 720

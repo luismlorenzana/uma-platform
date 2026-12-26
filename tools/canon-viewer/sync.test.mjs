@@ -4,6 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { gcloudCommand } from '../sync/sync.mjs'
 import { canonFiles, plan } from './sync.mjs'
 
 test('each file goes the way it changed', () => {
@@ -19,6 +20,13 @@ test('a first sync: an empty folder takes everything, an empty bucket gets every
   assert.deepEqual(plan({}, { 'a.md': '1' }, {}).down, ['a.md'])
   assert.deepEqual(plan({ 'a.md': '1' }, {}, {}).up, ['a.md'])
   assert.deepEqual(plan({ 'a.md': '1', 'b.md': '1' }, { 'a.md': '1', 'b.md': '2' }, {}), { same: ['a.md'], up: [], down: [], both: ['b.md'] })
+})
+
+test('gcloud runs directly with its arguments untouched, and through the shell with quoted arguments on Windows', () => {
+  const args = ['storage', 'objects', 'list', '--format=json(name,md5_hash)', 'a folder']
+  assert.deepEqual(gcloudCommand(args, 'darwin'), { file: 'gcloud', args, shell: false })
+  assert.deepEqual(gcloudCommand(args, 'linux'), { file: 'gcloud', args, shell: false })
+  assert.deepEqual(gcloudCommand(args, 'win32'), { file: 'gcloud', args: [...args.slice(0, 4), '"a folder"'], shell: true })
 })
 
 test('only the canon’s own files move', () => {
