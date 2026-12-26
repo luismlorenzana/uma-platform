@@ -3,7 +3,7 @@
 import { join } from 'node:path'
 import { buildPack, type Game, type PackRef, type Piece } from '@luismlorenzana/uma-engine'
 import { CALENDAR_PIECE, MAPS } from '@luismlorenzana/uma-life'
-import { checkRoad, loadRoadFrom, missing, packPieces, releaseName, type Missing, type Registers, type Road } from '@uma-platform/stand-in-story/tools'
+import { loadRoadFrom, missing, packPieces, releaseName, type Missing, type Registers, type Road } from '@uma-platform/stand-in-story/tools'
 import { authoredPieces } from './books.ts'
 import { readCanonCalendar } from './calendar.ts'
 import { homes as ours, readIfThere, type Homes } from './homes.ts'
@@ -45,4 +45,3 @@ export function counts({ game, road, registers, approved, standIn, authored }: S
   const have = new Set(standIn.map(({ id }) => id)), places = MAPS[game].areas.flatMap((area) => [area.id, ...area.spots.map(({ id }) => id)])
   return { heroines: registers.people.length, approved: approved.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, golden: missing(road), unnamed: places.filter((id) => !have.has(`place/${id}`)).length }
 }
-export { checkRoad }

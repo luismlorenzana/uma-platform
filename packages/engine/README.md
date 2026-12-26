@@ -94,6 +94,20 @@ export const rpg: Module<RpgState, RpgCommand> = {
 - **As a file:** `session.toFile()` and `session.fromFile(text)`, on the title's Settings. The file never holds the account's id,
   and opening one keeps the game it replaces.
 
+## Which story a device plays
+
+1. **The packs it kept last time,** or on a new device the ones the build was made with (`GameConfig.packs`, by hash), or
+   else the newest.
+2. **Once the title is up,** the newest story comes onto the device, every word of it, checked against its hashes. It plays
+   from the next launch. Nothing changes under somebody who's reading.
+3. **With no signal,** everything that was kept is there. Pictures are kept as they're seen.
+
+A borrowed road is one road in the pack, not two hundred. `heroine/anyone/<piece>` is made out to her as it's read: her id, her
+other four in place of `ally1` to `ally4` (her `party/<n>` piece says who), and her temperament's telling from
+`heroine/anyone-<temper>/<piece>` where there is one.
+
+A track that needs something from the pack before anything plays, such as a calendar, reads it in its extension's `ready`.
+
 ## Looking at it
 
 ```bash

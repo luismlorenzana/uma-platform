@@ -175,6 +175,8 @@ Run in `uma-platform`.
 | `node tools/story-viewer/sync.mjs pull` | Brings the story from its bucket into ../uma-story, made if missing; keeps unpushed edits, merges verdicts |
 | `node tools/story-viewer/sync.mjs push` | Sends uma-story's changes to its bucket, where Uma Story reads them |
 | `node tools/story-viewer/serve.mjs` | The story viewer on 4329, reading ../uma-story in place |
+| `pnpm pack:build <game>` | Compiles and checks a game's content pack from the canon, the golden stories and accepted text; --out writes it to a folder |
+| `pnpm pack:release <game> dev` | The same, then releases it to the game's private bucket (tools/packs/README.md) |
 | `node docs/canon/build.mjs` | Builds the Platform canon tooling pages |
 | `node docs/canon/names-check.mjs` | Finds a name one game's canon pages or book use that another game owns, from the Names page |
 | `node docs/canon/fronts.mjs` | Refreshes every game's BOOK.json |

@@ -22,9 +22,12 @@ One route for all three games:
 1. **The book,** in `uma-story/books/<game>/`, written by ChatGPT and accepted by Uma Story Review, in the story lane.
 2. **The golden roads and campaign,** in `uma-story/golden/<game>/`, for every Heroine and chapter not yet written
    ([golden](https://github.com/luismlorenzana/uma-platform/issues/277)).
-3. **Compile** in `tools/packs/`, from accepted text only.
-4. **Check** before release: every name belongs to its game, and the counts and links hold.
-5. **Release** to the game's own bucket: `dev` while it's built, `prod` with its launch.
+3. **Compile** in [`tools/packs/`](../../tools/packs/README.md), from the registers, the golden stories and accepted text only.
+   A book says what's accepted with its receipts, and anything else plays golden.
+4. **Check** before release: every name belongs to its game, everything a scene mentions is there, the golden text keeps the
+   voice page's numbers, and every Heroine has a road to play.
+5. **Release** to the game's own bucket: `pnpm pack:release <game> dev` while it's built. `prod` gets the very release that was
+   looked at on `dev`, on the owner's yes, with its launch.
 
 **Why there are two keys.** The story's acceptance says these words are accepted. The art approval says these pictures
 are. Neither covers the other.

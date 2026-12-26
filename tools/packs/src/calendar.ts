@@ -14,7 +14,7 @@ export function calendarFrom(game: Game, page: string): Calendar {
   const row = (name: RegExp) => { const cells = rows.find((line) => name.test(line.split('|')[1]!))?.split('|'); return cells?.slice(2).join('|').trim() ?? '' }
   const seasons = bold(row(/The seasons/)), parts = bold(row(/The day/))
   const named = seasons.length === plain.seasons.length ? seasons as unknown as Calendar['seasons'] : plain.seasons
-  // "Aldenmark's Crown Day (Greenwake 12), the Tourney of Five (Highsun 15) and …": a name, then its season and day. What
+  // "Somebody's Hat Day (Bud 2), the Race of Five (Leaf 9) and …": a name, then its season and day. What
   // follows a comma inside a name describes it.
   const festivals = [...row(/big festivals/).matchAll(/([^()]+)\((\p{L}+) (\d+)\)/gu)].map(([, before, season, day]) => ({
     name: upper(before!.replace(/^[\s,]*(?:and\s+)?/, '').split(',')[0]!.trim()), season: named.indexOf(season!), day: Number(day),
