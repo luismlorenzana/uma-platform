@@ -104,7 +104,7 @@ Re-verified 2026-11-08 after the first sprite release: no upload running; all ve
 (2,391,485,667 bytes) and 5 noncurrent authored versions (13,267,410 bytes), with **no object under an excluded path,
 live or noncurrent**. The 102 removed model files (38,795,312,862 bytes) are only soft-deleted and expire on
 2026-11-15; GCS can't purge them earlier, and the window costs about $0.18 once. A second revision, 113401 r2, restored
-177/177 files identical by SHA-256 (36,400,573 bytes). `pnpm sprites:backup` then copied exactly the three files UA5
+177/177 files identical by SHA-256 (36,400,573 bytes). `pnpm sprites:backup` then copied exactly the three files that release
 changed (`published.json` and both progress files).
 
 ## The Uma Platform app's cloud

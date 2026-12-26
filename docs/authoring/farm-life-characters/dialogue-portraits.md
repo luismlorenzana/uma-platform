@@ -11,7 +11,7 @@
 
 The game-facing assets are **one Neutral waist-up base per outfit, approved transparent face layers, and a placement recipe**. A face layer applies to the outfit and expression in its approved recipe. Neutral uses the base alone.
 
-This is the existing CA5 direction, not a proposed replacement pipeline. See [AP85–AP90](../../platform-app/README.md) and the implementation in `scripts/character-art/src/portraits.ts`. The publisher carries the pieces and the recipe; local flattened composites remain review and verification evidence. Do not deliver an opaque generated face square as an alpha layer, or assume the game should store all flattened outfit/expression permutations.
+This is how [the platform app](../../platform-app/README.md#uma-character-art) publishes portraits. The publisher carries the pieces and the recipe; local flattened composites remain review and verification evidence. Do not deliver an opaque generated face square as an alpha layer, or assume the game should store all flattened outfit/expression permutations.
 
 Use the [Art Authoring expression checklist](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-life-expressions.md) and per-Uma exceptions for the 106 regular and 40 numbered reviews. Record the exact source and crop hashes, face and placement.
 

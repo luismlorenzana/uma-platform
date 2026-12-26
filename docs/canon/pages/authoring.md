@@ -1,11 +1,11 @@
 # Authoring · one layout, one path, every book
 
-> **Status:, 18 December 2026; the story's home, 25 December.** One folder layout and one publishing
+> **Status: the story's home, 25 December 2026.** One folder layout and one publishing
 > structure for all three books. The books live in the story home, `uma-story/books/<game>/` beside the repos and
 > `gs://uma-platform-content/uma-story/` in the cloud; `BOOK.json` says where every role is, and the home's `README.md` is
 > the map.
 
-Every story packet follows. Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
+Plan and write from Uma's own canon and original material. Confirm that any existing text or art used as a creative reference meets the same rule.
 
 ## The short answer
 
@@ -15,13 +15,9 @@ Every story packet follows. Plan and write from Uma's own canon and original mat
   sync list) and `canon/`, a read-only copy of these pages that rebuilds with them.
 - **The book lives at `books/<game>/book/`,** with the same folders in every game. **Everything earlier goes to
   `books/<game>/archives/`**, read only, with an index; a finished packet goes to `book/archives/packets/`.
-- **Live paths and links:** a path a game or an import still reads stays until that reader moves; where an
-  outside reader looks at a moved path, a link (a directory junction) stays there.
-- **Nothing moves under running work.** The Farm moved at its re-pin, Quest at the cleanup and Cyberpunk after the game
-  reported its GH6 and GH7 import (all 18 December). The last Cyberpunk plan, the four-pillars handoff and the four-act
-  book into archives, is held while a ChatGPT process holds that folder.
-- **One publishing path**. The game imports `text/` with its own tool. Every accepted state is pushed to the
-  story's bucket, which keeps every version. A handoff to the game is a packet like any other.
+- **Nothing moves under running work.** A book moves at a safe point, when no run is writing in it.
+- **One publishing path**. The packs compile `text/` ([packs](https://github.com/luismlorenzana/uma-platform/issues/276)). Every accepted state is pushed to the
+  story's bucket, which keeps every version.
 
 ## The layout
 
@@ -41,15 +37,14 @@ uma-story/                the story's home (not git), kept in gs://uma-platform-
       ├─ canon/           the readers' exports
       ├─ book/            the current book
       │  ├─ README.md     its state, and how to read it
-      │  ├─ calls.md      its own calls (W, QN, CN)
+      │  ├─ calls.md      its own calls
       │  ├─ bibles/       prose: world, peoples, foes, rules
       │  ├─ registers/    data: sheets, roster fill, calendar
       │  ├─ kit/          gates and tools: check, accept
       │  ├─ packets/<ID>/ prompt.md · brief.md · review.md
-      │  ├─ text/         what the game imports
+      │  ├─ text/         what the packs compile
       │  └─ archives/     accepted states, and packets/ (the finished packets)
-      ├─ archives/        everything before this book, read only
-      └─ (live paths)     what a game still reads, until it moves
+      └─ archives/        everything before this book, read only
 ```
 
 ## The roles
@@ -64,12 +59,10 @@ uma-story/                the story's home (not git), kept in gs://uma-platform-
 | **book/bibles/** | Prose canon | ChatGPT reads these first; a gate pins them during a run |
 | **book/registers/** | Data | JSON; each book's foes fill the canon roster's slots (`uma-canon/registers/roster.json`) by id |
 | **book/kit/** | Gates and tools | Every gate takes `--all` (the whole book), `--partial` (mid-run) and `--accept` (pins an accepted state) |
-| **book/packets/** | One folder per packet | `prompt.md` is pasted in full in the closing message; a game handoff is a packet with the game's prompt |
-| **book/text/** | The story the game ships | The game's format only; the game's import tool reads it through the variable in `BOOK.json` |
+| **book/packets/** | One folder per packet | `prompt.md` is pasted in full in the closing message |
+| **book/text/** | The story the game ships | The game's format only; the packs compile it |
 | **book/archives/** | Accepted states and finished packets | One per accepted state, made by a gate's `--accept`; `packets/` takes each packet once it's accepted |
 | **archives/** | Accepted book states | Read-only inputs for any checks that require an exact retained revision |
-| **Live paths** | `farm/book/` for Lanternwell | `quest/canon/backstories.json` for the local canon reader | `cyberpunk/book/stories/` for the Campaign Edition |
-| **Links** | None | None | `cyberpunk-edition` → `cyberpunk/book/` |
 
 ## The publishing path
 
@@ -77,7 +70,7 @@ uma-story/                the story's home (not git), kept in gs://uma-platform-
 ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 →  independent Story review: packets/<ID>/review.md  →  the owning book session verifies the review and gate
 →  accepted: <id>-check.mjs --accept  →  node tools/story-viewer/sync.mjs push (in uma-platform)
-→  a handoff packet  →  the game imports book/text/ and releases
+→  the packs compile book/text/, check it and release it
 ```
 
 | Step | The same in every game |
@@ -85,23 +78,20 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 | **Gate** | `book/kit/<id>-check.mjs`: `--all`, `--partial`, `--accept` |
 | **Read** | The story viewer, http://127.0.0.1:4329/#/books/<game>, or Uma Story signed in |
 | **Save** | `node tools/story-viewer/sync.mjs push`: the story's bucket keeps every version of every file |
-| **Handoff** | A packet, `book/packets/GAME-<n>/prompt.md`, for the game's session |
-| **Import** | The game's own tool, pointed at `book/text/` by the variable in `BOOK.json` |
+| **Release** | The packs, to the game's own bucket ([packs](https://github.com/luismlorenzana/uma-platform/issues/276)) |
 
-## Each book today (18 December, after the cleanup)
+## Each book today
 
 | Role | Uma Farm | Uma Quest | Uma Cyberpunk |
 |---|---|---|---|
-| **The book** | `farm/book/` (moved at W131) | `quest/book/` (moved at) | `cyberpunk/book/` (moved at) |
+| **The book** | `farm/book/` | `quest/book/` | `cyberpunk/book/` |
 | **Bibles** | `book/bibles/` | `book/bibles/` | `stories/bibles/` |
 | **Registers** | `book/registers/` (the reading sheets in `book/kit/sheets/`) | `book/registers/` for kingdoms, roster, parties, Heroines, and the Crownwheel | `registers/`, `stories/casting.json` |
 | **Kit** | `book/kit/` | `book/kit/` (gate `qs1-check.mjs`) | `kit/` (gate `ne-check.mjs`) |
-| **Open packets** | `book/packets/NB2/` (ready) | `book/packets/QS1/` (ready) | `packets/UC43/` (ready, staged in its `work/`) |
+| **Open packets** | `book/packets/` | `book/packets/` | `packets/` |
 | **Text** | `book/text/` | `book/text/` | `stories/chapters/`, `stories/worlds/`, `relationships/` |
-| **The book's archives** | `book/archives/` (with `packets/`: NB1, NB1-R, NB1-R2) | `book/archives/` | `kit/snapshots/`, `archives/packets/` |
+| **The book's archives** | `book/archives/` | `book/archives/` | `kit/snapshots/`, `archives/packets/` |
 | **The game's archives** | `farm/book/archives/` | `quest/archives/library-passes/` | `cyberpunk/archives/` |
-| **Live paths** | `farm/book/` for Lanternwell | `quest/canon/backstories.json` | `cyberpunk/book/stories/` for the Campaign Edition |
-| **Links** | None | None | `cyberpunk-edition` → `cyberpunk/book/` |
 | **Read it** | http://127.0.0.1:4329/#/books/farm | http://127.0.0.1:4329/#/books/quest | http://127.0.0.1:4329/#/books/cyberpunk |
 | **Game import** | The packs (uma-platform #276) | The packs | The packs |
 | **Session** | The story lane | The story lane | The story lane |
@@ -112,8 +102,7 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 2. One plan file, run with `node docs/canon/move.mjs <plan> --dry-run`, then
    for real: the book to `books/<game>/book/`, earlier passes to `<game>/archives/`, a link where an outside reader
    still looks. The plan records every step; `--undo` puts it back.
-3. Fix the kit's own paths (a gate that finds the content root from its folder moves one level deeper); never the game's
-   repo (its session changes its variable, if it must).
+3. Fix the kit's own paths (a gate that finds the content root from its folder moves one level deeper); never a game's repo.
 4. Add the move to `docs/canon/fronts.mjs`, run it, and write the game's `archives/README.md`.
 5. Run the gate, open the story viewer, and push the home.
 
@@ -125,8 +114,7 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 | **The link** | `uma-story/books/canon` → `uma-platform/docs/canon/` | Every gate, packet and pointer that says `content/canon/…` or `canon/…` keeps working |
 | **The authoring side** | `uma-story/books/<game>/` | `canon/`, `BOOK.json`, `README.md`, and `CANON.md` with the book's sync list and **what the game's code carries** |
 | **The local link** | `<game repo>/content/story-authoring/` → `../uma-story/books/<game>/` | The game's sessions open the canon, the sync lists and the book from inside their own repo; git-ignored there |
-| **The committed pointers** | Each game's `CLAUDE.md` (a "Story canon" section) and `AGENTS.md` (a read-first line) | Paths and call ids only; uma-farm and uma-cyberpunk are public |
-| **Later: the import path** | Each game's story tool | Reads its text path from `BOOK.json` at the game's cutover (the game's own session) |
+| **The committed pointers** | Each game's `CLAUDE.md` (a "Story canon" section) and `AGENTS.md` (a read-first line) | Paths only; uma-farm and uma-cyberpunk are public |
 
 If a link is missing (a fresh clone), pull the home (`node tools/story-viewer/sync.mjs pull` in uma-platform); the folder
 is `../uma-story/books/<game>/`, and `node -e "require('fs').symlinkSync('../../uma-story/books/<game>', '<repo>/content/story-authoring', 'junction')"`
@@ -150,8 +138,8 @@ A game can ship a closed slice of a book before ChatGPT's whole run lands. It's 
 | Book | Slice tool | Receipts today |
 |---|---|---|
 | Uma Farm | `farm/book/kit/nb2-slice.mjs` | Local slice list cleared |
-| Uma Quest | `quest/book/kit/qs1-slice.mjs` (the lock in Part F) | Local slice list cleared |
-| Uma Cyberpunk | `cyberpunk/book/kit/uc43-slice.mjs` (the lock in U0) | Local UC43 and slice approvals retired. A future release needs fresh Story approval |
+| Uma Quest | `quest/book/kit/qs1-slice.mjs` | Local slice list cleared |
+| Uma Cyberpunk | `cyberpunk/book/kit/uc43-slice.mjs` | Local slice approvals retired. A future release needs fresh Story approval |
 
 `node docs/canon/slices.mjs` lists every book's receipts, checks their fields, and runs each book's own slice tool.
 
@@ -159,8 +147,6 @@ A game can ship a closed slice of a book before ChatGPT's whole run lands. It's 
 
 | Lever | Default | Other ways |
 |---|---|---|
-| The book folder's name | `book/` | The edition's own name (`newworld/`, `edition/`): clearer history, but less alike |
 | Where the copy of the canon sits | `content/<game>/canon/` | Inside each `book/` too, so ChatGPT finds it beside the bibles |
-| When books move | At each book's safe point (all three done; one Cyberpunk plan held while ChatGPT holds its folder) | All three at once on one day (it would break the Cyberpunk import) |
+| When books move | At each book's safe point | All three at once on one day |
 | Old paths | A link where an outside reader still looks | Change every reader (the games' repos are their sessions' to change) |
-| The app's text backup | Parked with the Story site | Add Cyberpunk as a fourth book when the site un-parks |

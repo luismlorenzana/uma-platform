@@ -9,7 +9,7 @@
   are the story lane's (`uma-story/AUTHORING.md`): ChatGPT writes and Uma Story Review accepts, on the story machine.
   Any other session here is a code session: it reads the story and never writes in it.
 - Claude drives the roadmap across the active repos (uma-platform, uma-farm, uma-quest, uma-cyberpunk, and the two
-  authoring repos). uma-rpg, uma-racer and uma-puzzle are dormant. Keep the roadmap and the ecosystem pages current when a
+  authoring repos). Keep the roadmap and the ecosystem pages current when a
   phase starts or ends.
 - The owner prefers **no open questions**: when a sensible default exists, decide with a recommendation and write it
   into the doc it changes.
@@ -66,12 +66,11 @@ it:
 - **The two-party release:** the games' work, tracked in each game's issues, in the roadmap's order. This repo helps
   with packages and master data when a game asks.
 - **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md): one signed-in
-  site in the `uma-rpg` project. Live: Uma Character Art, Uma Enemy Art, the storage report, and Uma Story
-  (parked). Claude owns the app and Uma Studio.
-- **The roster feed:** `pnpm roster:pull` refreshes the canon roster and release bindings for Story and Art Authoring
+  site in the `uma-rpg` project: Uma Character Art, Uma Enemy Art, Uma Story, Uma Canon, Look and the storage report. Claude owns the app and Uma Studio.
+- **The roster feed:** `pnpm roster:pull` refreshes the canon roster and the albums' groups for Story and Art Authoring
   ([neutral roster](docs/platform-app/neutral-roster.md)). The tiers, parties and enemy picks are decided outside this repo.
-- **One roster:** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
- . The art repo's roster check refuses a path that says so.
+- **One roster:** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file.
+  The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the
@@ -106,7 +105,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
   (`pnpm art:draw`) and the HD-2D kits in `scripts/kit-art` (`pnpm art:kit-farm`), with their tests and every earlier
   frame byte-identical; a changeset, `pnpm version-packages`, push; the release workflow publishes uma-art. The art tools
   (pipelines, exporters, checks, templates) are Claude's too.
-- **Write packets ahead,** work them in order, flag each done and log its P-decision. Merge your own pull requests;
+- **Write packets ahead,** as issues, and work them in order. Merge your own pull requests;
   review ChatGPT's with must-fixes only (a broken rule, original-game content, a failing check, a real bug), and take a
   ChatGPT code packet that blocks a release.
 - **Read and change sibling repos** (`~/workspace/uma-quest`, `uma-farm`, `uma-cyberpunk`, `uma-art-authoring`) for a step a packet or a "Both apps" request names, following that repo's CLAUDE.md. The games land

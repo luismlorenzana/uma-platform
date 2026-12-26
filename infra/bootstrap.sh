@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The Uma Platform app's cloud inside the shared `uma-rpg` project (uma-rpg's cloud plan,
-# IN1–IN26), adapted from uma-quest's infra/bootstrap.sh at 47ca16d. Idempotent: every piece is described before it's
+# The Uma Platform app's cloud inside the shared `uma-rpg` project (docs/platform-app/infrastructure.md).
+# Idempotent: every piece is described before it's
 # created, and grants are re-applied as they are. Run it with the owner's login, never changing the active configuration:
 #
 #   CLOUDSDK_ACTIVE_CONFIG_NAME=default bash infra/bootstrap.sh

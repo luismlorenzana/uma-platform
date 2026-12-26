@@ -1,8 +1,7 @@
 # @luismlorenzana/uma-stage
 
 The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites
-from master data, lights, fog and post effects, on uma-kit's turned landscape stage or a portrait one. It began as
-uma-quest's engine and is shared now that uma-farm is its second user. Private; personal use only.
+from master data, lights, fog and post effects, on uma-kit's turned landscape stage or a portrait one. Private; personal use only.
 
 ## The two entry points
 
@@ -39,9 +38,7 @@ bundle doesn't grow. Constants and small helpers (`BUTTON_SIZE`, `markStageReque
 
 ## The farm's openings (0.2.0)
 
-Each is opt-in: a game that uses none of them runs exactly as on 0.1.0. They answer uma-farm's
-[F57](https://github.com/luismlorenzana/uma-farm/blob/main/docs/handoff/tasks/F57-uma-stage.md) asks 4–12 and
-[kit-farm.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/design/kit-farm.md) KF1–KF12.
+Each is opt-in: a game that uses none of them runs exactly as on 0.1.0.
 
 | Opening | How to use it |
 |---|---|
@@ -126,8 +123,7 @@ each figure's `action` and `emote`.
 **The review page:** [docs/stage/previews/farm-band.html](../../docs/stage/previews/farm-band.html), a portrait stand-in
 farm band (`SAMPLE_FARM` on the stand-in `farm` kit) at phone width, built by `pnpm --filter @luismlorenzana/uma-stage review`.
 It has an idler behind the second house who doesn't count (its roof stays whole; a toggle counts her), a rebuild
-button that grows a crop mid-walk (the camera and the walk stay), and a count of the times the stage came to rest. ST6
-has the two workers nod every 4–7 s, seeded by their ids, and counts the rests between nods.
+button that grows a crop mid-walk (the camera and the walk stay), and a count of the times the stage came to rest. The two workers nod every 4–7 s, seeded by their ids, and counts the rests between nods.
 
 ## What a game hands in
 

@@ -11,7 +11,7 @@
 4. Set the slot's `selected` entry in `study.json` with `revision`, `width`, `height`, `sha256` and `sourceBaseSha256`. After owner review, record `approval` with `status: "approved"`, `by: "owner"`, `on`, `imageSha256` and `basis`. Select the version the owner actually reviewed.
 5. Run `pnpm study check <character-key> --approved` on a complete set. Promote the exact approved art with `id: "date-look-<outfit>"`, `outfit`, `sourceBaseSha256` and the splash's exact image approval into the standard album manifest. Keep only one selected row per outfit. Record the story cue with the date variant for game integration.
 
-Keep past versions for reference and published editions. The numbered night and duo collections use their existing reviews and delivery paths.
+Keep past versions for reference. The numbered night and duo collections use their existing reviews and delivery paths.
 
 ## Standard wardrobe delivery
 
@@ -30,11 +30,11 @@ and verifies the approved image, outfit and recorded source hashes before stagin
 Run `node scripts/publish-farm-wardrobe.mjs <staged-directory> --dry-run` to verify the candidate.
 Add `--from=<published digest>` to reuse images from an earlier wardrobe catalog. The publisher checks the earlier
 catalog digest and the exact stored image checksums before copying matching images in Cloud Storage. Both the dry run and
-publish perform the same source checks. A completed edition has its own immutable catalog.
+publish perform the same source checks. A completed wardrobe has its own immutable catalog.
 
 With `--apply`, the publisher reads back each image before writing the catalog in
-`character-art/uma-farm/wardrobe-releases/<catalog-sha256>/`. A snapshot can be inspected independently from
-the game edition. Its receipt reports required paintings still awaiting intake.
+`character-art/uma-farm/wardrobe-releases/<catalog-sha256>/`. A snapshot can be inspected on
+its own. Its receipt reports required paintings still awaiting intake.
 
 For a local Farm master build, pass the verified directory as `--wardrobe-dir <staged-directory>` to
 `illustrations:pack` and use the standard release and numbered wardrobe inputs. The packer keys scenes by

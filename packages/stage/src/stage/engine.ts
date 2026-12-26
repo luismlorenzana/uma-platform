@@ -1,4 +1,4 @@
-// The stage's engine: three.js, loaded on demand with this module (N1). It draws the test room's stand-in blocks and
+// The stage's engine: three.js, loaded on demand with this module. It draws the test room's stand-in blocks and
 // a stand-in Uma, follows her with the orthographic camera, keeps her on whole device pixels, and paces its frames for
 // battery saver.
 import {

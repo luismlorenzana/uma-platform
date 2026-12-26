@@ -53,7 +53,7 @@ packet will use it. Pure rules go to `packages/rules`, and screens and wiring th
 | **The shell and dialogue** | uma-kit and uma-stage, from this repo ([the shell](https://github.com/luismlorenzana/uma-platform/issues/278)) |
 | **Where a request goes** | One game's rules or screens: that game's packet. Anything the kit draws: "Both apps:", here ([change protocol](../change-protocol.md)) |
 
-## The dormant games
+## The project they share
 
-uma-rpg, uma-racer and uma-puzzle have had no work since November and are not checked out on this machine. Their repos
-stay. **uma-rpg's Google Cloud project still hosts every app here**, so never delete or rename it.
+Every app here runs in one Google Cloud project, named `uma-rpg` after the first game. Never delete or rename it. The
+first game's repo, uma-rpg, and uma-racer and uma-puzzle are dormant: nothing here depends on them.

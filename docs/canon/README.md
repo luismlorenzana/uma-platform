@@ -14,7 +14,6 @@ against a register run where it is.
 | [roster.mjs](roster.mjs) | Builds the enemy roster register from Cyberpunk's accepted register |
 | [pages/authoring.md](pages/authoring.md) | Book folder and publication workflow |
 | [pages/sessions.md](pages/sessions.md) | Session routes and responsibilities |
-| [pages/release.md](pages/release.md) | Release coordination record |
 
 Run `pnpm docs:build` and `pnpm docs:check` after Platform documentation changes.
 `node docs/canon/build.mjs` builds only these Platform pages. The canon viewer is the one reading view of the creative

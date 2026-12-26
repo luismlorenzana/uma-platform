@@ -1,6 +1,6 @@
 // The source catalog `skills` → master skills, ported from uma-racer (docs/master-data.md#skills). Every rarity is kept,
 // evolved skills included, and each inherited (gene) version becomes its own record. uma-racer's kinds, Global term
-// rewriting and normal-skill links are game interpretations and stay in its adapter (docs/racer-mapping.md).
+// rewriting and normal-skill links are game interpretations and stay in that game.
 
 import type { Skill, SkillConditionGroup, SkillEvolution, SkillEvolutionRequirement } from '@luismlorenzana/uma-data'
 import { id, ids, integer, isRecord, number, records, servers, text, WarningTally, type NormalizeResult, type RawRecord } from './shared'

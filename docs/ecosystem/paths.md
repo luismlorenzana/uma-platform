@@ -1,6 +1,6 @@
 # Paths, ports and commands
 
-> **Built from [paths.json](paths.json); edit that file, then run `pnpm docs:build`.** Updated 2026-12-25. Local paths
+> **Built from [paths.json](paths.json); edit that file, then run `pnpm docs:build`.** Updated 2026-12-26. Local paths
 > are relative to the workspace folder, `~/workspace`. `pnpm docs:check --local` checks that each one exists.
 
 ## Repos
@@ -52,10 +52,10 @@ Folders beside the repos, never in git, each kept in step with its own private b
 | `uma-story/books/farm/BOOK.json` | The Farm's map: every role's path, gate, receipt and live folder | Uma Story Canon |
 | `uma-story/books/quest/BOOK.json` | Quest's map | Uma Story Canon |
 | `uma-story/books/cyberpunk/BOOK.json` | Cyberpunk's map | Uma Story Canon |
-| `uma-story/books/farm/book` | The Farm book: Lanternwell | The story lane |
-| `uma-story/books/quest/book` | The Quest book: Elarion | The story lane |
-| `uma-story/books/cyberpunk/book` | The Cyberpunk book: the Homestretch edition | The story lane |
-| `uma-story/books/cyberpunk/book/stories` | Cyberpunk Campaign Edition story source | The story lane |
+| `uma-story/books/farm/book` | The Farm book | The story lane |
+| `uma-story/books/quest/book` | The Quest book | The story lane |
+| `uma-story/books/cyberpunk/book` | The Cyberpunk book | The story lane |
+| `uma-story/books/cyberpunk/book/stories` | Cyberpunk's story text | The story lane |
 | `uma-story-authoring/content/ranker-handoff/current.json` | The cast and party list, as the books' gates read it (linked beside the books as uma-story/books/ranker-handoff) | uma-platform |
 
 ### The art (private, never in git)
@@ -117,8 +117,8 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | http://127.0.0.1:4328 | `canon-viewer` | uma-platform | The canon viewer: the uma-canon folder on this machine, read in place |
 | http://127.0.0.1:4329 | `story-viewer` | uma-platform | The story viewer: the uma-story folder on this machine, read in place, with verdicts |
 | http://127.0.0.1:4401 | `docs` | uma-platform | This docs folder; /ecosystem/site/ is this set |
-| http://127.0.0.1:4402 | `atlas` | uma-platform | The atlas: every screen of the three games, graded, with its picture |
-| http://127.0.0.1:6300 | `life-demo` | uma-platform | The bond half on its own: /next?game=farm&at=new, friends or dating |
+| http://127.0.0.1:4402 | `atlas` | uma-platform | The atlas: each game's screens, graded from a run, with their pictures |
+| http://127.0.0.1:6300 | `life-demo` | uma-platform | The bond half on its own: ?game=farm&at=new, friends or dating |
 | http://127.0.0.1:6310 | `life` | uma-platform | This docs folder for the Life track; /life/site/ is its definition and screens |
 | http://127.0.0.1:4323 | `art-gallery` | uma-platform | The Local Art Gallery: every album and review |
 | http://127.0.0.1:4318 | `studio` | uma-platform | Uma Studio: the sprite tools |
@@ -155,7 +155,7 @@ All published to GitHub Packages from uma-platform, except the last.
 | `@luismlorenzana/uma-stage` | [packages/stage](../../packages/stage) | The HD-2D stage and the full-frame dialogue |
 | `@luismlorenzana/uma-server` | [packages/server](../../packages/server) | The NestJS auth guard and content proxy |
 | `@luismlorenzana/uma-stand-in-art` | [packages/stand-in-art](../../packages/stand-in-art) | Stand-in pictures for the three games, drawn by code |
-| `@luismlorenzana/uma-engine` | [packages/engine](../../packages/engine) | The rebuild's shared engine: contracts, packs, scenes, saves, art |
+| `@luismlorenzana/uma-engine` | [packages/engine](../../packages/engine) | The games' shared engine: contracts, packs, scenes, saves, art |
 | `@luismlorenzana/uma-life` | [packages/life](../../packages/life) | Relationships and the calendar in all three games: the rules, then the screens |
 | `@uma-platform/art-library` | [packages/art-library](../../packages/art-library) | The published albums' folders and categories; private to this repo |
 
@@ -186,7 +186,7 @@ Run in `uma-platform`.
 
 | Command | What it does |
 |---|---|
-| `pnpm roster:pull` | Mirrors the canon roster and release bindings for Story and Art Authoring |
+| `pnpm roster:pull` | Mirrors the canon roster and the albums' groups for Story and Art Authoring |
 | `node scripts/roster/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
 | `pnpm release:publish --channel candidate` | Publishes master data for a read-back; then latest |
 | `pnpm art:release uma-farm` | Packs, checks and promotes the Farm's portraits in master data |

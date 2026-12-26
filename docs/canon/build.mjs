@@ -6,8 +6,7 @@ import { page } from '../../scripts/docs/render.mjs'
 import { here } from './content.mjs'
 
 export const PAGES = [
-  ['index', 'Workspace'], ['authoring', 'Book workflow'], ['release', 'Release coordination'],
-  ['sessions', 'Sessions and paths'],
+  ['index', 'Workspace'], ['authoring', 'Book workflow'], ['sessions', 'Sessions and paths'],
 ]
 
 function renderPages(dir, nav, source) {

@@ -1,5 +1,5 @@
 /*
- * uma-kit's theme (uma-platform docs/sibling): the shared "Paddock" tokens of uma-racer and uma-rpg, in light and dark.
+ * uma-kit's theme: the shared "Paddock" tokens, in light and dark.
  * Import it after Tailwind, and let Tailwind see the kit's classes:
  *
  *   @import 'tailwindcss';

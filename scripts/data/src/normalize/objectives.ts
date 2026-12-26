@@ -1,6 +1,6 @@
 // The source catalog `ura-objectives` → master career objectives, ported from uma-racer (docs/master-data.md#objectives).
 // uma-racer kept only ordered race-family ids per character; master data keeps every objective as the source gives
-// it, and the racer adapter derives its signature races from them (docs/racer-mapping.md).
+// it, and a game derives its signature races from them.
 
 import type { CareerObjective, CareerObjectives, ObjectiveRace } from '@luismlorenzana/uma-data'
 import { id, integer, isRecord, localText, pick, records, servers, WarningTally, type NormalizeResult, type RawRecord } from './shared'

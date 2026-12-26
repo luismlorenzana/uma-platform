@@ -17,8 +17,7 @@
 
 ## Story: from the book to the game
 
-The old games each had their own publisher, and they're retired with the old games: never run them. The new route is
-one for all three:
+One route for all three games:
 
 1. **The book,** in `uma-story/books/<game>/`, written by ChatGPT and accepted by Uma Story Review, in the story lane.
 2. **The golden roads and campaign,** in `uma-story/golden/<game>/`, for every Heroine and chapter not yet written
@@ -67,7 +66,7 @@ and nothing is overwritten. A change that removes or renames something a game re
 | Step | Where |
 |---|---|
 | The owner changes the cast, tiers or parties | The owner's roster tool, outside this repo; it writes a new feed revision |
-| `pnpm roster:pull` | Mirrors the canon roster and installed release bindings into the local authoring cache |
+| `pnpm roster:pull` | Mirrors the canon roster and the albums' groups into the local authoring cache |
 | Each book, album and game | Pins the revision it took |
 
 A tier move changes nothing by itself. Each reader takes a newer revision on purpose.

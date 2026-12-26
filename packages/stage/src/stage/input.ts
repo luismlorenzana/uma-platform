@@ -5,7 +5,7 @@ import type { Point } from './turn.js'
 /** Full speed at 40 pt from where the thumb landed; nothing inside 6 pt. */
 export const STICK_RADIUS = 40
 export const STICK_DEAD = 6
-/** Interact and Dash: 56 pt circles, above the 44 pt minimum (N3). */
+/** Interact and Dash: 56 pt circles, above the 44 pt minimum. */
 export const BUTTON_SIZE = 56
 
 export interface Move { x: number; y: number }

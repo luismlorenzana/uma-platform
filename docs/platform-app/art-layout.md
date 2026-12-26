@@ -24,16 +24,16 @@ the 90 ranked enemies. It never holds a Heroine.
 - The hosted landing tiles open the canonical libraries. Existing art is also reachable through `/art`. The signed-in reader validates per-category `index.json` entries and serves
   hash-named normal images under the allowed folders.
 - Keep each immutable image at one canonical path once every reader can resolve it. Preserve exact bytes,
-  source approvals, cast identity, recipe inputs, and the previous release needed for rollback. Never migrate
-  private variants, prompts, draft studies, or legacy retired Quest material as current gallery images.
+  source approvals, cast identity and recipe inputs. Never migrate private variants, prompts or draft studies as
+  current gallery images.
 
 ## The finished move
 
 Every published look was moved into these folders in December 2026, and the move's tools are gone. Two records remain in use:
 
 - Each game's `character-art/<game>/source-layout.json` holds the exact old and new image paths with their approved SHA-256
-  and byte count. The Platform's media routes, the Farm's portrait and splash packers and Cyberpunk's campaign publisher
-  resolve older records through it.
+  and byte count. The Platform's media routes and the Farm's portrait and splash packers resolve older records
+  through it.
 - Each Expressions album's `recipe` keeps the original outfits, states, approved hashes and layers. The signed-in recipe
   route ends in `/expressions/recipe`.
 

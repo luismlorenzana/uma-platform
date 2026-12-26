@@ -90,11 +90,11 @@ Spring is then the base for its other looks.
 
 ## How a picture is made and approved
 
-Every picture follows. Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
+Conceive the design for Uma without external creative references. Use the original Uma brief and independently conceived Uma references. Confirm that every existing image or design reused for a new version meets the same rule.
 
 ```text
 the owner moves someone in the roster
-→  uma-platform: pnpm roster:pull              (the canon roster and installed release bindings)
+→  uma-platform: pnpm roster:pull              (the canon roster and the albums' groups)
 →  uma-art-authoring: pnpm ranker:albums --universe <universe> --dry-run, then for real; pnpm roster:check
 →  ChatGPT takes one outfit and a batch: Uma brief, pinned original Uma references when needed, a new version folder
 →  a review page in the gallery, beside the references
@@ -120,9 +120,8 @@ It goes to `gs://uma-platform-content`: pictures under names made from their has
 | Reader | Gets it from |
 |---|---|
 | **[Uma Character Art](https://uma-platform.web.app/character-art)** and **[Uma Enemy Art](https://uma-platform.web.app/enemy-art)** | The published boards ([layout](../platform-app/art-layout.md)) |
-| **Uma Farm** | Master data (`pnpm art:release uma-farm`, here) and the bindings in its story release |
-| **Uma Quest** | Its campaign release, which carries its approved wardrobe ([guide](https://github.com/luismlorenzana/uma-quest/blob/main/docs/technical/quest-standard-art.md)) |
-| **Uma Cyberpunk** | An art-only release of a chosen campaign ([guide](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/campaign-art-publishing.md)) |
+| **The three games** | The art index in each game's pack, which points into the published boards by soul ID ([pictures](https://github.com/luismlorenzana/uma-platform/issues/280)) |
+| **Master data** | `pnpm art:release uma-farm`, here: the Farm's portraits, profile pictures and illustrations |
 
 The Farm's full steps, with the Windows notes, are in the
 [Farm publishing runbook](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/farm-life-publishing.md).
