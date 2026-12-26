@@ -3,11 +3,12 @@
 import { artKey, isKeyArt, type ArtSlot, type Game } from '@luismlorenzana/uma-engine'
 import { needs, slotKind, type Roster } from '@luismlorenzana/uma-stand-in-art'
 import type { Registers } from '@uma-platform/stand-in-story/tools'
+import { RELEASED } from './compile.ts'
 import { mayShow, type Shelf } from './pictures.ts'
 
 /** The first release's ten: Parties 1 and 2, with every foe of theirs who has a name. */
 export function firstRelease({ parties, pairs, homes }: Registers, approved: readonly string[]): Roster & { heroines: string[]; foes: string[] } {
-  const two = parties.filter(({ n }) => n <= 2), heroines = two.flatMap(({ members }) => [...members]), pair = pairs.find(({ n }) => n === two[0]!.pair)!, home = homes.find(({ id }) => id === pair.home)!
+  const two = parties.filter(({ n }) => RELEASED.includes(n)), heroines = two.flatMap(({ members }) => [...members]), pair = pairs.find(({ n }) => n === two[0]!.pair)!, home = homes.find(({ id }) => id === pair.home)!
   const foes = [...two.map(({ lieutenant }) => lieutenant), pair.herald, home.herald, ...home.queens ?? []].filter((slot): slot is string => !!slot)
   return { heroines, foes, places: [], maps: [], icons: [], courtshipRestricted: heroines.filter((id) => !approved.includes(id)) }
 }

@@ -1,7 +1,7 @@
 // One game's packs, from today's registers, golden stories and accepted text. Two layers, as the engine plays them: the
 // stand-in layer has the registers and everything golden, and the authored one has whatever the book has released.
 import { join } from 'node:path'
-import { buildPack, type Game, type PackRef, type Piece } from '@luismlorenzana/uma-engine'
+import { buildPack, RELEASE_PIECE, type Game, type PackRef, type Piece } from '@luismlorenzana/uma-engine'
 import { CALENDAR_PIECE, MAPS } from '@luismlorenzana/uma-life'
 import { loadRoadFrom, missing, packPieces, releaseName, type Missing, type Registers, type Road } from '@uma-platform/stand-in-story/tools'
 import { authoredPieces } from './books.ts'
@@ -11,6 +11,8 @@ import type { Pictures } from './pictures.ts'
 import { readApprovals, readRegisters } from './registers.ts'
 import { readSheets, type Sheets } from './sheets.ts'
 
+/** The first release's parties, as the canon's README has it. A new game may start with any of their ten. */
+export const RELEASED: readonly number[] = [1, 2]
 export type Built = Awaited<ReturnType<typeof buildPack>>
 export interface Sources { game: Game; road: Road; registers: Registers; approved: string[]; standIn: Piece[]; authored: Piece[]; /** How everybody fights. Its pieces are in `standIn`. */ sheets: Omit<Sheets, 'pieces'>; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
 
@@ -29,8 +31,9 @@ export function read(game: Game, homes = ours()): Sources {
   const road = loadRoadFrom(game, join(homes.story, 'golden', game)), registers = readRegisters(game, homes), approved = readApprovals(homes)
   const golden = packPieces(road, { registers, approved }), have = new Set(golden.map(({ id }) => id))
   const calendar: Piece = { id: CALENDAR_PIECE, kind: 'calendar', source: 'stand-in', data: readCanonCalendar(game, homes) }
+  const release: Piece = { id: RELEASE_PIECE, kind: 'release', source: 'stand-in', data: { parties: [...RELEASED] } }
   const { pieces: fighting, ...sheets } = readSheets(game, homes, registers)
-  return { game, road, registers, approved, sheets, standIn: [...golden, calendar, ...placesFor(game, homes, have), ...fighting], authored: authoredPieces(game, homes) }
+  return { game, road, registers, approved, sheets, standIn: [...golden, calendar, release, ...placesFor(game, homes, have), ...fighting], authored: authoredPieces(game, homes) }
 }
 
 export async function build({ game, standIn, authored, pictures }: Sources, previous: { standIn?: PackRef; authored?: PackRef } = {}): Promise<{ standIn: Built; authored?: Built }> {

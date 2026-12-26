@@ -61,12 +61,12 @@ export default function LiveScene() {
     const after = session.view().save?.state.story as StoryState | undefined
     if (before?.run && !after?.run) { const played = after?.played.at(-1); if (played) setEnded({ played, before }) }
   }
-  /** Her first chapter runs straight into the second: nobody stops at a menu before the first fight. */
+  /** The game's first scene runs into hers, and her first chapter straight into the second: nobody stops at a menu before the first fight. */
   const leave = async () => {
     if (leaving.current) return
     leaving.current = true
     const { heroine, scene: was } = ended!.played
-    const next = heroine && was === heroinePiece(heroine, 'opening-1') ? heroinePiece(heroine, 'opening-2') : undefined
+    const next = !heroine ? undefined : was === config.opening && !was.startsWith('heroine/') ? heroinePiece(heroine, 'opening-1') : was === heroinePiece(heroine, 'opening-1') ? heroinePiece(heroine, 'opening-2') : undefined
     const now = session.view().save?.state.story as StoryState | undefined
     if (next && !now?.run && !hasPlayed(now, next) && (await session.play(next, heroine).catch(() => undefined))?.ok) { leaving.current = false; setEnded(undefined); return }
     go('home')

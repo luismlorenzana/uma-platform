@@ -8,7 +8,7 @@ import { HeroineCard } from './NewGame.js'
 
 /** The main screen until the Life track's is in: one Heroine, and what's next with her. */
 export default function Home() {
-  const { state, library, person, session, config, go, save, sound, view } = useGame()
+  const { state, library, person, session, config, go, save, sound, view, dev } = useGame()
   const story = state<StoryState>('story')
   const heroines = useMemo(() => heroinesOf(library), [library])
   const [her, setHer] = useState<string>()
@@ -49,7 +49,7 @@ export default function Home() {
       <Picture slot={{ kind: 'portrait', subject: heroine }} className="ue-home-her" alt={who?.name ?? ''} />
       <div className="ue-home-side">
         <header><h1>{who?.name}</h1><p className="ue-work">{[tier && config.words.tiers[tier], workOf(person, heroine)].filter(Boolean).join(' · ')}</p>
-          {road?.some((s) => s.source === 'stand-in') && <span className="ue-mark">Stand-in story</span>}</header>
+          {dev && road?.some((s) => s.source === 'stand-in') && <span className="ue-mark">Stand-in story</span>}</header>
         <nav aria-label="What to do">
           {next && <button type="button" className="ue-plate" data-main autoFocus onClick={() => { void play(next.id) }}><small>Next with her</small><b>{next.title}</b></button>}
           {renewed && <button type="button" className="ue-plate" onClick={() => { void play(renewed.id) }}><small>Her own story is here now</small><b>{renewed.title}</b></button>}

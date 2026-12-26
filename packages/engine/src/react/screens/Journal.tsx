@@ -15,7 +15,7 @@ const chapterOf = (scene: string) => (/^(?:party|pair|home|story)\//.test(scene)
 
 /** Everything played, newest first. Each one replays the version that was played. */
 export function Journal() {
-  const { state, session, person, go, back, save, config } = useGame()
+  const { state, session, person, go, back, save, config, dev } = useGame()
   const played = state<StoryState>('story')?.played ?? []
   /** A note says the player's name and hers, like any line. */
   const said = (text: string, heroine?: string) => (save ? unstarred(fill(text, save.player, { title: config.words.office, ...(heroine && { her: person(heroine)?.short ?? person(heroine)?.name ?? '' }) })) : text)
@@ -35,7 +35,7 @@ export function Journal() {
       <ul className="ue-journal">{played.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => (
         <li key={i}><button type="button" onClick={() => go(`journal/${i}`)}>
           {p.heroine && <Picture slot={{ kind: 'expression', subject: p.heroine }} />}
-          <span><b>{titles[p.piece] || '…'}</b>{p.note && <q>{said(p.note.line, p.heroine)}</q>}<small>{[p.earned.includes('ending') && 'Her ending', p.heroine && person(p.heroine)?.name, ago(p.when), p.source === 'stand-in' && 'Stand-in story'].filter(Boolean).join(' · ')}</small></span>
+          <span><b>{titles[p.piece] || '…'}</b>{p.note && <q>{said(p.note.line, p.heroine)}</q>}<small>{[p.earned.includes('ending') && 'Her ending', p.heroine && person(p.heroine)?.name, ago(p.when), dev && p.source === 'stand-in' && 'Stand-in story'].filter(Boolean).join(' · ')}</small></span>
         </button></li>))}</ul>
     </section>
   )

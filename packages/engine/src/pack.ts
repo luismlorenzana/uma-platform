@@ -30,6 +30,8 @@ export interface PieceKinds {
   date: DateCard
   eligibility: CourtshipEligibility
   party: Party
+  /** Whose own stories this pack can start with: `release/parties`. */
+  release: { parties: number[] }
   chapter: Chapter
 }
 export type PieceKind = keyof PieceKinds & string

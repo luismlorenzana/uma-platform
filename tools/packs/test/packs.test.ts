@@ -88,6 +88,8 @@ describe.each(GAMES)('%s', (game) => {
     const { library, sample } = await openContent(game, file, none, { memory })
     expect(sample).toBe(false)
     expect(library.heroines()).toHaveLength(200)
+    // A new game starts with any of the first two parties, and the other hundred and ninety are there to meet.
+    expect([...library.released()].sort()).toEqual(Array.from({ length: 10 }, (_, i) => soul(i + 1)))
     expect(await library.find(`heroine/${soul(200)}/opening-1`, 'scene')).toBeDefined()
     expect(await library.find('party/40/chat/five/1', 'scene')).toBeDefined()
     expect((await library.find('calendar/year', 'calendar'))?.data.festivals).toHaveLength(4)

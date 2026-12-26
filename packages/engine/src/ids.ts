@@ -33,5 +33,6 @@ export const anyoneIn = (temper: string): HeroineId => `${ANYONE}-${temper}`
 export const isAnyone = (heroine: HeroineId): boolean => heroine === ANYONE || heroine.startsWith(`${ANYONE}-`)
 /** The other four of whoever borrows a road: who speaks, and `{ally1}` in a line. */
 export const ALLIES = ['ally1', 'ally2', 'ally3', 'ally4'] as const
+export const RELEASE_PIECE: PieceId = 'release/parties'
 export const partyPiece = (party: number): PieceId => `party/${party}`
 export const foePiece = (slot: FoeSlot): PieceId => `foe/${slot}`

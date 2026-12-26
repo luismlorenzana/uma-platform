@@ -36,6 +36,10 @@ export async function playOpening({ open, settle, act }: Stage, name = 'Rook'): 
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
   await press('That’s me')
+  // With more than one story released, the player says whose comes first.
+  await wait('Her first scene, or who to start with', () => document.querySelector('.ue-scene, .ue-cards button'))
+  const first = document.querySelector<HTMLButtonElement>('.ue-cards button')
+  if (first && !scene()) { await act(() => first.click()); await settle() }
   const title = (await wait('Her first scene', scene)).getAttribute('aria-label') ?? ''
   await on(); await on()
   const leftAt = at()

@@ -158,6 +158,7 @@ export const cyberpunk: Words = {
     landed: { 'worn-out': ['She slides down the wall and sits there. “Don’t get up,” says {her}. You both have your feet in the corridor for a while.', 'She gives you her mug to hold, and slides down the wall. “Two minutes,” says {her}. It’s eleven. You don’t say so.'], elsewhere: ['It’s a while before she says anything. When she does, it’s all of it, and it’s mostly about a bicycle.', '“It’s the smell of rain,” says {her}. “I can’t remember if it comes before or after.” You work it out between you. It’s both.'], restless: ['She grins at you. It’s the first time that she’s stood still all day.', '“Show me,” says {her}. It’s only a hatch that you’ve never opened. It’s the best hatch that either of you’s ever seen.'] },
     spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* It goes up with company, and it goes down in a fight. The log recommends friends.', yours: 'That’s three times now. The log’s given it a name.', tonight: 'Supper’s on the bill, tonight',
   },
+  five: 'Party {n}',
   restricted: { none: 'Her story isn’t here yet', noneLine: 'She’ll still take the rig next to yours. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
   first: {
     time: '0140', line: 'You’ve got the bridge, one chair and one lamp. There’s a whole ship behind you, with the lights off.',

@@ -62,6 +62,8 @@ export interface Words {
   ashore?: { title: string; line: string }
   /** For portrayals with current relationship content restrictions: these take over wherever a line could be read another way. */
   friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string; tier: Pick<Record<Tier, { battle?: string; you: string }>, 'friend' | 'trusted'> }
+  /** One of the forty, by number, in this game's word for them. */
+  five: string
   /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
   restricted: { none: string; noneLine: string; friend: string; friendLine: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
