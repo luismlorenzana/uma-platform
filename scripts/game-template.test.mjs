@@ -68,7 +68,7 @@ for (const [game, short] of Object.entries(GAMES)) {
     for (const line of buckets) assert.match(line, /--uniform-bucket-level-access --public-access-prevention/)
     assert.equal(asked.filter((l) => l.startsWith('storage buckets update') && l.includes('--versioning')).length, 2)
     const services = made.filter((l) => l.startsWith('run deploy'))
-    assert.deepEqual(services.map((l) => l.split(' ')[2]), [`${short}-api-dev`, `${short}-api`])
+    assert.deepEqual(services.map((l) => l.split(' ')[2]), [`${short}-api`])
     for (const line of services) assert.match(line, /--min-instances=0 --max-instances=1/)
     const grants = asked.filter((l) => l.includes(`serviceAccount:${short}-api-runtime@`) && l.includes('add-iam-policy-binding'))
     assert.equal(grants.length, 2)
@@ -92,18 +92,18 @@ test('a name it does not know stops every script', { skip }, () => {
 
 // What the deployed API answers: healthy to anyone, and 401 to anyone without a good token.
 const answers = (closed) => `case "$*" in */api/health*) echo '{"ok":true,"game":"quest","build":"abc"}' ;; *) echo ${closed} ;; esac`
-const deploy = { args: ['img:abc', 'dev', 'abc'], env: { ALLOWED_EMAIL: 'owner@example.test' } }
+const deploy = { args: ['img:abc', 'abc'], env: { ALLOWED_EMAIL: 'owner@example.test', GO_LIVE: 'yes' } }
 
-test('a deploy sets the channel, the buckets and the email, then checks the door is shut', { skip }, () => {
+test('a deploy sets the pack’s channel, the buckets and the email, then checks the door is shut', { skip }, () => {
   const { code, out, asked } = run('quest', 'deploy-api.sh', { ...deploy, curl: answers(401) })
   assert.equal(code, 0, out)
-  assert.match(asked[0], /^run deploy quest-api-dev --image=img:abc .*--set-env-vars=CHANNEL=dev,CONTENT_BUCKET=uma-quest-content,SAVE_BUCKET=uma-quest-saves,ALLOWED_EMAIL=owner@example\.test,BUILD_ID=abc /)
+  assert.match(asked[0], /^run deploy quest-api --image=img:abc .*--set-env-vars=CHANNEL=prod,CONTENT_BUCKET=uma-quest-content,SAVE_BUCKET=uma-quest-saves,ALLOWED_EMAIL=owner@example\.test,BUILD_ID=abc /)
 })
 
 test('a deploy fails when the API is open, when an old build answers, and when nobody is let in', { skip }, () => {
   assert.match(run('quest', 'deploy-api.sh', { ...deploy, curl: answers(200) }).out, /open to anyone/)
-  assert.match(run('quest', 'deploy-api.sh', { ...deploy, args: ['img:new', 'dev', 'new'], curl: answers(401) }).out, /wrong build/)
-  for (const wrong of [{ ...deploy, env: { ALLOWED_EMAIL: '' } }, { ...deploy, args: ['img:abc', 'live', 'abc'] }]) {
+  assert.match(run('quest', 'deploy-api.sh', { ...deploy, args: ['img:new', 'new'], curl: answers(401) }).out, /wrong build/)
+  for (const wrong of [{ ...deploy, env: { ALLOWED_EMAIL: '', GO_LIVE: 'yes' } }, { ...deploy, args: ['img:abc'] }]) {
     const { code, asked } = run('quest', 'deploy-api.sh', { ...wrong, curl: answers(401) })
     assert.notEqual(code, 0)
     assert.deepEqual(asked, [])
@@ -113,75 +113,37 @@ test('a deploy fails when the API is open, when an old build answers, and when n
 // What the site answers, once it's up: its page, its headers, its API's health and a shut door.
 const site = (build = 'abc') => `case "$*" in *--head*) echo 'cache-control: no-cache' ;; */api/health*) echo '{"ok":true,"game":"quest","build":"${build}"}' ;; */api/save*) echo 401 ;; *) echo '<title>Uma Quest</title>' ;; esac`
 
-test('a pull request gets an address of its own for a week, on staging’s API', { skip }, () => {
-  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['preview', '42'], curl: site() })
-  assert.equal(code, 0, out)
-  assert.match(web[0], /^firebase dlx firebase-tools@\S+ hosting:channel:deploy pr-42 --only uma-quest --expires 7d --json --project=uma-rpg +--non-interactive "serviceId":"quest-api-dev"$/)
-  assert.equal(out.trim().split('\n').at(-1), 'https://a-channel.example.test')
-  for (const args of [['preview'], ['preview', '../live'], ['preview', '4;ls'], ['everywhere', 'abc'], []]) { const wrong = run('quest', 'deploy-web.sh', { args, curl: site() }); assert.notEqual(wrong.code, 0); assert.deepEqual(wrong.web, []) }
-})
-
-test('a merge goes to staging on the dev API, and fails when another build answers or nothing was built', { skip }, () => {
-  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['staging', 'abc'], curl: site() })
-  assert.equal(code, 0, out)
-  assert.match(web[0], /hosting:channel:deploy staging --only uma-quest --expires 30d .*"serviceId":"quest-api-dev"$/)
-  assert.match(run('quest', 'deploy-web.sh', { args: ['staging', 'new'], curl: site() }).out, /Another build answers/)
-  assert.match(run('farm', 'deploy-web.sh', { args: ['staging', 'abc'], curl: site() }).out, /isn't Uma Farm/)
-  const empty = run('quest', 'deploy-web.sh', { args: ['staging', 'abc'], curl: site(), built: false })
-  assert.match(empty.out, /no build/); assert.deepEqual(empty.web, [])
-})
-
-test('production is live.yml’s and nobody else’s, and goes up alone until there’s an API', { skip }, () => {
-  for (const [script, args] of [['deploy-web.sh', ['live', 'abc']], ['deploy-api.sh', ['img:abc', 'prod', 'abc']]]) {
-    const shut = run('quest', script, { args, env: deploy.env, curl: site() })
-    assert.equal(shut.code, 1); assert.match(shut.out, /Only the Go live workflow/); assert.deepEqual([shut.web, shut.asked], [[], []])
-  }
-  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['live', 'abc'], env: { GO_LIVE: 'yes', API_ENABLED: 'true' }, curl: site() })
+test('the site goes live with its API behind it, or alone until there is one', { skip }, () => {
+  const live = (more, curl = site(), args = ['abc'], game = 'quest', rest = {}) => run(game, 'deploy-web.sh', { args, env: { GO_LIVE: 'yes', ...more }, curl, ...rest })
+  const { code, out, web } = live({ API_ENABLED: 'true' })
   assert.equal(code, 0, out)
   assert.match(web[0], /^firebase dlx firebase-tools@\S+ deploy --only hosting:uma-quest .*"serviceId":"quest-api"$/)
+  assert.equal(out.trim().split('\n').at(-1), 'https://uma-quest.web.app')
+  assert.match(live({ API_ENABLED: 'true' }, site('older')).out, /Another build answers/)
   // With no API there's nothing behind /api: not a service that isn't there, and not the game's own page.
-  const alone = (health) => run('quest', 'deploy-web.sh', { args: ['live', 'abc'], env: { GO_LIVE: 'yes' }, curl: `case "$*" in *--head*) echo 'cache-control: no-cache' ;; */api/health*) echo ${health} ;; *) echo '<title>Uma Quest</title>' ;; esac` })
-  const up = alone(404)
+  const alone = (health) => `case "$*" in *--head*) echo 'Cache-Control: no-cache' ;; */api/health*) echo ${health} ;; *) echo '<title>Uma Quest</title>' ;; esac`
+  const up = live({}, alone(404))
   assert.equal(up.code, 0, up.out); assert.match(up.web[0], /deploy --only hosting:uma-quest .*--non-interactive "source":"!\/@\(api\)\/\*\*"$/)
-  assert.match(alone(200).out, /there's no API/)
-  // In the workflows too: only one of them says so, and it won't start without the owner's yes.
+  assert.match(live({}, alone(200)).out, /there's no API/)
+  assert.match(live({}, alone(404), ['abc'], 'farm').out, /isn't Uma Farm/)
+  for (const wrong of [live({}, alone(404), ['abc'], 'quest', { built: false }), live({}, alone(404), [])]) { assert.notEqual(wrong.code, 0); assert.deepEqual(wrong.web, []) }
+})
+
+test('production is the only place there is, and live.yml the only way to it', { skip }, () => {
+  for (const [script, args] of [['deploy-web.sh', ['abc']], ['deploy-api.sh', ['img:abc', 'abc']]]) {
+    const shut = run('quest', script, { args, env: { ALLOWED_EMAIL: 'owner@example.test' }, curl: site() })
+    assert.equal(shut.code, 1); assert.match(shut.out, /Only the Go live workflow/); assert.deepEqual([shut.web, shut.asked], [[], []])
+  }
   const flows = join(template, 'dot-github', 'workflows'), text = (name) => readFileSync(join(flows, name), 'utf8')
-  for (const name of readdirSync(flows)) assert.equal(/GO_LIVE|\bprod\b"?\s|deploy-web\.sh live/.test(text(name).replace(/^\s*#.*$/gm, '')), name === 'live.yml', name)
+  assert.deepEqual(readdirSync(flows).sort(), ['check.yml', 'live.yml'])
+  // The check runs for pull requests, so it has no way into the cloud at all.
+  assert.doesNotMatch(text('check.yml').replace(/^\s*#.*$/gm, ''), /id-token|google-github-actions|infra\/|GO_LIVE|vars\./)
   assert.match(text('live.yml'), /^on:\n {2}workflow_dispatch:\n/m)
+  assert.doesNotMatch(text('live.yml'), /pull_request|^ {2}push:/m)
   assert.match(text('live.yml'), /owners_yes:\n[^\n]*\n {8}required: true/)
   assert.ok(text('live.yml').indexOf('Read the owner') < text('live.yml').indexOf('actions/checkout'))
   // A colon in a one-line command makes the whole file unreadable to GitHub, and it only says so once it's there.
   for (const name of readdirSync(flows)) for (const [, line] of text(name).matchAll(/^\s*(?:- )?(?:run|name|description): (?![|>"'])(.*)$/gm)) assert.doesNotMatch(line, /: | #/, `${name}: ${line}`)
   // Nothing typed into a form is ever pasted into a command.
   for (const name of readdirSync(flows)) for (const block of text(name).split(/\brun: /).slice(1)) assert.doesNotMatch(block.split(/\n {6}- /)[0].replace(/env:[\s\S]*/, ''), /\$\{\{ *(?:inputs|github\.event)/, name)
-})
-
-// Google's answers for a project that has other apps in it.
-const cloud = (domains) => `case "$*" in *updateMask*|*POST*) echo '{}' ;; *identitytoolkit*) echo '${domains}' ;; *webApps*) echo '{"apps":[{"displayName":"Another app"}]}' ;; *) echo 404 ;; esac`
-for (const [game, short] of Object.entries(GAMES)) {
-  test(`${game}: the site’s set-up makes its own pieces, and leaves every other app’s alone`, { skip }, () => {
-    const { code, out, asked, web } = run(game, 'site.sh', { curl: cloud('{"authorizedDomains":["localhost","another.example.test"]}') })
-    assert.equal(code, 0, out)
-    for (const line of [...asked, ...web]) { assert.doesNotMatch(line, /\b(?:delete|DELETE|PUT|set-iam-policy|config set)\b/); for (const other of Object.keys(GAMES).filter((g) => g !== game)) assert.ok(!line.includes(`uma-${other}`), line) }
-    // Two ways in for two accounts. A grant holds for the whole pool, so nothing the deployer trusts may come out of the previews' way in.
-    const made = asked.filter((l) => l.includes('create-oidc')), binds = asked.filter((l) => l.includes('workloadIdentityUser')).map((l) => [/binding (\S+?)@/.exec(l)[1], /\/(attribute\.\w+)\/(\S+)/.exec(l).slice(1)])
-    assert.deepEqual(binds, [[`${short}-deploy`, ['attribute.repository', `luismlorenzana/uma-${game}`]], [`${short}-preview`, ['attribute.preview', `luismlorenzana/uma-${game}`]]])
-    assert.equal(made.length, 2)
-    assert.match(made[0], new RegExp(`create-oidc uma-${game} .*attribute\\.repository=.*--attribute-condition=assertion\\.repository == 'luismlorenzana/uma-${game}' && assertion\\.ref == 'refs/heads/main' `))
-    assert.match(made[1], new RegExp(`create-oidc uma-${game}-previews .*attribute\\.preview=.*--attribute-condition=assertion\\.repository == 'luismlorenzana/uma-${game}' && assertion\\.event_name == 'pull_request' `))
-    assert.doesNotMatch(made[1], /attribute\.(?:repository|ref)=/)
-    // What's there already is production's: it's never changed.
-    const there = run(game, 'site.sh', { has: true, curl: cloud('{"authorizedDomains":["localhost"]}') })
-    assert.equal(there.code, 0, there.out); assert.ok(!there.asked.some((l) => /create|update-oidc/.test(l)), there.asked.join('\n'))
-    assert.ok(!asked.some((l) => l.includes(`${short}-preview@`) && /run\.admin|artifactregistry|storage/.test(l)))
-    // Sign-in's domains are every app's, so this one's is added to them.
-    assert.match(web.find((l) => l.includes('updateMask=authorizedDomains')), new RegExp(`\\["localhost","another\\.example\\.test","uma-${game}\\.web\\.app"\\]`))
-  })
-}
-
-test('the site’s set-up touches sign-in only when there’s something to add, and never without its list', { skip }, () => {
-  const again = run('farm', 'site.sh', { curl: cloud('{"authorizedDomains":["localhost","uma-farm.web.app"]}') })
-  assert.equal(again.code, 0, again.out); assert.ok(!again.web.some((l) => l.includes('updateMask=authorizedDomains')))
-  const lost = run('farm', 'site.sh', { curl: cloud('{}') })
-  assert.notEqual(lost.code, 0); assert.match(lost.out, /left alone/); assert.ok(!lost.web.some((l) => l.includes('updateMask=authorizedDomains')))
 })

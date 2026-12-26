@@ -79,12 +79,12 @@ jobs:
         run: |
           BUILD_ID="$(git rev-parse HEAD)"
           IMAGE="$(bash infra/push-image.sh "${BUILD_ID}")"
-          bash infra/deploy-api.sh "${IMAGE}" prod "${BUILD_ID}"
+          bash infra/deploy-api.sh "${IMAGE}" "${BUILD_ID}"
       - name: The site
         env:
           GO_LIVE: 'yes'
           API_ENABLED: ${{ vars.API_ENABLED }}
-        run: bash infra/deploy-web.sh live "$(git rev-parse HEAD)" | tail -1 >> "${GITHUB_STEP_SUMMARY}"
+        run: bash infra/deploy-web.sh "$(git rev-parse HEAD)" | tail -1 >> "${GITHUB_STEP_SUMMARY}"
       - name: Tag it, with notes
         if: ${{ !inputs.back_to }}
         env:
