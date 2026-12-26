@@ -1,14 +1,14 @@
 # The Uma ecosystem
 
-> **Status: 21 December 2026.** How the three Uma games, their shared canon, their stories and their art fit together:
+> **Status: 25 December 2026.** How the three Uma games, their shared canon, their stories and their art fit together:
 > every repo, folder, session and release route. The dated facts here are a snapshot; each page names the file that
 > stays current. Read it as pages at http://127.0.0.1:4401/ecosystem/site/ (the launch configuration `docs`), or open
 > [site/index.html](site/index.html).
 
 <div class="pillars">
-<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">Lanternwell</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>content/farm/book</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Live build 2f07f8b</div></div>
-<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>content/quest/book</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Live build 6158e96</div></div>
-<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>content/cyberpunk/book</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Live build a2809b7</div></div>
+<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">Lanternwell</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>uma-story/books/farm</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
+<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>uma-story/books/quest</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
+<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>uma-story/books/cyberpunk</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
 </div>
 
 ## The short answer
@@ -19,12 +19,12 @@
   ([story authoring](story-authoring.md)).
 - **One art checkout.** Every look, face, splash and sprite is made and approved in `uma-art-authoring`, then published
   to the private Platform storage the games read ([art authoring](art-authoring.md)).
-- **Four things ship separately:** code, story, art and master data. A game's story goes live only with an accepted
-  story receipt and a separate art approval ([releases](delivery.md)).
+- **Four things ship separately:** code, story, art and master data. A game's story reaches it only as a checked
+  pack, and its pictures only with a separate art approval ([releases](delivery.md)).
 - **The new release.** On 25 December the owner wiped the live games, to build all three anew on the shared libraries,
   with Parties 1 and 2 first. The [roadmap](roadmap.md) gives the waves, and [dispatch](dispatch.md) how a session
-  takes a packet. The pages below that still describe the old editions are rewritten by the wipe
-  ([#270](https://github.com/luismlorenzana/uma-platform/issues/270)).
+  takes a packet. Every game is offline until its launch
+  ([games](games.md)).
 
 ## How it flows
 
@@ -34,16 +34,16 @@
       ▼
   THE ROSTER FEED           names, placements, parties ──► pnpm roster:pull ──► Story and Art Authoring
 
-  THE CANON                 what all three stories share: UC calls, roster, names
-  uma-platform/docs/canon ──► each game's CANON.md: what its book and its code still carry
+  THE CANON                 what all three stories share: the pages, the roster, the names
+  uma-canon ──► each book's CANON.md: what its book and its game still carry
 
-  STORY   book session plans and packets ─► ChatGPT writes ─► gate ─► receipt ─► the game's importer ─► game bucket
+  STORY   book session plans and packets ─► ChatGPT writes ─► gate ─► accepted ─► packs ─► game bucket
   ART     brief ─► ChatGPT draws ─► the owner approves the exact picture ─► publisher ─► platform bucket / master data
   DATA    importer ─► candidate ─► read-back ─► latest ─► every game
-  CODE    branch or main ─► CI ─► a push to main deploys that game
+  CODE    branch ─► pull request ─► CI ─► a merge to main deploys (each game's placeholder, until launch)
 
-  THE GAMES   uma-farm · uma-quest · uma-cyberpunk   each reads its story release, its art and master data
-              through its own signed-in API, and pins what a save started with
+  THE GAMES   uma-farm · uma-quest · uma-cyberpunk   offline until launch; each new game reads its packs,
+              its art and master data through its own signed-in API, and pins what a save started with
 ```
 
 ## Who owns what
@@ -51,9 +51,9 @@
 | Thing | Its one home | Who changes it |
 |---|---|---|
 | **The cast, tiers, parties, relationships, enemy picks** | The [neutral roster feed](../platform-app/neutral-roster.md); mirrored at `uma-platform/content/authoring/neutral-roster/v2.json` | The owner |
-| **The shared story canon** | [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
+| **The shared story canon** | `uma-canon`, kept in `gs://uma-platform-content/canon/`; its tools in [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
 | **A game's story** | `uma-story/books/<game>/book/`, kept in `gs://uma-platform-content/uma-story/` | That game's story session plans and accepts; ChatGPT writes |
-| **A game's golden default story** | `uma-story/golden/<game>/` | The canon session; a Heroine without her own released story plays it |
+| **A game's golden roads and campaign** | `uma-story/golden/<game>/` | The canon session; every Heroine and chapter without its own released story plays them |
 | **A game's rules, screens and saves** | That game's repo | That game's sessions |
 | **Character art** | `uma-art-authoring/content/<game>/roster/` | ChatGPT draws; the owner approves |
 | **Pixel art, HD-2D kits, the shared app, master data** | uma-platform's packages | The uma-platform session |
@@ -64,11 +64,10 @@
 
 | Page | What it answers |
 |---|---|
-| [Games](games.md) | What each game is today, how it plays, what is live, its docs, its cloud pieces |
+| [Games](games.md) | What each game is, how it plays, what's left of the old one, and what the new ones share |
 | [The roadmap](roadmap.md) | The new release's waves and lanes, the owner's calls, the launch bar, the rules every session shares, and every packet |
 | [Dispatch](dispatch.md) | Setting up a machine, taking a packet, and working side by side with other sessions |
 | [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
-| [Moving over](moving-over.md) | How each game leaves its own code for the shared engine, and what goes when |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |
 | [Art authoring](art-authoring.md) | The art repo, albums, outfit slots, expressions, approval and publishing |
 | [Releases](delivery.md) | How code, story, art, data and packages each go live, and how to go back |

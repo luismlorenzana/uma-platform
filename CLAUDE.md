@@ -116,7 +116,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
   table;
 - making anything public: a repo, a bucket, a URL to private data. This repo is public already, so no canon, story, names
   or art goes in it;
-- a master data release that removes or renames anything a live game reads (a schema major).
+- a master data release that removes or renames anything a game reads (a schema major).
 
 **Never:** draw or publish character art (ChatGPT's, end to end), put Uma art in
 uma-art or git, change the active gcloud account, or

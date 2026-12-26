@@ -12,8 +12,8 @@
   and sends a change with `push` (from uma-platform). It replaces uma-story-authoring's `content/` and its tgz snapshots.
 - **Read it in the story viewer:** http://127.0.0.1:4329 (`node tools/story-viewer/serve.mjs`), or Uma Story signed in at
   https://uma-platform.web.app/story. Leave verdicts in either.
-- **Each game has one book** at `uma-story/books/<game>/book/`, worked by its own session, and one **golden default
-  story** at `uma-story/golden/<game>/`, which any Heroine without her own released story plays. The creative canon
+- **Each game has one book** at `uma-story/books/<game>/book/`, worked by its own session, and its **golden roads and
+  campaign** at `uma-story/golden/<game>/`, which every Heroine and chapter without its own released story plays. The creative canon
   lives in the private sibling uma-canon workspace; Platform's book tools are linked beside the books at `books/canon/`.
 - **ChatGPT writes; the book's session plans, packets, reviews and accepts.** One big run with its own gate, then one
   review.
@@ -122,17 +122,16 @@ A game that changes its code but not the story reuses the receipt it has.
 
 ## From a book to a game
 
-| Step | Uma Farm | Uma Quest | Uma Cyberpunk |
-|---|---|---|---|
-| **Compile and check** | `pnpm lanternwell:compile-checked`, then `lanternwell:prepare` | `pnpm stories:stage-elarion` | `pnpm campaign:edition check`, then `pack` |
-| **Compare with what is live** | `pnpm lanternwell:readback` | `publish-elarion.mjs inspect` | `campaign:edition:hosted verify-local` and `selection` |
-| **Stage, not visible** | `pnpm lanternwell:publish` | `publish-elarion.mjs stage` | `campaign:edition:hosted stage`, `verify` |
-| **Switch to it** | The same command with `--select --deployed-build` | `publish-elarion.mjs promote` | `campaign:edition:hosted select` |
-| **Needs** | The story receipt and the art receipt | The story approval and the art approval | The accepted handback, and the prior release |
-| **Go back** | The archived previous pointer | `publish-elarion.mjs rollback` | Select the retained predecessor |
-| **Full steps** | [Release contract](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/lanternwell-release-contract.md) | [Releases](https://github.com/luismlorenzana/uma-quest/blob/main/docs/technical/elarion-release.md) | [Release boundary](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/technical/edition-release-boundary.md) |
+The old games' publishers are retired with the old games: never run them. Every game now takes its story the same
+way, as a checked pack ([packs](https://github.com/luismlorenzana/uma-platform/issues/276)):
 
-Quest and Cyberpunk use their current edition importers. Farm uses Lanternwell delivery.
+| Step | What |
+|---|---|
+| **Accept** | The book's session accepts the text, behind its gate |
+| **Stand in** | The golden roads and campaign cover every Heroine and chapter not yet written ([golden](https://github.com/luismlorenzana/uma-platform/issues/277)) |
+| **Compile and check** | `tools/packs/` compiles accepted text only, and checks names, counts and links |
+| **Release** | To the game's own bucket: `dev` while it's built, `prod` with its launch |
+| **Go back** | A save keeps the release it started on; the previous pack stays in the bucket |
 
 ## How a game reads the canon
 
@@ -144,7 +143,7 @@ Each game repo has a git-ignored link, `content/story-authoring/`, to its book's
 | `content/story-authoring/BOOK.json` | Where everything is |
 | [The canon viewer](http://127.0.0.1:4328/) | The creative canon, as pages |
 
-Code and commits cite calls by id (not its words). uma-farm and uma-cyberpunk are public.
+Code and commits cite canon pages by path, never their words. uma-farm and uma-cyberpunk are public.
 
 ## Never
 
