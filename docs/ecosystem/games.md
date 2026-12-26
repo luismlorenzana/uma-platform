@@ -1,7 +1,7 @@
 # The three games
 
 > **Status: 25 December 2026.** All three games are offline and restarting, on one cast and one canon. Each site serves
-> a placeholder until its launch packet. What's being built, and in what order, is the [roadmap](roadmap.md).
+> a placeholder until M1's stop, then the new game as far as the [milestones](roadmap.md#milestones-where-every-session-stops) have taken it. What's being built, and in what order, is the [roadmap](roadmap.md).
 
 ## Side by side
 
@@ -16,7 +16,7 @@
 | **The hub and five homes** | Lanternwell, then Silverbank, Harbourlight, Amberdune, Whitepeak, Fernbrook | The Hub, then Aldenmark, Corvenna, Sunreach, the Northmarch, Sylvane | The Homestretch, then Arclight, Nacre, Cindervale, Far Meridian, Virelai |
 | **The battle spec** | [The Hollow's definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) | [The road's definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) | [The board's definition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
 | **Repo** | [uma-farm](https://github.com/luismlorenzana/uma-farm), public | [uma-quest](https://github.com/luismlorenzana/uma-quest), private | [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk), public |
-| **The site, a placeholder until launch** | [uma-farm.web.app](https://uma-farm.web.app) | [uma-quest.web.app](https://uma-quest.web.app) | [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) |
+| **The site, live at each milestone's stop** | [uma-farm.web.app](https://uma-farm.web.app) | [uma-quest.web.app](https://uma-quest.web.app) | [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) |
 | **Its packets** | [Its issues](https://github.com/luismlorenzana/uma-farm/issues) | [Its issues](https://github.com/luismlorenzana/uma-quest/issues) | [Its issues](https://github.com/luismlorenzana/uma-cyberpunk/issues) |
 
 All three are Home Screen apps for the owner's iPhone, in landscape, tested at 844 × 390 and 667 × 375.

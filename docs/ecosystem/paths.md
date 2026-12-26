@@ -99,9 +99,9 @@ Every site asks for the owner's sign-in. The health page names the running commi
 
 | Site | What | Health |
 |---|---|---|
-| [uma-farm.web.app](https://uma-farm.web.app) | Uma Farm: a placeholder until launch | — |
-| [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest: a placeholder until launch | — |
-| [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) | Uma Cyberpunk: a placeholder until launch | — |
+| [uma-farm.web.app](https://uma-farm.web.app) | Uma Farm: the placeholder until M1's stop, then live at each milestone's stop | — |
+| [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest: the placeholder until M1's stop, then live at each milestone's stop | — |
+| [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) | Uma Cyberpunk: the placeholder until M1's stop, then live at each milestone's stop | — |
 | [uma-platform.web.app](https://uma-platform.web.app) | The Uma Platform app: the tiles below | [build](https://uma-platform.web.app/api/health) |
 | [uma-platform.web.app/character-art](https://uma-platform.web.app/character-art) | Uma Character Art | — |
 | [uma-platform.web.app/enemy-art](https://uma-platform.web.app/enemy-art) | Uma Enemy Art | — |

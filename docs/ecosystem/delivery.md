@@ -1,8 +1,8 @@
 # How things go live
 
-> **Status: 25 December 2026.** The three games are offline until launch, so no game release goes live today. Code
-> still deploys on every merge: the Platform app, and each game's placeholder. Nothing here needs the owner's hands
-> except an approval or a look on the phone.
+> **Status: 26 December 2026.** Each game goes live on its production site at every [milestone](roadmap.md#milestones-where-every-session-stops)'s stop,
+> and serves its placeholder until M1's. Code still deploys on every merge: the Platform app, and each game's placeholder
+> until then. Nothing here needs the owner's hands except an approval, or playing the live games.
 
 ## The routes
 
@@ -13,7 +13,8 @@
 | **Character art** | An approved picture | The publisher updates the index; the art library binds it ([art](https://github.com/luismlorenzana/uma-platform/issues/280)) | A readback of the index by hash |
 | **Master data** | The importers here | `latest` moves, after a candidate is read back | The release id in the channel |
 | **Shared packages** | A changeset here | The release workflow publishes; each game pins the exact version | The version in the game's lockfile |
-| **A game's launch** | Its launch packet | The owner's yes, once it meets [the bar](roadmap.md#the-bar-for-launch) | The release workflow ([release](https://github.com/luismlorenzana/uma-platform/issues/288)), with a rollback rehearsed on staging |
+| **A milestone's stop** | The roadmap's milestone | Its last packet closes, and the coordinating session runs each game's production deploy ([deploys](https://github.com/luismlorenzana/uma-platform/issues/288)); the owner's yes of 26 December covers every stop | The deploy's site checks, then the owner playing the live game |
+| **A game's launch** | Its launch packet | The owner's yes, once it meets [the bar](roadmap.md#the-bar-for-launch) | The last production deploy ([deploys](https://github.com/luismlorenzana/uma-platform/issues/288)), with a rollback rehearsed on staging |
 
 ## Story: from the book to the game
 
@@ -40,7 +41,7 @@ and only if it names the save's release as its predecessor. An open scene, date 
 | Repo | To land a change | What a merge to `main` does |
 |---|---|---|
 | **uma-platform** | A branch and a pull request | Runs CI; deploys the Platform app when `apps/` or its packages change; publishes packages after a version commit |
-| **uma-farm**, **uma-quest**, **uma-cyberpunk** | A branch and a pull request through protected CI | Deploys the placeholder, hosting only, until the game's launch packet |
+| **uma-farm**, **uma-quest**, **uma-cyberpunk** | A branch and a pull request through protected CI | Deploys the placeholder, hosting only, until M1's stop; then staging. Production changes only at a milestone's stop |
 | **uma-art-authoring** | Its default branch, `feat/initial-preview` | Runs CI. Nothing deploys |
 
 - **Each deploy signs in for its own repo's `main` only,** and each app has its own service account.
