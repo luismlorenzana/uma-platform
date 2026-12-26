@@ -6,7 +6,7 @@ import { build, type Sources } from './compile.ts'
 import { mayShow, slotOf } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
-export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture'; piece: string; says: string }
+export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet'; piece: string; says: string }
 
 /** What a full road has at least, and what she can play while her portrayal waits for its review. */
 const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship', 'true-love', 'birthday', 'ending'] as const
@@ -27,6 +27,7 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   const { game, road, registers, standIn, authored, approved, pictures } = sources, found: Problem[] = []
   const add = (rule: Problem['rule'], piece: string, says: string) => { found.push({ rule, piece, says }) }
   for (const says of registerProblems(registers)) add('register', 'the registers', says)
+  for (const { piece, says } of sources.sheets.problems) add('sheet', piece, says)
   for (const { piece, at, says } of [...checkPieces(standIn), ...checkPieces(authored, standIn)]) add('reference', piece, `${at} ${says}`)
   for (const { piece, rule, detail } of checkRoad(road, owners).findings) add('golden', piece, `${rule}: ${detail}`)
 

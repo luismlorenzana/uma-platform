@@ -166,6 +166,16 @@ Short scenes with the id they're written under. No Heroine is in them, so they c
 | | `law/<n>` | A law to choose | [uma-quest#87](https://github.com/luismlorenzana/uma-quest/issues/87) |
 | **Uma Cyberpunk** | `brief/<n>`, `board/<n>`, `hint/<n>` | A mission's brief, what the board looks like after, and a hint after a loss | [uma-cyberpunk#225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225) |
 
+## Not lines, but the story lane's too
+
+A few things a game reads aren't lines, and are written as data in the private folders:
+
+| File | What it says | Read by |
+|---|---|---|
+| `golden/tempers.json` | Who has which temperament | The packs |
+| `books/<game>/book/registers/sheets.json` | How each Heroine fights: [the fields](https://github.com/luismlorenzana/uma-platform/blob/main/tools/packs/README.md#battle-sheets) | Each game's battle rules |
+| `books/<game>/book/registers/foe-sheets.json` | The same for each foe with a name | The Farm's and Quest's |
+
 ## What every piece is held to
 
 | Rule | What it finds |

@@ -48,6 +48,25 @@ Nobody's, until the owner has reviewed her adult portrayal. The canon's `registe
 She has the whole road. Everybody else has her opening, her fights and her party's chapters. This tool only reads the list. No
 session fills it in without the owner's word.
 
+## Battle sheets
+
+How each Heroine and each named foe fights is one row of data, which her game's rules read. The story lane writes them in the
+book's registers, by soul ID and by slot:
+
+```json
+{ "sheets": { "<soul id>": { "way": "…", "arm": "…" } } }
+```
+
+| Game | `registers/sheets.json` | `registers/foe-sheets.json` |
+|---|---|---|
+| **Uma Farm** | `sheet/<soul id>`: `element`, `style`, `part`, `habit`, `flourish` | `foe/<slot>/sheet`, of kind `lead`: `coven`, `rank`, and `twist` or `other`. All ninety come from the register already, and the file only adds to them |
+| **Uma Quest** | `sheet/<soul id>`: `way`, `arm`, `art`, `gift`, `manner`, `lean` | `foe-sheet/<slot>`: `weak`, `fate`, `threads` |
+| **Uma Cyberpunk** | `sheet/<soul id>`: `role`, `stats`, `habit`, `signature` | None asked for |
+
+Each cell starts with the piece's id in the pack. All two hundred are in one part, so a phone loads one file. **A sheet
+has these fields and no others.** What each may say is the game's own check, in its `packages/rules/battle`. Whoever has no sheet
+is dealt one by the game, so a pack can ship before they're all written.
+
 ## Pictures
 
 - **Only what the library has published,** from `character-art/<game>/<group>/base-art/board-index.json`, and only a picture that says
@@ -69,6 +88,7 @@ session fills it in without the owner's word.
 | `name` | Another game's name, by the canon's names register |
 | `golden` | Anything the golden checker finds: the lines, the voice page's numbers, a choice that leads nowhere |
 | `road` | One of the 200 who can't be met or has no road, or a scene that's open before her review |
+| `sheet` | A battle sheet of nobody in the game, one with a field missing, or one that says something no rule reads |
 | `picture` | A picture of nobody in the game, one she may not be shown in yet, or one that isn't her frame's shape |
 | `private` | A field of a register that no pack may have. The readers take named fields only, and this makes sure |
 

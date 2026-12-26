@@ -47,6 +47,14 @@ describe.each(GAMES)('%s', (game) => {
     expect(JSON.stringify([people, parties, pairs, places, foes])).not.toContain(secret)
   })
 
+  it('carries how everybody fights, from the register and from the sheets', () => {
+    const { standIn, sheets } = read(game, homes), of = (id: string) => standIn.find((piece) => piece.id === id)
+    expect(sheets).toEqual({ problems: [], heroines: 1, foes: { farm: 90, quest: 1, cyberpunk: 0 }[game] })
+    expect(of(`sheet/${soul(1)}`)).toMatchObject({ kind: 'sheet', data: { farm: { habit: 'held' }, quest: { manner: 'sly' }, cyberpunk: { signature: { twist: 'mend' } } }[game] })
+    if (game === 'farm') expect([of('foe/first.outer.queen/sheet'), of('foe/first.outer.herald-1/sheet')]).toMatchObject([{ kind: 'lead', data: { coven: 'wind', rank: 'queen', other: 'wind' } }, { data: { twist: 'double' } }])
+    if (game === 'quest') expect(of('foe-sheet/first.outer.queen')).toMatchObject({ kind: 'foe-sheet', data: { fate: 'waits' } })
+  })
+
   it('compiles and passes every check, the same bytes every time', async () => {
     const sources = read(game, homes)
     expect(await check(sources, OWNERS)).toEqual([])
@@ -118,6 +126,13 @@ describe('what stops a release', () => {
     const found = await wrong('farm', (sources) => { sources.standIn = sources.standIn.filter(({ id }) => id !== 'heroine/anyone/gathering') })
     expect(found).toHaveLength(200)
     expect(found[0]).toMatch(/^road /)
+  })
+  it('a battle sheet of nobody, with a hole in it, or with more than the rules read', async () => {
+    const there = writeHomes(join(folder, 'sheets')), file = join(there.story, 'books/quest/book/registers/sheets.json'), whole = { way: 'a', arm: 'b', art: 'c', gift: 'd', manner: 'e', lean: 'f' }
+    put(file, { sheets: { somebody: whole, [soul(2)]: { ...whole, lean: undefined }, [soul(3)]: { ...whole, pick: secret } } })
+    const sources = read('quest', there)
+    expect((await check(sources, OWNERS)).map(({ rule, piece, says }) => `${rule} ${piece} ${says}`)).toEqual(['sheet sheet/somebody is of nobody in this game', `sheet sheet/${soul(2)} has no lean`, `sheet sheet/${soul(3)} says pick, which no rule reads`])
+    expect(JSON.stringify(sources.standIn)).not.toContain(secret)
   })
   it('a golden text that breaks a rule', async () => {
     expect(await wrong('farm', (sources) => { const met = sources.road.pieces.find(({ id }) => id === 'met')!; met.scene.steps.push({ narrate: 'That girl is here.' }) })).toContain('golden met')

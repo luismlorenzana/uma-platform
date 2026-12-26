@@ -32,6 +32,7 @@ async function checked(game: Game) {
   const size = (files: ReadonlyMap<string, Uint8Array>) => `${Math.round([...files.values()].reduce((sum, bytes) => sum + bytes.byteLength, 0) / 1024)} KB`
   console.log(`\n${game}: ${standIn.ref.release}, ${sources.standIn.length} pieces, ${size(standIn.files)}${authored ? ` · ${authored.ref.release}, ${c.authored} pieces, ${size(authored.files)}` : ' · nothing in the book is released yet, so everything plays golden'}`)
   console.log(`  ${c.heroines} Heroines in ${c.parties} parties, ${c.foes} foes · romance is open for ${c.approved} of ${c.heroines}${c.approved < c.heroines ? ', and the rest wait for their portrayal’s review' : ''}`)
+  console.log(`  Battle sheets: ${c.sheets.heroines} of ${c.heroines} Heroines, ${c.sheets.foes} of ${c.foes} foes. A game deals one to whoever has none`)
   if (c.pictures) console.log(`  ${c.pictures} approved pictures`)
   if (c.unnamed) console.log(`  ${c.unnamed} places Life uses have no name yet, and read as their id`)
   const left = c.golden.filter(({ have, of }) => have < of)
