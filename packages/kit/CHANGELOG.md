@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-kit
 
+## 1.6.2
+
+### Patch Changes
+
+- The playthrough waits for a place to be drawn before it compares the day before the app was closed with the day after. A slow machine could look once before the doors had their names and once after, and call it a difference. When something does differ, it says what.
+
 ## 1.6.1
 
 ### Patch Changes

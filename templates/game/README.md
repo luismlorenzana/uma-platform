@@ -21,13 +21,13 @@ adds what's missing and never writes over a file. It lists the files that differ
 | `infra` | The cloud pieces, what they cost, and the scripts that make them and deploy to them | |
 | `scripts` | The first load's budget, private content kept out of git, and the shared versions | |
 | `apps/web/scripts` | Every word a player can see and every screen, held to one feel, and the first ten minutes played as a person would | [The rules](../../docs/ux.md) |
-| `.github/workflows/live.yml` | The only way to production, by hand and on the owner's yes, and the way back | [What goes where](infra/README.md#what-goes-where-and-when) |
+| `.github/workflows/live.yml` | The only way to production, by hand and on the owner's yes, and the way back | [Going live](infra/README.md#going-live) |
 | `.github/workflows/check.yml` | On every pull request: types, words, tests, the build, the budget, the feel and the playthrough | |
 | `.claude`, `CLAUDE.md`, `AGENTS.md` | The read guard, and what a session has to know | [The guard](../../tools/claude-guard/README.md) |
 
-**The deploys are in [infra](infra/README.md#what-goes-where-and-when):** a pull request to an address of its own, a merge to staging, and production by
-hand. Going live needs nothing new. The first two wait for the owner's word on their cloud pieces. Until a game takes them, it keeps the `firebase.json` and `deploy.yml` it has, which
-only ever deploy its placeholder.
+**Production is the only deploy,** by hand at each milestone's stop: [going live](infra/README.md#going-live). A pull request and a merge to
+`main` deploy nothing. A game that still serves its placeholder takes the skeleton's `firebase.json`, `check.yml`, `live.yml` and `infra`, and
+deletes `deploy.yml`, in one pull request.
 
 **A game that has started** takes a check it hasn't got by applying the skeleton again: the script is written, and the line that runs it
 is one of the files that differ. Add `"play": "node scripts/check-play.mjs"` to `apps/web/package.json`, and
