@@ -4,7 +4,8 @@ set -euo pipefail
 # Puts the built game (apps/web/dist) on its site, then checks that it answers:
 #   bash infra/deploy-web.sh preview <pull request> [commit]    an address of its own, gone after a week
 #   bash infra/deploy-web.sh staging <commit>                   the staging address, on the dev API and the dev pack
-#   LAUNCH=yes bash infra/deploy-web.sh live <commit>           the game people play: the launch workflow's alone
+#   GO_LIVE=yes bash infra/deploy-web.sh live <commit>          the game people play: live.yml's alone. Without API_ENABLED=true the
+#                                                              site goes up alone, and the game plays and saves on the device
 # The last line it prints is the address.
 
 # shellcheck source=names.sh
@@ -18,12 +19,15 @@ case "${WHERE}" in
     [[ "${2:-}" =~ ^[0-9]+$ ]] || { echo "A preview is a pull request's: give its number, not '${2:-}'" >&2; exit 1; }
     CHANNEL="pr-$2"; LASTS=7d; SERVICE="$(service_of dev)"; BUILD_ID="" ;;
   staging) CHANNEL="staging"; LASTS=30d; SERVICE="$(service_of dev)" ;;
-  live) only_launch; CHANNEL="live"; SERVICE="$(service_of prod)" ;;
+  live)
+    only_live; CHANNEL="live"; SERVICE="$(service_of prod)"
+    if [[ "${API_ENABLED:-}" != true ]]; then SERVICE=""; fi ;;
   *) echo "It goes to preview, staging or live, not '${WHERE}'" >&2; exit 1 ;;
 esac
 [[ -f "${ROOT}/apps/web/dist/index.html" ]] || { echo "There's no build in apps/web/dist: pnpm build" >&2; exit 1; }
 
-# The same site and headers everywhere, with /api on this channel's own service.
+# The same site and headers everywhere, with /api on this channel's own service. With none, /api is nobody's: it answers 404, which the
+# game takes as being offline, and never the game's own page.
 CONFIG="${ROOT}/.firebase.${WHERE}.json"
 trap 'rm -f "${CONFIG}"' EXIT
 node -e '
@@ -31,7 +35,8 @@ node -e '
   if (config.hosting?.site !== site) throw new Error(`firebase.json is for ${config.hosting?.site}, and this game is ${site}`)
   const api = config.hosting.rewrites?.filter((r) => r.run) ?? []
   if (!api.length || config.hosting.public !== "apps/web/dist") throw new Error("firebase.json still serves the placeholder. Take the skeleton’s")
-  for (const rewrite of api) rewrite.run.serviceId = serviceId
+  if (serviceId) for (const rewrite of api) rewrite.run.serviceId = serviceId
+  else config.hosting.rewrites = config.hosting.rewrites.filter((r) => !r.run).map((r) => (r.source === "**" ? { ...r, source: "!/@(api)/**" } : r))
   writeFileSync(to, JSON.stringify(config))
 ' "${ROOT}/firebase.json" "${CONFIG}" "${SITE}" "${SERVICE}"
 
@@ -48,7 +53,9 @@ ask() { curl --silent --show-error --retry 10 --retry-delay 3 "$@"; }
 ask --fail "${URL}/" | grep -q "<title>${TITLE}</title>" || { echo "${URL} isn't ${TITLE}" >&2; exit 1; }
 ask --head "${URL}/" | grep -qi '^cache-control: no-cache' || { echo "${URL} would be kept by the browser, so a new version would never come" >&2; exit 1; }
 # A preview's API is staging's, and may not be there yet. Everywhere else it's this very build, and shut to strangers.
-if [[ -n "${BUILD_ID}" ]]; then
+if [[ -z "${SERVICE}" ]]; then
+  [[ "$(ask --output /dev/null --write-out '%{http_code}' "${URL}/api/health")" == 404 ]] || { echo "Something answers at ${URL}/api, and there's no API" >&2; exit 1; }
+elif [[ -n "${BUILD_ID}" ]]; then
   HEALTH="$(ask --fail "${URL}/api/health")"
   [[ "${HEALTH}" == *"\"game\":\"${GAME}\""* && "${HEALTH}" == *"\"build\":\"${BUILD_ID}\""* ]] || { echo "Another build answers behind ${URL}: ${HEALTH}" >&2; exit 1; }
   [[ "$(ask --output /dev/null --write-out '%{http_code}' "${URL}/api/save")" == 401 ]] || { echo "${URL}/api/save is open to anyone" >&2; exit 1; }

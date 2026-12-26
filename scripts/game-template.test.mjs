@@ -30,7 +30,7 @@ case "$*" in *"value(status.url)"*) echo https://api.example.test ;; "projects d
     writeFileSync(join(bin, 'curl'), `#!/usr/bin/env bash\nprintf 'curl %s\\n' "$*" | grep -v Bearer.not-a-token >> "$ASKED.web"\n${curl}\n`)
     // Firebase, which is asked for with its config: the service it would send /api to is what matters.
     writeFileSync(join(bin, 'pnpm'), `#!/usr/bin/env bash
-for arg in "$@"; do case "$arg" in --config=*) SENT="$(tr -d ' \\n' < "\${arg#--config=}" | grep -o '"serviceId":"[^"]*"')" ;; esac; done
+for arg in "$@"; do case "$arg" in --config=*) SENT="$(tr -d ' \\n' < "\${arg#--config=}" | grep -o '"serviceId":"[^"]*"\\|"source":"!/[^"]*"')" ;; esac; done
 printf 'firebase %s %s\\n' "$*" "$SENT" | sed 's/--config=[^ ]*//' >> "$ASKED.web"
 echo 'Some words first'; echo '{ "status": "success", "result": { "the-site": { "url": "https://a-channel.example.test" } } }'
 `)
@@ -131,20 +131,27 @@ test('a merge goes to staging on the dev API, and fails when another build answe
   assert.match(empty.out, /no build/); assert.deepEqual(empty.web, [])
 })
 
-test('production is the launch’s and nobody else’s', { skip }, () => {
+test('production is live.yml’s and nobody else’s, and goes up alone until there’s an API', { skip }, () => {
   for (const [script, args] of [['deploy-web.sh', ['live', 'abc']], ['deploy-api.sh', ['img:abc', 'prod', 'abc']]]) {
     const shut = run('quest', script, { args, env: deploy.env, curl: site() })
-    assert.equal(shut.code, 1); assert.match(shut.out, /Only the launch workflow/); assert.deepEqual([shut.web, shut.asked], [[], []])
+    assert.equal(shut.code, 1); assert.match(shut.out, /Only the Go live workflow/); assert.deepEqual([shut.web, shut.asked], [[], []])
   }
-  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['live', 'abc'], env: { LAUNCH: 'yes' }, curl: site() })
+  const { code, out, web } = run('quest', 'deploy-web.sh', { args: ['live', 'abc'], env: { GO_LIVE: 'yes', API_ENABLED: 'true' }, curl: site() })
   assert.equal(code, 0, out)
   assert.match(web[0], /^firebase dlx firebase-tools@\S+ deploy --only hosting:uma-quest .*"serviceId":"quest-api"$/)
+  // With no API there's nothing behind /api: not a service that isn't there, and not the game's own page.
+  const alone = (health) => run('quest', 'deploy-web.sh', { args: ['live', 'abc'], env: { GO_LIVE: 'yes' }, curl: `case "$*" in *--head*) echo 'cache-control: no-cache' ;; */api/health*) echo ${health} ;; *) echo '<title>Uma Quest</title>' ;; esac` })
+  const up = alone(404)
+  assert.equal(up.code, 0, up.out); assert.match(up.web[0], /deploy --only hosting:uma-quest .*--non-interactive "source":"!\/@\(api\)\/\*\*"$/)
+  assert.match(alone(200).out, /there's no API/)
   // In the workflows too: only one of them says so, and it won't start without the owner's yes.
   const flows = join(template, 'dot-github', 'workflows'), text = (name) => readFileSync(join(flows, name), 'utf8')
-  for (const name of readdirSync(flows)) assert.equal(/LAUNCH|\bprod\b"?\s|deploy-web\.sh live/.test(text(name).replace(/^\s*#.*$/gm, '')), name === 'launch.yml', name)
-  assert.match(text('launch.yml'), /^on:\n {2}workflow_dispatch:\n/m)
-  assert.match(text('launch.yml'), /owners_yes:\n[^\n]*\n {8}required: true/)
-  assert.ok(text('launch.yml').indexOf('Read the owner') < text('launch.yml').indexOf('actions/checkout'))
+  for (const name of readdirSync(flows)) assert.equal(/GO_LIVE|\bprod\b"?\s|deploy-web\.sh live/.test(text(name).replace(/^\s*#.*$/gm, '')), name === 'live.yml', name)
+  assert.match(text('live.yml'), /^on:\n {2}workflow_dispatch:\n/m)
+  assert.match(text('live.yml'), /owners_yes:\n[^\n]*\n {8}required: true/)
+  assert.ok(text('live.yml').indexOf('Read the owner') < text('live.yml').indexOf('actions/checkout'))
+  // A colon in a one-line command makes the whole file unreadable to GitHub, and it only says so once it's there.
+  for (const name of readdirSync(flows)) for (const [, line] of text(name).matchAll(/^\s*(?:- )?(?:run|name|description): (?![|>"'])(.*)$/gm)) assert.doesNotMatch(line, /: | #/, `${name}: ${line}`)
   // Nothing typed into a form is ever pasted into a command.
   for (const name of readdirSync(flows)) for (const block of text(name).split(/\brun: /).slice(1)) assert.doesNotMatch(block.split(/\n {6}- /)[0].replace(/env:[\s\S]*/, ''), /\$\{\{ *(?:inputs|github\.event)/, name)
 })

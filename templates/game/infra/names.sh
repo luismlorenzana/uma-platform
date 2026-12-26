@@ -28,8 +28,8 @@ service_of() {
 }
 
 # Production changes on the owner's yes and no other way, so everything that touches it asks for this first.
-only_launch() {
-  if [[ "${LAUNCH:-}" != yes ]]; then echo "Only the launch workflow touches production, on the owner's yes" >&2; exit 1; fi
+only_live() {
+  if [[ "${GO_LIVE:-}" != yes ]]; then echo "Only the Go live workflow touches production, on the owner's yes" >&2; exit 1; fi
 }
 
 # How every service runs: nothing is up when nobody plays, and never more than one instance.

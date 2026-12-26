@@ -21,8 +21,8 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
 | [bootstrap.sh](bootstrap.sh) | Makes what's missing in the table above. It deletes nothing | On the owner's word only: it creates cloud pieces and changes grants |
 | [site.sh](site.sh) | Makes what's around the site: the site, the web app's sign-in, and GitHub's way in for the two accounts. It adds to the project's lists and never replaces them | On the owner's word only, after `bootstrap.sh` |
 | [push-image.sh](push-image.sh) | Builds the API's image and pushes it | The workflows |
-| [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The workflows. `prod` is the launch's alone |
-| [deploy-web.sh](deploy-web.sh) | Puts the built game on a preview, on staging or live, with `/api` on that channel's service, then checks what answers | The workflows. `live` is the launch's alone |
+| [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The workflows. `prod` is `live.yml`'s alone |
+| [deploy-web.sh](deploy-web.sh) | Puts the built game on a preview, on staging or live, with `/api` on that channel's service, then checks what answers | The workflows. `live` is `live.yml`'s alone |
 
 ## What goes where, and when
 
@@ -30,12 +30,16 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
 |---|---|---|---|
 | **A pull request** | An address of its own for a week, and a comment that says where. One from a fork gets none | Staging's | `check.yml` |
 | **A merge to `main`** | The `staging` address | `<short>-api-dev`, the `dev` pack | `check.yml` |
-| **A launch** | The live site. It's tagged `launch-<day>-<n>`, with notes from the pull requests since the last one | `<short>-api`, the `prod` pack | `launch.yml`, by hand |
-| **Going back** | The live site, on an earlier launch's build | The same | `launch.yml`, with that launch's tag |
+| **Going live,** at each milestone's stop and at launch | The live site. It's tagged `live-<day>-<n>`, with notes from the pull requests since the last time | `<short>-api`, the `prod` pack, once there's an API | `live.yml`, by hand |
+| **Going back** | The live site, on an earlier build | The same | `live.yml`, with that build's tag |
 
 - **The game is built once a run,** and what was checked is what's deployed.
-- **Production has one way in.** `launch.yml` won't start without the owner's yes, in their words and with its day, and the scripts refuse
+- **Production has one way in.** `live.yml` won't start without the owner's yes, in their words and with its day, and the scripts refuse
   `prod` and `live` from anywhere else.
+- **A game can go live before it has an API.** Until `API_ENABLED` is `true` in the repository's variables, only the site goes up. The game
+  plays its invented scene, saves on the device and says it's offline. It needs nothing that isn't in the cloud already: the site, the
+  deployer and its way in from `main` have been there since the placeholder. After `bootstrap.sh`, set the variable, and the next time the
+  API goes live first.
 - **Nothing deploys until `STAGING_ENABLED` is `true`** in the repository's variables. Without it the check is only a check. `site.sh` prints
   that and the rest: `WIF_PROVIDER`, `DEPLOY_SA` and `PREVIEW_SA`. `ALLOWED_EMAIL` is there already.
 - **A staging or preview address can be opened by anybody who has it.** It holds the game and no story: every pack, picture and save is
@@ -45,7 +49,7 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
   project's sites. That's the owner and the owner's sessions.
 
 **A game that still serves its placeholder:** take the skeleton's `firebase.json` and `check.yml`, and delete `deploy.yml` in the same
-pull request, or the two will take turns with the live site. The live site keeps the placeholder until the launch.
+pull request, or the two will take turns with the live site. The live site keeps the placeholder until `live.yml` first runs.
 
 Cloud Run's settings are in one place, [names.sh](names.sh): no instance while nobody plays, one at most, 1 CPU, 512 MB, 40
 requests at once and 30 seconds each.
