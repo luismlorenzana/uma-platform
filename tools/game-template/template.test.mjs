@@ -2,7 +2,7 @@
 // own checks, the ones its CI runs. GAMES=all does it for all three games; one is enough here, since they differ by names only.
 import assert from 'node:assert/strict'
 import { execFile } from 'node:child_process'
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { after, before, test } from 'node:test'
@@ -66,12 +66,18 @@ test('a game that has started keeps what it has', () => {
 })
 
 for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpunk']) {
-  test(`${game}: an empty folder becomes a repo whose checks pass`, { timeout: 300_000 }, async () => {
+  test(`${game}: an empty folder becomes a repo whose checks pass`, { timeout: 300_000 }, async (t) => {
     const folder = mkdtempSync(join(tmpdir(), `uma-${game}-`))
     try {
       apply(game, folder)
       const file = join(folder, 'package.json'), pkg = JSON.parse(readFileSync(file, 'utf8'))
       writeFileSync(file, JSON.stringify({ ...pkg, pnpm: { ...pkg.pnpm, overrides } }))
+      // A battle plugged in the way the contracts say, its rules loaded as the game opens.
+      mkdirSync(join(folder, 'apps/web/src/battle'))
+      writeFileSync(join(folder, 'apps/web/src/battle/extension.tsx'), `import type { Extension } from '@luismlorenzana/uma-engine/react'
+
+export default { id: 'rpg', module: () => import('@${GAMES[game].scope}/rules/battle').then((m) => m.rpg) } satisfies Extension
+`)
       await run(folder, 'git', ['init', '-q'])
       await run(folder, 'pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'])
       await run(folder, 'pnpm', ['lint'])
@@ -79,6 +85,14 @@ for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpun
       const [tests, built] = (await Promise.allSettled([run(folder, 'pnpm', ['test']), run(folder, 'pnpm', ['build'])])).map((r) => { if (r.status === 'rejected') throw r.reason; return r.value })
       assert.match(tests, /# fail 0|ℹ fail 0/)
       assert.match(built, /Initial JS|gzip/i)
+      t.diagnostic(/Initial JS[^\n]*/i.exec(built)?.[0] ?? built.slice(-300))
+      // The battle's rules and Life's are out of the first load, and on the phone after it.
+      const assets = join(folder, 'apps/web/dist/assets'), page = readFileSync(join(folder, 'apps/web/dist/index.html'), 'utf8'), kept = readFileSync(join(folder, 'apps/web/dist/sw.js'), 'utf8')
+      for (const rule of ['rpg/fought', 'life/quiet-day']) {
+        const where = readdirSync(assets).filter((name) => name.endsWith('.js') && readFileSync(join(assets, name), 'utf8').includes(rule))
+        assert.ok(where.length > 0, rule)
+        for (const name of where) { assert.ok(!page.includes(name), `${rule} is in the first load, in ${name}`); assert.ok(kept.includes(name), `${name} isn't kept for a day with no signal`) }
+      }
       const dist = readdirSync(join(folder, 'apps/web/dist'))
       for (const name of ['index.html', 'sw.js', 'manifest.webmanifest', 'icons']) assert.ok(dist.includes(name), name)
       assert.equal(JSON.parse(readFileSync(join(folder, 'apps/web/dist/manifest.webmanifest'), 'utf8')).name, GAMES[game].title)

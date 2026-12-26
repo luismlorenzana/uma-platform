@@ -289,7 +289,7 @@ import type { Extension } from '@luismlorenzana/uma-engine/react'
 
 export default {
   id: 'rpg',
-  module: rpg,                                                          // your slice and rules, from packages/rules
+  module: () => import('@farm/rules/battle').then((m) => m.rpg),        // your slice and rules, loaded as the game opens
   screens: [{ path: 'rpg', title: 'The board', load: () => import('./Board') }],     // opens at /rpg
   heroineTabs: [{ id: 'battle', title: 'Battle', load: () => import('./HeroineBattle') }],
   battle: { load: () => import('./StoryBattle'),                        // plays a scene's `battle` step
@@ -314,7 +314,7 @@ and her name comes from the pack ([how](../../packages/stage/README.md#a-place-y
 | Rule | Why |
 |---|---|
 | **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the game already loads lands in its first load, which stays under 180 KB |
-| **`load` every screen on demand** | The same |
+| **`load` every screen on demand,** and your rules with `module: () => import(…)` | The same. Nothing opens until they're here. If they don't come, the game says so and offers to try again, and the save isn't touched. After the first launch they're on the phone, so it opens with no signal |
 | **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does (`PlaceView` is at home in it), and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
 | **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
 

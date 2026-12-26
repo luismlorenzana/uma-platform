@@ -145,7 +145,37 @@ describe('the shell', () => {
     await open('farm', { db, extensions: [rpg], at: '/rpg' })
     expect(text()).toContain('Into the dark')
   })
-  const hers = (name: string, steps: Piece<'scene'>['data']['steps']): Piece => ({ id: `heroine/mara/${name}`, kind: 'scene', source: 'stand-in', heroine: 'mara', data: { title: name, place: 'here', cast: ['mara'], steps } })
+  it('opens with rules that load as it opens, and never without them', async () => {
+    const wins = { id: 'rpg', version: 1, start: () => ({ wins: 0 }), apply: (s: { wins: number }) => ({ state: { wins: s.wins + 1 } }), tell: (s: { wins: number }) => `${s.wins} wins` }
+    let there = true, asked = 0
+    const Fight = () => { const { send, state, go } = useGame(); return createElement('button', { type: 'button', onClick: () => { send({ type: 'rpg/win' } as never); go('') } }, `Win ${state<{ wins: number }>('rpg')?.wins}`) }
+    const rpg: Extension = { id: 'rpg', module: async () => { asked++; if (!there) throw new TypeError('Failed to fetch'); return wins }, screens: [{ path: 'rpg', title: 'The Hollow', load: async () => ({ default: Fight }) }] }
+    // It plays, saves, and opens again where it was, on what's already on the device.
+    const db = await open('farm', { extensions: [rpg] })
+    await begin('farm'); await press('Menu'); await press('Save and go to the title')
+    await open('farm', { db, extensions: [rpg], at: '/rpg' }); await press('Win 0')
+    expect(text()).toContain('1 wins')
+    const kept = async () => JSON.stringify(await Promise.all(db.tables.filter((t) => t.name !== 'notes').map((t) => t.toArray())))
+    const before = await kept()
+    expect(before).toContain('"wins":1')
+    // The rules don't come. It says so, and there's no Continue to open the save without them.
+    there = false
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {})
+    await open('farm', { db, extensions: [rpg] })
+    expect(text()).toContain('Your save is safe')
+    expect(text()).not.toContain('Continue')
+    expect(await kept()).toBe(before)
+    there = true; asked = 0
+    await press('Try again', 20)
+    expect(asked).toBe(1)
+    expect(text()).toContain('1 wins')
+    expect(await kept()).toBe(before)
+    // Something that loads and isn't a module is no better.
+    await open('farm', { db, extensions: [{ id: 'rpg', module: async () => undefined as never }] })
+    expect(text()).toContain('Your save is safe')
+    said.mockRestore()
+  })
+  const hers =(name: string, steps: Piece<'scene'>['data']['steps']): Piece => ({ id: `heroine/mara/${name}`, kind: 'scene', source: 'stand-in', heroine: 'mara', data: { title: name, place: 'here', cast: ['mara'], steps } })
   const packed = async (...pieces: Piece[]) => (await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces: [{ id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara' } }, ...pieces] })).files
   const start = async () => { await press('New game'); await type('Rook'); await press('That’s me') }
 

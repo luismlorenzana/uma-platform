@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 1.8.0
+
+### Minor Changes
+
+- e390998: - **A game's rules can load as it opens,** `module: () => import('@farm/rules/battle').then((m) => m.rpg)`, so they're out of its first load. The save isn't opened until every extension's are here. If one doesn't come, the game says so, offers to try again and leaves the save alone. A module given as it is still works.
+
 ## 1.7.0
 
 ### Minor Changes
