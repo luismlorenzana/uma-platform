@@ -2,6 +2,7 @@
 import '@luismlorenzana/uma-engine/engine.css'
 import '@luismlorenzana/uma-engine/themes/__GAME__.css'
 import '@luismlorenzana/uma-life/life.css'
+import '@luismlorenzana/uma-life/__GAME__.css'
 import { GameShell, type GameShellProps } from '@luismlorenzana/uma-kit/game'
 import { use } from 'react'
 import { FIREBASE } from './firebase'

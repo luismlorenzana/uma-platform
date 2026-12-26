@@ -9,7 +9,7 @@ import type { PackRef } from '../pack.js'
 import type { Player } from '../player.js'
 import type { ReadFile } from '../content.js'
 import { artResolver, indexLayer } from '../resolver.js'
-import type { Command } from '../rules.js'
+import type { Command, Module } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
@@ -139,8 +139,20 @@ type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'>
 
 const KEEP_AFTER = 3000
 
+/** A game with some of its rules missing is another game, so it doesn't open, and nothing on the device is touched. */
+class RulesMissing extends Error {}
+/** Every extension's rules, whichever way it hands them over. */
+const rulesOf = (extensions: readonly Extension[]): Promise<Module[]> => Promise.all(extensions.flatMap(({ id, module }): (Module | Promise<Module>)[] => {
+  if (!module) return []
+  if (typeof module !== 'function') return [module as Module]
+  const loaded = Promise.resolve().then(module).then((m) => { if (!m?.id || typeof m.apply !== 'function') throw new Error('It isn’t a module'); return m as Module })
+  return [loaded.catch((error: unknown) => { throw new RulesMissing(`The rules of ${id} didn’t load`, { cause: error }) })]
+}))
+
 async function openGame(config: GameConfig): Promise<Opened> {
   const { game, owner, headers, extensions, sample, sound: hasSound = SOUND_ON, open = {} } = config
+  // Before anything's read or written: with a module missing there's no game to open.
+  const modules = await rulesOf(extensions)
   const db = open.db ?? new GameDatabase(game)
   const files = open.files ?? apiFiles({ headers, cache: open.cache ?? deviceCache(game) })
   // The invented pack's own pictures and words are in the build, so they're tried when the API has no such file.
@@ -174,7 +186,7 @@ async function openGame(config: GameConfig): Promise<Opened> {
   }))
   await Promise.all(extensions.map((e) => e.ready?.(library).catch((error: unknown) => { console.error(`Reading the pack for ${e.id}:`, error) })))
   const session = createSession({
-    rules: createRules(game, [story, ...extensions.flatMap((e) => (e.module ? [e.module] : []))]),
+    rules: createRules(game, [story, ...modules]),
     store: openStore(db, owner), owner, guest: GUEST, device, library, pins: content.pins,
     ...(open.cloud !== false && owner !== GUEST && { cloud: apiCloud({ game, owner, headers }) }),
     ...(typeof BroadcastChannel !== 'undefined' && { channel: new BroadcastChannel(`${databaseName(game)}:${owner}`) as NonNullable<Parameters<typeof createSession>[0]['channel']> }),
@@ -189,9 +201,9 @@ async function openGame(config: GameConfig): Promise<Opened> {
   return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place, dev }
 }
 
-export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void) => ReactNode }) {
+export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void, what: 'device' | 'rules') => ReactNode }) {
   const [opened, setOpened] = useState<Opened>()
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<'device' | 'rules' | false>(false)
   const [attempt, setAttempt] = useState(0)
   const { game, owner } = config
   useEffect(() => {
@@ -199,7 +211,7 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
     let mine: Opened | undefined
     const shut = (o: Opened) => { o.session.close(); o.sound.close() }
     setError(false)
-    openGame(config).then((o) => { mine = o; if (live) setOpened(o); else shut(o) }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(true) })
+    openGame(config).then((o) => { mine = o; if (live) setOpened(o); else shut(o) }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(e instanceof RulesMissing ? 'rules' : 'device') })
     // A phone may never bring the game back, so what's here goes online as it's put away.
     const wake = () => { void (document.visibilityState === 'visible' ? mine?.session.sync() : mine?.session.leave()) }
     const away = () => { void mine?.session.leave() }
@@ -227,6 +239,7 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
   const haptics = !!opened?.settings.haptics
   const buzz = useCallback((what: Buzz) => { if (haptics && canBuzz()) navigator.vibrate(BUZZ[what]) }, [haptics])
   const value = useMemo<RunningGame | null>(() => opened ? { ...opened, ...(!opened.hasSound && { settings: { ...opened.settings, muted: true } }), config, set, buzz, view: opened.session.view() } : null, [opened, config, set, buzz])
-  if (error) return <>{failed(() => setAttempt((n) => n + 1))}</>
+  // Some browsers remember a file that didn't load for as long as the page is open, so the second try is a new page.
+  if (error) return <>{failed(() => { if (error === 'rules' && attempt > 0) location.reload(); else setAttempt((n) => n + 1) }, error)}</>
   return value ? <GameContext.Provider value={value}>{children}</GameContext.Provider> : <>{opening}</>
 }

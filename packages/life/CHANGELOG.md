@@ -1,5 +1,28 @@
 # @luismlorenzana/uma-life
 
+## 3.4.0
+
+### Minor Changes
+
+- - **With less movement on, nothing flickers.** Endless animations ran at a hundred times a second. Now they stop.
+  - Words that were hard to read against what's behind them: the ship's room names, the days on her page, the channel's count, a road's button, the weather, a festival's morning.
+  - Her page's buttons no longer crowd its words at the largest text on the smallest phone.
+  - `/farm.css`, so every game loads its own look by the same name.
+
+## 3.3.0
+
+### Minor Changes
+
+- e390998: - **Life's rules load as the game opens,** so they're out of every game's first load. `lifeExtension.module` is now how to load them. For the rules themselves, import `life` from `@luismlorenzana/uma-life`. Needs uma-engine 1.8.
+
+## 3.2.0
+
+### Minor Changes
+
+- - **A festival takes the whole day.** Go with her, with her five or by yourself, stop at four stalls of seven, and do the one thing everybody does at dusk. An ordinary day, and the lights at dusk, is still there.
+  - **The smaller festivals too,** from the pack's calendar, and `life/keep-day` for a day a game's own story makes. A pack's `fair/<festival>` gives a festival its own stalls.
+  - **No layout fault in a week, at any text size,** at 844×390 and 667×375, in all three games. The screens that are pictures grow their words until the picture's full, and every button is a thumb wide.
+
 ## 3.1.0
 
 ### Minor Changes

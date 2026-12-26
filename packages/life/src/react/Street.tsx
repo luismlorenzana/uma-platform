@@ -12,7 +12,7 @@ const GREY: [string, string, string] = ['#8a9ba4', '#b4bdb8', '#d6d0bc']
 
 const roll = (...p: (string | number)[]) => hash(...p) / 4294967296
 /** Where each place stands on the street, as a share of its width. The screen puts its people there. */
-export const spotX = (area: Area, id: string): number => { const i = Math.max(0, area.spots.findIndex((s) => s.id === id)); return 0.365 + (i * 0.525) / Math.max(1, area.spots.length - 1) }
+export const spotX = (area: Area, id: string): number => { const i = Math.max(0, area.spots.findIndex((s) => s.id === id)); return 0.385 + (i * 0.505) / Math.max(1, area.spots.length - 1) }
 
 // Uma Quest's are timbered, with banners for awnings.
 const PLASTER = ['#f0e0bd', '#e6cfa0', '#efd9b4', '#dcc296'], TILES = ['#9c3b45', '#7c4630', '#6b3f55', '#8a5a34']

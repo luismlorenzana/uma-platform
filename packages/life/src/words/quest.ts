@@ -137,6 +137,20 @@ export const quest: Words = {
     wins: '“You *beat* me!” She picks you up. She tells the whole street, and she puts a bear in it.',
     loses: '“I *win*!” She carries you home anyway. She says that it’s what a champion does.',
   },
+  fair: {
+    ask: 'You can hear it from here, and I’ve not even started. Who’s coming with you?', one: 'Go with {her}', five: 'Bring her whole five', alone: 'Go alone, and see who finds you', stay: 'An ordinary day. They’ll keep you a place at dusk', home: 'Back up the road, all of you',
+    left: ['There’s time for one more', 'There’s time for {n} more', 'It’s nearly dusk'], nobody: 'Nobody you know. You have a perfectly good time. I’m leaving that in.',
+    stalls: [
+      ['The greased pole', '{her} says nobody’s ever got to the top. {her} says it *from* the top.', '{met} is halfway up and out of ideas. She waves.'],
+      ['Back a favourite', 'You back the big one. {her} backs the little one with the terrible boots. I’ll let you guess.', '{met} has bet her lunch on the one in yellow. She’d like her lunch back.'],
+      ['The ballad tent', 'There’s a song about you. It’s got your nose wrong. {her} joins in from the second verse.', '{met} is singing the rude version. The front row knows it better than she does.'],
+      ['The pie oven', 'The baker swears by the ones on the left. {her} has one of each, in case she’s lying.', '{met} has burnt her tongue, and she’s going straight back in.'],
+      ['Enter something stupid', 'It’s a race in one shoe. {her} has already given them your name.', '{met} is the champion. She’s been the champion since breakfast. She’s *unbearable*.'],
+      ['The ribbon seller', '“How much?” says {her}. Then she says it again, slower. You leave with nine.', '{met} can’t choose between the red one and the red one.'],
+      ['The dancing floor', 'It’s a barn door on four barrels. {her} knows the steps. You know two of them.', '{met} is one short for the long line. She isn’t any more.'],
+    ],
+    dusk: { go: 'On to dusk', line: 'They bank the fires down low, and the whole field goes quiet. It’s the bit I never get right.', ask: 'What do you swear?', picks: ['To come back next year', 'To learn the rest of the steps', 'To see everybody home'], then: 'You say it out loud. So does everyone, all at once, and for one breath it’s a single voice. There. I told you I never get it right.' },
+  },
   gifts: { 'signed-boot': 'a left boot, signed', 'turnip-face': 'a turnip with a face', 'goose-whistle': 'a whistle that only geese can hear', 'palace-spoon': 'a spoon from a palace', 'wrong-map': 'a map of the wrong country', 'sung-horseshoe': 'a horseshoe that’s been in a song', 'arrow-hat': 'a hat with an arrow in it', 'royal-jam': 'a jar of royal jam' },
   gift: {
     found: 'You’ve ended up with {what}. Don’t ask me how. It was a good night.', wants: '{her} has been after one of those.', give: 'Give her {what}', shelf: 'In her saddlebag', after: 'She’s after {what}',

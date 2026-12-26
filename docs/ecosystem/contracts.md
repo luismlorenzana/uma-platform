@@ -81,7 +81,8 @@ borrows only what it calls shared: her opening, and her lines in a fight.
 | `party` | `Party`: its five, the one who leads first, its pair and its sister, its wave, its home and its foe | `party/<n>` |
 | `release` | `{ parties }`: whose stories a new game may start with | `release/parties` |
 | `chapter` | `Chapter`: its steps, what has to be done first, its five, its foes and its journal line | `party/<n>/<chapter>` and the like |
-| `calendar` | uma-life's `Calendar`: what the seasons, days and festivals are called, and the festivals' days | `calendar/year` |
+| `calendar` | uma-life's `Calendar`: what the seasons, days and festivals are called, and the festivals' days, big and small | `calendar/year` |
+| `fair` | uma-life's `Fairground`: a festival's own seven stalls, and what everybody does at dusk. Without one it has the game's | `fair/<festival>` |
 
 Need another kind? Declare it, and it's checked and typed like the rest:
 
@@ -288,7 +289,7 @@ import type { Extension } from '@luismlorenzana/uma-engine/react'
 
 export default {
   id: 'rpg',
-  module: rpg,                                                          // your slice and rules, from packages/rules
+  module: () => import('@farm/rules/battle').then((m) => m.rpg),        // your slice and rules, loaded as the game opens
   screens: [{ path: 'rpg', title: 'The board', load: () => import('./Board') }],     // opens at /rpg
   heroineTabs: [{ id: 'battle', title: 'Battle', load: () => import('./HeroineBattle') }],
   battle: { load: () => import('./StoryBattle'),                        // plays a scene's `battle` step
@@ -313,8 +314,9 @@ and her name comes from the pack ([how](../../packages/stage/README.md#a-place-y
 | Rule | Why |
 |---|---|
 | **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the game already loads lands in its first load, which stays under 180 KB |
-| **`load` every screen on demand** | The same |
+| **`load` every screen on demand,** and your rules with `module: () => import(…)` | The same. Nothing opens until they're here. If they don't come, the game says so and offers to try again, and the save isn't touched. After the first launch they're on the phone, so it opens with no signal |
 | **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does (`PlaceView` is at home in it), and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
+| **Hold every screen to [one feel](../ux.md)** | Your build plays the game in a real Chrome and fails on a button too small for a thumb, a word that's cut off, covered or hard to read, or a word of ours. Add your own screens to its walk |
 | **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
 
 ## Where content is served

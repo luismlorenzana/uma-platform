@@ -641,6 +641,9 @@ importers:
       '@luismlorenzana/uma-engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@luismlorenzana/uma-kit':
+        specifier: workspace:*
+        version: link:../../packages/kit
       '@luismlorenzana/uma-life':
         specifier: workspace:*
         version: link:../../packages/life

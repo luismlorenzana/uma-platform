@@ -23,7 +23,7 @@ export function Calendar({ it }: { it: Life }) {
   }
   // The watch bill also shows who's off duty.
   const crew = game === 'cyberpunk' && people.some((id) => bondOf(state, id).aboard)
-  const { festival, inDays } = nextFestival(game, state.day), at = dateOf(game, state.day)
+  const { festival, inDays } = nextFestival(game, state.day, state.days), at = dateOf(game, state.day)
   const first = whole ? state.day - at.day + 1 : state.day, days = Array.from({ length: whole ? DAYS_A_SEASON : ahead }, (_, i) => first + i)
   return (
     <section className="ul-week" ref={box} data-whole={whole || undefined} {...drag}>
@@ -31,7 +31,7 @@ export function Calendar({ it }: { it: Life }) {
         <p>{inDays === 0 ? `${festival.name} is today` : `${festival.name} is ${inDays} day${inDays > 1 ? 's' : ''} off`}</p>
         <button type="button" className="ul-small" onClick={() => { moment('play-tick'); setWhole(!whole) }}>{whole ? 'This week' : 'The whole season'}</button></header>
       <div className="ul-notes">{days.map((day) => {
-        const d = dateOf(game, day), booked = state.plans.find((p) => p.day === day), party = festivalOn(game, day), near = day - state.day, past = near < 0, may = near >= 0 && near <= ahead && !(near === 0 && state.evening)
+        const d = dateOf(game, day), booked = state.plans.find((p) => p.day === day), party = festivalOn(game, day, state.days), near = day - state.day, past = near < 0, may = near >= 0 && near <= ahead && !(near === 0 && state.evening)
         const cake = people.find((id) => hasTier(bondOf(state, id).tier, 'friend') && birthdayOf(game, id).season === d.season && birthdayOf(game, id).day === d.day)
         // Somebody whose scene is about ready, drawn faint: likely, not promised.
         const likely = near > 0 && near < 4 ? people.find((id, i) => i === near - 1 && (nextWith(state, game, id)?.of ?? 9) - (nextWith(state, game, id)?.done ?? 0) <= near) : undefined

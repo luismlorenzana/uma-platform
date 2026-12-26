@@ -302,7 +302,14 @@ without you: they enter the contest, lose badly, and blame the judge.
 | **What you do** | Judge, cut the ribbon, get dragged onto a float | Back a favourite, enter something stupid, dance | Sit forty people at one table, on a ship that seats thirty |
 | **At dusk** | Everyone lights something | Everyone swears something | Everyone names someone |
 
-Names and dates come from each book. The canon gives Quest's dates; I still need the Farm's and most of Cyberpunk's.
+**How it plays.** The morning opens on it. You go with her, with her five or by yourself, or you have an ordinary day and join
+everybody at dusk. There are seven stalls and time for four. With company it's an evening with each of them: a light, and the two of
+you closer. By yourself you run into somebody new at every stall, and each is a visit. If you've promised her tonight, she's coming. At
+dusk you do the one thing, and then her own scene plays when she has one.
+
+**Names and dates come from the pack,** which reads them in the canon: a big one a season, the smaller ones, and a day for each home.
+Where the canon leaves a home's day to the game, the pack tool sets it. A game can also keep a new day from now on, for a date that's
+made in play (`life/keep-day`). A festival can bring its own stalls and dusk in the pack (`fair/<festival>`). Until it does, it has the game's.
 
 **Birthdays have to survive arithmetic.** Two hundred women in a 120-day year is almost two a day. So:
 

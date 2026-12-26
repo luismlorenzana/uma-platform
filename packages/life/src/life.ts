@@ -1,12 +1,12 @@
 import { barsUsed, refuse, TIERS, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
 import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
-import { festivalOn, PARTS, type DayPart } from './calendar.js'
+import { DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
 import { COURTSHIP_LIMIT, isCourtshipRestricted } from './portrayal.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
 import { CHANNEL, MAPS, PORT } from './places.js'
-import { roll } from './dice.js'
+import { roll, shuffled } from './dice.js'
 import { placeOf } from './today.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
 
@@ -26,6 +26,11 @@ export interface Evening {
   /** A date goes `date`, `play`, `invite`, then `night` or `goodnight`, then `done`. Everything else is done at once. */
   stage: 'date' | 'play' | 'invite' | 'night' | 'goodnight' | 'done'
 }
+/** A festival takes the whole day: who you went with, or nobody, and where you've stopped. */
+export interface Fair { id: string; with: HeroineId[]; stops: { stall: number; /** Who you ran into there, by yourself. */ met?: HeroineId }[] }
+export const STALLS = 7
+/** As many as there's time for before dusk. */
+export const STOPS = 4
 export interface Keepsake { gift: string; to: HeroineId; day: number }
 /** What the last thing you did gave, for the screen to show. Never a number to the player. */
 export interface Outcome { with: HeroineId[]; as: VisitKind | EveningKind; lit: Record<HeroineId, [before: number, after: number]>; landed?: boolean; tradition?: string; /** Something you came across. */ found?: string; /** Uma Quest: a wager, by its number, and who owes whom supper now. */ wager?: { n: number; owes: 'you' | 'her' }; /** Whose supper that settled. */ paid?: HeroineId[] }
@@ -45,6 +50,10 @@ export interface LifeState {
   /** Uma Quest: who took the road with you this morning. */
   beside?: HeroineId
   evening?: Evening
+  /** A festival's day, from the morning till dusk. */
+  fair?: Fair
+  /** The days this save has come to keep, beside its calendar's: the date a capital was freed. */
+  days?: Festival[]
   plans: Plan[]
   /** The woman whose opening you played, and the one you've asked around for. */
   first?: HeroineId
@@ -85,6 +94,13 @@ export type LifeCommand =
   | { type: 'life/visit'; with: HeroineId[]; as: VisitKind; way?: Way; piece?: PieceId; to?: string }
   /** Uma Quest: set out for a town by yourself. */
   | { type: 'life/go'; to: string }
+  /** Off to the festival for the day: with one of them, with her five, or with nobody. Only as the day begins. */
+  | { type: 'life/festival'; with: HeroineId[] }
+  | { type: 'life/stop'; stall: number }
+  /** Dusk, and everybody does the one thing together. That's the evening too. */
+  | { type: 'life/dusk' }
+  /** A day this save keeps every year from now on. A game's own rules say which. */
+  | { type: 'life/keep-day'; festival: Festival }
   | { type: 'life/evening'; as: EveningKind; with: HeroineId[]; guest?: HeroineId; date?: number; early?: true; piece?: PieceId }
   /** On to the date's next beat: past a scene her pack hasn't got, or her half-minute with you. How that went changes nothing. */
   | { type: 'life/played' }
@@ -174,7 +190,7 @@ export function mayTake(state: Pick<LifeState, 'bonds' | 'cast'>, heroine: Heroi
 }
 
 const fresh = (state: LifeState, game: World['game']): LifeState => {
-  const { evening, at: _, last: __, beside: ___, ...rest } = state
+  const { evening, at: _, last: __, beside: ___, fair: ____, ...rest } = state
   const day = state.day + 1
   const woke = evening?.as === 'date' && state.bonds[evening.with[0]!]?.night === state.day
   return {
@@ -183,7 +199,7 @@ const fresh = (state: LifeState, game: World['game']): LifeState => {
   }
 }
 const dawn = (state: LifeState, world: World): { state: LifeState; events: GameEvent[] } => ({ state: fresh(state, world.game), events: [{ type: 'life/day', day: state.day + 1 }] })
-const toEvening = (state: LifeState): LifeState => { const { at: _, last: __, ...rest } = state; return { ...rest, part: 'evening', visitsLeft: 0 } }
+const toEvening = (state: LifeState): LifeState => { const { at: _, last: __, fair: ___, ...rest } = state; return { ...rest, part: 'evening', visitsLeft: 0 } }
 
 /** What each thing you do is, to her bar. A gift isn't here: it never fills one. */
 const TIME: Readonly<Record<Exclude<VisitKind | EveningKind, 'early'>, TimeTogether>> = {
@@ -214,7 +230,7 @@ function habit(state: LifeState, game: World['game'], key: string): LifeState {
 /** Uma Quest goes to one town a day. */
 function mayGo(state: LifeState, game: World['game'], to: string): void {
   if (MAPS[game].moves !== 'day' || !MAPS[game].areas.some((a) => a.id === to)) refuse('There’s no road there.')
-  if (state.at) refuse('You’ve already set out today.')
+  if (state.at || state.fair) refuse('You’ve already set out today.')
   if (state.part === 'evening') refuse('It’s dark. There’s still tonight.')
 }
 
@@ -294,13 +310,62 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
     return taken({ date: date!, stage: 'date', ...(early && { early }) })
   }
   const festival = as === 'festival'
-  if (festival && !festivalOn(game, state.day)) return refuse('There’s no festival tonight.')
+  if (festival && !festivalOn(game, state.day, state.days)) return refuse('There’s no festival tonight.')
   if (!who.length || who.length + (guest ? 1 : 0) > tuning.supperSeats) return refuse(who.length ? 'There aren’t that many chairs.' : 'Supper for one is an early night.')
   if (guest && (!state.cast[guest] || bondOf(state, guest).tier || who.includes(guest))) return refuse('You can’t bring her.')
   if (!mayMeet(state, game, guest ? [...who, guest] : who)) return refuse('Those two haven’t found each other yet.')
   const fed = settled(closer(together(base, who, festival ? tuning.bar.festival : tuning.bar.supper, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), guest ? [...who, guest] : who, 2), who)
   // Whoever came along is about tomorrow, so you can meet her properly.
   return taken({ ...(guest && { guest }) }, guest ? { ...fed, asked: guest } : fed)
+}
+
+/** Her, and whoever of her five you know, as far as they'd come together. */
+export function fiveOf(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], her: HeroineId): HeroineId[] {
+  const party = state.cast[her]?.party
+  return seat(state, game, [her, ...Object.keys(state.cast).filter((id) => id !== her && party !== undefined && state.cast[id]!.party === party && bondOf(state, id).tier).sort()], 5)
+}
+/** Whether the day can still go to the festival: there is one, you know somebody, and nothing's been done yet. */
+export const mayFair = (state: LifeState, game: World['game']): boolean =>
+  !!festivalOn(game, state.day, state.days) && state.part === PARTS[0] && !state.visited.length && !state.at && !state.evening && !state.fair && Object.values(state.bonds).some((b) => b.tier)
+
+function toFair(state: LifeState, who: readonly HeroineId[], game: World['game']): LifeState {
+  const festival = festivalOn(game, state.day, state.days) ?? refuse('There’s no festival today.')
+  if (!mayFair(state, game)) return refuse(state.fair ? 'You’re already there.' : 'The day’s begun. There’s still dusk.')
+  if (new Set(who).size !== who.length || who.length > 5 || who.some((id) => !state.cast[id])) return refuse('You can’t do that with them.')
+  if (who.some((id) => !bondOf(state, id).tier)) return refuse('You haven’t met yet.')
+  if (who.length > 1 && who.some((id) => state.cast[id]!.party === undefined || state.cast[id]!.party !== state.cast[who[0]!]!.party)) return refuse('Take one of them, or take her five.')
+  if (!mayMeet(state, game, who)) return refuse('Those two haven’t found each other yet.')
+  const promised = state.plans.find((p) => p.day === state.day)
+  if (promised && !who.includes(promised.heroine)) return refuse('You’ve promised her tonight. Take her along, or put it off.')
+  return { ...state, visitsLeft: 0, visited: [...who], fair: { id: festival.id, with: [...who], stops: [] } }
+}
+function stopAt(state: LifeState, stall: number): LifeState {
+  const { fair } = state
+  if (!fair) return refuse('There’s nothing to stop at.')
+  if (fair.stops.length >= STOPS) return refuse('It’s nearly dusk.')
+  if (!Number.isInteger(stall) || stall < 0 || stall >= STALLS || fair.stops.some((s) => s.stall === stall)) return refuse('You’ve been there.')
+  // By yourself, you run into somebody you know at every stall, until you've run into everybody.
+  const about = fair.with.length ? [] : shuffled(Object.keys(state.bonds).filter((id) => bondOf(state, id).tier && state.cast[id] && !state.visited.includes(id)).sort(), state.seed, state.day, 'fair'), met = about[0]
+  return { ...state, visited: [...state.visited, ...(met ? [met] : [])], fair: { ...fair, stops: [...fair.stops, { stall, ...(met && { met }) }] } }
+}
+function dusk(state: LifeState, game: World['game']): LifeState {
+  const { fair } = state, { bar } = TUNINGS[game]
+  if (!fair) return refuse('There’s no festival tonight.')
+  if (!fair.stops.length) return refuse('You’ve only just got here.')
+  const met = fair.stops.flatMap((s) => (s.met ? [s.met] : [])), who = fair.with.length ? fair.with : met
+  const base: LifeState = { ...toEvening(state), plans: state.plans.filter((p) => p.day !== state.day), evening: { as: 'festival', with: [...who], stage: 'done' } }
+  if (!who.length) return base
+  // A whole day with somebody is an evening with her. Bumping into her at a stall is a visit.
+  const spent = fair.with.length
+    ? settled(closer(together(base, who, bar.festival, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as: 'festival' }), who, 2), who)
+    : together(base, who, bar.talk, count(1), { as: 'festival' })
+  return found(spent, game, who[0]!, 0.35)
+}
+function keepDay(state: LifeState, festival: Festival, game: World['game']): LifeState {
+  if (!onADay(festival)) return refuse('That isn’t a day.')
+  const others = (state.days ?? []).filter((f) => f.id !== festival.id), on = festivalOn(game, festival.season * DAYS_A_SEASON + festival.day, others)
+  if (on) return refuse(`That’s ${on.name} already.`)
+  return { ...state, days: [...others, { id: festival.id, name: festival.name, season: festival.season, day: festival.day, small: true }] }
 }
 
 /** Both answers move her road on the same. Only the light differs, and the canon sets that. */
@@ -356,6 +421,10 @@ export const life: Module<LifeState, LifeCommand> = {
         const next = evening(state, command, world)
         return { state: command.piece ? { ...next, heard: { ...next.heard, [command.piece]: state.day } } : next }
       }
+      case 'life/festival': return { state: toFair(state, command.with, world.game) }
+      case 'life/stop': return { state: stopAt(state, command.stall) }
+      case 'life/dusk': return { state: dusk(state, world.game) }
+      case 'life/keep-day': return { state: keepDay(state, command.festival, world.game) }
       case 'life/played': {
         const beat = state.evening?.stage === 'date' ? 'play' : state.evening?.stage === 'play' ? 'invite' : undefined
         return beat ? { state: { ...state, evening: { ...state.evening!, stage: beat } } } : refuse('There’s nothing to finish.')
@@ -366,12 +435,14 @@ export const life: Module<LifeState, LifeCommand> = {
           const stage = state.evening?.stage
           return stage === 'date' || stage === 'play' || stage === 'invite' ? refuse('She’s right here.') : dawn(state, world)
         }
+        if (state.fair) return refuse('It isn’t dusk yet.')
         if (state.part === 'second') return { state: toEvening(state) }
         // A town is for the whole day. A quarter is for the morning.
         return { state: { ...toEvening(state), ...(MAPS[world.game].moves === 'day' && state.at && { at: state.at }), part: 'second', visitsLeft: TUNINGS[world.game].visits } }
       }
       case 'life/quiet-day':
         if (state.evening) return refuse('She’s right here.')
+        if (state.fair) return refuse('It isn’t dusk yet.')
         return state.part !== 'evening' && state.plans.some((p) => p.day === state.day) ? { state: toEvening(state) } : dawn(state, world)
       case 'life/morning-done': { const { morning: _, ...rest } = state; return { state: rest } }
       case 'life/plan': return { state: plan(state, command.plan, world) }

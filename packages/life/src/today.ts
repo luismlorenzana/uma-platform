@@ -63,7 +63,7 @@ export function today(state: LifeState, game: Game): Thread[] {
   const face = newFace(state, game)
   if (!met.length) return face ? [{ kind: 'new', ...face }] : []
 
-  const festival = festivalOn(game, day)
+  const festival = festivalOn(game, day, state.days)
   if (festival) add({ kind: 'festival', festival })
   const booked = state.plans.find((p) => p.day === day)
   if (booked) add({ kind: 'plan', heroine: booked.heroine, plan: booked })

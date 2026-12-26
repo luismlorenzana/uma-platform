@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One feel on the phone · Uma Ecosystem</title>
+<link rel="stylesheet" href="canon.css">
+</head>
+<body>
+<header class="top"><div class="brand"><a href="index.html">Uma Ecosystem</a><span class="sub">repos · story · art · sessions</span><span class="legend"><i class="farm">Uma Farm</i><i class="quest">Uma Quest</i><i class="cyber">Uma Cyberpunk</i></span></div><nav><a href="index.html">Overview</a><a href="games.html">Games</a><a href="roadmap.html">Roadmap</a><a href="dispatch.html">Dispatch</a><a href="contracts.html">Contracts</a><a href="ux.html" class="on">One feel</a><a href="pieces.html">Pieces</a><a href="story-authoring.html">Story authoring</a><a href="art-authoring.html">Art authoring</a><a href="delivery.html">Releases</a><a href="sessions.html">Sessions</a><a href="paths.html">Paths</a></nav></header>
+<div class="wrap"><aside class="toc"><div class="tt">On this page</div><a href="#the-short-answer">The short answer</a><a href="#the-rules">The rules</a><a href="#the-checks">The checks</a></aside>
+<main>
+<h1 id="one-feel-on-the-phone">One feel on the phone</h1>
+<blockquote><p><strong>The rules every game is held to,</strong> and what holds them. A rule with a check fails the build. A rule without one is for whoever plays the change before it's merged. The atlas found that the first versions of the games read as web forms. These are the rules that keep the new ones feeling like games.</p></blockquote>
+<h2 id="the-short-answer">The short answer</h2>
+<ul><li><strong>Drawn for a phone held sideways,</strong> 844×390, and whole on the smallest one, 667×375, at every text size.</li><li><strong>Everything you press is a thumb wide,</strong> 44 points, with the main things under your thumbs.</li><li><strong>Nothing on screen is ours:</strong> no ids, no code names, no "stand-in", nothing unfinished.</li><li><strong>It reads with the sound off, in one colour, and standing still.</strong></li><li><strong>It opens fast</strong> and never makes you look at a spinner.</li></ul>
+<h2 id="the-rules">The rules</h2>
+<h3 id="size-and-touch">Size and touch</h3>
+<div class="tw"><table><thead><tr><th>Rule</th><th>Held by</th></tr></thead><tbody><tr><td>Landscape first, at 844×390. Nothing cut off, covered or past the edge there or at 667×375, with the smallest or the largest text</td><td>The page check</td></tr><tr><td>What you press is at least 44×44 points, and no two of them overlap</td><td>The page check</td></tr><tr><td>The main action is within a thumb's reach: the bottom corners, never the top middle</td><td>By eye</td></tr><tr><td>Nothing is more than three taps from the day</td><td>By eye</td></tr><tr><td>Text grows when the player asks. A page for reading grows all the way. A screen that's a picture grows its words until the picture's full</td><td>The page check, and <a href="../../packages/life/README.md#looking-at-it">Life's guide</a></td></tr></tbody></table></div>
+<h3 id="teaching">Teaching</h3>
+<div class="tw"><table><thead><tr><th>Rule</th><th>Held by</th></tr></thead><tbody><tr><td>A thing is taught as you do it, the first time it matters, by whoever it helps, and once</td><td>By eye. The save remembers what's been taught</td></tr><tr><td>No tutorial screens and no manuals. If it needs one, change the thing</td><td>By eye</td></tr></tbody></table></div>
+<h3 id="words">Words</h3>
+<div class="tw"><table><thead><tr><th>Rule</th><th>Held by</th></tr></thead><tbody><tr><td>A player never reads an id, a code name, anything unfinished, or a word of ours: stand-in, placeholder, pack, slot</td><td>The words check</td></tr><tr><td>A name that didn't come is never a blank, a brace or "undefined"</td><td>The page check</td></tr><tr><td>A refusal says what's true in the game and what to do instead</td><td>By eye</td></tr><tr><td>Which story is golden is never shown to a player. <code>?dev=1</code> shows it to us</td><td>The words check</td></tr></tbody></table></div>
+<h3 id="silence">Silence</h3>
+<p>Sound is parked, and plenty of people play with it off. <strong>Every moment reads without it:</strong> a mark, a red edge, a word on the hit, a movement. If a sound carries something, something on the screen carries it too. By eye, with the sound off.</p>
+<h3 id="colour">Colour</h3>
+<div class="tw"><table><thead><tr><th>Rule</th><th>Held by</th></tr></thead><tbody><tr><td>Words can be read against what's really behind them: 4.5 to 1, or 3 to 1 for big ones. Over a picture, the picture counts</td><td>The page check</td></tr><tr><td>Colour is never the only cue. An element, a warning or a state has a shape, a mark or a word too. The Farm's ten elements each have their own shape</td><td>By eye, in shades of grey</td></tr></tbody></table></div>
+<h3 id="motion">Motion</h3>
+<div class="tw"><table><thead><tr><th>Rule</th><th>Held by</th></tr></thead><tbody><tr><td>With "less movement" on, nothing keeps moving by itself. An endless animation stops. It's never only made faster</td><td>The page check</td></tr><tr><td>Going from one screen to another takes under 300 ms</td><td>By eye</td></tr><tr><td>No loading screen longer than a second without saying what's coming</td><td>By eye</td></tr></tbody></table></div>
+<h3 id="size">Size</h3>
+<div class="tw"><table><thead><tr><th>Rule</th><th>Held by</th></tr></thead><tbody><tr><td>The first load is under 180 KB, gzip</td><td><code>scripts/check-size.mjs</code>, with <code>build</code></td></tr><tr><td>Every screen loads when it's opened, and a game's rules <a href="../ecosystem/contracts.md#how-your-track-plugs-in">as it opens</a></td><td>The same, by its list of what must never be in the first load</td></tr></tbody></table></div>
+<h3 id="names-to-read-aloud">Names to read aloud</h3>
+<p>Every button, link and field has a name, so a screen reader and a test can both use it. The page check.</p>
+<h2 id="the-checks">The checks</h2>
+<div class="tw"><table><thead><tr><th>Check</th><th>What it does</th><th>When</th></tr></thead><tbody><tr><td><strong>Words</strong></td><td>Reads every string in the game's source that a player could see: between tags, read aloud, or a sentence in the code</td><td>With <code>lint</code></td></tr><tr><td><strong>The page</strong></td><td>Builds the game with nobody signed in and plays it in a real Chrome: the title, the settings, a new game, her first scene to its end, the day, and every page in the menu. It looks at each one at both phone sizes and the smallest and largest text. About 20 seconds</td><td>With <code>build</code></td></tr></tbody></table></div>
+<p>Both are <code>@luismlorenzana/uma-kit/checks</code>, so a fix there reaches all three games. The game skeleton has them from the start. The shared packages' words are checked in this repo, and a pack's words by <code>pnpm pack:build</code>.</p>
+<p><strong>A game adds its own screens</strong> in <code>apps/web/scripts/check-feel.mjs</code>. The rest of the walk is already there:</p>
+<pre class="flow">const walk = async (page) =&gt; {
+  await opening(page)
+  await page.go('/rpg/map'); await page.until('.map'); await page.look('the map')
+}</pre>
+<p><strong>Something's right after all?</strong> Allow it where the check is, with why: <code>{ fault: /^hard to read: “Ghost”/, why: 'She’s fading' }</code>. A reason that doesn't convince whoever reviews it means the screen changes instead.</p>
+<p><strong>No Chrome?</strong> On your machine the page check says so and is skipped. In CI it fails. <code>CHROME</code> names one that's somewhere else.</p>
+<footer>Source: <code>uma-platform/docs/ux.md</code> · private repo: never a public URL</footer>
+</main></div>
+</body>
+</html>

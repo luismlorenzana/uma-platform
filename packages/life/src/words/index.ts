@@ -1,4 +1,5 @@
 import type { Game } from '@luismlorenzana/uma-engine'
+import type { Fairground } from '../calendar.js'
 import type { TieLevel } from '../today.js'
 import type { DateKind, DayMood, RoadStep, Way } from '../tuning.js'
 import type { Tier } from '@luismlorenzana/uma-engine'
@@ -49,6 +50,8 @@ export interface Words {
   plays: { hold: readonly [string, string, string, string]; corners: readonly [Corner, Corner, Corner]; passed: string; last: string; wins: string; loses: string
     dance: { steps: readonly [string, string, string]; lead: string; follow: string; done: string }
     stalls: { ask: string; list: readonly (readonly [string, string])[]; picture: string; shots: readonly (readonly [string, string])[] } }
+  /** A festival's whole day: who you go with, seven stalls, and what everybody does at dusk. A pack's `fair/<festival>` takes over. */
+  fair: Fairground & Record<'ask' | 'one' | 'five' | 'alone' | 'stay' | 'home' | 'nobody', string> & { left: readonly [one: string, more: string, none: string] }
   /** Things you come across, by their ids, and what's said about them. `{what}` is one of them. */
   gifts: Record<string, string>
   gift: Record<'found' | 'wants' | 'give' | 'shelf' | 'after', string> & { loved: readonly [string, string]; liked: readonly [string, string] }

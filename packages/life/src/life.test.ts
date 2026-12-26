@@ -1,7 +1,7 @@
 import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import {
-  bondOf, bondView, birthdayOf, calendarOf, calendarProblems, DATE_KINDS, keepCalendar, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
+  bondOf, bondView, birthdayOf, calendarOf, calendarProblems, DATE_KINDS, keepCalendar, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, fiveOf, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayFair, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
   raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState, viewOf,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
@@ -58,6 +58,7 @@ describe('the calendar', () => {
     keepCalendar('quest', short)
     expect(calendarOf('quest')).toBe(plain)
     expect(calendarProblems('quest', { ...named, festivals: [{ ...named.festivals[0]!, day: 31 }] })).toEqual(['has a festival on no day'])
+    expect(calendarProblems('quest', { ...named, festivals: [named.festivals[0]!, { ...named.festivals[0]!, id: 'ham-day' }] })).toEqual(['has two festivals on one day'])
     expect(GAMES.flatMap((g) => calendarProblems(g, calendarOf(g)))).toEqual([])
   })
   it('turns through two parts and an evening, then it is morning', () => {
@@ -247,6 +248,65 @@ describe('an evening', () => {
     const out = go(state, { type: 'life/evening', as: 'out', with: ['actor-0'] })
     expect(out.bonds['actor-0']).toMatchObject({ evenings: 1, together: 2 })
     expect(() => go(out, { type: 'life/evening', as: 'date', with: ['actor-1'], date: 1 })).toThrow(/taken/)
+  })
+})
+
+describe('a festival', () => {
+  const DAY = 22, FRIEND = bond({ tier: 'friend', steps: 2 }), party = (n: number) => `actor-${n}`
+  /** The Farm's first festival, with five women of one team known, and one of another. */
+  const fest = (over: Partial<LifeState> = {}) => at({ day: DAY, bonds: Object.fromEntries([0, 1, 2, 3, 4, 7].map((n) => [party(n), FRIEND])), ...over })
+  const fair = (state: LifeState, who: string[]) => [4, 0, 6, 2].reduce((s, stall) => go(s, { type: 'life/stop', stall }), go(state, { type: 'life/festival', with: who }))
+
+  it('takes the whole day, with her: four stalls, then dusk, and that was the evening', () => {
+    let state = fair(fest(), [party(0)])
+    expect([state.part, state.visitsLeft, state.fair?.stops.map((s) => s.stall)]).toEqual(['first', 0, [4, 0, 6, 2]])
+    expect(() => go(state, { type: 'life/stop', stall: 1 })).toThrow('nearly dusk')
+    for (const type of ['life/turn', 'life/quiet-day'] as const) expect(() => go(state, { type })).toThrow('isn’t dusk')
+    state = go(state, { type: 'life/dusk' })
+    expect(state).toMatchObject({ part: 'evening', evening: { as: 'festival', with: [party(0)], stage: 'done' } })
+    expect(state.fair).toBeUndefined()
+    expect(state.bonds[party(0)]).toMatchObject({ bar: 25, together: 2, evenings: 1 })
+    expect(go(state, { type: 'life/turn' })).toMatchObject({ day: DAY + 1, part: 'first', visitsLeft: 2 })
+  })
+  it('is for her whole five, each of them a light, and closer to one another after', () => {
+    const state = fest(), five = fiveOf(state, 'farm', party(2)), after = go(fair(state, five), { type: 'life/dusk' })
+    expect(five).toEqual([party(2), party(0), party(1), party(3), party(4)])
+    expect(five.map((id) => lightsOf(after.bonds[id]!.bar))).toEqual([1, 1, 1, 1, 1])
+    expect(Object.keys(after.ties).length).toBeGreaterThan(0)
+    expect(() => go(state, { type: 'life/festival', with: [party(0), party(7)] })).toThrow('take her five')
+    expect(() => go(state, { type: 'life/festival', with: [party(9)] })).toThrow('haven’t met')
+  })
+  it('is somebody new at every stall by yourself, the same ones every time you look', () => {
+    const one = fair(fest(), []), met = one.fair!.stops.map((s) => s.met)
+    expect(new Set(met).size).toBe(4)
+    expect(fair(fest(), []).fair).toEqual(one.fair)
+    const after = go(one, { type: 'life/dusk' })
+    expect(met.map((id) => after.bonds[id!]!.bar)).toEqual([10, 10, 10, 10])
+    // With one woman in the whole city, you meet her once.
+    expect(go(fair(fest({ bonds: { [party(0)]: FRIEND } }), []), { type: 'life/dusk' }).evening).toMatchObject({ with: [party(0)] })
+  })
+  it('is there only as the day begins, and never over a promise', () => {
+    expect(mayFair(fest(), 'farm')).toBe(true)
+    for (const no of [fest({ day: DAY + 1 }), fest({ bonds: {} }), fest({ part: 'second' }), fest({ visited: [party(0)] })]) expect(mayFair(no, 'farm')).toBe(false)
+    expect(() => go(fest({ visited: [party(0)] }), { type: 'life/festival', with: [party(1)] })).toThrow('There’s still dusk')
+    const promised = fest({ plans: [{ day: DAY, heroine: party(1), as: 'supper' }] })
+    expect(() => go(promised, { type: 'life/festival', with: [] })).toThrow('You’ve promised her')
+    expect(go(fair(promised, [party(1)]), { type: 'life/dusk' }).plans).toEqual([])
+    // An ordinary day, and everybody together at dusk, is still there.
+    let state = go(go(fest(), { type: 'life/turn' }), { type: 'life/turn' })
+    state = go(state, { type: 'life/evening', as: 'festival', with: [party(0), party(1)] })
+    expect(state.evening).toMatchObject({ as: 'festival', stage: 'done' })
+  })
+  it('can be a day the save has come to keep, every year from then on', () => {
+    const free = { id: 'freed-1', name: 'The Day It Rained', season: 1, day: 9 }, state = go(fest({ day: 5 }), { type: 'life/keep-day', festival: free })
+    expect(state.days).toEqual([{ ...free, small: true }])
+    expect(festivalOn('farm', 39, state.days)?.name).toBe('The Day It Rained')
+    expect(festivalOn('farm', 159, state.days)?.name).toBe('The Day It Rained')
+    expect(festivalOn('farm', 39)).toBeUndefined()
+    expect(mayFair({ ...state, day: 39 }, 'farm')).toBe(true)
+    expect(go(state, { type: 'life/keep-day', festival: { ...free, day: 10 } }).days).toHaveLength(1)
+    expect(() => go(state, { type: 'life/keep-day', festival: { ...free, id: 'other' } })).toThrow('That’s The Day It Rained already')
+    expect(() => go(state, { type: 'life/keep-day', festival: { ...free, day: 31 } })).toThrow('isn’t a day')
   })
 })
 

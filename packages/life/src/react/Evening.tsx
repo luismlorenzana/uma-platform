@@ -40,7 +40,7 @@ function FirstCall({ it, her }: { it: Life; her: HeroineId }) {
 
 function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const { game, name, act, play, library, trouble, away, wordsFor } = it, state = it.state!, moment = useMoments()
-  const free = useMemo(() => freeTonight(state, game), [state, game]), festival = festivalOn(game, state.day), seats = TUNINGS[game].supperSeats
+  const free = useMemo(() => freeTonight(state, game), [state, game]), festival = festivalOn(game, state.day, state.days), seats = TUNINGS[game].supperSeats
   const planned = state.plans.find((p) => p.day === state.day)
   // With nobody aboard yet, the whole evening's on the line.
   const words = free.every(away) ? it.air : it.words

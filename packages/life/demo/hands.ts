@@ -14,7 +14,7 @@ async function read(pick?: RegExp) {
   for (let i = 0; i < 40 && !document.querySelector('.ue-scene'); i++) await nap(80)
   for (let i = 0; i < 600; i++) {
     const answers = [...document.querySelectorAll<HTMLButtonElement>('.ue-choices button')], next = answers.find((b) => pick?.test(labelled(b))) ?? answers[0] ?? document.querySelector<HTMLButtonElement>('.ue-tap, .ue-earned, .ul-tier')
-    if (!next && document.querySelector('.ul-day, .ul-page, .ul-visit, .ul-evening, .ul-done, .ul-door, .ul-first')) return `read, ${i} steps`
+    if (!next && document.querySelector('.ul-day, .ul-page, .ul-visit, .ul-evening, .ul-done, .ul-door, .ul-first, .ul-fair')) return `read, ${i} steps`
     next?.click()
     await nap(answers.length ? 380 : 15)
   }
@@ -44,8 +44,16 @@ async function call(): Promise<string> {
 async function live(days = 1, answer?: RegExp) {
   const log: string[] = []
   for (let d = 0; d < days; d++) {
-    for (let i = 0; i < 60 && !document.querySelector('.ul-day, .ue-scene, .ul-first'); i++) await nap(100)
+    for (let i = 0; i < 60 && !document.querySelector('.ul-day, .ue-scene, .ul-first, .ul-fair'); i++) await nap(100)
     if (document.querySelector('.ue-scene')) { log.push('morning scene'); await read(); await nap(700) }
+    if (document.querySelector('.ul-fair')) {
+      log.push(`— ${text('.ul-fair h2')}: ${await tap(/^Bring|^Go with/)}`)
+      for (const n of [3, 6, 0, 4]) { document.querySelectorAll<HTMLButtonElement>('.ul-booths button')[n]?.click(); await nap(420); log.push(`  ${text('.ul-told-here')}`) }
+      document.querySelector<HTMLButtonElement>('.ul-told-here > button')?.click(); await nap(700); log.push(`  ${text('.ul-said')}`)
+      document.querySelector<HTMLButtonElement>('.ul-picks button')?.click(); await nap(500); document.querySelector<HTMLButtonElement>('.ul-said .ul-main')?.click(); await nap(1200)
+      if (document.querySelector('.ue-scene')) { log.push(`  scene: ${await read(answer)}`); await nap(900) }
+      log.push(`  night: ${text('.ul-done').slice(0, 260)}`); document.querySelector<HTMLButtonElement>('.ul-done')?.click(); await nap(2600); continue
+    }
     if (document.querySelector('.ul-first')) {
       log.push(`— ${text('.ul-first')}`); await tap(/^Answer$/); await read(); await nap(700)
       log.push(`  her page: ${text('.ul-sheet').slice(0, 200)}`); await tap(/tomorrow\?$/); await tap(/Back to the evening/); await nap(900)

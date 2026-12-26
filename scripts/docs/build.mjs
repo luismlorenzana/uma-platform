@@ -15,7 +15,7 @@ const read = (p) => lf(readFileSync(p, 'utf8'))
 /** [source, page name, nav label, where it is when it isn't in docs/ecosystem]; a README becomes the set's index. */
 export const PAGES = [
   ['README', 'index', 'Overview'], ['games', 'games', 'Games'], ['roadmap', 'roadmap', 'Roadmap'], ['dispatch', 'dispatch', 'Dispatch'],
-  ['contracts', 'contracts', 'Contracts'], ['pieces', 'pieces', 'Pieces', 'packages/stand-in-story/docs/pieces.md'],
+  ['contracts', 'contracts', 'Contracts'], ['ux', 'ux', 'One feel', 'docs/ux.md'], ['pieces', 'pieces', 'Pieces', 'packages/stand-in-story/docs/pieces.md'],
   ['story-authoring', 'story-authoring', 'Story authoring'], ['art-authoring', 'art-authoring', 'Art authoring'],
   ['delivery', 'delivery', 'Releases'], ['sessions', 'sessions', 'Sessions'], ['paths', 'paths', 'Paths'],
 ]
