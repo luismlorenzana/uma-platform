@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 1.8.1
+
+### Patch Changes
+
+- The games' version list, with uma-kit 1.2.0 and uma-life 3.4.0. A game that pinned them with 1.8.0 failed its own version check.
+
 ## 1.8.0
 
 ### Minor Changes
