@@ -115,7 +115,7 @@ export function worldPieces(road: Road, { foes, homes }: Pick<Registers, 'foes' 
   })
   for (const foe of foes) {
     // A foe speaks in scenes like anybody else, so she has a name plate too.
-    out.push({ id: `foe/${foe.slot}`, kind: 'foe', source, data: { slot: foe.slot, name: foe.name, ...(foe.title && { title: foe.title }) } } as Piece, { id: `person/${foe.slot}`, kind: 'person', source, data: { name: foe.name } } as Piece, ...foeLines(foe))
+    out.push({ id: `foe/${foe.slot}`, kind: 'foe', source, data: { ...foe.more, slot: foe.slot, name: foe.name, ...(foe.title && { title: foe.title }) } } as Piece, { id: `person/${foe.slot}`, kind: 'person', source, data: { name: foe.name } } as Piece, ...foeLines(foe))
   }
   for (const { id, scene } of world) if (!id.startsWith('foe/')) {
     const { id: _, ...data } = scene

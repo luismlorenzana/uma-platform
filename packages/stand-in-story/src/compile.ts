@@ -1,64 +1,55 @@
 // Turns a road into the pack the games load (contracts.md, "Content packs"). The engine writes the files, so a pack here is
 // a pack there.
 import { createHash } from 'node:crypto'
-import { buildPack, COURTSHIP_ELIGIBILITY } from '@luismlorenzana/uma-engine'
+import { ANYONE, anyoneIn, buildPack, COURTSHIP_ELIGIBILITY } from '@luismlorenzana/uma-engine'
 import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
 import { askedOf } from './asked.ts'
 import { beats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
 import { campaignPieces, worldPieces } from './fill.ts'
 import { walk } from './parse.ts'
-import type { Registers, RosterEntry } from './registers.ts'
-import type { Temper } from './tempers.ts'
-import { ALLIES, type Ally } from './tokens.ts'
+import type { Registers } from './registers.ts'
+import { VOICED, type Voiced } from './tempers.ts'
+import { ALLIES } from './tokens.ts'
 
-/** Who the road is made out to. `anyone` is the copy every Heroine can fall back to. */
-export interface RoadFor { id: HeroineId; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>>; temper?: Temper }
-const SHARED_SCENES = ['opening-1', 'opening-2', 'gathering']
+/** What anybody may borrow while her own portrayal waits for its review: her opening, and what she says in a fight. */
+export const SHARED: readonly string[] = ['opening-1', 'opening-2', 'gathering', 'battle/*']
 
-export const ANYONE: RoadFor = { id: 'anyone' }
-
-/** Her whole road, as the engine's pieces, in her own temperament where it's written. */
-export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
+/**
+ * The road, as the engine's pieces. It's written once and lent: the engine makes it out to whoever has none of her own, with
+ * her name and her own four in it. With a temperament, only what's written in that one.
+ */
+export function roadFor(road: Road, temper?: Voiced): Piece[] {
   const { book, game } = road
-  const own = new Map((who.temper && who.temper !== 'bold' ? road.voices?.[who.temper] ?? [] : []).map((piece) => [piece.id, piece]))
-  const written = road.pieces.map((piece) => own.get(piece.id) ?? piece)
+  const written = (temper ? road.voices?.[temper] : road.pieces) ?? []
   // What a game asked for later is in the pack once it's written.
-  const there = new Set(written.map(({ id }) => id)), sheet = [...beats(game), ...askedOf(game).filter(({ id }) => there.has(id))]
-  const byId = new Map(written.map((piece) => [piece.id, piece.scene]))
-  const at = (name: string) => `heroine/${who.id}/${name}`
-  const fact = (name: string) => `fact/${who.id}.${name.replaceAll('/', '-')}` as const
-  const ally = (id: Ally) => who.allies?.[id]
-  const speaker = (id: string) => ally(id as Ally)?.id ?? id
-  const words = (text: string) => text.replace(/\{(ally[1-4])\}/g, (_, id: Ally) => ally(id)?.name ?? book.silent.allies[id])
+  const byId = new Map(written.map((piece) => [piece.id, piece.scene])), sheet = [...beats(game), ...askedOf(game)].filter(({ id }) => byId.has(id))
+  const at = (name: string) => `heroine/${ANYONE}/${name}`
+  const fact = (name: string) => `fact/${ANYONE}.${name.replaceAll('/', '-')}` as const
 
-  // The scenes something asks about: each leaves a fact behind when it ends.
-  const asked = new Set(written.flatMap((piece) => [...walk(piece.scene.steps)].flatMap((step) => ('when' in step && step.when.startsWith('piece/') ? [step.when.slice(6)] : []))))
+  // The scenes something asks about: each leaves a fact behind when it ends, whoever tells it.
+  const asked = new Set([road.pieces, ...Object.values(road.voices ?? {})].flat().flatMap((piece) => [...walk(piece!.scene.steps)].flatMap((step) => ('when' in step && step.when.startsWith('piece/') ? [step.when.slice(6)] : []))))
 
-  const steps = (list: readonly Step[]): Step[] => list.flatMap((step): Step[] => {
-    if ('say' in step) return [{ ...step, say: speaker(step.say), line: words(step.line) }]
-    if ('narrate' in step) return [{ narrate: words(step.narrate) }]
-    if ('choice' in step) return [{ ...step, options: step.options.map((option) => ({ ...option, label: words(option.label), ...(option.then && { then: steps(option.then) }) })) }]
+  const steps = (list: readonly Step[]): Step[] => list.map((step): Step => {
+    if ('choice' in step) return { ...step, options: step.options.map((option) => ({ ...option, ...(option.then && { then: steps(option.then) }) })) }
     if ('when' in step) {
       const inside = { then: steps(step.then), ...(step.else && { else: steps(step.else) }) }
-      if (step.when === 'tier') return [{ when: `tier/${step.is as Tier}`, ...inside }]
-      if (step.when.startsWith('piece/')) return [{ when: fact(step.when.slice(6)), ...inside }]
+      if (step.when === 'tier') return { when: `tier/${step.is as Tier}`, ...inside }
+      if (step.when.startsWith('piece/')) return { when: fact(step.when.slice(6)), ...inside }
       const [, ...path] = step.when.split('/')
       const choice = path.pop()
-      return [{ when: `${at(path.join('/'))}#${choice}`, is: step.is!, ...inside }]
+      return { when: `${at(path.join('/'))}#${choice}`, is: step.is!, ...inside }
     }
-    if ('show' in step && step.show) return [{ show: { ...step.show, look: 'opening-2' } }]
-    return [step]
+    if ('show' in step && step.show) return { show: { ...step.show, look: 'opening-2' } }
+    return step
   })
   const scene = (name: string, extra: Step[] = []): Scene => {
     const { id: _, ...source } = byId.get(name)! as Scene & { id: string }
-    return {
-      ...source, title: words(source.title), cast: source.cast.map((id) => (id === 'her' ? who.id : speaker(id))),
-      steps: [...steps(source.steps), ...extra, ...(asked.has(name) ? [{ earn: fact(name) }] : [])],
-    }
+    return { ...source, cast: source.cast.map((id) => (id === 'her' ? ANYONE : id)), steps: [...steps(source.steps), ...extra, ...(asked.has(name) ? [{ earn: fact(name) }] : [])] }
   }
+  const whose = temper ? anyoneIn(temper) : ANYONE
   const piece = <K extends Piece['kind']>(name: string, kind: K, data: Piece<K>['data']) =>
-    ({ id: at(name), kind, source: 'stand-in', heroine: who.id, data }) as Piece
+    ({ id: `heroine/${whose}/${name}`, kind, source: 'stand-in', heroine: ANYONE, data }) as Piece
 
   const out: Piece[] = []
   for (const { id } of sheet) {
@@ -74,45 +65,44 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
       out.push(piece(id, 'line', line as Piece<'line'>['data']))
     } else out.push(piece(id, 'scene', id === 'ending' ? scene(id, [{ earn: 'ending' }]) : { ...scene(id), ...(id.endsWith('/night') && { time: 'night' }) }))
   }
-  for (const { id, data } of road.days?.tells ?? []) out.push(piece(id, 'tell', data))
+  if (!temper) for (const { id, data } of road.days?.tells ?? []) out.push(piece(id, 'tell', data))
   return out
 }
 
-/**
- * The anonymous pack is a reading sample. Named entries get only the shared scenes while their portrayals await review.
- * With `each`, those scenes use her party's names.
- */
-export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true, registers?: Registers): Piece[] {
-  const { book } = road
-  const source = 'stand-in' as const
-  const people: Piece[] = [
-    { id: 'person/anyone', kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
+/** Who's in the game, and whose portrayals have been reviewed. Anybody who isn't in `approved` borrows only what's {@link SHARED}. */
+export interface Cast { registers: Registers; approved: readonly HeroineId[] }
+
+/** Everything a golden pack holds. With no cast it's a reading sample: one road, made out to nobody and lent to nobody. */
+export function packPieces(road: Road, cast?: Cast): Piece[] {
+  const { book } = road, source = 'stand-in' as const
+  const place = (id: string, name: string): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } })
+  const own: Piece[] = [
+    { id: `person/${ANYONE}`, kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
     ...ALLIES.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name: book.silent.allies[id] } })),
     ...book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id)).map(({ id, name }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name } })),
-    ...roster.map(({ id, name, party, home, work, colour }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work, ...(colour && { colour }) } })),
+    ...book.places.map(({ id, name }) => place(id, name)),
+    ...(road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data })),
+    ...roadFor(road), ...VOICED.flatMap((temper) => roadFor(road, temper)),
   ]
-  const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
-  const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
-  // A chapter or a foe is always somebody's, so an anonymous pack has none.
-  const story = registers ? [...worldPieces(road, registers).filter(({ id }) => !places.some((place) => place.id === id)), ...campaignPieces(road, registers)] : []
-  if (!roster.length) return [...people, ...places, ...news, ...roadFor(road), ...story]
+  if (!cast) return own
 
-  const policy: Piece = { id: COURTSHIP_ELIGIBILITY, kind: 'eligibility', source, data: { approved: [], shared: [...SHARED_SCENES, 'battle/*'] } }
-  const shared = new Set(SHARED_SCENES)
-  const roads = roster.flatMap((her) => {
-    const allies = each ? roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4) : []
-    const who: RoadFor = { id: her.id, ...(her.temper && { temper: her.temper }), allies: Object.fromEntries(allies.map(({ id, name }, i) => [ALLIES[i]!, { id, name }])) }
-    return roadFor(road, who).filter(({ id }) => {
-      const name = id.slice('heroine/'.length + her.id.length + 1)
-      return shared.has(name) || name.startsWith('battle/')
-    })
-  })
-  return [...people, ...places, ...news, policy, ...roads, ...story]
+  const { registers, approved } = cast, { people, parties, pairs } = registers
+  const strangers = approved.filter((id) => !people.some((person) => person.id === id))
+  if (strangers.length) throw new Error(`${strangers.length} of the approved portrayals are of nobody in this game`)
+  const named = people.map(({ id, name, party, home, work, colour, temper, more }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { ...more, name, party, home: home ?? book.silent.home, work: work ?? book.silent.work, ...(colour && { colour }), ...(temper && temper !== 'bold' && { temper }) } }))
+  const fives = parties.map(({ n, name, members, pair, wave, lieutenant }): Piece => ({ id: `party/${n}`, kind: 'party', source, data: {
+    number: n, members: [...members], pair, ...(name && { name }), ...(wave && { wave }), ...(lieutenant && { foe: lieutenant }),
+    ...Object.fromEntries(parties.filter((other) => other.pair === pair && other.n !== n).map((other) => ['sister', other.n])), home: pairs.find((p) => p.n === pair)!.home,
+  } }))
+  const policy: Piece = { id: COURTSHIP_ELIGIBILITY, kind: 'eligibility', source, data: { approved: [...approved].sort(), shared: [...SHARED] } }
+  const here = new Set(own.map(({ id }) => id))
+  return [...own, ...named, ...fives, policy, ...worldPieces(road, registers).filter(({ id }) => !here.has(id)), ...campaignPieces(road, registers)]
 }
 
-/** With `registers`, the campaign and the world too, made out to everybody in them. */
-export async function compile(road: Road, roster: readonly RosterEntry[] = [], each = true, registers?: Registers) {
-  const pieces = packPieces(road, roster, each, registers)
-  const release = `stand-in-${road.game}-${createHash('sha256').update(JSON.stringify(pieces)).digest('hex').slice(0, 12)}`
-  return buildPack({ game: road.game, source: 'stand-in', release, pieces })
+/** A release's name says what's in it, so the same words always make the same one. */
+export const releaseName = (kind: string, pieces: readonly Piece[]): string => `${kind}-${createHash('sha256').update(JSON.stringify(pieces)).digest('hex').slice(0, 12)}`
+
+export async function compile(road: Road, cast?: Cast) {
+  const pieces = packPieces(road, cast)
+  return buildPack({ game: road.game, source: 'stand-in', release: releaseName(`stand-in-${road.game}`, pieces), pieces })
 }

@@ -16,7 +16,6 @@ them runs in CI, which has no golden folder: the repo's `pnpm build` skips this 
 | `node packages/stand-in-story/scripts/check.ts [game] [--whole]` | The road is whole, every choice leads somewhere, every token resolves, the lines hold as far as a machine can see, and the canon's numbers for each voice are met. Then what isn't written yet, by kind and count. With `--whole`, a gap there fails too |
 | `node packages/stand-in-story/scripts/read.ts` | The reading page, http://127.0.0.1:6400: **Play** steps through a scene the way a game would, **Read** shows a whole road with every branch |
 | `node packages/stand-in-story/scripts/build.ts --out <folder>` | Checks, then writes one pack a game into `<folder>/<game>/`, in the layout of a release ([contracts](../../docs/ecosystem/contracts.md#where-content-is-served)). Copy it into a game's git-ignored `content/packs/` to play it. Private output: never commit it |
-| `node packages/stand-in-story/scripts/build.ts --names`, or `--roster` | Also includes the private roster's shared scenes, or personalizes them with party members' names. Private output |
 | `node packages/stand-in-story/scripts/shares.ts <game>` | Which scenes carry the most narration |
 
 ## What's here
@@ -70,17 +69,19 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 |---|---|
 | `person/<id>`, `place/<id>` | The road's own people and places (from its `book.json`), plus `person/anyone` and `person/ally1` to `ally4` |
 | `heroine/anyone/<piece>` | The road, made out to nobody |
-| `heroine/<id>/<piece>` | Shared opening and battle scenes for a named character |
+| `heroine/anyone-<temper>/<piece>` | The same, as another temperament tells it |
 | `…/date/<n>` | The calendar's card, with Life's `kind`. Beside it: `/together` (the evening), `/invite` (she asks), then `/night` and `/morning`, or `/not-tonight` |
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
-| `eligibility/stand-in` | Shared scenes for the named roster |
+| `eligibility/stand-in` | Whose portrayals have been reviewed, and what anybody may borrow until hers is: her opening, and her lines in a fight. Only with registers |
+| `person/<id>`, `party/<n>` | Everybody by name, with her party, her temperament and her ties, and each party with its pair, its wave and its foe. Only with registers |
 | `party/<n>/…`, `pair/<n>/…`, `home/<id>/…`, `story/…` | The campaign: chapters, their scenes, and the chats. Only with registers, since a chapter is always somebody's |
 | `foe/<slot>` and `foe/<slot>/<what>/<n>` | Each foe by name, with her rank's lines |
 | `town/…`, `thing/…`, `teller/…` and the rest | What the towns, the tellers and the briefs say |
 
-A named Heroine's pieces are in her own temperament where it's written, and the road's where it isn't.
+**One road, lent.** The road is in the pack once for each temperament, never once for each Heroine. The engine makes it out to
+her as it's read: her name, her own four from her party, and her temperament's telling where it's written.
 
 ## How a game plays it
 
