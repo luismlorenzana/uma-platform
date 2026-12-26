@@ -27,7 +27,7 @@ const PLACES = [
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/Applications/Chromium.app/Contents/MacOS/Chromium',
   ...['PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'].flatMap((v) => (process.env[v] ? [join(process.env[v]!, 'Google/Chrome/Application/chrome.exe')] : [])),
 ]
-/** The Chrome on this machine, or the one `CHROME` names. */
+/** The Chrome on this machine, or the one `CHROME` names. `CHROME_FLAGS` starts it with more: `--disable-gpu` draws as GitHub does. */
 export const findChrome = (): string | undefined => process.env.CHROME ?? PLACES.find((path) => existsSync(path))
 
 const TYPES: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.ico': 'image/x-icon' }
@@ -52,7 +52,8 @@ type Reply = { result?: { value?: unknown; description?: string }; exceptionDeta
 interface Chrome { send(method: string, params?: object): Promise<Reply>; close(): Promise<void>; trouble: string[] }
 async function open(chrome: string): Promise<Chrome> {
   const profile = mkdtempSync(join(tmpdir(), 'uma-feel-'))
-  const child = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync', '--disable-extensions', '--mute-audio', '--hide-scrollbars',
+  // A machine with no graphics card, such as GitHub's, draws a place in software. Chrome only does that when it's told it may.
+  const child = spawn(chrome, ['--headless=new', '--enable-unsafe-swiftshader', ...(process.env.CHROME_FLAGS?.split(' ').filter(Boolean) ?? []), '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync', '--disable-extensions', '--mute-audio', '--hide-scrollbars',
     ...(process.env.CI ? ['--no-sandbox'] : []), '--window-size=900,520', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   const kill = () => { child.kill() }
   process.once('exit', kill)

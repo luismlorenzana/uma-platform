@@ -12,7 +12,7 @@ import { build } from 'vite'
 import { overBudget } from '../../src/place/budget.js'
 
 const here = fileURLToPath(new URL('.', import.meta.url))
-describe.skipIf(!findChrome() && !process.env.CI)('the sample place, at a phone’s size', { timeout: 120_000 }, () => {
+describe.skipIf(!findChrome() && !process.env.CI)('the sample place, at a phone’s size', { timeout: 300_000 }, () => {
   let dist: string, game: OpenGame
   beforeAll(async () => {
     dist = mkdtempSync(join(tmpdir(), 'uma-place-'))
@@ -24,14 +24,15 @@ describe.skipIf(!findChrome() && !process.env.CI)('the sample place, at a phone�
   it.each(['city', 'kingdom', 'ship'])('holds the budget in the %s kit, with everybody in it and the lamps lit', async (kit) => {
     const { page } = game
     await page.go(`/?kit=${kit}&part=dusk`)
-    await page.until('[data-ready]')
+    // Drawn in software it takes its time. A machine that can't draw at all shows the list, and there's nothing to measure.
+    expect(await page.eval(`(async () => { for (let i = 0; i < 900 && !document.querySelector('[data-ready]'); i++) await new Promise((r) => setTimeout(r, 100)); return !!window.stage?.current })()`), 'this Chrome can’t draw the place').toBe(true)
     const seen = await page.eval<{ doors: number; people: number; left: string[]; at: { x: number; z: number }; most: { calls: number; triangles: number; gpuMB: number } }>(`(async () => {
       const stage = window.stage.current, most = { calls: 0, triangles: 0, gpuMB: 0 }
       let going = true
       const look = () => { const c = stage.cost(); for (const k in most) most[k] = Math.max(most[k], c[k]); if (going) requestAnimationFrame(look) }
       look()
       // Right across it, past the fountain and everybody in it, so the shadows are drawn too.
-      for (const to of [{ x: 3, z: 13 }, { x: 25, z: 13 }, { x: 9, z: 18 }]) await Promise.race([stage.walkTo(to), new Promise((r) => setTimeout(r, 9000))])
+      for (const to of [{ x: 3, z: 13 }, { x: 25, z: 13 }, { x: 9, z: 18 }]) await Promise.race([stage.walkTo(to), new Promise((r) => setTimeout(r, 40_000))])
       going = false
       return { doors: document.querySelectorAll('[aria-label^="Go to"]').length, people: document.querySelectorAll('[aria-label^="Talk to"]').length, left: stage.left, at: stage.where, most }
     })()`)

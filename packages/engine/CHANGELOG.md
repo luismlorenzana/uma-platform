@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 1.8.7
+
+### Patch Changes
+
+- The games' version list, with this release's uma-kit.
+
 ## 1.8.6
 
 ### Patch Changes
