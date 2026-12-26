@@ -4,9 +4,9 @@
   "about": "Every repo, folder, link, port, bucket, site and command of the Uma workspace. The one place to change a path: docs/ecosystem/paths.md is built from this file (pnpm docs:build). Local paths are relative to the workspace folder (~/workspace).",
   "repos": [
     { "id": "uma-platform", "path": "uma-platform", "branch": "main", "visibility": "public", "state": "active", "role": "Master data, shared packages, original art, the story canon, these docs, and the Uma Platform app", "docs": ["AGENTS.md", "CLAUDE.md", "docs/README.md"] },
-    { "id": "uma-farm", "path": "uma-farm", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Farm: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
-    { "id": "uma-quest", "path": "uma-quest", "branch": "main", "visibility": "private", "state": "active", "role": "Uma Quest: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
-    { "id": "uma-cyberpunk", "path": "uma-cyberpunk", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Cyberpunk: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
+    { "id": "uma-farm", "path": "uma-farm", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Farm: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
+    { "id": "uma-quest", "path": "uma-quest", "branch": "main", "visibility": "private", "state": "active", "role": "Uma Quest: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
+    { "id": "uma-cyberpunk", "path": "uma-cyberpunk", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Cyberpunk: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
     { "id": "uma-story-authoring", "path": "uma-story-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "retired", "role": "Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/)", "docs": ["AGENTS.md", "README.md"] },
     { "id": "uma-art-authoring", "path": "uma-art-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "active", "role": "The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/)", "docs": ["AGENTS.md", "docs/workflows/authoring.md"] },
     { "id": "uma-rpg", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "The first game; its Google Cloud project hosts every app here", "docs": [] },
@@ -65,9 +65,9 @@
     { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story/books/cyberpunk", "why": "As above, for Cyberpunk" }
   ],
   "sites": [
-    { "url": "https://uma-farm.web.app", "what": "Uma Farm: the placeholder until M1's stop, then live at each milestone's stop", "health": null },
-    { "url": "https://uma-quest.web.app", "what": "Uma Quest: the placeholder until M1's stop, then live at each milestone's stop", "health": null },
-    { "url": "https://uma-cyberpunk.web.app", "what": "Uma Cyberpunk: the placeholder until M1's stop, then live at each milestone's stop", "health": null },
+    { "url": "https://uma-farm.web.app", "what": "Uma Farm: live at each milestone's stop, since M1's on 26 December", "health": null },
+    { "url": "https://uma-quest.web.app", "what": "Uma Quest: live at each milestone's stop, since M1's on 26 December", "health": null },
+    { "url": "https://uma-cyberpunk.web.app", "what": "Uma Cyberpunk: live at each milestone's stop, since M1's on 26 December", "health": null },
     { "url": "https://uma-platform.web.app", "what": "The Uma Platform app: the tiles below", "health": "https://uma-platform.web.app/api/health" },
     { "url": "https://uma-platform.web.app/character-art", "what": "Uma Character Art", "health": null },
     { "url": "https://uma-platform.web.app/enemy-art", "what": "Uma Enemy Art", "health": null },

@@ -1,7 +1,7 @@
 # The three games
 
-> **Status: 25 December 2026.** All three games are offline and restarting, on one cast and one canon. Each site serves
-> a placeholder until M1's stop, then the new game as far as the [milestones](roadmap.md#milestones-where-every-session-stops) have taken it. What's being built, and in what order, is the [roadmap](roadmap.md).
+> **Status: 26 December 2026.** All three games are restarting, on one cast and one canon. Since M1's stop on 26 December
+> each site serves the new game, from the title to a won fight, and from here on the new game as far as the [milestones](roadmap.md#milestones-where-every-session-stops) have taken it. What's being built, and in what order, is the [roadmap](roadmap.md).
 
 ## Side by side
 
@@ -23,8 +23,8 @@ All three are Home Screen apps for the owner's iPhone, in landscape, tested at 8
 
 ## What's left of the old games
 
-On 25 December the owner wiped the live games: no support, nothing kept for players. Each site now serves a placeholder
-that clears any old copy from a device, and each game's API, save database and saves are deleted.
+On 25 December the owner wiped the live games: no support, nothing kept for players. Each site then served a placeholder
+that cleared any old copy from a device until M1's stop, and each game's API, save database and saves are deleted.
 
 The old code stays in each repo only until its wipe's **harvest** sorts it. A piece is kept only if all four hold: it
 implements an accepted spec and still matches the canon, it doesn't depend on an old edition, its tests pass, and a later

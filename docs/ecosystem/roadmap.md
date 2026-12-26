@@ -7,7 +7,7 @@
 
 ## The short answer
 
-- **Nothing of the old games stays live.** Each site shows a placeholder until M1's stop puts the new game live, and the
+- **Nothing of the old games stays live.** Since M1's stop on 26 December, each site serves the new game as far as the milestones have taken it, and the
   services and stored saves are taken down once the owner says yes to the exact list ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)).
 - **The old code goes after a harvest, not blind.** Sessions never read git history, so what leaves `main` is gone for
   them. Each game's wipe first moves the code that implements an accepted spec to where the new game uses it: the battle
@@ -55,7 +55,7 @@ only on packets in the current milestone.** When its part is done, it reports an
 closes, the coordinating session checks the result, puts each game live on its production site and stops every game
 session. The owner plays the live games and picks the next milestone, which starts only on the owner's word.
 
-**Current milestone: M1, the fight on the phone.**
+**Current milestone: M1, the fight on the phone. Stopped and live on 26 December:** all three games play from the title to a won fight on their production sites, and every game session has stopped. M2 starts on the owner's word, after the packet split.
 
 | Milestone | uma-platform | Farm | Quest | Cyberpunk | Live at the stop, for the owner to play |
 |---|---|---|---|---|---|
@@ -234,7 +234,7 @@ Each launch packet lists the whole bar.
    passes, with `Closes luismlorenzana/<repo>#n` in its description. Keep pull requests small and whole.
 3. **Production changes only at a stop.** A merge to a game's `main` deploys nothing: there's no staging and no
    preview. Production changes only through the production deploy ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), which the coordinating session runs at each
-   [milestone's stop](#milestones-where-every-session-stops) on the owner's standing yes; launch is the last of them. Until M1's stop, production is the placeholder.
+   [milestone's stop](#milestones-where-every-session-stops) on the owner's standing yes; launch is the last of them. Each deploy is tagged `live-<day>-<run>`, which a rollback puts back.
 4. **Private stays private.** uma-platform, uma-farm, uma-cyberpunk, uma-art-authoring and uma-story-authoring are public
    on GitHub: no canon or story text, names, places, plot, art or captures in their commits, issues or pull requests.
    Cite the canon and the story by path, and use only the words a public spec already uses. Owner-private art is off
