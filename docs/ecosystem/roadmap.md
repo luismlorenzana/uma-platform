@@ -25,6 +25,8 @@
   take them ([dispatch](dispatch.md#two-lanes-code-and-story)). Neither waits for the other.
 - **Five waves:** the wipe, the shared foundation, each game's systems, the first release's story and art, then the launch.
   Within a wave, the lanes below run side by side.
+- **Small milestones.** Work goes one [milestone](#milestones-where-every-session-stops) at a time. Every session stops
+  at the end of one, and the owner picks the next.
 - **The canon decides.** Every packet cites the canon pages it builds from, by path. Where a packet and the canon differ,
   the canon wins, and the owner decides what the canon says.
 
@@ -44,6 +46,35 @@
 `game:cyberpunk`, `game:all`; `size:S` (an hour or two), `size:M` (a day or so), `size:L` (several days); `owner` when
 it needs the owner's word, hands or eye; `parked` when the owner has set it aside; `lane:story` for the story
 lane's packets, which code sessions never take.
+
+## Milestones: where every session stops
+
+On the owner's word, 26 December: the waves say what needs what, and the milestones cut what's left of waves 1 and 2
+into short steps, each ending in something the owner can look at. **Every session works only on packets in the current
+milestone.** When its part is done, it reports and stops. When the milestone's last packet closes, the coordinating
+session checks the result and stops every session. The owner looks at what the milestone shows and picks the next one,
+which starts only on the owner's word.
+
+**Current milestone: M1, the fight on the phone.**
+
+| Milestone | uma-platform | Farm | Quest | Cyberpunk | At the stop, the owner sees |
+|---|---|---|---|---|---|
+| **M1 · The fight on the phone** | The engine's version list ([#326](https://github.com/luismlorenzana/uma-platform/issues/326)), then the phone playthrough and the atlas ([#287](https://github.com/luismlorenzana/uma-platform/issues/287)) | [Farm #278](https://github.com/luismlorenzana/uma-farm/issues/278) | [Quest #84](https://github.com/luismlorenzana/uma-quest/issues/84) | [Cyberpunk #223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223) | Each game's fight, from the title to a won fight, in the phone playthrough's captures, with the atlas's grades |
+| **M2 · A place to walk, a day to live** | Preview and staging deploys ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), on the owner's yes to its cloud pieces | [Farm #275](https://github.com/luismlorenzana/uma-farm/issues/275), then [Farm #276](https://github.com/luismlorenzana/uma-farm/issues/276) | [Quest #81](https://github.com/luismlorenzana/uma-quest/issues/81), then [Quest #82](https://github.com/luismlorenzana/uma-quest/issues/82) | [Cyberpunk #220](https://github.com/luismlorenzana/uma-cyberpunk/issues/220), then [Cyberpunk #221](https://github.com/luismlorenzana/uma-cyberpunk/issues/221), and staging ([Cyberpunk #238](https://github.com/luismlorenzana/uma-cyberpunk/issues/238)) | Each game on its staging site, on the iPhone: walking the hub and living one day. The stage's own phone run ([#281](https://github.com/luismlorenzana/uma-platform/issues/281)) |
+| **M3 · Where the battle goes** | Nothing | [Farm #280](https://github.com/luismlorenzana/uma-farm/issues/280), then [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281) | [Quest #86](https://github.com/luismlorenzana/uma-quest/issues/86), then [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87) | [Cyberpunk #225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225), then [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226) and [Cyberpunk #251](https://github.com/luismlorenzana/uma-cyberpunk/issues/251) | Leaving the hub, fighting on the way and coming back, on staging |
+| **M4 · The story plays** | The cross-game record ([#285](https://github.com/luismlorenzana/uma-platform/issues/285)) | [Farm #282](https://github.com/luismlorenzana/uma-farm/issues/282) | [Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88) | [Cyberpunk #227](https://github.com/luismlorenzana/uma-cyberpunk/issues/227) | From the title through the opening and the first act, with golden stand-ins wherever a book isn't written yet |
+| **M5 · The first ten minutes, and the endings** | Nothing | [Farm #283](https://github.com/luismlorenzana/uma-farm/issues/283), [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284) | [Quest #89](https://github.com/luismlorenzana/uma-quest/issues/89), [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90) | [Cyberpunk #228](https://github.com/luismlorenzana/uma-cyberpunk/issues/228), [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) | [The first ten minutes](#the-first-ten-minutes) three runs in a row on the phone, and an ending. Wave 2 is done, and the owner picks what follows from waves 3 and 4 |
+
+- **Finish what's claimed.** A packet a session has already claimed is finished and merged, never left on a branch.
+  After that, it takes nothing outside the current milestone.
+- **Inside a milestone** are its packets, the fixes and small packets they turn up (a new issue that names one of them),
+  and must-fixes on its pull requests. A new packet that belongs to a later milestone goes into that row.
+- **Owner calls are asked when a milestone starts,** so its stop isn't held up. M2 needs a yes on #288's cloud pieces,
+  and a day has someone to meet only once the owner says whose portrayals are approved ([#311](https://github.com/luismlorenzana/uma-platform/issues/311)).
+- **The story lane doesn't stop.** It works beside every milestone, on its own machine. A milestone plays what the
+  story lane has accepted, and golden stand-ins for the rest.
+- **Moving on:** on the owner's word, the coordinating session changes "Current milestone" above, in a pull request,
+  and starts the sessions on the next row.
 
 ## The waves
 
@@ -209,6 +240,8 @@ Each launch packet lists the whole bar.
 10. **New work is a new issue** in the repo it lands in, with a wave, a track, a game and a size, linked from this page.
 11. **One lane each.** A code session never takes a `lane:story` packet and never writes in uma-story or uma-canon. The
     story lane never writes the games' code; each book's own kit and gates, in uma-story, are its own.
+12. **Stay inside the current milestone** ([milestones](#milestones-where-every-session-stops)). When your part is done,
+    say so and stop. The next milestone starts on the owner's word.
 
 ### On every machine
 
