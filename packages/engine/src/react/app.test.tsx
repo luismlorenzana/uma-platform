@@ -34,6 +34,8 @@ async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at 
       open: { db, cloud, files: { read: memoryFiles(files), picture } } }) }))))
   })
   await settle()
+  // Its rules and its pack come first, and a busy machine takes as long as it takes.
+  for (let i = 0; i < 200 && (document.querySelector('.ue-wait') || !document.querySelector('.ue-root')?.childElementCount); i++) await settle(5)
   return db
 }
 const settle = async (ms = 0) => { for (let i = 0; i < 6; i++) await act(async () => { await new Promise((r) => setTimeout(r, i ? 0 : ms)) }) }
