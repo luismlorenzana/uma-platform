@@ -7,7 +7,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { buildPack, checkPieces, GAMES, memoryFiles, type Game, type CloudSave, type Piece, type StoryState } from '../index.js'
 import { GameDatabase, openStore } from '../device/index.js'
 import { samplePack, samplePieces, SAMPLES } from '../sample.js'
-import { frameLayout, GameApp, useGame, type Extension, type GameWords } from './index.js'
+import { readFileSync } from 'node:fs'
+import { frameLayout, GameApp, useGame, type Extension, type GameAppProps, type GameWords } from './index.js'
 import { autoWait, beatsOf, emphasis, unstarred } from './typing.js'
 
 const words: GameWords = { title: 'Uma Test', tagline: 'A test', office: 'the Mayor', askName: 'What do they call you?', askHeroine: 'Who first?', begin: 'New game',
@@ -22,14 +23,14 @@ let root: Root | undefined
 afterEach(async () => { await act(async () => { root?.unmount() }); root = undefined; document.body.innerHTML = '' })
 
 let n = 0
-async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at = '/', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined, cloud = false } = {}) {
+async function open(game: Game, { db = new GameDatabase(game, `app-${n++}`), at = '/', extensions = [] as Extension[], files = new Map<string, Uint8Array>(), sound = undefined as boolean | undefined, cloud = false, ...more } = {} as Partial<GameAppProps> & { db?: GameDatabase; at?: string; extensions?: Extension[]; files?: Map<string, Uint8Array>; cloud?: boolean }) {
   await act(async () => { root?.unmount() })
   const box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   const { ref, read } = await samplePack(game)
   await db.notes.put({ key: 'settings', value: { text: 'whole', still: true } })
   await act(async () => {
-    root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/*', element: createElement(GameApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read }, ...(sound !== undefined && { sound }),
+    root!.render(createElement(MemoryRouter, { initialEntries: [at] }, createElement(Routes, null, createElement(Route, { path: '/*', element: createElement(GameApp, { game, words, extensions, owner: 'me', headers: async () => ({}), sample: { ref, read }, ...more, ...(sound !== undefined && { sound }),
       open: { db, cloud, files: { read: memoryFiles(files), picture: async (p) => p } } }) }))))
   })
   await settle()
@@ -50,9 +51,8 @@ const type = async (value: string) => act(async () => {
   input.dispatchEvent(new Event('input', { bubbles: true }))
 })
 const line = () => document.querySelector('.ue-hear')?.textContent ?? ''
-const begin = async (game: Game) => {
+const begin = async (_game: Game) => {
   await press('New game'); await type('Rook'); await press('She / her'); await press('That’s me')
-  await press(SAMPLES[game].her.name)
 }
 
 describe('the invented packs', () => {
@@ -95,7 +95,7 @@ describe.each(GAMES)('%s', (game) => {
     expect((save.state.story as StoryState).played).toHaveLength(1)
 
     // The Journal plays it back with the same answer, and changes nothing.
-    await press('Journal')
+    await press('Menu'); await press('Journal')
     await press(sample.title)
     expect(text()).toContain('Replay')
     await press('Skip')
@@ -143,7 +143,7 @@ describe('the shell', () => {
   })
   const hers = (name: string, steps: Piece<'scene'>['data']['steps']): Piece => ({ id: `heroine/mara/${name}`, kind: 'scene', source: 'stand-in', heroine: 'mara', data: { title: name, place: 'here', cast: ['mara'], steps } })
   const packed = async (...pieces: Piece[]) => (await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces: [{ id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara' } }, ...pieces] })).files
-  const start = async () => { await press('New game'); await type('Rook'); await press('That’s me'); await press('Mara') }
+  const start = async () => { await press('New game'); await type('Rook'); await press('That’s me') }
 
   it('runs her first chapter into her second, and lets a lost fight be tried again', async () => {
     let fights = 0
@@ -197,7 +197,8 @@ describe('the shell', () => {
     const people: Piece[] = [['anyone', 'the mill'], ['ines', 'the mill'], ['noa', 'the ferry']].map(([id, work]) => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id!, work: work! } }) as Piece)
     const met = (id: string): Piece => ({ id: `heroine/${id}/met`, kind: 'scene', source: 'stand-in', heroine: id, data: { title: 'Met', place: 'here', cast: [id], steps: [{ narrate: 'Hello.' }] } })
     await open('farm', { files: await packed(...people, met('ines'), met('noa')) })
-    await press('New game'); await type('Rook'); await press('That’s me')
+    await start()
+    await press('Next'); await press('Someone else')
     expect([...document.querySelectorAll('.ue-card')].map((c) => c.textContent)).toEqual(['ines', 'noathe ferry'])
   })
   it('is silent until sound is switched on: nothing plays, loads or offers a control', async () => {
@@ -276,6 +277,113 @@ describe('the shell', () => {
   })
 })
 
+describe('the menu, the settings and what the app adds', () => {
+  const rpg: Extension = { id: 'rpg', menu: [{ at: 'record', title: 'The three of us', path: 'record' }, { at: 'heroines', title: { farm: 'Everyone', quest: 'The company', cyberpunk: 'The crew' }, path: 'rpg/all' }],
+    screens: [{ path: 'rpg', title: 'The board', load: async () => ({ default: () => createElement('p', null, 'The board itself') }) }] }
+  const places = () => [...document.querySelectorAll('.ue-menu nav button')].map((b) => b.textContent)
+  /** Through her first scene, to the day. */
+  const toTheDay = async (o: Parameters<typeof open>[1] = {}, game: Game = 'farm') => {
+    const db = await open(game, o)
+    await begin(game); await press('Skip'); await settle(340)
+    await press((document.querySelector('.ue-choices button') as HTMLButtonElement).textContent!)
+    for (let i = 0; i < 20 && document.querySelector('.ue-scene'); i++) await press('Next')
+    await press('You two have met')
+    return db
+  }
+  it('has every place there is and none there isn’t, in the same order in every game', async () => {
+    await toTheDay({ extensions: [rpg] }, 'quest')
+    expect(document.querySelector('.ue-tools')).toBeNull()
+    await press('Menu')
+    expect(places()).toEqual(['The company', 'Journal', 'The three of us', 'The board', 'Settings', 'Title'])
+    await press('The board')
+    expect(text()).toContain('The board itself')
+    expect(document.querySelector('.ue-menu-button')).toBeNull()
+  })
+  it('says the day in one corner unless the main screen does', async () => {
+    const day = (own: boolean): Extension => ({ id: 'day', module: { id: 'day', version: 1, start: () => 1, apply: (s) => ({ state: s }), tell: () => 'Spring 12' }, screens: [{ path: 'day', title: 'Today', home: true, ...(own && { ownDay: true as const }), load: async () => ({ default: () => createElement('p', null, 'The street') }) }] })
+    await toTheDay({ extensions: [day(false)] })
+    expect(document.querySelector('.ue-day')?.textContent).toBe('Spring 12')
+    await toTheDay({ extensions: [day(true)] })
+    expect(document.querySelector('.ue-day')).toBeNull()
+    expect(document.querySelector('.ue-menu-button')).not.toBeNull()
+  })
+  it('sets the text, the pace and the skip, and keeps them', async () => {
+    const db = await toTheDay()
+    await press('Menu'); await press('Settings')
+    expect(document.querySelector('.ue-frame')?.getAttribute('data-size')).toBe('normal')
+    await press('Largest'); await press('By themselves'); await press('Only scenes I’ve played')
+    expect(document.querySelector('.ue-frame')?.getAttribute('data-size')).toBe('largest')
+    expect((await db.notes.get('settings'))?.value).toMatchObject({ size: 'largest', auto: true, skip: 'read' })
+    // Nothing here can buzz, and sound is parked, so neither has a switch.
+    expect(document.querySelector('.ue-settings')?.textContent).not.toMatch(/buzz|sound/i)
+    await press('When I tap'); await press('Back')
+    await press('Next with her')
+    expect(button('Skip').disabled).toBe(true)
+  })
+  it('closes the sheet on top when the phone goes back, and stays where it was', async () => {
+    await toTheDay()
+    await press('Menu'); await press('Settings'); await press('See them')
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    await act(async () => { window.history.back() }); await settle(30)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(text()).toContain('Text size')
+    // Closed by hand, its step goes too, so the next one back isn't spent on it.
+    const before = JSON.stringify(window.history.state)
+    await press('See them'); expect(JSON.stringify(window.history.state)).not.toBe(before)
+    await press('Close'); await settle(30)
+    expect(JSON.stringify(window.history.state)).toBe(before)
+  })
+  it('offers a new version on the title and nowhere else, once the save is down', async () => {
+    const update = vi.fn(), app = { update }
+    const db = await toTheDay({ app })
+    expect(text()).not.toMatch(/update|version/i)
+    await press('Menu'); expect(text()).not.toMatch(/update|version/i)
+    await press('Title')
+    expect(update).not.toHaveBeenCalled()
+    await press('Update to the new version')
+    expect(update).toHaveBeenCalledOnce()
+    expect((await openStore(db, 'me').load())!.save.state.story).toMatchObject({ played: [{}] })
+  })
+  it('offers to save online, and never asks for it', async () => {
+    const signIn = vi.fn(), signOut = vi.fn(), account = { ready: true, signedIn: false, signIn, signOut }
+    await open('farm', { app: { account } })
+    await press('Sign in to save online')
+    expect(signIn).toHaveBeenCalledOnce()
+    expect(button('New game').disabled).toBe(false)
+    await open('farm', { app: { account: { ...account, signedIn: true, name: 'Rook' }, install: { how: 'share', ask() {} } } })
+    expect(text()).not.toContain('Sign in')
+    await press('Settings')
+    expect(text()).toMatch(/Signed in as Rook.*Add to Home Screen/)
+    await press('Sign out')
+    expect(signOut).toHaveBeenCalledOnce()
+  })
+  it('wears any theme without knowing its name', async () => {
+    await open('farm', { theme: 'quest' })
+    expect(document.querySelector('.ue-frame')?.getAttribute('data-game')).toBe('quest')
+    expect(text()).toContain('Uma Test')
+    const css = readFileSync('src/react/engine.css', 'utf8'), [tokens, rest] = [css.slice(0, css.indexOf('.ue-frame[data-size')), css.slice(css.indexOf('.ue-frame[data-size'))]
+    // A mask's black is how much shows, not a colour.
+    const own = rest.split('\n').flatMap((l) => l.replace(/(?:-webkit-)?mask:[^;]*;/g, '').match(/#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\((?!from)[^)]*\)|(?<![\w-])(?:black|white)\b(?!-)|\bfont-family:(?! var)[^;]*/gi) ?? [])
+    expect(own).toEqual([])
+    const names = [...rest.matchAll(/var\((--ue-[\w-]+)/g)].map((m) => m[1]!).filter((n) => !['--ue-her'].includes(n))
+    for (const name of new Set(names)) expect(tokens, name).toContain(`${name}:`)
+    for (const theme of ['farm', 'quest', 'cyberpunk']) {
+      const file = readFileSync(`themes/${theme}.css`, 'utf8')
+      for (const name of ['night', 'ink', 'soft', 'accent', 'on-accent', 'panel', 'panel-edge', 'plate', 'display', 'body', 'round', 'air-colour']) expect(file, `${theme} sets ${name}`).toContain(`--ue-${name}:`)
+    }
+  })
+  it('opens on the game’s own scene, and on the first Heroine’s when that isn’t written', async () => {
+    const met = (id: string, title: string): Piece => ({ id: `heroine/${id}/met`, kind: 'scene', source: 'stand-in', data: { title, place: 'here', cast: [id], steps: [{ narrate: 'Hello.' }] } })
+    const files = (await buildPack({ game: 'farm', source: 'stand-in', release: 's9', pieces: [...['ines', 'noa'].map((id): Piece => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id } })), met('ines', 'First'), met('noa', 'Second')] })).files
+    for (const [opening, title] of [['heroine/noa/met', 'Second'], ['heroine/noa/nothing', 'First'], [undefined, 'First']] as const) {
+      await open('farm', { files, ...(opening && { opening }) })
+      await begin('farm')
+      expect(document.querySelector('.ue-scene')?.getAttribute('aria-label')).toBe(title)
+      expect(document.querySelector('[data-heroine]')?.getAttribute('data-heroine')).toBe(title === 'First' ? 'ines' : 'noa')
+    }
+  })
+})
+
 describe('two games that went different ways', () => {
   /** A server that already has another device's game on it. */
   async function twoGames() {
@@ -330,6 +438,16 @@ describe('two games that went different ways', () => {
 })
 
 describe('the frame and the pace', () => {
+  it('says to turn an upright phone, for a moment, and plays on either way', async () => {
+    const { innerWidth, innerHeight } = window
+    Object.assign(window, { innerWidth: 390, innerHeight: 844 })
+    await open('farm')
+    expect(document.querySelector('.ue-turn-hint')?.textContent).toBe('Turn your phone sideways')
+    expect(button('New game').disabled).toBe(false)
+    await act(async () => { Object.assign(window, { innerWidth: 844, innerHeight: 390 }); window.dispatchEvent(new Event('resize')) })
+    expect(document.querySelector('.ue-turn-hint')).toBeNull()
+    Object.assign(window, { innerWidth, innerHeight })
+  })
   it('turns on an upright phone, safe areas included', () => {
     expect(frameLayout(390, 844, { top: 59, right: 0, bottom: 34, left: 0 })).toMatchObject({ turned: true, width: 844, height: 390, insets: { left: 59, right: 34, top: 0, bottom: 0 } })
     expect(frameLayout(844, 390)).toMatchObject({ turned: false, width: 844, height: 390 })

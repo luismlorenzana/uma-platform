@@ -114,12 +114,12 @@ function Fight({ encounter, canLose, heroine, onDone, onLeave }: { encounter: st
 
 /** What a scene gave, once, in the game's own words. A scene that gave nothing just ends. */
 export function Earned({ played, before, onDone }: { played: Played; before: StoryState; onDone: () => void }) {
-  const { config, person, sound } = useGame()
+  const { config, person, sound, buzz } = useGame()
   const tier = [...TIERS].reverse().find((t: Tier) => played.earned.includes(`tier/${t}`))
   const show = tier && played.heroine && !tiersEarned(before, played.heroine).has(tier)
   const own = config.extensions.find((e) => e.earned)?.earned
   const Own = useMemo(() => own && lazy(own.load), [own])
-  useEffect(() => { if (!show) onDone(); else if (!own) sound.play('ui/earned') }, [show])  // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
+  useEffect(() => { if (!show) { onDone(); return } buzz('earned'); if (!own) sound.play('ui/earned') }, [show])  // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
   if (!show || !tier || !played.heroine) return null
   if (Own) return <Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Own heroine={played.heroine} tier={tier} played={played} onDone={onDone} /></Suspense>
   const her = person(played.heroine)

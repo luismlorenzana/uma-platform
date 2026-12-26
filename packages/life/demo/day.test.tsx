@@ -43,7 +43,7 @@ async function read() {
 // The tier's screen is fetched when it's first needed, which can take a phone a moment. It does here too, every time.
 const slowly: typeof lifeExtension = { ...lifeExtension, earned: { load: async () => { await new Promise((r) => { setTimeout(r, 400) }); return lifeExtension.earned!.load() } } }
 const heard = vi.fn()
-async function start(game: Game, her: RegExp, road?: Piece[]) {
+async function start(game: Game, her: string, road?: Piece[]) {
   heard.mockClear()
   // Sound is parked, so nothing of Life's may ask for a note.
   vi.stubGlobal('AudioContext', class { constructor() { heard(new Error().stack); throw new Error('No sound on this device') } })
@@ -52,10 +52,10 @@ async function start(game: Game, her: RegExp, road?: Piece[]) {
   const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   await act(async () => { root!.render(<MemoryRouter initialEntries={['/new']}><Routes><Route path="/*" element={
-    <GameApp game={game} words={words} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+    <GameApp game={game} words={words} opening={`heroine/${her}/opening-1`} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
   for (let i = 0; i < 100 && !document.querySelector('input'); i++) await nap()
   await type('input', 'Ren')
-  await tap(/That’s me/); await tap(her); await read()
+  await tap(/That’s me/); await read()
 }
 async function type(where: string, what: string) {
   const input = document.querySelector<HTMLInputElement>(where)!
@@ -88,7 +88,7 @@ it('plays the opening the way a game’s own test does, with Life’s screen for
 })
 
 it('gives a new player someone to meet, her page, an evening and a second morning', { timeout: 30_000 }, async () => {
-  await start('farm', /^Hanne/)
+  await start('farm', 'hanne')
   // One thing to do on the first morning, and she's already on the street.
   await tap(/^Hanne, /); await tap(/Say hello/); await read()
   // Her page opens by itself, and says what's next.
@@ -114,7 +114,7 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   const road = [...forAnyone(), ...demoPieces(['petra']).filter(piece => piece.kind === 'eligibility')]
   // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
   for (const p of road) if (/\/(met|friend-1|meal|talk\/met)/.test(p.id)) (p.data as { place: string }).place = 'channel'
-  await start('cyberpunk', /^Runa/, road)
+  await start('cyberpunk', 'runa', road)
 
   // It's the middle of the night, and nobody's aboard but you.
   expect(shown('.ul-first')).toContain('0140')
@@ -130,14 +130,14 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   await tap(/^MoraleThere|Go on/); await read()
 
   // The sample portrayal has restricted relationship content.
-  await tap(/^Everyone$/); await type('.ul-find input', 'petra'); await tap(/^Petra/)
+  await tap(/^Menu$/); await tap(/^Everyone$/); await type('.ul-find input', 'petra'); await tap(/^Petra/)
   expect(shown('.ul-page')).toContain('Her story isn’t here yet')
   expect(shown('.ul-page')).not.toContain('Same time tomorrow')
   vi.unstubAllGlobals()
 })
 
 it('takes Uma Quest down the road with company, on the story’s own tells, news and evenings out', { timeout: 30_000 }, async () => {
-  await start('quest', /^Bryn/, forAnyone({
+  await start('quest', 'bryn', forAnyone({
     ...Object.fromEntries(DAY_MOODS.map((mood) => [`heroine/anyone/tell/${mood}`, ['tell', { see: ['She’s told a horse it’s lovely.', 'She’s told a horse it’s lovely.'], why: 'A coin.', told: 'Come here.' }]])),
     'news/1': ['news', { title: 'The fish', days: Array(4).fill('{a} caught a fish, and it was {b}.') }],
     'heroine/anyone/out/1': ['scene', { title: 'A nice quiet walk', place: 'here', cast: ['anyone'], steps: [{ narrate: 'There’s a man behind that tree with a lute.' }] }],

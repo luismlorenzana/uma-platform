@@ -48,6 +48,16 @@
       "port": 4410
     },
     {
+      "name": "test-game",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@luismlorenzana/uma-kit",
+        "game"
+      ],
+      "port": 6100
+    },
+    {
       "name": "engine",
       "runtimeExecutable": "pnpm",
       "runtimeArgs": [

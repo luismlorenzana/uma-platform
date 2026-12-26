@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-kit
 
+## 1.1.0
+
+### Minor Changes
+
+- `/game`: `GameShell`, the whole app a game mounts. Signing in is offered and never asked for, a new version waits for the title,
+  and the game can be installed and played offline (`/pwa`).
+
 ## 1.0.0
 
 ### Major Changes

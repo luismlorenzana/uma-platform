@@ -6,7 +6,11 @@ export const lifeExtension: Extension = {
   id: 'life',
   module: life,
   earned: { load: () => import('./Tier.js') },
-  screens: [{ path: 'life', title: 'Today', load: () => import('./Home.js'), home: true, menu: false }],
+  screens: [{ path: 'life', title: 'Today', load: () => import('./Home.js'), home: true, ownDay: true }],
+  menu: [
+    { at: 'heroines', title: 'Everyone', path: 'life/book' },
+    { at: 'calendar', title: { farm: 'Calendar', quest: 'Crownwheel', cyberpunk: 'Watch bill' }, path: 'life/calendar' },
+  ],
 }
 export default lifeExtension
 export type { Life } from './life.js'

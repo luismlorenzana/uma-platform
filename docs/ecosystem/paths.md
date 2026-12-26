@@ -118,6 +118,8 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | http://127.0.0.1:4329 | `story-viewer` | uma-platform | The story viewer: the uma-story folder on this machine, read in place, with verdicts |
 | http://127.0.0.1:4401 | `docs` | uma-platform | This docs folder; /ecosystem/site/ is this set |
 | http://127.0.0.1:4402 | `atlas` | uma-platform | The atlas: each game's screens, graded from a run, with their pictures |
+| http://127.0.0.1:6100 | `test-game` | uma-platform | The game shell on its own, with an invented scene: ?game=farm&theme=quest |
+| http://127.0.0.1:6200 | `engine` | uma-platform | uma-engine's review page: ?game=farm&saves=two |
 | http://127.0.0.1:6300 | `life-demo` | uma-platform | The bond half on its own: ?game=farm&at=new, friends or dating |
 | http://127.0.0.1:6310 | `life` | uma-platform | This docs folder for the Life track; /life/site/ is its definition and screens |
 | http://127.0.0.1:4323 | `art-gallery` | uma-platform | The Local Art Gallery: every album and review |

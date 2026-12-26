@@ -1,5 +1,14 @@
 # @luismlorenzana/uma-engine
 
+## 1.2.0
+
+### Minor Changes
+
+- The shell's screens: a title with Continue, New game and Settings; a new game that goes from a name straight into the first scene
+  (`opening`); the day and a menu while playing; a settings page with text size, what Skip passes and buzzing. Extensions put places
+  in the menu (`menu`), `theme` puts any look on any game, and going back closes whatever is on top (`useLayer`, `back()`).
+  `playOpening` no longer picks a Heroine, and goes on to the menu and back.
+
 ## 1.1.0
 
 ### Minor Changes

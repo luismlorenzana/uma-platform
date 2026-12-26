@@ -79,6 +79,8 @@
     { "port": 4329, "name": "story-viewer", "in": "uma-platform", "what": "The story viewer: the uma-story folder on this machine, read in place, with verdicts" },
     { "port": 4401, "name": "docs", "in": "uma-platform", "what": "This docs folder; /ecosystem/site/ is this set" },
     { "port": 4402, "name": "atlas", "in": "uma-platform", "what": "The atlas: each game's screens, graded from a run, with their pictures" },
+    { "port": 6100, "name": "test-game", "in": "uma-platform", "what": "The game shell on its own, with an invented scene: ?game=farm&theme=quest" },
+    { "port": 6200, "name": "engine", "in": "uma-platform", "what": "uma-engine's review page: ?game=farm&saves=two" },
     { "port": 6300, "name": "life-demo", "in": "uma-platform", "what": "The bond half on its own: ?game=farm&at=new, friends or dating" },
     { "port": 6310, "name": "life", "in": "uma-platform", "what": "This docs folder for the Life track; /life/site/ is its definition and screens" },
     { "port": 4323, "name": "art-gallery", "in": "uma-platform", "what": "The Local Art Gallery: every album and review" },

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import type { ArtResolver, ArtSlot } from '../art.js'
 import type { Library } from '../content.js'
 import { createRules } from '../game.js'
-import type { CastId, Game, PlaceId } from '../ids.js'
+import type { CastId, Game, PieceId, PlaceId } from '../ids.js'
 import type { PackRef } from '../pack.js'
 import type { Player } from '../player.js'
 import type { ReadFile } from '../content.js'
@@ -15,9 +15,23 @@ import { story } from '../story.js'
 import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, GUEST, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
+import { layerStep } from './layers.js'
 
-export interface Settings extends Volume { text: 'slow' | 'normal' | 'fast' | 'whole'; auto: boolean; still: boolean }
-export const SETTINGS: Settings = { text: 'normal', auto: false, still: false, music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
+export interface Settings extends Volume {
+  /** How fast a line appears. */
+  text: 'slow' | 'normal' | 'fast' | 'whole'
+  /** How big words are: three steps. */
+  size: 'normal' | 'large' | 'largest'
+  /** Lines move on by themselves. */
+  auto: boolean
+  /** What Skip may pass over: only scenes played before, or anything up to the next choice. */
+  skip: 'read' | 'all'
+  /** Less movement. */
+  still: boolean
+  /** A short buzz with a choice, on phones that can. */
+  haptics: boolean
+}
+export const SETTINGS: Settings = { text: 'normal', size: 'normal', auto: false, skip: 'all', still: false, haptics: true, music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
 
 /** The few words that are each game's own. */
 export interface GameWords {
@@ -33,8 +47,25 @@ export interface GameWords {
   tiers: Record<'met' | 'friend' | 'trusted' | 'dating' | 'true-love', string>
 }
 
+/**
+ * What only the app around the game can do: sign in, update, install. uma-kit's `GameShell` fills it in. Whatever is left out
+ * has no button.
+ */
+export interface AppParts {
+  account?: { ready: boolean; signedIn: boolean; name?: string; /** Why the last try didn't work, for the player. */ trouble?: string; signIn(): void; signOut(): void }
+  /** A newer version is ready. The title offers it, and nothing reloads before the player says so. */
+  update?: () => void
+  /** `ask` has a button; on an iPhone the player does it from Safari's share menu. */
+  install?: { how: 'ask' | 'share'; ask(): void }
+}
+
 export interface GameConfig {
   game: Game
+  /** Which look it wears, when that isn't its own: a theme is one CSS file, and no code knows its name. */
+  theme?: string
+  /** The scene a new game opens on. Left out, or not written yet, it's the first Heroine's own opening. */
+  opening?: PieceId
+  app?: AppParts
   words: GameWords
   extensions: readonly Extension[]
   /** The signed-in account, or `GUEST` while nobody has: then the game is on this device only, until they sign in. */
@@ -61,32 +92,42 @@ export interface RunningGame {
   hasSound: boolean
   settings: Settings
   set(change: Partial<Settings>): void
+  /** A short buzz under the finger, for a choice or a tier. Nothing when it's off, or the phone can't. */
+  buzz(what: Buzz): void
   person(id: CastId): Person | undefined
   place(id: PlaceId): Place | undefined
 }
+
+export type Buzz = 'tap' | 'choose' | 'earned'
+const BUZZ: Record<Buzz, number | number[]> = { tap: 8, choose: 16, earned: [20, 60, 30] }
+/** iPhones have none, so there's no switch for it there. */
+export const canBuzz = (): boolean => typeof navigator !== 'undefined' && 'vibrate' in navigator && typeof matchMedia !== 'undefined' && matchMedia('(pointer: coarse)').matches
 
 const GameContext = createContext<RunningGame | null>(null)
 
 /**
  * What a screen needs: the save, a way to change it, pictures, sounds and names. `path` is the address, without its first
- * slash, and `go('rpg/map')` moves there. Use these instead of react-router: anything new from it lands in the first load.
+ * slash, `go('rpg/map')` moves there, and `back()` returns to the screen before, or to the day. Use these instead of react-router: anything new from it lands in the first load.
  */
-export function useGame(): RunningGame & { save: Save | undefined; send: (command: Command) => Reply; go: (path: string) => void; path: string; state: <T>(module: string) => T | undefined } {
+export function useGame(): RunningGame & { save: Save | undefined; send: (command: Command) => Reply; go: (path: string) => void; back: () => void; path: string; state: <T>(module: string) => T | undefined } {
   const game = useContext(GameContext)
   if (!game) throw new Error('useGame needs the GameApp around it')
   const view = useSyncExternalStore(game.session.subscribe, game.session.view)
   const navigate = useNavigate()
-  const go = useCallback((path: string) => { void navigate(`/${path}`) }, [navigate])
+  // A move from an open sheet takes the sheet's step in the browser's history, so going back never lands on it.
+  const go = useCallback((path: string) => { void navigate(`/${path}`, { replace: layerStep() > 0 }) }, [navigate])
+  const { save } = view
+  const home = save ? 'home' : ''
+  const back = useCallback(() => { if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) void navigate(-1); else go(home) }, [navigate, go, home])
   const { pathname } = useLocation()
   const path = pathname.replace(/^\/+|\/+$/g, '')
-  const { save } = view
-  return { ...game, view, save, send: game.session.send, go, path, state: <T,>(id: string) => save?.state[id] as T | undefined }
+  return { ...game, view, save, send: game.session.send, go, back, path, state: <T,>(id: string) => save?.state[id] as T | undefined }
 }
 export const useArt = (slot: ArtSlot) => useGame().art.resolve(slot)
 /** The player and their words, for {@link import('../player.js').fill}. */
 export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You', pronouns: 'they' }
 
-type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set'> & { db: GameDatabase; settings: Settings }
+type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings }
 
 async function openGame(config: GameConfig): Promise<Opened> {
   const { game, owner, headers, extensions, sample, sound: hasSound = SOUND_ON, open = {} } = config
@@ -162,7 +203,9 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
     o.sound.volume(settings)
     return { ...o, settings }
   }), [])
-  const value = useMemo<RunningGame | null>(() => opened ? { ...opened, ...(!opened.hasSound && { settings: { ...opened.settings, muted: true } }), config, set, view: opened.session.view() } : null, [opened, config, set])
+  const haptics = !!opened?.settings.haptics
+  const buzz = useCallback((what: Buzz) => { if (haptics && canBuzz()) navigator.vibrate(BUZZ[what]) }, [haptics])
+  const value = useMemo<RunningGame | null>(() => opened ? { ...opened, ...(!opened.hasSound && { settings: { ...opened.settings, muted: true } }), config, set, buzz, view: opened.session.view() } : null, [opened, config, set, buzz])
   if (error) return <>{failed(() => setAttempt((n) => n + 1))}</>
   return value ? <GameContext.Provider value={value}>{children}</GameContext.Provider> : <>{opening}</>
 }

@@ -6,8 +6,10 @@ import { Frame, useFrame, type FrameLayout } from './frame.js'
 import Home from './screens/Home.js'
 import { Journal, Replay } from './screens/Journal.js'
 import LiveScene from './screens/LiveScene.js'
+import Menu, { Hud } from './screens/Menu.js'
 import NewGame from './screens/NewGame.js'
 import { TwoSaves } from './screens/Saves.js'
+import SettingsScreen from './screens/Settings.js'
 import Title from './screens/Title.js'
 
 /** One screen that breaks says so, with a way back. The save is already on the device. */
@@ -33,16 +35,17 @@ export interface GameAppProps extends GameConfig {
 }
 
 export function GameApp({ dress, ...config }: GameAppProps) {
+  const theme = config.theme ?? config.game
   return (
-    <GameProvider config={config} opening={<Shell game={config.game}><Waiting /></Shell>}
-      failed={(again) => <Shell game={config.game}><div className="ue-center"><p>The game couldn’t open on this device.</p><button type="button" className="ue-button" data-main onClick={again}>Try again</button></div></Shell>}>
+    <GameProvider config={config} opening={<Shell theme={theme}><Waiting /></Shell>}
+      failed={(again) => <Shell theme={theme}><div className="ue-center"><p>The game couldn’t open on this device.</p><button type="button" className="ue-button" data-main onClick={again}>Try again</button></div></Shell>}>
       <Screens dress={dress} />
     </GameProvider>
   )
 }
 
-function Shell({ game, dress, children }: { game: string; dress?: Dress; children: ReactNode }) {
-  return <Frame game={game}><Dressed dress={dress}>{children}</Dressed></Frame>
+function Shell({ theme, size, dress, children }: { theme: string; size?: string; dress?: Dress; children: ReactNode }) {
+  return <Frame theme={theme} size={size}><Dressed dress={dress}>{children}</Dressed></Frame>
 }
 function Dressed({ dress, children }: { dress?: Dress; children: ReactNode }) {
   const layout = useFrame()
@@ -54,17 +57,21 @@ function Screens({ dress }: { dress?: Dress }) {
   const { pathname } = useLocation()
   const screens = useMemo(() => config.extensions.flatMap((e) => e.screens ?? []).map((s) => ({ ...s, View: lazy(s.load) })), [config.extensions])
   const own = screens.find((s) => s.ownFrame && under(path, s))
+  const theme = config.theme ?? config.game, home = screens.find((s) => s.home)
+  // On the day itself, and nowhere else: a page of its own has its own way back.
+  const atHome = !!view.save && (path === 'home' || path === home?.path)
   useEffect(() => { document.documentElement.toggleAttribute('data-still', settings.still); return () => document.documentElement.removeAttribute('data-still') }, [settings.still])
   if (own) return <Guard at={pathname}><Suspense fallback={<Waiting />}><own.View /></Suspense></Guard>
   if (view.trouble) return (
-    <Shell game={config.game} dress={dress}><div className="ue-center"><p>{view.trouble.message}</p>
-      {view.trouble.kind === 'newer' && <button type="button" className="ue-button" data-main onClick={() => location.reload()}>Update and try again</button>}</div></Shell>
+    <Shell theme={theme} size={settings.size} dress={dress}><div className="ue-center"><p>{view.trouble.message}</p>
+      {view.trouble.kind === 'newer' && <button type="button" className="ue-button" data-main onClick={() => (config.app?.update ?? (() => location.reload()))()}>Update and try again</button>}</div></Shell>
   )
   return (
-    <Shell game={config.game} dress={dress}>
+    <Shell theme={theme} size={settings.size} dress={dress}>
       <Guard at={pathname}>
         <Suspense fallback={<Waiting />}>
           {screenAt(path, screens)}
+          {atHome && <Hud day={!home?.ownDay} />}
         </Suspense>
       </Guard>
       <TwoSaves />
@@ -84,6 +91,8 @@ function screenAt(rest: string, screens: readonly Loaded[]): ReactNode {
   switch (first) {
     case '': return <Title />
     case 'new': return <NewGame />
+    case 'menu': return <Menu />
+    case 'settings': return <SettingsScreen />
     case 'scene': return <LiveScene />
     case 'journal': return second ? <Replay n={Number(second)} /> : <Journal />
     case 'home': { const home = screens.find((s) => s.home); return home ? <home.View /> : <Home /> }

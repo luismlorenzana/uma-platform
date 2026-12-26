@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 2.1.0
+
+### Minor Changes
+
+- Everyone and the calendar are in the shell's menu, so the day's corner keeps only what has news. Needs uma-engine 1.2.0.
+
 ## 2.0.0
 
 ### Major Changes
