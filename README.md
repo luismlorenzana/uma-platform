@@ -31,7 +31,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `uma-kit` | 1.2.0 | The shared app: theme, shell, sign-in, content |
 | `uma-stage` | 0.12.0 | The HD-2D stage, places you walk, and full-frame dialogue |
 | `uma-server` | 1.0.1 | The games' whole API: the guard, the content and the saves |
-| `uma-engine` | 1.8.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
+| `uma-engine` | 1.8.1 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
 | `uma-life` | 3.4.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
 | `uma-stand-in-art` | 2.0.0 | A picture drawn in code for any slot without approved art |
 
@@ -210,7 +210,7 @@ accepts every newer release, so new characters, cards and skills arrive without 
 
 1. A change to `packages/*` comes with a changeset: `pnpm changeset` (minor for additive schema changes, major for
    breaking ones; see AGENTS.md).
-2. `pnpm version-packages` bumps versions, writes the changelog and updates the games' version list
+2. `pnpm version-packages` bumps versions, writes the changelog and updates the games' version list, which ships inside uma-engine, so the engine goes out with every release
    (`packages/engine/versions.json`); commit it on a branch and merge it.
 3. The **Release packages** workflow publishes every version not yet on GitHub Packages, using the workflow's
    `GITHUB_TOKEN` with `packages: write`, and pushes the release tags.

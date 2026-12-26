@@ -33,7 +33,7 @@
     "art:draw": "pnpm --filter @uma-platform/pixel-art run draw",
     "art:icons": "pnpm --filter @uma-platform/pixel-art run icons",
     "changeset": "changeset",
-    "version-packages": "changeset version && node scripts/versions.mjs",
+    "version-packages": "node scripts/versions.mjs --before && changeset version && node scripts/versions.mjs",
     "publish-packages": "changeset publish",
     "sprites:export": "pnpm --filter @uma-platform/sprite-pipeline run export",
     "sprites:verify": "pnpm --filter @uma-platform/sprite-pipeline run verify",
