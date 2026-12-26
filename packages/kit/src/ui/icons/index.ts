@@ -1,4 +1,4 @@
-// The shared icon set, from uma-racer's original set (its T032, docs/design/visual-system.md#iconography), plus uma-rpg's
+// The shared icon set, from uma-racer's original set, plus uma-rpg's
 // tab icons (book, pickaxe, swords). Import icons by name from here; each is its
 // own module, so a screen ships only the icons it draws.
 

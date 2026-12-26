@@ -27,11 +27,11 @@ export const SAVE_LIMIT = 960 * 1024
 const whole = (v: unknown): v is number => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0
 const plain = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v)
 
-/** The outside of a save. Its inside belongs to the game's rules, which check it when it opens. Null when refused. */
+/** The outside of a save. Its inside and its format belong to the game, which checks both when it opens. Null when refused. */
 export function readUpload(body: unknown, uid: string, game: Game): CloudSave | null {
   if (!plain(body) || !whole(body.revision) || typeof body.device !== 'string' || !/^[\w-]{1,64}$/.test(body.device)) return null
   const { save } = body
-  if (!plain(save) || save.schema !== 1 || save.game !== game || save.family !== `${game}-v1` || save.owner !== uid ||
+  if (!plain(save) || !whole(save.schema) || save.schema < 1 || save.game !== game || save.family !== `${game}-v1` || save.owner !== uid ||
     typeof save.id !== 'string' || !/^[\w-]{8,64}$/.test(save.id) || !whole(save.seq) || !plain(save.state) || !plain(save.checkpoint) || !Array.isArray(save.journal) ||
     Buffer.byteLength(JSON.stringify(save)) > SAVE_LIMIT) return null
   return { revision: body.revision, device: body.device, save }

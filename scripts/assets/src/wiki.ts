@@ -1,5 +1,5 @@
 // Chibi, outfit-stand and face art from the owner's local copy of the original's files, named as on the wiki
-// (ported from uma-racer T059). Nothing here is fetched: `--source dir:<path>` stages the files into the gitignored
+// (ported from uma-racer). Nothing here is fetched: `--source dir:<path>` stages the files into the gitignored
 // cache, and every later run builds from that cache. A chibi the files lack comes from the source catalog (`missingChibis`).
 
 import { copyFile, mkdir, readFile, readdir, stat } from 'node:fs/promises'

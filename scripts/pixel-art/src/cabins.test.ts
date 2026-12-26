@@ -29,7 +29,7 @@ function accentPixels(img: Img, accent: string): number {
   return n
 }
 
-describe('CY14: the cabins\' furniture, keepsakes and gifts (uma-cyberpunk)', () => {
+describe('the cabins\' furniture, keepsakes and gifts (uma-cyberpunk)', () => {
   it('copies the game\'s item table: 30 furniture in six lines, six keepsakes, twelve gifts, unique ids', () => {
     expect(FURNITURE).toHaveLength(30)
     expect(KEEPSAKES).toHaveLength(6)

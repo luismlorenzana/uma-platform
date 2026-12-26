@@ -1,5 +1,6 @@
 import { sha256 } from '../content.js'
 import type { Library } from '../content.js'
+import { readSaveFile, saveFile } from '../file.js'
 import { compareSaves, SaveTrouble, type Rules, type Synced } from '../game.js'
 import type { HeroineId, PieceId } from '../ids.js'
 import type { PackPins, Piece } from '../pack.js'
@@ -13,7 +14,8 @@ import { eligibleRewards } from '../scene.js'
 import type { Cloud } from './cloud.js'
 import type { SaveCopy, Store } from './store.js'
 
-export type CloudState = 'off' | 'saving' | 'saved' | 'offline' | 'ask'
+/** `newer`: another device plays a newer version of the game, so this one waits for its update before it saves online. */
+export type CloudState = 'off' | 'saving' | 'saved' | 'offline' | 'ask' | 'newer'
 export interface View {
   /** The device has been read. Until then there's nothing to show but the title's picture. */
   ready: boolean
@@ -37,14 +39,20 @@ export interface Session {
   rename(player: Player): void
   /** Where Continue goes. */
   remember(where: string): void
-  /** Resolves once everything so far is on the device. */
+  /** Resolves once everything so far is on the device. Every step is written there as it happens. */
   settled(): Promise<void>
+  /** Looks at the online save, and takes it, sends this one, or asks. For the title screen, and when the game comes back. */
   sync(): Promise<void>
+  /** The player is putting the game away, so what's here goes online now. */
+  leave(): Promise<void>
   choose(which: 'here' | 'there'): Promise<void>
   copies(): Promise<SaveCopy[]>
   /** The words on a save's card. This one's, or another's. */
   tell(save?: Save): string
   restore(copy: SaveCopy): Promise<void>
+  /** This game as a file, and a file as this game. The one it replaces is kept. */
+  toFile(): { name: string; text: string } | undefined
+  fromFile(text: string): Promise<Reply>
   dismiss(): void
   close(): void
 
@@ -70,6 +78,8 @@ export interface SessionOptions {
   rules: Rules
   store: Store
   owner: string
+  /** Who the game belonged to before anyone signed in. Its save becomes the account's. */
+  guest?: string
   /** Names this device to the server, so a choice between two can say which is which. */
   device: string
   library: Library
@@ -79,8 +89,10 @@ export interface SessionOptions {
   /** Tells this game's other tabs, and hears them. */
   channel?: Pick<BroadcastChannel, 'postMessage' | 'close'> & { onmessage: ((e: MessageEvent) => void) | null }
   newId?: () => string
-  /** How long to wait after a change before sending it online. */
+  /** How long the game must be quiet before a change goes online, in ms. */
   quiet?: number
+  /** In the middle of a scene it goes online at most this often, in ms. A scene that ends goes at once. */
+  reading?: number
 }
 
 const ok: Reply = { ok: true }
@@ -169,15 +181,18 @@ export function createSession(o: SessionOptions): Session {
 
   function change(save: Save): Reply {
     without('note')
-    show({ save })
+    show({ save: { ...save, device: o.device } })
     void write()
     return ok
   }
 
+  /** Every line read is a change, and every send is a copy the bucket keeps. So a scene goes online now and then, and when it ends. */
   function later() {
     if (!cloud || closed) return
+    const reading = !!storyOf()?.run
+    if (reading && timer !== undefined) return
     clearTimeout(timer)
-    timer = setTimeout(() => { void sync() }, o.quiet ?? 1500)
+    timer = setTimeout(() => { timer = undefined; void sync('send') }, reading ? o.reading ?? 60_000 : o.quiet ?? 1500)
   }
 
   async function agree(save: Save, revision: number) {
@@ -193,22 +208,34 @@ export function createSession(o: SessionOptions): Session {
     adopt(there)
   }
 
-  function sync(): Promise<void> {
+  function sync(how: 'look' | 'send' = 'look'): Promise<void> {
     if (!cloud || closed || view.ask || view.trouble || !view.ready) return Promise.resolve()
     syncing ??= (async () => {
+      // What's online was seen before, so there's no need to ask for it: the server refuses a send that has fallen behind.
+      let direct = how === 'send'
+      const put = (local: Save, revision: number) => {
+        show({ cloud: 'saving' })
+        return cloud.put({ revision, device: o.device, save: JSON.stringify(local).length > HEAVY ? rules.compact(local) : local })
+      }
       try {
         for (let tries = 0; tries < 4 && !closed; tries++) {
           await writing
           const local = view.save
+          if (direct && local && synced) {
+            if (synced.id === local.id && synced.seq === local.seq) { show({ cloud: 'saved' }); return }
+            const answer = await put(local, synced.revision)
+            if (!answer) { direct = false; continue }
+            await agree(local, answer.revision)
+            if (view.save === local) { show({ cloud: 'saved' }); return }
+            continue
+          }
           const online: CloudSave = await cloud.get()
           if (view.save !== local) continue // It moved while we asked.
           const step = compareSaves(local, synced, online, o.device)
           if (step === 'same') { if (local) await agree(local, online.revision); show({ cloud: 'saved' }); return }
           if (step === 'ask') { show({ cloud: 'ask', ask: { here: local!, there: online.save! } }); return }
           if (step === 'take') { await take(online.save!, online.revision); show({ cloud: 'saved' }); return }
-          show({ cloud: 'saving' })
-          const sent = JSON.stringify(local).length > HEAVY ? rules.compact(local!) : local!
-          const answer = await cloud.put({ revision: online.revision, device: o.device, save: sent })
+          const answer = await put(local!, online.revision)
           if (!answer) continue
           await agree(local!, answer.revision)
           if (view.save === local) { show({ cloud: 'saved' }); return }
@@ -216,7 +243,7 @@ export function createSession(o: SessionOptions): Session {
         later()
       } catch (error) {
         if (error instanceof SaveTrouble && error.kind === 'stale') await reload()
-        else show({ cloud: 'offline' })
+        else show({ cloud: error instanceof SaveTrouble && error.kind === 'newer' ? 'newer' : 'offline' })
       } finally { syncing = undefined }
     })()
     return syncing
@@ -251,7 +278,11 @@ export function createSession(o: SessionOptions): Session {
   return {
     view: () => view,
     subscribe: (l) => { listeners.add(l); return () => { listeners.delete(l) } },
-    open: async () => { await reload(); await sync() },
+    open: async () => {
+      const brought = o.guest === undefined ? undefined : await store.bring(o.guest)
+      await reload(brought === 'kept' ? 'The game you played before signing in is kept under Saves.' : undefined)
+      await sync()
+    },
     begin: (player) => {
       if (written) keep = 'new-game'
       without('trouble')
@@ -261,11 +292,18 @@ export function createSession(o: SessionOptions): Session {
     rename: (player) => { if (view.save) change(rules.rename(view.save, player, now())) },
     remember: (where) => {
       if (!view.save || view.save.where === where) return
-      show({ save: { ...view.save, where, packs: o.pins } })
+      show({ save: { ...view.save, where, packs: o.pins, device: o.device } })
       void write()
     },
     settled: async () => { while (writing) await writing },
-    sync,
+    sync: () => sync(),
+    leave: async () => {
+      while (writing) await writing
+      clearTimeout(timer)
+      timer = undefined
+      await syncing
+      await sync('send')
+    },
     choose: async (which) => {
       const ask = view.ask
       if (!ask || !cloud) return
@@ -283,6 +321,19 @@ export function createSession(o: SessionOptions): Session {
     copies: () => store.copies(),
     tell: (save = view.save) => { try { return save ? rules.tell(save) : '' } catch { return '' } },
     restore: async (copy) => { keep = 'new-game'; adopt(copy.save); await write() },
+    toFile: () => view.save && saveFile(view.save),
+    fromFile: async (text) => {
+      let save: Save
+      try { save = rules.open(readSaveFile(text, rules.game, owner)).save } catch (error) {
+        if (error instanceof SaveTrouble) return { ok: false, reason: error.message, code: error.kind }
+        throw error
+      }
+      without('ask', 'trouble')
+      keep = written && 'file'
+      const said = change(save)
+      while (writing) await writing
+      return said
+    },
     dismiss: () => { without('note'); show({}) },
     close: () => { closed = true; clearTimeout(timer); channel?.close(); listeners.clear() },
 

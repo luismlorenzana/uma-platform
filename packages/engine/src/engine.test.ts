@@ -1,5 +1,5 @@
-import { describe, expect, it } from 'vitest'
-import { ANYONE, artResolver, eligibleRewards, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
+import { describe, expect, it, vi } from 'vitest'
+import { inFormat, progressOf, ANYONE, artResolver, eligibleRewards, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
   lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
   type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
@@ -247,7 +247,7 @@ const days = (version = 1): Module<Days, { type: 'days/sleep' } | { type: 'days/
   },
   hear: (s, e) => (e.type === 'story/done' ? { ...s, heard: [...s.heard, ...e.earned] } : s),
   tell: (s) => `Day ${s.day}`,
-  ...(version > 1 && { upgrade: (s: unknown) => ({ ...(s as Days), day: (s as Days).day + 100 }) }),
+  ...(version > 1 && { upgrade: (s: unknown, from: number) => ({ ...(s as Days), day: (s as Days).day + 100, heard: [...(s as Days).heard, `${from}`] }) }),
 })
 const rules = createRules('farm', [story, days()])
 const begin = () => rules.begin({ owner: 'me', player, packs: { standIn: REF }, id: 'save-0001', seed: 7, at: 1000 })
@@ -311,6 +311,35 @@ describe('rules and saves', () => {
     expect(save).toMatchObject({ rules: { story: 1, days: 2 }, journal: [], state: { days: { day: 101 }, story: { played: [] } } })
     expect(next.open(save).changed).toBe(false)
     expect(() => rules.open(save)).toThrow(SaveTrouble)
+  })
+  it('goes through every version between, one at a time and in order', () => {
+    const old = begin()
+    const { save, changed } = createRules('farm', [story, days(4)]).open(old)
+    expect(changed).toBe(true)
+    expect(save.rules.days).toBe(4)
+    expect(save.state.days).toMatchObject({ day: 301, heard: ['1', '2', '3'] })
+    expect(createRules('farm', [story, days(4)]).open(createRules('farm', [story, days(3)]).open(old).save).save.state).toEqual(save.state)
+  })
+  it('leaves a save alone when a step breaks', () => {
+    const old = begin(), before = structuredClone(old), quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const broken = { ...days(2), upgrade: () => { throw new Error('oops') } }
+    expect(() => createRules('farm', [story, broken]).open(old)).toThrow(/still here/)
+    expect(old).toEqual(before)
+    quiet.mockRestore()
+  })
+  it('moves the save’s own format on, one step at a time, and refuses one it doesn’t know', () => {
+    const steps = [(r: Record<string, unknown>) => ({ ...r, from: ['one'] }), (r: Record<string, unknown>) => ({ ...r, from: [...(r.from as string[]), 'two'] })]
+    expect(inFormat({ schema: 1, id: 'a' }, steps)).toEqual({ schema: 3, id: 'a', from: ['one', 'two'] })
+    expect(inFormat({ schema: 2, from: ['kept'] }, steps)).toEqual({ schema: 3, from: ['kept', 'two'] })
+    const now = { schema: 3 }
+    expect(inFormat(now, steps)).toBe(now)
+    expect(() => inFormat({ schema: 4 }, steps)).toThrow(/newer version/)
+    for (const schema of [0, '1', undefined, 1.5]) expect(() => inFormat({ schema }, steps)).toThrow(/can't be read/)
+  })
+  it('says how far a playthrough has come', () => {
+    expect(progressOf(undefined)).toEqual({ scenes: 0, tiers: {} })
+    const played = (heroine: string, ...earned: string[]) => ({ scene: `heroine/${heroine}/x`, heroine, earned }) as never
+    expect(progressOf({ facts: {}, played: [played('mara', 'tier/met'), played('mara', 'tier/friend'), played('ines', 'tier/met'), played('ines', 'fact/tea')] })).toEqual({ scenes: 4, tiers: { met: 1, friend: 1 }, last: 'heroine/ines/x' })
   })
   it('refuses a save from elsewhere, or a damaged one', () => {
     const save = run(begin(), { type: 'days/sleep' })

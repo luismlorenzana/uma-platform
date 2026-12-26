@@ -24,7 +24,7 @@ function argument(name: string): string | null {
 }
 
 /** A profile's whole catalog (format.md §7): actions, body frames and face patches. */
-interface Catalog { actions: number; frames: number; faces: number; requires: string[]; before?: string }
+interface Catalog { actions: number; frames: number; faces: number; requires: string[]; older?: true }
 /**
  * Each profile's catalog, the current one first. A traveler set published before the left walks (batch 1 at 118 frames, without
  * `walk-left` and `run-left`) still passes, with a note, until its next revision replaces it.
@@ -32,7 +32,7 @@ interface Catalog { actions: number; frames: number; faces: number; requires: st
 const PROFILES: Record<string, Catalog[]> = {
   traveler: [
     { actions: 29, frames: 130, faces: 7, requires: ['walk-left', 'run-left'] },
-    { actions: 27, frames: 118, faces: 7, requires: [], before: 'P105' },
+    { actions: 27, frames: 118, faces: 7, requires: [], older: true },
   ],
   townsfolk: [{ actions: 12, frames: 45, faces: 2, requires: ['walk-left'] }],
 }
@@ -86,7 +86,7 @@ async function main(): Promise<void> {
       pageBytes += bytes.byteLength
     }
     console.log(`Sprite set ${outfitId} r${set.revision} ${set.profile}: ${counts}, ${set.pages.length} page(s)`)
-    if (match?.before) console.log(`  ${outfitId} is drawn to the catalog before ${match.before}; its next revision completes it`)
+    if (match?.older) console.log(`  ${outfitId} is drawn to the catalog before the left walks; its next revision completes it`)
   }
   if (sprites.length > 0) console.log(`Sprite pages: ${pages} decoded, ${(pageBytes / 1024 / 1024).toFixed(2)} MB, every hash checked`)
 

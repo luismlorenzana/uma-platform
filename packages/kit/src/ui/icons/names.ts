@@ -1,4 +1,4 @@
-// Every icon in the set (T032). A new icon adds its name here and its module beside it; icons.test.tsx checks both.
+// Every icon in the set. A new icon adds its name here and its module beside it; icons.test.tsx checks both.
 export const ICON_NAMES = [
   'arrow-down',
   'arrow-up',

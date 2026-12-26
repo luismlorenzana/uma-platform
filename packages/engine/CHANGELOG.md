@@ -1,5 +1,14 @@
 # @luismlorenzana/uma-engine
 
+## 1.1.0
+
+### Minor Changes
+
+- Saves that are never lost. An upgrade now goes one version at a time: `upgrade(state, from)` takes a slice from `from` to the
+  version after it and no further. A game goes online as the player leaves it, and at most once a minute inside a scene. It can be
+  kept and opened as a file (`toFile`, `fromFile`), and one begun as `GUEST` becomes the account's at the first sign-in. When
+  two saves differ, each card says how far it has come.
+
 ## 1.0.1
 
 ### Patch Changes

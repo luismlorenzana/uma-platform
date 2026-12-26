@@ -45,7 +45,7 @@ describe('the frame-rate numbers', () => {
   it('reports zeros with no frames', () => expect(new FpsRecorder().stats()).toEqual({ mean: 0, low1: 0, min: 0, frames: 0, series: [] }))
 })
 
-describe('ST4: coming to rest', () => {
+describe('coming to rest', () => {
   it('answers once, on the first still frame after motion, and again after a wake', () => {
     const w = new SettleWatch()
     expect([false, false].map((b) => w.update(b))).toEqual([true, false])

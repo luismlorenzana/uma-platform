@@ -50,7 +50,7 @@ describe('walkers', () => {
   })
 })
 
-describe('ST4: whether a walk still stands after a rebuild', () => {
+describe('whether a walk still stands after a rebuild', () => {
   const along = findPath(world.grid, { x: 0, z: 23 }, { x: 8, z: 23 }, farmStepCost(world.grid))!
   /** The same farm with one cell turned to water. */
   const flooded = (x: number, z: number) => {

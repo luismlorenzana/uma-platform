@@ -5,10 +5,13 @@ import type { Save } from '../save.js'
 import { SaveTrouble, type Synced } from '../game.js'
 
 interface SaveRow { owner: string; save: Save; synced?: Synced }
-/** A save that was put aside: by a new game, an update, or a choice between two devices. */
-export interface SaveCopy { id: string; owner: string; why: 'new-game' | 'update' | 'other-device'; at: number; save: Save }
+/** A save that was put aside: by a new game, an update, a choice between two devices, a file, or signing in. */
+export interface SaveCopy { id: string; owner: string; why: 'new-game' | 'update' | 'other-device' | 'file' | 'signed-in'; at: number; save: Save }
 interface PieceRow { hash: string; piece: Piece }
 interface NoteRow { key: string; value: unknown }
+
+/** Whose game it is while nobody has signed in. It stays on the device, and becomes the account's when somebody does. */
+export const GUEST = 'guest'
 
 /** What a game's own storage on this device is called: its database, its file cache and its channel between tabs. */
 export const databaseName = (game: Game): string => `uma-${game}-v1`
@@ -30,6 +33,11 @@ export interface Store {
   /** Writes only over the save it was made from. Another tab's newer one wins, and this throws `stale`. */
   write(from: Pick<Save, 'id' | 'seq'> | undefined, save: Save, options?: { synced?: Synced; keep?: SaveCopy['why'] }): Promise<void>
   agree(synced: Synced): Promise<void>
+  /**
+   * What was played before signing in becomes this account's. When the account already has a game on this device, that one
+   * stays, and the other is put aside. Says which of the two happened, if either.
+   */
+  bring(guest: string): Promise<'moved' | 'kept' | undefined>
   copies(): Promise<SaveCopy[]>
   keepCopy(save: Save, why: SaveCopy['why']): Promise<void>
   /** The words of a scene being played or already played, by hash. */
@@ -62,6 +70,17 @@ export function openStore(db: GameDatabase, owner: string, now: () => number = D
     agree: (synced) => db.transaction('rw', db.saves, async () => {
       const row = await db.saves.get(owner)
       if (row) await db.saves.put({ ...row, synced })
+    }),
+    bring: (guest) => db.transaction('rw', db.saves, db.copies, async () => {
+      if (guest === owner) return undefined
+      const theirs = await db.saves.get(guest)
+      for (const c of await db.copies.where('owner').equals(guest).toArray()) await db.copies.put({ ...c, owner, save: { ...c.save, owner } })
+      if (!theirs) return undefined
+      const save = { ...theirs.save, owner }, mine = await db.saves.get(owner)
+      if (mine) await keep(copyOf(save, 'signed-in'))
+      else await db.saves.put({ owner, save })
+      await db.saves.delete(guest)
+      return mine ? 'kept' : 'moved'
     }),
     copies: async () => (await db.copies.where('owner').equals(owner).toArray()).sort((a, b) => b.at - a.at),
     keepCopy: (save, why) => db.transaction('rw', db.copies, () => keep(copyOf(save, why))),

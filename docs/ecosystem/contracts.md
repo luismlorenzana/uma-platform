@@ -201,13 +201,14 @@ export const life: Module<LifeState, LifeCommand> = {
 - **Modules talk through events.** The engine sends `story/done` when a scene ends, with what it earned. An RPG sends
   `battle/done` with its report. Life hears both.
 - **Two tabs or two phones can't both win.** A write names the revision it read. When two devices really differ, the player
-  sees both, with the day and the time of each, and picks. The other one is kept.
+  sees both, with how far each has come, and picks. The other one is kept.
 - **`story/done` says `again`** when a scene has already given everything it gave this time. A "not yet" that becomes a yes another
   day still counts.
 - **A running scene or battle finishes on the pack it started with.**
 - **A save names its family** (`<game>-v1`), and one of another family is never read as this one. On the device everything of a
   game's is under one name, `uma-<game>-v1`.
-- **Changing your slice's shape?** Raise `version` and add `upgrade`. The old save is kept as a copy first.
+- **Changing your slice's shape?** Raise `version` by one and add that step to `upgrade`, from the version before to this one and
+  no further. The old save is kept as a copy first ([how](../../packages/engine/README.md#how-a-save-works)).
 
 ## The bond half and the battle half
 
@@ -293,8 +294,9 @@ game plays a small invented scene.
 
 ## What the player sees when two saves differ
 
-Only one side moved: the newer one is taken, quietly. Both moved: a card for each, with the name, the day, the scenes finished
-and when it was played. The one not picked is kept under **Saves**, with the save from before every new game and every update.
+Only one side moved: the newer one is taken, quietly. Both moved: a card for each, with the name, the day, the chapter, whom they
+know and how well, the scenes finished, and when it was played. The one not picked is kept under **Saves**, with the save from
+before every new game, every update, every opened file and the first sign-in.
 
 ## Where code goes
 

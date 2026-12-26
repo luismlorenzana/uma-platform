@@ -16,6 +16,10 @@ export function apiCloud({ game, owner, path = '/api/save', headers = async () =
   }
   return {
     get: async () => { const now = await ask({}); if (!now) throw new Error('The online save is busy'); return now },
-    put: (next) => ask({ method: 'PUT', body: JSON.stringify(next) }),
+    put: (next) => {
+      const body = JSON.stringify(next)
+      // The browser finishes a small one even after the game is closed. It refuses that for anything over 64 KB.
+      return ask({ method: 'PUT', body, keepalive: body.length < 60_000 })
+    },
   }
 }

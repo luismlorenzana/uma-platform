@@ -41,8 +41,10 @@ function cloud() {
 describe('what a save upload must be', () => {
   it("takes this account's own, and nobody else's", () => {
     expect(readUpload(upload(0), 'u1', 'farm')).toEqual(upload(0))
+    // A newer format is the game's business: the API doesn't have to change with it.
+    expect(readUpload(upload(0, { schema: 2 }), 'u1', 'farm')).toEqual(upload(0, { schema: 2 }))
     for (const bad of [null, [], {}, { ...upload(0), revision: -1 }, { ...upload(0), revision: '1' }, { ...upload(0), device: '../x' }, { revision: 0, device: 'a', save: null },
-      upload(0, { owner: 'u2' }), upload(0, { game: 'quest' }), upload(0, { family: 'farm-next' }), upload(0, { id: 'x' }), upload(0, { state: [] }), upload(0, { journal: {} }),
+      upload(0, { schema: 0 }), upload(0, { schema: '1' }), upload(0, { owner: 'u2' }), upload(0, { game: 'quest' }), upload(0, { family: 'farm-next' }), upload(0, { id: 'x' }), upload(0, { state: [] }), upload(0, { journal: {} }),
       upload(0, { state: { big: 'x'.repeat(SAVE_LIMIT) } })]) expect(readUpload(bad, 'u1', 'farm')).toBeNull()
   })
 })

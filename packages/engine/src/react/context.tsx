@@ -12,7 +12,7 @@ import type { Command } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
-import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
+import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, GUEST, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
 
@@ -37,7 +37,7 @@ export interface GameConfig {
   game: Game
   words: GameWords
   extensions: readonly Extension[]
-  /** The signed-in account, or the local one. */
+  /** The signed-in account, or `GUEST` while nobody has: then the game is on this device only, until they sign in. */
   owner: string
   headers: () => Promise<Record<string, string>>
   sample: { ref: PackRef; read: ReadFile }
@@ -115,8 +115,8 @@ async function openGame(config: GameConfig): Promise<Opened> {
   }))
   const session = createSession({
     rules: createRules(game, [story, ...extensions.flatMap((e) => (e.module ? [e.module] : []))]),
-    store: openStore(db, owner), owner, device, library, pins: content.pins,
-    ...(open.cloud !== false && { cloud: apiCloud({ game, owner, headers }) }),
+    store: openStore(db, owner), owner, guest: GUEST, device, library, pins: content.pins,
+    ...(open.cloud !== false && owner !== GUEST && { cloud: apiCloud({ game, owner, headers }) }),
     ...(typeof BroadcastChannel !== 'undefined' && { channel: new BroadcastChannel(`${databaseName(game)}:${owner}`) as NonNullable<Parameters<typeof createSession>[0]['channel']> }),
   })
   // The title doesn't wait for the server. It joins in when it answers.
@@ -138,10 +138,19 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
     const shut = (o: Opened) => { o.session.close(); o.sound.close() }
     setError(false)
     openGame(config).then((o) => { mine = o; if (live) setOpened(o); else shut(o) }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(true) })
-    const wake = () => { if (document.visibilityState === 'visible') void mine?.session.sync() }
+    // A phone may never bring the game back, so what's here goes online as it's put away.
+    const wake = () => { void (document.visibilityState === 'visible' ? mine?.session.sync() : mine?.session.leave()) }
+    const away = () => { void mine?.session.leave() }
     document.addEventListener('visibilitychange', wake)
     window.addEventListener('online', wake)
-    return () => { live = false; document.removeEventListener('visibilitychange', wake); window.removeEventListener('online', wake); if (mine) shut(mine) }
+    window.addEventListener('pagehide', away)
+    return () => {
+      live = false
+      document.removeEventListener('visibilitychange', wake)
+      window.removeEventListener('online', wake)
+      window.removeEventListener('pagehide', away)
+      if (mine) shut(mine)
+    }
     // Another account or game opens its own; the rest of the config is fixed by the build.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [game, owner, attempt])
