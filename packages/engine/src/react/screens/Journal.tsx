@@ -10,7 +10,7 @@ import { useWords } from './LiveScene.js'
 
 /** Everything played, newest first. Each one replays the version that was played. */
 export function Journal() {
-  const { state, session, person, go } = useGame()
+  const { state, session, person, go, back } = useGame()
   const played = state<StoryState>('story')?.played ?? []
   const [titles, setTitles] = useState<Record<string, string>>({})
   useEffect(() => {
@@ -20,7 +20,7 @@ export function Journal() {
   }, [session, played.length]) // eslint-disable-line react-hooks/exhaustive-deps -- a journal only grows
   return (
     <section className="ue-pick">
-      <header><button type="button" className="ue-button" onClick={() => go('home')}>Back</button><h2>Journal</h2></header>
+      <header><button type="button" className="ue-button" onClick={() => back()}>Back</button><h2>Journal</h2></header>
       {!played.length && <p>Scenes you finish are kept here, just as you played them.</p>}
       <ul className="ue-journal">{played.map((p, i) => ({ p, i })).reverse().map(({ p, i }) => (
         <li key={i}><button type="button" onClick={() => go(`journal/${i}`)}>

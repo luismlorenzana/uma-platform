@@ -38,8 +38,9 @@ export default function Home() {
   const renewed = road?.find((s) => s.renewed)
   const play = async (id: string) => { sound.play('ui/choose'); const r = await session.play(id, heroine); if (r.ok) go('scene'); else setTrouble(r.reason) }
   const others = config.extensions.flatMap((e) => (e.screens ?? []).filter((s) => s.menu !== false && !s.home))
+  // The day and everything else are the menu's: this only has her, and where her game goes next.
   if (choosing) return (
-    <section className="ue-pick"><header><button type="button" className="ue-button" onClick={() => setChoosing(false)}>Back</button><h2>Who do you want to see?</h2></header>
+    <section className="ue-pick"><header><button type="button" className="ue-button" onClick={() => setChoosing(false)}>Back</button><h2>{config.words.askHeroine}</h2></header>
       <div className="ue-cards">{heroines.map((id) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={workOf(person, id)} onPick={() => { setHer(id); setRoad(undefined); setChoosing(false) }} />)}</div></section>
   )
   return (
@@ -54,11 +55,7 @@ export default function Home() {
           {renewed && <button type="button" className="ue-plate" onClick={() => { void play(renewed.id) }}><small>Her own story is here now</small><b>{renewed.title}</b></button>}
           {!next && road && !renewed && <p>You’re up to date with her.</p>}
           {others.map((s) => <button key={s.path} type="button" className="ue-plate" onClick={() => { sound.play('ui/choose'); go(s.path) }}><b>{s.title}</b></button>)}
-          <div className="ue-row">
-            <button type="button" className="ue-plate" onClick={() => go('journal')}><b>Journal</b></button>
-            {heroines.length > 1 && <button type="button" className="ue-plate" onClick={() => setChoosing(true)}><b>Someone else</b></button>}
-            <button type="button" className="ue-plate" onClick={() => go('')}><b>Title</b></button>
-          </div>
+          {heroines.length > 1 && <button type="button" className="ue-plate" onClick={() => setChoosing(true)}><b>Someone else</b></button>}
         </nav>
         {trouble && <p role="alert">{trouble}</p>}
       </div>

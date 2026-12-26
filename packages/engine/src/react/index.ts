@@ -3,6 +3,7 @@ export { SETTINGS, useArt, useGame, usePlayer, type GameWords, type GameConfig, 
 export type { About, EarnedProps, Extension, HeroineTab, GameScreen, StoryBattleProps } from './extension.js'
 export { Frame, frameLayout, useFrame, type FrameLayout, type Insets } from './frame.js'
 export { Picture, usePreload } from './picture.js'
+export { useLayer } from './layers.js'
 export { Presenter, SettingsRows, Sheet, type PresenterProps } from './Presenter.js'
 export { heroinesOf, roadOf, workOf, ago, type RoadStop } from './road.js'
 export { createSound, levelOf, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'

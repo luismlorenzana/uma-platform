@@ -60,10 +60,9 @@ function farOf(save: Save): string {
   return [...TIERS.flatMap((t) => (tiers[t] ? [TIER[t](tiers[t])] : [])), `${scenes} scene${scenes === 1 ? '' : 's'} finished`].join(' · ')
 }
 /** The chapter a save is in, by its title. */
-function useChapter(save: Save | undefined): string | undefined {
+export function useChapter(last: string | undefined): string | undefined {
   const { library } = useGame()
   const [title, setTitle] = useState<string>()
-  const last = save && progressOf(save.state.story as StoryState | undefined).last
   useEffect(() => {
     let live = true
     setTitle(undefined)
@@ -78,7 +77,8 @@ export function TwoSaves() {
   const { view, session } = useGame()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
-  const chapters = { here: useChapter(view.ask?.here), there: useChapter(view.ask?.there) }
+  const lastOf = (s: Save | undefined) => s && progressOf(s.state.story as StoryState | undefined).last
+  const chapters = { here: useChapter(lastOf(view.ask?.here)), there: useChapter(lastOf(view.ask?.there)) }
   if (!view.ask) return null
   const pick = (which: 'here' | 'there') => { setBusy(true); setFailed(false); session.choose(which).catch(() => setFailed(true)).finally(() => setBusy(false)) }
   const card = (which: 'here' | 'there', title: string, s: Save) => (

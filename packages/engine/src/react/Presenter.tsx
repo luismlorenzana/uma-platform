@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { HeroineId } from '../ids.js'
 import { fill, type Words } from '../player.js'
 import { comingArt, type Beat, type Reading, type Stage } from '../read.js'
-import { useGame, usePlayer } from './context.js'
+import { canBuzz, useGame, usePlayer } from './context.js'
+import { useLayer } from './layers.js'
 import { Picture, usePreload } from './picture.js'
 import { autoWait, emphasis, unstarred, useTyping } from './typing.js'
 import { SOUND_KINDS, type SoundKind } from '../sound.js'
+import { hasPlayed, type StoryState } from '../story.js'
 
 export interface PresenterProps {
   /** The scene as it's been answered so far, and how many beats in. */
@@ -31,7 +33,10 @@ const GUARD = 320
 export function Presenter({ reading, at, title, heroine, words, mode, onNext, onBack, onSkip, onAnswer, onLeave, battle }: PresenterProps) {
   const running = useGame()
   const player = usePlayer()
-  const { settings, sound, person, place, set } = running
+  const { settings, sound, person, place, set, buzz } = running
+  // Playing it is what makes it read, so the scene that's open now doesn't count.
+  const story = running.state<StoryState>('story')
+  const maySkip = mode === 'replay' || settings.skip === 'all' || (!!story?.run && hasPlayed(story, story.run.scene))
   const [open, setOpen] = useState<'log' | 'menu'>()
   const beat = reading.beats[Math.min(at, reading.beats.length - 1)]!
   const say = useCallback((line: string) => fill(line, player, words), [player, words])
@@ -68,7 +73,7 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
     return () => clearTimeout(timer)
   }, [settings.auto, waiting, open, typing.done, words_, at])
 
-  const skip = () => { if (!waiting) { sound.play('ui/next'); onSkip() } }
+  const skip = () => { if (!waiting && maySkip) { sound.play('ui/next'); onSkip() } }
   const toggle = (what: 'log' | 'menu') => { sound.play(open === what ? 'ui/back' : 'ui/move'); setOpen(open === what ? undefined : what) }
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   keys.current = (e) => {
@@ -105,7 +110,7 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
           {!waiting && <span className="ue-more" data-on={typing.done || undefined} aria-hidden />}
         </div>
       )}
-      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); onAnswer(id) }} />}
+      {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); buzz('choose'); onAnswer(id) }} />}
       {fighting && battle?.(beat.encounter, !!beat.canLose)}
 
       <div className="ue-tools" role="toolbar" aria-label="Scene">
@@ -113,7 +118,7 @@ export function Presenter({ reading, at, title, heroine, words, mode, onNext, on
         {!fighting && <>
         <button type="button" onClick={() => toggle('log')} aria-expanded={open === 'log'}>Log</button>
         <button type="button" aria-pressed={settings.auto} onClick={() => { sound.play('ui/move'); set({ auto: !settings.auto }) }}>Auto</button>
-        <button type="button" onClick={skip} disabled={waiting}>Skip</button>
+        <button type="button" onClick={skip} disabled={waiting || !maySkip}>Skip</button>
         </>}
         <button type="button" onClick={() => toggle('menu')} aria-expanded={open === 'menu'} aria-label="Menu" className="ue-dots"><i /><i /><i /></button>
       </div>
@@ -243,6 +248,7 @@ function Log({ reading, at, say, name, onClose }: { reading: Reading; at: number
 /** Without `onClose` it's a question that has to be answered, so there's no way to close it. */
 export function Sheet({ title, onClose, wide, children }: { title: string; onClose?: () => void; wide?: boolean; children: ReactNode }) {
   const box = useRef<HTMLDivElement>(null)
+  useLayer(onClose)
   useEffect(() => {
     const from = document.activeElement as HTMLElement | null
     box.current?.querySelector<HTMLElement>('.ue-close, .ue-sheet-body button')?.focus({ preventScroll: true })
@@ -282,8 +288,12 @@ export function SettingsRows() {
   }
   return (
     <div className="ue-settings">
+      {pick('Text size', s.size, [['normal', 'Normal'], ['large', 'Large'], ['largest', 'Largest']], (size) => set({ size }))}
       {pick('Words appear', s.text, [['slow', 'Slowly'], ['normal', 'Normally'], ['fast', 'Quickly'], ['whole', 'At once']], (text) => set({ text }))}
+      {pick('Lines move on', s.auto ? 'auto' : 'tap', [['tap', 'When I tap'], ['auto', 'By themselves']], (v) => set({ auto: v === 'auto' }))}
+      {pick('Skip passes', s.skip, [['all', 'Up to a choice'], ['read', 'Only scenes I’ve played']], (skip) => set({ skip }))}
       {pick('Movement', s.still ? 'less' : 'full', [['full', 'Full'], ['less', 'Less']], (v) => set({ still: v === 'less' }))}
+      {canBuzz() && pick('Buzz on a choice', s.haptics ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], (v) => set({ haptics: v === 'on' }))}
       {hasSound && <>
         {pick('All sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}
         {kind('Music', 'music', 'music')}

@@ -7,6 +7,15 @@ import type { Person, Place, Tier } from '../scene.js'
 import type { Played } from '../story.js'
 import type { SoundLayer } from './audio.js'
 
+/** Where a place sits in the menu. The shell adds the Journal, Settings and the way back to the title. */
+export type MenuPlace = 'heroines' | 'calendar' | 'map' | 'record' | 'more'
+export interface MenuEntry {
+  at: MenuPlace
+  /** One word for all three games, or each game's own. */
+  title: string | Readonly<Record<Game, string>>
+  path: string
+}
+
 type Load<P = object> = () => Promise<{ default: ComponentType<P> }>
 
 export interface GameScreen {
@@ -14,10 +23,12 @@ export interface GameScreen {
   path: string
   title: string
   load: Load
-  /** Shown as a place to go from the main screen. Off for screens reached some other way. */
+  /** Shown in the menu, after the places it always has. Off for screens reached some other way. */
   menu?: boolean
-  /** This is the main screen: where a scene, a battle or Continue comes back to. The Life track's. */
+  /** This is the main screen: where a scene, a battle or Continue comes back to. The shell draws the day and the menu's button on it. */
   home?: true
+  /** The main screen says what day it is in its own way, so the shell only adds the menu's button. */
+  ownDay?: true
   /** Draws its own frame, such as uma-stage's `TurnedStage`. Otherwise it's drawn in the shell's. */
   ownFrame?: true
 }
@@ -45,6 +56,8 @@ export interface Extension {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each module types its own state and commands
   module?: Module<any, any>
   screens?: GameScreen[]
+  /** Places inside its screens that belong in the menu, such as everyone's page or the calendar. */
+  menu?: MenuEntry[]
   heroineTabs?: HeroineTab[]
   /**
    * Plays a scene's `battle` step. `fights` says which of the game's own fights a story's word means, such as

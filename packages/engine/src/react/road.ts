@@ -8,6 +8,15 @@ export interface RoadStop { id: PieceId; name: string; source: Source; state: 'p
 /** Everyone who can be met, without opening their roads. */
 export const heroinesOf = (library: Library): readonly HeroineId[] => library.heroines()
 
+const FIRST = ['opening-1', 'met'] as const
+/** The scene a new game opens on: the game's own, or else the first Heroine's opening. Nothing when none can be read. */
+export async function openingOf(library: Library, wanted?: PieceId): Promise<{ scene: PieceId; heroine?: HeroineId } | undefined> {
+  const written = (id: PieceId) => library.find(id, 'scene').catch(() => undefined)
+  if (wanted) { const piece = await written(wanted); if (piece) return { scene: wanted, ...(piece.heroine && { heroine: piece.heroine }) } }
+  for (const heroine of heroinesOf(library).slice(0, 5)) for (const name of FIRST) if (await written(`heroine/${heroine}/${name}`)) return { scene: `heroine/${heroine}/${name}`, heroine }
+  return undefined
+}
+
 /** Where she works, once that's hers. A Heroine on the borrowed road has the same job as all the others, so it isn't shown. */
 export function workOf(person: (id: CastId) => Person | undefined, id: HeroineId): string | undefined {
   const work = person(id)?.work

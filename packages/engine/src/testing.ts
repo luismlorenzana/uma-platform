@@ -1,6 +1,6 @@
 /**
- * Plays a game's opening the way a player does, for each game's own test: a new game, her first scene, a reload in the
- * middle of it, and the end. The game mounts its real route; this only presses what's on the screen.
+ * Plays a game's opening the way a player does, for each game's own test: a new game, its first scene, a reload in the
+ * middle of it, the end, and the menu and back. The game mounts its real route; this only presses what's on the screen.
  */
 export interface Stage {
   /** Renders the game from its title, fresh, as a reload does. */
@@ -10,8 +10,8 @@ export interface Stage {
   /** React's `act`. */
   act(work: () => void): Promise<void>
 }
-/** `home` is all the words on the main screen it came back to. */
-export interface Playthrough { title: string; leftAt: number; cameBackAt: number; end: string; home: string }
+/** `home` is all the words on the main screen it came back to, and `menu` the places the menu has. */
+export interface Playthrough { title: string; leftAt: number; cameBackAt: number; end: string; home: string; menu: string[] }
 
 export async function playOpening({ open, settle, act }: Stage, name = 'Rook'): Promise<Playthrough> {
   const all = <T extends Element>(css: string) => [...document.querySelectorAll<T>(css)]
@@ -36,8 +36,6 @@ export async function playOpening({ open, settle, act }: Stage, name = 'Rook'): 
     input.dispatchEvent(new Event('input', { bubbles: true }))
   })
   await press('That’s me')
-  const card = await wait('A Heroine', () => document.querySelector<HTMLButtonElement>('.ue-card'))
-  await act(() => card.click())
   const title = (await wait('Her first scene', scene)).getAttribute('aria-label') ?? ''
   await on(); await on()
   const leftAt = at()
@@ -62,5 +60,16 @@ export async function playOpening({ open, settle, act }: Stage, name = 'Rook'): 
   await act(() => end.click())
   // Whichever track's main screen it is: something to read, once the card is gone and nothing is loading.
   const home = await wait('The main screen', () => !end.isConnected && !document.querySelector('.ue-scene, .ue-wait') && document.querySelector('.ue-root')?.textContent?.trim())
-  return { title, leftAt, cameBackAt, end: given, home }
+  // A track may show something of its own first, such as her page, with its own way back to the day.
+  for (let i = 0; i < 5 && !document.querySelector('.ue-menu-button'); i++) {
+    const back = all<HTMLButtonElement>('button').find((b) => /^(?:back\b|close$|find )/i.test(labelOf(b).trim()))
+    if (back) await act(() => back.click())
+    await settle(60)
+  }
+  const open_ = await wait('The menu’s button', () => document.querySelector<HTMLButtonElement>('.ue-menu-button'))
+  await act(() => open_.click())
+  const menu = await wait('The menu', () => { const places = all('.ue-menu nav button').map((b) => b.textContent?.trim() ?? ''); return places.length > 0 && places })
+  await press('Back')
+  await wait('The day again', () => document.querySelector('.ue-menu-button'))
+  return { title, leftAt, cameBackAt, end: given, home, menu }
 }
