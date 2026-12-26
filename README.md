@@ -29,7 +29,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `uma-data` | 1.12.0 | Master types, parsers and the release client |
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
 | `uma-kit` | 1.1.0 | The shared app: theme, shell, sign-in, content |
-| `uma-stage` | 0.11.0 | The HD-2D stage and full-frame dialogue |
+| `uma-stage` | 0.12.0 | The HD-2D stage, places you walk, and full-frame dialogue |
 | `uma-server` | 1.0.1 | The games' whole API: the guard, the content and the saves |
 | `uma-engine` | 1.7.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
 | `uma-life` | 3.1.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |

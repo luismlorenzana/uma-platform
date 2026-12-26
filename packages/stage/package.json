@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-stage",
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites, lights and fog, and the kit and design formats. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
@@ -36,6 +36,10 @@
       "types": "./dist/esm/look/index.d.ts",
       "default": "./dist/esm/look/index.js"
     },
+    "./place": {
+      "types": "./dist/esm/place/index.d.ts",
+      "default": "./dist/esm/place/index.js"
+    },
     "./package.json": "./package.json",
     "./dialogue": {
       "types": "./dist/esm/dialogue/index.d.ts",
@@ -52,6 +56,9 @@
       ],
       "look": [
         "./dist/esm/look/index.d.ts"
+      ],
+      "place": [
+        "./dist/esm/place/index.d.ts"
       ],
       "dialogue": [
         "./dist/esm/dialogue/index.d.ts"
@@ -72,7 +79,8 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "review": "node review/build.mjs",
-    "look": "vite --config review/look/vite.config.mjs"
+    "look": "vite --config review/look/vite.config.mjs",
+    "place": "vite --config review/place/vite.config.mjs"
   },
   "peerDependencies": {
     "@luismlorenzana/uma-data": "^1.11.0",
@@ -101,6 +109,7 @@
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@types/three": "0.187.0",
+    "jsdom": "^26.1.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "three": "0.187.0",

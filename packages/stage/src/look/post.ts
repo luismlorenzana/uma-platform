@@ -46,7 +46,8 @@ export interface PostSettings { ao: boolean; dof: boolean; focus: number; apertu
 export const POST_DEFAULTS: PostSettings = { ao: true, dof: true, focus: 48, aperture: 0.0008, maxblur: 0.005, bloom: true, bloomStrength: 0.5, bloomRadius: 0.55, bloomThreshold: 0.78,
   grade: true, vignette: 0.42, saturation: 1.14, contrast: 1.3, split: 0.2, aberration: 0.003 }
 
-/** Give transparent standees the same alpha-tested silhouette in the focus pass as in the color and shadow passes. */
+/** Give transparent standees the same alpha-tested silhouette in the focus pass as in the color and shadow passes, and anything
+ * with a `lookDepth` of its own that one (a place's see-through walls). */
 class MaskedBokeh extends BokehPass {
   constructor(private readonly world: Scene, camera: PerspectiveCamera, settings: { focus: number; aperture: number; maxblur: number }) {
     super(world, camera, settings)
@@ -56,9 +57,10 @@ class MaskedBokeh extends BokehPass {
     const restored: [Mesh, Material | Material[]][] = []
     this.world.traverseVisible(node => {
       const mesh = node as Mesh
-      if (mesh.userData['lookAlphaDepth'] !== true || !mesh.customDepthMaterial) return
+      const depth = (mesh.userData['lookDepth'] as Material | undefined) ?? (mesh.userData['lookAlphaDepth'] === true ? mesh.customDepthMaterial : undefined)
+      if (!depth) return
       restored.push([mesh, mesh.material])
-      mesh.material = mesh.customDepthMaterial
+      mesh.material = depth
     })
     try { super.render(renderer, write, read, delta, mask) }
     finally { for (const [mesh, material] of restored) mesh.material = material }

@@ -3,7 +3,7 @@
 The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites
 from master data, lights, fog and post effects, on uma-kit's turned landscape stage or a portrait one. Private; personal use only.
 
-## The two entry points
+## The entry points
 
 | Import | What | Needs |
 |---|---|---|
@@ -11,12 +11,80 @@ from master data, lights, fog and post effects, on uma-kit's turned landscape st
 | `@luismlorenzana/uma-stage/formats` | Only the kit and design formats, and `farmProblems`, `standInFarmAtlas` and `SAMPLE_FARM`: pure, no three.js or DOM, **ESM and CommonJS** | Nothing |
 | `@luismlorenzana/uma-stage/look` | **The look path, opt-in:** `LookStage`, the town square by day and the tavern at night, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before the roll-out; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
 
+| `@luismlorenzana/uma-stage/place` | **A place you walk:** `PlaceView`, `PlaceStage`, the drawn kits, and figures from a sheet, a sprite set or a face ([below](#a-place-you-walk-0120)) | three.js, React (peers) |
+
 A game's rules and its API import `formats` (uma-quest's `@quest/domain` re-exports it), so a server never installs or
 loads three.js. A farm's domain checks its designs there too: `farmProblems(design, standInFarmAtlas())` is what
 `BandStage.setWorld` refuses on, and a test proves the entry reaches no three.js, React or DOM. The peers are optional for that reason; a game that draws the stage installs them.
 
 **Load the stage lazily.** three.js is large: import the screens that use the engine through `lazy()`, so the main
 bundle doesn't grow. Constants and small helpers (`BUTTON_SIZE`, `markStageRequested`) tree-shake on their own.
+
+## A place you walk (0.12.0)
+
+A game's hub, and everywhere its battle half goes. A place is data, checked without three.js, and the view plays it.
+
+```tsx
+import { parsePlace } from '@luismlorenzana/uma-stage/formats'
+import { drawnKit, PlaceView, sheetFigure } from '@luismlorenzana/uma-stage/place'   // in a screen you load on demand
+
+<PlaceView place={place} title="The square" part="dusk" walker="you" people={[{ id, name }]}
+  kits={(name) => drawnKit(name)} figures={async (id) => sheetFigure(await picture(id), sheet)}
+  doorName={(door) => nameOf(door.to.place)} onDoor={(door) => go(door.to)} onTalk={(id) => talk(id)} />
+```
+
+It fills what it's put in, and touches are right however the page is turned, so it goes straight into the shell's frame: no
+`ownFrame`, no `TurnedStage`. Give it another `place`, with `through` for the door you came by, and it goes dark and comes back
+there. Names are always yours, from the pack.
+
+### The data
+
+One tile is a metre. `parsePlace` says where a place is wrong, down to a spot nobody can reach or a door that's shut off when
+everybody's here. `placesProblems(all)` finds a door that leads nowhere or doesn't come back. Put both in your tests.
+
+| Field | What |
+|---|---|
+| `kit` | The one kit it's built from. Nothing else is loaded for it, and it's freed when a place needs another |
+| `cells`, `ground` | A row a string, a character a metre: a letter for each floor, `#` a wall, `_` nothing, and `N` `E` `S` `W` stairs climbing that way. A floor with `blocks` stops you, as water does |
+| `heights` | A digit a tile, half a metre each, up to 6 |
+| `around` | The floor that carries on past the edge. Without it the place is indoors, and a wall that would hide somebody is cut low |
+| `buildings` | Whole 2 m modules, up to six storeys, with a door in one module and the kit's `shop` or `hall` front |
+| `props` | A piece of the kit, where it stands, and what it takes up: one tile, `{ w, d }`, or `false` for something you walk over |
+| `doors` | Which way you go through it, and the place and door it leads to |
+| `spots` | Where somebody stands, which way she looks, `parts` of the day, and `for` whose it is |
+| `light` | A light by name for a part of the day. A part without one uses the light of its own name, or `day` |
+
+**Who stands where:** hand it who's here. She gets the spot she's asked for, then one that's `for` her, then a free one, the same one
+every time. `stage.left` is who there was no room for.
+
+### What it does
+
+| | |
+|---|---|
+| **Moving** | Tap the ground, somebody, or a door. She goes round what's in the way, straight where there's room, and hurries when it's far. A tap on a roof goes to the front of the house. The arrow keys work too |
+| **Talking** | A mark over everybody with something to say. You walk up beside her, look at each other, and `onTalk` is yours. `quiet: true` takes the mark off, and `mark: '!'` changes it |
+| **The camera** | One view for every place (`PLACE_VIEW`), following you, stopped at the edges. No zoom to set |
+| **Being seen** | What's between you and the camera opens in an arch over your feet, so a house never hides you |
+| **Light** | `morning`, `day`, `dusk`, `night`, `indoor`, `indoor-night`, or your own in `lights`. Windows and lamps come on by themselves, and it turns slowly when `part` changes |
+| **Without WebGL** | Everybody and every door is a button in a list. On the canvas they're the same buttons, laid over it, so a keyboard, a screen reader and a phone playthrough can all play it |
+
+### What it's built from
+
+`drawnKit('city' | 'kingdom' | 'ship')` is drawn in code: 7 floors, 26 pieces and buildings to any size, in one look for each
+game. All three have the same names, and `kit.names` lists them. `packKit(id, lookKit, drawnKit(…))` puts a look pack over one: its
+pieces by their own names, and the drawn ones for everything it lacks. A game's own pieces go the same way: `{ ...kit, piece }`.
+
+People: `sheetFigure` for `sprite` art, drawn or stand-in, `setFigure` for a sprite set, and `cardFigure` for somebody with only a face.
+
+### What it costs
+
+`PLACE_BUDGET` is for a mid-range phone: 30 frames a second, 220 draws, 180,000 triangles and 140 MB on the GPU. `stage.cost()`
+says what a place costs now and what's over. The sample, with three doors and five people, is 92 draws (112 while shadows move),
+31,000 triangles and 33 MB on Medium. Everything of one material is drawn at once, shadows are drawn only when something moves,
+and a figure's frames are kept no bigger than they're seen. When a phone can't hold 30, the stage drops a tier by itself and stays there.
+
+**Look at it:** `pnpm --filter @luismlorenzana/uma-stand-in-art build`, then `pnpm --filter @luismlorenzana/uma-stage place`, and
+http://127.0.0.1:4412/?kit=city&part=day. `kit` is `kingdom` or `ship` too, and `&turned=1` holds the phone upright.
 
 ## The parts
 
