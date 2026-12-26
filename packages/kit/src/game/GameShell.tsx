@@ -6,6 +6,8 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AuthProvider, LOCAL_USER, useAuth, type FirebaseConfig } from '../auth/index.js'
 import { appUpdateLifecycle, watchAppUpdates, type RegisterSW } from '../places/update-lifecycle.js'
 import { useAppUpdate } from '../places/UpdateNotice.js'
+import { recordExtension, RecordProvider, RecordWatch, type LoadSides } from '../record/index.js'
+import { RecordStore } from '../record/store.js'
 import { useInstall } from './install.js'
 
 export interface GameShellProps extends Omit<GameAppProps, 'owner' | 'headers' | 'app'> {
@@ -13,6 +15,8 @@ export interface GameShellProps extends Omit<GameAppProps, 'owner' | 'headers' |
   firebase: FirebaseConfig | 'local'
   /** From `virtual:pwa-register`. Left out, the game is a page and never updates itself. */
   registerSW?: RegisterSW
+  /** What fills this game's two sides of the record the three games share, `() => import('./sides')`. Left out, it takes no part. */
+  record?: LoadSides
 }
 
 export function GameShell({ firebase, ...game }: GameShellProps) {
@@ -27,7 +31,7 @@ const keyOf = (game: string) => `uma-${game}-owner`
 const remembered = (game: string) => { try { return localStorage.getItem(keyOf(game)) ?? undefined } catch { return undefined } }
 const remember = (game: string, uid: string | undefined) => { try { if (uid) localStorage.setItem(keyOf(game), uid); else localStorage.removeItem(keyOf(game)) } catch { /* A private window: it's asked again next time. */ } }
 
-function Shell({ registerSW, ...game }: Omit<GameShellProps, 'firebase'>) {
+function Shell({ registerSW, record, ...game }: Omit<GameShellProps, 'firebase'>) {
   const auth = useAuth(), { authRequired, idToken } = auth, uid = auth.user?.uid
   const [owner, setOwner] = useState(() => (authRequired ? remembered(game.game) ?? GUEST : LOCAL_USER.uid))
   const [trouble, setTrouble] = useState<string>()
@@ -53,5 +57,13 @@ function Shell({ registerSW, ...game }: Omit<GameShellProps, 'firebase'>) {
     const token = await idToken()
     return token ? { Authorization: `Bearer ${token}` } : {}
   }, [idToken])
-  return <GameApp {...game} owner={owner} headers={headers} app={app} />
+  const store = useMemo(() => (record ? new RecordStore({ game: game.game, owner, ...(authRequired && uid && { headers }) }) : undefined), [record, game.game, owner, authRequired, uid, headers])
+  useEffect(() => () => store?.close(), [store])
+  const { extensions, dress } = game, all = useMemo(() => (record ? [...extensions, recordExtension] : extensions), [record, extensions])
+  if (!store || !record) return <GameApp {...game} owner={owner} headers={headers} app={app} />
+  return (
+    <RecordProvider value={store}>
+      <GameApp {...game} extensions={all} owner={owner} headers={headers} app={app} dress={(layout, children) => <RecordWatch store={store} load={record}>{dress ? dress(layout, children) : children}</RecordWatch>} />
+    </RecordProvider>
+  )
 }
