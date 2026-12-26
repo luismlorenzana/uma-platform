@@ -1,4 +1,4 @@
-// ST2's farm builder (uma-farm F57's asks 5 and 6, KF3, KF4): ground by family, risers by what lies below, buildings from
+// The farm builder: ground by family, risers by what lies below, buildings from
 // their sets with one- or two-column doors, and mounted pieces placed by the design.
 import { describe, expect, it } from 'vitest'
 import type { FarmDesign } from '../formats/index.js'
@@ -13,7 +13,7 @@ const isFront = (f: Face) => f.corners.every((c) => c.z === f.corners[0]!.z)
 const facesAt = (fz: number, x0: number, x1: number) => world.faces.filter((f) => isFront(f) && f.corners[0]!.z === fz && f.corners[0]!.x >= x0 && f.corners[1]!.x <= x1)
 const sample = (): FarmDesign => structuredClone(SAMPLE_FARM)
 
-describe('the farm builder (F57 asks 5, 6)', () => {
+describe('the farm builder', () => {
   it('builds the sample with nothing missing', () => {
     expect(farmProblems(SAMPLE_FARM, kit)).toEqual([])
     expect(world.buildings.map((b) => b.id)).toEqual(['mill', 'sawmill', 'barn', 'smokehouse', 'warehouse', 'dorm', 'farmhouse', 'house-1', 'house-2', 'shop'])

@@ -1,4 +1,4 @@
-// The pixel scale (the look bible's rule 2, LR4): every texture redrawn at one texel density, colours stepped, sampled
+// The pixel scale (the look bible's rule 2): every texture redrawn at one texel density, colours stepped, sampled
 // nearest, so the CC0 kits' painterly maps and our smooth sprites land on the same chunky grid as the references.
 import { CanvasTexture, NearestFilter, NoColorSpace, type Texture } from 'three'
 

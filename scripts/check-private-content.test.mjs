@@ -1,5 +1,5 @@
 // Keep original-game content out of Git, including forced additions (copied from uma-quest at 47ca16d, which copied
-// uma-rpg's guard; AP6). Master data, art, boards and authoring live in the ignored content/ folder locally and in
+// uma-rpg's guard). Master data, art, boards and authoring live in the ignored content/ folder locally and in
 // private buckets. The Uma Platform app's code (apps/, packages/art-library, infra/) carries no pictures but its own icons.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

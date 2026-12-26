@@ -1,7 +1,7 @@
-// The farm's stand-in kit (ST2; uma-farm kit-farm.md §4, §6): every wave-1 and wave-2 frame at its KF8 size, building
-// pieces in their sets (KF3), drawn in code in flat colours, no art, so the band stage runs before ChatGPT's kit-farm
-// (uma-farm F9) lands. Its own module, so a game that never draws a farm (uma-quest) never carries it. The layout is
-// `standInFarmAtlas.ts` (pure, in the formats entry, ST4); the drawing here needs a canvas.
+// The farm's stand-in kit (uma-farm kit-farm.md §4, §6): every wave-1 and wave-2 frame at its size in that spec, building
+// pieces in their sets, drawn in code in flat colours, no art, so the band stage runs before ChatGPT's kit-farm
+// lands. Its own module, so a game that never draws a farm (uma-quest) never carries it. The layout is
+// `standInFarmAtlas.ts` (pure, in the formats entry); the drawing here needs a canvas.
 import { CanvasTexture } from 'three'
 import type { KitAtlas, KitFrame } from '../formats/index.js'
 import { pixelTexture, type LoadedKit } from './kits.js'

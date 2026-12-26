@@ -1,8 +1,7 @@
 # Story authoring
 
 > **Status: 25 December 2026, the story's home.** The three books, where they live, and how a line of story gets from a
-> packet to a phone. The layout and slice rules are canon ([authoring](../canon/pages/authoring.md):,
->); this page is the working guide. Every current path is in each game's `BOOK.json`.
+> packet to a phone. The layout and slice rules are in [authoring](../canon/pages/authoring.md); this page is the working guide. Every current path is in each game's `BOOK.json`.
 
 ## The short answer
 
@@ -51,8 +50,8 @@ Inside every book:
 | `text/` | The story the game imports | ChatGPT, inside a packet |
 | `archives/` | Accepted states and finished packets | The gate's acceptance step |
 
-Cyberpunk's book keeps its older inner names (`stories/`, `relationships/`, `status.json`), because its importer reads
-them; `BOOK.json` maps them.
+Cyberpunk's book keeps its older inner names (`stories/`, `relationships/`, `status.json`), and `BOOK.json`
+maps them.
 
 ## The three books
 
@@ -76,7 +75,7 @@ text and registers (it reads the books through the old path, which links to the 
 
 ## How a packet runs
 
-Every brief and review applies. Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
+Work from the book's own Uma canon and original material. Confirm that every existing piece carried into a packet meets the same rule.
 
 ```text
 the owner says what they want
@@ -122,8 +121,7 @@ A game that changes its code but not the story reuses the receipt it has.
 
 ## From a book to a game
 
-The old games' publishers are retired with the old games: never run them. Every game now takes its story the same
-way, as a checked pack ([packs](https://github.com/luismlorenzana/uma-platform/issues/276)):
+Every game takes its story the same way, as a checked pack ([packs](https://github.com/luismlorenzana/uma-platform/issues/276)):
 
 | Step | What |
 |---|---|

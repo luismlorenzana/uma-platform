@@ -1,4 +1,4 @@
-// H28: feet and defensive pendants. All masks share the 32px house light/shadow/outline helpers.
+// Feet and defensive pendants. All masks share the 32px house light/shadow/outline helpers.
 import { linePixels } from '../items/refined/workbench-kit.ts'
 import { Mask, shadeDome, type Point } from '../shape.ts'
 import type { Sprite } from '../sprite.ts'

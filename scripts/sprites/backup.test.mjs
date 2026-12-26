@@ -1,4 +1,4 @@
-// The authoring backup's command (UA6): what it leaves out, on either slash, and how it starts gcloud.
+// The authoring backup's command: what it leaves out, on either slash, and how it starts gcloud.
 import { expect, it } from 'vitest'
 import { backupCommand, DESTINATION, EXCLUDE, LOCAL_ONLY } from './backup.mjs'
 

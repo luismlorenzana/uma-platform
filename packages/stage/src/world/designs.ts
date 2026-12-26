@@ -1,5 +1,5 @@
-// The stage's two scenes for Q4–Q6 (Q5): a test room in the room-design format the dungeon generator reads (Q10), and a
-// small test town in the town format (Q12 builds the real one). Both are parsed by the domain's own parsers in tests.
+// The stage's two test scenes: a room in the room-design format the dungeon generator reads, and a
+// small test town in the town format. Both are parsed by the domain's own parsers in tests.
 import type { RoomDesign, TownDesign } from '../formats/index.js'
 
 /** A forest hall: a raised back (level 1) up a flight of stairs, a drop at the front left, pillars, and every dungeon spot. */

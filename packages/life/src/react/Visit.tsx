@@ -8,14 +8,14 @@ import { Hull, Wave } from './Ship.js'
 import { Hand } from './plays/Hand.js'
 import { useMoments } from './sound.js'
 
-/** One visit: what you see, how you come to her, and what it gives (LF8 to LF10). */
+/** One visit: what you see, how you come to her, and what it gives. */
 export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** Uma Quest: the town you're walking to together. */ to?: string | undefined; onDone: () => void }) {
   const { game, name, act, play, library, trouble, story } = it, state = it.state!, moment = useMoments()
   const sky = useMemo(() => skyOf(state, game), [state, game]), { refresh } = it, met = !!bondOf(state, her).tier
   useEffect(() => { if (met) refresh(her) }, [met, refresh, her])
   // Today's mood and ways, fixed as you walk in.
   const [now] = useState(() => ({ mood: moodOf(sky, her, state.day), ways: waysFor(sky, her, state.day), reading: readingOf(state, her), at: to ? { heroine: her, area: to, spot: 'the-road', doing: 'free' as const } : placeOf(state, game, her), bar: bondOf(state, her).bar }))
-  // Down a line, you see her and she only hears you (LF29).
+  // Down a line, you see her and she only hears you.
   const call_ = now.at.area === CHANNEL, words = it.wordsFor(her), friend = isCourtshipRestricted(state.cast, her), on = game === 'cyberpunk' ? (call_ ? 'air' as const : 'ship' as const) : undefined
   const [done, setDone] = useState<{ as: VisitKind; way?: Way; piece?: PieceId | undefined; first: boolean; gift?: string }>()
   const [helping, setHelping] = useState(false)

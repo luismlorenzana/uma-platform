@@ -1,4 +1,4 @@
-// H135: an original open temple for the Healer Sanctum, not a repaint of either older healer hall.
+// An original open temple for the Healer Sanctum, not a repaint of either older healer hall.
 import { BASE, col, dome, fill, glow, hline, line, M, rect, slab, vline } from './kit.ts'
 import type { Place } from './types.ts'
 

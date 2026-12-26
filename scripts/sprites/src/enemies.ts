@@ -1,4 +1,4 @@
-// `pnpm enemies:pack` (uma-quest Q16 part A; docs/sprites/enemy-keys.md §7): the owner's enemy boards → master data's
+// `pnpm enemies:pack` (docs/sprites/enemy-keys.md §7): the owner's enemy boards → master data's
 // `enemies` set, and approved enemy keys → its `enemy-keys` family, both into the local release.
 //
 // - The roster is every unit on the enemy boards of a private tier plan (`--plan <file>`), by a

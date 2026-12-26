@@ -1,4 +1,4 @@
-// H08 horizon strips: two periodic depth layers, biome landmarks and a foot fading into actual ground.
+// Horizon strips: two periodic depth layers, biome landmarks and a foot fading into actual ground.
 import { hex, ramp, type RGBA } from '../color.ts'
 import { Img } from '../tiles/image.ts'
 import { biomeGround } from './ground.ts'

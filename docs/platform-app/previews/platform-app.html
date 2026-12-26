@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uma Platform App</title>
-<!-- docs/platform-app/README.md on one page: the signed-in platform site, its sub-apps, its cloud, its bill and its packets. No character art or names. -->
+<!-- docs/platform-app/README.md on one page: the signed-in platform site, its sub-apps, its cloud and its bill. No character art or names. -->
 <style>
   :root {
     --page: #f5f3ed; --panel: #fffefa; --raised: #f9f8f3; --sunken: #ecebe4;
@@ -93,26 +93,27 @@
 <main>
   <p class="eyebrow">uma-platform · the platform app · live 2026-11-11</p>
   <h1>One signed-in home for the platform's tools<span>.</span></h1>
-  <p class="lead">An Uma Platform website in the <code>uma-rpg</code> project, with Google sign-in and the games' shell. Each sub-app opens from its own tile: first <b>Uma Character Art</b> (uma-quest's Album, moved here). Live at <a href="https://uma-platform.web.app">uma-platform.web.app</a> since SH1 and SH2; Google sign-in is set up.</p>
-  <nav><a href="#apps">Sub-apps</a><a href="#map">How it fits</a><a href="#cloud">Cloud</a><a href="#cost">Cost</a><a href="#one-roster">One roster</a><a href="#cyberpunk-parties">Cyberpunk Parties</a><a href="#packets">Packets</a><a href="#calls">Calls</a><a href="#steps">Your steps</a><a href="../README.md">Markdown</a></nav>
+  <p class="lead">An Uma Platform website in the <code>uma-rpg</code> project, with Google sign-in and the games' shell. Each sub-app opens from its own tile. Live at <a href="https://uma-platform.web.app">uma-platform.web.app</a>.</p>
+  <nav><a href="#apps">Sub-apps</a><a href="#map">How it fits</a><a href="#cloud">Cloud</a><a href="#cost">Cost</a><a href="#one-roster">One roster</a><a href="../README.md">Markdown</a></nav>
   <div class="tiles">
-    <div class="tile"><b>3</b><span>sub-apps: Character Art, Enemy Art, Uma Story</span></div>
-    <div class="tile"><b>10 + F</b><span>tiers on Playable Umas: ten art batches and F, not used</span></div>
-    <div class="tile"><b>272</b><span>outfits and 10 adult sets in Character Art (CA1)</span></div>
-    <div class="tile"><b>1</b><span>new bucket; no database</span></div>
+    <div class="tile"><b>6</b><span>sub-apps: Character Art, Enemy Art, Uma Story, Uma Canon, Look and the Storage Report</span></div>
+    <div class="tile"><b>200</b><span>Heroines in the canon albums, and 90 ranked enemies</span></div>
+    <div class="tile"><b>1</b><span>bucket; no database</span></div>
     <div class="tile"><b>~$0.01</b><span>a month, under the $5 alert</span></div>
-    <div class="tile"><b>27</b><span>sisters, ranked as Umas of their own</span></div>
-    <div class="tile"><b>72</b><span>calls, AP1–AP52, AP73–AP92</span></div>
   </div>
 
   <section class="card" id="apps">
     <h2>The sub-apps</h2>
-    <p>Each sub-app has its own route, its own API routes and its own code folder, and never imports from another one (AP1). A sub-app that isn't built yet has no tile.</p>
+    <p>Each sub-app has its own route, its own API routes and its own code folder, and never imports from another one. A sub-app that isn't built yet has no tile.</p>
     <div class="apps">
-      <div class="app"><h3>Uma Character Art</h3><p>uma-quest's Album at <code>/art</code>, every outfit by name: adult travelers (baseline, keys, faces) and every Uma and sister (portrait, bust, face, glass, chibis, dresses). CA2 adds chibi sprite sets, support card art and each adult set's inputs; CA3 the full-body 3D render.</p><span class="pill ready">CA1 live</span> <span class="pill ready">CA2 live</span> <span class="pill ready">CA3 live</span></div>
-      <div class="app"><h3>Uma Enemy Art</h3><p>The 90 ranked enemies' albums at <code>/enemy-art</code>, game by game, apart from Character Art. Never a Heroine. Published by <code>pnpm art:push &lt;universe&gt; --enemies</code>.</p><span class="pill ready">EA1 live</span> <span class="pill later">EA2 with Uma Quest's enemies</span></div>
-      <div class="app later"><h3>Quest, Farm and Platform Art</h3><p>Every original asset each one uses, from uma-art and each game's private pack: kits, props, bubbles, icons, foes.</p><span class="pill later">GA1–GA3, later</span></div>
-      <div class="app later"><h3>Publish</h3><p>Publish from your private authoring. It reads the files from the authoring backup or through a local helper, and moves the Studio's approval pages online.</p><span class="pill later">PB1, later</span></div>
+      <div class="app"><h3>Uma Character Art</h3><p>The canon roster's albums at <code>/character-art</code>, game by game and group by group, and each character's looks, splash art and dialogue pieces on her own page.</p><span class="pill ready">Live</span></div>
+      <div class="app"><h3>Uma Enemy Art</h3><p>The 90 ranked enemies' albums at <code>/enemy-art</code>, game by game, apart from Character Art. Never a Heroine.</p><span class="pill ready">Live</span></div>
+      <div class="app"><h3>Uma Story</h3><p>The three books and the golden stories at <code>/story</code>, with the owner's verdicts.</p><span class="pill ready">Live</span></div>
+      <div class="app"><h3>Uma Canon</h3><p>The creative canon at <code>/canon</code>, read in the canon viewer.</p><span class="pill ready">Live</span></div>
+      <div class="app"><h3>Look</h3><p>The HD-2D look slice on this device, and its phone test.</p><span class="pill ready">Live</span></div>
+      <div class="app"><h3>Storage Report</h3><p>What each bucket holds, day by day.</p><span class="pill ready">Live</span></div>
+      <div class="app later"><h3>Quest, Farm and Platform Art</h3><p>Every original asset each one uses: kits, props, bubbles, icons, foes.</p><span class="pill later">Later</span></div>
+      <div class="app later"><h3>Publish</h3><p>Publish from your private authoring. It reads the files from the authoring backup or through a local helper, and moves the Studio's approval pages online.</p><span class="pill later">Later</span></div>
     </div>
   </section>
 
@@ -120,15 +121,15 @@
     <h2>One roster in the albums</h2>
     <p>The 200 Heroines are the five canon groups, 40 each. None of them is a boss, a lieutenant or guest cast, in the app or in any folder of published art.</p>
     <div class="scroll"><table>
-      <thead><tr><th>Id</th><th>Call</th></tr></thead>
+      <thead><tr><th>The rule</th></tr></thead>
       <tbody>
-        <tr><td>AP164</td><td>Published character art is filed by group: <code>character-art/&lt;world&gt;/&lt;group&gt;/&lt;category&gt;/</code>. The old role folders are only read until their copies are deleted, with the owner's yes.</td></tr>
-        <tr><td>AP165</td><td>Uma Enemy Art shows the 90 ranked enemies' albums only. Its old gallery by faction is removed.</td></tr>
-        <tr><td>AP166</td><td>A published picture keeps its owner, so two characters with one name never swap art. A replaced picture isn't listed again.</td></tr>
-        <tr><td>AP167</td><td>A published picture whose character is in no group waits in a parked folder that no album reads. It isn't deleted.</td></tr>
+        <tr><td>Published character art is filed by group: <code>character-art/&lt;world&gt;/&lt;group&gt;/&lt;category&gt;/</code>. The old role folders are only read until their copies are deleted, with the owner's yes.</td></tr>
+        <tr><td>Uma Enemy Art shows the 90 ranked enemies' albums only. Its old gallery by faction is removed.</td></tr>
+        <tr><td>A published picture keeps its owner, so two characters with one name never swap art. A replaced picture isn't listed again.</td></tr>
+        <tr><td>A published picture whose character is in no group waits in a parked folder that no album reads. It isn't deleted.</td></tr>
       </tbody>
     </table></div>
-    <p><a href="../README.md#one-roster-in-the-albums">Read the calls in full</a></p>
+    <p><a href="../README.md#one-roster-in-the-albums">Read the rules in full</a></p>
   </section>
 
   <section class="card" id="map">
@@ -139,23 +140,23 @@
       <text x="40" y="48" style="fill: var(--ink); font-weight: 650; font-size: 15px">uma-platform.web.app · Google sign-in, owner only</text>
       <rect x="40" y="62" width="200" height="62" rx="10" style="fill: var(--success-wash)"/>
       <text x="56" y="88" style="fill: var(--success); font-weight: 700; font-size: 14px">Uma Story</text>
-      <text x="56" y="108" style="fill: var(--ink-soft); font-size: 12px">/story · US1</text>
+      <text x="56" y="108" style="fill: var(--ink-soft); font-size: 12px">/story</text>
       <rect x="256" y="62" width="200" height="62" rx="10" style="fill: var(--success-wash)"/>
       <text x="272" y="88" style="fill: var(--success); font-weight: 700; font-size: 14px">Character Art</text>
-      <text x="272" y="108" style="fill: var(--ink-soft); font-size: 12px">/art · CA1</text>
+      <text x="272" y="108" style="fill: var(--ink-soft); font-size: 12px">/character-art</text>
       <rect x="472" y="62" width="180" height="62" rx="10" style="fill: var(--sunken); stroke: var(--hairline-strong); stroke-dasharray: 4 4"/>
       <text x="488" y="88" style="fill: var(--ink-faint); font-weight: 700; font-size: 13px">Quest/Farm/Platform Art</text>
-      <text x="488" y="108" style="fill: var(--ink-faint); font-size: 12px">later · GA1–GA3</text>
+      <text x="488" y="108" style="fill: var(--ink-faint); font-size: 12px">later</text>
       <rect x="668" y="62" width="150" height="62" rx="10" style="fill: var(--sunken); stroke: var(--hairline-strong); stroke-dasharray: 4 4"/>
       <text x="684" y="88" style="fill: var(--ink-faint); font-weight: 700; font-size: 14px">Publish</text>
-      <text x="684" y="108" style="fill: var(--ink-faint); font-size: 12px">later · PB1</text>
+      <text x="684" y="108" style="fill: var(--ink-faint); font-size: 12px">later</text>
       <text x="840" y="88" style="fill: var(--ink-soft); font-size: 12px">Shell: uma-kit AppFrame,</text>
       <text x="840" y="106" style="fill: var(--ink-soft); font-size: 12px">AccountBar, AuthProvider</text>
       <line x1="140" y1="124" x2="140" y2="190" style="stroke: var(--ink-faint); stroke-width: 1.5"/>
       <line x1="356" y1="124" x2="356" y2="190" style="stroke: var(--ink-faint); stroke-width: 1.5"/>
       <rect x="20" y="190" width="1060" height="70" rx="14" style="fill: var(--info-wash)"/>
       <text x="40" y="218" style="fill: var(--info); font-weight: 700; font-size: 15px">platform-api · Cloud Run, us-central1, min 0, max 1</text>
-      <text x="40" y="242" style="fill: var(--ink-soft); font-size: 12px">/api/art/…  ·  /api/story/…  ·  /api/master/… (uma-server's proxy)  ·  owner guard on every route but /api/health</text>
+      <text x="40" y="242" style="fill: var(--ink-soft); font-size: 12px">/api/character-art/…  ·  /api/story/…  ·  /api/master/… (uma-server's proxy)  ·  owner guard on every route but /api/health</text>
       <line x1="180" y1="260" x2="180" y2="310" style="stroke: var(--accent); stroke-width: 2"/>
       <text x="190" y="290" style="fill: var(--accent); font-size: 11px; font-weight: 700">read + write</text>
       <line x1="540" y1="260" x2="540" y2="310" style="stroke: var(--ink-faint); stroke-width: 1.5"/>
@@ -163,24 +164,24 @@
       <line x1="900" y1="260" x2="900" y2="310" style="stroke: var(--ink-faint); stroke-width: 1.5"/>
       <text x="910" y="290" style="fill: var(--ink-faint); font-size: 11px">read</text>
       <rect x="20" y="310" width="330" height="92" rx="12" style="fill: var(--accent-wash)"/>
-      <text x="36" y="336" style="fill: var(--accent); font-weight: 700; font-size: 13px">gs://uma-platform-content (new)</text>
+      <text x="36" y="336" style="fill: var(--accent); font-weight: 700; font-size: 13px">gs://uma-platform-content</text>
       <text x="36" y="358" style="fill: var(--ink-soft); font-size: 12px">neutral-roster/ · character-art/ · enemy-art/</text>
-      <text x="36" y="378" style="fill: var(--ink-soft); font-size: 12px">art/ · story/ · versioned</text>
+      <text x="36" y="378" style="fill: var(--ink-soft); font-size: 12px">art/ · canon/ · uma-story/ · versioned</text>
       <rect x="380" y="310" width="330" height="92" rx="12" style="fill: var(--raised); stroke: var(--hairline-strong)"/>
       <text x="396" y="336" style="fill: var(--ink); font-weight: 700; font-size: 13px">gs://uma-quest-content (uma-quest's)</text>
       <text x="396" y="358" style="fill: var(--ink-soft); font-size: 12px">traveler-keys/: the adult key pack</text>
-      <text x="396" y="378" style="fill: var(--ink-soft); font-size: 12px">and baseline stills (Q45, Q53)</text>
+      <text x="396" y="378" style="fill: var(--ink-soft); font-size: 12px">and baseline stills</text>
       <rect x="740" y="310" width="340" height="92" rx="12" style="fill: var(--raised); stroke: var(--hairline-strong)"/>
       <text x="756" y="336" style="fill: var(--ink); font-weight: 700; font-size: 13px">gs://uma-platform-master-data</text>
       <text x="756" y="358" style="fill: var(--ink-soft); font-size: 12px">the release: every outfit's and character's art</text>
       <text x="756" y="378" style="fill: var(--ink-soft); font-size: 12px">source-art/: the adult sets' archives</text>
     </svg>
-    <p class="note">The stands (portraits and dresses) and chibis are the originals' size, 512 px, but the stand is waist up; the full-body 3D render, head to toe, joined master data as <code>outfit-renders</code> in CA3 (AP21, AP49).</p>
+    <p class="note">The stands (portraits and dresses) and chibis are the originals' size, 512 px, but the stand is waist up; the full-body 3D render, head to toe, is master data's <code>outfit-renders</code>.</p>
   </section>
 
   <section class="card" id="cloud">
     <h2>The cloud, in <code>uma-rpg</code></h2>
-    <p>The games' pattern (IN1–IN26), with app id <code>platform</code>. An idempotent <code>infra/bootstrap.sh</code> creates it, every command scoped to the project; the active gcloud account never changes.</p>
+    <p>The games' pattern, every piece named <code>platform</code>. An idempotent <code>infra/bootstrap.sh</code> creates it, every command scoped to the project; the active gcloud account never changes.</p>
     <div class="scroll"><table>
       <thead><tr><th>Piece</th><th>Value</th></tr></thead>
       <tbody>
@@ -188,7 +189,7 @@
         <tr><td><b>API</b></td><td>Cloud Run <code>platform-api</code>: us-central1, min 0, max 1, 512 MiB, 1 CPU, public at the edge, guarded</td></tr>
         <tr><td><b>Accounts</b></td><td><code>platform-api-runtime</code> (its bucket, read master data, read <code>traveler-keys/</code>); <code>platform-deploy</code> (its service and images only)</td></tr>
         <tr><td><b>Bucket</b></td><td><code>gs://uma-platform-content</code>: uniform access, public access prevented, versioned</td></tr>
-        <tr><td><b>Database</b></td><td>None: boards are JSON objects written with <code>ifGenerationMatch</code>, the Studio's revision check (AP10)</td></tr>
+        <tr><td><b>Database</b></td><td>None: boards are JSON objects written with <code>ifGenerationMatch</code></td></tr>
         <tr><td><b>Images</b></td><td>Artifact Registry <code>platform</code>, last 3</td></tr>
         <tr><td><b>Deploy</b></td><td>Provider <code>uma-platform</code> in <code>github-actions</code>, only <code>main</code> of <code>luismlorenzana/uma-platform</code>; <code>deploy-app.yml</code> on changes to <code>apps/</code> or the packages they use</td></tr>
         <tr><td><b>Sign-in</b></td><td>The project's Firebase Auth and allowed email; the domain added to authorized domains by the bootstrap; two OAuth client entries are yours</td></tr>
@@ -213,107 +214,6 @@
     </table></div>
   </section>
 
-  <section class="card" id="packets">
-    <h2>The packets</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>Id</th><th>What</th><th>Who</th><th>Size</th><th>Needs</th><th>State</th></tr></thead>
-      <tbody>
-        <tr><td class="id">SH1</td><td>The app, local: <code>apps/web</code>, <code>apps/api</code>, the home tiles, the master data proxy, <code>packages/tiers</code>, the private-content check</td><td>Claude</td><td>M</td><td>—</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">SH2</td><td>The cloud and the deploy; a placeholder live</td><td>Claude</td><td>M</td><td>SH1 ✓, your go ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">CA1</td><td>Uma Character Art: uma-quest's Album moved here</td><td>Claude</td><td>M</td><td>SH2 ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">CA2</td><td>Chibi sprite sets, support card art, adult sets' inputs and releases</td><td>Claude</td><td>M</td><td>CA1 ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">CA3</td><td>Full body: the 3D render as master data's <code>outfit-renders</code>, in Character Art</td><td>Claude</td><td>S</td><td>CA2 ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">CA4</td><td>The universe looks: <code>pnpm art:push</code>, the looks on each Uma's page, the published flag in the local galleries; 30 looks published</td><td>Claude</td><td>M</td><td>CA3 ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">CA5</td><td>Dialogue portraits as pieces: <code>art:push --portraits</code>, the recipe route for the games, the pieces on each Uma's page; 54 pieces, 384 states</td><td>Claude</td><td>M</td><td>CA4 ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">EA1</td><td>Uma Enemy Art: the sub-app, <code>art:push --enemies</code>, the flags in the enemy album; Uma Cyberpunk's five approved looks published</td><td>Claude</td><td>M</td><td>your ask ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">EA3</td><td>Casual enemy looks in Uma Enemy Art, first in each boss's group, from the casual collection; every boss grouped under her name</td><td>Claude</td><td>S</td><td>your word ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">EA4</td><td>Lieutenant looks in Uma Enemy Art, in their faction after its bosses, labelled Lieutenant</td><td>Claude</td><td>S</td><td>your word ✓</td><td><span class="pill ready">Done</span></td></tr>
-        <tr><td class="id">EA5</td><td>Uma Enemy Art follows the cast: each Uma's boss with her three lieutenants</td><td>Claude</td><td>M</td><td>More lieutenant looks</td><td><span class="pill later">Then</span></td></tr>
-        <tr><td class="id">EA2</td><td>Uma Quest's enemies: their authoring folder and packet, then the first push</td><td>Claude</td><td>S</td><td>Its enemy authoring</td><td><span class="pill later">When it starts</span></td></tr>
-        <tr><td class="id">—</td><td>uma-quest: <code>/album</code> becomes a link here; its Album code goes</td><td>uma-quest's session</td><td>S</td><td>CA1 live</td><td><span class="pill later">Requested then</span></td></tr>
-        <tr><td class="id">GA1–3, PB1</td><td>The art sub-apps and Publish</td><td>Claude</td><td>—</td><td>Your ask</td><td><span class="pill later">Later</span></td></tr>
-      </tbody>
-    </table></div>
-    <p class="note">SH1, SH2, RK1 and CA1–CA5 are done; RK2 follows your ranking; GA1–GA3 and PB1 when you ask. Every cloud value: <a href="../infrastructure.md">infrastructure.md</a>.</p>
-  </section>
-
-  <section class="card" id="calls">
-    <h2>The calls</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>Id</th><th>Call</th></tr></thead>
-      <tbody>
-        <tr><td class="id">AP1</td><td><b>One site, sub-apps inside it:</b> a lazy route, a code folder and an API module each; no sub-app imports another, and a test checks it</td></tr>
-        <tr><td class="id">AP2</td><td><b>In uma-platform's monorepo</b> (<code>apps/web</code>, <code>apps/api</code>): workspace packages with no release step; Publish can call the release scripts</td></tr>
-        <tr><td class="id">AP3</td><td><b>The games' stack, copied from uma-quest</b> at a recorded commit; local ports 8111 and 5204</td></tr>
-        <tr><td class="id">AP4</td><td><b>The home is tiles</b>, each with live numbers from its sub-app's summary; unbuilt sub-apps have none</td></tr>
-        <tr><td class="id">AP5</td><td><b>Owner only:</b> the games' Firebase Auth and allowed email, uma-server's guard</td></tr>
-        <tr><td class="id">AP6</td><td><b>Nothing private in git:</b> names, art, boards and imports read at run time; the private-content check covers <code>apps/</code></td></tr>
-        <tr><td class="id">AP7</td><td><b>Deploys on push to main</b> when <code>apps/</code> or its packages change, keyless, health checked against the commit</td></tr>
-        <tr><td class="id">AP8</td><td><b>The pieces</b>, named <code>platform</code> per IN4, in project <code>uma-rpg</code>, labelled <code>app=platform</code></td></tr>
-        <tr><td class="id">AP9</td><td><b>One private bucket</b>, <code>gs://uma-platform-content</code>, versioned; the runtime account administers only it</td></tr>
-        <tr><td class="id">AP10</td><td><b>No database:</b> generation preconditions are the revision check, versioning is the history</td></tr>
-        <tr><td class="id">AP11</td><td><b>Reads</b> master data like the games, and uma-quest's <code>traveler-keys/</code> read only: a deliberate exception to IN2</td></tr>
-        <tr><td class="id">AP12</td><td><b>Sign-in:</b> the bootstrap adds the authorized domain; you add the redirect URI and JavaScript origin</td></tr>
-        <tr><td class="id">AP13</td><td><b>Isolation is checked</b> with Policy Troubleshooter for both accounts</td></tr>
-        <tr><td class="id">AP14</td><td><b>RK1 moves the boards as they are</b>, every rule, rewritten in React with taps on a phone</td></tr>
-        <tr><td class="id">AP19</td><td><b>RK2 follows RK1:</b> Umas by outfit again, with the new ranking you describe</td></tr>
-        <tr><td class="id">AP20</td><td><b>CA1 moves uma-quest's Album as it is:</b> adult travelers and every Uma, copied at a recorded commit</td></tr>
-        <tr><td class="id">AP21</td><td><b>The stands are full size, but waist up</b> (512 px, like the originals; corrected by AP49)</td></tr>
-        <tr><td class="id">AP22</td><td><b>CA2 adds</b> chibi sprite sets, support card art, each adult set's inputs and its source-art release record</td></tr>
-        <tr><td class="id">AP41</td><td><b>Every Uma by name,</b> one list; the first tab</td></tr>
-        <tr><td class="id">AP43</td><td><b>The Album's code is copied from uma-quest;</b> its key pack read only at <code>/api/art/content/</code></td></tr>
-        <tr><td class="id">AP44</td><td><b>Names and titles come from master data</b></td></tr>
-        <tr><td class="id">AP45</td><td><b>Chibi sprites:</b> every action at its own timings, play, pause and steps</td></tr>
-        <tr><td class="id">AP46</td><td><b>Support cards:</b> her character's, SSR first, with their art</td></tr>
-        <tr><td class="id">AP47</td><td><b>Source art:</b> each adult set's release record; archives never unpacked</td></tr>
-        <tr><td class="id">AP48</td><td><b>The inputs:</b> portrait and chibis, the approved chibi sprite, the shared references counted</td></tr>
-        <tr><td class="id">AP49</td><td><b>Full body</b> (CA3): the 3D render, head to toe, as master data's <code>outfit-renders</code>, 768×1024 lossless, first on her page; the still only</td></tr>
-        <tr><td class="id">AP50</td><td><b>No game reads it:</b> older parsers skip the new family; uma-quest's adult travelers take it as an input</td></tr>
-        <tr><td class="id">AP73</td><td><b>CA4: an Uma's universe looks sit on her own page,</b> under her full-body render, universe by universe; never a sister's page; her tiles count them; no separate tab</td></tr>
-        <tr><td class="id">AP74</td><td><b>They live in the app's own bucket,</b> <code>art/universes/&lt;universe&gt;/</code>: an index and the approved PNGs, byte for byte, under hash names</td></tr>
-        <tr><td class="id">AP75</td><td><b><code>pnpm art:push</code></b> sends only a look the owner approved whose PNG still has the approved hash and size; it reads each upload back, writes the index last and never deletes</td></tr>
-        <tr><td class="id">AP76</td><td><b>The API:</b> <code>/api/art/universes</code> reads the indexes on each request; the PNGs come through the art pack route, owner only, hash-checked</td></tr>
-        <tr><td class="id">AP77</td><td><b>A look finds her Uma by name,</b> matched against master data's names, so authoring carries no game ids</td></tr>
-        <tr><td class="id">AP78</td><td><b>The published flag</b> is <code>approved/publication.json</code>, beside the manifest: published, changed, unpublished or refused, look by look</td></tr>
-        <tr><td class="id">AP79</td><td><b>The local galleries show it:</b> a Published badge beside each look's Approved, and a line under the header</td></tr>
-        <tr><td class="id">AP80</td><td><b>The Local Art Gallery's front page:</b> <code>pnpm art:gallery</code>, each universe with its approved and published counts; this machine only</td></tr>
-        <tr><td class="id">AP81</td><td><b>Who pushes:</b> ChatGPT after an approval, or Claude on the owner's word</td></tr>
-        <tr><td class="id">AP83</td><td><b><code>--only</code> changes only the named looks</b>: publish or withdraw those, leave every other look as the bucket has it (the pajamas swap)</td></tr>
-        <tr><td class="id">AP85</td><td><b>CA5: dialogue portraits as pieces,</b> each outfit's neutral crop and each expression's face plus a recipe; Farm Life's 54 pieces (17.4 MB) make 384 states</td></tr>
-        <tr><td class="id">AP86</td><td><b>The gate is the owner's approval record:</b> a piece goes only with the hash its approved states name; any problem sends nothing</td></tr>
-        <tr><td class="id">AP87</td><td><b><code>art:push &lt;universe&gt; --portraits</code></b> sends the approved collection (shared and each character's own), <code>--only</code> by character, reads it back, writes the recipe last, deletes nothing; looks untouched</td></tr>
-        <tr><td class="id">AP88</td><td><b>The recipe is for the games:</b> <code>/api/art/portraits/&lt;universe&gt;</code>, every piece, state and the blend rule</td></tr>
-        <tr><td class="id">AP89</td><td><b>The flag:</b> <code>dialogue-portraits/publication.json</code>, shown as a line in both galleries and on the front page</td></tr>
-        <tr><td class="id">AP92</td><td><b>Splash art is published with the looks, as its own kind</b>: <code>splash-art/manifest.json</code>, a "Splash art" section on her page, its own record and badges</td></tr>
-        <tr><td class="id">AP91</td><td><b>A character's own collection</b> (<code>characters/&lt;key&gt;/</code>, her active study) publishes like the shared ones: her looks, her crops and faces, her own flags and album badges</td></tr>
-        <tr><td class="id">AP90</td><td><b>Her page shows her pieces, never a composed state:</b> her crops, then her faces on a checkerboard</td></tr>
-        <tr><td class="id">AP84</td><td><b>A failed gcloud call stops the tool:</b> only "not found" is an answer, so a status run can't mistake no access for "nothing published"</td></tr>
-        <tr><td class="id">AP82</td><td><b>Local dev:</b> a push also fills <code>content/published/art/</code>, which the local app reads</td></tr>
-        <tr><td class="id">AP93</td><td><b>EA1: enemy looks get a sub-app of their own, Uma Enemy Art,</b> a tab per game with enemies (Uma Cyberpunk, Uma Quest), faction by faction; never an Uma's page</td></tr>
-        <tr><td class="id">AP94</td><td><b>They live in the app's own bucket,</b> <code>enemy-art/&lt;game&gt;/</code>: an index and the approved PNGs under hash names, read through the sub-app's own pack route; no new cloud resource</td></tr>
-        <tr><td class="id">AP95</td><td><b><code>art:push &lt;universe&gt; --enemies</code></b> sends only owner-approved looks with their approved hash, reads them back, writes the index last, deletes nothing; <code>--only</code> by id, faction or name</td></tr>
-        <tr><td class="id">AP96</td><td><b>Names stay out of git:</b> enemy names from the private manifest, faction titles and captions from the album's local words</td></tr>
-        <tr><td class="id">AP97</td><td><b>The flags:</b> <code>enemies/approved/publication.json</code>; the enemy album's badges and the front page name Uma Enemy Art</td></tr>
-        <tr><td class="id">AP98</td><td><b>Who pushes:</b> Claude, on the owner's word, naming the looks</td></tr>
-        <tr><td class="id">AP99</td><td><b>Each boss under her own name:</b> one group per enemy in her faction, her name as its title</td></tr>
-        <tr><td class="id">AP100</td><td><b>EA3:</b> the casual collection goes up in the same push, marked casual, first in her group, with its own flags</td></tr>
-        <tr><td class="id">AP102</td><td><b>Lieutenants in Uma Enemy Art:</b> in their faction after its bosses, under their own names, labelled Lieutenant (EA4)</td></tr>
-        <tr><td class="id">AP101</td><td><b>The pilot suits are the base of both enemy albums,</b> in each with the same picture; published once, labelled Base</td></tr>
-        <tr><td class="id">AP102</td><td><b>Scoped art pushes:</b> select the canon soul ID for each character's set.</td></tr>
-        <tr><td class="id">AP23</td><td><b>uma-quest's Album moves here</b> once CA1 is live: its session swaps <code>/album</code> for a link</td></tr>
-        <tr><td class="id">AP24</td><td><b>Later:</b> GA1–GA3 (Quest, Farm and Platform Art) and PB1 (Publish), as packets when you ask</td></tr>
-      </tbody>
-    </table></div>
-  </section>
-
-  <section class="card" id="steps">
-    <h2>Your steps</h2>
-    <ol class="steps">
-      <li><b>Done:</b> the go for the cloud.</li>
-      <li><b>Done:</b> two entries on the OAuth client in <a href="https://console.cloud.google.com/apis/credentials?project=uma-rpg">the console</a>: the redirect URI <code>https://uma-platform.web.app/__/auth/handler</code> and the origin <code>https://uma-platform.web.app</code>.</li>
-      <li><b>When each lands:</b> a look at Character Art on your phone.</li>
-    </ol>
-  </section>
 </main>
 </body>
 </html>

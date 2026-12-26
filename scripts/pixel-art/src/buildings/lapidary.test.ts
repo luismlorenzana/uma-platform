@@ -6,11 +6,11 @@ import { LAPIDARY } from './lapidary.ts'
 import baseline from './legacy-2.7.0.json'
 import { PLACES } from './places.ts'
 
-describe('H29 appended Lapidary', () => {
+describe('appended Lapidary', () => {
   it('preserves all forty published 2.7.0 frames, metadata and individual RGBA cutouts', () => {
     const { index, img } = savedAtlas('buildings')
-    // H38 appends the Rift; H113 eight workshops; H135 the Sanctum; H156 three collections places.
-    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // The Rift set appends the Rift; the trios set eight workshops; the sanctum set the Sanctum; the collections set three collections places.
+    // The farm set appends the Dorm and the shipping bin on a new row (288×480); the romance set adds two places to that row.
     expect(Object.keys(index.frames)).toHaveLength(58)
     expect(Object.keys(baseline.frames)).toHaveLength(40)
     for (const [id, old] of Object.entries(baseline.frames)) {

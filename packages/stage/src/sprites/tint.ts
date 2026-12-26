@@ -1,4 +1,4 @@
-// A sprite's tint from the scene's light (HD10; Q6): the sky and key light as a base, plus each live light within reach,
+// A sprite's tint from the scene's light: the sky and key light as a base, plus each live light within reach,
 // fading with distance. Computed per sprite on the CPU and set on her material, so a lantern warms whoever walks by.
 
 export interface TintLight { x: number; y: number; z: number; color: [number, number, number]; radius: number; strength: number }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bestStyles, bucketOf, emptyRankings, parseRankings, reconcileRankings, STYLES, type Bucket, type Strategy, type Uma } from './model.js'
 
-describe('RPG Classes v3 buckets (CV19)', () => {
+describe('RPG Classes v3 buckets', () => {
   it('covers all 15 nonempty combinations of best running styles', () => {
     const expected: Bucket[] = ['front', 'pace', 'front', 'late', 'front', 'pace-late', 'front', 'late-end', 'front', 'pace-late', 'front', 'late-end', 'front', 'pace-late', 'front']
     for (let mask = 1; mask < 16; mask++) {

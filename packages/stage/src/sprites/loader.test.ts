@@ -3,7 +3,7 @@ import { createReleaseClient } from '@luismlorenzana/uma-data'
 import { describe, expect, it } from 'vitest'
 import { loadSpriteSet } from './loader.js'
 
-describe('loading a sprite set (Q6)', () => {
+describe('loading a sprite set', () => {
   // A release in memory holding the synthetic set and its page's bytes (no network, no art).
   async function release() {
     const set = syntheticSpriteSet()

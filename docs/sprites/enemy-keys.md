@@ -1,10 +1,8 @@
 # Enemy keys: the format (v1)
 
-> **Legacy sprite format, introduced 2026-11-12 (uma-quest Q16 part A).** It records the three tiers from uma-quest's
-> [enemy art review](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/enemy-art-review.md) (EN1–EN13,
->) as a contract any game can read: the poses a tier has, the canvas, the anchors, a boss's layers, the checks,
-> the `enemies` roster and the `enemy-keys` family in master data's private release, and the tools that build and
-> publish them. It sits beside [format.md](format.md) (the Umas' sprite sets) and mirrors
+> **The enemy sprite format, introduced 2026-11-12.** It's a contract any game can read: the poses a tier has, the
+> canvas, the anchors, a boss's layers, the checks, the `enemies` roster and the `enemy-keys` family in master data's
+> private release, and the tools that build and publish them. It sits beside [format.md](format.md) (the Umas' sprite sets) and mirrors
 > [pipeline.md](pipeline.md) §3–§7. Visual page: [previews/enemy-keys.html](previews/enemy-keys.html).
 >
 > This page documents the legacy enemy sprite release. Its private `enemies` set uses opaque numeric IDs.
@@ -13,7 +11,7 @@
 
 ## The short answer
 
-- **Three tiers** (EN1): a **Regular** draws `battle`; a **Key** enemy `battle` and `action`; a **Boss** `battle`,
+- **Three tiers**: a **Regular** draws `battle`; a **Key** enemy `battle` and `action`; a **Boss** `battle`,
   `attack`, `skill` and `break`. Each may add one optional pose: `break` for a Regular or a Key, `phase` for a Boss.
 - **A key pose is one still**, not an animation: the game times every motion in code from the fight's cues (a
   breathe-bob, a lunge, a recoil, a sink). A Boss's battle pose also comes apart in **3–5 layers** that drift on their
@@ -39,7 +37,7 @@ set was generated (§8); the two agree when the art is drawn, and the key's own 
 
 ## 2. Tiers and poses
 
-| Tier | Required poses | Optional | Who she is in a fight (EN1, EN9) |
+| Tier | Required poses | Optional | Who she is in a fight |
 |---|---|---|---|
 | `regular` | `battle` | `break` | A random fight's foe, up to three on the field; her role in the pool (guard, skirmisher, caster) sets her stats |
 | `key` | `battle`, `action` | `break` | She escorts a boss and leads a regular group; a sub-boss or a captain |
@@ -56,7 +54,7 @@ an error.
 
 ## 3. The canvas
 
-| Tier | Canvas | Figure at display (EN3) | Envelope |
+| Tier | Canvas | Figure at display | Envelope |
 |---|---|---|---|
 | Regular | 512 × 768 | 112 px | — |
 | Key | 640 × 768 | about 140 px | — |
@@ -74,7 +72,7 @@ an error.
 **Display targets** are in each key's manifest (`display: { figure, envelope? }`), in pixels at uma-quest's 844 × 390
 reference stage: the figure's height from her foot to the top of her head, and for a Boss the envelope, the height her
 widest pose and layers may reach. The parser holds the figure to at most 300 and the envelope between the figure and
-300. A game scales the canvas so the figure matches its target (with linear filtering and mipmaps, EN4).
+300. A game scales the canvas so the figure matches its target (with linear filtering and mipmaps).
 
 ## 4. Anchors
 
@@ -128,8 +126,7 @@ alpha, round to 8 bits, and compare with the battle pose. Each pixel's **alpha**
 **colour weighted by alpha** within **1.5** levels of 255 (so a fully clear pixel's colour never counts, and a nearly
 clear one counts little). `recomposites(layers, pose)` is the reference; a layer moved by one pixel fails it.
 
-Check 6, the alpha bounds and where the anchors sit, is one of Part B's authoring checks (Q16 part B; Q39 keeps the script):
-it needs the drawn figure, so it belongs to drawing, not to packing.
+Check 6, the alpha bounds and where the anchors sit, is an authoring check: it needs the drawn figure, so it belongs to drawing, not to packing.
 
 ## 7. Masters, reviews and the pack
 
@@ -172,8 +169,7 @@ content/authoring/                              durable, gitignored, backed up (
 }
 ```
 
-**`reviews.json`** records the owner's two reviews (Q16 part B) for each revision, as the Uma sprites' gates do
-(CR20): the **key** review (her battle pose at display scale and enlarged) and the **set** review (every pose and the
+**`reviews.json`** records the owner's two reviews for each revision, as the Uma sprites' gates do: the **key** review (her battle pose at display scale and enlarged) and the **set** review (every pose and the
 boss's layers on the 844 × 390 stage mock beside the party). Each records the decision and the hash of every file it
 covered, so a changed file voids it:
 
@@ -241,11 +237,11 @@ the default for `--enemies-only`):
    border, each Boss's layers re-composited, every file of `latest` carried byte for byte, the sets changed only by
    `enemies` and the art index only by `sprites` and `enemyKeys`, and no enemy key of `latest` gone.
 5. **Move `latest`:** `pnpm release:publish -- --promote <version>`, then `pnpm release:check -- --channel latest`.
-6. **Log it:** a P-decision, and the packet's row in uma-quest.
+6. **Say so on the packet's issue:** the release version and the enemies now in `latest`.
 
 **Undo:** `pnpm release:publish -- --rollback <version>`. Nothing is ever deleted.
 
-**A dry run that publishes nothing** (how Q16 part A proved the path, and how Q39 can rehearse one):
+**A dry run that publishes nothing:**
 
 ```bash
 pnpm enemies:pack -- --fixture
@@ -260,27 +256,21 @@ pnpm enemies:pack
   over the real bucket, which is **only read**; `release:check -- --local` reads the folder first, then the bucket.
 - The last pack, without `--fixture`, leaves the local release with the roster only.
 
-**Q16 part A's dry run (2026-11-12):** on `latest` `60cdac99d8ae`, the plan `069b6dafef9a` carried all 3456 files
-byte for byte and added 10 (the set, a new art index, the test boss's 4 poses, 3 layers and manifest; 476 KB);
-`release:check` passed (1007 enemies with the test boss, her layers re-composited exactly, the sets changed only by
-`enemies`); the bucket gained nothing.
 
-## 11. Calls
+## 11. The rules
 
-| Id | Call |
-|---|---|
-| EK1 | Three tiers and their poses: Regular `battle` (+`break`), Key `battle`, `action` (+`break`), Boss `battle`, `attack`, `skill`, `break` (+`phase`); nothing else |
-| EK2 | One canvas per tier, shared by all of an enemy's poses: 512 × 768, 640 × 768, 768 × 768 (a Boss up to 1024 × 1024); a clear 8 px border |
-| EK3 | Facing right, drawn that way, never mirrored; effects never baked in; full colour, clean antialiasing |
-| EK4 | A Boss's battle pose in 3–5 layers, back to front, from `rear`, `behind`, `body`, `front`, `over`, each with a pivot, re-compositing to the pose to 8-bit rounding (alpha ±1, alpha-weighted colour ±1.5) |
-| EK5 | Anchors per pose: `foot` or `hover`, `hit`, `face`, and `cast` or `muzzle` where she attacks from; all on the canvas |
-| EK6 | Display targets in each key: figure 112 / ~140 / ~180, a Boss's envelope up to 300, at 844 × 390 |
-| EK7 | Masters are PNG in `content/authoring/enemies/keys/<id>/r<n>/`; the release is lossless WebP, checked to decode to the master's pixels |
-| EK8 | Two owner reviews per revision (key, set) with file hashes; the set approval is the go to pack and publish |
-| EK9 | The `enemies` set: every unit on the enemy boards, numeric opaque stable ids from 700001 in a private ledger, never reused |
-| EK10 | A unit's tier is the board group that casts her, cascading boss → Key enemies → Regular enemies; a key's own tier is the one it was drawn to |
-| EK11 | The `enemy-keys` family: one manifest an enemy and her images under `art/enemy-keys/`, listed in the art index's `enemyKeys` map |
-| EK12 | Both are additive in uma-data 1.6.0 (an optional set, an optional index key); older clients skip them |
-| EK13 | `pnpm enemies:pack`; `pnpm release:publish -- --enemies-only` (candidate by default) carries every other file of `latest` byte for byte; `--promote`; `release:check` reads them back |
-| EK14 | A dry run publishes into a local folder over the read-only bucket (`--local`), with the code-drawn test boss 799999 (`--fixture`) |
-| EK15 | No name, image or ranking of an enemy in git; a test keeps the boards' names out of the tools, uma-data and these docs |
+- Three tiers and their poses: Regular `battle` (+`break`), Key `battle`, `action` (+`break`), Boss `battle`, `attack`, `skill`, `break` (+`phase`); nothing else
+- One canvas per tier, shared by all of an enemy's poses: 512 × 768, 640 × 768, 768 × 768 (a Boss up to 1024 × 1024); a clear 8 px border
+- Facing right, drawn that way, never mirrored; effects never baked in; full colour, clean antialiasing
+- A Boss's battle pose in 3–5 layers, back to front, from `rear`, `behind`, `body`, `front`, `over`, each with a pivot, re-compositing to the pose to 8-bit rounding (alpha ±1, alpha-weighted colour ±1.5)
+- Anchors per pose: `foot` or `hover`, `hit`, `face`, and `cast` or `muzzle` where she attacks from; all on the canvas
+- Display targets in each key: figure 112 / ~140 / ~180, a Boss's envelope up to 300, at 844 × 390
+- Masters are PNG in `content/authoring/enemies/keys/<id>/r<n>/`; the release is lossless WebP, checked to decode to the master's pixels
+- Two owner reviews per revision (key, set) with file hashes; the set approval is the go to pack and publish
+- The `enemies` set: every unit on the enemy boards, numeric opaque stable ids from 700001 in a private ledger, never reused
+- A unit's tier is the board group that casts her, cascading boss → Key enemies → Regular enemies; a key's own tier is the one it was drawn to
+- The `enemy-keys` family: one manifest an enemy and her images under `art/enemy-keys/`, listed in the art index's `enemyKeys` map
+- Both are additive in uma-data 1.6.0 (an optional set, an optional index key); older clients skip them
+- `pnpm enemies:pack`; `pnpm release:publish -- --enemies-only` (candidate by default) carries every other file of `latest` byte for byte; `--promote`; `release:check` reads them back
+- A dry run publishes into a local folder over the read-only bucket (`--local`), with the code-drawn test boss 799999 (`--fixture`)
+- No name, image or ranking of an enemy in git; a test keeps the boards' names out of the tools, uma-data and these docs

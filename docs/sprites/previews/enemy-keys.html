@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Enemy Keys Format</title>
-<!-- The enemy-key format (docs/sprites/enemy-keys.md, EK1–EK15) on one page: the tiers and poses, the canvases and
+<!-- The enemy-key format (docs/sprites/enemy-keys.md) on one page: the tiers and poses, the canvases and
      anchors, a boss's layers, the checks, the enemies roster and its id ledger, the release family and the tools.
      Self-contained, uma-kit's tokens, light and dark. No enemy names and no character art: shapes and ids only. -->
 <style>
@@ -96,10 +96,9 @@
 <body>
 <main>
   <h1>Enemy keys: the format</h1>
-  <p>The legacy enemy sprite format from Uma Quest's enemy art review (EN1–EN13). The doc is
-    <a href="../enemy-keys.md">enemy-keys.md</a> (EK1–EK15), beside the Umas'
-    <a href="../format.md">format.md</a> and <a href="../pipeline.md">pipeline.md</a> (uma-quest
-    Q16 part A). Enemies appear by id only, and this page shows no character art: the figure below is the code-drawn
+  <p>The enemy sprite format. The doc is
+    <a href="../enemy-keys.md">enemy-keys.md</a>, beside the Umas'
+    <a href="../format.md">format.md</a> and <a href="../pipeline.md">pipeline.md</a>. Enemies appear by id only, and this page shows no character art: the figure below is the code-drawn
     test boss.</p>
   <nav>
     <a href="#tiers">Tiers and poses</a>
@@ -130,7 +129,7 @@
       <tr><td><span class="pill claude">key</span></td><td><code>battle</code> <code>action</code></td><td><code>break</code></td><td>640 × 768</td><td class="num">≈140 px</td><td>Escorts a boss, leads a regular group; a sub-boss or a captain</td></tr>
       <tr><td><span class="pill art">boss</span></td><td><code>battle</code> <code>attack</code> <code>skill</code> <code>break</code></td><td><code>phase</code></td><td>768 × 768, ≤ 1024²</td><td class="num">≈180 px, envelope ≤ 300</td><td>A dungeon's resident, her two Keys staggered before her</td></tr>
     </table></div>
-    <p class="note">Figures are heights at uma-quest's 844 × 390 reference stage (EN3). A pose name outside its tier's
+    <p class="note">Figures are heights at uma-quest's 844 × 390 reference stage. A pose name outside its tier's
       list is an error.</p>
   </section>
 
@@ -322,34 +321,27 @@ const img = await client.file(manifest, key!.poses.battle!.path)</pre>
       <div class="step"><b>4. Read back</b>like a game, against latest<code>pnpm release:check -- --channel candidate --against latest</code></div>
       <div class="step"><b>5. Promote</b>then read latest back<code>pnpm release:publish -- --promote &lt;version&gt;</code></div>
     </div>
-    <h3>The dry run (Q16 part A, 2026-11-12)</h3>
-    <div class="steps">
-      <div class="step dry"><b>Pack with the test boss</b>1006 units, 799999's 7 images, 16 KB<code>pnpm enemies:pack -- --fixture</code></div>
-      <div class="step dry"><b>Publish into a folder</b><code>069b6dafef9a</code> on <code>60cdac99d8ae</code>: 3456 carried, 10 added<code>--enemies-only --local &lt;dir&gt; --channel dry-run</code></div>
-      <div class="step dry"><b>Read it back</b>1007 enemies, the boss's layers re-composited exactly, Check passed<code>release:check -- --local &lt;dir&gt; --channel dry-run --against latest</code></div>
-      <div class="step dry"><b>Repack</b>the roster only; the bucket gained nothing<code>pnpm enemies:pack</code></div>
-    </div>
   </section>
 
   <section class="card" id="calls">
-    <h2>The calls</h2>
+    <h2>The rules</h2>
     <table>
-      <tr><th>Id</th><th>Call</th></tr>
-      <tr><td class="id">EK1</td><td>Three tiers and their poses: Regular <code>battle</code> (+<code>break</code>), Key <code>battle</code>, <code>action</code> (+<code>break</code>), Boss <code>battle</code>, <code>attack</code>, <code>skill</code>, <code>break</code> (+<code>phase</code>); nothing else</td></tr>
-      <tr><td class="id">EK2</td><td>One canvas per tier, shared by all of an enemy's poses: 512 × 768, 640 × 768, 768 × 768 (a boss up to 1024 × 1024); a clear 8 px border</td></tr>
-      <tr><td class="id">EK3</td><td>Facing right, never mirrored; effects never baked in; full colour, clean antialiasing</td></tr>
-      <tr><td class="id">EK4</td><td>A boss's battle pose in 3–5 layers (<code>rear</code>, <code>behind</code>, <code>body</code>, <code>front</code>, <code>over</code>), each with a pivot, re-compositing to the pose to 8-bit rounding</td></tr>
-      <tr><td class="id">EK5</td><td>Anchors per pose: <code>foot</code> or <code>hover</code>, <code>hit</code>, <code>face</code>, and <code>cast</code> or <code>muzzle</code>; all on the canvas</td></tr>
-      <tr><td class="id">EK6</td><td>Display targets in each key: figure 112 / ≈140 / ≈180, a boss's envelope up to 300, at 844 × 390</td></tr>
-      <tr><td class="id">EK7</td><td>Masters are PNG in <code>content/authoring/enemies/keys/</code>; the release is lossless WebP, checked to decode to the master's pixels</td></tr>
-      <tr><td class="id">EK8</td><td>Two owner reviews per revision (key, set) with file hashes; the set approval is the go</td></tr>
-      <tr><td class="id">EK9</td><td>The <code>enemies</code> set: every unit on the enemy boards, stable ids from 700001 in a private ledger, never reused</td></tr>
-      <tr><td class="id">EK10</td><td>A unit's tier is the board group that casts her, cascading boss → Key → Regular; a key's own tier is the one it was drawn to</td></tr>
-      <tr><td class="id">EK11</td><td>The <code>enemy-keys</code> family: one manifest an enemy and her images under <code>art/enemy-keys/</code>, in the art index's <code>enemyKeys</code> map</td></tr>
-      <tr><td class="id">EK12</td><td>Both additive in uma-data 1.6.0; older clients skip them</td></tr>
-      <tr><td class="id">EK13</td><td><code>enemies:pack</code>; <code>release:publish -- --enemies-only</code> (candidate by default) carries every other file byte for byte; <code>--promote</code>; <code>release:check</code> reads them back</td></tr>
-      <tr><td class="id">EK14</td><td>A dry run publishes into a local folder over the read-only bucket (<code>--local</code>), with the code-drawn test boss 799999 (<code>--fixture</code>)</td></tr>
-      <tr><td class="id">EK15</td><td>No enemy name, image or ranking in git; a test keeps the boards' names out of the tools, uma-data and these docs</td></tr>
+      <tr><th>The rule</th></tr>
+      <tr><td>Three tiers and their poses: Regular <code>battle</code> (+<code>break</code>), Key <code>battle</code>, <code>action</code> (+<code>break</code>), Boss <code>battle</code>, <code>attack</code>, <code>skill</code>, <code>break</code> (+<code>phase</code>); nothing else</td></tr>
+      <tr><td>One canvas per tier, shared by all of an enemy's poses: 512 × 768, 640 × 768, 768 × 768 (a boss up to 1024 × 1024); a clear 8 px border</td></tr>
+      <tr><td>Facing right, never mirrored; effects never baked in; full colour, clean antialiasing</td></tr>
+      <tr><td>A boss's battle pose in 3–5 layers (<code>rear</code>, <code>behind</code>, <code>body</code>, <code>front</code>, <code>over</code>), each with a pivot, re-compositing to the pose to 8-bit rounding</td></tr>
+      <tr><td>Anchors per pose: <code>foot</code> or <code>hover</code>, <code>hit</code>, <code>face</code>, and <code>cast</code> or <code>muzzle</code>; all on the canvas</td></tr>
+      <tr><td>Display targets in each key: figure 112 / ≈140 / ≈180, a boss's envelope up to 300, at 844 × 390</td></tr>
+      <tr><td>Masters are PNG in <code>content/authoring/enemies/keys/</code>; the release is lossless WebP, checked to decode to the master's pixels</td></tr>
+      <tr><td>Two owner reviews per revision (key, set) with file hashes; the set approval is the go</td></tr>
+      <tr><td>The <code>enemies</code> set: every unit on the enemy boards, stable ids from 700001 in a private ledger, never reused</td></tr>
+      <tr><td>A unit's tier is the board group that casts her, cascading boss → Key → Regular; a key's own tier is the one it was drawn to</td></tr>
+      <tr><td>The <code>enemy-keys</code> family: one manifest an enemy and her images under <code>art/enemy-keys/</code>, in the art index's <code>enemyKeys</code> map</td></tr>
+      <tr><td>Both additive in uma-data 1.6.0; older clients skip them</td></tr>
+      <tr><td><code>enemies:pack</code>; <code>release:publish -- --enemies-only</code> (candidate by default) carries every other file byte for byte; <code>--promote</code>; <code>release:check</code> reads them back</td></tr>
+      <tr><td>A dry run publishes into a local folder over the read-only bucket (<code>--local</code>), with the code-drawn test boss 799999 (<code>--fixture</code>)</td></tr>
+      <tr><td>No enemy name, image or ranking in git; a test keeps the boards' names out of the tools, uma-data and these docs</td></tr>
     </table>
   </section>
 </main>

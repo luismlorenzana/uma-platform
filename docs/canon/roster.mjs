@@ -1,5 +1,5 @@
 // Builds the single enemy roster, uma-canon/registers/roster.json: the 90 foe slots every book fills.
-// The shape and the assignments are Uma Cyberpunk's accepted edition register (read only), with "General" named Herald.
+// The shape and the assignments are Uma Cyberpunk's accepted enemy register (read only), with "General" named Herald.
 // Each slot holds no names: each book casts its own woman into it (its flesh). The Farm's and Quest's labels for each
 // people and each court's home are the canon's own, kept in the register and carried over on every rebuild.
 // Run: node docs/canon/roster.mjs
@@ -12,7 +12,7 @@ const cyber = JSON.parse(readFileSync(join(storyContent(), 'cyberpunk', 'book', 
 const file = join(canonFolder(), 'registers', 'roster.json')
 const before = JSON.parse(readFileSync(file, 'utf8'))
 
-/** The canon's labels for the other books, without Cyberpunk's (which the edition register gives). */
+/** The canon's labels for the other books, without Cyberpunk's (which its own register gives). */
 const others = ({ cyber: _, ...rest } = {}) => rest
 const fleshOf = (system, position) => others(before.slots.find((s) => s.system === system && s.position === position)?.flesh)
 const homeOf = (system) => others(before.courts.find((c) => c.system === system)?.home)

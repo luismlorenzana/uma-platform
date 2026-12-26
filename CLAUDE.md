@@ -9,7 +9,7 @@
   are the story lane's (`uma-story/AUTHORING.md`): ChatGPT writes and Uma Story Review accepts, on the story machine.
   Any other session here is a code session: it reads the story and never writes in it.
 - Claude drives the roadmap across the active repos (uma-platform, uma-farm, uma-quest, uma-cyberpunk, and the two
-  authoring repos). uma-rpg, uma-racer and uma-puzzle are dormant. Keep the roadmap and the ecosystem pages current when a
+  authoring repos). Keep the roadmap and the ecosystem pages current when a
   phase starts or ends.
 - The owner prefers **no open questions**: when a sensible default exists, decide with a recommendation and write it
   into the doc it changes.
@@ -65,13 +65,12 @@ it:
 - **The story.** The three books and the golden default stories live in the private sibling `uma-story` folder (not git) and its one cloud copy, `gs://uma-platform-content/uma-story/`. `node tools/story-viewer/sync.mjs pull` before work (it makes the folder if it's missing), `push` after a change ([how](tools/story-viewer/README.md)). Read it in the story viewer: `node tools/story-viewer/serve.mjs`, then http://127.0.0.1:4329; signed in anywhere, https://uma-platform.web.app/story. No story text in this repo, an issue or a pull request.
 - **The two-party release:** the games' work, tracked in each game's issues, in the roadmap's order. This repo helps
   with packages and master data when a game asks.
-- **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md) (AP1–AP24): one signed-in
-  site in the `uma-rpg` project. Live: Uma Character Art, Uma Enemy Art, the storage report, and Uma Story
-  (parked). Claude owns the app and Uma Studio.
-- **The roster feed:** `pnpm roster:pull` refreshes the canon roster and release bindings for Story and Art Authoring
+- **The Uma Platform app:** [docs/platform-app/README.md](docs/platform-app/README.md): one signed-in
+  site in the `uma-rpg` project: Uma Character Art, Uma Enemy Art, Uma Story, Uma Canon, Look and the storage report. Claude owns the app and Uma Studio.
+- **The roster feed:** `pnpm roster:pull` refreshes the canon roster and the albums' groups for Story and Art Authoring
   ([neutral roster](docs/platform-app/neutral-roster.md)). The tiers, parties and enemy picks are decided outside this repo.
-- **One roster:** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file
-  (AP164–AP167). The art repo's roster check refuses a path that says so.
+- **One roster:** the 200 Heroines are the five canon groups, filed by stable soul ID. None is a boss, lieutenant, "guest cast", Human, Elf, Devil or Angel, in any folder, album, flag or file.
+  The art repo's roster check refuses a path that says so.
 - **Character Art:** ChatGPT's, in the sibling `uma-art-authoring` checkout ([art authoring](docs/ecosystem/art-authoring.md)).
   Approved work lives in `../uma-art-authoring/content/<game>/roster/actors/<actor-id>/`. Review it in the
   [local gallery](http://127.0.0.1:4323/); validate with `pnpm -C ../uma-art-authoring albums --check`. Publish only on the
@@ -81,10 +80,10 @@ it:
 - **Enemy Art:** the ranked enemy board is `../uma-art-authoring/content/<game>/enemies/`, published under
   `enemy-art/<game>/<category>/`. It holds the 90 ranked enemies and never a Heroine. For Cyberpunk, follow the
   [Cyberpunk guide](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/uma-cyberpunk.md).
-- **Uma sprites:** [docs/sprites/format.md](docs/sprites/format.md) and [pipeline.md](docs/sprites/pipeline.md) (CR1–CR34).
+- **Uma sprites:** [docs/sprites/format.md](docs/sprites/format.md) and [pipeline.md](docs/sprites/pipeline.md).
   They derive from original art, so they're private: `content/authoring/sprites/` and master data's private release only,
   never git or uma-art. Props, bubbles, kits and foes are original and go to uma-art.
-- **Uma Story:** [docs/platform-app/story.md](docs/platform-app/story.md) (US5): the story viewer, local at 4329 and hosted at
+- **Uma Story:** [docs/platform-app/story.md](docs/platform-app/story.md): the story viewer, local at 4329 and hosted at
   `/story`, over the story's home; verdicts left in either travel in its `reviews.json`.
 - **There's no decision log.** A call goes into the doc it changes: the canon in uma-canon, shared rules in this repo's
   docs, a game's design in its own docs. Code and tests cite those docs, never record ids; the commit says what changed
@@ -97,7 +96,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
 - **Release packages:** a changeset with the change; on `main`, `pnpm version-packages`, commit and push; the release
   workflow publishes. Then tell the games' sessions to pin it, or pin a game yourself (the "Both apps" flow).
 - **Publish master data** with `pnpm release:publish`: `--channel candidate` first, read it back with the client, then
-  `latest`. Sprites publish sprite-only (UA5), and only sets whose `reviews.json` approval matches their current hashes.
+  `latest`. Sprites publish sprite-only, and only sets whose `reviews.json` approval matches their current hashes.
   The owner's set approval is the go.
 - **Back up** `content/authoring/` with `pnpm sprites:backup` to `gs://uma-platform-authoring` (it runs on Windows too). It
   leaves out `character-universes/`, `character-art/`, `character-art-trials/` and `splash-art/`, which the owner keeps on
@@ -106,7 +105,7 @@ The owner gave every session full autonomy to commit, publish and deploy (2026-1
   (`pnpm art:draw`) and the HD-2D kits in `scripts/kit-art` (`pnpm art:kit-farm`), with their tests and every earlier
   frame byte-identical; a changeset, `pnpm version-packages`, push; the release workflow publishes uma-art. The art tools
   (pipelines, exporters, checks, templates) are Claude's too.
-- **Write packets ahead,** work them in order, flag each done and log its P-decision. Merge your own pull requests;
+- **Write packets ahead,** as issues, and work them in order. Merge your own pull requests;
   review ChatGPT's with must-fixes only (a broken rule, original-game content, a failing check, a real bug), and take a
   ChatGPT code packet that blocks a release.
 - **Read and change sibling repos** (`~/workspace/uma-quest`, `uma-farm`, `uma-cyberpunk`, `uma-art-authoring`) for a step a packet or a "Both apps" request names, following that repo's CLAUDE.md. The games land

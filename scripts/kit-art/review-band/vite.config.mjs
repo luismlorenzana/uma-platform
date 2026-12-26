@@ -1,4 +1,4 @@
-// The sample band's capture page (KF13): BandStage renders the real kit-farm; each capture is POSTed back here and
+// The sample band's capture page: BandStage renders the real kit-farm; each capture is POSTed back here and
 // written into assets/authored/kit-farm/review/. Local only (`pnpm --filter @uma-platform/kit-art review:band`).
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'

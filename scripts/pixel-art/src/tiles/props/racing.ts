@@ -1,4 +1,4 @@
-// A01: original racecourse furniture; tall props stand in the bottom cell and rise one tile above it.
+// Original racecourse furniture; tall props stand in the bottom cell and rise one tile above it.
 import { Mask } from '../../shape.ts'
 import type { Sprite } from '../../sprite.ts'
 import { add, box, stroke } from './kit.ts'

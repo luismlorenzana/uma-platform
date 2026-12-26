@@ -22,7 +22,7 @@ function atlasPixels(): Buffer {
   }
   return px
 }
-describe('H27 append-only armor contract', () => {
+describe('append-only armor contract', () => {
   it('freezes every published 2.0.0 frame and all first-26-row pixel bytes', () => {
     const px = atlasPixels(), index = JSON.parse(readFileSync(new URL('../../../../packages/art/gear/atlas.json', import.meta.url), 'utf8')) as { frames: Record<string, unknown> }
     expect(sha(JSON.stringify(Object.entries(index.frames).slice(0, 260)))).toBe(baseline.frames)

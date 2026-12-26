@@ -1,4 +1,4 @@
-// The occluder fade and fit-to-width (uma-platform ST3; uma-farm F11's stage request). At the 35° pitch a roof hides
+// The occluder fade and fit-to-width. At the 35° pitch a roof hides
 // about four tiles of ground behind it, so a building or blocking prop that covers a target (a figure, a marker of a kind
 // the game names, a bubble's anchor) fades while it covers it. Coverage is read on the camera's own plane (x across, u
 // up), where the camera's pan only shifts everything alike, so it needs no camera. And a farm wider than a 2× phone
@@ -26,9 +26,9 @@ export interface FadeOptions {
 }
 export const FADE_DEFAULTS: Required<FadeOptions> = { opacity: 0.35, markers: ['slot', 'gate', 'lot'], ms: 150 }
 
-/** A figure as the fade's figure test sees her (ST4): her id, the tile she's on and whether she's walking. */
+/** A figure as the fade's figure test sees her: her id, the tile she's on and whether she's walking. */
 export interface FadeFigure { id: string; tile: Tile; moving: boolean }
-/** Which figures count for the fade (ST4): these ids, or any test. Every figure counts until a game says otherwise. */
+/** Which figures count for the fade: these ids, or any test. Every figure counts until a game says otherwise. */
 export type FadeFigures = readonly string[] | ((figure: FadeFigure) => boolean)
 /** The test a `FadeFigures` stands for. */
 export function figureFilter(which: FadeFigures): (figure: FadeFigure) => boolean {

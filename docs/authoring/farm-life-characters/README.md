@@ -80,7 +80,7 @@ Cropping, measured alignment, mask construction, compositing and review-sheet as
 
 **Review cadence:** default to image-only design iterations. Save the image, exact prompt and minimal provenance, then show the image. Wait for the owner's request to add it to the album before preparing its outfit-expression derivatives or updating the gallery, unless the owner explicitly authorized those steps already. Broad outfit-authoring permission does not require a new review website for every revision. Reuse the existing gallery when inclusion is requested. See [workflow §4](workflow.md#4-author-the-remaining-full-body-wardrobe) for partial approvals and variant selection.
 
-This packet ends at a verified, reviewed **local** collection and a handoff. **The owner assigned current publishing to a separate Claude session. Do not publish, refresh publication flags, deploy or change cloud resources as part of this authoring task.** Preserve the publication markers when regenerating galleries and leave the generated publication files to the publishing tools. Later publishing follows [CA4/CA5](../../platform-app/README.md); it is a separate coordinated action, not an implied last step here.
+This packet ends at a verified, reviewed **local** collection and a handoff. **The owner assigned current publishing to a separate Claude session. Do not publish, refresh publication flags, deploy or change cloud resources as part of this authoring task.** Preserve the publication markers when regenerating galleries and leave the generated publication files to the publishing tools. Later publishing follows [the platform app's rules](../../platform-app/README.md#uma-character-art); it is a separate coordinated action, not an implied last step here.
 
 ## Album pages
 

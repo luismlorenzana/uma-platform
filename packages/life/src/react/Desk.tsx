@@ -15,7 +15,7 @@ export const deskNews = ({ words, state }: Life): string | undefined => {
   return last && last.day === state.day - 1 ? words.desk?.matters[last.matter % words.desk.matters.length]?.does[last.choice].later : undefined
 }
 
-/** The Mayor's day job, in one card (LF28). Neither answer is wrong. */
+/** The Mayor's day job, in one card. Neither answer is wrong. */
 export function Desk({ it }: { it: Life }) {
   const { act, go, trouble } = it, state = it.state!, moment = useMoments(), desk = it.words.desk!
   const [n] = useState(() => (state.desk?.day === state.day ? state.desk.matter : matterOn(it) ?? 0)), matter = desk.matters[n % desk.matters.length]!, done = state.desk?.day === state.day ? state.desk.choice : undefined

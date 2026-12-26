@@ -1,4 +1,4 @@
-// ST4's options on the band stage itself, headless: three.js builds the farm as usual, but the renderer is a stub (no
+// The options on the band stage itself, headless: three.js builds the farm as usual, but the renderer is a stub (no
 // WebGL in Node) and standees draw on a canvas that ignores every call. Each option has its block; with none passed, the
 // stage behaves as 0.3.0 did.
 import { Texture } from 'three'
@@ -60,7 +60,7 @@ function front(from: number): FarmDesign {
 }
 
 describe('1. which figures count for the fade', () => {
-  // Behind the Sawmill (x 3–5, z 4–5): its roof hides her, so it fades while she counts (ST3).
+  // Behind the Sawmill (x 3–5, z 4–5): its roof hides her, so it fades while she counts.
   const behind = () => { const s = stage({ fade: true }); s.setFadeMarkers([]); s.addFigure(figure('miller', 4, 2)); return s }
 
   it('fades the roof over a figure that counts: every figure, until a game says otherwise', () => {
@@ -224,7 +224,7 @@ describe('4. coming to rest', () => {
   })
 })
 
-describe('6. a one-off action on a figure (ST6)', () => {
+describe('6. a one-off action on a figure', () => {
   /** A stand-in set with a three-frame `nod`, 100 ms a frame. */
   const withNod = () => {
     const src = standInSet(0), idle = src.set.actions.idle!.frames[0]!

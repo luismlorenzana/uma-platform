@@ -1,4 +1,4 @@
-// ST3 (uma-farm F11's stage request): the occluder fade and fit-to-width.
+// The occluder fade and fit-to-width.
 import { BufferGeometry, Mesh, Texture } from 'three'
 import { describe, expect, it } from 'vitest'
 import { buildWorld, buildWorldParts } from '../world/build.js'
@@ -14,7 +14,7 @@ const occluders = farmOccluders(world, kit)
 const marker = (id: string) => { const m = SAMPLE_FARM.markers.find((x) => x.id === id)!; return markerTarget(m, world.grid.level(m.x, m.z)) }
 const figure = (x: number, z: number) => figureTarget({ x, y: 1, z }, 112, 200, { x, y: 1 + 2.15, z })
 
-describe('the occluder fade (ST3)', () => {
+describe('the occluder fade', () => {
   it('is off unless asked, at 0.35 over 150 ms for slots, gates and lots', () => {
     expect(FADE_DEFAULTS).toEqual({ opacity: 0.35, markers: ['slot', 'gate', 'lot'], ms: 150 })
   })
@@ -73,7 +73,7 @@ describe('the occluder fade (ST3)', () => {
   })
 })
 
-describe('fit-to-width (ST3)', () => {
+describe('fit-to-width', () => {
   it('scales a 9-tile farm down to a 2× phone, never up', () => {
     expect(fitScale(750, 9)).toBeCloseTo(750 / 1152)
     expect(fitScale(828, 9)).toBeCloseTo(0.71875)

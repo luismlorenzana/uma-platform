@@ -1,12 +1,7 @@
 # Uma sprites: the format (v1)
 
-> **Status: 2026-11-07, the format every Uma sprite set is drawn, checked and published to.** It is ChatGPT's
-> experimental work as built, written down as the rule: H168's baseline in uma-rpg, the five-Uma batch and art set
-> version 2, all private in `content/`. It replaces uma-rpg's
-> [animation-spec.md](https://github.com/luismlorenzana/uma-rpg/blob/main/docs/design/sprites/animation-spec.md)
-> wherever the two differ (§14 lists each change), and it adds what uma-quest's planned work still needs: the field
-> facings, `weary`, the emotes and the rival add-on. How a set moves from the roster to a release is
-> [pipeline.md](pipeline.md). Visual page: [previews/pipeline.html](previews/pipeline.html).
+> **Status: 2026-11-07, the format every Uma sprite set is drawn, checked and published to.** How a set moves from the
+> roster to a release is [pipeline.md](pipeline.md). Visual page: [previews/pipeline.html](previews/pipeline.html).
 >
 > No names appear here: outfits are named by their stable ids, and names come from master data at run time.
 
@@ -33,8 +28,7 @@ owner approves it in the Studio ([pipeline.md](pipeline.md) §4).
 - **Standing height:** about 208 px, ears and shoes included. A wide fallen pose may be scaled down to fit inside
   248 px. Standing poses keep the key frame's scale.
 - **On the iPhone (DPR 3), one texel is one device pixel.** A cell draws at 85⅓ pt and a standing Uma at about 69 pt.
-  The game never scales a sprite by a fraction. Depth comes from the scene's depth of field, not from shrinking sprites
-  (uma-rpg HD4).
+  The game never scales a sprite by a fraction. Depth comes from the scene's depth of field, not from shrinking sprites.
 
 ## 3. Facings
 
@@ -51,7 +45,7 @@ the fight stance. The field's left is a relaxed walk drawn to match the left tur
 matches the right one. The owner played uma-quest's test room on 2026-11-08, saw the battle walk standing in for left,
 and asked for this.
 
-**Nothing is ever mirrored** (uma-rpg SA3, uma-quest DN25). Ornaments, parts and bows sit on one side, so every facing
+**Nothing is ever mirrored**. Ornaments, parts and bows sit on one side, so every facing
 is drawn. The four turnaround stills (front, back, left, right) are the reference for every facing, and they also serve
 as the field's standing poses.
 
@@ -77,7 +71,7 @@ A body frame never contains a held item, a shadow, a floor, a glow or an effect.
   **face box** (both eyes and the mouth) in texels.
 - **Face-only lock.** On a **locked** frame, the pixels inside the face box are the key's exactly, at the frame's
   `headOffset`. Hair, ears and ornaments outside it keep that pose's own drawing. This replaces the whole-head lock of
-  uma-rpg SA5/SA6: stamping the whole head doubled a veil, and hands and hair need the head box's margins.
+  Stamping the whole head doubled a veil, and hands and hair need the head box's margins.
 - **Locked frames in the battle set:** `idle`, `run`, `walk`, `cast`, `guard`, `thrust` and `shoot`, 35 frames, plus
   `weary`'s 4. Every other frame is **free** and keeps its own drawn face. The game never stamps a patch on a free frame.
 - **Seven patches,** each a full copy of the face box drawn on the key's face, with its own alignment:
@@ -93,7 +87,7 @@ A body frame never contains a held item, a shadow, a floor, a glow or an effect.
 | `shout` | Eyes wide, mouth open | Limit Break (when it ends locked) |
 | `weary` | Heavy lids, mouth slack | `weary` idle (new) |
 
-- **The game runs the blinks** (uma-rpg SA8): every 2.4–5 s at random, half for 60 ms, closed for 100 ms, half for
+- **The game runs the blinks**: every 2.4–5 s at random, half for 60 ms, closed for 100 ms, half for
   60 ms, one blink in seven doubled. Blinks show only on locked frames with no other patch, in the battle facing.
 - **The face definition of art set version 2 is the bar:** shaped lids and lashes, distinct whites, shaded irises,
   darker pupils and their own highlights, and mouths drawn as clear curves.
@@ -121,7 +115,7 @@ Every frame in the atlas has the fields below. Positions are in texels inside th
 | `handOcclusion` {x, y, w, h} | Frames with a grip | The 14 × 14 hand crop (layer 6) |
 | `view` | Turnaround stills | `front`, `back`, `left` or `right` |
 
-**Events,** frame indices from 0 (uma-rpg SA10):
+**Events,** frame indices from 0:
 - `impact`: the frame her hit lands, where the game shows the impact and the damage number;
 - `release`: the frame an arrow, spell or Limit Break leaves her;
 - `hold` [from, to]: frames the game loops while it waits (a spell charging, a guard held, lying down, a pose held);
@@ -170,7 +164,7 @@ records every reuse.
   uma-quest does.
 - Contact frames land on row 240. Run flight phases are `air`. A facing's standing height matches its turnaround still
   within 4 px (check 13).
-- Dash in a dungeon (uma-quest DN26) plays `run-*`. Followers in single file (DN24) use the same actions.
+- Dash in a dungeon plays `run-*`. Followers in single file use the same actions.
 
 ### 7.3 `weary`: new, 4 frames
 
@@ -179,7 +173,7 @@ records every reuse.
 | `weary` | 4 | 260 · 220 · 260 · 220 | Loop | Locked, the `weary` patch | `back`, lowered |
 
 This is the battle idle at low HP: shoulders down, slower breathing, the weapon lowered. uma-quest carries HP between
-fights (DN12), so a hurt party starts its next fight weary. It was uma-rpg's "later" item (§6.3 there).
+fights, so a hurt party starts its next fight weary. It was uma-rpg's "later" item (§6.3 there).
 
 ### 7.4 Emotes: new, 6 actions, 16 frames, front facing
 
@@ -192,7 +186,7 @@ fights (DN12), so a hurt party starts its next fight weary. It was uma-rpg's "la
 | `angry` | 2 | 120 · 400 | Once | `hold` [1, 1] | Fists, a stamp |
 | `wave` | 4 | 120 · 120 · 120 · 120 | Loop | — | Hello, goodbye |
 
-- **The front facing only.** A scene turns a speaker to the camera before she emotes (uma-quest CM17's camera beats).
+- **The front facing only.** A scene turns a speaker to the camera before she emotes.
 - **Bubbles are uma-art** and drawn by the game over her head: `!`, `?`, `…`, `♪`, a sweat drop, anger, a heart and
   `zzz`.
 - **Cheering is `victory`.** Talking needs no art: the text box's portrait shows who speaks, and the game adds a small
@@ -208,7 +202,7 @@ still; standing in the field, she shows the turnaround still for her facing.
 
 ### 7.6 The rival add-on: about 25 frames, facing right
 
-For a traveler who appears as a chapter boss (uma-quest CM27): a rival stands on the foes' side, so she faces right.
+For a traveler who appears as a chapter boss: a rival stands on the foes' side, so she faces right.
 
 | Action | Frames | Note |
 |---|---|---|
@@ -238,7 +232,7 @@ add-on (uma-quest's Phase 4 may revise this). It's drawn only for travelers a wr
 
 Every set starts with its **identity sheet**: the key frame (battle idle 0), the four turnaround stills and the
 identity checklist. The owner approves it (the key gate) before anything else is drawn, and everything after is drawn
-against it (uma-rpg SA18).
+against it.
 
 **The identity checklist** (`identity.md` in the revision) names:
 - her ears, with any covers or ornaments, and which ear;
@@ -268,7 +262,7 @@ Held items are original prop art, so they're uma-art (in git, ChatGPT's), shared
 | Fire, Blizzard, Thunder, Light and Dark Tomes | `cast` | Closed and open, one per element's colours |
 
 - **One look per kind** in v1. Grades show in menus, not in her hand.
-- UA8 delivers the 16 held textures in uma-art 2.22.0, with `grip`, `angle0`, `scale` and the drawn bow’s `nock`; eight 64px bubbles carry their tail-tip anchors. The six placeholders remain in `content/authoring/sprites/shared/` as history.
+- uma-art has the 16 held textures since 2.22.0, with `grip`, `angle0`, `scale` and the drawn bow’s `nock`; eight 64px bubbles carry their tail-tip anchors. The six placeholders remain in `content/authoring/sprites/shared/` as history.
 - Weapons map their source grip to the frame’s `grip` at its angle. Tomes use `off` where present (otherwise `grip`), upright at 0.55 scale. The drawn bow maps its grip/nock pair to both hands without a reflection; its cross-string direction stretches to the hand separation. Redraw only the original hand crop over a front item.
 - A katana's iai draw and an axe's overhead (uma-rpg §6.3) wait for a playtest that asks for them.
 
@@ -276,7 +270,7 @@ Held items are original prop art, so they're uma-art (in git, ChatGPT's), shared
 
 - **Full colour,** drawn from the outfit's own master-data art, which is her identity. Party Dash and other games are
   style guides only; their frames are never copied.
-- **Light from the top front-left,** with moderate shading, so a lit scene can tint her (uma-rpg HD10).
+- **Light from the top front-left,** with moderate shading, so a lit scene can tint her.
 - **Clean antialiased edges** into transparency. There is no haze far from the silhouette, no glow, no shadow and no
   floor.
 - **Proportions follow the key frame:** about three heads tall without the ears, at the standing height of §2.
@@ -302,9 +296,6 @@ They run on every revision, and a failure means a fix or a redraw. The report is
 | 12 | **Approved frames are kept:** a new revision's frames for already approved actions match them byte for byte |
 | 13 | **Facings agree:** each field facing's standing height matches its turnaround still within 4 px |
 | 14 | **Repeat:** a second export of the revision is byte for byte the same |
-
-Checks 1–9 and 14 are what ChatGPT's `verify.cjs` runs today. Checks 10–13 are new and come with UA2; 10 and 11 were
-run once by hand on batch 1.
 
 ## 12. The authoring atlas
 
@@ -332,12 +323,11 @@ One `atlas.json` per revision, the format version 1 that ChatGPT's sets already 
 ```
 
 **Two additions to today's files:** `revision` and `profile`. An atlas keeps no name: names come from master data.
-Today's atlases carry one, and the move into revisions (UA1) drops it.
+Today's atlases carry one, and the move into revisions drops it.
 
 ## 13. The release family
 
-Published sets travel in master data's private release as the art family **`outfit-sprites`**, keyed by outfit id
-(packets UA4 and UA5):
+Published sets travel in master data's private release as the art family **`outfit-sprites`**, keyed by outfit id:
 - **One sprite set file a published outfit** (`files/art/outfit-sprites/<outfitId>.<hash16>.json`). It holds the atlas above,
   with each frame's `file` replaced by `{ page, x, y, w, h, dx, dy }`: its trimmed rectangle on a page, and the trim's
   offset inside the 256 cell. It also lists its pages and the revision.
@@ -348,7 +338,7 @@ Published sets travel in master data's private release as the art family **`outf
 - **Only approved revisions are published.** A published sprite set file never changes; a newer revision is a new file
   in a newer release.
 
-**How `pnpm sprites:pack` builds it (UA5):**
+**How `pnpm sprites:pack` builds it:**
 - **Trim:** each frame and face patch is cut to the rectangle of every pixel with any alpha, so the antialiased edge
   outside the opaque `bounds` is kept. `bounds` stays as the opaque rectangle (alpha ≥ 128); a turnaround still with
   none recorded gets it from its pixels, and `air` defaults to false.
@@ -376,47 +366,24 @@ the error sits in faint grain and in fully transparent pixels, which never draw.
 traveler, 7.2 MB for batch 1, ~145 MB for all 100. The 12 left-walk frames add about a tenth: ~1.6 MB a traveler,
 ~160 MB for all 100, still well under the 3 MB line. A set loads only while its Uma is on screen.
 
-## 14. What changed from uma-rpg's animation spec
 
-| uma-rpg call | Here |
-|---|---|
-| SA1 (two Umas for the sample) | Done. The batch-1 five replaced 100701, whose outfit is tiered F |
-| SA2 (a 64 × 64 cell, ground 60) | **Replaced:** a 256 working texture, 64 logical, foot (128, 240) (§2) |
-| SA3 (one facing, never mirrored) | Kept, and extended to four drawn facings (§3) |
-| SA4 (six layers) | Kept, plus the hand crop as layer 6 (§4) |
-| SA5, SA6 (face-only patches, a whole-head lock with 6 px of tolerance) | **Replaced:** the face-only lock, exact inside the face box (§5) |
-| SA7, SA8 (six patches, game blinks) | Kept, plus `weary` (§5) |
-| SA9, SA10 (anchors, events) | Kept, plus `bounds`, `handOcclusion` and `view` (§6) |
-| SA11, SA12 (twelve fight actions, `walk`, `turnaround`) | Kept, as the battle set (§7.1) |
-| SA13 (melee runs in and hops back) | Kept; it's the game's side |
-| SA14 (weapons on their own layer) | Kept: ten kinds in uma-art (§9) |
-| SA15 (32 colours, binary alpha) | **Replaced:** full colour, clean antialiasing (§10), per the owner's revision of 2026-11-06 |
-| SA16 (no normal maps) | Kept |
-| SA17 (ten checks) | **Replaced:** fourteen checks (§11) |
-| SA18–SA20 (review, viewer, findings) | Moved into the pipeline: two gates, the Studio, and each batch's README |
-| SA21 (a 35-frame production minimum) | **Dropped:** every traveler gets the full profile; the five sets show it's affordable |
-| SA22 (all in `content/review/sprite-baseline/`) | **Replaced:** durable sets in `content/authoring/sprites/` ([pipeline.md](pipeline.md) §3) |
-| SA23 (reduced motion) | Kept; it's the game's side |
+## 14. The rules
 
-## 15. Calls
-
-| Id | Call |
-|---|---|
-| CR1 | A sprite set is one outfit's art at one revision. Three profiles say what it must have: traveler (130 frames, 118 before), townsfolk (45), rival add-on (≈25) |
-| CR2 | A 256 × 256 working texture, full colour, clean antialiased edges; logical cell 64; foot (128, 240); a clear border (replaces SA2 and SA15) |
-| CR3 | On the iPhone one texel is one device pixel: a cell is 85⅓ pt, a standing Uma about 69 pt; no fractional scaling |
-| CR4 | Five facings, all drawn: battle (three-quarter left, the fight stance), front, back, right (three-quarter right) and the field's left (as the left turnaround still); nothing is mirrored |
-| CR5 | Seven layers; the hand crop redraws her fist over the handle; the body holds no item, shadow, floor or glow |
-| CR6 | The face-only lock: locked frames match the key exactly inside the face box; hair and ornaments keep each pose's drawing (replaces SA5 and SA6) |
-| CR7 | Seven patches: the six of SA7 plus `weary`; the game runs blinks, in the battle facing only; other facings carry no patches in v1 |
-| CR8 | Per-frame fields as built, plus `bounds`, `handOcclusion` and `view`; events `impact`, `release`, `hold`, `repeat` |
-| CR9 | The battle set is the built 14 entries and 62 frames, with recorded reuse allowed |
-| CR10 | The field set: walk and run facing front, back, right and left, 48 frames (left added later); standing in the field uses the turnaround stills, left included |
-| CR11 | `weary`, a 4-frame low-HP idle with its patch, joins the traveler profile, because uma-quest carries HP between fights |
-| CR12 | Six front-facing emotes, 16 frames: `nod`, `surprise`, `laugh`, `sad`, `angry`, `wave`. Bubbles are uma-art, cheering is `victory`, and there's no talk patch |
-| CR13 | The rival add-on: her fight actions facing right (about 25 frames), only for travelers cast as bosses; escorts are bestiary foes, not Umas |
-| CR14 | Ten held-item kinds in uma-art, 128 px cells with a grip and an angle, one look per kind; the six placeholders stand in until then |
-| CR15 | Every set opens with its identity sheet (key, turnaround, checklist with each ornament's side per facing), approved before anything else is drawn |
-| CR16 | Fourteen automatic checks on every revision; 10 (specks), 11 (standing scale), 12 (approved frames kept) and 13 (facings agree) are new |
-| CR17 | The authoring atlas is today's format version 1, plus `revision` and `profile`, without names |
-| CR18 | The release family `outfit-sprites`: one sprite set file an outfit, trimmed frames packed on WebP pages, and a `sprites` map in the art index (a uma-data minor) |
+- A sprite set is one outfit's art at one revision. Three profiles say what it must have: traveler (130 frames, 118 before), townsfolk (45), rival add-on (≈25)
+- A 256 × 256 working texture, full colour, clean antialiased edges; logical cell 64; foot (128, 240); a clear border
+- On the iPhone one texel is one device pixel: a cell is 85⅓ pt, a standing Uma about 69 pt; no fractional scaling
+- Five facings, all drawn: battle (three-quarter left, the fight stance), front, back, right (three-quarter right) and the field's left (as the left turnaround still); nothing is mirrored
+- Seven layers; the hand crop redraws her fist over the handle; the body holds no item, shadow, floor or glow
+- The face-only lock: locked frames match the key exactly inside the face box; hair and ornaments keep each pose's drawing
+- Seven patches, `weary` among them; the game runs blinks, in the battle facing only; other facings carry no patches in v1
+- Per-frame fields as built, plus `bounds`, `handOcclusion` and `view`; events `impact`, `release`, `hold`, `repeat`
+- The battle set is the built 14 entries and 62 frames, with recorded reuse allowed
+- The field set: walk and run facing front, back, right and left, 48 frames (left added later); standing in the field uses the turnaround stills, left included
+- `weary`, a 4-frame low-HP idle with its patch, joins the traveler profile, for a game that carries HP between fights
+- Six front-facing emotes, 16 frames: `nod`, `surprise`, `laugh`, `sad`, `angry`, `wave`. Bubbles are uma-art, cheering is `victory`, and there's no talk patch
+- The rival add-on: her fight actions facing right (about 25 frames), only for travelers cast as bosses; escorts are bestiary foes, not Umas
+- Ten held-item kinds in uma-art, 128 px cells with a grip and an angle, one look per kind
+- Every set opens with its identity sheet (key, turnaround, checklist with each ornament's side per facing), approved before anything else is drawn
+- Fourteen automatic checks on every revision
+- The authoring atlas is format version 1, with `revision` and `profile` and without names
+- The release family `outfit-sprites`: one sprite set file an outfit, trimmed frames packed on WebP pages, and a `sprites` map in the art index (a uma-data minor)

@@ -10,14 +10,14 @@ const data = () => { const d = syntheticMasterData(); d.outfits = [...d.outfits,
 const files = (objects: ReadonlyMap<string, Uint8Array>): FileSource => ({ read: async (path) => objects.get(path) ?? null })
 const json = (value: unknown) => new TextEncoder().encode(JSON.stringify(value))
 
-describe('Character Art’s names (CA1)', () => {
+describe('Character Art’s names', () => {
   it('counts the release’s outfits', async () => {
     const release = await buildMemoryRelease(data())
     expect(await new ArtService(files(release.objects)).outfitCount()).toBe(2)
   })
 })
 
-describe('the universe looks (CA4)', () => {
+describe('the universe looks', () => {
   // The app's `art/` folder as a map; invented looks of an invented rider, never a picture.
   const store = (objects: ReadonlyMap<string, Uint8Array>) => ({
     read: async (path: string) => { const bytes = objects.get(path); return bytes ? { bytes, generation: '1' } : null },
@@ -128,7 +128,7 @@ describe('the universe looks (CA4)', () => {
   })
 })
 
-describe('the dialogue portraits as pieces (CA5)', () => {
+describe('the dialogue portraits as pieces', () => {
   // The app's `art/` folder as a map; an invented recipe for invented riders, never a picture.
   const store = (objects: ReadonlyMap<string, Uint8Array>) => ({
     read: async (path: string) => { const bytes = objects.get(path); return bytes ? { bytes, generation: '1' } : null },

@@ -1,4 +1,4 @@
-// Frame pacing and the frame-rate numbers (DN27, R17; Q4). Battery saver draws at most 30 frames a second; the recorder
+// Frame pacing and the frame-rate numbers. Battery saver draws at most 30 frames a second; the recorder
 // keeps every drawn frame's interval for the mean, the 1 % low, the slowest frame and a 10 s series. Pure, clock passed in.
 
 export const SAVER_FPS = 30
@@ -19,7 +19,7 @@ export class FramePacer {
 }
 
 /**
- * When a stage comes to rest (ST4): fed each frame whether anything still moves (the camera, a walk, a fade, the grade),
+ * When a stage comes to rest: fed each frame whether anything still moves (the camera, a walk, a fade, the grade),
  * it answers true once, on the first still frame after motion. A new stage counts as moving, so its first still frame
  * answers too. Idle loops (a sprite breathing, a blink) aren't motion: they never stop.
  */

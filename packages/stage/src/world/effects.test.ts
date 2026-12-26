@@ -1,4 +1,4 @@
-// ST5 (uma-cyberpunk's CY7): the post layer's bloom and tilt-shift, tunable at construction and live. Headless: the
+// The post layer's bloom and tilt-shift, tunable at construction and live. Headless: the
 // composer and its passes build without WebGL; only `render` needs it. With no options it's 0.4.0's layer exactly.
 import { OrthographicCamera, Scene, Vector2, type WebGLRenderer } from 'three'
 import { describe, expect, it } from 'vitest'
@@ -14,7 +14,7 @@ function make(options?: ConstructorParameters<typeof Effects>[3]) {
   return { fx, passes, bloom, h, v }
 }
 
-describe('the post layer (ST5)', () => {
+describe('the post layer', () => {
   it("is 0.4.0's with no options: the same passes, the same bloom, the same tilt-shift", () => {
     const { passes, bloom, h, v, fx } = make()
     expect(passes.map((p) => p.constructor.name)).toEqual(['RenderPass', 'UnrealBloomPass', 'ShaderPass', 'ShaderPass', 'OutputPass'])

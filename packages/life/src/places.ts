@@ -19,7 +19,7 @@ export interface Map { moves: Moves; areas: readonly Area[] }
 const s = (id: string, name: string, ...is: ('in' | 'work' | 'table')[]): Spot =>
   ({ id, name, ...(is.includes('in') && { indoors: true as const }), ...(is.includes('work') && { work: true as const }), ...(is.includes('table') && { table: true as const }) })
 
-/** On her channel, until the ship reaches her (LF29). */
+/** On her channel, until the ship reaches her. */
 export const CHANNEL = 'channel'
 export const SHIP = 'ship'
 /** Wherever the ship's put in today. */

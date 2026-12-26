@@ -1,4 +1,4 @@
-// Q16 part A: the `enemies` set and the `enemy-keys` family, additive (uma-data 1.6.0).
+// The `enemies` set and the `enemy-keys` family, additive (uma-data 1.6.0).
 import { describe, expect, it } from 'vitest'
 import { createReleaseClient } from './client.js'
 import { parseEnemyKey, type EnemyKey } from './enemy-keys.js'

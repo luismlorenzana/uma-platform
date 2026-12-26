@@ -40,7 +40,7 @@ jobs:
 
       - name: Run tests
         # One package at a time: parallel Vitest suites starve the two-core runner (the app's packages
-        # pushed scripts/pixel-art's heaviest test past its timeout, SH2).
+        # pushed scripts/pixel-art's heaviest test past its timeout).
         run: pnpm test:ci
 
       - name: Build packages

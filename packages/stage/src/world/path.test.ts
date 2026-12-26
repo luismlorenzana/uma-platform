@@ -1,4 +1,4 @@
-// ST2's walkers (uma-farm F57's ask 9, FR10): grid path-finding by the step rule, keeping to the farm's paths.
+// The walkers: grid path-finding by the step rule, keeping to the farm's paths.
 import { describe, expect, it } from 'vitest'
 import { farmGrid, gridOf } from '../formats/index.js'
 import { farmGeometry } from './farm.js'
@@ -9,7 +9,7 @@ import { standInFarmAtlas } from './standInFarmAtlas.js'
 const world = farmGeometry(SAMPLE_FARM, standInFarmAtlas())
 const gate = { x: 4, z: 24 }
 
-describe('walkers (F57 ask 9)', () => {
+describe('walkers', () => {
   it('finds a shortest legal way, start and end included', () => {
     const g = gridOf({ cells: ['.....', '.###.', '.....'] })
     const path = findPath(g, { x: 0, z: 1 }, { x: 4, z: 1 })!

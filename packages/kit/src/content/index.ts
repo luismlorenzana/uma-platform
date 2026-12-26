@@ -1,4 +1,4 @@
-// @luismlorenzana/uma-kit/content: master data and art through the game's API, and its private packs (uma-platform SE2).
+// @luismlorenzana/uma-kit/content: master data and art through the game's API, and its private packs.
 // uma-data loads on first use, never at import.
 export {
   ContentError, contentProblem, contentType, createContentClient, isHashNamed, packCacheKey, releaseCacheKey,

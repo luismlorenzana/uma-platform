@@ -58,14 +58,14 @@ export function checkUi(frames: readonly UiFrame[]): string[] {
 }
 
 export function packUi(frames: readonly UiFrame[]): { atlas: Img; index: Record<string, FrameIndex> } {
-  // Append below H11's 120×36 cutout and A02's row. Never repack a published row; the width stays 120 (H31's guard).
-  // H38 adds the front crests at y=52 and the achievements five across from y=68. H54's Paladin takes the free cell
+  // Append below the first UI set's 120×36 cutout and the racer-marks set's row. Never repack a published row; the width stays 120 (the battle-page set's guard).
+  // The Rift set adds the front crests at y=52 and the achievements five across from y=68. The Paladin set's Paladin takes the free cell
   // beside achievement/crossover at (24, 116): the class row is full at 120, and published frames never move.
-  // H127 fills two more cells beside the Paladin; the five beginners append in tree order on a new row at y=140.
-  // H141 appends the five 24px crests at y=164, then seven 16px marks at y=188 and the eighth at y=204.
-  // A05 appends one 16px currency and two 24px Yard pieces on a new row at y=220.
-  // F25 part A appends the farm's gold and five farm marks on a new row at y=244, and the four seasons at y=260.
-  // F55 appends the romance core's: the two small houses and the ring bench (24px) at y=276, the seven Hearts marks at
+  // The class set fills two more cells beside the Paladin; the five beginners append in tree order on a new row at y=140.
+  // The star set appends the five 24px crests at y=164, then seven 16px marks at y=188 and the eighth at y=204.
+  // The yard set appends one 16px currency and two 24px Yard pieces on a new row at y=220.
+  // The farm set appends the farm's gold and five farm marks on a new row at y=244, and the four seasons at y=260.
+  // The romance set appends the romance core's: the two small houses and the ring bench (24px) at y=276, the seven Hearts marks at
   // y=300, the five plays at y=316, and the 48px Memory frame at y=332.
   const atlas = new Img(120, 380), index: Record<string, FrameIndex> = {}
   const farmCell = (group: string, key: string) => group === 'currency' && key === 'gold' ? [0, 244]

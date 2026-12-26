@@ -8,7 +8,7 @@
 import { parseReleaseManifest, releasePaths } from '@luismlorenzana/uma-data'
 import { parseRemoteChannel, type ReleaseStorageClient } from './publish'
 
-/** The universes whose character art master data ships (uma-farm F75, F84). */
+/** The universes whose character art master data ships. */
 export const MASTER_DATA_UNIVERSES: readonly string[] = ['farm-life']
 
 /** A step's CLI under `src/`, its arguments, and what to call it. */

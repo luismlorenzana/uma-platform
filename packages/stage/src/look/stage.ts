@@ -1,4 +1,4 @@
-// The look stage (LK1, LR8): the opt-in look path beside `StageEngine` and `BandStage`. One canvas, a perspective camera in
+// The look stage: the opt-in look path beside `StageEngine` and `BandStage`. One canvas, a perspective camera in
 // a camera family with a slight sway, a key light with silhouette shadows and a cool sky light, height fog, the post
 // stack (ambient occlusion, depth of field, bloom, a per-scene grade), the kit on one pixel grid, device tiers, and a
 // frame recorder for the phone test. A scene (town.ts, tavern.ts) brings its objects, light, grade and cameras.
@@ -19,7 +19,7 @@ import { buildSquare } from './town.js'
 export type LookSceneId = 'square' | 'tavern'
 export const LOOK_SCENES: Record<LookSceneId, string> = { square: 'Town square, day', tavern: 'Tavern, night' }
 
-/** The device tiers (LR7): what each keeps. The phone test runs each. */
+/** The device tiers: what each keeps. The phone test runs each. */
 export const TIERS = {
   high: { label: 'High', renderScale: 1.5, ao: true, dof: true, bloom: true, shadowMap: 2048, petals: true, embers: true },
   medium: { label: 'Medium', renderScale: 1, ao: false, dof: true, bloom: true, shadowMap: 1024, petals: true, embers: true },
@@ -203,7 +203,7 @@ export class LookStage {
     this.resize()
   }
 
-  /** The 3D frame at the tier's scale of the device's pixels (LR5: the interface stays at full density over it). */
+  /** The 3D frame at the tier's scale of the device's pixels (the interface stays at full density over it). */
   resize(): void {
     const canvas = this.options.canvas, w = canvas.clientWidth || 1, h = canvas.clientHeight || 1
     const r = Math.min(this.dpr, this.life.renderScale)

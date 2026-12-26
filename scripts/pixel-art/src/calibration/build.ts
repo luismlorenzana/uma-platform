@@ -1,4 +1,4 @@
-// H01 calibration preview. This intentionally writes no published atlas: H03 and H06 integrate the accepted work.
+// Calibration preview. This intentionally writes no published atlas: the terrain set and the world set integrate the accepted work.
 // Run from the repo root:
 //   pnpm --filter @uma-platform/pixel-art exec tsx src/calibration/build.ts
 import { mkdirSync, writeFileSync } from 'node:fs'

@@ -1,8 +1,8 @@
-// The stand-in Uma (Q4): drawn in code to the sprite format's cell and foot point (format.md §2: 256 × 256, feet on row
-// 240), so the camera and the pixel snap are checked before any real set loads (Q6). Simple shapes, no Uma art.
+// The stand-in Uma: drawn in code to the sprite format's cell and foot point (format.md §2: 256 × 256, feet on row
+// 240), so the camera and the pixel snap are checked before any real set loads. Simple shapes, no Uma art.
 import { SPRITE_CELL, SPRITE_FOOT } from './camera.js'
 
-/** The stand-in at its cell; `coat` tells the five apart (Q6). */
+/** The stand-in at its cell; `coat` tells the five apart. */
 export function standInCanvas(coat = '#d39a2b', canvas = document.createElement('canvas')): HTMLCanvasElement {
   if (canvas.width < SPRITE_CELL) canvas.width = SPRITE_CELL
   if (canvas.height < SPRITE_CELL) canvas.height = SPRITE_CELL

@@ -1,5 +1,5 @@
-// The stand-in kits (Q5): a biome kit and a town kit drawn in code to the kit spec's frames (docs/design/kits.md), so the
-// builder runs before ChatGPT's forest kit (Q7) and town kit (Q15) land. Flat colours and simple marks, no art. The layout
+// The stand-in kits: a biome kit and a town kit drawn in code to the kit spec's frames (docs/design/kits.md), so the
+// builder runs before ChatGPT's forest kit and town kit land. Flat colours and simple marks, no art. The layout
 // is pure (tests use it without a browser); the drawing needs a canvas. The farm's is its own module (standInFarm.ts).
 import type { KitAtlas, KitFrame } from '../formats/index.js'
 import { noise, pack, STAND_IN_PAGE, T, tile, type Spec } from './standInShared.js'

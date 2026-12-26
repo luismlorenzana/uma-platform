@@ -1,6 +1,6 @@
-// A traveler on the stage (Q6): her body frame, her face patch on locked frames, and a soft shadow, drawn from a sprite
-// set's page at one texel a device pixel, standing upright and stretched like everything else (Q4). The atlas player
-// picks her frame; blinks run in the battle facing (format.md §5); the scene's light tints her (HD10).
+// A traveler on the stage: her body frame, her face patch on locked frames, and a soft shadow, drawn from a sprite
+// set's page at one texel a device pixel, standing upright and stretched like everything else. The atlas player
+// picks her frame; blinks run in the battle facing (format.md §5); the scene's light tints her.
 import {
   BufferGeometry, CanvasTexture, CircleGeometry, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, NearestFilter, SRGBColorSpace, Texture,
 } from 'three'
@@ -15,7 +15,7 @@ export interface ActorSource { set: SpriteSet; pages: TexImageSource[] }
 /** A held item's art (format.md §9): a 128 cell on a texture, pointing image-left at angle 0, held at its grip. */
 /** One held item's cell on its page, the grip she holds it by and its scale (format.md §9). */
 export interface HeldFrame { x: number; y: number; w: number; h: number; grip: { x: number; y: number }; scale: number }
-/** What she holds: a page and a cell, and the cells some actions swap in (a drawn bow while she shoots, Q18). */
+/** What she holds: a page and a cell, and the cells some actions swap in (a drawn bow while she shoots). */
 export interface HeldArt extends HeldFrame { texture: Texture; pageWidth: number; pageHeight: number; during?: Record<string, HeldFrame> }
 
 let shadowTexture: CanvasTexture | null = null
@@ -99,7 +99,7 @@ export class SpriteActor {
   get shadowMesh(): Mesh { return this.shadow }
   get action(): string { return this.player.actionName }
 
-  /** Fight mode (Q9): she plays what she's told, facing `facing`, instead of a field pose. */
+  /** Fight mode: she plays what she's told, facing `facing`, instead of a field pose. */
   setManual(on: boolean, facing: Facing = 'left'): void {
     this.manual = on
     this.facing = facing
@@ -127,7 +127,7 @@ export class SpriteActor {
     if (art && this.item.material.map !== art.texture) { this.item.material.map = art.texture; this.item.material.needsUpdate = true }
   }
 
-  /** A non-blink face patch to show on locked frames (`focus`, `pain` …; Q9), or null. */
+  /** A non-blink face patch to show on locked frames (`focus`, `pain` …), or null. */
   setPatch(name: string | null): void { this.patch = name }
 
   /** Advances her animation: the pose for her facing and pace, her frame, and her blinks. */

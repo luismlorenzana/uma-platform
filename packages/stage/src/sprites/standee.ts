@@ -1,4 +1,4 @@
-// A standee (uma-platform ST2; uma-farm F57's ask 10, FR12): an Uma whose outfit has no sprite set yet, as her face on an
+// A standee: an Uma whose outfit has no sprite set yet, as her face on an
 // upright card on a small base, lit and shadowed like a sprite. She glides with a small bob and no walk cycle. It answers
 // the same calls as a `SpriteActor` (`stand`, `update`, `dispose`), so a stage moves either the same way. The face is the
 // game's (master data's `outfit-faces`); with none, a plain stand-in.

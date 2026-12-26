@@ -1,4 +1,4 @@
-// Seeded compositions shared by the art previews and documented for H07's runtime map renderer.
+// Seeded compositions shared by the art previews and documented for the game's map renderer's runtime map renderer.
 import { rng } from '../rng.ts'
 import { maskAt } from '../tiles/compose.ts'
 import { Img } from '../tiles/image.ts'

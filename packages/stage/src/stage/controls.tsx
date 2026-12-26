@@ -1,8 +1,8 @@
-// The stage screens' shared controls (Q4, Q11, Q21): battery saver's default, pointer capture, and a switch row for the
-// kit's sheets (uma-kit has buttons but no switch row; the menus themselves are its `Sheet`s on the `KitStage`, Q21).
+// The stage screens' shared controls: battery saver's default, pointer capture, and a switch row for the
+// kit's sheets (uma-kit has buttons but no switch row; the menus themselves are its `Sheet`s on the `KitStage`).
 import { readPref } from '@luismlorenzana/uma-kit/ui'
 
-/** Battery saver: on by default on a touch phone (DN27), remembered on this device, never in the save. */
+/** Battery saver: on by default on a touch phone, remembered on this device, never in the save. */
 export function initialSaver(): boolean {
   const stored = readPref('saver')
   if (stored === 'on' || stored === 'off') return stored === 'on'

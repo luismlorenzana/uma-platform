@@ -1,6 +1,6 @@
-// The look's optional layer (Q5, HD4): tilt-shift (the far and near bands blur, the middle stays sharp) and a soft bloom,
-// through three.js's EffectComposer. Off under battery saver (DN27): the engine then draws straight to the screen.
-// ST5 (uma-cyberpunk's CY7): both are tunable, at construction and live; a game that passes nothing draws as on 0.4.0.
+// The look's optional layer: tilt-shift (the far and near bands blur, the middle stays sharp) and a soft bloom,
+// through three.js's EffectComposer. Off under battery saver: the engine then draws straight to the screen.
+// Both are tunable, at construction and live; a game that passes nothing draws as on 0.4.0.
 import type { Camera, Scene, WebGLRenderer } from 'three'
 import { Vector2 } from 'three'
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js'
@@ -15,9 +15,9 @@ import { VerticalTiltShiftShader } from 'three/examples/jsm/shaders/VerticalTilt
 export const TILT_SHIFT = { strength: 1.6, focus: 0.5 } as const
 export const BLOOM = { strength: 0.35, radius: 0.4, threshold: 0.86 } as const
 
-/** The bloom (ST5): `threshold` is the luminance (linear, 0–1) a texel must pass to glow; saturated neon needs ~0.45. */
+/** The bloom: `threshold` is the luminance (linear, 0–1) a texel must pass to glow; saturated neon needs ~0.45. */
 export interface BloomOptions { strength?: number; radius?: number; threshold?: number }
-/** The tilt-shift (ST5): `strength` is the blur at the edges, `focus` the sharp band's place (0 bottom, 1 top). */
+/** The tilt-shift: `strength` is the blur at the edges, `focus` the sharp band's place (0 bottom, 1 top). */
 export interface TiltShiftOptions { strength?: number; focus?: number }
 /** Each value falls back to the current one (at first, `BLOOM` and `TILT_SHIFT`); `tiltShift: false` turns its passes off. */
 export interface EffectsOptions { bloom?: BloomOptions; tiltShift?: TiltShiftOptions | false }
@@ -61,7 +61,7 @@ export class Effects {
   }
 
   /**
-   * Changes the look live (ST5): a cut-in's flash, a menu dimming the board. Only the values given change; a tilt-shift
+   * Changes the look live: a cut-in's flash, a menu dimming the board. Only the values given change; a tilt-shift
    * turned off with `false` comes back on with any object (`{}` for its last values, or the defaults).
    */
   set(options: EffectsOptions): void {

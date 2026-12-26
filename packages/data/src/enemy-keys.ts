@@ -1,4 +1,4 @@
-// The `enemy-keys` family (uma-quest Q16 part A; docs/sprites/enemy-keys.md): an enemy's key poses, one image a pose on
+// The `enemy-keys` family (docs/sprites/enemy-keys.md): an enemy's key poses, one image a pose on
 // her tier's canvas, a boss's battle pose also split into layers that re-composite to it exactly, with each pose's
 // anchors and her display targets. One manifest file an enemy, by enemy id, in the art index's `enemyKeys` map; the
 // images are lossless WebP. Facing right, never mirrored; effects never baked in.
@@ -52,7 +52,7 @@ export interface EnemyKey {
   /** The tier her art was drawn to. */
   tier: EnemyTier
   canvas: { width: number; height: number }
-  /** Display targets at the 844 × 390 reference stage (EN3): her figure's height, a boss's envelope. */
+  /** Display targets at the 844 × 390 reference stage: her figure's height, a boss's envelope. */
   display: { figure: number; envelope?: number }
   poses: Record<string, EnemyPose>
 }

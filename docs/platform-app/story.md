@@ -1,8 +1,7 @@
 # Uma Story: the story viewer, local and in the app
 
-> **Status: US5, 25 December 2026.** Uma Story is the story viewer over the story's home: every book of the three games,
-> their golden default stories, the reports and the owner's verdicts. It replaces US1's review copies and the local
-> Story Sandboxes. No story text is in git; the viewer reads it from the home.
+> **Status: 25 December 2026.** Uma Story is the story viewer over the story's home: every book of the three games,
+> their golden default stories, the reports and the owner's verdicts. No story text is in git; the viewer reads it from the home.
 
 ## Where the story lives
 
@@ -35,6 +34,6 @@ branches); other JSON reads as fields; Markdown renders. Every file has a verdic
 
 ## How a game gets its story
 
-Games never read the home or this app. Each game compiles and checks a release from its book in the home and publishes
-it to its own private content bucket, with its own command (the home's README lists them). A Heroine with no released
-story of her own plays her game's golden story.
+Games never read the home or this app. A checked pack is compiled from each game's book and golden stories and released to
+that game's private content bucket ([packs](https://github.com/luismlorenzana/uma-platform/issues/276)). A Heroine with
+no released story of her own plays her game's golden story.

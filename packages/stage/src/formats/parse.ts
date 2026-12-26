@@ -1,4 +1,4 @@
-// The design formats' strict parsing helpers (uma-quest Q5; uma-platform ST2): shared by the room, town and farm parsers.
+// The design formats' strict parsing helpers: shared by the room, town and farm parsers.
 // Internal to the formats: not re-exported from the package, except the error.
 
 export class DesignParseError extends Error {

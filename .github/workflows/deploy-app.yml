@@ -1,8 +1,8 @@
 name: Deploy the Uma Platform app
 
-# The Uma Platform app (SH2, AP7), adapted from uma-quest's deploy workflow at 47ca16d. It runs when the app or a
+# The Uma Platform app, adapted from uma-quest's deploy workflow at 47ca16d. It runs when the app or a
 # package it uses changes, and deploys once the repository variable DEPLOY_ENABLED is "true". Every piece is the
-# platform's own: the platform-api service, the platform images and the uma-platform site (IN7). ci.yml still checks
+# platform's own: the platform-api service, the platform images and the uma-platform site. ci.yml still checks
 # the whole repo on every push.
 
 on:
@@ -124,12 +124,12 @@ jobs:
           curl --fail --silent --show-error --retry 10 --retry-delay 3 "${{ steps.deploy-api.outputs.url }}/api/health" > /dev/null
           test "$(curl --silent "${{ steps.deploy-api.outputs.url }}/api/health" | python3 -c 'import json,sys; print(json.load(sys.stdin)["build"])')" = "${GITHUB_SHA}"
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/master/channels/v1/latest.json")" = "401"
-          # A bad token is a 401, never a 500: Firebase Admin must load inside the image (SH2's first deploy).
+          # A bad token is a 401, never a 500: Firebase Admin must load inside the image.
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -H 'Authorization: Bearer not-a-token' "${{ steps.deploy-api.outputs.url }}/api/master/channels/v1/latest.json")" = "401"
-          # The canon never answers without the owner's sign-in (CN1).
+          # The canon never answers without the owner's sign-in.
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/canon/manifest")" = "401"
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/canon/file?path=README.md")" = "401"
-          # Nor does the story (US5).
+          # Nor does the story.
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/story/manifest")" = "401"
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/story/file?path=README.md")" = "401"
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${{ steps.deploy-api.outputs.url }}/api/story/reviews")" = "401"

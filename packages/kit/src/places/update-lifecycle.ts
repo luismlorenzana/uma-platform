@@ -1,4 +1,4 @@
-// A safe app update (both games' `update-lifecycle`, identical; uma-platform SD2): a new build waits for the owner's
+// A safe app update (both games' `update-lifecycle`, identical): a new build waits for the owner's
 // Restart, and never reloads across an action that hasn't committed. Wrap each gameplay tap in `criticalAction` and the
 // restart waits for it.
 

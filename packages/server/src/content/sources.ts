@@ -1,4 +1,4 @@
-// Where release and pack files come from (uma-platform SE2): the private bucket in production, a local folder in
+// Where release and pack files come from: the private bucket in production, a local folder in
 // development, so local work never needs cloud credentials. Both games' API sources, merged (uma-rpg's
 // `master-source.ts` and `content-source.ts`, uma-racer's `content.service.ts`).
 import { readFile } from 'node:fs/promises'

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "The look measures (P157, LR12): numbers that flag flat, evenly lit, uniformly sharp frames against the private references.",
+  "description": "The look measures: numbers that flag flat, evenly lit, uniformly sharp frames against the private references.",
   "scripts": {
     "lint": "tsc --noEmit",
     "test": "vitest run",

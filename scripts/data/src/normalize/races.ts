@@ -1,6 +1,6 @@
 // The source catalog `races` → master races, ported from uma-racer (docs/master-data.md#races). Every grade and venue is kept
 // with the original's codes; uma-racer's grade names, distance categories, venue keys, 18-runner cap and flair
-// overlay stay in its adapter (docs/racer-mapping.md).
+// overlay stay in that game.
 
 import type { Race, RaceAlternative } from '@luismlorenzana/uma-data'
 import { id, integer, isRecord, localText, pick, records, servers, text, WarningTally, type NormalizeResult } from './shared'

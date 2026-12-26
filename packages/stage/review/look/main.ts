@@ -1,4 +1,4 @@
-// LK1's look slice: the look stage (src/look) with every layer switchable, the town square by day and the
+// The look slice: the look stage (src/look) with every layer switchable, the town square by day and the
 // tavern at night, the camera families and device tiers, the look measures on the live frame against the owner's
 // references, and a reference beside it. Local only: `pnpm look:pack`, then `pnpm --filter @luismlorenzana/uma-stage
 // look` and http://127.0.0.1:4410 (`?scene=tavern`, `?camera=tactics`, `?tier=medium`, `?sprites=pixel`).

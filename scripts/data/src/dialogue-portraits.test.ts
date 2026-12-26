@@ -1,4 +1,4 @@
-// uma-farm F75: a universe's published portraits → the dialogue-portraits family in the local release → the
+// A universe's published portraits → the dialogue-portraits family in the local release → the
 // portraits-only release on latest, read back as a game reads it. Code-drawn stand-ins only.
 import { createReleaseClient, dialoguePortraitFor, dialogueProfileFor, type ArtIndex } from '@luismlorenzana/uma-data'
 import { buildMemoryRelease, syntheticArtIndex, syntheticMasterData, syntheticDialoguePortraits } from '@luismlorenzana/uma-data/testing'
@@ -141,7 +141,7 @@ describe('the portraits-only release on latest', () => {
   })
 })
 
-describe('profile pictures (uma-farm F88)', () => {
+describe('profile pictures', () => {
   it('gives every base a 192 px square around her face, a lossy WebP read back through the release', async () => {
     const [p] = await packed()
     for (const [outfit, b] of Object.entries(p!.bases)) {

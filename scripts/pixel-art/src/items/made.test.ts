@@ -30,14 +30,14 @@ const silhouetteDifference = (a: Uint8Array, b: Uint8Array) => {
   return differ / union
 }
 
-describe('H73 appended made items', () => {
+describe('appended made items', () => {
   it('freezes every 2.12.0 frame, metadata field and RGBA pixel before the append point', () => {
     const { img, index } = savedAtlas('items')
     const retained = Object.fromEntries(Object.entries(index.frames).slice(0, baseline.frames))
     expect(Object.keys(retained)).toHaveLength(baseline.frames)
     expect(hash(JSON.stringify(retained))).toBe(baseline.metadata)
     expect(hash(img.crop(0, 0, baseline.width, baseline.height).px)).toBe(baseline.rgba)
-    expect([index.width, index.height, index.cell]).toEqual([320, 1248, 32]) // F83 appends the ranch row
+    expect([index.width, index.height, index.cell]).toEqual([320, 1248, 32]) // The ranch set appends the ranch row
     expect(Object.keys(index.frames)).toHaveLength(366)
   })
 

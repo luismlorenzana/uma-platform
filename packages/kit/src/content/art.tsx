@@ -1,4 +1,4 @@
-// Release art in the page (uma-rpg's `art.tsx`, on the shared client; SE2): the client through context, a blob URL per
+// Release art in the page (uma-rpg's `art.tsx`, on the shared client): the client through context, a blob URL per
 // file, an art index lookup, and one atlas frame drawn with a CSS background.
 import type { ArtIndex, AtlasFamily, ImageFamily } from '@luismlorenzana/uma-data'
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'

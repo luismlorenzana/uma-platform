@@ -47,7 +47,7 @@ function rule(selector: string, within: readonly string[] = []): Rule {
 }
 const accents = (r: Rule) => ({ accent: r.props['--color-accent'], strong: r.props['--color-accent-strong'], wash: r.props['--color-accent-wash'] })
 
-// The packet's starting values (H36).
+// The packet's starting values.
 const LOOKS = {
   dusk: { light: { accent: '#e08a3c', strong: '#c06c1f', wash: '#fcebdc' }, dark: { accent: '#e89a52', strong: '#f4b072', wash: '#2e2013' } },
   night: { light: { accent: '#9d86e8', strong: '#7a62cf', wash: '#efebfc' }, dark: { accent: '#a894f0', strong: '#c1b2ff', wash: '#231e3a' } },
@@ -78,7 +78,7 @@ describe('the tints in theme.css', () => {
   })
 })
 
-describe('the safe-area utilities (0.18.0, KL1)', () => {
+describe('the safe-area utilities (0.18.0)', () => {
   it("read a stage's --inset-* variables first and the viewport's env() otherwise", () => {
     const css = readFileSync(new URL('../../theme.css', import.meta.url), 'utf8')
     for (const [name, side] of [['pt-safe', 'top'], ['pb-safe', 'bottom'], ['pl-safe', 'left'], ['pr-safe', 'right'], ['pb-bar-safe', 'bottom'], ['mb-bar-safe', 'bottom']]) {

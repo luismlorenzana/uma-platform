@@ -42,7 +42,7 @@ const GradeShader = {
 }
 
 export interface PostSettings { ao: boolean; dof: boolean; focus: number; aperture: number; maxblur: number; bloom: boolean; bloomStrength: number; bloomRadius: number; bloomThreshold: number; grade: boolean; vignette: number; saturation: number; contrast: number; split: number; aberration: number }
-// Tuned against the references with the look measures (LK1, 2026-11-13): 7 of 9 in range, focus band and warm-over-cool high.
+// Tuned against the references with the look measures (2026-11-13): 7 of 9 in range, focus band and warm-over-cool high.
 export const POST_DEFAULTS: PostSettings = { ao: true, dof: true, focus: 48, aperture: 0.0008, maxblur: 0.005, bloom: true, bloomStrength: 0.5, bloomRadius: 0.55, bloomThreshold: 0.78,
   grade: true, vignette: 0.42, saturation: 1.14, contrast: 1.3, split: 0.2, aberration: 0.003 }
 

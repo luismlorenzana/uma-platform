@@ -53,7 +53,7 @@ export const GEAR_TYPES: readonly GearType[] = [
   { type: 'robe', label: 'Robe', slot: 'armor', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
   { type: 'leggings', label: 'Leggings', slot: 'armor', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
   { type: 'bracers', label: 'Bracers', slot: 'armor', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
-  // H28 appends only: preserve every position in the published 2.4.0 atlas, including retired rows.
+  // The pendant set appends only: preserve every position in the published 2.4.0 atlas, including retired rows.
   { type: 'boots', label: 'Boots', slot: 'armor', mainFamily: 'ores', materialByGrade: INGOTS },
   { type: 'slippers', label: 'Slippers', slot: 'armor', mainFamily: 'crystals', materialByGrade: CUT_GEMS },
   { type: 'talisman-vital', label: 'Vital Talisman', slot: 'accessory', mainFamily: 'ores', materialByGrade: INGOTS },

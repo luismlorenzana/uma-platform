@@ -1,4 +1,4 @@
-// A town kit's frames (uma-quest Q32): exactly `kit-town-warrior`'s 32, by name, size, role, foot and blocking, so a town
+// A town kit's frames: exactly `kit-town-warrior`'s 32, by name, size, role, foot and blocking, so a town
 // design written for the Warrior kit takes any region's. Only the lantern's light colour is the region's. Pure.
 import type { FrameSpec } from '../farm/spec.js'
 

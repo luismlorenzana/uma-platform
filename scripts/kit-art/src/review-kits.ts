@@ -1,4 +1,4 @@
-// `pnpm --filter @uma-platform/kit-art review:kits [ids…]`: the review sheets for uma-quest's code-drawn kits (Q32, Q33)
+// `pnpm --filter @uma-platform/kit-art review:kits [ids…]`: the review sheets for uma-quest's code-drawn kits
 // under assets/authored/<id>/review/: the kit on light and dark; the painted template (Warrior town, forest) beside the
 // code-drawn kit, for the owner's look decision; for a town, a one- and a two-storey building with its door and sign
 // and the stand-in traveler for scale; for a biome, its battle set with the traveler. The rooms and towns uma-quest's
@@ -68,7 +68,7 @@ function battleSheet(frames: readonly DrawnFrame[]): Canvas {
   stand(out, traveler('#c95b8a'), { x: 128, y: 240 }, 1180, 650)
   return out
 }
-/** The painted template's frames beside the code-drawn kit's, same names, for the owner's decision (Q32, Q33). */
+/** The painted template's frames beside the code-drawn kit's, same names, for the owner's decision. */
 function besideSheet(kit: KitDef, frames: readonly DrawnFrame[]): Canvas {
   const template = kit.kind === 'town' ? 'kit-town-warrior' : 'kit-forest'
   const atlas = JSON.parse(readFileSync(new URL(`${template}/atlas.json`, ART), 'utf8')) as { frames: Record<string, { x: number; y: number; w: number; h: number }> }
@@ -129,11 +129,11 @@ ${fig('light-1x.png', 'Every frame on light')}${fig('dark-1x.png', 'Every frame 
 /** The page for all eight: what each is, and a link to its review. */
 function hubPage(kits: readonly KitDef[]): string {
   const card = (k: KitDef) => { const [title, look] = TITLES[k.id]!, scene = k.kind === 'town' ? 'town-1x.png' : 'room-1x.png'; return `<a class="card" href="${k.id}/review/index.html"><img src="${k.id}/review/${scene}" alt="${title}"><h3>${title}</h3><p>${look}</p></a>` }
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code-drawn kits, Q32 and Q33</title>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Code-drawn kits</title>
 <style>body{margin:0;background:#142125;color:#e8eee5;font:16px/1.5 system-ui}header,main{max-width:1240px;margin:auto;padding:24px}h1{font-size:28px;margin:0 0 8px}p{color:#c2cebf}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px}.card{display:block;background:#1d2e33;border-radius:10px;padding:12px;color:inherit;text-decoration:none}.card img{width:100%;border-radius:6px}.card h3{margin:10px 0 4px}.card p{font-size:14px;margin:0}</style>
-<header><h1>uma-quest’s eight code-drawn kits</h1><p>Q32’s four region towns (by the Warrior town kit’s 32 frames) and Q33’s four band-1 biomes (by the forest kit’s roles), drawn in code by Claude and published in uma-art. Each page shows the kit in uma-quest’s own test scene, its sample, the painted kit beside it for the look decision, and every frame. <strong>The owner approves each look.</strong></p></header>
-<main><h2>Q32 · Towns</h2><div class="grid">${kits.filter((k) => k.kind === 'town').map(card).join('')}</div><h2>Q33 · Biomes</h2><div class="grid">${kits.filter((k) => k.kind === 'biome').map(card).join('')}</div></main></html>
+<header><h1>uma-quest’s eight code-drawn kits</h1><p>Four region towns (by the Warrior town kit’s 32 frames) and four band-1 biomes (by the forest kit’s roles), drawn in code by Claude and published in uma-art. Each page shows the kit in uma-quest’s own test scene, its sample, the painted kit beside it for the look decision, and every frame. <strong>The owner approves each look.</strong></p></header>
+<main><h2>Towns</h2><div class="grid">${kits.filter((k) => k.kind === 'town').map(card).join('')}</div><h2>Biomes</h2><div class="grid">${kits.filter((k) => k.kind === 'biome').map(card).join('')}</div></main></html>
 `
 }
 

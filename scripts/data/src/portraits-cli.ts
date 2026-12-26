@@ -1,4 +1,4 @@
-// CLI for `pnpm portraits:pack [universe] [--no-fetch] [--release-dir <dir>] [--wardrobe-sources <file>] [--wardrobe-dir <dir> --neutral-frames <file> --neutral-approval <file>]` (uma-farm F75): mirrors the
+// CLI for `pnpm portraits:pack [universe] [--no-fetch] [--release-dir <dir>] [--wardrobe-sources <file>] [--wardrobe-dir <dir> --neutral-frames <file> --neutral-approval <file>]`: mirrors the
 // universe's published portraits from the app's bucket (read only), then writes every character's into the local
 // release's `dialogue-portraits` family, each base with its profile picture (squares by hand from
 // `content/authoring/profiles/<universe>.json`, when it exists). The universe defaults to farm-life. It prints ids and

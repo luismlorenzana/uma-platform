@@ -1,4 +1,4 @@
-// Copied from uma-quest at 47ca16d. The Uma Platform web app's Firebase config for the kit's sign-in (IN3: one login for
+// Copied from uma-quest at 47ca16d. The Uma Platform web app's Firebase config for the kit's sign-in (one login for
 // every app in the project). Present only in production builds (apps/web/.env.production): local dev has none, so the
 // app runs as the local user and the API runs with AUTH_MODE=disabled.
 import { firebaseEnabled, type FirebaseConfig } from '@luismlorenzana/uma-kit/auth'

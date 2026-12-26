@@ -1,4 +1,4 @@
-// A02: one original lightning-stub design, painted natively at 16px for the HUD and 32px for inventory.
+// One original lightning-stub design, painted natively at 16px for the HUD and 32px for inventory.
 import { Mask, shadeDome, type Point } from './shape.ts'
 import type { Sprite } from './sprite.ts'
 import { add } from './tiles/props/kit.ts'

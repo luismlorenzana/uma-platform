@@ -1,5 +1,5 @@
 /*
- * uma-kit's theme (uma-platform docs/sibling): the shared "Paddock" tokens of uma-racer and uma-rpg, in light and dark.
+ * uma-kit's theme: the shared "Paddock" tokens, in light and dark.
  * Import it after Tailwind, and let Tailwind see the kit's classes:
  *
  *   @import 'tailwindcss';
@@ -245,7 +245,7 @@
 }
 
 @layer utilities {
-  /* Safe areas (0.18.0, KL1): a game drawing on its own stage sets them on its box as --inset-top, -right, -bottom and
+  /* Safe areas (0.18.0): a game drawing on its own stage sets them on its box as --inset-top, -right, -bottom and
      -left, on the stage's own edges; every other game never sets them and keeps the viewport's env() values. */
   .pt-safe {
     padding-top: var(--inset-top, env(safe-area-inset-top));

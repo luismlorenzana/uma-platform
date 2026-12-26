@@ -1,4 +1,4 @@
-// A release bucket in a local folder, over the real one (`--local <dir>`, Q16 part A's dry run): writes land in the
+// A release bucket in a local folder, over the real one (`--local <dir>`, the dry run): writes land in the
 // folder in the bucket's layout (`channels/`, `manifests/`, `files/`), and reads look in the folder first, then the
 // bucket. A publish through it uploads nothing; `pnpm release:check -- --local <dir>` then reads the planned release
 // back like a game, with the files it carries from `latest` read from the bucket.

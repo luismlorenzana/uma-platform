@@ -1,4 +1,4 @@
-// uma-farm F84: a universe's published splash art and the moments map → the illustrations family in the local
+// A universe's published splash art and the moments map → the illustrations family in the local
 // release → a character-family release on latest (with the dialogue portraits beside it), read back as a game reads it.
 // Code-drawn stand-ins only: soft gradients and discs, no character art.
 import { createReleaseClient, illustrationFor, type ArtIndex } from '@luismlorenzana/uma-data'

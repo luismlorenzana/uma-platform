@@ -9,15 +9,11 @@ import { pathToFileURL } from 'node:url'
 
 export const WORKSPACE = process.env.ATLAS_WORKSPACE ?? join(homedir(), 'workspace')
 export const CONTENT = join(WORKSPACE, 'uma-platform/content/atlas')
-export const GAME_RELEASE_ROOT = join(WORKSPACE, 'uma-platform/content/authoring/game-releases')
-export const CYBER_EDITION_ROOT = join(GAME_RELEASE_ROOT, 'uma-cyberpunk')
 
 export const GAMES = {
-  farm: { repo: 'uma-farm', scope: '@farm', api: 6101, web: 6111, chrome: 6121, entry: '/', env: {} },
-  quest: { repo: 'uma-quest', scope: '@quest', api: 6102, web: 6112, chrome: 6122, entry: '/', env: {} },
-  cyberpunk: { repo: 'uma-cyberpunk', scope: '@cyber', api: 6103, web: 6113, chrome: 6123, entry: '/campaign',
-    env: { CYBER_EDITION_PACK_DIR: CYBER_EDITION_ROOT, CYBER_EDITION_SAVE_ENABLED: '1' },
-    web_env: { VITE_CYBER_INSTALLED_EDITION: '1' } },
+  farm: { repo: 'uma-farm', scope: '@farm', api: 6101, web: 6111, chrome: 6121, entry: '/' },
+  quest: { repo: 'uma-quest', scope: '@quest', api: 6102, web: 6112, chrome: 6122, entry: '/' },
+  cyberpunk: { repo: 'uma-cyberpunk', scope: '@cyber', api: 6103, web: 6113, chrome: 6123, entry: '/' },
 }
 
 const newest = (dir) => readdirSync(dir, { withFileTypes: true, recursive: true })
@@ -62,7 +58,7 @@ export async function startGame(game, { log = () => {} } = {}) {
   const server = spawn(process.execPath, ['dist/main.js'], {
     cwd: api, stdio: ['ignore', 'pipe', 'pipe'],
     env: { ...process.env, AUTH_MODE: 'disabled', PORT: String(at.api), LOCAL_SAVE_FILE: join(work, 'save.json'),
-      LOCAL_MEASUREMENTS_FILE: join(work, 'measurements.json'), ALLOWED_ORIGIN: `http://127.0.0.1:${at.web}`, ...at.env },
+      LOCAL_MEASUREMENTS_FILE: join(work, 'measurements.json'), ALLOWED_ORIGIN: `http://127.0.0.1:${at.web}` },
   })
   process.once('exit', () => server.kill()) // never outlive this run
   const apiLog = []
@@ -72,7 +68,6 @@ export async function startGame(game, { log = () => {} } = {}) {
   try {
     await until(`http://127.0.0.1:${at.api}/api/health`, 30_000, server)
     // The game's own Vite and config, so what we see is what its developers see. Only ports and the cache folder differ.
-    Object.assign(process.env, at.web_env ?? {})
     const web = join(repo, 'apps/web')
     const require = createRequire(join(web, 'package.json'))
     const { createServer } = await import(pathToFileURL(join(require.resolve('vite/package.json'), '../dist/node/index.js')).href)

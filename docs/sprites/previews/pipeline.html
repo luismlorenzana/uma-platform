@@ -121,21 +121,18 @@
 </head>
 <body>
 <main>
-  <h1>Uma sprites: from experiments to a pipeline</h1>
-  <p>ChatGPT's experiments, written down as one format and one way from the roster to a game. The docs:
-    <a href="../format.md">format.md</a> (the format, CR1–CR18) and <a href="../pipeline.md">pipeline.md</a> (the pipeline,
-    CR19–CR34). The packets, UA1–UA12, are done; what's open is in <a href="https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart">the issues</a>,
-    and the decision is. Outfits appear by id only, and this page shows no character art.
-    <b>2026-11-08:</b> batch 1 is approved in full (118 frames each), and townsfolk are drawn ahead in batches of ten. After the owner played uma-quest's test room, gave travelers <code>walk-left</code> and <code>run-left</code> (130 frames) and townsfolk <code>walk-left</code> in place of the battle walk; UA12 adds them to batch 1.</p>
+  <h1>Uma sprites: from the roster to a game</h1>
+  <p>One format and one way from the roster to a game. The docs: <a href="../format.md">format.md</a> (the format) and
+    <a href="../pipeline.md">pipeline.md</a> (the pipeline). What's open is in
+    <a href="https://github.com/luismlorenzana/uma-platform/issues?q=label%3Atrack%3Aart">the issues</a>. Outfits appear by id only,
+    and this page shows no character art.</p>
   <nav>
     <a href="#flow">Stages and gates</a>
     <a href="#profile">What a traveler has</a>
     <a href="#facings">Facings</a>
-    <a href="#quest">What uma-quest needs</a>
-    <a href="#packets">The packets</a>
     <a href="#batches">Batches</a>
     <a href="#volume">Volume</a>
-    <a href="#calls">The calls</a>
+    <a href="#calls">The rules</a>
     <a href="#cost">The bill</a>
   </nav>
 
@@ -143,15 +140,14 @@
     <div class="tile"><b>5 / 100</b><span>travelers drawn in full and published (batch 1, release <code>4757517816a0</code>)</span></div>
     <div class="tile"><b>62 → 130</b><span>frames a traveler, with the field set (four facings), <code>weary</code> and emotes</span></div>
     <div class="tile"><b>2 gates</b><span>yours, in the Studio: the key per outfit, the set per batch</span></div>
-    <div class="tile"><b>20 batches</b><span>of five; batch N is uma-quest's wave N</span></div>
-    <div class="tile"><b>12 packets</b><span>UA1–UA12; UA1–UA8 done</span></div>
-    <div class="tile"><b>≈ $0</b><span>a month: a backup bucket on your yes, the rest free tier</span></div>
+    <div class="tile"><b>20 batches</b><span>of five, one of each Way</span></div>
+    <div class="tile"><b>≈ $0</b><span>a month: a backup bucket, and the rest is free tier</span></div>
   </div>
 
   <section class="card" id="flow">
     <h2>Stages and gates</h2>
     <p>Each outfit moves left to right. Your two gates are the only stops that wait on you. Changes at a gate, or a
-      failed check, make a new revision; a revision is never edited (CR20–CR22).</p>
+      failed check, make a new revision; a revision is never edited.</p>
     <div class="scroll"><svg id="flowsvg" viewBox="0 0 1120 322" role="img" aria-label="The stages from the roster through the key gate, drawing, checks, the set gate, packing and the release to a game, in lanes for the owner, ChatGPT, the tools and the release"></svg></div>
     <div class="legend">
       <span><i style="background:var(--success-wash);border:1px solid var(--success)"></i>You</span>
@@ -162,14 +158,14 @@
   </section>
 
   <section class="card" id="profile">
-    <h2>What a traveler has, and what's missing</h2>
-    <p>Frames for each set, by group. The green part is drawn and checked for batch 1. The dashed parts are this plan's
-      additions for uma-quest. Hover a segment for its actions.</p>
+    <h2>What a traveler has</h2>
+    <p>Frames for each set, by group. The green part is drawn and checked for batch 1. The dashed parts are
+      still to draw. Hover a segment for its actions.</p>
     <div class="bars" id="bars"></div>
     <div class="legend">
       <span><i style="background:color-mix(in srgb, var(--success) 70%, var(--panel))"></i>Drawn (batch 1)</span>
-      <span><i style="background:var(--accent-wash);border:1px dashed var(--accent)"></i>To draw (UA7, then every batch)</span>
-      <span><i style="background:var(--sunken);border:1px dashed var(--hairline-strong)"></i>Later, when uma-quest needs it</span>
+      <span><i style="background:var(--accent-wash);border:1px dashed var(--accent)"></i>To draw</span>
+      <span><i style="background:var(--sunken);border:1px dashed var(--hairline-strong)"></i>Later, when a game asks</span>
     </div>
     <h3>The catalog</h3>
     <div class="scroll"><table id="catalog"></table></div>
@@ -177,34 +173,15 @@
 
   <section class="card" id="facings">
     <h2>Four facings, all drawn</h2>
-    <p>An Uma's ornaments sit on one side, so nothing is mirrored (CR4, DN25). The battle facing exists; the other three are
+    <p>An Uma's ornaments sit on one side, so nothing is mirrored. The battle facing exists; the other three are
       the field set. Standing in the field uses the approved turnaround's stills.</p>
     <div class="facings" id="facingcards"></div>
   </section>
 
-  <section class="card" id="quest">
-    <h2>What uma-quest's planned work needs</h2>
-    <div class="scroll"><table id="questtable"></table></div>
-    <p class="note">Not missing: portraits (master data's busts and portraits serve the text box), talking (the portrait
-      shows who speaks), cheering (it's <code>victory</code>), mirrored facings (never), normal maps (scene tint first).</p>
-  </section>
-
-  <section class="card" id="packets">
-    <h2>The packets</h2>
-    <p>Lanes by kind of work; columns in order. UA5 published batch 1 on 2026-11-08 (release <code>4757517816a0</code>), so uma-quest's Q6 loads sprites from master data.</p>
-    <div class="scroll"><div class="board" id="board"></div></div>
-    <div class="legend">
-      <span><i style="background:var(--violet-wash);border:1px solid var(--violet)"></i>Either</span>
-      <span><i style="background:var(--info-wash);border:1px solid var(--info)"></i>Claude</span>
-      <span><i style="background:var(--accent-wash);border:1px solid var(--accent)"></i>ChatGPT, art</span>
-      <span><i style="background:var(--success-wash);border:1px solid var(--success)"></i>You</span>
-    </div>
-  </section>
-
   <section class="card" id="batches">
-    <h2>Twenty batches, one per uma-quest wave</h2>
+    <h2>Twenty batches</h2>
     <p>Five travelers a batch, one of each Way, in tier order and then the roster's order, never two outfits of one
-      character (CR24). You can reorder the queue in the Studio.</p>
+      character. You can reorder the queue in the Studio.</p>
     <div class="batches" id="batchgrid"></div>
     <div class="legend">
       <span><i style="box-shadow:inset 0 3px 0 var(--accent);background:var(--raised)"></i>SS (8 batches)</span>
@@ -214,7 +191,7 @@
     </div>
     <div class="two" style="margin-top:12px">
       <table>
-        <tr><th>Way</th><th>Batch 1 (drawn)</th><th>Batch 2 (UA9)</th></tr>
+        <tr><th>Way</th><th>Batch 1 (drawn)</th><th>Batch 2 (<a href="https://github.com/luismlorenzana/uma-platform/issues/249">open</a>)</th></tr>
         <tr><td><b>Warrior</b></td><td class="id">106801</td><td class="id">108701</td></tr>
         <tr><td><b>Spellblade</b></td><td class="id">113401</td><td class="id">113301</td></tr>
         <tr><td><b>Mage</b></td><td class="id">112901</td><td class="id">111001</td></tr>
@@ -222,11 +199,11 @@
         <tr><td><b>Summoner</b></td><td class="id">111501</td><td class="id">111401</td></tr>
       </table>
       <table>
-        <tr><th>Townsfolk T1, the pilot (UA10)</th><th>Tier</th></tr>
+        <tr><th>Townsfolk T1, the first three</th><th>Tier</th></tr>
         <tr><td class="id">101401</td><td>F · owner pick</td></tr>
         <tr><td class="id">100103</td><td>F · owner pick</td></tr>
         <tr><td class="id">109701</td><td>F · owner pick</td></tr>
-        <tr><td colspan="2" class="note">Each the best-ranked outfit of a character with no selected outfit (CR25). T2–T8 follow in tens (UA11)</td></tr>
+        <tr><td colspan="2" class="note">Each the best-ranked outfit of a character with no selected outfit. T2–T8 follow in tens (<a href="https://github.com/luismlorenzana/uma-platform/issues/250">open</a>)</td></tr>
       </table>
     </div>
   </section>
@@ -239,15 +216,15 @@
       <tr><td><b>Townsfolk</b></td><td class="num">70</td><td class="num">45</td><td class="num">3,150</td><td class="num">—</td><td class="num">~4</td><td class="num">~3.5 h</td></tr>
       <tr><td><b>Rival add-on</b></td><td class="num">up to 65</td><td class="num">≈25</td><td class="num">≈1,600</td><td class="num">—</td><td class="num">~2</td><td class="num">~1.5 h</td></tr>
     </table></div>
-    <p class="note">The base was measured on H168 and batch 1: 5–6 generations and 4.5–4.8 minutes of waits for each
+    <p class="note">The base was measured on the study and batch 1: 5–6 generations and 4.5–4.8 minutes of waits for each
       Uma's battle set. Export, checks and fixes come on top. Your time: about a minute a key and ten minutes a batch,
       about 4 hours over all 20 batches.</p>
   </section>
 
   <section class="card" id="calls">
-    <h2>The calls</h2>
-    <p>CR1–CR18 are the format (<a href="../format.md#15-calls">format.md</a>); CR19–CR34 are the pipeline
-      (<a href="../pipeline.md#14-calls">pipeline.md</a>).</p>
+    <h2>The rules</h2>
+    <p>The first eighteen are the format (<a href="../format.md#14-the-rules">format.md</a>); the rest are the pipeline
+      (<a href="../pipeline.md#13-the-rules">pipeline.md</a>).</p>
     <div class="scroll"><table id="callstable"></table></div>
   </section>
 
@@ -255,9 +232,9 @@
     <h2>The bill</h2>
     <div class="scroll"><table>
       <tr><th>Piece</th><th>Free tier</th><th>Expected</th><th>A month</th></tr>
-      <tr><td><b>Backup bucket</b> (UA6, on your yes), <code>us-central1</code>, versioned</td><td>5 GB-months of Standard storage in US regions, shared by the billing account</td><td>~0.2 GB now; ~4 GB at the full roster</td><td><b>$0</b>; at most ~$0.08 if the free 5 GB is used elsewhere</td></tr>
-      <tr><td><b>Master-data bucket</b>, sprite files added</td><td>The same</td><td>1.34–1.66 MB a traveler (lossy q90, measured by UA5); 7.2 MB for batch 1; ~0.15 GB at the full roster</td><td>$0–$0.01</td></tr>
-      <tr><td><b>Serving to the phone</b> (quest-api's content proxy)</td><td>1 GB a month of Cloud Run egress in North America</td><td>A party's five sets once (~10–20 MB), then cached</td><td>$0</td></tr>
+      <tr><td><b>Backup bucket</b>, <code>us-central1</code>, versioned</td><td>5 GB-months of Standard storage in US regions, shared by the billing account</td><td>~0.2 GB now; ~4 GB at the full roster</td><td><b>$0</b>; at most ~$0.08 if the free 5 GB is used elsewhere</td></tr>
+      <tr><td><b>Master-data bucket</b>, sprite files added</td><td>The same</td><td>1.34–1.66 MB a traveler (lossy q90, measured); 7.2 MB for batch 1; ~0.15 GB at the full roster</td><td>$0–$0.01</td></tr>
+      <tr><td><b>Serving to the phone</b> (a game's content proxy)</td><td>1 GB a month of Cloud Run egress in North America</td><td>A party's five sets once (~10–20 MB), then cached</td><td>$0</td></tr>
       <tr><td><b>Generation</b></td><td>ChatGPT's own tool</td><td>—</td><td>$0 in the cloud</td></tr>
     </table></div>
   </section>
@@ -356,7 +333,7 @@ const groups = [
 ]
 function drawBars() {
   const rows = [
-    { label: 'Traveler', sub: '100 outfits', segs: [['done', 62, 'Battle set', groups[0].tip], ['done', 36, 'Field set', 'walk and run facing front, back and right'], ['miss', 12, 'Left', 'walk-left and run-left: batch 1 adds them in UA12'], ['done', 4, 'weary', groups[2].tip], ['done', 16, 'Emotes', groups[3].tip]], total: 130 },
+    { label: 'Traveler', sub: '100 outfits', segs: [['done', 62, 'Battle set', groups[0].tip], ['done', 36, 'Field set', 'walk and run facing front, back and right'], ['done', 12, 'Left', 'walk-left and run-left'], ['done', 4, 'weary', groups[2].tip], ['done', 16, 'Emotes', groups[3].tip]], total: 130 },
     { label: 'Townsfolk', sub: '70 characters', segs: [['miss', 5, 'Base', 'the key, the turnaround'], ['miss', 24, 'Field walks', 'walk front, back, right and left (left replaced the battle walk)'], ['miss', 16, 'Emotes', groups[3].tip]], total: 45 },
     { label: 'Rival add-on', sub: 'up to 65, as cast', segs: [['later', 25, 'Facing right', 'idle, her weapon action, cast, hurt, down, limit, facing right']], total: 25 },
   ]
@@ -375,12 +352,12 @@ function drawBars() {
   }
   const cat = [
     ['Battle set', 'idle 4 · run 6 · walk 6 · hop 2 · swing 6 · thrust 5 · shoot 5 · cast 6 · guard 3 · hurt 2 · down 3 · victory 6 · limit 4 · turnaround 4', '62', 'done', 'Drawn for batch 1; 35 frames face-locked'],
-    ['Field set', 'walk-front · walk-back · walk-right · run-front · run-back · run-right, 6 each', '36', 'done', 'Drawn for batch 1 (UA7); standing uses the turnaround stills'],
-    ['weary', 'weary 4, locked, with the weary patch', '4', 'done', 'Drawn for batch 1 (UA7); HP carries between fights (DN12)'],
-    ['Emotes', 'nod 3 · surprise 2 · laugh 3 · sad 2 · angry 2 · wave 4, front facing', '16', 'done', 'Drawn for batch 1 (UA7); bubbles are uma-art (UA8)'],
+    ['Field set', 'walk-front · walk-back · walk-right · run-front · run-back · run-right, 6 each', '36', 'done', 'Drawn for batch 1; standing uses the turnaround stills'],
+    ['weary', 'weary 4, locked, with the weary patch', '4', 'done', 'Drawn for batch 1, for a game that carries HP between fights'],
+    ['Emotes', 'nod 3 · surprise 2 · laugh 3 · sad 2 · angry 2 · wave 4, front facing', '16', 'done', 'Drawn for batch 1; bubbles are uma-art'],
     ['Face patches', 'blink-half · blink-closed · focus · pain · joy · shout · weary', '7', 'done', 'All seven drawn for batch 1'],
-    ['Held items (uma-art)', 'greatsword · axe · katana · lance · bow ×2 · five tomes ×2', '16', 'done', 'UA8: uma-art 2.22.0, with eight emote bubbles; placeholders kept as history'],
-    ['Rival add-on', 'idle · her weapon action · cast · hurt · down · limit, facing right', '≈25', 'later', 'Written with uma-quest Phase 5'],
+    ['Held items (uma-art)', 'greatsword · axe · katana · lance · bow ×2 · five tomes ×2', '16', 'done', 'uma-art 2.22.0, with eight emote bubbles'],
+    ['Rival add-on', 'idle · her weapon action · cast · hurt · down · limit, facing right', '≈25', 'later', 'Written when a game asks'],
   ]
   const t = document.getElementById('catalog')
   t.replaceChildren(h('<tr><th>Group</th><th>Actions and frames</th><th class="num">Frames</th><th>State</th><th>Note</th></tr>'))
@@ -407,51 +384,8 @@ function drawFacings() {
     svg.append(el('line', { x1: 60, y1: 54, x2: ax, y2: ay, stroke: css('--ink-soft'), 'stroke-width': 2.5, 'stroke-linecap': 'round' }))
     svg.append(el('circle', { cx: ax, cy: ay, r: 4, fill: css('--ink-soft') }))
     card.append(svg)
-    card.append(h(`<b>${title}</b><span>${use}</span><div style="margin-top:6px"><span class="pill ${st}">${st === 'done' ? 'Drawn' : 'Field set, UA7'}</span></div>`))
+    card.append(h(`<b>${title}</b><span>${use}</span><div style="margin-top:6px"><span class="pill ${st}">${st === 'done' ? 'Drawn' : 'To draw'}</span></div>`))
     box.append(card)
-  }
-}
-
-// uma-quest's needs.
-function drawQuest() {
-  const rows = [
-    ['Q4 · the stage', 'A stand-in Uma on the turned stage', '—', 'Nothing: stand-ins', ''],
-    ['Q6 · sprites in the engine', 'Leader and four followers in single file, walking every way; faces, blinks, tint', 'Battle set; walk and run facing front, back, right; release 4757517816a0', 'Walk and run facing left (after the owner’s play)', 'UA12'],
-    ['Q9 · the fight screen', 'Five Umas against foes, every fight event', 'The battle set', 'Ten held weapons; weary; familiars at the new scale (old ones work for now)', 'UA8 · UA7'],
-    ['Q11 · the dungeon', 'Walking, Dash, chests, Springs, downed followers', '—', 'The field set (Dash plays run-*); a downed follower is greyed by the game', 'UA7'],
-    ['Q12 · town and story runner', 'Speakers walk, emote and talk; townsfolk; portraits', 'Portraits (master data)', 'Six emotes; emote bubbles; townsfolk sets', 'UA7 · UA8 · UA10'],
-    ['Phase 5 · band 1', 'Wave 1 complete; rival bosses; band 1 townsfolk; bestiary', '—', 'Batch 1 full profile; the rival add-on; townsfolk batches; the foe format', 'UA7 · UA9 … · UA11 · later'],
-    ['Phases 6–7', 'Waves 2–20', '—', 'One batch a wave', 'UA9, repeated'],
-  ]
-  const t = document.getElementById('questtable')
-  t.replaceChildren(h('<tr><th>uma-quest step</th><th>What it shows</th><th>Have</th><th>Missing</th><th>Packet</th></tr>'))
-  for (const [a, b, c, d, e] of rows) t.append(h(`<tr><td><b>${a}</b></td><td>${b}</td><td>${c}</td><td>${d}</td><td class="id">${e}</td></tr>`))
-}
-
-// The packets board.
-function drawBoard() {
-  const cols = [['Now', 'side by side'], ['Next', 'after UA1'], ['Then', 'needs your set gate'], ['Ongoing', 'a batch a wave']]
-  const lanes = [
-    ['Layout · tools', [[{ id: 'UA1', t: 'Durable layout; batch 1’s two fixes', who: 'either', s: 'S' }], [{ id: 'UA2', t: 'scripts/sprites: export, 14 checks, repeat', who: 'either', s: 'L' }], [], []]],
-    ['Studio · gates', [[], [{ id: 'UA3', t: 'Sprite Studio in git, both gates', who: 'either', s: 'M' }], [{ id: 'gate', t: 'You: batch 1 set gate (closes H168)', who: 'you' }], [{ id: 'gates', t: 'You: a key a minute, a batch ten', who: 'you' }]]],
-    ['Schema · release', [[{ id: 'UA4', t: 'uma-data 1.4.0, outfit-sprites', who: 'either', s: 'M' }], [], [{ id: 'UA5', t: 'Pack, sprite-only publish, batch 1', who: 'claude', s: 'M' }, { id: '→ Q6', t: 'uma-quest loads from master data', who: 'exit' }], []]],
-    ['Art: batch 1', [[{ id: 'UA12', t: 'Left field walks: 12 frames each', who: 'art', s: 'S' }], [{ id: 'UA7', t: 'Done: field set, weary, emotes (118 frames)', who: 'art', s: 'M' }], [], []]],
-    ['Art: props', [[{ id: 'UA8', t: 'Done: uma-art 2.22.0, 10 weapons, 8 bubbles', who: 'art', s: 'M' }], [], [], []]],
-    ['Art: rollout', [[], [], [{ id: 'UA10', t: 'Townsfolk pilot: three (T1)', who: 'art', s: 'S' }, { id: 'UA11', t: 'Townsfolk batches T2–T8', who: 'art', s: 'M' }], [{ id: 'UA9', t: 'Batch 2, then the template for 3–20', who: 'art', s: 'L' }]]],
-    ['Backup', [[{ id: 'UA6', t: 'Backup bucket, on your yes', who: 'claude', s: 'S' }], [], [], []]],
-  ]
-  const b = document.getElementById('board'); b.replaceChildren(h('<div></div>'))
-  for (const [c, s] of cols) b.append(h(`<div class="head">${c}<span>${s}</span></div>`))
-  for (const [lane, cells] of lanes) {
-    b.append(h(`<div class="lane">${lane}</div>`))
-    for (const cell of cells) {
-      const d = document.createElement('div'); d.className = 'cell'
-      for (const c of cell) {
-        const link = /^UA\d+$/.test(c.id) ? `<b>${c.id}</b>` : `<b>${c.id}</b>`
-        d.append(h(`<div class="chip ${c.who}">${link}${c.t}${c.s ? `<small>Size ${c.s}</small>` : ''}</div>`))
-      }
-      b.append(d)
-    }
   }
 }
 
@@ -461,54 +395,52 @@ function drawBatches() {
   for (let i = 1; i <= 20; i++) {
     const tier = i <= 8 ? 'ss' : i <= 16 ? 'a1' : 'a2'
     const d = document.createElement('div'); d.className = `batch ${tier}${i === 1 ? ' drawn' : ''}`
-    d.innerHTML = `${i}<small>${tier.toUpperCase()}${i === 1 ? ' · drawn' : i === 2 ? ' · UA9' : ''}</small>`
-    d.title = `Batch ${i}: wave ${i} in uma-quest`; g.append(d)
+    d.innerHTML = `${i}<small>${tier.toUpperCase()}${i === 1 ? ' · drawn' : i === 2 ? ' · open' : ''}</small>`
+    d.title = `Batch ${i}`; g.append(d)
   }
 }
 
-// Every call.
+// Every rule.
 const calls = [
-  ['CR1', 'A sprite set is one outfit at one revision; three profiles: traveler (130 frames since the left walks, 118 before), townsfolk (45), rival add-on (≈25)'],
-  ['CR2', 'A 256 × 256 working texture, full colour, clean antialiased edges; logical cell 64; foot (128, 240); a clear border'],
-  ['CR3', 'On the iPhone one texel is one device pixel: a cell is 85⅓ pt, a standing Uma about 69 pt; no fractional scaling'],
-  ['CR4', 'Five facings, all drawn: battle (the fight stance), front, back, right and the field’s left (as the left turnaround still); nothing mirrored'],
-  ['CR5', 'Seven layers; the hand crop redraws her fist over the handle; the body holds no item, shadow, floor or glow'],
-  ['CR6', 'The face-only lock: locked frames match the key exactly inside the face box (replaces SA5, SA6)'],
-  ['CR7', 'Seven patches (SA7\'s six plus weary); blinks by the game in the battle facing; no patches on other facings in v1'],
-  ['CR8', 'Per-frame fields as built, plus bounds, handOcclusion and view; events impact, release, hold, repeat'],
-  ['CR9', 'The battle set is the built 14 entries and 62 frames, with recorded reuse allowed'],
-  ['CR10', 'The field set: walk and run facing front, back, right and left, 48 frames (left added later); field standing uses the turnaround stills, left included'],
-  ['CR11', 'weary, a 4-frame low-HP idle with its patch, joins the traveler profile'],
-  ['CR12', 'Six front-facing emotes (16 frames); bubbles are uma-art; cheering is victory; no talk patch'],
-  ['CR13', 'The rival add-on facing right (≈25 frames), only for travelers cast as bosses; escorts are bestiary foes'],
-  ['CR14', 'Ten held-item kinds in uma-art, 128 px cells with a grip and angle, one look per kind'],
-  ['CR15', 'Every set opens with its identity sheet, approved before anything else is drawn'],
-  ['CR16', 'Fourteen automatic checks on every revision; 10 to 13 are new (P92)'],
-  ['CR17', 'The authoring atlas is today\'s format version 1, plus revision and profile, without names'],
-  ['CR18', 'The release family outfit-sprites: a sprite set file an outfit, packed WebP pages, a sprites map in the art index'],
-  ['CR19', 'Uma sprites are private: content/authoring/sprites/ and master data\'s private release only; props are uma-art'],
-  ['CR20', 'Two owner gates in the Studio, the key per outfit and the set per batch, tied to file hashes'],
-  ['CR21', 'Approving a set is the go to publish it'],
-  ['CR22', 'Revisions are immutable; new work keeps approved frames byte for byte; the owner reviews only what\'s new'],
-  ['CR23', 'Generic tools in git (scripts/sprites, tools/studio, prompt templates); per-character inputs in content/'],
-  ['CR24', 'Batches of five, one per Way, tier order then roster order; 20 batches; batch N is uma-quest\'s wave N'],
-  ['CR25', 'Townsfolk: the 70 characters\' best-ranked unselected outfit, drawn ahead in batches of ten (P93)'],
-  ['CR26', 'The release family outfit-sprites in uma-data 1.4.0'],
-  ['CR27', 'A sprite publish carries every other file of the latest release byte for byte'],
-  ['CR28', 'Games load a set only while that Uma is on screen, through their content proxy, cached'],
-  ['CR29', 'ChatGPT publishes sets as it publishes uma-art; UA5\'s first publish is Claude\'s'],
-  ['CR30', 'H168 closes at batch 1\'s set gate; format.md is its format amendment; uma-rpg\'s spec is superseded'],
-  ['CR31', 'uma-quest\'s wave 1 is batch 1; Q3 shrinks to the HD-2D research; Q6 loads from master data (its D5)'],
-  ['CR32', 'A private, versioned backup bucket for content/authoring/ that never deletes, on the owner\'s yes'],
-  ['CR33', 'Batch 1 becomes the full traveler profile (UA7) before batch 2'],
-  ['CR34', 'The rival add-on, familiars and the foe format are written when their uma-quest step nears'],
+  'A sprite set is one outfit at one revision; three profiles: traveler (130 frames since the left walks, 118 before), townsfolk (45), rival add-on (≈25)',
+  'A 256 × 256 working texture, full colour, clean antialiased edges; logical cell 64; foot (128, 240); a clear border',
+  'On the iPhone one texel is one device pixel: a cell is 85⅓ pt, a standing Uma about 69 pt; no fractional scaling',
+  'Five facings, all drawn: battle (the fight stance), front, back, right and the field’s left (as the left turnaround still); nothing mirrored',
+  'Seven layers; the hand crop redraws her fist over the handle; the body holds no item, shadow, floor or glow',
+  'The face-only lock: locked frames match the key exactly inside the face box',
+  'Seven patches, weary among them; blinks by the game in the battle facing; no patches on other facings in v1',
+  'Per-frame fields as built, plus bounds, handOcclusion and view; events impact, release, hold, repeat',
+  'The battle set is the built 14 entries and 62 frames, with recorded reuse allowed',
+  'The field set: walk and run facing front, back, right and left, 48 frames (left added later); field standing uses the turnaround stills, left included',
+  'weary, a 4-frame low-HP idle with its patch, joins the traveler profile',
+  'Six front-facing emotes (16 frames); bubbles are uma-art; cheering is victory; no talk patch',
+  'The rival add-on facing right (≈25 frames), only for travelers cast as bosses; escorts are bestiary foes',
+  'Ten held-item kinds in uma-art, 128 px cells with a grip and angle, one look per kind',
+  'Every set opens with its identity sheet, approved before anything else is drawn',
+  'Fourteen automatic checks on every revision',
+  'The authoring atlas is today\'s format version 1, plus revision and profile, without names',
+  'The release family outfit-sprites: a sprite set file an outfit, packed WebP pages, a sprites map in the art index',
+  'Uma sprites are private: content/authoring/sprites/ and master data\'s private release only; props are uma-art',
+  'Two owner gates in the Studio, the key per outfit and the set per batch, tied to file hashes',
+  'Approving a set is the go to publish it',
+  'Revisions are immutable; new work keeps approved frames byte for byte; the owner reviews only what\'s new',
+  'Generic tools in git (scripts/sprites, tools/studio, prompt templates); per-character inputs in content/',
+  'Batches of five, one per Way, tier order then roster order; 20 batches',
+  'Townsfolk: the 70 characters\' best-ranked unselected outfit, drawn ahead in batches of ten',
+  'The release family outfit-sprites in uma-data 1.4.0',
+  'A sprite publish carries every other file of the latest release byte for byte',
+  'Games load a set only while that Uma is on screen, through their content proxy, cached',
+  'ChatGPT publishes sets as it publishes uma-art',
+  'A private, versioned backup bucket for content/authoring/ that never deletes',
+  'Every batch is drawn to the whole profile at once',
+  'The rival add-on and familiars are written when a game asks for them',
 ]
 function drawCalls() {
-  const t = document.getElementById('callstable'); t.replaceChildren(h('<tr><th>Id</th><th>Call</th></tr>'))
-  for (const [id, c] of calls) t.append(h(`<tr><td class="id">${id}</td><td>${c}</td></tr>`))
+  const t = document.getElementById('callstable'); t.replaceChildren(h('<tr><th>The rule</th></tr>'))
+  for (const c of calls) t.append(h(`<tr><td>${c}</td></tr>`))
 }
 
-function drawAll() { drawFlow(); drawBars(); drawFacings(); drawQuest(); drawBoard(); drawBatches(); drawCalls() }
+function drawAll() { drawFlow(); drawBars(); drawFacings(); drawBatches(); drawCalls() }
 drawAll()
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawAll)
 </script>

@@ -2,7 +2,7 @@
   "name": "@uma-platform/api",
   "version": "0.1.0",
   "private": true,
-  "description": "The Uma Platform app's backend (NestJS on Cloud Run, P127): the owner guard, health, the master data proxy and each sub-app's routes.",
+  "description": "The Uma Platform app's backend (NestJS on Cloud Run): the owner guard, health, the master data proxy and each sub-app's routes.",
   "scripts": {
     "build": "nest build",
     "start": "node dist/main.js",

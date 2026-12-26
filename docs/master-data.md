@@ -2,7 +2,7 @@
 
 Every set in a master data release, field by field, with its the upstream catalog source. The types and runtime parsers live in
 `packages/data` (`@luismlorenzana/uma-data`, schema major 1); the importer is `scripts/data`, the art pipeline
-`scripts/assets`. Architecture is in [architecture.md](architecture.md) §2; how uma-racer's packs map onto these sets is in [racer-mapping.md](racer-mapping.md).
+`scripts/assets`. Architecture is in [architecture.md](architecture.md) §2.
 
 ## Contents
 
@@ -105,7 +105,7 @@ Set `outfits`, from the upstream catalog `character-cards`. One record per train
 | `skills.evolutions` | `{ from, to }[]` | `skills_evo` | `from` evolves into the evolved skill `to` |
 
 `OutfitStats` has `star1`…`star5`. `base_stats` is the starting rarity's level; levels below the starting rarity are
-null, and 4★ and 5★ always exist. uma-racer's "base stats" are `star5`.
+null, and 4★ and 5★ always exist. `star5` is what a game calls her base stats.
 
 Every skill list is in source order with repeats removed.
 
@@ -139,7 +139,7 @@ are in `SUPPORT_CARD_MAX_LEVELS` (R 40, SR 45, SSR 50).
 
 ### Support-card effect types
 
-The ids are the original's. The ones uma-racer maps today: 1 friendship bonus, 3–7 speed…wit stat bonus,
+The ids are the original's. The common ones: 1 friendship bonus, 3–7 speed…wit stat bonus,
 8 training effectiveness, 9–13 speed…wit initial stats, 15 race bonus, 18 hint frequency, 19 specialty priority,
 30 skill-point bonus. Unique effects use the same ids plus conditional types (≥100) whose extra values are `params`
 (the upstream catalog's `value_1`…`value_4`, in order).
@@ -233,14 +233,14 @@ Set `races`, from the upstream catalog `races`. One record per program instance;
 | `didNotExist` | string \| null | `did_not_exist` | The period it didn't exist in, e.g. `pre_nar` |
 | `unreleasedIn` | Server[] | `unreleased_servers` | |
 
-A few races appear twice in the upstream catalog; the first row wins, as in uma-racer.
+A few races appear twice in the upstream catalog; the first row wins.
 
 ## Tracks and courses
 
 Sets `tracks` and `courses`, from the upstream catalog `racetracks`.
 
 **Track**: `id` (the original's track id), `name` (English venue name, null when unknown), `courseIds`. the upstream catalog has no
-venue names; they come from the importer's table (uma-racer's list plus Santa Anita Park). Track 10203 has courses
+venue names; they come from the importer's table. Track 10203 has courses
 but no races and no name yet.
 
 **Course**:
@@ -285,7 +285,7 @@ Set `objectives`, from the upstream catalog `ura-objectives`. One record per cha
 
 ## Enemies
 
-**An optional set, since uma-data 1.6.0** (uma-quest Q16 part A). `pnpm enemies:pack` builds the legacy enemy
+**An optional set, since uma-data 1.6.0** . `pnpm enemies:pack` builds the enemy
 sprite release from a private plan (`--plan <file>`) and an ID ledger. See the [sprite format](sprites/enemy-keys.md)
 for the packer and the [neutral roster feed](platform-app/neutral-roster.md) for current authoring.
 
@@ -337,7 +337,7 @@ adult travelers), not a game sprite; Uma Character Art shows it first in an outf
 uma-data parsers skip a family they don't know, so adding it changed nothing for the games.
 
 `outfit-glass` derives from original art, so it's a release family with the same privacy as the busts, not uma-art; so does
-its pane map, `outfit-glass-order`, which a game uses to light the window pane by pane (uma-rpg's collections): a pixel
+its pane map, `outfit-glass-order`, which a game uses to light the window pane by pane: a pixel
 is drawn as it is when its value is 0 or at most 250 × lit ÷ (steps − 1), the face (255) only with the last step, and as
 dark glass otherwise. `litWindow` in `scripts/assets/src/glass.ts` is the reference. A
 bust has only 307 real pixels, so 512 px is the honest size. [new-umas.md](new-umas.md) has the import of a new outfit

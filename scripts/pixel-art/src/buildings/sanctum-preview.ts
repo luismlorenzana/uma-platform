@@ -5,7 +5,7 @@ import { GROUND as TERRAIN } from '../tiles/terrain.ts'
 import { BASE, SIZE } from './kit.ts'
 import { PLACES } from './places.ts'
 
-/** H135 review only: familiar keep, new temple, familiar chapel on the same native Learning ground. */
+/** Review only: familiar keep, new temple, familiar chapel on the same native Learning ground. */
 export function sanctumPreview(): Img {
   const out = new Img(320, 112), ground = [0, 1, 2, 3].map(v => groundTile(TERRAIN.learning, v))
   for (let y = 0; y < out.h; y++) for (let x = 0; x < out.w; x++) {

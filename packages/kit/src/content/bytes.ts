@@ -1,4 +1,4 @@
-// Immutable content is checked on disk hits as well as downloads (SE4). Storage failure is not a boot failure.
+// Immutable content is checked on disk hits as well as downloads. Storage failure is not a boot failure.
 import type { ReleaseFile } from '@luismlorenzana/uma-data'
 import type { ContentCache } from './client.js'
 

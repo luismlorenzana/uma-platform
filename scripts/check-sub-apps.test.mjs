@@ -1,4 +1,4 @@
-// The Uma Platform app's sub-apps stay separate (AP1): a file in apps/<web|api>/src/apps/<a>/ never imports from another
+// The Uma Platform app's sub-apps stay separate: a file in apps/<web|api>/src/apps/<a>/ never imports from another
 // sub-app's folder <b>/. Shared code (the shell, sign-in, the content client) lives outside src/apps/.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'

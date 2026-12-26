@@ -1,5 +1,5 @@
-// ST5's review page (uma-stage 0.5.0): the post layer's bloom and tilt-shift, tunable (uma-cyberpunk's CY7
-// request). A night scene on the stage's camera: a dark tiled floor 14 deep, neon rings in the request's colours, warm lamps
+// The review page (uma-stage 0.5.0): the post layer's bloom and tilt-shift, tunable, as uma-cyberpunk
+// asked. A night scene on the stage's camera: a dark tiled floor 14 deep, neon rings in the request's colours, warm lamps
 // and a white light, at depths that show the tilt-shift. Presets: 0.4.0's look (no options, what uma-quest and uma-farm
 // draw), uma-cyberpunk's starting values, the tilt-shift off; sliders change it live through `set`. Built into
 // docs/stage/previews/effects.html by `pnpm --filter @luismlorenzana/uma-stage review`. No game art: shapes only.

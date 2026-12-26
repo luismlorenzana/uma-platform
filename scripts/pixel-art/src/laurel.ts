@@ -1,4 +1,4 @@
-// H31: an open green laurel wreath. Paint at the target grid, as the shared ticket painter does; no bitmap resizing.
+// An open green laurel wreath. Paint at the target grid, as the shared ticket painter does; no bitmap resizing.
 import { Mask, shadeDome, type Point } from './shape.ts'
 import type { Sprite } from './sprite.ts'
 import { add, stroke } from './tiles/props/kit.ts'

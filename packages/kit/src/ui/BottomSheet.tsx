@@ -3,11 +3,11 @@
 // the screen: its content scrolls under a fixed header whose close button and handle stay in reach. Under reduced motion
 // it appears and goes without sliding. `Sheet` renders it through a portal, so one can open over another.
 //
-// Inside a `KitStage` (0.18.0, KL1) it lives on the stage: `Sheet` portals into the stage's layer, the sheet sizes by the
+// Inside a `KitStage` (0.18.0) it lives on the stage: `Sheet` portals into the stage's layer, the sheet sizes by the
 // stage (`cqh`), and the drag to close follows the thumb through the stage's turn. On a landscape stage it comes in from
 // the right edge, the stage's full height, its handle on its left edge. Outside a stage it is exactly as before.
 //
-// `size="wide"` (0.20.0, uma-farm's F74) lets a content-heavy panel on a landscape stage take up to `min(34rem, 75cqw)`
+// `size="wide"` (0.20.0) lets a content-heavy panel on a landscape stage take up to `min(34rem, 75cqw)`
 // instead of `min(26rem, 62cqw)`. A bottom sheet is already the stage's or the screen's full width, so it changes nothing
 // there.
 import { AnimatePresence, m, useDragControls } from 'motion/react'
@@ -146,7 +146,7 @@ function ViewportSheet({ open, onClose, children, label, title, footer, closeOnE
  * The pull of a drag on the stage, along the direction that closes the sheet: pointer movement mapped through the turn,
  * so a downward (or, on a landscape stage, rightward) swipe on the stage moves the sheet however the stage is turned.
  * The pull moves `panel` by its inline transform, with a CSS transition back to rest, so a portrait game's bundle gains
- * nothing from Motion for it (uma-rpg's size budget, KL1).
+ * nothing from Motion for it (uma-rpg's size budget).
  */
 function useStageDrag(stage: KitStageValue, axis: 'x' | 'y', onClose: () => void) {
   const panel = useRef<HTMLDivElement>(null)

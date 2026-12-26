@@ -1,5 +1,5 @@
-// A biome kit's frames (uma-quest Q33): the forest kit's roles, sizes and feet for every piece a dungeon and its fights
-// need, and each biome's five decorations by the names Q24's stand-ins scatter. Pure.
+// A biome kit's frames: the forest kit's roles, sizes and feet for every piece a dungeon and its fights
+// need, and each biome's five decorations by the names the stand-ins scatter. Pure.
 import type { FrameSpec } from '../farm/spec.js'
 
 const tile = (name: string, role: FrameSpec['role'], weight?: number): FrameSpec => ({ name, role, w: 128, h: 128, ...(weight ? { weight } : {}) })
@@ -7,7 +7,7 @@ const prop = (name: string, w: number, h: number, foot: [number, number], blocks
   ({ name, role: 'prop', w, h, foot: { x: foot[0], y: foot[1] }, blocks, ...(light ? { light } : {}) })
 
 export type BiomeId = 'meadow' | 'ruins' | 'marsh' | 'coast'
-/** Every biome's decorations (Q33's table), with sizes at the forest kit's density. */
+/** Every biome's decorations, with sizes at the forest kit's density. */
 export const DECORATIONS: Readonly<Record<BiomeId, FrameSpec[]>> = {
   meadow: [prop('flowers', 128, 80, [64, 68], false), prop('grass', 96, 80, [48, 68], false), prop('bush-1', 160, 128, [80, 116], true),
     prop('rock-1', 96, 96, [48, 84], true), prop('fence', 160, 144, [80, 132], true)],

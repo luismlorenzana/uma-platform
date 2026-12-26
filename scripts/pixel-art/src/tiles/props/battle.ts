@@ -1,4 +1,4 @@
-// H31: original drill-ground furniture. Tall props stand in the lower cell, as in every existing Hub page.
+// Original drill-ground furniture. Tall props stand in the lower cell, as in every existing Hub page.
 import { Mask, shadeDome } from '../../shape.ts'
 import type { Sprite } from '../../sprite.ts'
 import { add, box, stroke } from './kit.ts'

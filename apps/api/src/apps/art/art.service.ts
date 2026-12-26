@@ -1,4 +1,4 @@
-// The album's names (CA1): published art names a character, and master data says who she is.
+// The album's names: published art names a character, and master data says who she is.
 import { createReleaseClient, ReleaseSourceError, type CharacterArtIdentity } from '@luismlorenzana/uma-data'
 import type { FileSource } from '@luismlorenzana/uma-server/content'
 

@@ -1,8 +1,8 @@
-// The cap on live sprite sets (uma-platform ST2; uma-farm F57's ask 11, FR13): a set is about 14 MB of GPU memory on
+// The cap on live sprite sets: a set is about 14 MB of GPU memory on
 // screen, so at most 8 are live, for the figures in view nearest the camera's centre first. A set already live stays live
 // while a figure of it is in view, and the rest wait as standees until one frees up, so nothing flickers. Pure.
 
-/** Live sprite sets at once (FR13: about 112 MB). */
+/** Live sprite sets at once (about 112 MB). */
 export const LIVE_SETS = 8
 
 /** A figure in view: its id, the sprite set it'd draw with (null: it has none, so it's always a standee), and where. */

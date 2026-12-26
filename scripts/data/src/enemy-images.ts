@@ -1,5 +1,5 @@
 // The enemy-key image checks (docs/sprites/enemy-keys.md §6), shared by `pnpm enemies:pack` (on the PNG masters) and
-// `pnpm release:check` (on the released WebPs), and kept for Q39's pipeline: each pose fills its tier's canvas with a
+// `pnpm release:check` (on the released WebPs), and kept for the drawing pipeline: each pose fills its tier's canvas with a
 // clear border, and a boss's layers composited back to front give her battle pose.
 
 import sharp from 'sharp'

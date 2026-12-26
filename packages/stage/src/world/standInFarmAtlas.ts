@@ -1,5 +1,5 @@
-// The farm stand-in's layout (ST2; ST4: its own module): every wave-1 and wave-2 frame of the `farm` kit at its KF8 size,
-// building pieces in their sets (KF3), packed on one page. Pure, no three.js and no DOM, so a game's domain can check its
+// The farm stand-in's layout (its own module): every wave-1 and wave-2 frame of the `farm` kit at its size in that spec,
+// building pieces in their sets, packed on one page. Pure, no three.js and no DOM, so a game's domain can check its
 // designs against it (`farmProblems(design, standInFarmAtlas())`) from `@luismlorenzana/uma-stage/formats`. The drawing is
 // `standInFarm.ts`.
 import { FARM_WAVE_1, FARM_WAVE_2, type KitAtlas, type KitFrame, type KitRole } from '../formats/index.js'

@@ -1,4 +1,4 @@
-// Home (AP4): the platform's name, the signed-in account, the master data release it reads, and a tile for each sub-app
+// Home: the platform's name, the signed-in account, the master data release it reads, and a tile for each sub-app
 // with its live numbers, in uma-kit's frame. The menu holds the account, the build and sign-out.
 import { useAuth } from '@luismlorenzana/uma-kit/auth'
 import { AccountBar, AppFrame } from '@luismlorenzana/uma-kit/shell'

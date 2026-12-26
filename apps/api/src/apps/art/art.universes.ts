@@ -1,10 +1,10 @@
-// The universe looks (CA4): the owner-approved character art ChatGPT drew of an Uma in another world (Cyberpunk,
+// The universe looks: the owner-approved character art ChatGPT drew of an Uma in another world (Cyberpunk,
 // Farm Life, High Fantasy), published by `pnpm art:push` to the app's own bucket under `art/universes/<universe>/`: an
 // `index.json` and the approved PNGs, byte for byte, under hash names. Character Art shows exactly what each index lists,
 // read on every request; names resolve through master data.
-// CA5 adds the dialogue portraits as pieces: `art/universes/<universe>/portraits/` holds each outfit's neutral crop,
+// It adds the dialogue portraits as pieces: `art/universes/<universe>/portraits/` holds each outfit's neutral crop,
 // each expression's face and a recipe (`index.json`). An Uma's page shows her pieces; the games compose the states from
-// the recipe at `/api/art/portraits/<universe>`. Nothing here composes a state. Her profile pictures (uma-farm F88)
+// the recipe at `/api/art/portraits/<universe>`. Nothing here composes a state. Her profile pictures
 // sit beside them: `art/universes/<universe>/profiles/` holds the square crops master data ships, published by
 // `pnpm profiles:push` with an `index.json` (`kind: universe-profiles`), for the owner's review on her page.
 import type { CharacterArtIdentity } from '@luismlorenzana/uma-data'
@@ -39,7 +39,7 @@ export interface UniverseLook {
   approvedOn: string | null
   publishedAt: string | null
 }
-/** One piece of a universe's dialogue portraits (CA5): an outfit's neutral crop, or an expression's face layer; or an
+/** One piece of a universe's dialogue portraits: an outfit's neutral crop, or an expression's face layer; or an
  *  outfit's profile picture. */
 export interface PortraitPiece {
   kind: 'crop' | 'face' | 'profile'
@@ -91,7 +91,7 @@ export interface PortraitRecipe {
 
 /** The only universe files the pack route serves: a look's PNG, named by its hash. */
 export const UNIVERSE_PACK_ALLOW = /universes\/[a-z0-9-]+\/images\/[a-z0-9-]+\.[a-f0-9]{16}\.png/
-/** A portrait piece's PNG, named by its hash (CA5). */
+/** A portrait piece's PNG, named by its hash. */
 export const PORTRAIT_PACK_ALLOW = /universes\/[a-z0-9-]+\/portraits\/(?:bases|faces)\/[a-z0-9-]+\.[a-f0-9]{16}\.png/
 /** A profile picture's WebP, named by its hash. */
 export const PROFILE_PACK_ALLOW = /universes\/[a-z0-9-]+\/profiles\/[a-z0-9-]+\.[a-f0-9]{16}\.webp/
@@ -202,7 +202,7 @@ export async function profilePictures(store: Pick<BlobStore, 'read'>, universe: 
   return { size: whole(index.size), release: text(index.release), publishedAt: text(index.publishedAt), pieces }
 }
 
-/** Every published universe, by name: the looks its index lists, in the index's order, and its portrait pieces (CA5). */
+/** Every published universe, by name: the looks its index lists, in the index's order, and its portrait pieces. */
 export async function universes(store: Pick<BlobStore, 'read' | 'list'>, characterOf: CharacterResolver): Promise<Universe[]> {
   const files = await store.list('universes', { indexesOnly: true })
   const ids = [...new Set(files.flatMap((p) => /^universes\/([a-z0-9]+(?:-[a-z0-9]+)*)\/(?:(?:portraits|profiles)\/)?index\.json$/.exec(p)?.[1] ?? []))].sort()

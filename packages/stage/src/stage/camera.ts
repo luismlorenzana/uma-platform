@@ -1,4 +1,4 @@
-// The camera and the pixel grid (HD4, CR3; Q4). An orthographic camera pitched 35° down; one world unit is one tile
+// The camera and the pixel grid. An orthographic camera pitched 35° down; one world unit is one tile
 // of 128 texels; one sprite texel lands on one device pixel. Sprites stand upright and are stretched by 1/cos(pitch), so
 // the tilted camera draws each texel row on exactly one device row. Pure math, no three.js.
 

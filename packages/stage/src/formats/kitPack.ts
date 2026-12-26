@@ -1,11 +1,11 @@
-// Kit format v2 (LK2): a 3D kit pack for the look path. One glb holds every piece as a named root node; this
-// manifest says what each piece is: its role, its kind by the size rule (LR1), its footprint on the 2 m grid and its
+// Kit format v2: a 3D kit pack for the look path. One glb holds every piece as a named root node; this
+// manifest says what each piece is: its role, its kind by the size rule, its footprint on the 2 m grid and its
 // height, the pieces set into it (a wall's window or door), and where it came from with its licence. Pure: no three.js,
-// so a game's tools, a native engine's importer (LK4) or the platform app can read it. Written by `pnpm look:pack`.
+// so a game's tools, a native engine's importer or the platform app can read it. Written by `pnpm look:pack`.
 
 /** Metres a grid cell: the CC0 kits' modules and the look path's houses. */
 export const KIT_PACK_GRID = 2
-/** How a piece is drawn, by the size rule (LR1): a card below character size, a cluster at it, a mesh above. */
+/** How a piece is drawn, by the size rule: a card below character size, a cluster at it, a mesh above. */
 export type PieceKind = '2d' | '2.5d' | '3d'
 export const PIECE_KINDS: readonly PieceKind[] = ['2d', '2.5d', '3d']
 export type PieceRole = 'wall' | 'window' | 'door' | 'shutter' | 'corner' | 'floor' | 'roof' | 'gable' | 'chimney' | 'prop' | 'tree' | 'bush' | 'flower' | 'grass' | 'rock'
@@ -38,7 +38,7 @@ export interface KitPack {
   grid: typeof KIT_PACK_GRID
   /** A storey's height in metres (walls stack by it). */
   storey: number
-  /** The pixel scale the look path redraws the pack's textures at (LR4). */
+  /** The pixel scale the look path redraws the pack's textures at. */
   pixel: { texels: number; levels: number }
   pieces: Record<string, KitPiece>
 }
@@ -146,7 +146,7 @@ export function wallSockets(name: string, has: (piece: string) => boolean): KitP
   const out: KitPieceSocket[] = []
   const window = /_Window_(Wide|Thin)_(Flat|Round)$/.exec(name)
   if (window && has(`Window_${window[1]}_${window[2]}1`)) out.push({ piece: `Window_${window[1]}_${window[2]}1` })
-  // The kit's door leaf hangs from its hinge, 0.53 m along the wall from the opening's middle (LK1's measurement).
+  // The kit's door leaf hangs from its hinge, 0.53 m along the wall from the opening's middle (measured).
   if (/_Door_Round$/.test(name) && has('Door_1_Round')) out.push({ piece: 'Door_1_Round', offset: [-0.53, 0, 0] })
   if (/_Door_Flat$/.test(name) && has('Door_1_Flat')) out.push({ piece: 'Door_1_Flat', offset: [-0.53, 0, 0] })
   return out

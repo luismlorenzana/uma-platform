@@ -1,4 +1,4 @@
-// The four region towns' looks (uma-quest Q32, from its spec's region paths): Spellblade's meadow town, Mage's ruined
+// The four region towns' looks (from its spec's region paths): Spellblade's meadow town, Mage's ruined
 // academy, Summoner's marsh town on stilts, Healer's coast town. Colours only; the drawings are town/draw.ts. Pure.
 import { hex } from '../color.js'
 import type { TownStyle } from './draw.js'

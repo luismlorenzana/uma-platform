@@ -1,4 +1,4 @@
-// The stand-in sets (Q6): five code-drawn travelers shaped as `SpriteSet`s, to the format's cell, foot and face box, so the
+// The stand-in sets: five code-drawn travelers shaped as `SpriteSet`s, to the format's cell, foot and face box, so the
 // player, the face layer and single file run before (or without) the published sets: offline, or a release with none.
 // Every action shows one drawn pose; two eyelid patches let the blinks run. No Uma art.
 import type { SpriteAction, SpriteFrame, SpriteSet } from '@luismlorenzana/uma-data'

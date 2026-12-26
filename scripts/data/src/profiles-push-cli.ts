@@ -1,4 +1,4 @@
-// CLI for `pnpm profiles:push [universe] [--channel latest] [--dry-run]` (uma-farm F88): reads every Uma's profile
+// CLI for `pnpm profiles:push [universe] [--channel latest] [--dry-run]`: reads every Uma's profile
 // pictures from the master data channel (hash-checked, as a game reads them), names each Uma by the universe's portraits
 // index (`pnpm portraits:pack` mirrors it), and uploads the pictures, then their index last, to the platform app's bucket,
 // `art/universes/<universe>/profiles/`, for the owner's review in Uma Character Art. It prints ids and counts, never a picture.

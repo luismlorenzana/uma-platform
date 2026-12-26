@@ -6,9 +6,9 @@
 > [site/index.html](site/index.html).
 
 <div class="pillars">
-<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">Lanternwell</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>uma-story/books/farm</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
-<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">Elarion</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>uma-story/books/quest</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
-<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The Homestretch</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>uma-story/books/cyberpunk</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
+<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">A city's year</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>uma-story/books/farm</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
+<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">The road</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>uma-story/books/quest</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
+<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The ship</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>uma-story/books/cyberpunk</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Offline: a placeholder until launch</div></div>
 </div>
 
 ## The short answer
@@ -80,7 +80,7 @@
 - **Private content never goes in git.** The creative canon is the sibling uma-canon folder and its one cloud copy,
   `gs://uma-platform-content/canon/`. The books and golden stories are the sibling uma-story folder and
   `gs://uma-platform-content/uma-story/`. Drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
-- **uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code, paths and call ids:
+- **uma-platform, uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code and paths:
   never a story line, a character's name or a picture.
 - **Every character is an adult.** The lines are in the canon ([original authoring](http://127.0.0.1:4328/#/heroines/the-lines)).
 - **Owner-private art is off limits to every agent.** Never open, search or describe it; the rule is in both authoring

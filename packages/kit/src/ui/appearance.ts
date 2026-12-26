@@ -1,4 +1,4 @@
-// Light, dark or the phone's choice (sibling plan A1). System by default; Account offers all three. The choice is
+// Light, dark or the phone's choice. System by default; Account offers all three. The choice is
 // this device's, stored under the game's prefix, and applied as `<html data-theme>` so theme.css's tokens switch. The
 // browser's theme colour follows the page colour, so the status bar area matches.
 import { useSyncExternalStore } from 'react'

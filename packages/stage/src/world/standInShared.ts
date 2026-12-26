@@ -1,4 +1,4 @@
-// The stand-in kits' shared parts (Q5; ST2): a frame's spec, the shelf packer and a tiny noise, for the forest and town
+// The stand-in kits' shared parts: a frame's spec, the shelf packer and a tiny noise, for the forest and town
 // stand-ins and the farm's. Internal: not exported from the package.
 import type { KitFrame, KitRole } from '../formats/index.js'
 

@@ -1,4 +1,4 @@
-// Uma Story's API (US5), under /api/story, behind the owner guard like every route: the story's file list, one file at a
+// Uma Story's API, under /api/story, behind the owner guard like every route: the story's file list, one file at a
 // time, and the owner's verdicts, its only write. The story is `uma-story/` in the app's bucket, sent from the owner's
 // machine by tools/story-viewer/sync.mjs; the page's viewer is tools/story-viewer/app, served at /story-viewer/ and
 // framed by /story. Run locally it reads a folder in the same layout (STORY_DIR), which `sync.mjs push --to <folder>`
@@ -113,7 +113,7 @@ export class StoryController {
   @Header('Cache-Control', 'private, no-store')
   saveVerdict(@Body() body: unknown) { return this.story.saveVerdict(body) }
 
-  /** A few numbers for the tile (AP4). */
+  /** A few numbers for the tile. */
   @Get('summary')
   @Header('Cache-Control', 'private, no-cache')
   summary() { return this.story.summary() }

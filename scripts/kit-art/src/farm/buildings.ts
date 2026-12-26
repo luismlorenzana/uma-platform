@@ -1,4 +1,4 @@
-// kit-farm's buildings (KF3): modular fronts in sets, drawn in code. The `plank` set is weathered vertical boards
+// kit-farm's buildings: modular fronts in sets, drawn in code. The `plank` set is weathered vertical boards
 // over a darker sill; the `plaster` set is warm whitewash between timber corners on a stone footing. A storey is a
 // `building-wall` level under a `window` level, so both share their edges, and every module repeats left to right and
 // up. Roofs (`red`, `thatch`, `shingle`, `slate`) repeat both ways, their top edge toward the ridge. Lit from the top

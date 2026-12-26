@@ -1,4 +1,4 @@
-// uma-farm F25 part A: the farm's Dorm and shipping bin, two 48px farmlands places appended after H156's three.
+// The farm's Dorm and shipping bin, two 48px farmlands places appended after the collections set's three.
 // Old painters and game layouts stay untouched; the farm reads both frames by key.
 import { BASE, M, col, chimney, crate, dome, door, fill, hline, plinth, rect, roofGable, roofHip, roofSide, slab, vline, wall, window } from './kit.ts'
 import type { Place } from './types.ts'
@@ -93,7 +93,7 @@ const SHIPPING_BIN: Place = {
 
 export const FARM_M4: Place[] = [DORM, SHIPPING_BIN]
 
-// uma-farm F55: the homestead, the Farmhouse and the house all six lots share (RM41). Neither carries a name.
+// The homestead, the Farmhouse and the house all six lots share. Neither carries a name.
 
 /** The Farmhouse: two storeys under a terracotta hip roof, cream plaster upstairs, honey boards below, a porch, a chimney. */
 const FARMHOUSE: Place = {

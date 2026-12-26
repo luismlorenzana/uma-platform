@@ -8,7 +8,7 @@ import { assetDownloads } from '../../content/asset-downloads'
 const PICTURES = createContentClient({ base: '/api/art', token: () => idToken(FIREBASE), cacheName: 'platform-art-keys' })
 
 const lookUrls = new Map<string, Promise<string>>()
-/** A universe look's PNG (CA4), or a profile picture's WebP, from the art pack route, checked against its hash, as an object URL kept for the visit. */
+/** A universe look's PNG, or a profile picture's WebP, from the art pack route, checked against its hash, as an object URL kept for the visit. */
 export function lookUrl(look: { path: string; bytes: number; sha256: string }): Promise<string> {
   let url = lookUrls.get(look.path)
   if (!url) {

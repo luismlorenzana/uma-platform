@@ -30,7 +30,7 @@ function Country() {
   )
 }
 
-/** Uma Quest's morning: a town for the day, and one place beside you on the way (LF4). */
+/** Uma Quest's morning: a town for the day, and one place beside you on the way. */
 export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; sky: Sky; list: readonly Thread[]; wanted: HeroineId | undefined; tell: (t: Thread) => string; onWalk: (her: HeroineId, to: string) => void }) {
   const { game, name, act, words } = it, state = it.state!, road = words.road!, moment = useMoments(), { areas } = MAPS[game]
   const near = (id: HeroineId) => whereIs(sky, id, state.day, state.part).area

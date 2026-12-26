@@ -1,6 +1,6 @@
-// The sub-apps (AP1): each opens at /<id> from its own folder, src/apps/<id>/, with its API under /api/<id>/…, and
+// The sub-apps: each opens at /<id> from its own folder, src/apps/<id>/, with its API under /api/<id>/…, and
 // imports nothing from another sub-app's folder (checked by scripts/check-sub-apps.test.mjs). Home draws a tile for each
-// one registered here, with the numbers its summary returns (AP4). Uma Character Art CA1, Uma Enemy Art EA1, Uma Story US1, Look LK1, Uma Canon CN1.
+// one registered here, with the numbers its summary returns.
 import type { ComponentType } from 'react'
 import { request } from '../api/client'
 

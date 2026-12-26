@@ -1,4 +1,4 @@
-// A test enemy drawn in code (Q16 part A's dry run and the pipeline's tests): abstract shapes on her tier's canvas, a
+// A test enemy drawn in code (the dry run and the pipeline's tests): abstract shapes on her tier's canvas, a
 // standing column with a head, a cape and an arm, facing right. Not character art and not a unit of the boards: its
 // id, 799999, sits at the top of the enemy range, which the id ledger counts up to from 700001 and never reaches.
 // A boss's battle pose is her layers composited, so it re-composites exactly by construction.

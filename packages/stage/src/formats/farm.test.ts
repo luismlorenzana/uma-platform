@@ -1,4 +1,4 @@
-// ST2's farm openings in the formats (uma-farm F57's asks 5 and 6): the `farm` kit kind, sets, two-column doors, and the
+// The farm openings in the formats: the `farm` kit kind, sets, two-column doors, and the
 // farm design.
 import { describe, expect, it } from 'vitest'
 import { SAMPLE_FARM } from '../world/farmSample.js'
@@ -10,7 +10,7 @@ import { familyVariants, FARM_WAVE_1, FARM_WAVE_2, KIT_REQUIRED, kitMissing, kit
 const farmKit = (): KitAtlas => standInFarmAtlas()
 const sample = (): FarmDesign => structuredClone(SAMPLE_FARM)
 
-describe('the farm kit kind (F57 ask 5, KF1, KF12)', () => {
+describe('the farm kit kind', () => {
   it("requires wave 1's 87 names and the six roles; wave 2's 30 when asked", () => {
     expect(FARM_WAVE_1).toHaveLength(87)
     expect(FARM_WAVE_2).toHaveLength(30)
@@ -63,7 +63,7 @@ describe('the farm kit kind (F57 ask 5, KF1, KF12)', () => {
   })
 })
 
-describe('the farm design (F57 ask 6, KF2)', () => {
+describe('the farm design', () => {
   it('parses the sample band as it is', () => expect(parseFarmDesign(sample())).toEqual(SAMPLE_FARM))
 
   it('reads ground, levels and what walks', () => {

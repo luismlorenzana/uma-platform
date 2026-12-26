@@ -1,4 +1,4 @@
-// Test portraits drawn in code (uma-farm F75's dry run and the pipeline's tests): abstract shapes, not character art. An
+// Test portraits drawn in code (the dry run and the pipeline's tests): abstract shapes, not character art. An
 // opaque base per outfit (a backdrop, shoulders in the outfit's colour, a pale oval head with two ear triangles, its
 // neutral eyes and mouth) and 224 px faces with alpha that redraw the eyes and mouth per expression. Its character id,
 // 9999, is no character's.

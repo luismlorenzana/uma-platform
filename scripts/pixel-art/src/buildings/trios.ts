@@ -1,4 +1,4 @@
-// Original H113 workshops. Published Forge/Workbench/Arcane Armory painters stay untouched.
+// Original workshops. Published Forge/Workbench/Arcane Armory painters stay untouched.
 import type { Sprite } from '../sprite.ts'
 import { barrel, chimney, col, crate, crystal, dome, fill, glow, hline, line, M, rect, roofGable, roofSide, vline, wall } from './kit.ts'
 import type { Place } from './types.ts'

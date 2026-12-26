@@ -1,4 +1,4 @@
-// Grid path-finding for walkers (uma-platform ST2; uma-farm F57's ask 9, FR10): the shortest legal way from one tile to
+// Grid path-finding for walkers: the shortest legal way from one tile to
 // another by the step rule (`canStep`: one level, or stairs), each step costing what the tile it enters costs. The farm
 // prices its paths at 1 and other ground at 3, so Umas keep to the paths and step off them only to reach a slot. Pure.
 import { canStep, FARM_PATHS, SIDES, type FarmGrid, type Grid, type Side, type Tile } from '../formats/index.js'
@@ -39,7 +39,7 @@ export function findPath(g: Grid, from: Tile, to: Tile, cost: (x: number, z: num
 }
 
 /**
- * Whether a walk still stands on a grid (ST4, after a rebuild): the tile she's on is walkable and every step of what's
+ * Whether a walk still stands on a grid (after a rebuild): the tile she's on is walkable and every step of what's
  * left of her path is still allowed. `rest` may start with her own tile.
  */
 export function pathStands(g: Grid, from: Tile, rest: readonly Tile[]): boolean {

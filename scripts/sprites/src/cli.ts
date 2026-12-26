@@ -33,7 +33,7 @@ async function main() {
 }
 const mb = (bytes: number) => `${(bytes / 1024 / 1024).toFixed(2)} MB`
 
-/** `pack [--measure] [--encoding lossless|lossy]`: approved revisions into content/release (UA5). */
+/** `pack [--measure] [--encoding lossless|lossy]`: approved revisions into content/release. */
 async function pack(args: string[], option: (name: string) => string | undefined) {
   const { ready, skipped } = await approvedSets(sprites)
   for (const skip of skipped) console.log(`skip ${skip.outfitId}: ${skip.reason}`)

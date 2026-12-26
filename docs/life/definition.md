@@ -4,7 +4,7 @@
 > of each game plays from a new game, in [`uma-life`](../../packages/life/README.md), with the tier moment and her ending. The owner
 > accepted the five choices below on 25 December 2026. Track 5 of
 > [the rebuild](../ecosystem/roadmap.md): the relationships and calendar half of Uma Farm, Uma Quest and Uma Cyberpunk.
-> The rules are [LF1–LF35](#the-calls); the five that shape the most come [first](#the-five-choices). The screens
+> The rules are [at the end](#the-rules); the five that shape the most come [first](#the-five-choices). The screens
 > are drawn at a phone's real size, 844×390, with invented women and drawn stand-ins: no real art, no story text. Several
 > of them can be tapped. Every number is a starting number.
 
@@ -33,35 +33,24 @@ what's cheap to change after playing.
 | | The choice | The answer | What the other way would have done |
 |---|---|---|---|
 | **1** | **Can you love more than one, openly?** | **Yes,** as the canon's [loving more than one](http://127.0.0.1:4328/#/bonds) says. Everyone knows, nobody is second, and they tease you and each other about it | One at a time would empty most of the calendar and most of the 200 |
-| **2** | **How much fits in a day?** | **Four small visits and one evening,** about seven minutes | Two and one is faster and sharper, but you'd need years to know 200 women. Today's Farm has 35 actions and 11 buttons a day |
+| **2** | **How much fits in a day?** | **Four small visits and one evening,** about seven minutes | Two and one is faster and sharper, but you'd need years to know 200 women |
 | **3** | **Do dates have something to play?** | **Yes, half a minute each, never failed, and "Watch it instead" is always there** | Story only is cheaper, and by the tenth date they'd all feel the same |
 | **4** | **Is her mood something you read, or something you're told?** | **Read.** A tell first, plainer as you get closer | A mood icon from day one is clearer, and turns her into a gauge |
 | **5** | **What is True Love in Quest and Cyberpunk?** | **A wedding in every game,** as the canon's [bonds](http://127.0.0.1:4328/#/bonds) says: sworn on the Empty Crown in Quest, entered in the ship's log aboard in Cyberpunk | An oath and a vow would have kept the three endings further apart |
 
-## Where we are today
+## What the old games taught us
 
-I ran all three games at phone size on 21 December. The older Valley no longer opens in this build, so I read its rules
-and screens instead. Cyberpunk's calendar opens only after its first act; I read that one in the code too.
+The first versions of the three games showed names and numbers where a woman should be: numbered days, menus of partners and
+venues, a small portrait over a bar. Nobody had a mood, a gift or a message, and nothing on the screen changed when a tier
+opened. Everything below is built against that. What was worth keeping:
 
-| | Uma Farm | Uma Quest | Uma Cyberpunk |
-|---|---|---|---|
-| **The calendar** | Thirty numbered buttons that do nothing | One sentence, "Next rest day", and "No dates available" | Lists of bookings, with Previous and Next |
-| **Picking a date** | A Partner menu and a Venue menu, then Start | A button with a Book button beside it | A row with a time menu and Book date |
-| **Finding someone** | 200 names, twelve a page. No faces | A name search of those you've met | A name search, eight a page |
-| **Her page** | A 56-pixel portrait over "Spark 0/100 · New bond · Base readiness" | A 43-pixel portrait and two weapon menus | A 64-pixel portrait and a list of facts |
-| **Her mood, her wants** | None | None | None |
-| **Gifts, messages** | None | None | None |
-| **When a bar fills or a tier opens** | The number changes | The number changes | The number changes |
-| **Animation in the edition's styles · sound** | None · none found | None · none found | None · none found |
-
-**Worth keeping, and kept:**
-
-| From | What |
-|---|---|
-| **The Farm's Valley** | A tier is a scene, never a number. Nothing ever falls. One shared evening. Tastes you learn by giving. The one you spent the evening with greets you in the morning. Women have bonds with each other. Faces on calendar days, faint when they're only likely |
-| **The Farm today** | Real schedules: where she works, her days off, her habits |
-| **Quest today** | A date is one clean arc, and every tier is earned by a single scene |
-| **Cyberpunk today** | The best scene player (Auto, Skip, Log). Bookings you can move freely. The old ship cutaway, and its "what you'll miss" check before time moves |
+- A tier is a scene, never a number, and nothing ever falls. Every tier is earned by a single scene, and a date is one
+  clean arc.
+- One shared evening. The one you spent it with greets you in the morning.
+- Tastes you learn by giving. Women have bonds with each other.
+- Real schedules: where she works, her days off, her habits. Faces on calendar days, faint when they're only likely.
+- A scene player with Auto, Skip and a Log. Bookings you can move freely.
+- A ship cut open, and a "what you'll miss" check before time moves.
 
 ## What the best games do, and what we take
 
@@ -264,7 +253,7 @@ colours, and nothing is counted on this screen.** If you say yes, the door close
 and it's morning. If you say not tonight, she takes it lightly and there's a proper goodnight. Then, either way:
 
 - **The date counts the same towards her next scene.** Today the Farm and Quest only count the ones where you
-  stayed. That made "not tonight" cost something, so it changes (LF14).
+  stayed. That made "not tonight" cost something, so it changes.
 - **Tomorrow she's no different with you.**
 
 ### The morning
@@ -377,7 +366,7 @@ on a string and a title, never as points: *"Two more times together, then: The r
 
 - **Anything you do together counts one.** Outings and evenings count two. One road scene with her a day.
 - **About two weeks to Dating, and three to True Love,** measured on simulated players: Dating on day 11 to 16, whether she's
-  all you do or one of many. A player who never stays the night gets there as fast (LF14).
+  all you do or one of many. A player who never stays the night gets there as fast.
 - **A courtship "not yet"** leaves everything as it is, and either of you can bring it up another day.
 - **All 200 roads, start to finish, is about eight in-game years.** Nobody has to. The first ending comes in the first season.
 
@@ -447,7 +436,7 @@ Nothing here is a pop-up or an arrow. If you wander off, she's still there tomor
 
 ### Cyberpunk, before the ship arrives
 
-The Homestretch reaches a party's home at the **end** of its Act I. I read the live book to be sure: the Captain is in none of
+The Homestretch reaches a party's home at the **end** of its Act I. I read the book to be sure: the Captain is in none of
 the 560 chapters before that, and in the 20 boarding chapters the ship arrives, and some of the women have never stood on a
 deck. So nobody can come aboard early, and the Captain can't be ashore.
 
@@ -548,7 +537,7 @@ something.
 
 ## How it feels in the hand
 
-> **Sound is parked** (the owner, 22 December). The new editions ship silent, so every moment here has to read by what
+> **Sound is parked** (the owner, 22 December). The new games ship silent, so every moment here has to read by what
 > you see. The sounds named below stay as a plan.
 
 | Moment | What moves | What you hear | Its name | How long |
@@ -644,7 +633,7 @@ declare module '@luismlorenzana/uma-engine' {                    // mine to add,
 
 | From | What I need | Until then |
 |---|---|---|
-| **Uma Engine** | The mount in each game's `/next`, sounds by name, and reduced motion as a shared setting | My own small shell on port 6300 |
+| **Uma Engine** | The mount in each game, sounds by name, and reduced motion as a shared setting | My own small shell on port 6300 |
 | **Uma Stand-in Story** | For any Heroine: `tell/<mood>` (2 each), `out/<n>` (an evening out, 3), `news/<n>` (small stories for two or three women, about 40 a game), `late-birthday`. A `way` on talk choices, and a `kind` on each date. For Cyberpunk, `met` and `friend-1` on the channel, and the book's "Meet the Captain" filed as `friend-2` | Short plain lines of my own, marked |
 | **Uma Stand-in Art** | An `expression` that still reads at 40 pixels. Places at three times of day. The [first six sounds](#how-it-feels-in-the-hand). The six moods use faces already on the list: happy, determined, sleepy, thinking, pouting, tender | The drawings on this page |
 | **The three RPGs** | Read `perks` and `lights` from `BondView`, send `barSpent` in the bar's own points, and `moments` as they've proposed. Their ids already make good talk: covered, carried, last standing, took a dare | Made-up reports |
@@ -657,45 +646,43 @@ women in public). It's the Farm's desk, so it's mine to show. That RPG supplies 
 earned, a date with both answers, its night and its morning. The rules come first, with a simulator that plays 200 different
 players for a year and checks that nobody gets stuck, bored or short of lights.
 
-## The calls
+## The rules
 
-| Call | What it says |
-|---|---|
-| **LF1** | A day is two parts of two visits, then one evening. "Quiet day" passes it in a tap |
-| **LF2** | A woman can be visited once in the day and once in the evening |
-| **LF3** | An evening is worth four lights: a date gives one woman all four, a supper gives up to four women one each |
-| **LF4** | The Farm is going to find her, Quest is who walks beside you, Cyberpunk is who's off when you are |
-| **LF5** | Weeks keep each game's own length: seven days, six, seven |
-| **LF6** | Each morning brings up to four threads, never a list. At most one new face |
-| **LF7** | A wish you miss is met by somebody else, and becomes a story. Nothing you skip costs you |
-| **LF8** | Six moods, meaning what company she'd like today. Six ways to come to her. A poor fit is still a good visit |
-| **LF9** | The closer you are, the plainer her mood. Friends can tell you about strangers |
-| **LF10** | No points are ever shown on an answer |
-| **LF11** | Gifts are kept and seen again. They never fill the bar |
-| **LF12** | Messages are free, pay nothing, and make plans |
-| **LF13** | Seven kinds of date, each with its own short play. No failing, always skippable, and never tied to her move |
-| **LF14** | A date counts the same towards her next scene, whichever answer you give. This replaces "only a completed stay counts" in Quest and the Farm |
-| **LF15** | Planned and on-the-spot dates give the same light and different moments |
-| **LF16** | An evening out exists from Friend, and ends at her door |
-| **LF17** | Each calendar is an object from its world. You plan by dragging a face onto a day |
-| **LF18** | Birthdays you know about only. A missed one becomes a late one, for a week |
-| **LF19** | The bar is four lights of 25, one perk to a light, going out from the top: friend above 0, trusted above 25, dating above 50, true love above 75. The same in all three games. Each RPG sets what a battle uses, and one day at home pays for one big outing |
-| **LF20** | At four lights, she starts things |
-| **LF21** | Time together opens the next scene: 2, 3, 3, 4, 5, then five dates. Shown as beads and a title. Slower than first written, because the simulator reached Dating on day 8 |
-| **LF22** | All 200 have a day, worked out from the seed and the date. Small stories run about a week |
-| **LF23** | Any woman you haven't met can be on tomorrow's map, if you ask around |
-| **LF24** | One director picks every moment, and repeats nothing while something new fits |
-| **LF25** | Three times makes a tradition |
-| **LF26** | Watch it instead and a softer fade are settings in all three games |
-| **LF27** | No chapter unlocks the bond half. The calendar, the book and her page are open from the first evening, and the first supper is by minute eight |
-| **LF28** | Life owns the Farm's desk, where the Mayor's daytime work shows up. The Farm's RPG supplies it |
-| **LF29** | In Cyberpunk, you're a voice on her night channel until the ship reaches her. Met and Friend can happen there; Trusted waits for her to come aboard. It needs two rows of the canon changed (below) |
-| **LF30** | Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn |
-| **LF31** | Each word of the system is said once by somebody in the world, the first time it does something |
-| **LF32** | Where her story isn't written, her page and the book say so, and nobody offers to introduce her |
-| **LF33** | Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing |
-| **LF34** | What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore |
-| **LF35** | True Love opens her ending at once, with nothing more to fill. |
+- A day is two parts of two visits, then one evening. "Quiet day" passes it in a tap
+- A woman can be visited once in the day and once in the evening
+- An evening is worth four lights: a date gives one woman all four, a supper gives up to four women one each
+- The Farm is going to find her, Quest is who walks beside you, Cyberpunk is who's off when you are
+- Weeks keep each game's own length: seven days, six, seven
+- Each morning brings up to four threads, never a list. At most one new face
+- A wish you miss is met by somebody else, and becomes a story. Nothing you skip costs you
+- Six moods, meaning what company she'd like today. Six ways to come to her. A poor fit is still a good visit
+- The closer you are, the plainer her mood. Friends can tell you about strangers
+- No points are ever shown on an answer
+- Gifts are kept and seen again. They never fill the bar
+- Messages are free, pay nothing, and make plans
+- Seven kinds of date, each with its own short play. No failing, always skippable, and never tied to her move
+- A date counts the same towards her next scene, whichever answer you give
+- Planned and on-the-spot dates give the same light and different moments
+- An evening out exists from Friend, and ends at her door
+- Each calendar is an object from its world. You plan by dragging a face onto a day
+- Birthdays you know about only. A missed one becomes a late one, for a week
+- The bar is four lights of 25, one perk to a light, going out from the top: friend above 0, trusted above 25, dating above 50, true love above 75. The same in all three games. Each RPG sets what a battle uses, and one day at home pays for one big outing
+- At four lights, she starts things
+- Time together opens the next scene: 2, 3, 3, 4, 5, then five dates. Shown as beads and a title. Slower than first written, because the simulator reached Dating on day 8
+- All 200 have a day, worked out from the seed and the date. Small stories run about a week
+- Any woman you haven't met can be on tomorrow's map, if you ask around
+- One director picks every moment, and repeats nothing while something new fits
+- Three times makes a tradition
+- Watch it instead and a softer fade are settings in all three games
+- No chapter unlocks the bond half. The calendar, the book and her page are open from the first evening, and the first supper is by minute eight
+- Life owns the Farm's desk, where the Mayor's daytime work shows up. The Farm's RPG supplies it
+- In Cyberpunk, you're a voice on her night channel until the ship reaches her. Met and Friend can happen there; Trusted waits for her to come aboard. It needs two rows of the canon changed (below)
+- Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn
+- Each word of the system is said once by somebody in the world, the first time it does something
+- Where her story isn't written, her page and the book say so, and nobody offers to introduce her
+- Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing
+- What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore
+- True Love opens her ending at once, with nothing more to fill.
 
 ## What the canon took
 

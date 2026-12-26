@@ -161,16 +161,16 @@ for (const scale of [1, 1.5, 3]) {
   writeFileSync(join(previews, `wilds-trios-${scale}x.png`), encodePng(mock.w, mock.h, mock.px))
 }
 
-// A01 review contract: additions above four familiar neighbours, all at exactly 2×.
+// Review contract: additions above four familiar neighbours, all at exactly 2×.
 const comparison = image(4 * SIZE * 2 + 5 * PAD, 2 * SIZE * 2 + 3 * PAD, hex('#18202a'))
 ;['card-library', 'gym', 'racecourse', 'trophy-hall', 'stable', 'observatory', 'brawler-dojo', 'scenario-gate'].forEach((id, i) => {
   const d = drawn.find((p) => p.place.id === id)
-  if (!d) throw new Error(`Missing A01 comparison building: ${id}`)
+  if (!d) throw new Error(`Missing comparison building: ${id}`)
   stamp(comparison, d.px, PAD + (i % 4) * (SIZE * 2 + PAD), PAD + Math.floor(i / 4) * (SIZE * 2 + PAD), 2)
 })
 writeFileSync(join(previews, 'racer-buildings-2x.png'), encodePng(comparison.w, comparison.h, comparison.px))
 
-// H29: the new workshop in context, without shifting the old Wilds frames or the A01 comparison.
+// The new workshop in context, without shifting the old Wilds frames or the racer-buildings set comparison.
 const lapidary = image(3 * SIZE * 2 + 4 * PAD, SIZE * 2 + 2 * PAD, hex('#18251f'))
 ;['workbench', 'lapidary', 'forge'].forEach((id, i) => {
   const d = drawn.find(p => p.place.id === id)
@@ -179,7 +179,7 @@ const lapidary = image(3 * SIZE * 2 + 4 * PAD, SIZE * 2 + 2 * PAD, hex('#18251f'
 })
 writeFileSync(join(previews, 'lapidary-2x.png'), encodePng(lapidary.w, lapidary.h, lapidary.px))
 
-// H38: the Rift beside the two pale places it must not be mistaken for, at 2× on the Battle page's own ground tiles.
+// The Rift beside the two pale places it must not be mistaken for, at 2× on the Battle page's own ground tiles.
 const battleGround = [0, 1, 2, 3].map(v => groundTile(TERRAIN.battle, v))
 const rift = image(3 * SIZE * 2 + 4 * PAD, SIZE * 2 + 2 * PAD, [0, 0, 0, 255])
 for (let y = 0; y < rift.h; y++)
@@ -194,7 +194,7 @@ for (let y = 0; y < rift.h; y++)
 })
 writeFileSync(join(previews, 'rift-2x.png'), encodePng(rift.w, rift.h, rift.px))
 
-// H54: the Knight's Bastion, which uma-rpg's Paladin Bastion draws, between the Spell Blade Salle and the Cleric Chapel
+// The Knight's Bastion, which uma-rpg's Paladin Bastion draws, between the Spell Blade Salle and the Cleric Chapel
 // on Learning ground at 2×, with the Paladin's emblem at 2× on a dark chip beside it, so the pair is judged together.
 const learningGround = [0, 1, 2, 3].map(v => groundTile(TERRAIN.learning, v)), CHIP = 24 * 2 + 8
 const bastion = image(3 * SIZE * 2 + CHIP + 5 * PAD, SIZE * 2 + 2 * PAD, [0, 0, 0, 255])
@@ -220,7 +220,7 @@ for (const scale of [1, 2]) {
   const sheet = collectionsPreview(scale)
   writeFileSync(join(previews, `collections-buildings-${scale}x.png`), encodePng(sheet.w, sheet.h, sheet.px))
 }
-// uma-farm F25 part A: the Dorm and the shipping bin beside three farmlands neighbours, on farmlands ground.
+// The Dorm and the shipping bin beside three farmlands neighbours, on farmlands ground.
 export const FARM_M4_COMPARISON = ['dorm', 'shipping-bin', 'pantry', 'kitchen', 'vegetable-garden'] as const
 const farmGround = [0, 1, 2, 3].map(v => groundTile(TERRAIN.farmlands, v))
 for (const scale of [1, 2]) {
@@ -237,7 +237,7 @@ for (const scale of [1, 2]) {
   })
   writeFileSync(join(previews, `farm-m4-buildings-${scale}x.png`), encodePng(farm.w, farm.h, farm.px))
 }
-// uma-farm F55: the homestead in a mock map row: the Farmhouse, a house, a house dimmed as a locked lot, then the Dorm
+// The homestead in a mock map row: the Farmhouse, a house, a house dimmed as a locked lot, then the Dorm
 // and the shipping bin, on farmlands ground.
 export const FARM_ROMANCE_ROW = ['farmhouse', 'homestead-house', 'homestead-house', 'dorm', 'shipping-bin'] as const
 /** A locked lot: the house frame darkened and greyed, as the farm draws an unbuilt lot. */

@@ -9,7 +9,7 @@ import { LANDS, TUNINGS, WAYS, type DayMood, type Way } from './tuning.js'
 
 /**
  * What everyone's day is worked out from. Nothing here is stored: the same save on the same day gives the same city,
- * however often you look (LF22).
+ * however often you look.
  */
 export interface Sky { game: Game; seed: number; cast: Cast; bonds: Readonly<Record<HeroineId, Bond>> }
 
@@ -109,7 +109,7 @@ export function sinceBirthday(game: Game, heroine: HeroineId, day: number): numb
   return (now - then + DAYS_A_YEAR) % DAYS_A_YEAR
 }
 
-/** A small story that runs a few days between two women, and gets talked about (LF22). `stage` is how far along it is. */
+/** A small story that runs a few days between two women, and gets talked about. `stage` is how far along it is. */
 export interface Happening { story: number; stage: number; a: HeroineId; b: HeroineId }
 export const STORIES = 8
 export const STORY_DAYS = 4

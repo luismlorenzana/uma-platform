@@ -8,7 +8,7 @@ import { gemAtlas } from './atlas.ts'
 import { drawGem, paintGem, sunRayCount } from './paint.ts'
 import { EFFECTS, GEM_SPECS, PAIRS, PLANETS } from './spec.ts'
 
-describe('H29 Star Gems', () => {
+describe('Star Gems', () => {
   it('packs all 100 exact identities in RPG GEM_IDENTITIES order, 32px on 320×320', () => {
     const expected = [
       ...['hp', 'mp', 'atk', 'matk', 'def', 'mdef', 'speed', 'limit'].flatMap(e => Array.from({ length: 10 }, (_, i) => `gem-${e}-${i + 1}`)),

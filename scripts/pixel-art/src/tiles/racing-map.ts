@@ -1,4 +1,4 @@
-// A01 review composition only. The game owns its live layout; this checks the new terrain around 3×3 buildings.
+// Review composition only. The game owns its live layout; this checks the new terrain around 3×3 buildings.
 import { BASE, SIZE } from '../buildings/kit.ts'
 import { PLACES } from '../buildings/places.ts'
 import { Sprite } from '../sprite.ts'

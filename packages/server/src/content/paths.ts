@@ -1,4 +1,4 @@
-// Which paths the content routes serve, and how they're cached (uma-platform SE2). Pure, so the rules are tested once.
+// Which paths the content routes serve, and how they're cached. Pure, so the rules are tested once.
 
 const CONTENT_TYPES: Readonly<Record<string, string>> = {
   json: 'application/json',

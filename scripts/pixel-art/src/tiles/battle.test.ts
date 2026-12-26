@@ -20,7 +20,7 @@ const props: PropSprite[] = BATTLE_PROPS.map(p => {
   return { id: p.id, img: new Img(p.w, p.h, sprite.render()), near: 'open', weight: 1 }
 })
 
-describe('H31 append-only Laurel and Battle art', () => {
+describe('append-only Laurel and Battle art', () => {
   it('preserves every published 2.8.0 UI/tile frame and all pixels outside the new empty Laurel slot', () => {
     for (const family of ['ui', 'tiles'] as const) {
       const { img, index } = savedAtlas(family), old = baseline[family]

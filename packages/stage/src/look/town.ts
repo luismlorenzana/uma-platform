@@ -1,4 +1,4 @@
-// The hero scene by day (LK1): a town square laid out from the look bible: a hall at the back with banners and
+// The hero scene by day: a town square laid out from the look bible: a hall at the back with banners and
 // braziers, houses around a paved square, a market stall, bunting, a well, trees and flowers at the edges, a foreground
 // roof to blur in front, petals and embers in the air, light shafts in the haze, and our Umas standing in it. Built from
 // the CC0 modules on a 2 m grid, with the pieces they lack made in props.ts.

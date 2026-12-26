@@ -23,7 +23,7 @@ import { bondView, type LifeState } from '@luismlorenzana/uma-life'
 const bonds = party.map((heroine) => bondView(world.read<LifeState>('life')!, heroine))
 ```
 
-| Her bar | Lights | Perks lit, once her tier has earned them (LF19) |
+| Her bar | Lights | Perks lit, once her tier has earned them |
 |---|---|---|
 | Above 75 | 4 | Friend, trusted, dating, true love |
 | Above 50 | 3 | Friend, trusted, dating |

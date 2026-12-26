@@ -1,4 +1,4 @@
-// A01, uma-racer manual 11 §10: four original 48px places, in the shared frontal/overhead building kit.
+// Four original 48px places, in the shared frontal/overhead building kit.
 import type { Sprite } from '../sprite.ts'
 import { BASE, col, dome, door, fence, fill, hline, M, rect, roofSide, slab, vline, wall } from './kit.ts'
 import type { Place } from './types.ts'

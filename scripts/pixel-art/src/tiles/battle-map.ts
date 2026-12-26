@@ -1,4 +1,4 @@
-// H31 review composition only. The games own their live layouts, not this synthetic two-place drill ground.
+// Review composition only. The games own their live layouts, not this synthetic two-place drill ground.
 import { BASE, SIZE } from '../buildings/kit.ts'
 import { PLACES } from '../buildings/places.ts'
 import { Sprite } from '../sprite.ts'
@@ -39,7 +39,7 @@ export function battleLayout(): { road: Set<string>; reserved: Set<string> } {
   return { road, reserved }
 }
 
-/** H38's review lots: the Rift stands in the Tier Finale's lot. */
+/** The review lots: the Rift stands in the Tier Finale's lot. */
 export const RIFT_LOTS = [
   { id: 'scenario-gate', col: 6, row: 4 },
   { id: 'rift', col: 6, row: 15 },
@@ -49,7 +49,7 @@ export const RIFT_LOTS = [
 export function battleHubMap(ground: readonly Img[], paths: readonly Img[], props: readonly PropSprite[],
   lots: readonly { id: string; col: number; row: number }[] = BATTLE_LOTS): Img {
   if (lots.length !== BATTLE_LOTS.length || lots.some((l, i) => l.col !== BATTLE_LOTS[i]!.col || l.row !== BATTLE_LOTS[i]!.row))
-    throw new Error('Battle sample lots must keep the H31 lot cells')
+    throw new Error('Battle sample lots must keep the battle-page set lot cells')
   const { road, reserved } = battleLayout()
   const map = sampleMap('battle-hub', ground, [{ cells: road, on: (x, y) => road.has(`${x},${y}`), tiles: paths }], [], reserved)
   const stamps: { row: number; x: number; y: number; img: Img }[] = []

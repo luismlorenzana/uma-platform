@@ -29,7 +29,7 @@ as 32×32 PNGs to
 The item catalog (names, families, grades) is uma-rpg game design and lives there. The art lives here so any game can
 use it.
 
-## The cabins' furniture, keepsakes and gifts (uma-cyberpunk CY14)
+## The cabins' furniture, keepsakes and gifts
 
 `cabins/` draws uma-cyberpunk's 48 cabin items as two new families, keyed by the game's item ids:
 `cabin-icons` (all 48 at 64 px) and `cabin-room` (the 30 furniture pieces at room size for its 640 × 360 diorama).
@@ -73,7 +73,7 @@ piece carrying its style's accent at both sizes, silhouettes at least 25% apart 
 within each line and among the keepsakes and the gifts, each foot inside its cell on its lowest solid row (a rug's
 the whole cell), the uma-art exports and the previews. Every other family's files are unchanged.
 
-## Collections buildings (H156, 2.20.0)
+## Collections buildings (2.20.0)
 
 `buildings/collections.ts` appends the Gallery, Trials and Drills after the 51 published places. The native 48px
 kit, top-left light, selective 1px outline, soft contact shadows and ground line 44 stay. The **288×432** atlas does
@@ -87,17 +87,17 @@ an open timber shed, two straw dummies, three wooden logs with end grain, and a 
 
 `testing/legacy-h156-2.19.0.json`, captured before drawing and checked against the release tag, freezes all 51 older
 records and cutouts, the whole sheet outside the three previously empty cells, all 18 other atlas files and 90
-dedicated preview PNGs. Historical count guards advance to 54; H135's old empty-cell mask and H141's cross-family
-freeze defer precisely these three cells and the two general overviews to H156's new baseline.
+dedicated preview PNGs. Historical count guards advance to 54; the sanctum set's old empty-cell mask and the star set's cross-family
+freeze defer precisely these three cells and the two general overviews to the collections set's new baseline.
 
 `collections-buildings-{1x,2x}.png` compare Gallery / Trials / Drills above Healer Sanctum / Scenario Gate / Rift,
 on the places' own ground. `buildings.html#collections` names the rows; its cards keep every legacy frame, while
 its review map places the Gallery where the Observatory stood. Only the general building PNGs/HTML update;
 older dedicated comparisons stay exact. `collections-buildings.test.ts` checks native cells, glows at alpha ≤65
 and two pixels clear of edges, no smoke, repeated pixels, motifs, and ≥25% silhouette difference against six
-neighbours and each other. RPG H158 owns the pin and actual game placements.
+neighbours and each other.
 
-## The Healer Sanctum (H135)
+## The Healer Sanctum
 
 `buildings/sanctum.ts` appends a white-stone open temple after the trios: three wide steps, four columns, a sun
 pediment and gold/violet braziers. Its side bays are transparent; the dark cella stays behind the middle columns.
@@ -109,7 +109,7 @@ their fixed 42–50 slice. `sanctum.test.ts` checks legacy pixels, native geomet
 determinism and ≥25% silhouette difference from six neighbouring halls. `sanctum-preview.ts` writes the dedicated
 keep/temple/chapel comparison at 2×; all other old previews except the general buildings sheets/HTML stay exact.
 
-## Wilds trios (H113)
+## Wilds trios
 
 `src/buildings/trios.ts` appends five open timber trade sheds and three enclosed forges after every older frame.
 The sheds share their roof, awning, bench and sign construction; each trade paints its own tools, materials and
@@ -126,7 +126,7 @@ footprints or closing 2×2 road blocks. The existing buildings PNG/HTML previews
 `wilds-trios-{1x,1.5x,3x}.png` and `buildings-contact-3x.png` aid review. HTML labels are 112px wide at 1.5×.
 This composition ships only as a preview, never as game layout or production rules.
 
-## Racer buildings and Racing terrain (A01)
+## Racer buildings and Racing terrain
 
 `src/buildings/racer.ts` appends Card Library, Gym, Racecourse and Trophy Hall after every existing place, using the
 48px kit and ground line 44. `racing` is appended to the terrain pages: four striped turf variants, sixteen raked
@@ -137,7 +137,7 @@ No new building returns smoke (none has a chimney). `buildings/legacy-2.5.0.json
 `racing-tiles-2x.png` is a terrain sample; `racing-hub-2x.png` adds the Racing page's four buildings. The review-only
 `tiles/racing-map.ts` reserves 3×3 footprints and connects their doors without any closed 2×2 path block.
 
-## Racer marks and utility ticket (A02)
+## Racer marks and utility ticket
 
 `src/ui/racer.ts` adds three 16px currency marks and three 12px tier crests after the original UI rows. The coin,
 horizontal teal stub and vertical gold punched ticket differ in shape, and shield pips are distinct connected
@@ -145,10 +145,10 @@ clusters at native size. `src/ticket.ts` paints the lightning stub directly at 1
 supplies the ungraded item, appended after all material families. Do not give utility art fake material grades.
 
 `racer-marks-{1x,2x,4x}.png` shows all six on white/dark panels; `racer-ticket-items-2x.png` compares Speed Ticket,
-Wheat and Apple. Existing H11 contact sheets stay byte-identical. `ui/legacy-2.6.0.json` guards all prior UI/item
+Wheat and Apple. Existing first UI set contact sheets stay byte-identical. `ui/legacy-2.6.0.json` guards all prior UI/item
 bounds and metadata/pixel hashes; UI and ticket tests check the saved output, silhouettes, punched hole and pip counts.
 
-## The ranch goods (uma-farm F83, 2.30.0)
+## The ranch goods (2.30.0)
 
 `items/ranch.ts` paints the Coop's and the Barn's goods in uma-farm's grade order: Egg (G1), Milk (G2), Duck Egg (G3)
 and Goat Milk (G4). `build.ts` appends them on one raw row at y=1216, G1–G4 from the left, so the farm's
@@ -162,11 +162,11 @@ delegate the items sheet and `items.png` to it (`F83_ITEMS`). `items/ranch.test.
 against the atlas and the standalones, clear borders, real shading, the silhouettes and the review sheets
 (`ranch-goods-{1x,2x,4x}.png`, `ranch-goods.html`).
 
-## The romance core's marks and places (uma-farm F55, 2.26.0)
+## The romance core's marks and places (2.26.0)
 
 `ui/romance.ts` paints sixteen native marks: the homestead's two houses at 24px (drawn natively, not reduced from the
 48px frames), the ring bench (an anvil on a stump with a ring), the three stage hearts (one outline, so only the colour
-changes stage), banked, ready (a gold notice dot, unlike F25's affinity sparkle), evening, invitation, the 48px Memory
+changes stage), banked, ready (a gold notice dot, unlike the farm set's affinity sparkle), evening, invitation, the 48px Memory
 frame and the five plays' icons. The Memory frame's border runs to the frame's edge on purpose: it's a 12px nine-slice
 whose straight runs are identical row by row, and `romance-preview.ts`'s `nineSlice` stretches it. `buildings/farm.ts`
 adds the Farmhouse (terracotta hip roof) and the homestead house (slate-blue gable) in the Dorm's row's free cells.
@@ -178,20 +178,20 @@ frame excepted), one outline for the three stage hearts, every play and Hearts s
 silhouette, and the nine-slice. `ui/build.ts` writes `farm-romance-marks-{1x,2x,4x}.png` and `farm-romance.html`;
 `buildings/build.ts` writes `farm-romance-buildings-{1x,2x}.png` with one house dimmed as a locked lot.
 
-## The farm's M4 marks and places (uma-farm F25 part A, 2.25.0)
+## The farm's M4 marks and places (2.25.0)
 
 The first packet drawn by Claude. `ui/farm.ts` paints ten native 16px marks: the farm's gold (a coin stack
 with a loose coin, so its silhouette differs from Prize Money's coin face), a seed-packet badge sized to sit on a 32px
 crop icon's bottom-right quarter, a quality star, the bond (two hearts parted by a dark seam) and affinity (one heart with
 a sparkle) hearts, the Farm Rank rosette, and the four seasons (a notched five-petal blossom, a sun, a tilted maple
-leaf, a snowflake). `spec.ts` appends `currency/gold`, five `farm/*` and four `season/*` after A05's 61 records; they
+leaf, a snowflake). `spec.ts` appends `currency/gold`, five `farm/*` and four `season/*` after the yard set's 61 records; they
 take two new rows at y=244 and y=260, so the sheet grows only down to **120×276**. `buildings/farm.ts` appends the Dorm
 (green shingles, two dormers, a porch, a chimney with smoke) and the shipping bin (lid propped open, a crate of turnips)
 on a new row at y=432; the buildings sheet grows to **288×480**. The farmlands review mock places them on its middle path.
 
 `testing/legacy-f25-2.24.0.json`, captured before drawing, freezes all 61 older UI records and 54 places with their
 cutouts, both whole old regions including gaps, the 24 other atlas files and 101 of the 103 earlier preview PNGs (the two
-general buildings previews grow, as in H156). Older tests' count guards advance to 71 UI frames and 56 places, and A05
+general buildings previews grow, as in the collections set). Older tests' count guards advance to 71 UI frames and 56 places, and the yard set
 hands the buildings sheet to this baseline. `farm-m4.test.ts` checks the append metadata, determinism, clear borders,
 shape distinctions (gold against Prize Money, the two hearts, affinity against `stat/hp`, the four seasons pairwise, all
 above 25% silhouette difference) and that the badge leaves a crop's other three quarters untouched. Racer's currency
@@ -200,7 +200,7 @@ previews exclude the farm's gold, so they stay byte-identical.
 `ui/farm-preview.ts` writes `farm-m4-marks-{1x,2x,4x}.png`; `buildings/build.ts` writes `farm-m4-buildings-{1x,2x}.png`
 on farmlands ground; `ui/build.ts` writes the labelled `farm-m4.html` and a `ui.html#farm-m4` section.
 
-## Card Ticket and Training Yard marks (A05, 2.21.0)
+## Card Ticket and Training Yard marks (2.21.0)
 
 `ui/yard.ts` draws a native 16px violet fanned-card ticket with a pale star, distinct from the older gold punched
 Uma Ticket in both colour and silhouette. The native 24px Fatigue mark is a leaning light-blue sweat drop with a
@@ -219,7 +219,7 @@ all rows and shows native examples. At 2× the Yard art is the game's 48pt size.
 determinism, transparent borders, colour-independent ticket distinction, the drop's taper/highlight, towel stripes,
 folds and contrast on both sunken tiles. This packet publishes art only; Racer owns pinning and replacing stand-ins.
 
-## Racer tonics (A04)
+## Racer tonics
 
 `src/items/tonics.ts` paints ten native 32px stoppered herbal/sports flasks with a paper stride label, a grade-colour
 ladder and lower-body ribs. Ribbon, wax seal, bronze/silver/gold cap and final raised trim add structural progression;
@@ -234,7 +234,7 @@ shows white above dark, G1–5, G6–10, then two existing dishes and the Speed 
 16/24/32px images. Previews are original art and safe in git. Tests cover the old sheet, every new frame/painter/file,
 ten colour-independent structural variants, glint clearance, borders and repeatable comparison sheets.
 
-## Made items (H73)
+## Made items
 
 `src/items/made.ts` paints the RPG's three ten-grade slot components and Branch Gem. It reuses the refined material
 ladders and gear-fitting helpers, but gives each line its own readable construction: pointed stone and clasp for
@@ -248,11 +248,11 @@ records. `items/made-previews.ts` generates labelled HTML and native/2×/4× whi
 gear, gem and material silhouettes for comparison. Tests cover exact append order, every generated byte, ten
 colour-independent grade structures, transparent borders/accent corners and deterministic review sheets.
 
-## Laurel and Battle terrain (H31)
+## Laurel and Battle terrain
 
 `src/laurel.ts` paints an open green wreath directly at the target grid. Its native 16px `currency/laurel` occupies
 the empty UI slot (84, 36) without moving any old mark or tier crest. `laurel-marks-{1x,2x,4x}.png` compares all four
-currencies on white/dark chips; the older A02 sheets remain byte-identical.
+currencies on white/dark chips; the older racer-marks set sheets remain byte-identical.
 
 `battle` appends to the tile pages: packed earth and trampled grass, sixteen flagstone masks, and six original
 `tiles/props/battle.ts` furniture painters. Banner, training dummy and torch are tall; rack, crate and shield stand
@@ -264,7 +264,7 @@ and all six props on a review-only 12×22 page, with a connected road, no 2×2 b
 Laurel rectangle). Tests also check native sizes, unique masks/props, seam continuity, open wreath, saved pixels,
 deterministic painters and review-layout clearance. No game-specific layout or rules are shipped in the art package.
 
-## The Rift (H38)
+## The Rift
 
 `src/buildings/rift.ts` appends `rift` after the Lapidary on a new `battle` buildings page: a torn lens of light,
 near-white lilac at the core and indigo at its torn edges, over a two-step cracked dais with leaning obsidian shards
@@ -275,22 +275,22 @@ of every edge and returns no smoke. `rift-2x.png` compares it to the Scenario Ga
 
 `src/ui/rift.ts` paints the 16px `front/*` crests and 24px `achievement/*` badges at their own grids: wax seals with a
 pressed crest, the crown, and one shared banner whose six 12×12 pictograms tell the titles apart. They append below
-the A02 row (y=52, then 68/92/116), keeping the sheet 120 wide. `rift-marks-{1x,2x,4x}.png` shows them on white and
+The racer-marks set row (y=52, then 68/92/116), keeping the sheet 120 wide. `rift-marks-{1x,2x,4x}.png` shows them on white and
 dark chips. `testing/legacy-h38-2.10.0.json` and `rift.test.ts` freeze every older frame (the Rift's empty cell
 zeroed), check ids, positions, deterministic painters, edge clearance, crest silhouettes and distinct pictograms.
 
-## The Paladin (H54)
+## The Paladin
 
 `classEmblem`'s `paladin` branch draws the sixth class on the five's kit (the shared dome, steel and wood ramps, the
 contact shadow and outline) in the Knight's Bastion banner's blue and gold: a tall tower shield with a star boss and a
 sword's hilt rising behind it. `Class` gains `paladin`, but `CLASSES` keeps the five that place the y=0 row by index;
 the Paladin's spec appends last and `packUi` puts her in the free cell at (24, 116). `ui.png` and `ui-1x.png` still show
-H11's five; `paladin-emblems-{1x,2x,4x}.png` shows all six on white and dark chips, and the buildings build writes
+The first UI set's five; `paladin-emblems-{1x,2x,4x}.png` shows all six on white and dark chips, and the buildings build writes
 `paladin-bastion-2x.png`, the emblem beside `knights-bastion`. `testing/legacy-h54-2.11.0.json` and `paladin.test.ts`
 freeze every 2.11.0 `ui` frame (the new cell zeroed) and `knights-bastion`, and check the new frame's place, painter,
 corners, and a silhouette that differs from each of the five in at least a quarter of their combined pixels.
 
-## Armor (H27)
+## Armor
 
 `src/gear/armor-pieces.ts` adds paired head/body/legs/arms pieces to rows 26–33, after `orb-dark`. Do not edit or
 remove the first 26 rows. `legacy-2.0.0.json` pins their exact RGBA and frame metadata hashes from the published
@@ -300,7 +300,7 @@ The 2× `gear-armor-d103.png` comparison places new rows at left, retained Garb/
 `gear-armor-d103-1x.png` checks all eighty additions at native size. Full `gear.png` / `gear-1x.png` / `gear.html`
 also include them. Material ladders and shared lighting/outline/shadow helpers are unchanged.
 
-## Feet and defensive accessories (H28)
+## Feet and defensive accessories
 
 `src/gear/d124.ts` appends rows 34–45: Boots, Slippers, five Talismans and five Amulets, ten grades each. Boots are
 plated sabatons; Slippers use the same staggered pair footprint in cloth with grade-gem trim. Every defensive
@@ -308,7 +308,7 @@ pendant has its own silhouette (heart, fang, shield, anvil, thorned vine; drop, 
 hand mirror), not a new symbol pasted onto the same disk. Construction changes at grades 4 and 7; glow starts at 8.
 
 `gear-d124-2x.png` / `gear-d124-1x.png` show these twelve rows, grades 1–10 across, in the order above. Labelled 1×/3×
-cards are in `gear.html`. Existing H27 previews stay byte-identical. `legacy-2.4.0.json` pins all 340 preceding frame
+cards are in `gear.html`. Existing second gear set previews stay byte-identical. `legacy-2.4.0.json` pins all 340 preceding frame
 metadata and pixel hashes; the same saved-atlas, deterministic-grade and clear 9×9 corner checks cover all 460 icons.
 Art's primary material metadata follows the existing Arms metal / Arcana gem ladders, with cloth and stone details;
 it is not a game recipe table.
@@ -316,8 +316,8 @@ it is not a game recipe table.
 ## World art
 
 `src/world/build.ts` writes the `world` atlas and previews from the RPG's `docs/design/world/map-art.md` contract.
-H06 milestone 1 is the approved five-biome visual gate; `worldFrameSpecs()` retains its 194-frame contract, and
-`worldFrameSpecs(BIOME_IDS, true)` emits the complete 310-frame family in milestone 2. `maps-full.ts` adds the ten-band continent and five-island world in milestone 3 (H08 backdrops are separate).
+The world set milestone 1 is the approved five-biome visual gate; `worldFrameSpecs()` retains its 194-frame contract, and
+`worldFrameSpecs(BIOME_IDS, true)` emits the complete 310-frame family in milestone 2. `maps-full.ts` adds the ten-band continent and five-island world in milestone 3 (the backdrops are separate).
 
 Ground/road helpers and the road `closesBlock` guard are shared with the Hub. Roads use edge-neighbour masks;
 liquids use **corner** masks and filled vertex blobs, not the Hub's thin stream bands. Never compose the two with the
@@ -337,11 +337,11 @@ biome palette as the retained 64px set. `compact-build.ts` writes the separate `
 sheet (173 frames, 256×704) and `stage-compact-{1x,2x,sample}.png` / labelled HTML. The old world sheet and all
 4×4 painters/previews remain unchanged; tests freeze their published 2.3.0 bytes alongside the new native contract.
 
-## Battle horizons (H08)
+## Battle horizons
 
 `src/world/backdrops.ts` draws transparent-sky 128×48 strips with two periodic depth layers and the biome's original
 landmarks. The last eight rows blend into actual ground tiles. `worldFrames(BIOME_IDS, true, true)` appends these
-nineteen frames after H06's 310, preserving every original frame. The build checks sizes and exact horizontal seams;
+nineteen frames after the world set's 310, preserving every original frame. The build checks sizes and exact horizontal seams;
 `backdrops.png` / `backdrops.html` show two adjacent repeats per biome at 2×.
 
 ## Battle effects
@@ -355,12 +355,12 @@ ships only the atlas/index; playback and summon lifetimes belong to the game.
 
 ## UI emblems and status badges
 
-`src/ui/` draws thirteen 24×24 class emblems (Classes v3 since H127) and ten 12×12 status glyphs into `packages/art/ui/atlas.{png,json}`.
+`src/ui/` draws thirteen 24×24 class emblems (Classes v3 since the class set) and ten 12×12 status glyphs into `packages/art/ui/atlas.{png,json}`.
 `spec.ts` pins the class/status keys; `atlas.ts` checks completeness, ids and native sizes before packing.
 `pnpm art:draw` also writes `assets/previews/ui.png` (3×), `ui-1x.png` and `ui.html`, with named cards and native-size
 class/stack examples. `pnpm test` checks glyph uniqueness, deterministic bytes and the saved atlas contract.
 
-## Star crests and stat marks (H141, 2.19.0)
+## Star crests and stat marks (2.19.0)
 
 `ui/stars.ts` adds five native 24×24 crests and eight native 16×16 stat marks, each drawn on its own grid with the
 shared masks, six-tone ramps, selective 1px outline and top-left light. Planet is a gold globe crossed by a tilted
@@ -379,12 +379,12 @@ old 120×164 region including gaps, all 89 earlier preview PNGs and the other 18
 chart's `#101a24` sky. Columns follow `STAR_BODIES` / `STAT_MARKS`. `ui.html#star-crests` names every icon beside
 its native image. `star-crests.test.ts` guards the frozen artwork, exact cells, unclipped edges, distinct deterministic
 pixels, absence of green, the two shield variants, heart/crescent anatomy and regenerated preview pixels.
-RPG H144 owns the pin and replacement of its vector stand-ins; H141 makes no game change.
+It makes no game change.
 
-## Classes v3 (H127)
+## Classes v3
 
 `ui/classes.ts` shares the Spellblade and Summoner geometry between each mirrored pair before dome shading; the
-original six retain their exact pixels. H127's five plain hollow beginners are superseded by H138 below.
+original six retain their exact pixels. The class set's five plain hollow beginners are superseded by the base-class set below.
 The Tome Spellblade's steel ring has a blue-grey outline so the two channel palettes stay distinct at 24px.
 `ui/spec.ts` keeps the original `CLASSES` row and appends `HYBRIDS` then `TIER0`; `packUi` fills (48,116)/(72,116)
 and a five-cell row at y=140, keeping the old width and positions. The sheet becomes 120×164, 45 frames.
@@ -394,9 +394,9 @@ and a five-cell row at y=140, keeping the old width and positions. The sheet bec
 hybrid cells zeroed for comparison, plus all older UI preview PNGs. Tests require distinct Tier 1 silhouettes,
 at least 90% mirrored silhouette overlap and 60% visibly recoloured opaque pixels for each hybrid.
 
-## Base class families (H138, 2.18.0)
+## Base class families (2.18.0)
 
-The Tier 0 family names retire CV33's plain hollow rule. `baseClassEmblem` redraws exactly the five Tier 0 cells at y=140:
+The Tier 0 family names replace the plain hollow rule. `baseClassEmblem` redraws exactly the five Tier 0 cells at y=140:
 Warrior's orange Greatsword, purple Axe and green Lance fan from one foot; Spellblade's upright blade carries a
 small pale familiar and violet guard; Healer's rose-white heart sits under a gold halo; Summoner's open tome
 carries the same familiar as the Tier 1 Summoners; Mage's Fire / Ice / Lightning triangle uses the shared 7px glyphs

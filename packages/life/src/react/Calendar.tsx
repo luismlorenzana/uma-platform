@@ -8,7 +8,7 @@ import { useMoments } from './sound.js'
 
 const SKIES: Record<Weather, string> = { fair: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2', heat: 'M12 5a7 7 0 1 0 0 14a7 7 0 0 0 0-14M12 0v2M12 22v2M0 12h2M22 12h2', rain: 'M6 13a4 4 0 0 1 1-8a6 6 0 0 1 11 2a3 3 0 0 1 0 6zM8 16l-2 5M13 16l-2 5M18 16l-2 5', wind: 'M2 9h13a3 3 0 1 0-3-3M2 14h17a3 3 0 1 1-3 3M2 19h8', snow: 'M12 2v20M3 7l18 10M21 7L3 17' }
 
-/** The week on the kitchen wall. Drop a face on a day to plan it: never a form (LF17). */
+/** The week on the kitchen wall. Drop a face on a day to plan it: never a form. */
 export function Calendar({ it }: { it: Life }) {
   const { game, name, act, go, trouble, words } = it, state = it.state!, moment = useMoments(), sky = skyOf(state, game)
   const { weekdays, seasons } = CALENDARS[game], ahead = TUNINGS[game].bookAhead
@@ -21,7 +21,7 @@ export function Calendar({ it }: { it: Life }) {
     onPointerMove: (e: PointerEvent) => { if (!held || !e.buttons) return; moved.current = true; const r = box.current!.getBoundingClientRect(); setGhost({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 }); setOver(dayAt(e.clientX, e.clientY)) },
     onPointerUp: (e: PointerEvent) => { if (held && moved.current) { const day = dayAt(e.clientX, e.clientY); if (day) plan(day); else setHeld(undefined) } moved.current = false; setGhost(undefined); setOver(undefined) },
   }
-  // The watch bill also shows who's off duty (LF5).
+  // The watch bill also shows who's off duty.
   const crew = game === 'cyberpunk' && people.some((id) => bondOf(state, id).aboard)
   const { festival, inDays } = nextFestival(game, state.day), at = dateOf(game, state.day)
   const first = whole ? state.day - at.day + 1 : state.day, days = Array.from({ length: whole ? DAYS_A_SEASON : ahead }, (_, i) => first + i)

@@ -6,7 +6,7 @@ import { COLORS, FRAME_SPECS, KINDS } from './spec.ts'
 
 const signature = (px: Uint8Array) => Buffer.from(px).toString('base64')
 
-describe('H10 effects atlas', () => {
+describe('effects atlas', () => {
   it('pins the ten current kinds, five element colours, and all 60 frame ids', () => {
     expect(KINDS).toEqual(['greatsword', 'axe', 'lance', 'bow', 'katana', 'fire', 'ice', 'lightning', 'light', 'dark'])
     expect([COLORS.fire, COLORS.ice, COLORS.lightning, COLORS.light, COLORS.dark]).toEqual(['#ff8a5c', '#8fd3ff', '#ffd84d', '#fff2b0', '#c79bff'])

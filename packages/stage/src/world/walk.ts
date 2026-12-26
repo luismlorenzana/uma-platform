@@ -1,4 +1,4 @@
-// Walking a built world (Q4, Q5): the leader moves by the stick or keys, slides along what blocks her, climbs only by
+// Walking a built world: the leader moves by the stick or keys, slides along what blocks her, climbs only by
 // stairs (the domain's step rule) and follows the ground's height. Pure; the engine calls it every frame.
 import { canStep, gridOf, townGrid, type Grid, type RoomDesign, type Side, type TownDesign } from '../formats/index.js'
 import type { Move } from '../stage/input.js'

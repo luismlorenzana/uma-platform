@@ -1,4 +1,4 @@
-// uma-quest's Q32 and Q33: four town kits by the Warrior kit's frames and four biome kits by the forest kit's
+// Four town kits by the Warrior kit's frames and four biome kits by the forest kit's
 // roles. Each shipped atlas is the code's, passes uma-stage's parser with nothing missing, keeps its template's names,
 // sizes, feet and blocking, tiles where it must, keeps props clear of their edges, and stays under 3 MB a page; every
 // uma-art file published before is unchanged.
@@ -37,7 +37,7 @@ function meets(A: DrawnFrame, B: DrawnFrame, axis: 'x' | 'y'): { seam: number; l
   return { seam: diff(a, line(n - 1), b, line(0)), limit: inner * 1.5 + 8 }
 }
 
-describe.each(NEW.map((k) => [k.id, k] as const))('%s (Q32, Q33)', (id, kit) => {
+describe.each(NEW.map((k) => [k.id, k] as const))('%s', (id, kit) => {
   const frames = drawn.get(id)!, { atlas, rgba } = pack(id, frames, kit.kind), shipped = read(id)
 
   it("is the code's: the shipped atlas.json and every pixel of atlas.png", () => {
@@ -99,10 +99,10 @@ describe.each(NEW.map((k) => [k.id, k] as const))('%s (Q32, Q33)', (id, kit) => 
   })
 })
 
-describe('uma-art 2.27.0 (Q32, Q33)', () => {
+describe('uma-art 2.27.0', () => {
   it('leaves every file published before byte-identical, kit-farm included', () => {
-    // The cabin families came after 2.27.0 and are frozen by scripts/pixel-art's cabins.test.ts (CY14); the items sheet
-    // grew a row in uma-farm's F83 (2.30.0) and scripts/pixel-art's ranch.test.ts freezes its earlier frames.
+    // The cabin families came after 2.27.0 and are frozen by scripts/pixel-art's cabins.test.ts; the items sheet
+    // grew a row in 2.30.0 and scripts/pixel-art's ranch.test.ts freezes its earlier frames.
     const now: Record<string, string> = {}, skip = new Set([...NEW.map((k) => k.id), 'cabin-icons', 'cabin-room', 'items', 'farm-items', 'farm-scenes', 'node_modules'])
     const walk = (d: string) => {
       for (const f of readdirSync(d).sort()) {

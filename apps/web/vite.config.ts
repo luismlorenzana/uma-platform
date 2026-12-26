@@ -10,7 +10,7 @@ import { defineConfig } from 'vitest/config'
 
 const buildId = (process.env.VITE_APP_BUILD_ID ?? process.env.GITHUB_SHA ?? 'local').slice(0, 12)
 
-// Uma Canon (CN1) and Uma Story (US5) frame their viewers, the same files the owner's local viewers serve, at
+// Uma Canon and Uma Story frame their viewers, the same files the owner's local viewers serve, at
 // /canon-viewer/ and /story-viewer/. They hold no canon and no story: those are read from /api/canon and /api/story
 // behind sign-in.
 const repo = (path: string) => fileURLToPath(new URL(`../../${path}`, import.meta.url))

@@ -1,7 +1,7 @@
-// The sample farm band (uma-platform ST2): a stand-in portrait farm, 9 tiles across and six bands deep, laid out as
-// kit-farm.md KF2 draws it (three 3 × 3 plots a band, a path row under each, the Gate at the front). It has a building
+// The sample farm band: a stand-in portrait farm, 9 tiles across and six bands deep, laid out as
+// kit-farm.md draws it (three 3 × 3 plots a band, a path row under each, the Gate at the front). It has a building
 // from each set, a two-column door, mounted pieces, a pond with a bank, overgrown lots, and every marker kind. For tests
-// and the review page; a farm's real layout is its own (uma-farm F11). A lane down the third column joins the bands.
+// and the review page; a farm's real layout is its own. A lane down the third column joins the bands.
 // No game content.
 import type { FarmBuilding, FarmDesign } from '../formats/index.js'
 

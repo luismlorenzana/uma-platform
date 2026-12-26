@@ -1,6 +1,6 @@
-// Every Hosting deploy names its site (the cloud plan's IN7, IN15): the uma-rpg project hosts four apps, so an unnamed
+// Every Hosting deploy names its site : the uma-rpg project hosts four apps, so an unnamed
 // deploy could land on another app's site. firebase.json's `hosting.site`, the workflow's HOSTING_SITE default and its
-// `--only hosting:<site>` must all agree. Copied from uma-quest at 47ca16d (from uma-rpg's H169), for deploy-app.yml.
+// `--only hosting:<site>` must all agree. Copied from uma-quest at 47ca16d, for deploy-app.yml.
 import { readFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 

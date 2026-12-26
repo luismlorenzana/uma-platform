@@ -43,7 +43,7 @@ export function loadAlbum(fresh = false): Promise<AlbumData> {
   return album
 }
 
-/** A universe look (CA4): an owner-approved picture of an Uma in another world, published by `pnpm art:push`. */
+/** A universe look: an owner-approved picture of an Uma in another world, published by `pnpm art:push`. */
 export interface UniverseLook {
   duo?: { id: string; members: { castId: string; character: string; role: 'character'; characterId: number | null; outfitId?: number }[] }
   category?: import('./categories').ArtCategory
@@ -66,7 +66,7 @@ export interface UniverseLook {
   approvedOn: string | null
   publishedAt: string | null
 }
-/** One piece of a universe's dialogue portraits (CA5): an outfit's neutral crop or an expression's face. The page
+/** One piece of a universe's dialogue portraits: an outfit's neutral crop or an expression's face. The page
  *  shows the pieces; the games compose the states. Or an outfit's profile picture, the square master data ships. */
 export interface PortraitPiece {
   kind: 'crop' | 'face' | 'profile'

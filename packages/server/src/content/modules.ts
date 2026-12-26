@@ -1,5 +1,5 @@
-// The content routes both APIs serve (uma-platform SE2): uma-platform's master data release, and a game's private packs.
-// Each `forRoot` makes its own controller at the game's route. Both sit behind SD1's `AuthGuard` on the controller
+// The content routes both APIs serve: uma-platform's master data release, and a game's private packs.
+// Each `forRoot` makes its own controller at the game's route. Both sit behind the `AuthGuard` on the controller
 // itself, so a route can't go out unguarded: an API that hasn't imported `AuthModule` fails at start instead.
 import { Controller, Get, Inject, Module, NotFoundException, Param, Res, UseGuards, type DynamicModule } from '@nestjs/common'
 import { AuthGuard } from '../auth/auth.guard.js'

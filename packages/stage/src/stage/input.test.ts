@@ -3,7 +3,7 @@ import { isStickSide, keyMove, stickKnob, stickMove, STICK_DEAD, STICK_RADIUS } 
 
 const O = { x: 100, y: 200 }
 
-describe('the floating stick (DN26)', () => {
+describe('the floating stick', () => {
   it('does nothing inside its dead zone', () => expect(stickMove(O, { x: 100 + STICK_DEAD, y: 200 })).toEqual({ x: 0, y: 0 }))
   it('reaches full speed at 40 pt and no further', () => {
     expect(stickMove(O, { x: 100 + STICK_RADIUS, y: 200 })).toEqual({ x: 1, y: 0 })
@@ -23,7 +23,7 @@ describe('the floating stick (DN26)', () => {
   })
 })
 
-describe('the keyboard (SL17)', () => {
+describe('the keyboard', () => {
   it('moves with WASD or the arrows, diagonals no faster', () => {
     expect(keyMove(new Set(['KeyW']))).toEqual({ x: 0, y: -1 })
     expect(keyMove(new Set(['ArrowRight']))).toEqual({ x: 1, y: 0 })

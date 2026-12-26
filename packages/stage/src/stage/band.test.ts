@@ -1,4 +1,4 @@
-// ST2's camera and gesture (uma-farm F57's asks 7 and 8, FR6): a vertical pan that follows the finger, glides on a flick
+// The camera and gesture: a vertical pan that follows the finger, glides on a flick
 // and settles with a band at the top of the view; taps told from pans.
 import { describe, expect, it } from 'vitest'
 import { BAND_FRICTION, BandCamera, TAP_SLOP, TapPan, tilesPerDevicePixel, viewDepthOf } from './band.js'
@@ -7,7 +7,7 @@ import { BAND_FRICTION, BandCamera, TAP_SLOP, TapPan, tilesPerDevicePixel, viewD
 const VIEW = viewDepthOf(852 * 3)
 const settle = (c: BandCamera) => { for (let i = 0; i < 600 && c.step(1 / 60); i++); }
 
-describe('the band camera (F57 ask 7, FR6)', () => {
+describe('the band camera', () => {
   it('maps device pixels to ground through the pitch: about 73 px a tile deep', () => {
     expect(1 / tilesPerDevicePixel()).toBeCloseTo(73.4, 1)
     expect(VIEW).toBeCloseTo(34.8, 1)
@@ -74,7 +74,7 @@ describe('the band camera (F57 ask 7, FR6)', () => {
   })
 })
 
-describe('tap or pan (F57 asks 7, 8)', () => {
+describe('tap or pan', () => {
   it('is a tap when the finger stays within the slop', () => {
     const g = new TapPan()
     g.down(100, 200, 0)

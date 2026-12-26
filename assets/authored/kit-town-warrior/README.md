@@ -1,4 +1,4 @@
-# Q15 Warrior town kit
+# The Warrior town kit
 
 32 original full-colour assets for uma-quest's stone-and-timber Warrior town, and its
 [kit contract](https://github.com/luismlorenzana/uma-quest/blob/main/docs/design/kits.md).
@@ -21,7 +21,7 @@ pnpm --filter @uma-platform/authored-art test
 
 [The review](review/index.html) has native/2× light/dark asset sheets, a mixed floor, and one- and two-storey
 buildings in a town assembled by Quest's actual `townGeometry` and `buildWorld`. Three original stand-ins show
-scale. The Q5 test town maps its old `stall` and `flowers` stand-in names to this packet's `stall-1` and
+scale. The test town maps its old `stall` and `flowers` stand-in names to this packet's `stall-1` and
 `flower-box`, and adds five prop placements. The consumer must make that same name mapping when pinning.
 Only the atlas and asset sheets are deterministic; the room captures are GPU-rendered acceptance evidence.
 

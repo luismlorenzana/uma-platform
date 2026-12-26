@@ -1,6 +1,6 @@
 import type { Game } from '@luismlorenzana/uma-engine'
 
-/** What kind of company she'd like today (LF8). It isn't how much she likes you. */
+/** What kind of company she'd like today. It isn't how much she likes you. */
 export const DAY_MOODS = ['sunny', 'fired-up', 'worn-out', 'elsewhere', 'restless', 'soft'] as const
 export type DayMood = (typeof DAY_MOODS)[number]
 /** How you come to her. */

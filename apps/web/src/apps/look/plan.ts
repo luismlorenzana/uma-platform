@@ -1,4 +1,4 @@
-// The phone test (LK1, LR6): High for ten minutes, the budget's sustained run, then Medium and Saver for three each, so the
+// The phone test: High for ten minutes, the budget's sustained run, then Medium and Saver for three each, so the
 // tiers compare on a warm phone. Each step settles for two seconds before it records. `?minutes=` shortens the High
 // step for a quick look (the others scale with it).
 import type { TierName } from '@luismlorenzana/uma-stage/look'
@@ -14,7 +14,7 @@ export function testPlan(minutes: number | null): TestStep[] {
   return PHONE_TEST.map((s) => ({ ...s, seconds: Math.max(5, Math.round(s.seconds * k)) }))
 }
 
-/** The budgets (LR6) a tier is held to: 30 fps sustained, about 400 MB of GPU memory; and the first load, about 15 MB. */
+/** The budgets a tier is held to: 30 fps sustained, about 400 MB of GPU memory; and the first load, about 15 MB. */
 export const BUDGET = { sustained30: 0.95, gpuMB: 400, firstLoadMB: 15 } as const
 export const meets = (s: { sustained30: number; gpuMB: number }): boolean => s.sustained30 >= BUDGET.sustained30 && s.gpuMB <= BUDGET.gpuMB
 

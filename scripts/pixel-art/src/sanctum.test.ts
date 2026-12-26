@@ -17,13 +17,13 @@ function paint(place = HEALER_SANCTUM) {
 }
 const opaque = (img: Img) => Array.from({ length: SIZE * SIZE }, (_, i) => img.px[i * 4 + 3] === 255)
 
-describe('H135 appended Healer Sanctum', () => {
+describe('appended Healer Sanctum', () => {
   it('freezes all fifty published records and every old pixel, including both healer halls and unused cells', () => {
     const { index, img } = savedAtlas('buildings'), old = baseline.buildings
     expect(Object.keys(old.frames)).toHaveLength(50)
     for (const [id, f] of Object.entries(old.frames)) expect(index.frames[id], id).toEqual(f)
     const retained = img.crop(0, 0, old.width, old.height)
-    // H135 and H156 occupy four cells that were empty in this older baseline.
+    // The sanctum set and the collections set occupy four cells that were empty in this older baseline.
     for (const x of [96, 144, 192, 240]) retained.copy(new Img(SIZE, SIZE), x, 384)
     expect(hash(retained.px)).toBe(old.rgba)
     for (const [id, rgba] of Object.entries(old.cutouts)) {
@@ -35,9 +35,9 @@ describe('H135 appended Healer Sanctum', () => {
   })
   it('appends a native 48px Learning temple at (96,384), ground line 44, with no smoke or edge pixels', () => {
     const { index, img } = savedAtlas('buildings'), a = paint()
-    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // The farm set appends the Dorm and the shipping bin on a new row (288×480); the romance set adds two places to that row.
     expect([index.width, index.height]).toEqual([288, 480])
-    expect(Object.keys(index.frames)).toHaveLength(58) // H156, F25 part A and F55 append after it.
+    expect(Object.keys(index.frames)).toHaveLength(58) // The collections set, the farm set and the romance set append after it.
     expect(PLACES[50]).toBe(HEALER_SANCTUM)
     expect(PLACES.slice(0, 51).at(-1)).toBe(HEALER_SANCTUM)
     expect(HEALER_SANCTUM.at).toEqual({ x: .5, y: .3 })

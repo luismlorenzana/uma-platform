@@ -29,14 +29,14 @@ class ArtController {
     @Inject(PUBLISHED) private readonly published: BlobStore,
   ) {}
 
-  /** The published universe looks, universe by universe, each tied to her character by name (CA4). */
+  /** The published universe looks, universe by universe, each tied to her character by name. */
   @Get('universes')
   @Header('Cache-Control', 'private, no-cache')
   universes(@Query('refresh') refresh?: string) {
     return this.catalog.get(async () => universes(this.published, await this.art.artIdentityByName()), refresh === '1')
   }
 
-  /** A universe's dialogue portraits for a game to compose (CA5): every crop and face at its pack path, and every state. */
+  /** A universe's dialogue portraits for a game to compose: every crop and face at its pack path, and every state. */
   @Get('portraits/:universe')
   async portraits(@Param('universe') universe: string) {
     const recipe = await portraitRecipe(this.published, universe, await this.art.artIdentityByName())

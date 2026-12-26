@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# The Uma Platform app's cloud inside the shared `uma-rpg` project (SH2, P127, AP8–AP13; uma-rpg's cloud plan,
-# IN1–IN26), adapted from uma-quest's infra/bootstrap.sh at 47ca16d. Idempotent: every piece is described before it's
+# The Uma Platform app's cloud inside the shared `uma-rpg` project (docs/platform-app/infrastructure.md).
+# Idempotent: every piece is described before it's
 # created, and grants are re-applied as they are. Run it with the owner's login, never changing the active configuration:
 #
 #   CLOUDSDK_ACTIVE_CONFIG_NAME=default bash infra/bootstrap.sh
 #
 # It never touches the games' pieces: `(default)`, `quest`, `farm`, `rpg-*`, `quest-*`, `farm-*`, `github-deployer`, and
 # their sites, services, accounts and databases. Every piece it makes is labeled app=platform where labels apply.
-# There is no database (AP10): the app's state is JSON in its own bucket.
+# There is no database: the app's state is JSON in its own bucket.
 
 APP="platform"
 PROJECT_ID="${PROJECT_ID:-uma-rpg}"
@@ -46,7 +46,7 @@ rest() {
     -H "x-goog-user-project: ${PROJECT_ID}" -H "Content-Type: application/json" "$@"
 }
 
-# --- 1. The app's private bucket (AP9): versioned, uniform access, never public ---------------------------------------
+# --- 1. The app's private bucket: versioned, uniform access, never public ---------------------------------------
 if gcloud storage buckets describe "gs://${CONTENT_BUCKET}" >/dev/null 2>&1; then say "bucket ${CONTENT_BUCKET} exists"
 else
   gcloud storage buckets create "gs://${CONTENT_BUCKET}" --location="${REGION}" --uniform-bucket-level-access \
@@ -55,7 +55,7 @@ else
 fi
 gcloud storage buckets update "gs://${CONTENT_BUCKET}" --versioning --update-labels="app=${APP}" >/dev/null
 
-# --- 2. Runtime account: admin of its own bucket; reads master data and uma-quest's key pack only (AP11) ------------------
+# --- 2. Runtime account: admin of its own bucket; reads master data and uma-quest's key pack only ------------------
 ensure_sa "${RUNTIME_SA_ID}" "Uma Platform API runtime"
 gcloud storage buckets add-iam-policy-binding "gs://${CONTENT_BUCKET}" --member="serviceAccount:${RUNTIME_SA}" \
   --role="roles/storage.objectAdmin" >/dev/null
@@ -82,7 +82,7 @@ JSON
 gcloud artifacts repositories set-cleanup-policies "${AR_REPO}" --location="${REGION}" --policy="${POLICY_FILE}" --no-dry-run >/dev/null
 rm -f "${POLICY_FILE}"
 
-# --- 4. The API, created once from Google's sample image (IN8); the workflow replaces the image -----------------------
+# --- 4. The API, created once from Google's sample image; the workflow replaces the image -----------------------
 if gcloud run services describe "${SERVICE}" --region="${REGION}" >/dev/null 2>&1; then say "service ${SERVICE} exists"
 else
   gcloud run deploy "${SERVICE}" --region="${REGION}" --image=us-docker.pkg.dev/cloudrun/container/hello \
@@ -91,7 +91,7 @@ else
   say "created service ${SERVICE}"
 fi
 
-# --- 5. Deployer: its own service and images; Hosting and service usage on the project, as the games' have (IN6, IN7) ---
+# --- 5. Deployer: its own service and images; Hosting and service usage on the project, as the games' have ---
 ensure_sa "${DEPLOY_SA_ID}" "Uma Platform deployer (GitHub Actions)"
 gcloud artifacts repositories add-iam-policy-binding "${AR_REPO}" --location="${REGION}" \
   --member="serviceAccount:${DEPLOY_SA}" --role="roles/artifactregistry.writer" >/dev/null
@@ -123,7 +123,7 @@ fi
 gcloud iam service-accounts add-iam-policy-binding "${DEPLOY_SA}" --role="roles/iam.workloadIdentityUser" \
   --member="principalSet://iam.googleapis.com/${POOL_NAME}/attribute.repository/${REPOSITORY}" >/dev/null
 
-# --- 7. Site, web app and sign-in domain (AP12) ---------------------------------------------------------------------------
+# --- 7. Site, web app and sign-in domain ---------------------------------------------------------------------------
 HOSTING="https://firebasehosting.googleapis.com/v1beta1"
 if [[ "$(rest -o /dev/null -w '%{http_code}' "${HOSTING}/projects/${PROJECT_ID}/sites/${SITE}")" == "200" ]]; then say "site ${SITE} exists"
 elif [[ "$(rest -o /dev/null -w '%{http_code}' -X POST "${HOSTING}/projects/${PROJECT_ID}/sites?siteId=${SITE}" -d '{}')" == "200" ]]; then

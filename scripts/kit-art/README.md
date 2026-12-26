@@ -5,9 +5,9 @@ exported as uma-art families. **The code is the master**: no painted sources, no
 
 | Kit | For | Frames |
 |---|---|---|
-| `kit-farm` | uma-farm F9, wave 1 | 87 |
-| `kit-town-spellblade`, `-mage`, `-summoner`, `-healer` | uma-quest Q32 | 32 each, the Warrior town kit's |
-| `kit-meadow`, `kit-ruins`, `kit-marsh`, `kit-coast` | uma-quest Q33 | 29 each, the forest kit's roles |
+| `kit-farm` | uma-farm, wave 1 | 87 |
+| `kit-town-spellblade`, `-mage`, `-summoner`, `-healer` | uma-quest | 32 each, the Warrior town kit's |
+| `kit-meadow`, `kit-ruins`, `kit-marsh`, `kit-coast` | uma-quest | 29 each, the forest kit's roles |
 
 ```sh
 pnpm art:kit-farm                                  # packages/art/kit-farm

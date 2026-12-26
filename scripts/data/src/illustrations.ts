@@ -1,4 +1,4 @@
-// `pnpm illustrations:pack` (uma-farm F84; docs/sprites/illustrations.md): a universe's published splash art →
+// `pnpm illustrations:pack` (docs/sprites/illustrations.md): a universe's published splash art →
 // master data's `illustrations` family. The source is what the art pipeline published to the app's bucket: the universe's
 // index (`art/universes/<universe>/index.json`, `kind: universe-art`), whose `kind: "splash"` entries are the owner-approved
 // scenes, and their PNGs under `images/`, mirrored privately. Each scene's story moment comes from the private moments

@@ -9,21 +9,21 @@ import { CLASSES, FRAME_SPECS } from './ui/spec.ts'
 const PALADIN = { x: 24, y: 116, w: 24, h: 24, group: 'class', key: 'paladin' } as const
 const opaque = (img: Img) => Array.from({ length: img.w * img.h }, (_, i) => img.px[i * 4 + 3] === 255)
 
-describe('H54 append-only Paladin emblem', () => {
+describe('append-only Paladin emblem', () => {
   it('preserves every published 2.11.0 ui frame, its metadata and its pixels', () => {
     const { img, index } = savedAtlas('ui')
     expect(index.width).toBe(baseline.ui.width)
     for (const [id, frame] of Object.entries(baseline.ui.frames)) expect(index.frames[id], id).toEqual(frame)
     // The Paladin's cell was entirely RGBA zero in 2.11.0, checked when the baseline was taken; zero it to compare the rest.
     const rest = img.crop(0, 0, baseline.ui.width, baseline.ui.height)
-    // H127's two hybrid cells were also RGBA zero in the old sheet; its new baseline checks this.
+    // The two hybrid cells were also RGBA zero in the old sheet; its new baseline checks this.
     for (const x of [PALADIN.x, 48, 72]) rest.copy(new Img(24, 24), x, PALADIN.y)
     expect(hash(rest.px)).toBe(baseline.ui.rgba)
   })
 
   it("keeps the Knight's Bastion, which uma-rpg's Paladin Bastion draws, unchanged", () => {
     const { img, index } = savedAtlas('buildings'), at = PLACES.findIndex(p => p.id === 'knights-bastion')
-    expect(Object.keys(index.frames)).toHaveLength(58) // H113, H135, H156, F25 and F55 append buildings.
+    expect(Object.keys(index.frames)).toHaveLength(58) // The later sets append buildings.
     expect(PLACES[at]).toMatchObject({ id: 'knights-bastion', page: 'learning' })
     for (const [id, frame] of Object.entries(baseline.buildings.frames)) expect(index.frames[id], id).toEqual(frame)
     for (const [id, rgba] of Object.entries(baseline.buildings.cutouts)) {
@@ -39,7 +39,7 @@ describe('H54 append-only Paladin emblem', () => {
     expect(at).toBe(37)
     expect(FRAME_SPECS.slice(0, at).map(s => s.id)).toEqual(Object.keys(baseline.ui.frames))
     expect(FRAME_SPECS[at]).toEqual({ id: 'class/paladin', group: 'class', key: 'paladin', w: 24, h: 24 })
-    expect(Object.keys(index.frames)).toHaveLength(87) // H141 appends thirteen star/stat marks, F25 ten farm marks, F55 sixteen.
+    expect(Object.keys(index.frames)).toHaveLength(87) // The star set appends thirteen star/stat marks, the farm set ten farm marks, the romance set sixteen.
     expect(index.frames['class/paladin']).toEqual(PALADIN)
   })
 

@@ -24,8 +24,8 @@ function paint(p: Place) {
 }
 const silhouette = (px: Uint8Array) => Uint8Array.from({ length: SIZE * SIZE }, (_, i) => (px[i * 4 + 3] ?? 0) >= 200 ? 1 : 0)
 
-describe('H113 Wilds trios', () => {
-  it('freezes all 42 pre-H113 frame records and individual RGBA cutouts, including H29 and H38', () => {
+describe('Wilds trios', () => {
+  it('freezes all 42 pre-trios frame records and individual RGBA cutouts, including the gem set and the Rift set', () => {
     const { index, img } = savedAtlas('buildings')
     expect([baseline.width, baseline.height]).toEqual([288, 336])
     expect(Object.keys(baseline.frames)).toHaveLength(42)
@@ -39,13 +39,13 @@ describe('H113 Wilds trios', () => {
 
   it('appends eight native square frames in exact order with only the four chimney anchors', () => {
     const { index, img } = savedAtlas('buildings')
-    // F25 part A appends the Dorm and the shipping bin on a new row (288×480); F55 adds two places to that row.
+    // The farm set appends the Dorm and the shipping bin on a new row (288×480); the romance set adds two places to that row.
     expect([index.width, index.height]).toEqual([288, 480])
-    expect(Object.keys(index.frames)).toHaveLength(58) // F25 part A and F55 append two places each.
+    expect(Object.keys(index.frames)).toHaveLength(58) // The farm set and the romance set append two places each.
     expect(Object.keys(index.frames).slice(42, 50)).toEqual(IDS)
     expect(PLACES.slice(42, 50).map(p => p.id)).toEqual(IDS)
     expect(TRIOS.map(p => p.id)).toEqual(IDS)
-    expect(new Set(PLACES.map(p => p.id)).size).toBe(58) // F25 part A and F55 append two places each.
+    expect(new Set(PLACES.map(p => p.id)).size).toBe(58) // The farm set and the romance set append two places each.
     for (const [i, place] of TRIOS.entries()) {
       const { px, extras } = paint(place), smoke = extras?.smoke
       expect(index.frames[place.id]).toEqual({ x: (i % 6) * SIZE, y: 336 + Math.floor(i / 6) * SIZE, w: SIZE, h: SIZE, page: 'wilds', anchorY: GROUND, ...(smoke ? { smoke } : {}) })

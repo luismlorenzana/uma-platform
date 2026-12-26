@@ -17,11 +17,8 @@ const books = {
     },
     gates: ['farm/book/kit/nb2-check.mjs'],
     sliceTool: 'farm/book/kit/nb2-slice.mjs',
-    game: { repo: 'uma-farm', tool: 'pnpm lanternwell:compile-checked', variable: '--source', default: 'farm/book' },
-    live: [{ path: 'farm/book', reader: 'the Lanternwell compiler reads the current book' }],
-    links: [],
-    archives: { path: 'farm/book/archives', holds: "The current Lanternwell book's own accepted states and packets" },
-    move: 'Lanternwell is the current Farm book.',
+    archives: { path: 'farm/book/archives', holds: "The book's own accepted states and packets" },
+    move: 'Farm authoring lives in farm/book/.',
   },
   quest: {
     title: 'Uma Quest', session: 'Uma Quest Story', book: 'quest/book',
@@ -31,9 +28,6 @@ const books = {
     },
     gates: ['quest/book/kit/qs1-check.mjs'],
     sliceTool: 'quest/book/kit/qs1-slice.mjs',
-    game: { repo: 'uma-quest', tool: 'pnpm stories:stage-elarion --canon', variable: '--campaign', default: 'Compiled canon campaign' },
-    live: [{ path: 'quest/canon/backstories.json', reader: 'the Quest canon reader resolves names and parties by soul ID' }],
-    links: [],
     archives: { path: 'quest/book/archives', holds: 'Future accepted states of the current book' },
     move: 'Quest authoring lives in quest/book/.',
   },
@@ -47,13 +41,12 @@ const books = {
     },
     gates: ['cyberpunk/book/kit/ne-check.mjs'],
     gateRun: "node --import tsx ../uma-story/books/cyberpunk/book/kit/ne-check.mjs, from uma-cyberpunk (it loads the game's TypeScript)",
-    game: { repo: 'uma-cyberpunk', tool: 'pnpm campaign:edition check', variable: '--book', default: 'cyberpunk/BOOK.json' },
-    live: [{ path: 'cyberpunk/book/stories', reader: 'the Campaign Edition tools read the current stories' }],
-    links: [{ path: 'cyberpunk-edition', target: 'cyberpunk/book', reader: 'the Campaign Edition tools' }],
     archives: { path: 'cyberpunk/book/archives', holds: 'Future accepted states of the current book' },
-    move: 'The current Campaign Edition book is cyberpunk/book/.',
+    move: 'Cyberpunk authoring lives in cyberpunk/book/.',
   },
 }
+// What a game plays is compiled from its book here, and released to that game's bucket.
+const PACKS = { repo: 'uma-platform', tool: 'the content packs', issue: 'https://github.com/luismlorenzana/uma-platform/issues/276' }
 for (const [game, b] of Object.entries(books)) {
   const map = {
     schema: 1, game, title: b.title, session: b.session, updated: '2026-12-21',
@@ -61,8 +54,8 @@ for (const [game, b] of Object.entries(books)) {
     front: { readme: `${game}/README.md`, canon: `${game}/CANON.md`, canonCopy: `${game}/canon` },
     ...(b.status ? { status: b.status } : {}), roles: b.roles, gates: b.gates, ...(b.gateRun ? { gateRun: b.gateRun } : {}), viewer: viewer(game),
     canon: `uma-canon (private workspace): pages/ and games/${game}/, read in the canon viewer at http://127.0.0.1:4328; Platform tools at canon/ beside the books (a link to uma-platform/docs/canon)`,
-    publish: { game: b.game, home: HOME, sync: 'node tools/story-viewer/sync.mjs pull | push, in uma-platform' },
-    live: b.live, links: b.links, archives: b.archives,
+    publish: { game: PACKS, home: HOME, sync: 'node tools/story-viewer/sync.mjs pull | push, in uma-platform' },
+    live: [], links: [], archives: b.archives,
     paths: 'Every path is relative to uma-story/books/.',
   }
   const sdir = `${b.book}/kit/slices`

@@ -1,4 +1,4 @@
-// Blinks (format.md §5, CR7; Q6): every 2.4–5 s at random, half-closed 60 ms, closed 100 ms, half 60 ms, one blink in
+// Blinks (format.md §5): every 2.4–5 s at random, half-closed 60 ms, closed 100 ms, half 60 ms, one blink in
 // seven doubled. The game runs them, on locked frames with no other patch, in the battle facing only. Pure, randomness in.
 
 export type BlinkPatch = 'blink-half' | 'blink-closed' | null

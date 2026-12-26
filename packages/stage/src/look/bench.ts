@@ -1,4 +1,4 @@
-// The phone test's numbers (LK1, LR6): frame times recorded over a run, summarised per second and overall, so a ten-minute
+// The phone test's numbers: frame times recorded over a run, summarised per second and overall, so a ten-minute
 // run on the owner's iPhone says whether 30 fps holds, whether it drops as the phone warms (the first minute against the
 // last), and how the tiers compare. Pure: the stage feeds it frame times.
 

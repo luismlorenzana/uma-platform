@@ -1,7 +1,7 @@
-// The farm design (uma-platform ST2; uma-farm F57's ask 6, KF2–KF4): the town format opened up for a portrait farm. A grid
+// The farm design: the town format opened up for a portrait farm. A grid
 // up to 9 × 48 tiles of ground, with heights; buildings made from a kit's sets, each with its door (one column or two) and
 // its mounted pieces; props by name; and the markers the farm taps and walks by. The farm builds its design from its own
-// rules (uma-farm F11); the package only parses and builds it. Pure.
+// rules; the package only parses and builds it. Pure.
 import { heightsOf, reachable, tile, type Grid } from './design.js'
 import { DesignParseError, id, int, list, object, oneOf, rows } from './parse.js'
 
@@ -11,22 +11,22 @@ export type FarmGround = 'grass' | 'path' | 'tilled' | 'forest-floor' | 'water' 
 export const FARM_CHARS: Readonly<Record<string, FarmGround>> = {
   g: 'grass', p: 'path', t: 'tilled', f: 'forest-floor', w: 'water', v: 'paving', d: 'paddock', q: 'quarry', '#': 'rock',
 }
-/** A farm's size limits, in tiles: 9 across (a portrait phone, FR3), up to 48 deep (KF2: 32 to 44). */
+/** A farm's size limits, in tiles: 9 across (a portrait phone), up to 48 deep (32 to 44). */
 export const FARM_MAX = { w: 9, d: 48 } as const
 /** Ground a figure may stand on and walk. */
 export const FARM_WALKABLE: ReadonlySet<FarmGround> = new Set(['grass', 'path', 'tilled', 'forest-floor', 'paving', 'paddock', 'quarry'])
-/** Ground walkers keep to when they can (the farm's paths, FR10); they step off it only to reach a slot. */
+/** Ground walkers keep to when they can (the farm's paths); they step off it only to reach a slot. */
 export const FARM_PATHS: ReadonlySet<FarmGround> = new Set(['path', 'paving'])
 
 export type MountFace = 'front' | 'roof'
-/** A piece fixed to a building (kit-farm KF1's fourth opening): a `sign` or `prop` frame, standing at `column` on its front
+/** A piece fixed to a building: a `sign` or `prop` frame, standing at `column` on its front
  * or its roof. `level` is in levels, in quarters: on the front, above the building's foot (the eave is `storeys × 2`); on
  * the roof, up its slope from the eave (the ridge caps it). */
 export interface FarmMount { name: string; face: MountFace; column: number; level: number }
 /** A building's door: at `column` of its front; `wide`, it spans that column and the next (a 256 × 256 frame). `frame`
  * names a door frame; without it, the wall set's `door-<set>` (`door-wide-<set>`) or another of the set's doors. */
 export interface FarmDoor { column: number; wide?: boolean; frame?: string }
-/** A building (KF3): `w × d` tiles from (x, z), `storeys` tall, its front of the `walls` set and its roof of the `roof` set. */
+/** A building: `w × d` tiles from (x, z), `storeys` tall, its front of the `walls` set and its roof of the `roof` set. */
 export interface FarmBuilding {
   id: string
   walls: string
@@ -144,7 +144,7 @@ export function parseFarmDesign(value: unknown): FarmDesign {
     if (!g.walkable(t.x, t.z)) throw new DesignParseError(p, 'a marker sits on walkable ground')
     return { kind, id: mid, ...t }
   })
-  // Umas enter at the Gate and walk to their slots (FR9, FR10): every slot and path point is reachable from it.
+  // Umas enter at the Gate and walk to their slots: every slot and path point is reachable from it.
   const gate = markers.find((m) => m.kind === 'gate')
   const walked = markers.filter((m) => m.kind === 'slot' || m.kind === 'path')
   if (walked.length && !gate) throw new DesignParseError('farm.markers', 'slots and paths need a gate')

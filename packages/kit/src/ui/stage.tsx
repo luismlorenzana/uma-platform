@@ -1,4 +1,4 @@
-// The stage (0.18.0, KL1): uma-kit inside a game's own stage. A game that draws on a fixed box (uma-quest's landscape
+// The stage (0.18.0): uma-kit inside a game's own stage. A game that draws on a fixed box (uma-quest's landscape
 // stage, turned 90° on an upright phone) puts a `KitStage` inside that box. It fills the box, is a size container (so
 // sheets size by the stage, `cqh`, not the viewport, `dvh`), holds the layer sheets portal into (so they turn with the
 // stage instead of drawing outside it), and tells every kit piece the stage's layout and turn: landscape frames and

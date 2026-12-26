@@ -1,2 +1,2 @@
-// Uma Character Art (CA1): uma-quest's Album, moved here.
+// Uma Character Art: uma-quest's Album, moved here.
 export { default } from './ArtScreen'

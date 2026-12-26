@@ -1,11 +1,11 @@
-// A kit atlas (Q5; the kit spec, docs/design/kits.md): the 2D art a biome, a town or a farm is built from. ChatGPT draws it as
-// a uma-art family (Q7, Q15); code builds the 3D from its frames (DN28). Pure: the types, the parser and the list of what a
+// A kit atlas (the kit spec, docs/design/kits.md): the 2D art a biome, a town or a farm is built from. ChatGPT draws it as
+// a uma-art family; code builds the 3D from its frames. Pure: the types, the parser and the list of what a
 // kit must hold.
 
 /** A kit's texels a tile: the sprites' density (format.md §2), so a wall facing the camera shows one texel a device pixel. */
 export const KIT_TILE = 128
 
-/** What a kit builds: a dungeon's biome, a town, or a farm (uma-platform ST2, uma-farm KF1). */
+/** What a kit builds: a dungeon's biome, a town, or a farm. */
 export type KitKind = 'biome' | 'town' | 'farm'
 export const KIT_KINDS: readonly KitKind[] = ['biome', 'town', 'farm']
 /** The roles a `set` may sit on. */
@@ -37,7 +37,7 @@ export interface KitFrame {
   /** Props: a live light it casts (a lantern, a torch). */
   light?: KitLight
   /** Building walls, windows, doors and roofs: the set it belongs to (a farm's `plank`, `plaster`; `red`, `thatch`), which a
-   * design picks a building's material by (uma-platform ST2, uma-farm KF3). Variants within a set go by the position hash. */
+   * design picks a building's material by. Variants within a set go by the position hash. */
   set?: string
 }
 export interface KitAtlas {
@@ -57,7 +57,7 @@ export const KIT_SIZES: Partial<Record<KitRole, { w: number; h: number }>> = {
 }
 
 const range = (name: string, n: number): string[] => Array.from({ length: n }, (_, i) => `${name}-${i + 1}`)
-/** A farm kit's wave 1 (uma-farm KF12): 87 frames, everything M4 and the romance core open. */
+/** A farm kit's wave 1: 87 frames, everything M4 and the romance core open. */
 export const FARM_WAVE_1: readonly string[] = [
   ...range('grass', 4), ...range('path', 2), ...range('tilled', 2), ...range('forest-floor', 2), ...range('water', 2), ...range('paving', 2),
   ...range('riser-grass', 2), 'riser-bank',
@@ -72,7 +72,7 @@ export const FARM_WAVE_1: readonly string[] = [
   'crop-sprout', 'crop-growing', 'crop-withered', 'crop-root', 'crop-leafy', 'crop-herb', 'crop-grain', 'crop-rice',
   'crop-staked-red', 'crop-staked-green', 'crop-staked-purple', 'crop-corn', 'crop-sunflower', 'crop-spear', 'crop-gourd',
 ]
-/** A farm kit's wave 2 (uma-farm KF12): 30 frames, checked once the farm draws a wave-2 place (`kitMissing`'s `extra`). */
+/** A farm kit's wave 2: 30 frames, checked once the farm draws a wave-2 place (`kitMissing`'s `extra`). */
 export const FARM_WAVE_2: readonly string[] = [
   ...range('building-wall-stone', 2), ...range('window-stone', 2), 'door-stone', 'wall-rock', 'wall-top-rock', ...range('quarry', 2), 'riser-quarry',
   'paddock', 'mine-mouth', 'ore-cart', ...range('quarry-rock', 2), 'stone-stack', 'furnace', 'grindstone', 'anvil', 'forge-chimney', 'ring-bench',
@@ -164,7 +164,7 @@ export function parseKitAtlas(value: unknown): KitAtlas {
   return kit
 }
 
-/** A role's frames and their weights, in name order, for deterministic picks; with `set`, only that set's (ST2). */
+/** A role's frames and their weights, in name order, for deterministic picks; with `set`, only that set's. */
 export function kitVariants(kit: Pick<KitAtlas, 'frames'>, role: KitRole, set?: string): { name: string; weight: number }[] {
   return Object.entries(kit.frames).filter(([, f]) => f.role === role && (set === undefined || f.set === set)).sort(([a], [b]) => a.localeCompare(b))
     .map(([name, f]) => ({ name, weight: f.weight ?? 1 }))

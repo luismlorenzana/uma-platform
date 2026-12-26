@@ -13,14 +13,14 @@ const root = new URL('../../../../', import.meta.url)
 const names = ['Warm-Up Tonic', 'Practice Tonic', 'Paddock Tonic', 'Gallop Tonic', 'Stride Tonic',
   'Stretch Tonic', 'Spurt Tonic', 'Derby Tonic', "Champion's Tonic", "Legend's Tonic"]
 
-describe('A04 appended tonic items', () => {
+describe('appended tonic items', () => {
   it('retains all 321 preceding frames, their metadata and the complete old RGBA rectangle', () => {
     const { img, index } = savedAtlas('items')
     const retained = Object.fromEntries(Object.entries(index.frames).slice(0, baseline.frames))
     expect(Object.keys(retained)).toHaveLength(baseline.frames)
     expect(hash(JSON.stringify(retained))).toBe(baseline.metadata)
     expect(hash(img.crop(0, 0, baseline.width, baseline.height).px)).toBe(baseline.rgba)
-    expect([index.width, index.height, index.cell]).toEqual([320, 1248, 32]) // F83 appends the ranch row
+    expect([index.width, index.height, index.cell]).toEqual([320, 1248, 32]) // The ranch set appends the ranch row
     expect(Object.keys(index.frames)).toHaveLength(366)
   })
 

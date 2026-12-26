@@ -9,7 +9,7 @@ import { hash2, periodicNoise, seedOf, TILE, wrap } from './noise.ts'
 
 export type PathPainter = (mask: number, ground: Img) => Img
 
-/** A01's raked dirt track. The white edging follows only the turf boundary, never cuts across a joined arm. */
+/** The raked dirt track. The white edging follows only the turf boundary, never cuts across a joined arm. */
 export const racingPath: PathPainter = (mask, ground) => {
   const img = ground.crop(0, 0, TILE, TILE)
   const inside = bandRegion(mask, 'round', 5, 0, () => 0.5)

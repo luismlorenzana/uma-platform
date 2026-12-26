@@ -1,5 +1,5 @@
 // Builds the stage's review pages into self-contained HTML under docs/stage/previews/: one file each, the script inlined,
-// made from the package's own source (ST2's portrait farm band). `pnpm --filter @luismlorenzana/uma-stage review`.
+// made from the package's own source (the portrait farm band). `pnpm --filter @luismlorenzana/uma-stage review`.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

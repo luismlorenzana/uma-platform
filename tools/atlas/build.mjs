@@ -1,5 +1,6 @@
-// Builds the atlas's pages from its registers (docs/atlas/*.json) and its last runs (docs/atlas/runs/*.json).
+// The grader. Builds the atlas's pages from its registers (docs/atlas/*.json) and its last runs (docs/atlas/runs/*.json).
 //   node tools/atlas/build.mjs
+// A game has a page once it has a register, docs/atlas/<game>.json. `problems` holds every grade to its evidence.
 // The Markdown in docs/atlas reads well on its own. The HTML in docs/atlas/site is the same text with each screen's
 // picture, which only exists on the machine that made it. Edit the registers, never the built files.
 import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
@@ -14,14 +15,45 @@ export const AREAS = { story: 'Story', relationships: 'Relationships', calendar:
 export const GRADES = ['Missing', 'Rules only', 'On screen', 'Playable', 'Full', 'Polished']
 export const SIZES = ['None', 'Small', 'Medium', 'Big']
 const LOOKS = { web: 'Web form', mixed: 'Halfway', game: 'Game screen' }
-const NAV = [['index', 'Ranked gaps'], ['farm', 'Uma Farm'], ['quest', 'Uma Quest'], ['cyberpunk', 'Uma Cyberpunk'], ['older', 'Older editions']]
+const TITLES = { farm: 'Uma Farm', quest: 'Uma Quest', cyberpunk: 'Uma Cyberpunk' }
+/** The roadmap's first ten minutes: by which minute, the player has what. */
+export const MINUTES = [[2, 'Played a full-screen scene with a face, a place and a choice that got its own answer'], [5, "Won a fight they could have lost, against a foe they can see, using the game's own trick"], [8, 'Met a Heroine and seen her page'], [10, 'Never met a word nobody explained'], [20, 'Finished her chapter, with the calendar open and something to do with her today']]
 
-const read = (path) => JSON.parse(readFileSync(join(dir, path), 'utf8'))
-export const load = () => ({ gaps: read('gaps.json'), games: Object.fromEntries(GAMES.map((g) => [g, { ...read(`${g}.json`), run: existsSync(join(dir, 'runs', `${g}.json`)) ? read(`runs/${g}.json`) : { screens: [], checks: [], failed: [], load: {} } }])) })
+const read = (path, none) => existsSync(join(dir, path)) ? JSON.parse(readFileSync(join(dir, path), 'utf8')) : none
+/** The registers there are: `games` holds only the games that have one. */
+export const load = () => ({
+  gaps: read('gaps.json', { gaps: [] }),
+  games: Object.fromEntries(GAMES.map((g) => [g, read(`${g}.json`)]).filter(([, register]) => register)
+    .map(([g, register]) => [g, { ...register, run: read(`runs/${g}.json`, { screens: [], checks: [], failed: [], load: {} }) }])),
+})
+const graded = ({ games }) => GAMES.filter((g) => games[g])
+
+/** What's wrong with the registers: a grade without its evidence, a screen without a verdict, a gap that points nowhere. */
+export function problems(data) {
+  const bad = [], known = new Set()
+  for (const g of graded(data)) {
+    const { features, screens, run } = data.games[g], walked = new Set(run.screens.map((s) => s.id)), seen = new Set()
+    const say = (f, what) => bad.push(`${g} ${f.id}: ${what}`)
+    for (const f of features) {
+      known.add(f.id)
+      if (seen.has(f.id)) say(f, 'two features share this id')
+      seen.add(f.id)
+      if (!AREAS[f.area]) say(f, `unknown area ${f.area}`)
+      if (!(Number.isInteger(f.grade) && f.grade >= 0 && f.grade <= 5 && f.gap >= 0 && f.gap <= 3)) say(f, 'grade or gap out of range')
+      for (const id of f.screens) if (!walked.has(id)) say(f, `no run has reached "${id}"`)
+      if (f.grade === 1 && !f.test && !f.screens.length) say(f, 'grade 1 needs a test that passes')
+      if (f.grade >= 2 && !f.screens.length) say(f, `grade ${f.grade} needs a screen`)
+      if (f.grade >= 4 && !f.count) say(f, `grade ${f.grade} needs a count`)
+    }
+    for (const id of walked) if (!screens[id]) bad.push(`${g}: the screen "${id}" has no verdict`)
+    for (const id of Object.keys(screens)) if (!walked.has(id)) bad.push(`${g}: a verdict on "${id}", which no run reached`)
+  }
+  for (const gap of data.gaps.gaps) for (const id of gap.features) if (!known.has(id)) bad.push(`the gap "${gap.title}" points at ${id}, which isn't a feature`)
+  return bad
+}
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n')
-const plain = (s) => s.replace(/<\/?code>/g, '`').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const cls = (g) => (g === 'cyberpunk' ? 'cyber' : g)
 const day = (run) => run.at ? Number(run.at.slice(8, 10)) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(run.at.slice(5, 7)) - 1] + ' ' + run.at.slice(0, 4) : ''
@@ -29,85 +61,84 @@ const looks = (g) => Object.values(g.screens).reduce((n, [kind]) => ({ ...n, [ki
 const featureOf = (g, id) => g.features.find((f) => f.screens.includes(id))
 const gradeCell = (html, n) => n === undefined ? (html ? '<span class="g none">–</span>' : '–') : html ? `<span class="g g${n}" title="${GRADES[n]}">${n}</span>` : `**${n}**`
 
-/** The three games side by side: every feature id any of them has, with its grade. */
-export function grid({ games }, html) {
-  const ids = []
-  for (const g of GAMES) for (const f of games[g].features) if (!ids.some((x) => x.id === f.id)) ids.push(f)
+/** The graded games side by side: every feature id any of them has, with its grade. */
+export function grid(data, html) {
+  const ids = [], { games } = data, all = graded(data)
+  for (const g of all) for (const f of games[g].features) if (!ids.some((x) => x.id === f.id)) ids.push(f)
   const NAME = { title: 'Title and start', chapters: 'The story chapters', opening: 'The opening', 'her-opening': 'Her opening', hub: 'The hub', places: 'Places and people in them', road: 'Travel', calendar: 'The calendar', 'battle-rules': 'Battle rules', married: 'After the ending', 'bar-perks': 'The romance bar and perks' }
-  const rows = Object.keys(AREAS).flatMap((area) => ids.filter((f) => f.area === area).map((f) => [AREAS[area], (NAME[f.id] ?? f.name), ...GAMES.map((g) => {
+  const rows = Object.keys(AREAS).flatMap((area) => ids.filter((f) => f.area === area).map((f) => [AREAS[area], (NAME[f.id] ?? f.name), ...all.map((g) => {
     const own = games[g].features.find((x) => x.id === f.id)
     return own && html ? `<a href="${g}.html#f-${own.id}">${gradeCell(true, own.grade)}</a>` : gradeCell(html, own?.grade) })]))
-  return table(['Area', 'Feature', 'Uma Farm', 'Uma Quest', 'Uma Cyberpunk'], rows)
+  return table(['Area', 'Feature', ...all.map((g) => TITLES[g])], rows)
 }
 
 const intro = (data) => {
-  const count = GAMES.map((g) => looks(data.games[g])), all = count.reduce((n, c) => n + c.web + c.mixed + c.game, 0), web = count.reduce((n, c) => n + c.web, 0), game = count.reduce((n, c) => n + c.game, 0)
+  const count = graded(data).map((g) => looks(data.games[g])), all = count.reduce((n, c) => n + c.web + c.mixed + c.game, 0), web = count.reduce((n, c) => n + c.web, 0), game = count.reduce((n, c) => n + c.game, 0)
   return `${web} of the ${all} screens look like a web form, and ${game} look like a game.`
 }
 
 export function indexPage(data, html) {
-  const { gaps, games } = data
-  const link = (g) => html ? `[${games[g].title}](${g}.md)` : `[${games[g].title}](${g}.md)`
-  const which = (s) => s === 'all' ? 'All three' : s.split(', ').map((g) => games[g].title.replace('Uma ', '')).join(', ')
-  return `# The atlas · what each game really has
+  const { gaps, games } = data, all = graded(data)
+  const link = (g) => `[${TITLES[g]}](${g}.md)`
+  const which = (s) => s === 'all' ? 'All three' : s.split(', ').map((g) => TITLES[g].replace('Uma ', '')).join(', ')
+  const roadmap = `${html ? 'https://github.com/luismlorenzana/uma-platform/blob/main/docs' : '..'}/ecosystem/roadmap.md`
+  const status = all.length
+    ? `**Status: ${all.map((g) => `${TITLES[g]}, ${day(games[g].run) || 'not run yet'}`).join('; ')}.** Taken from playing each game at phone size, from the title, with a new save.`
+    : '**Status: no game is graded yet.** Each game gets its register and its first run once it can be played from its title.'
+  const sections = all.length ? `
+## Every feature, side by side
 
-> **Status: ${day(games.farm.run)}.** Taken from playing the live canon editions on this Mac, from the title, with new saves. A grade of
-> 2 or more was seen in play; 0 and 1 come from the code and its tests. None comes from a plan or a pull request. ${html ? 'Pictures come from this machine and are never in git.' : 'The pictures stay on the owner\'s Mac: open the launch configuration `atlas`, at http://127.0.0.1:4402.'}
+${all.length ? intro(data) : ''}
 
-## The short answer
+${grid(data, html)}
 
-- **All three games work, and none of them feels like a game yet.** You can start, play a story, win a fight, take someone
-  out for the night, close the app and carry on. ${intro(data)}
-- **Uma Farm** has the best relationship loop and the plainest screens. **Uma Quest** has the best maps and the thinnest
-  game. **Uma Cyberpunk** has the most story and the best battles, behind the longest wait.
-- **Nothing is polished,** and one feature is full: Cyberpunk's prologues, for all 200 Heroines.
-- **No feature is missing from every game except sound.** Festivals, shops and castles exist only in code or not at all.
+## The first ten minutes, game by game
 
+${table(['By minute', 'The player has', ...all.map((g) => TITLES[g])], MINUTES.map(([n, what]) => [String(n), what, ...all.map((g) => { const own = games[g].minutes.find(([m]) => m === n); return own ? (own[1] ? '**Yes.** ' : '**No.** ') + own[2] : '–' })]))}
+
+## Each game
+
+${table(['Game', 'In one line', 'Screens', 'Web form', 'Halfway', 'Game screen'], all.map((g) => { const n = looks(games[g]); return [link(g), games[g].verdict, String(n.web + n.mixed + n.game), String(n.web), String(n.mixed), String(n.game)] }))}
+${gaps.gaps.length ? `
 ## The ranked gaps
 
 Ranked by how soon a player meets it, how much it hurts, and how many games share it.
 
-${table(['', 'Gap', 'Games', 'What it is like now', 'Done when', 'Whose'], gaps.gaps.map((g, i) => [String(i + 1), `**${g.title}**`, which(g.games), g.now.replace('SCREENS', intro(data)), g.done, g.who]))}
+${table(['', 'Gap', 'Games', 'What it is like now', 'Done when', 'Whose'], gaps.gaps.map((g, i) => [String(i + 1), `**${g.title}**`, which(g.games), g.now, g.done, g.who]))}
+` : ''}` : ''
+  return `# The atlas · what each game really has
 
-## Small repairs in the live editions
+> ${status} A grade of 2 or more is seen in play; 0 and 1 come from the code and its tests. None comes from a plan or a
+> pull request. Pictures come from the machine that made the run and are never in git: open the launch configuration
+> \`atlas\`, at http://127.0.0.1:4402.
 
-Found on the way. The rebuild replaces these editions, so each is worth fixing only if it stays live for a while.
+## The grades
 
-${table(['Game', 'What', 'Detail'], gaps.repairs.map((r) => [games[r.game].title, r.what, html ? r.where : plain(r.where)]))}
+${table(['Grade', 'Means', 'Needs'], GRADES.map((g, n) => [html ? `<span class="g g${n}">${n}</span> ${g}` : `**${n}** · ${g}`, ['Nothing in the code, or nothing a player can reach', 'The logic exists', 'A player can reach it from the title', 'It works from start to finish and survives a reload', 'Every Heroine, place or foe it should cover', 'Feels like a finished game'][n], ['Nothing', 'A test that passes', 'A capture, and the steps to get there', 'A recorded run', 'The count, against the canon', "The owner's yes"][n]]))}
+
+A grade says how complete a thing is, not how good it looks. A battle can be 3, playable, and still be cards on a page. A
+game launches when it meets [the bar](${roadmap}#the-bar-for-launch).
 
 ## The first ten minutes
 
-The [rebuild's test](${html ? 'https://github.com/luismlorenzana/uma-platform/blob/main/docs' : '..'}/ecosystem/roadmap.md#the-first-ten-minutes) for every new edition, held against the live ones.
+Every game is held to [this](${roadmap}#the-first-ten-minutes), from the title, with a new save:
 
-${table(['By minute', 'The player has', ...GAMES.map((g) => games[g].title)], [['2', 'Played a full-screen scene with a face, a place and a choice'], ['5', 'Won a fight they could have lost, against a foe they can see'], ['8', 'Met a Heroine and found something to do with her today'], ['10', 'Heard music and hits, and met no unexplained word']].map(([n, what], i) => [n, what, ...GAMES.map((g) => (games[g].minutes[i][1] ? '**Yes.** ' : '**No.** ') + games[g].minutes[i][2])]))}
+${table(['By minute', 'The player has'], MINUTES.map(([n, what]) => [String(n), what]))}
+${sections}
+## Running it
 
-## Every feature, side by side
-
-${table(['Grade', 'Means'], GRADES.map((g, n) => [html ? `<span class="g g${n}">${n}</span> ${g}` : `**${n}** · ${g}`, ['Nothing in the code, or nothing a player can reach', 'The logic exists and its test passes', 'A player can reach it', 'It works from start to finish and survives a reload', 'Every Heroine, place or foe it should cover', "Feels like a finished game: the owner's yes"][n]]))}
-
-A grade says how complete a thing is, not how good it looks. A battle can be 3, playable, and still be cards on a page.
-
-${grid(data, html)}
-
-## Each game
-
-${table(['Game', 'In one line', 'Screens', 'Web form', 'Halfway', 'Game screen'], GAMES.map((g) => { const n = looks(games[g]); return [link(g), games[g].verdict, String(n.web + n.mixed + n.game), String(n.web), String(n.mixed), String(n.game)] }))}
-
-What the older editions have that is worth carrying over is [on its own page](older.md).
-
-## Running it again
-
-${table(['Want', 'Run in uma-platform'], [['Capture a current local walkthrough', '`node tools/atlas/capture.mjs farm --walk ./route.mjs`'], ['Rebuild these pages', '`node tools/atlas/build.mjs`'], ['Read them with pictures', '`node tools/atlas/serve.mjs`, or the launch configuration `atlas`'], ['Play one by hand from the terminal', '`node tools/atlas/play.mjs open farm`']])}
+${table(['Want', 'Run in uma-platform'], [['Capture a walkthrough at phone size', '`node tools/atlas/capture.mjs farm --walk ./route.mjs`'], ['Play one by hand from the terminal', '`node tools/atlas/play.mjs open farm`'], ['Rebuild these pages', '`node tools/atlas/build.mjs`'], ['Read them with pictures', '`node tools/atlas/serve.mjs`, or the launch configuration `atlas`']])}
 
 The local module exports a \`walk\` function that receives the page controls and capture helpers.
 
 A run uses its own ports (6101 to 6123), save and browser profile, and changes no game. It records what broke in
-\`docs/atlas/runs/\`. The grades and notes are written by hand in \`docs/atlas/<game>.json\`: a run shows whether they still hold.
+\`docs/atlas/runs/\`. The grades and notes are written by hand in \`docs/atlas/<game>.json\`: a run shows whether they still
+hold, and the tests refuse a grade without its evidence.
 `
 }
 
 export function gamePage(data, g, html) {
-  const game = data.games[g], { run } = game, n = looks(game)
+  const game = { title: TITLES[g], ...data.games[g] }, { run } = game, n = looks(game)
   const byId = new Map(run.screens.map((s) => [s.id, s]))
   const name = (id) => byId.get(id)?.name ?? id
   const proof = (f) => [f.count, f.screens.length && f.screens.map((id) => html ? `<a href="#s-${id}">${esc(name(id))}</a>` : name(id)).join(', '), f.test && `Test: ${f.test}`].filter(Boolean).join('. ')
@@ -121,7 +152,7 @@ export function gamePage(data, g, html) {
     : table(['', 'Screen', 'Grade', 'Looks like', 'What we saw'], run.screens.map((s, i) => { const [kind, note] = game.screens[s.id] ?? ['web', '']; return [String(i + 1), s.name + (s.note === 'prepared' ? ' (prepared save)' : ''), String(featureOf(game, s.id)?.grade ?? '–'), LOOKS[kind], note] }))
   const tally = GRADES.map((_, i) => game.features.filter((f) => f.grade === i).length)
   const big = game.features.filter((f) => f.gap === 3)
-  return `# ${game.title} · ${game.edition}
+  return `# ${game.title}
 
 > ${game.verdict}
 
@@ -134,7 +165,7 @@ ${table(['What', 'Measured'], [
     ['How they look', `${n.web} web form, ${n.mixed} halfway, ${n.game} game screen`],
     ['Taller than the phone', `${run.screens.filter((s) => s.pages > 1.05).length} of ${run.screens.length}`],
     ['No picture at all', `${run.screens.filter((s) => !s.pictures && !s.stage).length} of ${run.screens.length}`],
-    ['Title, first load', `${(run.load.title / 1000).toFixed(1)} seconds, on the developer server. The live site will differ`],
+    ['Title, first load', `${(run.load.title / 1000).toFixed(1)} seconds, on the developer server. A deployed site will differ`],
     ['After closing the app', run.checks.map((c) => `${c.what.replace(/^After closing the app, /, '').replace(/^./, (x) => x.toUpperCase())}: ${c.ok ? 'yes' : '**no**'}`).join('. ') || 'Not checked'],
     ['Failed requests', `${run.screens.reduce((t, s) => t + s.trouble.filter((x) => x.kind === 'request').length, 0)}`],
     ['Errors in the game', `${run.screens.reduce((t, s) => t + s.trouble.filter((x) => x.kind !== 'request').length, 0)}`],
@@ -146,7 +177,7 @@ ${table(['By minute', 'There?', 'What happens'], game.minutes.map(([m, ok, what]
 
 ## The biggest gaps here
 
-${big.map((f) => `- **${f.name}.** ${f.missing}`).join('\n')}
+${big.map((f) => `- **${f.name}.** ${f.missing}`).join('\n') || 'None.'}
 
 ## Every screen, in the order you meet them
 
@@ -161,23 +192,6 @@ ${Object.entries(AREAS).map(([area, label]) => {
     if (!rows.length) return ''
     return `### ${label}\n\n${table(['Feature', 'Grade', 'Gap', 'It should be', 'What is there', 'What is missing', 'Evidence'], rows.map((f) => [html ? `<span id="f-${f.id}">${esc(f.name)}</span>` : f.name, html ? `${gradeCell(true, f.grade)} ${GRADES[f.grade]}` : `${f.grade} · ${GRADES[f.grade]}`, SIZES[f.gap], f.should, f.now, f.missing, proof(f)]))}`
   }).filter(Boolean).join('\n\n')}
-`
-}
-
-export function olderPage(data) {
-  return `# Older editions · what to carry over
-
-> Each game replaced an older one, whose code is still in its repo. The new editions left out most of what made those feel
-> like games. This list comes from reading the code. Nothing here was run, so play a feature before building on it.
-
-## The short answer
-
-- **Quest loses the most:** animated fights, a deep battle engine, dungeons and towns to walk, classes, a smith.
-- **The Farm loses its farm:** fields, animals, cooking, festivals, and rooms to walk into.
-- **Cyberpunk keeps its battle screen,** and leaves behind the drawn ship, the ship-battle sequences and the cabins.
-- **None of them has sound.**
-
-${GAMES.map((g) => { const x = data.games[g]; return `## ${x.title} · ${x.older_name}\n\n${table(['', 'Worth having', 'What the player gets', 'Who could use it', 'Where the code is'], x.older.map((o, i) => [String(i + 1), `**${o.name}**`, o.what, o.for, o.where.map((p) => `\`${p}\``).join(', ') + (o.test ? `. Test: \`${o.test}\`` : '. No test found')]))}` }).join('\n\n')}
 `
 }
 
@@ -201,12 +215,12 @@ td a:hover .g, .sh a:hover .g { outline: 2px solid #1e2230; } td a { text-decora
 
 /** Every built file: its path under docs/atlas → its text. */
 export function outputs(data = load()) {
-  const out = new Map(), pages = new Map([['README', 'index'], ...GAMES.map((g) => [g, g]), ['older', 'older']])
-  const make = { README: (html) => indexPage(data, html), older: () => olderPage(data), ...Object.fromEntries(GAMES.map((g) => [g, (html) => gamePage(data, g, html)])) }
+  const all = graded(data), nav = [['index', 'The atlas'], ...all.map((g) => [g, TITLES[g]])]
+  const out = new Map(), pages = new Map([['README', 'index'], ...all.map((g) => [g, g])])
   for (const [source, name] of pages) {
-    const built = '<!-- Built by tools/atlas/build.mjs from the JSON in this folder. Edit that, then rebuild. -->\n\n'
-    out.set(`${source}.md`, built + make[source](false))
-    out.set(`site/${name}.html`, page({ name, label: NAV.find(([n]) => n === name)[1], md: make[source](true), nav: NAV, pages, base: '../', brand: 'Uma Atlas', sub: 'what each game really has', home: 'index.html', css: 'atlas.css', source: `uma-platform/docs/atlas/${source === 'README' ? 'gaps' : source === 'older' ? '*' : source}.json`, note: 'private repo: never a public URL' }))
+    const make = (html) => source === 'README' ? indexPage(data, html) : gamePage(data, source, html)
+    out.set(`${source}.md`, '<!-- Built by tools/atlas/build.mjs from the JSON in this folder. Edit that, then rebuild. -->\n\n' + make(false))
+    out.set(`site/${name}.html`, page({ name, label: nav.find(([n]) => n === name)[1], md: make(true), nav, pages, base: '../', brand: 'Uma Atlas', sub: 'what each game really has', home: 'index.html', css: 'atlas.css', source: source === 'README' ? 'uma-platform/tools/atlas/build.mjs' : `uma-platform/docs/atlas/${source}.json`, note: 'captures stay on the machine that made them' }))
   }
   out.set('site/atlas.css', readFileSync(join(root, 'docs/canon/canon.css'), 'utf8').replace(/\r\n/g, '\n') + CSS)
   return out

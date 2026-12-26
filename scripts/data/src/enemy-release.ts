@@ -1,5 +1,5 @@
-// Writes the `enemies` set and the `enemy-keys` family into the local release (`pnpm enemies:pack`, uma-quest Q16
-// part A; docs/sprites/enemy-keys.md): one set file of every unit on the enemy boards, and per packed enemy her pose
+// Writes the `enemies` set and the `enemy-keys` family into the local release (`pnpm enemies:pack`;
+// docs/sprites/enemy-keys.md): one set file of every unit on the enemy boards, and per packed enemy her pose
 // images (lossless WebP) and one manifest naming them. The art index gains an `enemyKeys` map; every other file and
 // index entry is kept as it is. Deterministic: the same roster and images write the same bytes.
 

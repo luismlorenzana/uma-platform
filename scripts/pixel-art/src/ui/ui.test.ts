@@ -13,7 +13,7 @@ import { tierCrest } from './racer.ts'
 const frames = uiFrames()
 const bytes = (img: Img) => Buffer.from(img.px)
 
-describe('shared UI atlas (H11, A02)', () => {
+describe('shared UI atlas', () => {
   it('has the five classes and ten named statuses, at their native sizes', () => {
     expect(CLASSES).toEqual(['brawler', 'mage', 'spellblade', 'cleric', 'summoner'])
     expect(STATUSES).toEqual(['armor-break', 'mind-break', 'enfeeble', 'shatter', 'hex', 'brave', 'faith', 'aegis', 'breaker', 'clarity'])
@@ -23,9 +23,9 @@ describe('shared UI atlas (H11, A02)', () => {
       'currency/gold', ...FARM_MARKS.map(key => `farm/${key}`), ...SEASONS.map(key => `season/${key}`),
       ...HOMESTEAD_MARKS.map(key => `homestead/${key}`), 'farm/ring-bench', ...HEARTS_MARKS.map(key => `hearts/${key}`), 'hearts/memory-frame', ...PLAY_MARKS.map(key => `play/${key}`)])
     expect(checkUi(frames)).toEqual([])
-    expect(frames.filter((f) => f.w === 24 && f.h === 24)).toHaveLength(34) // F55 adds two small houses and the ring bench.
+    expect(frames.filter((f) => f.w === 24 && f.h === 24)).toHaveLength(34) // The romance set adds two small houses and the ring bench.
     expect(frames.filter((f) => f.group === 'status' && f.w === 12 && f.h === 12)).toHaveLength(10)
-    expect(frames.filter((f) => f.group === 'currency' && f.w === 16 && f.h === 16)).toHaveLength(6) // F25 part A adds the farm's gold.
+    expect(frames.filter((f) => f.group === 'currency' && f.w === 16 && f.h === 16)).toHaveLength(6) // The farm set adds the farm's gold.
     expect(frames.filter((f) => f.group === 'tier' && f.w === 12 && f.h === 12)).toHaveLength(3)
     expect(frames.filter((f) => f.group === 'star' && f.w === 24 && f.h === 24)).toHaveLength(5)
     expect(frames.filter((f) => f.group === 'stat' && f.w === 16 && f.h === 16)).toHaveLength(8)
@@ -40,7 +40,7 @@ describe('shared UI atlas (H11, A02)', () => {
   })
 
   it('renders sixty-one distinct icons and transparent corners', () => {
-    expect(new Set(frames.map((f) => bytes(f.img).toString('base64'))).size).toBe(87) // F25 part A adds ten, F55 sixteen.
+    expect(new Set(frames.map((f) => bytes(f.img).toString('base64'))).size).toBe(87) // The farm set adds ten, the romance set sixteen.
     for (const { img } of frames) {
       expect([[0, 0], [img.w - 1, 0], [0, img.h - 1], [img.w - 1, img.h - 1]]
         .map(([x, y]) => img.get(x!, y!)[3])).toEqual([0, 0, 0, 0])
@@ -57,13 +57,13 @@ describe('shared UI atlas (H11, A02)', () => {
 
   it('packs native pixels without overlap and matches the checked-in index and PNG', () => {
     const { atlas, index } = packUi(frames), occupied = new Set<string>()
-    // F25 part A appends ten farm marks and F55 sixteen romance marks: the UI sheet now 120×380 with 87 frames.
+    // The farm set appends ten farm marks and the romance set sixteen romance marks: the UI sheet now 120×380 with 87 frames.
     expect([atlas.w, atlas.h]).toEqual([120, 380])
     for (const { id, img, group, key } of frames) {
       const f = index[id]!
       const n = ACHIEVEMENTS.indexOf(key as typeof ACHIEVEMENTS[number])
-      // H127 adds the two hybrids beside the Paladin and five beginners on a new row.
-      // F25 part A: the farm's gold and five farm marks at y=244, the four seasons at y=260. F55: the small houses and
+      // The class set adds the two hybrids beside the Paladin and five beginners on a new row.
+      // The farm set: the farm's gold and five farm marks at y=244, the four seasons at y=260. The romance set: the small houses and
       // ring bench at y=276, the Hearts marks at y=300, the plays at y=316, the Memory frame at y=332.
       expect(f.y).toBe(group === 'homestead' || id === 'farm/ring-bench' ? 276 : id === 'hearts/memory-frame' ? 332 : group === 'hearts' ? 300 : group === 'play' ? 316 : id === 'currency/gold' || group === 'farm' ? 244 : group === 'season' ? 260 : group === 'yard' || id === 'currency/card-ticket' ? 220 : group === 'star' ? 164 : group === 'stat' ? key === 'limit' ? 204 : 188 : (TIER0 as readonly string[]).includes(key) ? 140 : id === 'class/paladin' || (HYBRIDS as readonly string[]).includes(key) ? 116 : group === 'class' ? 0 : group === 'status' ? 24 : group === 'front' ? 52 : group === 'achievement' ? 68 + Math.floor(n / 5) * 24 : 36)
       expect(bytes(atlas.crop(f.x, f.y, f.w, f.h)).equals(bytes(img))).toBe(true)
@@ -74,7 +74,7 @@ describe('shared UI atlas (H11, A02)', () => {
       }
     }
     const root = new URL('../../../../packages/art/ui/', import.meta.url)
-    expect(JSON.parse(readFileSync(new URL('atlas.json', root), 'utf8'))).toEqual({ schemaVersion: 1, width: 120, height: 380, frames: index }) // F25 part A and F55 grow the sheet.
+    expect(JSON.parse(readFileSync(new URL('atlas.json', root), 'utf8'))).toEqual({ schemaVersion: 1, width: 120, height: 380, frames: index }) // The farm set and the romance set grow the sheet.
     // Different Node/zlib builds may compress identical pixels differently. Compare the saved artwork, not deflate.
     expect(bytes(savedAtlas('ui').img).equals(bytes(atlas))).toBe(true)
   })
@@ -108,7 +108,7 @@ describe('shared UI atlas (H11, A02)', () => {
   it('distinguishes currencies by opaque silhouettes and really punches the Uma Ticket', () => {
     const marks = frames.filter(f => f.group === 'currency')
     const silhouettes = marks.map(f => hash(Uint8Array.from({ length: 256 }, (_, i) => f.img.px[i * 4 + 3] === 255 ? 1 : 0)))
-    expect(new Set(silhouettes).size).toBe(6) // F25 part A adds the farm's gold.
+    expect(new Set(silhouettes).size).toBe(6) // The farm set adds the farm's gold.
     const ticket = marks.find(f => f.key === 'uma-ticket')!.img
     for (const [x, y] of [[5, 5], [8, 5], [7, 8]] as const) expect(ticket.get(x, y)).toEqual([0, 0, 0, 0])
     expect(ticket.get(4, 3)[3]).toBe(255)
