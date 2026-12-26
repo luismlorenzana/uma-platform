@@ -13,6 +13,7 @@
   "dependencies": {
     "@google-cloud/storage": "^7.22.0",
     "@luismlorenzana/uma-data": "workspace:*",
+    "@luismlorenzana/uma-engine": "workspace:*",
     "@luismlorenzana/uma-server": "workspace:*",
     "@nestjs/common": "^11.2.4",
     "@nestjs/config": "^4.0.4",

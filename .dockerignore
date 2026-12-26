@@ -1,5 +1,5 @@
 # The API image (apps/api/Dockerfile) needs only the workspace manifests, the lockfile, the API and the workspace packages
-# it builds from (uma-server, uma-data, art-library); private content/ (tens of GB), art, docs and every other package stay out.
+# it builds from (uma-server, uma-data, uma-engine, art-library); private content/ (tens of GB), art, docs and every other package stay out.
 *
 !package.json
 !pnpm-lock.yaml
@@ -12,6 +12,7 @@
 !apps/api
 !packages/server
 !packages/data
+!packages/engine
 !packages/art-library
 apps/api/node_modules
 apps/api/dist
@@ -19,5 +20,7 @@ packages/server/node_modules
 packages/server/dist
 packages/data/node_modules
 packages/data/dist
+packages/engine/node_modules
+packages/engine/dist
 packages/art-library/node_modules
 packages/art-library/dist

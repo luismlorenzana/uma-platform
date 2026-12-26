@@ -23,6 +23,9 @@ importers:
       '@luismlorenzana/uma-data':
         specifier: workspace:*
         version: link:../../packages/data
+      '@luismlorenzana/uma-engine':
+        specifier: workspace:*
+        version: link:../../packages/engine
       '@luismlorenzana/uma-server':
         specifier: workspace:*
         version: link:../../packages/server

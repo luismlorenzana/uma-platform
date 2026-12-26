@@ -348,6 +348,25 @@ Only one side moved: the newer one is taken, quietly. Both moved: a card for eac
 know and how well, the scenes finished, and when it was played. The one not picked is kept under **Saves**, with the save from
 before every new game, every update, every opened file and the first sign-in.
 
+## The record the three games share
+
+One record for each account, in the Platform's API and not a game's own, because all three write in it. The canon's page on it is
+uma-canon `pages/soul.md`. Each game fills two sides: `heart`, from its bonds, and `deed`, from its battles.
+
+| Piece | Where |
+|---|---|
+| **The rules:** a side is 0 to 1 and only ever fills, and once it's lit it stays lit | uma-engine's `record.ts`, for the API and the games alike |
+| **The API:** `GET /api/prism` reads it, and `PUT /api/prism/<game>` with `{ heart, deed }` reports one game's two sides | `platform-api`. The three games' sites may ask it for this and nothing else |
+| **Reporting, and the screen** in every game's menu | uma-kit's `GameShell`, with `record={() => import('./sides')}` ([how](../../packages/kit/README.md#the-record-the-three-games-share)) |
+| **What lights a game's sides** | The game: its list is in its spec, and `apps/web/src/sides.ts` counts it. A side can fill in small steps, so say how far, not only when |
+| **The scenes:** `record/heart` and `record/deed`, once each, when this game's side lights | The pack. A pack without one goes on without it |
+| **The true ending:** `story/true-ending/scene`, once every side is lit and `story/ending/scene` has been played | The pack. The shell offers it, on the record's own screen, so leave it out of what your chapters offer |
+
+- **Nobody inside a world names it.** The menu calls it "The light", and so does the screen.
+- **It works offline.** What's sent is where the save stands, not what happened, so nothing queues, and a report that comes twice or
+  late changes nothing.
+- **A new game keeps the record.** It belongs to the player, and the scenes play again for the new save.
+
 ## Where code goes
 
 ```text

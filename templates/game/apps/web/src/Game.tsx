@@ -11,6 +11,9 @@ import { EXTENSIONS, GAME, WORDS } from './settings'
 /** An invented scene, played until a first pack is released. It's asked for at once, but stays out of the first load. */
 const sample = import('@luismlorenzana/uma-engine/sample').then(({ samplePack }) => samplePack(GAME))
 
+/** What fills this game's part of the record the three games share. It comes once the game is open. */
+const record = () => import('./sides')
+
 export default function Game({ registerSW }: Pick<GameShellProps, 'registerSW'>) {
-  return <GameShell game={GAME} words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} {...(registerSW && { registerSW })} />
+  return <GameShell game={GAME} words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} record={record} {...(registerSW && { registerSW })} />
 }
