@@ -3,25 +3,28 @@
 import { createHash } from 'node:crypto'
 import { buildPack, COURTSHIP_ELIGIBILITY } from '@luismlorenzana/uma-engine'
 import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
+import { askedOf } from './asked.ts'
 import { beats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
+import { campaignPieces, worldPieces } from './fill.ts'
 import { walk } from './parse.ts'
+import type { Registers, RosterEntry } from './registers.ts'
+import type { Temper } from './tempers.ts'
 import { ALLIES, type Ally } from './tokens.ts'
 
 /** Who the road is made out to. `anyone` is the copy every Heroine can fall back to. */
-export interface RoadFor { id: HeroineId; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>> }
+export interface RoadFor { id: HeroineId; allies?: Partial<Record<Ally, { id: HeroineId; name: string }>>; temper?: Temper }
 const SHARED_SCENES = ['opening-1', 'opening-2', 'gathering']
 
 export const ANYONE: RoadFor = { id: 'anyone' }
 
-/** One Heroine in the private roster: names never sit in git, so they come from the machine that builds the pack. */
-export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string }
-
-/** Her whole road, as the engine's pieces. */
+/** Her whole road, as the engine's pieces, in her own temperament where it's written. */
 export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
   const { book, game } = road
-  const sheet = beats(game)
-  const written = road.pieces
+  const own = new Map((who.temper && who.temper !== 'bold' ? road.voices?.[who.temper] ?? [] : []).map((piece) => [piece.id, piece]))
+  const written = road.pieces.map((piece) => own.get(piece.id) ?? piece)
+  // What a game asked for later is in the pack once it's written.
+  const there = new Set(written.map(({ id }) => id)), sheet = [...beats(game), ...askedOf(game).filter(({ id }) => there.has(id))]
   const byId = new Map(written.map((piece) => [piece.id, piece.scene]))
   const at = (name: string) => `heroine/${who.id}/${name}`
   const fact = (name: string) => `fact/${who.id}.${name.replaceAll('/', '-')}` as const
@@ -79,34 +82,37 @@ export function roadFor(road: Road, who: RoadFor = ANYONE): Piece[] {
  * The anonymous pack is a reading sample. Named entries get only the shared scenes while their portrayals await review.
  * With `each`, those scenes use her party's names.
  */
-export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true): Piece[] {
+export function packPieces(road: Road, roster: readonly RosterEntry[] = [], each = true, registers?: Registers): Piece[] {
   const { book } = road
   const source = 'stand-in' as const
   const people: Piece[] = [
     { id: 'person/anyone', kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
     ...ALLIES.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name: book.silent.allies[id] } })),
     ...book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id)).map(({ id, name }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name } })),
-    ...roster.map(({ id, name, party, home, work }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work } })),
+    ...roster.map(({ id, name, party, home, work, colour }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name, party, home: home ?? book.silent.home, work: work ?? book.silent.work, ...(colour && { colour }) } })),
   ]
   const places = book.places.map(({ id, name }): Piece => ({ id: `place/${id}`, kind: 'place', source, data: { name } }))
   const news = (road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data }))
-  if (!roster.length) return [...people, ...places, ...news, ...roadFor(road)]
+  // A chapter or a foe is always somebody's, so an anonymous pack has none.
+  const story = registers ? [...worldPieces(road, registers).filter(({ id }) => !places.some((place) => place.id === id)), ...campaignPieces(road, registers)] : []
+  if (!roster.length) return [...people, ...places, ...news, ...roadFor(road), ...story]
 
   const policy: Piece = { id: COURTSHIP_ELIGIBILITY, kind: 'eligibility', source, data: { approved: [], shared: [...SHARED_SCENES, 'battle/*'] } }
   const shared = new Set(SHARED_SCENES)
   const roads = roster.flatMap((her) => {
     const allies = each ? roster.filter((other) => other.party === her.party && other.id !== her.id).slice(0, 4) : []
-    const who = { id: her.id, allies: Object.fromEntries(allies.map(({ id, name }, i) => [ALLIES[i]!, { id, name }])) }
+    const who: RoadFor = { id: her.id, ...(her.temper && { temper: her.temper }), allies: Object.fromEntries(allies.map(({ id, name }, i) => [ALLIES[i]!, { id, name }])) }
     return roadFor(road, who).filter(({ id }) => {
       const name = id.slice('heroine/'.length + her.id.length + 1)
       return shared.has(name) || name.startsWith('battle/')
     })
   })
-  return [...people, ...places, ...news, policy, ...roads]
+  return [...people, ...places, ...news, policy, ...roads, ...story]
 }
 
-export async function compile(road: Road, roster: readonly RosterEntry[] = [], each = true) {
-  const pieces = packPieces(road, roster, each)
+/** With `registers`, the campaign and the world too, made out to everybody in them. */
+export async function compile(road: Road, roster: readonly RosterEntry[] = [], each = true, registers?: Registers) {
+  const pieces = packPieces(road, roster, each, registers)
   const release = `stand-in-${road.game}-${createHash('sha256').update(JSON.stringify(pieces)).digest('hex').slice(0, 12)}`
   return buildPack({ game: road.game, source: 'stand-in', release, pieces })
 }

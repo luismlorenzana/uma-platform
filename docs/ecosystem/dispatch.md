@@ -107,7 +107,7 @@ packet, and keep the packet open until the last one lands.
 | **Never** | Writes in uma-story or uma-canon, or pushes either sync | Writes code or the canon, or story text on GitHub |
 
 **Where they meet:** the pack ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)) compiles accepted text as each book writes it; the pieces
-list ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)) names every kind of piece a game reads; and each book's format is in its `kit/`. A
+list ([pieces.md](../../packages/stand-in-story/docs/pieces.md)) names every kind of piece a game reads; and each book's format is in its `kit/`. A
 code packet that needs a line it doesn't have opens a `lane:story` issue naming the kind of piece and its id pattern,
 never the words, and builds on the golden stand-in until it's accepted. Neither lane waits for the other.
 

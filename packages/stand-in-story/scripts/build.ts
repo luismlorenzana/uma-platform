@@ -1,6 +1,7 @@
 // node scripts/build.ts [--names | --roster] [--out <folder>]
-// Checks the roads, then writes one pack a game, in the folder layout a game serves: <out>/<game>/stand-in.json and what it
-// points at. Copy <out>/<game> into a game's git-ignored content/next/ to play it.
+// Checks the roads, then writes one pack a game: <out>/<game>/stand-in.json and what it points at. That's the layout of a
+// release (`release/<channel>/` in a game's bucket) and of a game's git-ignored content/packs/, so copy it there to play it.
+// The packs a game is released with come from tools/packs (uma-platform#276), with the registers.
 // --names includes the private roster and shared opening and battle scenes.
 // --roster also personalizes those scenes with party members’ names. Both outputs stay private.
 import { rmSync } from 'node:fs'

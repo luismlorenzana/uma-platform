@@ -21,6 +21,8 @@ export interface Beat {
   /** Needs an option that turns her down, and she takes it well. The option's id is "not-yet". */
   notYet?: boolean
   battle?: boolean
+  /** Asked for after the roads were written (asked.ts). Missing, it's counted; written, it's held to the same rules. */
+  asked?: true
 }
 
 export const COUNTS = { talksPerTier: 6, meals: 4, gifts: 4, dates: 7, seasons: 4, afters: 3, evenings: 3 } as const

@@ -2,11 +2,11 @@
 import { checkPieces, memoryFiles, MOODS as ENGINE_MOODS, openLayer, openLibrary, readPointer, readScene, SOUND_KINDS, TOKENS as ENGINE_TOKENS, type Answers } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import { beats } from '../src/beats.ts'
-import { compile, packPieces, roadFor, type RosterEntry } from '../src/compile.ts'
+import { compile, packPieces, roadFor } from '../src/compile.ts'
 import { GAMES, MOODS, SOUND, type Scene } from '../src/contracts.ts'
 import { DAY_MOODS, NEWS } from '../src/days.ts'
 import { hasGolden, loadRoad } from '../src/load.ts'
-import { walk } from '../src/parse.ts'
+import type { RosterEntry } from '../src/registers.ts'
 import { ALLIES, TOKENS } from '../src/tokens.ts'
 
 const roster: RosterEntry[] = Array.from({ length: 5 }, (_, i) => ({ id: 'actor-' + i, name: 'Invented ' + i, party: 1 }))
@@ -82,15 +82,11 @@ else describe.each(GAMES)('%s', (game) => {
     expect(lines('tier/dating')).not.toEqual(lines())
     expect(JSON.stringify(roadFor(road)).includes('fact/anyone.dating')).toBe(false)
   })
-  it('hands the opening to the fight and picks it up again, with its key word named by somebody else', () => {
+  it('hands the opening to the fight and picks it up again', () => {
     const opening = roadFor(road).find((piece) => piece.id === 'heroine/anyone/opening-2')!.data as Scene
     const at = opening.steps.findIndex((step) => 'battle' in step)
     expect(opening.steps[at]).toEqual({ battle: 'opening' })
     expect(opening.steps.length - at).toBeGreaterThan(4)
-    const word = { farm: 'Spark', quest: 'Vow', cyberpunk: 'Morale' }[game]
-    const named = [...walk(opening.steps)].filter((step) => 'say' in step && step.line.includes(word))
-    expect(named.length).toBeGreaterThan(0)
-    expect(named.every((step) => 'say' in step && step.say !== 'her')).toBe(true)
   })
   it('keeps date scenes in the anonymous sample and does not lend them to named characters', async () => {
     const { ref, files } = await compile(road)

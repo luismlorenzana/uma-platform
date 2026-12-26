@@ -8,10 +8,11 @@
 //   - hold | Hold the ladder.
 //     her: Thank you.
 //   @if piece/opening-2 = played       a condition, its steps indented; @else if there is one
+//   - hold [hand] | Hold the ladder.    how you say it, on an answer in a talk: Life reads it
 //   % he = Geoffrey the pigeon         who a "he" in this piece is; any other % line is a note
 //   @show splash her bloom · @battle opening · @earn tier/friend · @sound music/tender, effect/door.close, quiet
 
-import { MOODS, SOUND, type ArtSlot, type Mood, type Option, type Scene, type Step } from './contracts.ts'
+import { MOODS, SOUND, WAYS, type ArtSlot, type Mood, type Option, type Scene, type Step, type Way } from './contracts.ts'
 
 /** `he` names who a "he" in this piece is, from a "% he = …" note: the checker wants to know it isn't the player. */
 export interface ParsedPiece { id: string; title: string; line: number; file: string; he?: string; scene: Scene & { id: string } }
@@ -23,7 +24,7 @@ export class RoadError extends Error {
 interface Row { depth: number; text: string; line: number }
 
 const SAY = /^([a-z][a-z0-9-]*)(?: \[([a-z-]+)\])?: (.+)$/
-const OPTION = /^- ([a-z0-9-]+) \| (.+)$/
+const OPTION = /^- ([a-z0-9-]+)(?: \[([a-z-]+)\])? \| (.+)$/
 
 export function parseRoad(text: string, file: string, cast: ReadonlySet<string>): ParsedPiece[] {
   const pieces: ParsedPiece[] = []
@@ -75,8 +76,10 @@ function parseSteps(rows: Row[], file: string, cast: ReadonlySet<string>): Step[
       while (at < rows.length && rows[at]!.depth === depth && rows[at]!.text.startsWith('- ')) {
         const option = OPTION.exec(rows[at]!.text)
         if (!option) throw new RoadError(file, rows[at]!.line, 'an option needs "- id | What the player does."')
+        const way = option[2]
+        if (way && !(WAYS as readonly string[]).includes(way)) throw new RoadError(file, rows[at]!.line, `no way called "${way}": ${WAYS.join(', ')}`)
         at++
-        options.push({ id: option[1]!, label: option[2]!, then: parseSteps(block(), file, cast) })
+        options.push({ id: option[1]!, label: option[3]!, ...(way && { way: way as Way }), then: parseSteps(block(), file, cast) })
       }
       steps.push({ choice: row.text.slice(2).trim(), options })
       continue
