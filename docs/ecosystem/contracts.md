@@ -307,7 +307,7 @@ menu's button on it, and `menu` adds your places to that menu ([how](../../packa
 The shell reads your fight ahead of time, from her first chapter on, and keeps the scene on screen until it's ready. So
 `battle.load` may be called before anybody fights, and only once.
 
-**A place you walk** is uma-stage's `PlaceView`, in a screen you load on demand. The place is data in your repo: its kit, ground,
+**A place you walk** is uma-stage's `PlaceView`, in a screen you load on demand, or as Life's own day: `lifeWith({ place: () => import('./city/CityDay') })` ([how](../../packages/life/README.md#a-day-you-walk)). The place is data in your repo: its kit, ground,
 buildings, doors and spots, checked by `parsePlace` and `placesProblems` in your tests. Life says who's where, you hand her in by id,
 and her name comes from the pack ([how](../../packages/stage/README.md#a-place-you-walk-0120)).
 

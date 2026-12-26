@@ -6,11 +6,11 @@ import type { Game, Piece } from '@luismlorenzana/uma-engine'
 import { GameApp } from '@luismlorenzana/uma-engine/react'
 import { samplePack } from '@luismlorenzana/uma-engine/sample'
 import { playOpening } from '@luismlorenzana/uma-engine/testing'
-import { act } from 'react'
+import { act, useEffect } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
-import { lifeExtension } from '../src/react/index.js'
+import { lifeExtension, lifeWith, type DayPlaceProps } from '../src/react/index.js'
 import { calendarOf, DAY_MOODS, STALLS } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces } from './pack.js'
@@ -41,9 +41,9 @@ async function read() {
 }
 
 // The tier's screen is fetched when it's first needed, which can take a phone a moment. It does here too, every time.
-const slowly: typeof lifeExtension = { ...lifeExtension, earned: { load: async () => { await new Promise((r) => { setTimeout(r, 400) }); return lifeExtension.earned!.load() } } }
+const slowly = (life = lifeExtension): typeof lifeExtension => ({ ...life, earned: { load: async () => { await new Promise((r) => { setTimeout(r, 400) }); return life.earned!.load() } } })
 const heard = vi.fn()
-async function start(game: Game, her: string, road?: Piece[]) {
+async function start(game: Game, her: string, road?: Piece[], life = lifeExtension) {
   heard.mockClear()
   // Sound is parked, so nothing of Life's may ask for a note.
   vi.stubGlobal('AudioContext', class { constructor() { heard(new Error().stack); throw new Error('No sound on this device') } })
@@ -52,7 +52,7 @@ async function start(game: Game, her: string, road?: Piece[]) {
   const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   await act(async () => { root!.render(<MemoryRouter initialEntries={['/new']}><Routes><Route path="/*" element={
-    <GameApp game={game} words={words} opening={`heroine/${her}/opening-1`} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+    <GameApp game={game} words={words} opening={`heroine/${her}/opening-1`} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly(life), { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
   for (let i = 0; i < 100 && !document.querySelector('input'); i++) await nap()
   await type('input', 'Ren')
   await tap(/That’s me/); await read()
@@ -82,7 +82,7 @@ it('plays the opening the way a game’s own test does, with Life’s screen for
       act(() => root?.unmount())
       root = createRoot(box)
       await act(async () => { root!.render(<MemoryRouter initialEntries={['/']}><Routes><Route path="/*" element={
-        <GameApp game="farm" words={words} owner="test-opening" headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+        <GameApp game="farm" words={words} owner="test-opening" headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly(), { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
     },
     settle: nap, act: async (work) => { await act(async () => { work() }) },
   })
@@ -224,4 +224,46 @@ it('takes Uma Quest down the road with company, on the story’s own tells, news
   await read()
   expect(shown('.ul-done')).toContain('She’s the one with the sword')
   vi.unstubAllGlobals()
+})
+
+it('hands the day to a place of the game’s own, keeps it there while a visit’s open, and draws the street when it can’t come', { timeout: 30_000 }, async () => {
+  let built = 0, told!: DayPlaceProps
+  const City = (props: DayPlaceProps) => {
+    told = props
+    useEffect(() => { built++ }, [])
+    return <div className="city">{props.people.filter((p) => p.area === props.area).map((p) => <button key={p.heroine} type="button" disabled={!p.may || props.busy} onClick={() => props.onVisit(p.heroine)}>{`Walk up to ${p.known ? p.heroine : 'somebody'}`}</button>)}</div>
+  }
+  await start('farm', 'hanne', undefined, lifeWith({ place: async () => ({ default: City }) }))
+  for (let i = 0; i < 40 && !document.querySelector('.city'); i++) await nap()
+  // The street, its people and its tram are the game's now. The page is there on a fresh morning, until you set off.
+  expect(document.querySelector('.ul-tram, .ul-people, .ul-signs')).toBeNull()
+  expect(shown('.ul-today')).toContain('Hanne'); expect(shown('.ul-ticket')).toContain('On to the afternoon')
+  await act(async () => { document.querySelector('.city')!.dispatchEvent(new Event('pointerdown', { bubbles: true })) })
+  expect(document.querySelector('.ul-today')).toBeNull()
+  await tap(/^Monday, Spring 1\. What’s on today$/); expect(shown('.ul-today')).toContain('Hanne')
+
+  // Everybody the day would show, with one list until something changes, and only an area that's open.
+  const hanne = told.people.find((p) => p.heroine === 'hanne')!, before = told.people
+  expect(hanne).toMatchObject({ known: true, may: true, area: told.area })
+  const home = told.area
+  await act(async () => { told.onArea('nowhere') }); expect(told.area).toBe(home); expect(told.people).toBe(before)
+  await act(async () => { told.onArea('rookhaven') }); expect(told.area).toBe('rookhaven'); expect(told.people.find((p) => p.heroine === 'hanne')!.may).toBe(false)
+  await act(async () => { told.onArea(home) })
+
+  // Walk up to her, change your mind, and the place was never built again.
+  await tap(/^Walk up to hanne$/)
+  expect(document.querySelector('.ul-visit')).not.toBeNull(); expect(told.busy).toBe(true); expect(document.querySelector('.ul-ticket')).toBeNull()
+  await act(async () => { document.querySelector<HTMLButtonElement>('.ul-visit .ul-back')!.click() }); await nap()
+  expect(document.querySelector('.ul-visit')).toBeNull(); expect([told.busy, built]).toEqual([false, 1])
+  // Somebody nobody's looking for can't be called on, whoever asks: a map, a message or an old address.
+  await act(async () => { told.onVisit('odile') }); await nap()
+  expect(document.querySelector('.ul-visit')).toBeNull(); expect(shown('.ul-ticket')).toContain('On to the afternoon')
+
+  act(() => root?.unmount()); document.body.innerHTML = ''
+  const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+  await start('farm', 'hanne', undefined, lifeWith({ place: () => Promise.reject(new Error('No signal')) }))
+  for (let i = 0; i < 40 && !document.querySelector('.ul-tram'); i++) await nap()
+  expect(document.querySelector('.ul-tram')).not.toBeNull()
+  await tap(/^Hanne, /); expect(document.querySelector('.ul-visit')).not.toBeNull()
+  quiet.mockRestore(); vi.unstubAllGlobals()
 })

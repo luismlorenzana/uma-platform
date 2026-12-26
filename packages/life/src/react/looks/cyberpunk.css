@@ -66,3 +66,5 @@
 .ul-first > div:last-child { top: 7%; bottom: calc(var(--b) + .4em); gap: .6em; grid-template-rows: auto auto auto minmax(0, 1fr); } .ul-first .ul-main { margin-top: 0; align-self: end; }
 /* Dark on the bright pink: white on it can't be read. */
 .ue-frame[data-game='cyberpunk'] .ul-tools i { color: #23061a; }
+/* On a deck you walk, the date and the channel have something behind them. */
+.ue-frame[data-game='cyberpunk'] .ul-day[data-walked] .ul-ribbon { background: rgb(8 16 28 / .88); padding: 0; } .ue-root .ul-day[data-walked] .ul-ribbon button { margin: 0; padding: .3em .9em; } .ue-frame[data-game='cyberpunk'] .ul-day[data-walked] .ul-calls { background: rgb(8 16 28 / .82); }

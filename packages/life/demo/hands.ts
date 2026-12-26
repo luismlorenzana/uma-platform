@@ -68,9 +68,15 @@ async function live(days = 1, answer?: RegExp) {
     }
     for (let part = 0; part < 2; part++) {
       for (let v = 0; v < 2; v++) {
+        // In a place, the day's page is folded under its ribbon.
+        const folded = document.querySelector<HTMLButtonElement>('.ul-ribbon [aria-expanded=false]')
+        if (folded) { folded.click(); await nap(300) }
         const thread = [...document.querySelectorAll<HTMLButtonElement>('.ul-today li button:not(:disabled):not([data-gone])')][v]
         if (thread) { thread.click(); await nap(500) }
         if (!document.querySelector('.ul-visit')) { document.querySelector<HTMLButtonElement>('.ul-person:not(:disabled)')?.click(); await nap(500) }
+        // Or you walk up to her, which takes as long as it takes.
+        const near = document.querySelector('.ul-visit') ? undefined : [...document.querySelectorAll<HTMLButtonElement>('[aria-label^="Talk to"]')].find((b) => getComputedStyle(b).visibility !== 'hidden')
+        if (near) { near.click(); for (let i = 0; i < 60 && !document.querySelector('.ul-visit'); i++) await nap(100); await nap(400) }
         if (document.querySelector('.ul-visit')) log.push(await call())
       }
       await tap(/^On to /); await nap(part ? 1900 : 1700)
