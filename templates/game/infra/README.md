@@ -9,7 +9,9 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
 | **Content** | `gs://uma-<game>-content` | The API reads `release/<channel>/` and nothing else |
 | **Saves** | `gs://uma-<game>-saves` | `saves/<channel>/<account>.json.gz`. Every older copy is kept |
 | **Runtime account** | `<short>-api-runtime` | Writes the save bucket, reads released content |
-| **Deployer** | `<short>-deploy` | Pushes images and replaces the two services |
+| **Deployer** | `<short>-deploy` | Pushes images, replaces the two services and deploys the site. Only `main` can be it |
+| **Previewer** | `<short>-preview` | Puts a pull request on an address of its own. It has Hosting and nothing else |
+| **Site** | `uma-<game>` | Its live address, `staging`, and `pr-<n>` for each open pull request |
 | **Images** | Artifact Registry `<short>` | The last 3 are kept |
 
 ## The scripts
@@ -17,7 +19,33 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
 | Script | What it does | Who runs it |
 |---|---|---|
 | [bootstrap.sh](bootstrap.sh) | Makes what's missing in the table above. It deletes nothing | On the owner's word only: it creates cloud pieces and changes grants |
-| [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The deploy workflow. `prod` is the launch workflow's alone |
+| [site.sh](site.sh) | Makes what's around the site: the site, the web app's sign-in, and GitHub's way in for the two accounts. It adds to the project's lists and never replaces them | On the owner's word only, after `bootstrap.sh` |
+| [push-image.sh](push-image.sh) | Builds the API's image and pushes it | The workflows |
+| [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The workflows. `prod` is the launch's alone |
+| [deploy-web.sh](deploy-web.sh) | Puts the built game on a preview, on staging or live, with `/api` on that channel's service, then checks what answers | The workflows. `live` is the launch's alone |
+
+## What goes where, and when
+
+| When | Where it goes | Its API and pack | By |
+|---|---|---|---|
+| **A pull request** | An address of its own for a week, and a comment that says where. One from a fork gets none | Staging's | `check.yml` |
+| **A merge to `main`** | The `staging` address | `<short>-api-dev`, the `dev` pack | `check.yml` |
+| **A launch** | The live site. It's tagged `launch-<day>-<n>`, with notes from the pull requests since the last one | `<short>-api`, the `prod` pack | `launch.yml`, by hand |
+| **Going back** | The live site, on an earlier launch's build | The same | `launch.yml`, with that launch's tag |
+
+- **The game is built once a run,** and what was checked is what's deployed.
+- **Production has one way in.** `launch.yml` won't start without the owner's yes, in their words and with its day, and the scripts refuse
+  `prod` and `live` from anywhere else.
+- **Nothing deploys until `STAGING_ENABLED` is `true`** in the repository's variables. Without it the check is only a check. `site.sh` prints
+  that and the rest: `WIF_PROVIDER`, `DEPLOY_SA` and `PREVIEW_SA`. `ALLOWED_EMAIL` is there already.
+- **A staging or preview address can be opened by anybody who has it.** It holds the game and no story: every pack, picture and save is
+  behind the API, which lets in the owner's account and nobody else. Without signing in it plays the invented scene.
+- **Staging goes quiet after a month with no merge,** and comes back with the next one.
+- **A Hosting right is for the whole project:** Firebase has none for one site. So whoever can push a branch here could deploy any of the
+  project's sites. That's the owner and the owner's sessions.
+
+**A game that still serves its placeholder:** take the skeleton's `firebase.json` and `check.yml`, and delete `deploy.yml` in the same
+pull request, or the two will take turns with the live site. The live site keeps the placeholder until the launch.
 
 Cloud Run's settings are in one place, [names.sh](names.sh): no instance while nobody plays, one at most, 1 CPU, 512 MB, 40
 requests at once and 30 seconds each.
@@ -33,4 +61,5 @@ One person playing stays inside the free tier, which the whole project shares.
 |---|---|---|
 | Cloud Run | 2 million requests, 180,000 CPU-seconds, 360,000 GB-seconds | A few thousand short requests |
 | Cloud Storage | 5 GB in a US region, 5,000 writes, 50,000 reads | A save is about 100 KB zipped, so 1,000 kept copies are about 0.1 GB. Past the free 5 GB, a GB is about $0.02 a month |
+| Firebase Hosting | 10 GB kept, 360 MB sent a day | A build is 1.4 MB, and the last 20 are kept. A first visit is about 1 MB |
 | Artifact Registry | 0.5 GB | Three images of about 0.1 GB compressed for each game. Past the free 0.5 GB, a GB is $0.10 a month |

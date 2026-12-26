@@ -12,6 +12,7 @@ CHANNEL="${2:?dev or prod}"
 BUILD_ID="${3:?the commit}"
 : "${ALLOWED_EMAIL:?the one account the API lets in}"
 SERVICE="$(service_of "${CHANNEL}")"
+if [[ "${CHANNEL}" == prod ]]; then only_launch; fi
 
 gcloud run deploy "${SERVICE}" --image="${IMAGE}" "${RUN_SETTINGS[@]}" \
   --set-env-vars="CHANNEL=${CHANNEL},CONTENT_BUCKET=${CONTENT_BUCKET},SAVE_BUCKET=${SAVE_BUCKET},ALLOWED_EMAIL=${ALLOWED_EMAIL},BUILD_ID=${BUILD_ID}"
