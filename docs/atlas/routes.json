@@ -1,0 +1,37 @@
+{
+  "about": "Every route the new games have, the same list for all three. A route is a thing a player goes to and does. `count` is what it has to cover to be full: `by: pack` counts text that is hers and accepted, never a stand-in, and `by: run` is what the run itself counted. `packets` says who brings it.",
+  "areas": { "start": "Starting", "story": "Story", "her": "Her", "days": "Days", "world": "World", "battle": "Battle" },
+  "canon": { "heroines": 200, "foes": 90, "parties": 40 },
+  "routes": [
+    { "id": "title", "area": "start", "name": "The title", "should": "Opens on the game's own scene, and goes on from where you were", "from": "shell" },
+    { "id": "new-game", "area": "start", "name": "A new game", "should": "Your name, whoever comes first, and straight into her story", "from": "shell" },
+    { "id": "menu", "area": "start", "name": "The menu", "should": "Everywhere you can go, in one place, and nowhere you can't", "from": "shell" },
+    { "id": "settings", "area": "start", "name": "Settings", "should": "Text, movement and older saves, and they stay as you set them", "from": "shell" },
+    { "id": "journal", "area": "start", "name": "The journal", "should": "Every scene you've finished, to play again as it was", "from": "shell" },
+
+    { "id": "scene", "area": "story", "name": "Her opening", "should": "Her own two chapters, full screen, with a choice that's answered", "count": { "of": "heroines", "by": "pack", "what": "openings" }, "from": "shell", "packets": { "farm": "uma-farm#285", "quest": "uma-quest#91", "cyberpunk": "uma-cyberpunk#230" } },
+    { "id": "road", "area": "story", "name": "Her road", "should": "From the day you meet to her promise, every step of it hers", "count": { "of": "heroines", "by": "pack", "what": "roads" }, "packets": { "farm": "uma-farm#285", "quest": "uma-quest#91", "cyberpunk": "uma-cyberpunk#230" } },
+    { "id": "chapters", "area": "story", "name": "The party's chapters", "should": "The five of them together, and the acts they lead to", "count": { "of": "parties", "by": "pack", "what": "chapters" }, "packets": { "farm": "uma-farm#282", "quest": "uma-quest#88", "cyberpunk": "uma-cyberpunk#227" } },
+    { "id": "ending", "area": "story", "name": "Her ending", "should": "The wedding, the life after it, and the ending the games share", "count": { "of": "heroines", "by": "pack", "what": "endings" }, "packets": { "farm": "uma-farm#283", "quest": "uma-quest#89", "cyberpunk": "uma-cyberpunk#228" } },
+
+    { "id": "her", "area": "her", "name": "Her page", "should": "How she is, what's next with her, and when you can see her", "from": "life" },
+    { "id": "album", "area": "her", "name": "Everyone", "should": "All of them by face, met or not, and questions in place of filters", "count": { "of": "heroines", "by": "run" }, "from": "life" },
+    { "id": "sheet", "area": "her", "name": "How she fights", "should": "Her own way of fighting, on her page, and what her perks do there", "count": { "of": "heroines", "by": "pack", "what": "sheets" }, "packets": { "farm": "uma-farm#293", "quest": "uma-quest#84", "cyberpunk": "uma-cyberpunk#223" } },
+
+    { "id": "day", "area": "days", "name": "The day", "should": "Someone to go and find, and a few things worth doing", "from": "life" },
+    { "id": "calendar", "area": "days", "name": "The calendar", "should": "A face on a day is a promise, and the evening comes round", "from": "life" },
+    { "id": "evening", "area": "days", "name": "An evening", "should": "One of them or a table of them, to the end of the night", "from": "life" },
+    { "id": "date", "area": "days", "name": "A date", "should": "An evening for two, played and not only read", "from": "life", "packets": { "farm": "uma-farm#276", "quest": "uma-quest#82", "cyberpunk": "uma-cyberpunk#221" } },
+    { "id": "festival", "area": "days", "name": "A festival", "should": "The whole day, with her or her five, to dusk", "from": "life", "packets": { "farm": "uma-farm#276", "quest": "uma-quest#82", "cyberpunk": "uma-cyberpunk#221" } },
+    { "id": "messages", "area": "days", "name": "Messages", "should": "Short words between the times you see each other", "from": "life", "packets": { "farm": "uma-farm#276", "quest": "uma-quest#82", "cyberpunk": "uma-cyberpunk#221" } },
+
+    { "id": "hub", "area": "world", "name": "The hub", "should": "The home you walk, with somebody in it", "packets": { "farm": "uma-farm#275", "quest": "uma-quest#81", "cyberpunk": "uma-cyberpunk#220" } },
+    { "id": "place", "area": "world", "name": "Places you go into", "should": "Every place the canon names here, walked and not listed", "count": { "of": "places", "by": "run" }, "packets": { "farm": "uma-farm#275", "quest": "uma-quest#81", "cyberpunk": "uma-cyberpunk#220" } },
+    { "id": "travel", "area": "world", "name": "Getting around", "should": "From one place to the next, and it takes you somewhere", "packets": { "farm": "uma-farm#280", "quest": "uma-quest#86", "cyberpunk": "uma-cyberpunk#220" } },
+
+    { "id": "fight", "area": "battle", "name": "A fight", "should": "Won with the game's own trick, and lost without it", "count": { "of": "foes", "by": "run" }, "packets": { "farm": "uma-farm#278", "quest": "uma-quest#84", "cyberpunk": "uma-cyberpunk#223" } },
+    { "id": "party", "area": "battle", "name": "Who fights", "should": "The five you take, and why these five", "packets": { "farm": "uma-farm#278", "quest": "uma-quest#84", "cyberpunk": "uma-cyberpunk#223" } },
+    { "id": "run", "area": "battle", "name": "A night, a road, an operation", "should": "Several fights with something between them, and a way home", "packets": { "farm": "uma-farm#280", "quest": "uma-quest#86", "cyberpunk": "uma-cyberpunk#225" } },
+    { "id": "siege", "area": "battle", "name": "The big one", "should": "The city's op, the castle's siege, the ship's battle", "packets": { "farm": "uma-farm#281", "quest": "uma-quest#87", "cyberpunk": "uma-cyberpunk#226" } }
+  ]
+}

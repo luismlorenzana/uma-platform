@@ -2,47 +2,88 @@
 
 # The atlas · what each game really has
 
-> **Status: no game is graded yet.** Each game gets its register and its first run once it can be played from its title. A grade of 2 or more is seen in play; 0 and 1 come from the code and its tests. None comes from a plan or a
-> pull request. Pictures come from the machine that made the run and are never in git: open the launch configuration
-> `atlas`, at http://127.0.0.1:4402.
+> **Last runs: The skeleton, 26 December 2026, with the invented scene.** Every
+> grade is worked out from a run: the game's own playthrough, from its title with a new save, at a phone's size. None comes from
+> a plan or a pull request.
+
+**Not run yet:** Uma Farm, Uma Quest, Uma Cyberpunk. A game can be run once it has `apps/web/scripts/check-play.mjs`, which comes with [the skeleton](../../templates/game/README.md).
 
 ## The grades
 
 | Grade | Means | Needs |
 |---|---|---|
-| **0** · Missing | Nothing in the code, or nothing a player can reach | Nothing |
-| **1** · Rules only | The logic exists | A test that passes |
-| **2** · On screen | A player can reach it from the title | A capture, and the steps to get there |
-| **3** · Playable | It works from start to finish and survives a reload | A recorded run |
-| **4** · Full | Every Heroine, place or foe it should cover | The count, against the canon |
-| **5** · Polished | Feels like a finished game | The owner's yes |
+| **0** | Missing | Nothing a player can reach, and no rule that’s tested |
+| **1** | Rules | The logic is there: the test that’s named passes |
+| **2** | On screen | The run got there from the title |
+| **3** | Playable | The run did what it’s for, and it was all still there once the app had been closed |
+| **4** | Full | It covers every Heroine, place or foe it should |
+| **5** | Polished | The owner says so |
 
-A grade says how complete a thing is, not how good it looks. A battle can be 3, playable, and still be cards on a page. A
-game launches when it meets [the bar](../ecosystem/roadmap.md#the-bar-for-launch).
+Where there's nothing to count, such as Settings, 3 is as far as a run can say. A story counts once it's hers and accepted: a
+stand-in is named beside it and never counted. A game launches when it meets [the bar](../ecosystem/roadmap.md#the-bar-for-launch).
+
+## Every route, side by side
+
+|  | Route | The skeleton |
+|---|---|---|
+| **Starting** | The title | **3** |
+|  | A new game | **3** |
+|  | The menu | **3** |
+|  | Settings | **3** |
+|  | The journal | **3** |
+| **Story** | Her opening | **3** |
+|  | Her road | **0** |
+|  | The party's chapters | **0** |
+|  | Her ending | **0** |
+| **Her** | Her page | **3** |
+|  | Everyone | **3** |
+|  | How she fights | **0** |
+| **Days** | The day | **3** |
+|  | The calendar | **3** |
+|  | An evening | **3** |
+|  | A date | **0** |
+|  | A festival | **0** |
+|  | Messages | **0** |
+| **World** | The hub | **0** |
+|  | Places you go into | **0** |
+|  | Getting around | **0** |
+| **Battle** | A fight | **0** |
+|  | Who fights | **0** |
+|  | A night, a road, an operation | **0** |
+|  | The big one | **0** |
 
 ## The first ten minutes
 
-Every game is held to [this](../ecosystem/roadmap.md#the-first-ten-minutes), from the title, with a new save:
+Every game is held to [this](../ecosystem/roadmap.md#the-first-ten-minutes), from the title, with a new save. The minutes are a
+person's: every word once at 200 a minute, and a moment for each press. Where the game itself takes longer, its time counts.
 
-| By minute | The player has |
-|---|---|
-| 2 | Played a full-screen scene with a face, a place and a choice that got its own answer |
-| 5 | Won a fight they could have lost, against a foe they can see, using the game's own trick |
-| 8 | Met a Heroine and seen her page |
-| 10 | Never met a word nobody explained |
-| 20 | Finished her chapter, with the calendar open and something to do with her today |
+| By minute | The player has | The skeleton |
+|---|---|---|
+| 2 | A full-screen scene with a face, a place and a choice that’s answered | Minute 0.7 |
+| 5 | A fight won that could have been lost | Not yet: [uma-cyberpunk#223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223) |
+| 8 | A Heroine met, and her page seen | Minute 1.6 |
+| 20 | The calendar open, and something to do with her today | Minute 2.5 |
+
+The fifth, that nobody ever meets a word that wasn't explained, is the words check's in each game's `lint` ([the rules](../ux.md)).
+
+## Each game
+
+| Game | Routes at 3 or more | Words in the run | A person’s minutes | Between it and launch |
+|---|---|---|---|---|
+| [The skeleton](skeleton.md) | 11 of 25 | 388 | 2.5 | It isn’t a game |
 
 ## Running it
 
 | Want | Run in uma-platform |
 |---|---|
-| Capture a walkthrough at phone size | `node tools/atlas/capture.mjs farm --walk ./route.mjs` |
-| Play one by hand from the terminal | `node tools/atlas/play.mjs open farm` |
+| Play a game and grade it | `node tools/atlas/run.mjs farm`, with its repo beside this one |
+| The same, with its real packs | `pnpm pack:build farm --out .cache/packs/farm`, then add `--packs tools/packs/.cache/packs/farm` |
+| Grade the skeleton | Apply [the template](../../templates/game/README.md) to an empty folder and install it, then `node tools/atlas/run.mjs skeleton --in <folder>` |
 | Rebuild these pages | `node tools/atlas/build.mjs` |
-| Read them with pictures | `node tools/atlas/serve.mjs`, or the launch configuration `atlas` |
+| See them with each screen’s picture | The launch configuration `atlas`, at http://127.0.0.1:4402. Pictures stay on the machine that made the run |
 
-The local module exports a `walk` function that receives the page controls and capture helpers.
-
-A run uses its own ports (6101 to 6123), save and browser profile, and changes no game. It records what broke in
-`docs/atlas/runs/`. The grades and notes are written by hand in `docs/atlas/<game>.json`: a run shows whether they still
-hold, and the tests refuse a grade without its evidence.
+The run is the game's own `check-play.mjs`, the one its CI runs on every pull request, so the two can't disagree. A game adds its
+screens there: `page.at('hub')` when it gets to one, and `page.did('hub')` once it did what the screen's for. The routes are in
+`docs/atlas/routes.json`. A game's own file here, `docs/atlas/<game>.json`, holds what a run can't know: the test that proves a
+route's rules (`{ "tests": { "fight": { "in": "packages/rules", "file": "battle/battle.test.ts" } } }`), and the owner's yes
+(`{ "owner": { "title": "2027-01-31" } }`).

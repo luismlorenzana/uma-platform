@@ -8,7 +8,7 @@
 </head>
 <body>
 <header class="top"><div class="brand"><a href="index.html">Uma Ecosystem</a><span class="sub">repos · story · art · sessions</span><span class="legend"><i class="farm">Uma Farm</i><i class="quest">Uma Quest</i><i class="cyber">Uma Cyberpunk</i></span></div><nav><a href="index.html">Overview</a><a href="games.html">Games</a><a href="roadmap.html">Roadmap</a><a href="dispatch.html">Dispatch</a><a href="contracts.html">Contracts</a><a href="ux.html" class="on">One feel</a><a href="pieces.html">Pieces</a><a href="story-authoring.html">Story authoring</a><a href="art-authoring.html">Art authoring</a><a href="delivery.html">Releases</a><a href="sessions.html">Sessions</a><a href="paths.html">Paths</a></nav></header>
-<div class="wrap"><aside class="toc"><div class="tt">On this page</div><a href="#the-short-answer">The short answer</a><a href="#the-rules">The rules</a><a href="#the-checks">The checks</a></aside>
+<div class="wrap"><aside class="toc"><div class="tt">On this page</div><a href="#the-short-answer">The short answer</a><a href="#the-rules">The rules</a><a href="#the-checks">The checks</a><a href="#the-playthrough">The playthrough</a></aside>
 <main>
 <h1 id="one-feel-on-the-phone">One feel on the phone</h1>
 <blockquote><p><strong>The rules every game is held to,</strong> and what holds them. A rule with a check fails the build. A rule without one is for whoever plays the change before it's merged. The atlas found that the first versions of the games read as web forms. These are the rules that keep the new ones feeling like games.</p></blockquote>
@@ -32,15 +32,28 @@
 <h3 id="names-to-read-aloud">Names to read aloud</h3>
 <p>Every button, link and field has a name, so a screen reader and a test can both use it. The page check.</p>
 <h2 id="the-checks">The checks</h2>
-<div class="tw"><table><thead><tr><th>Check</th><th>What it does</th><th>When</th></tr></thead><tbody><tr><td><strong>Words</strong></td><td>Reads every string in the game's source that a player could see: between tags, read aloud, or a sentence in the code</td><td>With <code>lint</code></td></tr><tr><td><strong>The page</strong></td><td>Builds the game with nobody signed in and plays it in a real Chrome: the title, the settings, a new game, her first scene to its end, the day, and every page in the menu. It looks at each one at both phone sizes and the smallest and largest text. About 20 seconds</td><td>With <code>build</code></td></tr></tbody></table></div>
-<p>Both are <code>@luismlorenzana/uma-kit/checks</code>, so a fix there reaches all three games. The game skeleton has them from the start. The shared packages' words are checked in this repo, and a pack's words by <code>pnpm pack:build</code>.</p>
+<div class="tw"><table><thead><tr><th>Check</th><th>What it does</th><th>When</th></tr></thead><tbody><tr><td><strong>Words</strong></td><td>Reads every string in the game's source that a player could see: between tags, read aloud, or a sentence in the code</td><td>With <code>lint</code></td></tr><tr><td><strong>The page</strong></td><td>Builds the game with nobody signed in and plays it in a real Chrome: the title, the settings, a new game, her first scene to its end, the day, and every page in the menu. It looks at each one at both phone sizes and the smallest and largest text. About 20 seconds</td><td>With <code>build</code></td></tr><tr><td><strong>The playthrough</strong></td><td>Plays the same build as a person would, with real presses: <a href="#the-playthrough">below</a>. About 30 seconds</td><td>With <code>build</code></td></tr></tbody></table></div>
+<p>All three are <code>@luismlorenzana/uma-kit/checks</code>, so a fix there reaches all three games. The game skeleton has them from the start. The shared packages' words are checked in this repo, and a pack's words by <code>pnpm pack:build</code>.</p>
 <p><strong>A game adds its own screens</strong> in <code>apps/web/scripts/check-feel.mjs</code>. The rest of the walk is already there:</p>
 <pre class="flow">const walk = async (page) =&gt; {
   await opening(page)
   await page.go('/rpg/map'); await page.until('.map'); await page.look('the map')
 }</pre>
 <p><strong>Something's right after all?</strong> Allow it where the check is, with why: <code>{ fault: /^hard to read: “Ghost”/, why: 'She’s fading' }</code>. A reason that doesn't convince whoever reviews it means the screen changes instead.</p>
-<p><strong>No Chrome?</strong> On your machine the page check says so and is skipped. In CI it fails. <code>CHROME</code> names one that's somewhere else.</p>
+<p><strong>No Chrome?</strong> On your machine the page check and the playthrough say so and are skipped. In CI it fails. <code>CHROME</code> names one that's somewhere else.</p>
+<h2 id="the-playthrough">The playthrough</h2>
+<p>It starts at the title with a new save and plays on: her first scene and its choice, the first fight, her page, a face on tomorrow, and whatever today has with her. Then every place in the menu, and tomorrow, to the evening that was promised. It closes the app in the middle of a scene and in the middle of an evening, and everything has to be there when it opens. A press goes to a point on the screen, so a button that's covered can't be pressed.</p>
+<p><strong>It fails when one of <a href="../ecosystem/roadmap.md#the-first-ten-minutes">the first ten minutes</a> comes too late:</strong> a scene with an answered choice by minute 2, a fight by minute 5, her page by minute 8, and the calendar with something to do with her by minute 20. The minutes are a person's and not the robot's: every word once at 200 a minute, a second for a press and three to think in a choice or a fight. Where the game itself takes longer, its time counts.</p>
+<p><strong>A game adds its own steps</strong> in <code>apps/web/scripts/check-play.mjs</code>, as its systems land:</p>
+<div class="tw"><table><thead><tr><th>In the script</th><th>What it says</th></tr></thead><tbody><tr><td><code>NOT_YET</code></td><td>A promise this game can't keep yet, and the packet that brings it. Once it's kept the check says to take it out, so it can't slip back quietly</td></tr><tr><td><code>fight(page, how)</code></td><td>Plays the fight that's open, <code>'well'</code> or <code>'badly'</code>, and says <code>'won'</code> or <code>'lost'</code>. Played well it has to be won, and played badly it has to be lost</td></tr><tr><td><code>toFight(page)</code></td><td>The way to the first fight from the day, when no scene opens it</td></tr><tr><td><code>more(page)</code></td><td>The game's own screens. <code>page.at('hub', '/rpg/map')</code> when it gets to one of <a href="../atlas/README.md">the atlas's routes</a>, and <code>page.did('hub')</code> once it did what it's for. The path is looked at again after the app was closed. <code>page.at('fight', …)</code> names the screen that shows what a fight left behind</td></tr></tbody></table></div>
+<pre class="flow">const STEPS = {
+  toFight: async (page) =&gt; { await page.touch('.ue-menu-button'); await page.tap('The yard') },
+  async fight(page, how) {
+    while (!await page.has('.yard[data-end]')) await page.tap(how === 'well' &amp;&amp; await page.has('.yard[data-winding]') ? 'Hold your ground' : 'Shoo it')
+    return page.eval("document.querySelector('.yard').dataset.end")
+  },
+}</pre>
+<p><strong>Where do the minutes go?</strong> <code>pnpm --filter web play --tell</code> says every press and its minute. <code>--packs &lt;folder&gt;</code> plays real packs in place of the invented scene, and <code>--record &lt;folder&gt;</code> keeps a picture of each screen: that's how <a href="../atlas/README.md">the atlas</a> grades a game.</p>
 <footer>Source: <code>uma-platform/docs/ux.md</code> · private repo: never a public URL</footer>
 </main></div>
 </body>

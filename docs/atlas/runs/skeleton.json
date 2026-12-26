@@ -1,0 +1,145 @@
+{
+ "schema": 1,
+ "at": "2026-12-26T19:18Z",
+ "packs": "invented",
+ "tests": {},
+ "counts": {},
+ "minutes": 2.5,
+ "words": 388,
+ "bars": [
+  {
+   "id": "scene",
+   "by": 2,
+   "minute": 0.7
+  },
+  {
+   "id": "fight",
+   "by": 5,
+   "notYet": "luismlorenzana/uma-cyberpunk#223"
+  },
+  {
+   "id": "her",
+   "by": 8,
+   "minute": 1.6
+  },
+  {
+   "id": "calendar",
+   "by": 20,
+   "minute": 2.5
+  }
+ ],
+ "routes": [
+  {
+   "id": "title",
+   "minute": 0,
+   "did": true,
+   "controls": 3,
+   "pictures": 0,
+   "painted": 0,
+   "words": 10,
+   "kept": true
+  },
+  {
+   "id": "new-game",
+   "minute": 0.1,
+   "did": true,
+   "controls": 6,
+   "pictures": 0,
+   "painted": 0,
+   "words": 17,
+   "kept": true
+  },
+  {
+   "id": "scene",
+   "minute": 0.2,
+   "did": true,
+   "controls": 5,
+   "pictures": 1,
+   "painted": 100,
+   "words": 28,
+   "kept": true
+  },
+  {
+   "id": "her",
+   "minute": 1.3,
+   "did": true,
+   "controls": 8,
+   "pictures": 2,
+   "painted": 100,
+   "words": 59,
+   "kept": true
+  },
+  {
+   "id": "day",
+   "minute": 1.6,
+   "did": true,
+   "controls": 5,
+   "pictures": 2,
+   "painted": 100,
+   "words": 34,
+   "kept": true
+  },
+  {
+   "id": "menu",
+   "minute": 1.8,
+   "did": true,
+   "controls": 6,
+   "pictures": 0,
+   "painted": 2,
+   "words": 8,
+   "kept": true
+  },
+  {
+   "id": "calendar",
+   "minute": 1.9,
+   "did": true,
+   "controls": 10,
+   "pictures": 1,
+   "painted": 1,
+   "words": 41,
+   "kept": true
+  },
+  {
+   "id": "album",
+   "minute": 2.5,
+   "did": true,
+   "controls": 8,
+   "pictures": 1,
+   "painted": 6,
+   "words": 33,
+   "have": 1,
+   "kept": true
+  },
+  {
+   "id": "journal",
+   "minute": 2.5,
+   "did": true,
+   "controls": 2,
+   "pictures": 1,
+   "painted": 1,
+   "words": 9,
+   "kept": true
+  },
+  {
+   "id": "settings",
+   "minute": 2.5,
+   "did": true,
+   "controls": 17,
+   "pictures": 0,
+   "painted": 0,
+   "words": 45,
+   "kept": true
+  },
+  {
+   "id": "evening",
+   "minute": 2.5,
+   "did": true,
+   "controls": 5,
+   "pictures": 2,
+   "painted": 100,
+   "words": 18,
+   "kept": true
+  }
+ ],
+ "faults": []
+}

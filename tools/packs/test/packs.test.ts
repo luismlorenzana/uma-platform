@@ -120,6 +120,11 @@ describe('what stops a release', () => {
     expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'The Neonish bar' } }))).toEqual(['name place/odd'])
     expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'The Farmish bar' } }))).toEqual([])
   })
+  it('and never a Heroine’s own, whoever says it', async () => {
+    const sources = read('farm', homes), [first] = sources.registers.people[0]!.name.split(' ')
+    add({ id: 'place/odd', data: { name: `${first}’s bar` } })(sources)
+    expect(await check(sources, { ...OWNERS, cyber: [...OWNERS.cyber, first!] })).toEqual([])
+  })
   it('words nobody in the game would say, and never a pack of cards', async () => {
     for (const name of ['Go to heroine/mara/met now', 'A TODO for later', 'The stand-in bar', 'A visitsLeft sort of day']) expect(await wrong('farm', add({ id: 'place/odd', data: { name } }))).toEqual(['words place/odd'])
     expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A pack of cards in the coin slot' } }))).toEqual([])

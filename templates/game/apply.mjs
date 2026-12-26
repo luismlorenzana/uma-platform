@@ -10,11 +10,11 @@ import { mergeSettings, placeRules } from '../../tools/claude-guard/install.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url)), platform = resolve(here, '..', '..')
 
-/** All that differs between the three: names, ports, and the colours behind the app's icon (its theme's night and accent). */
+/** All that differs between the three: names, ports, the colours behind the app's icon (its theme's night and accent), and the packet that brings its first fight to the phone. */
 export const GAMES = {
-  farm: { title: 'Uma Farm', scope: 'farm', web: 5194, api: 8101, night: '#1b1a2e', accent: '#f6b95b' },
-  quest: { title: 'Uma Quest', scope: 'quest', web: 5184, api: 8091, night: '#20140f', accent: '#e0ab4f' },
-  cyberpunk: { title: 'Uma Cyberpunk', scope: 'cyber', web: 5214, api: 8121, night: '#080d17', accent: '#3fdbe2' },
+  farm: { title: 'Uma Farm', scope: 'farm', web: 5194, api: 8101, night: '#1b1a2e', accent: '#f6b95b', fight: 'luismlorenzana/uma-farm#278' },
+  quest: { title: 'Uma Quest', scope: 'quest', web: 5184, api: 8091, night: '#20140f', accent: '#e0ab4f', fight: 'luismlorenzana/uma-quest#84' },
+  cyberpunk: { title: 'Uma Cyberpunk', scope: 'cyber', web: 5214, api: 8121, night: '#080d17', accent: '#3fdbe2', fight: 'luismlorenzana/uma-cyberpunk#223' },
 }
 const UNITS = ['packages/rules', 'docs']
 const OURS = new Set(['apply.mjs', 'README.md'])
@@ -24,8 +24,8 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => { const path = join(dir
 const placeOf = (path) => path.split('/').map((part) => part.replace(/^dot-/, '.')).join('/').replace(/\.tmpl$/, '').replace('GAME-README', 'README')
 
 export function filled(text, game) {
-  const { title, scope, web, api, night, accent } = GAMES[game]
-  const words = { GAME: game, TITLE: title, SCOPE: scope, WEB_PORT: web, API_PORT: api, NIGHT: night, ACCENT: accent }
+  const { title, scope, web, api, night, accent, fight } = GAMES[game]
+  const words = { GAME: game, TITLE: title, SCOPE: scope, WEB_PORT: web, API_PORT: api, NIGHT: night, ACCENT: accent, FIGHT: fight }
   return text.replace(/__([A-Z_]+?)__/g, (raw, name) => (name in words ? String(words[name]) : raw))
 }
 

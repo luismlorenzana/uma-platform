@@ -1,6 +1,7 @@
 name: Check
 
-# Every pull request, and every merge to main: types, tests, the build and the first load's budget. Deploys are their own
+# Every pull request, and every merge to main: types, words, tests, the build, the first load's budget,
+# and the game played at a phone's size. Deploys are their own
 # workflows, and production is the launch's alone.
 
 on:

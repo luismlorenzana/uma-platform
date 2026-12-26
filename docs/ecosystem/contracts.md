@@ -317,6 +317,7 @@ and her name comes from the pack ([how](../../packages/stage/README.md#a-place-y
 | **`load` every screen on demand,** and your rules with `module: () => import(…)` | The same. Nothing opens until they're here. If they don't come, the game says so and offers to try again, and the save isn't touched. After the first launch they're on the phone, so it opens with no signal |
 | **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does (`PlaceView` is at home in it), and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
 | **Hold every screen to [one feel](../ux.md)** | Your build plays the game in a real Chrome and fails on a button too small for a thumb, a word that's cut off, covered or hard to read, or a word of ours. Add your own screens to its walk |
+| **Keep [the first ten minutes](../ux.md#the-playthrough)** | The same build is played as a person would, and fails when a scene, a fight, her page or the calendar comes too late, or when anything is gone once the app has been closed. Give it your fight and your screens as they land |
 | **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
 
 ## Where content is served
