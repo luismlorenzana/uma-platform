@@ -1,0 +1,110 @@
+# The dispatch guide
+
+> **Status: 25 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
+> works beside the other sessions without stepping on them.
+
+## The short answer
+
+- **A packet is a GitHub issue** with a goal, what to build, a "done when" and what it needs. The roadmap gives the order
+  and the lanes that run side by side.
+- **Set a machine up once:** the eight Uma folders side by side, Node 22.18 or later, pnpm, `gh` and gcloud signed in as the
+  owner, the canon and story pulled, and the read guard installed.
+- **Take a packet** whose needs are closed, say so on the issue before starting, work on a branch named for it, and close it
+  with your pull request.
+- **Code sessions read the canon and the story; they never edit them.** Pull both before work. A canon or story change goes
+  to the owner.
+
+## Setting up a machine
+
+1. **The workspace:** one folder (`~/workspace`) holding the eight Uma folders side by side, and nothing else that a
+   session reads.
+
+   ```sh
+   cd ~/workspace
+   for r in uma-platform uma-farm uma-quest uma-cyberpunk uma-art-authoring; do gh repo clone luismlorenzana/$r; done
+   gh repo clone luismlorenzana/uma-story-authoring -- -b feat/initial-preview   # archived, read only
+   mkdir uma-canon uma-story                                                     # not git: pulled from the cloud below
+   ```
+
+2. **Tools:** Node 22.18 or later (TypeScript type stripping needs it), pnpm through `corepack enable`, and `gh auth login`
+   as the owner. The shared packages install from GitHub Packages:
+
+   ```sh
+   cd uma-platform && NODE_AUTH_TOKEN=$(gh auth token) pnpm install --frozen-lockfile
+   ```
+
+   Do the same in each game repo.
+
+3. **gcloud:** the owner signs in on the machine (`gcloud auth login`). A session never types or handles a credential,
+   never changes the active account, and never runs `gcloud config set`. Every command is scoped:
+
+   ```sh
+   CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg gcloud storage ls gs://uma-platform-content/canon/
+   ```
+
+4. **The canon and the story,** from uma-platform:
+
+   ```sh
+   node tools/canon-viewer/sync.mjs pull
+   node tools/story-viewer/sync.mjs pull
+   ```
+
+   They land in `../uma-canon` and `../uma-story`. `status` says whether either side has changed since.
+
+5. **The read guard,** into all eight folders: `node tools/claude-guard/install.mjs`, then `--check` to confirm. Start
+   every session inside one of the eight folders, so its guard runs.
+
+6. **Check:** once [#272](https://github.com/luismlorenzana/uma-platform/issues/272) lands, `pnpm doctor` in uma-platform checks all of the above and names anything missing.
+   Until then, `pnpm test` in uma-platform and in the game repo you'll work in must pass.
+
+## Taking a packet
+
+1. **Find one:** `gh issue list -R luismlorenzana/<repo> --label wave:<n> --state open`. Pick the earliest wave with open
+   packets, in the roadmap's lane order. Leave `owner` packets to the owner unless the owner is there.
+2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
+   branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
+3. **Claim it** before writing anything, with one comment: `Taking this: <machine>, branch feat/<n>-<slug>`. Push the
+   empty branch at once, so the other machine sees it.
+4. **Read:** the repo's CLAUDE.md and AGENTS.md, the roadmap's rules, the packet, the packets it needs, and the canon
+   pages it names, pulled fresh.
+5. **Spec first:** if the packet names a spec page (`docs/<system>.md`), write it first, from the canon pages, citing them
+   by path. Code and tests cite the spec, never record ids.
+6. **Build and test:** the tests for what you changed, then the full suite.
+7. **The pull request:** small and whole, with `Closes luismlorenzana/<repo>#<n>`. Watch one CI run
+   (`gh pr checks <pr> --watch --interval 60`), merge your own once it passes (`gh pr merge <pr> --squash`), delete the
+   branch, and go back to an up-to-date `main`.
+8. **Blocked?** Comment on the packet with exactly what's missing. If only the owner can settle it, add the `owner` label
+   and move to another packet. Never wait in a loop.
+
+A packet that turns out too big for one pull request becomes several: open an issue for each part, link them from the
+packet, and keep the packet open until the last one lands.
+
+## Working side by side
+
+- **One session per packet,** and one claim comment per packet.
+- **One writer per package at a time.** Packets that change the same shared library (uma-engine, uma-kit, uma-life,
+  uma-server, uma-stage) go one after another, or as small pull requests rebased often. The roadmap names the groups.
+- **In a game repo,** the scaffold packet goes alone. After it, the battle lane (`packages/rules/battle` and the battle
+  screen), the world lane (the hub and Life) and the story lane can run side by side.
+- **Releases:** a shared library's version changes only through Changesets, and `packages/engine/versions.json` stays the
+  one list. A game takes a new version in its own pull request.
+- **Before every push:** `git fetch` and rebase on `main`. If someone else's merge changed your files, rerun the suite.
+
+## Two machines and the private folders
+
+- **uma-canon and uma-story aren't git.** Their one copy is the bucket, and the sync is three-way: `pull` brings the other
+  side's changes and keeps yours, and `push` refuses a conflict until it's settled.
+- **Code sessions pull and read.** They don't edit the canon or the story. When a packet finds a gap or a conflict in the
+  canon, comment on the packet citing the page by path, add `owner`, and carry on with what doesn't depend on it.
+- **Story sessions** work in `uma-story/books/<game>/` through their own packets and gates, pull before and push after, and
+  push only what they changed.
+- **Nothing private goes public.** No canon or story text, names, places, plot, art or captures go into a public repo's
+  commits, issues or pull requests (the roadmap's rule 4). uma-quest is private, but the same care keeps its packets
+  portable.
+
+## What only the owner does
+
+- Sign in: `gh`, gcloud and Firebase, on each machine.
+- Say yes to anything that deletes, takes down or makes public, from the exact list.
+- Settle the `owner` packets: the canon's questions, the art approvals and the launches.
+- Play each game on the iPhone before it launches.

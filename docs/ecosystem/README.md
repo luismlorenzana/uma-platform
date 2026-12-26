@@ -21,8 +21,10 @@
   to the private Platform storage the games read ([art authoring](art-authoring.md)).
 - **Four things ship separately:** code, story, art and master data. A game's story goes live only with an accepted
   story receipt and a separate art approval ([releases](delivery.md)).
-- **Release priority.** Parties 1 and 2 come first in all three games. The shared-engine rebuild picked up again on 25
-  December. The order of all of it is the [roadmap](roadmap.md).
+- **The new release.** On 25 December the owner wiped the live games, to build all three anew on the shared libraries,
+  with Parties 1 and 2 first. The [roadmap](roadmap.md) gives the waves, and [dispatch](dispatch.md) how a session
+  takes a packet. The pages below that still describe the old editions are rewritten by the wipe
+  ([#270](https://github.com/luismlorenzana/uma-platform/issues/270)).
 
 ## How it flows
 
@@ -63,7 +65,8 @@
 | Page | What it answers |
 |---|---|
 | [Games](games.md) | What each game is today, how it plays, what is live, its docs, its cloud pieces |
-| [The roadmap](roadmap.md) | The order of work, the owner's calls, the rules every session shares, and every issue |
+| [The roadmap](roadmap.md) | The new release's waves and lanes, the owner's calls, the launch bar, the rules every session shares, and every packet |
+| [Dispatch](dispatch.md) | Setting up a machine, taking a packet, and working side by side with other sessions |
 | [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
 | [Moving over](moving-over.md) | How each game leaves its own code for the shared engine, and what goes when |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |

@@ -1,21 +1,24 @@
 # The roadmap
 
-> **Status: 25 December 2026.** Development is unfrozen, on the owner's word. This page is the one plan for all the repos.
-> Every live task is a GitHub issue in the repo it lands in. This page gives their order, and the rules every session
-> shares. It replaces the old ledgers, listed [at the end](#what-this-replaces).
+> **Status: 25 December 2026.** The owner's word that day: wipe the live games completely, with no support, drop `/next`,
+> and build toward the full new release. This page is the one plan for all the repos. Every task is a GitHub issue, a
+> *packet*, in the repo it lands in. This page gives their order, what can run side by side, and the rules every session
+> shares. [The dispatch guide](dispatch.md) says how a session on any machine takes one.
 
 ## The short answer
 
-- **The canon lives in uma-canon, and the story in uma-story.** Each is a private folder, kept in step with a private bucket
-  and readable signed in at [Uma Platform](https://uma-platform.web.app). Games never read either: they play released,
-  checked packs from their own buckets.
-- **Every Heroine has a story today.** When hers isn't written and released, the game plays its golden road: one complete
-  road per game, from her introduction to life after her ending, for anyone (`uma-story/golden/`).
-- **One engine, three games.** The rebuild picks up where it paused on 22 December. Its saved work lands in order, then
-  `/next` goes live in each game: the owner said yes on 25 December.
-- **The live editions** (Lanternwell, Elarion, the Campaign Edition) take the two-party release and fixes. **The old
-  editions** (the Valley, Concord, the four-act ranked campaign) take fixes only, and retire once their saves are inventoried: the owner said yes on 25 December.
-- **Tasks are issues.** Labels give the track, the game, the size, and `owner` when it needs the owner's word or eye.
+- **Nothing of the old games is kept.** Every edition in the three game repos goes: the live ones, the old ones, `/next`
+  and the RPG prototypes. Their services and stored saves are taken down once the owner says yes to the exact list
+  ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)). Until each game launches, its site shows a placeholder.
+- **What's kept:** each game's RPG definition (`docs/rpg/`), which is now the new game's battle spec; the shared libraries,
+  checked and reworked ([#271](https://github.com/luismlorenzana/uma-platform/issues/271)); the data, art and server pipelines; Life's definition; the canon in uma-canon; and the
+  story in uma-story.
+- **The target is the full new release** of all three games: the canon's first release, Parties 1 and 2 played to their
+  end, with every other Heroine on her game's golden road. Each game launches when it meets [the bar](#the-bar-for-launch).
+- **Five waves:** the wipe, the shared foundation, each game's systems, the first release's story and art, then the launch.
+  Within a wave, the lanes below run side by side.
+- **The canon decides.** Every packet cites the canon pages it builds from, by path. Where a packet and the canon differ,
+  the canon wins, and the owner decides what the canon says.
 
 ## Where things live
 
@@ -23,100 +26,117 @@
 |---|---|---|
 | **The canon** | `uma-canon/`, and `gs://uma-platform-content/canon/` | `node tools/canon-viewer/sync.mjs pull`, then http://127.0.0.1:4328 |
 | **The books, golden roads, reports and verdicts** | `uma-story/`, and `gs://uma-platform-content/uma-story/` | `node tools/story-viewer/sync.mjs pull`, then http://127.0.0.1:4329 |
-| **What a game plays** | Each game's content bucket | Each game's release command; the golden packs with `node packages/stand-in-story/scripts/publish.ts` |
-| **Tasks** | GitHub issues, in each repo | `gh issue list -R luismlorenzana/<repo> --label track:<track>` |
-| **Rules and calls** | The doc each one changes: the canon in uma-canon, shared rules in `docs/`, a game's design in its own docs | Read the doc; code and tests cite docs, never record ids |
+| **What a game plays** | Released packs in each game's content bucket (`release/<channel>/`, from [#276](https://github.com/luismlorenzana/uma-platform/issues/276)) | `pnpm pack:release <game> <channel>` |
+| **Tasks** | GitHub issues, in each repo | `gh issue list -R luismlorenzana/<repo> --label wave:<n>` |
+| **Specs** | Each game's `docs/<system>.md`, written by its packets from the canon; shared rules in this repo's `docs/` | Code and tests cite these pages, never record ids |
 | **The order of work** | This page | Change it in the same pull request that changes the order |
 
-Labels, in every repo: `track:rebuild`, `track:rpg`, `track:live`, `track:story`, `track:canon`, `track:art`,
-`track:platform`; `game:farm`, `game:quest`, `game:cyberpunk`, `game:all`; `size:S` (an hour or two), `size:M` (a day or
-so), `size:L` (several days); `owner`, `land-or-close`, `parked`.
+**Labels**, in every repo: `wave:0` to `wave:4`; `track:wipe`, `track:foundation`, `track:life`, `track:battle`,
+`track:world`, `track:ux`, `track:story`, `track:art`, `track:platform`, `track:launch`; `game:farm`, `game:quest`,
+`game:cyberpunk`, `game:all`; `size:S` (an hour or two), `size:M` (a day or so), `size:L` (several days); `owner` when
+it needs the owner's word, hands or eye; `parked` when the owner has set it aside.
 
-## The order
+## The waves
 
-1. **Land the rebuild's saved work** ([#238](https://github.com/luismlorenzana/uma-platform/issues/238)), in this order:
-   - the temperaments, into the golden roads ([#234](https://github.com/luismlorenzana/uma-platform/issues/234))
-   - engine 0.3.2 ([#235](https://github.com/luismlorenzana/uma-platform/issues/235))
-   - Life's festival dates and last layout fixes, onto Life 1.0.0 ([#236](https://github.com/luismlorenzana/uma-platform/issues/236))
-   - each game's `/next`: Farm ([Farm #255](https://github.com/luismlorenzana/uma-farm/issues/255)), Quest ([Quest #66](https://github.com/luismlorenzana/uma-quest/issues/66)) and Cyberpunk ([Cyberpunk #203](https://github.com/luismlorenzana/uma-cyberpunk/issues/203))
+### Wave 0: the wipe
 
-   The owner said yes on 25 December, so each game links `/next` once its pull request lands and plays.
-2. **The RPGs**, each on its game's slice:
-   - the Farm's petals ([Farm #256](https://github.com/luismlorenzana/uma-farm/issues/256)), then the Hollow's balance ([Farm #257](https://github.com/luismlorenzana/uma-farm/issues/257))
-   - Quest's boss ([Quest #72](https://github.com/luismlorenzana/uma-quest/issues/72))
-   - Cyberpunk's picket ([Cyberpunk #205](https://github.com/luismlorenzana/uma-cyberpunk/issues/205))
+| Packet | Lane |
+|---|---|
+| The owner's yes on the takedown list ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)) | First. The three game wipes merge only after it |
+| Wipe the Farm ([Farm #273](https://github.com/luismlorenzana/uma-farm/issues/273)), Quest ([Quest #79](https://github.com/luismlorenzana/uma-quest/issues/79)) and Cyberpunk ([Cyberpunk #218](https://github.com/luismlorenzana/uma-cyberpunk/issues/218)) | Side by side, one session per repo |
+| Wipe uma-platform of the old editions and `/next` ([#270](https://github.com/luismlorenzana/uma-platform/issues/270)) | Side by side with the game wipes |
+| Then: take the services down and delete the saves ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)) | After the three wipes merge, so no deploy brings a service back |
+| The old picture folders, checked against the art library ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)), and the old branches ([#269](https://github.com/luismlorenzana/uma-platform/issues/269)) | Any time, each on the owner's yes to its own list |
 
-   A merge redeploys a live game, so play each piece first and keep it unlinked.
-3. **The two-party release** in the live editions. Quest goes first: [Quest #68](https://github.com/luismlorenzana/uma-quest/issues/68), then [Quest #70](https://github.com/luismlorenzana/uma-quest/issues/70) and [Quest #69](https://github.com/luismlorenzana/uma-quest/issues/69), then
-   [Quest #71](https://github.com/luismlorenzana/uma-quest/issues/71). Then the Farm ([Farm #260](https://github.com/luismlorenzana/uma-farm/issues/260), then [Farm #261](https://github.com/luismlorenzana/uma-farm/issues/261), [Farm #259](https://github.com/luismlorenzana/uma-farm/issues/259) and [Farm #258](https://github.com/luismlorenzana/uma-farm/issues/258)) and Cyberpunk
-   ([Cyberpunk #207](https://github.com/luismlorenzana/uma-cyberpunk/issues/207), [Cyberpunk #208](https://github.com/luismlorenzana/uma-cyberpunk/issues/208) and [Cyberpunk #211](https://github.com/luismlorenzana/uma-cyberpunk/issues/211)) go side by side.
-   A game is done when a player can meet and court each of the ten, book a date on any day and reach every ending, on the
-   installed app, with an accepted receipt behind every line of story.
-4. **The books**, beside all of it:
-   - the alignment fixes the owner accepted: every book's gate ([#261](https://github.com/luismlorenzana/uma-platform/issues/261)), the Farm's revisions ([Farm #272](https://github.com/luismlorenzana/uma-farm/issues/272)) and Cyberpunk's ([Cyberpunk #217](https://github.com/luismlorenzana/uma-cyberpunk/issues/217))
-   - the Farm's book ([Farm #267](https://github.com/luismlorenzana/uma-farm/issues/267)), Quest's chapters ([Quest #73](https://github.com/luismlorenzana/uma-quest/issues/73)), and Cyberpunk's two parties ([Cyberpunk #213](https://github.com/luismlorenzana/uma-cyberpunk/issues/213))
-   - the golden roads' missing pieces ([#240](https://github.com/luismlorenzana/uma-platform/issues/240))
-   - Life reading place names from the pack ([#239](https://github.com/luismlorenzana/uma-platform/issues/239))
-5. **Art and the look:**
-   - the look's phone run ([#247](https://github.com/luismlorenzana/uma-platform/issues/247)), then its pipeline ([#248](https://github.com/luismlorenzana/uma-platform/issues/248))
-   - sprites ([#249](https://github.com/luismlorenzana/uma-platform/issues/249), [#250](https://github.com/luismlorenzana/uma-platform/issues/250), [#251](https://github.com/luismlorenzana/uma-platform/issues/251), [#255](https://github.com/luismlorenzana/uma-platform/issues/255))
-   - each game's Base Art ([Farm #262](https://github.com/luismlorenzana/uma-farm/issues/262), [Cyberpunk #209](https://github.com/luismlorenzana/uma-cyberpunk/issues/209), [Cyberpunk #210](https://github.com/luismlorenzana/uma-cyberpunk/issues/210))
-   - expressions ([art #64](https://github.com/luismlorenzana/uma-art-authoring/issues/64))
-6. **Live care:**
-   - the Farm's saves and release notes ([Farm #264](https://github.com/luismlorenzana/uma-farm/issues/264)) and its farm-work feedback ([Farm #265](https://github.com/luismlorenzana/uma-farm/issues/265))
-   - the owner's iPhone review ([Farm #263](https://github.com/luismlorenzana/uma-farm/issues/263))
-7. **Retire the old editions**, each once its saves are inventoried (the owner said yes on 25 December): the Valley ([Farm #266](https://github.com/luismlorenzana/uma-farm/issues/266)),
-   Concord ([Quest #74](https://github.com/luismlorenzana/uma-quest/issues/74)) and the ranked campaign ([Cyberpunk #212](https://github.com/luismlorenzana/uma-cyberpunk/issues/212)).
+### Wave 1: the foundation, shared by the three games
 
-**Land or close:** [Quest #67](https://github.com/luismlorenzana/uma-quest/issues/67), which erases Concord's saves on a device, so it waits for the owner's word on that. **The platform:** Windows test
-failures ([#246](https://github.com/luismlorenzana/uma-platform/issues/246)). **Parked**, on the owner's word: sound ([#253](https://github.com/luismlorenzana/uma-platform/issues/253)); push and parcels ([#254](https://github.com/luismlorenzana/uma-platform/issues/254)); accessibility
-and a browser playthrough in CI ([Farm #268](https://github.com/luismlorenzana/uma-farm/issues/268)); the stored DLC tiers T5 to T8 (nothing already made is deleted);
-and uma-rpg, uma-racer and uma-puzzle (no work since November).
+All in uma-platform. Start with the two that need nothing, then follow the arrows:
+
+| Lane | Packets, in order |
+|---|---|
+| **Machines** | [#272](https://github.com/luismlorenzana/uma-platform/issues/272): every machine gets to green tests in one pass. Start now, beside the wipe |
+| **Libraries** | [#271](https://github.com/luismlorenzana/uma-platform/issues/271) first. Then side by side: the skeleton ([#273](https://github.com/luismlorenzana/uma-platform/issues/273)), the API ([#274](https://github.com/luismlorenzana/uma-platform/issues/274)), the bar contract ([#283](https://github.com/luismlorenzana/uma-platform/issues/283)) and the stage ([#281](https://github.com/luismlorenzana/uma-platform/issues/281)) |
+| **Story into the game** | The golden roads ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)), then packs ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)). Can start beside [#271](https://github.com/luismlorenzana/uma-platform/issues/271) |
+| **Saves and shell** | Saves ([#275](https://github.com/luismlorenzana/uma-platform/issues/275), after [#274](https://github.com/luismlorenzana/uma-platform/issues/274)), then the shell ([#278](https://github.com/luismlorenzana/uma-platform/issues/278)), then the scene player ([#279](https://github.com/luismlorenzana/uma-platform/issues/279), after [#276](https://github.com/luismlorenzana/uma-platform/issues/276)) |
+| **What fills the shell** | After the shell and packs: pictures ([#280](https://github.com/luismlorenzana/uma-platform/issues/280)), the cast ([#282](https://github.com/luismlorenzana/uma-platform/issues/282)), Life ([#284](https://github.com/luismlorenzana/uma-platform/issues/284), after [#279](https://github.com/luismlorenzana/uma-platform/issues/279) and [#283](https://github.com/luismlorenzana/uma-platform/issues/283)) and the cross-game record ([#285](https://github.com/luismlorenzana/uma-platform/issues/285)) |
+| **Feel and checks** | The UX rules ([#286](https://github.com/luismlorenzana/uma-platform/issues/286)) any time; then the phone playthrough and atlas ([#287](https://github.com/luismlorenzana/uma-platform/issues/287)) and deploys ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), after [#273](https://github.com/luismlorenzana/uma-platform/issues/273) |
+
+uma-engine packets ([#271](https://github.com/luismlorenzana/uma-platform/issues/271), [#275](https://github.com/luismlorenzana/uma-platform/issues/275), [#276](https://github.com/luismlorenzana/uma-platform/issues/276), [#283](https://github.com/luismlorenzana/uma-platform/issues/283), [#280](https://github.com/luismlorenzana/uma-platform/issues/280)) touch one package, so they go one at a time, in
+that order, or land as small pull requests rebased often. The same goes for uma-kit ([#278](https://github.com/luismlorenzana/uma-platform/issues/278), [#282](https://github.com/luismlorenzana/uma-platform/issues/282), [#285](https://github.com/luismlorenzana/uma-platform/issues/285)).
+
+### Wave 2: each game's systems
+
+Three game lanes, side by side. Each game starts from its scaffold, once its wipe has merged and the skeleton and shell
+are released. Inside a game, the battle lane and the world lane run side by side, and the story lane joins them.
+
+| | Farm | Quest | Cyberpunk |
+|---|---|---|---|
+| **Start** | [Farm #274](https://github.com/luismlorenzana/uma-farm/issues/274) | [Quest #80](https://github.com/luismlorenzana/uma-quest/issues/80) | [Cyberpunk #219](https://github.com/luismlorenzana/uma-cyberpunk/issues/219) |
+| **World lane** | [Farm #275](https://github.com/luismlorenzana/uma-farm/issues/275), then [Farm #276](https://github.com/luismlorenzana/uma-farm/issues/276) | [Quest #81](https://github.com/luismlorenzana/uma-quest/issues/81), then [Quest #82](https://github.com/luismlorenzana/uma-quest/issues/82) | [Cyberpunk #220](https://github.com/luismlorenzana/uma-cyberpunk/issues/220), then [Cyberpunk #221](https://github.com/luismlorenzana/uma-cyberpunk/issues/221) |
+| **Battle lane** | [Farm #277](https://github.com/luismlorenzana/uma-farm/issues/277), [Farm #278](https://github.com/luismlorenzana/uma-farm/issues/278), then [Farm #279](https://github.com/luismlorenzana/uma-farm/issues/279) | [Quest #83](https://github.com/luismlorenzana/uma-quest/issues/83), [Quest #84](https://github.com/luismlorenzana/uma-quest/issues/84), then [Quest #85](https://github.com/luismlorenzana/uma-quest/issues/85) | [Cyberpunk #222](https://github.com/luismlorenzana/uma-cyberpunk/issues/222), [Cyberpunk #223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223), then [Cyberpunk #224](https://github.com/luismlorenzana/uma-cyberpunk/issues/224) |
+| **Where the battle goes** | [Farm #280](https://github.com/luismlorenzana/uma-farm/issues/280), then [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281) | [Quest #86](https://github.com/luismlorenzana/uma-quest/issues/86), then [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87) | [Cyberpunk #225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225), then [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226) |
+| **Story lane** | [Farm #282](https://github.com/luismlorenzana/uma-farm/issues/282), then [Farm #283](https://github.com/luismlorenzana/uma-farm/issues/283) | [Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88), then [Quest #89](https://github.com/luismlorenzana/uma-quest/issues/89) | [Cyberpunk #227](https://github.com/luismlorenzana/uma-cyberpunk/issues/227), then [Cyberpunk #228](https://github.com/luismlorenzana/uma-cyberpunk/issues/228) |
+| **The first ten minutes** | [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284) | [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90) | [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) |
+
+### Wave 3: the first release's story and art
+
+| Packet | Who |
+|---|---|
+| The Farm's book: Parties 1 and 2 ([Farm #285](https://github.com/luismlorenzana/uma-farm/issues/285)) | The Farm book's story session, in `uma-story/books/farm/` |
+| Quest's book ([Quest #91](https://github.com/luismlorenzana/uma-quest/issues/91)) | Quest's story session |
+| Cyberpunk's book, rebuilt to the canon first ([Cyberpunk #230](https://github.com/luismlorenzana/uma-cyberpunk/issues/230)) | Cyberpunk's story session |
+| The first release's pictures ([#289](https://github.com/luismlorenzana/uma-platform/issues/289)) | The art track and the owner |
+| The books' shared gate: the voice measures ([#261](https://github.com/luismlorenzana/uma-platform/issues/261)) | Before the books' first release |
+
+The books can start now, beside waves 1 and 2: they live in uma-story, not in the game repos. A game plays them once its
+story lane and the packs are in.
+
+### Wave 4: launch
+
+Each game launches on its own once it meets the bar: [Farm #286](https://github.com/luismlorenzana/uma-farm/issues/286), [Quest #92](https://github.com/luismlorenzana/uma-quest/issues/92) and [Cyberpunk #231](https://github.com/luismlorenzana/uma-cyberpunk/issues/231). Then launch day
+ties the three together ([#290](https://github.com/luismlorenzana/uma-platform/issues/290)).
+
+### Parked
+
+Sound ([#253](https://github.com/luismlorenzana/uma-platform/issues/253)) and push notifications
+([#254](https://github.com/luismlorenzana/uma-platform/issues/254)), on the owner's word. They come back to the owner
+after launch. uma-rpg, uma-racer and uma-puzzle stay dormant.
 
 ## The owner's calls
 
-Every issue labelled `owner`. On 25 December the owner accepted the alignment proposals, the canon calls and the picks
-below, kept this repo public with the canon's registers moved to uma-canon, and said yes to `/next` and to retiring the old
-editions. What's left needs the owner's own hands or word:
+Every issue labelled `owner`. Right now:
 
 | Call | Issue |
 |---|---|
-| Which old bucket folders go, from the exact list | [#244](https://github.com/luismlorenzana/uma-platform/issues/244) |
+| Yes or no on the takedown list: the three APIs, the three save databases, the Farm's push job and key, and the story and save folders | [#267](https://github.com/luismlorenzana/uma-platform/issues/267) |
+| The old picture folders and the old branches, each from its exact list | [#268](https://github.com/luismlorenzana/uma-platform/issues/268), [#269](https://github.com/luismlorenzana/uma-platform/issues/269) |
+| **A canon question:** minute 8 of the bar wants something to do with a Heroine today, but the canon opens the calendar after her party's first chat | [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284), [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90), [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) |
+| What "to its end" means for two parties, where later chapters need every party | [Farm #285](https://github.com/luismlorenzana/uma-farm/issues/285) |
 | Open Uma Story signed in | [#245](https://github.com/luismlorenzana/uma-platform/issues/245) |
-| The look on the phone, and the Farm's iPhone review | [#247](https://github.com/luismlorenzana/uma-platform/issues/247), [Farm #263](https://github.com/luismlorenzana/uma-farm/issues/263) |
+| The look on the phone | [#247](https://github.com/luismlorenzana/uma-platform/issues/247) |
+| Each launch, after the owner's own play on the iPhone | [Farm #286](https://github.com/luismlorenzana/uma-farm/issues/286), [Quest #92](https://github.com/luismlorenzana/uma-quest/issues/92), [Cyberpunk #231](https://github.com/luismlorenzana/uma-cyberpunk/issues/231) |
 
-### The picks the tracks made
+The picks the tracks made, accepted on 25 December, are written into each game's `docs/rpg/definition.md` and
+[Life's definition](../life/definition.md#the-five-choices).
 
-On 21 December the owner said "keep working through everything", so the tracks built with their own picks, and the owner
-accepted them on 25 December. Each is kept in one place, so it's cheap to change after playing:
-
-| Track | The picks |
-|---|---|
-| **The Farm's RPG** | The coloured lantern · the stained-glass look · a boss beaten about three times in four |
-| **Quest's RPG** | A flirt can take a Heroine out of the fight · one shared level for all 200 · the joking stops only for crownings and the Dimmed |
-| **Cyberpunk's RPG** | No dice · Act III's ten as two fives · one fixed view · one crew level |
-| **Relationships and calendar** | Loving more than one, openly · four visits and an evening a day · dates you play · a mood you read · a wedding in every world |
-| **Where they met** | In Cyberpunk you're a voice on her channel until the ship arrives |
-
-## The bar for a new edition
+## The bar for launch
 
 ### The first ten minutes
 
-The atlas's first pass (21 December) found that all three games read as web forms, the first fights win themselves, and
-the calendar and the Heroines are locked or empty for a long while. So every new edition is held to this, from the title,
-with a new save:
+The atlas's first pass (21 December) found that all three old games read as web forms, their first fights won
+themselves, and the calendar and the Heroines stayed locked or empty for a long while. So every new game is held to this,
+from the title, with a new save, and the phone playthrough measures it ([#287](https://github.com/luismlorenzana/uma-platform/issues/287)):
 
 | By minute | The player has | Track |
 |---|---|---|
-| **2** | Played a full-screen scene with a face, a place and a choice that got its own answer | Engine, story, art |
-| **5** | Won a fight they could have lost, against a foe they can see, using the game's own trick | That game's RPG |
-| **8** | Met a Heroine, seen her page, and found something to do with her today on the calendar | Life |
+| **2** | Played a full-screen scene with a face, a place and a choice that got its own answer | Scenes, story, art |
+| **5** | Won a fight they could have lost, against a foe they can see, using the game's own trick | That game's battle |
+| **8** | Met a Heroine, seen her page, and found something to do with her today | Life |
 | **10** | Never met a word nobody explained | All of them |
 
-- **Sound is parked**. The new editions ship silent, behind one switch that's off, and every moment has to read
-  without it.
-- **Teaching:** each track teaches its own system, in play, the first time it matters.
-- **Words:** no internal or leftover word on a player's screen.
+- **Sound is parked.** The new games ship silent, and every moment has to read without it.
+- **Teaching:** each system is taught in play, the first time it matters ([#286](https://github.com/luismlorenzana/uma-platform/issues/286)).
+- **Words:** no internal or leftover word on a player's screen, checked in CI.
 
 ### How we know what's built
 
@@ -132,49 +152,49 @@ from a run, never from a plan or a pull request:
 | **4 · Full** | Every Heroine, place or foe it should cover | The count, against the canon |
 | **5 · Polished** | Feels like a finished game | The owner's yes |
 
+A game launches when every route of its release is at 3 or more, its counts for Parties 1 and 2 are at 4, it meets the
+first ten minutes three runs in a row, its first load stays under 180 KB gzip, and the owner has played it on the iPhone.
+Each launch packet lists the whole bar.
+
 ## Rules for every session
 
-1. **Read first:** the repo's CLAUDE.md and AGENTS.md, this page, your issue, and the canon pages it names.
+1. **Read first:** the repo's CLAUDE.md and AGENTS.md, this page, [the dispatch guide](dispatch.md), your packet, the
+   packets it needs, and the canon pages it names (pulled fresh).
 2. **Work on a branch, through a pull request** (`feat/…`, `fix/…`, `docs/…`), never on `main`. Merge your own once CI
-   passes, with `Closes #n` in its description. Keep pull requests small and whole.
-3. **A merge to a game's `main` deploys it.** New code loads on demand under `/next`, isn't linked from the live game, and
-   never touches a live save. The first load stays under 180 KB. Play RPG and `/next` pieces before merging, and anything
-   players would see goes to the owner first.
+   passes, with `Closes luismlorenzana/<repo>#n` in its description. Keep pull requests small and whole.
+3. **Nothing is live.** A merge to a game's `main` deploys to its staging channel, and production changes only through the
+   launch workflow, on the owner's yes ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)). Until then, production is the placeholder.
 4. **Private stays private.** uma-platform, uma-farm, uma-cyberpunk, uma-art-authoring and uma-story-authoring are public
-   on GitHub: no canon or story text, names, art or captures in their commits, issues or pull requests. Cite the canon and
-   the story by path. Owner-private art is off limits to every agent, always.
-5. **The lines hold everywhere**: every woman an adult, nothing explicit, her own yes.
+   on GitHub: no canon or story text, names, places, plot, art or captures in their commits, issues or pull requests.
+   Cite the canon and the story by path, and use only the words a public spec already uses. Owner-private art is off
+   limits to every agent, always.
+5. **The lines hold everywhere:** every woman an adult, nothing explicit, her own yes.
 6. **Shared limits.** uma-quest is private, so its CI runs on a monthly allowance. GitHub's API allows 5,000 requests an
    hour for everyone together. Check locally first, watch one run at a time (`gh run watch --interval 60`), and never loop
    over `gh`.
 7. **Read only the eight Uma folders, and never commit history** ("Where a session may read" in every CLAUDE.md). The
    read guard in each folder's `.claude/` enforces both, and its refusal is final (`tools/claude-guard/`).
-7. **Stay inside the workspace.** Read only the Uma folders (the three games, uma-platform, uma-canon, uma-story,
-   uma-art-authoring and uma-story-authoring), and leave git history unread. Each repo's CLAUDE.md says so.
 8. **Stop every server you start.** Run the tests for what you changed, and the full suite before a pull request.
-9. **Decide and log it.** The owner prefers a decision with a reason over a question. Log it in the decisions, and ask
-   only for what needs the owner's eye.
-10. **New work is a new issue** in the repo it lands in, with a track, a game and a size.
+9. **Write it in the doc it changes.** The owner prefers a decision with a reason over a question. A choice a packet
+   makes goes into the spec page it changes, with its reason, in the same pull request. Ask only for what needs the
+   owner's word or eye, and label that issue `owner`.
+10. **New work is a new issue** in the repo it lands in, with a wave, a track, a game and a size, linked from this page.
 
-### On this PC
+### On every machine
 
 | Need | How |
 |---|---|
-| **Node** | 22 |
+| **Node** | 22.18 or later |
 | **Installing** | `NODE_AUTH_TOKEN=$(gh auth token) pnpm install --frozen-lockfile` |
 | **gcloud** | Scope every command: `CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg`. Never `gcloud config set` |
+| **Setting up** | [The dispatch guide](dispatch.md#setting-up-a-machine) |
 
 ## What this replaces
 
-The old ledgers were deleted on 25 December, once every live item in them was an issue. Packets still being worked are
-quoted inside their issue.
+On 25 December the old ledgers went, once every live item in them was an issue: this repo's `docs/roadmap.md`,
+`docs/handoff/`, `docs/ecosystem/program.md`, `paused/`, `initiatives.md`, `docs/new-apps/` and `docs/sibling/phases.md`;
+the games' roadmaps, handoffs, task folders and three-game ledgers; and both decision logs. Each live rule now sits in the
+doc it changed.
 
-| Repo | Removed |
-|---|---|
-| **uma-platform** | `docs/roadmap.md`, `docs/handoff/`, `docs/ecosystem/program.md` (the rebuild's board), `docs/ecosystem/paused/`, `docs/ecosystem/initiatives.md`, `docs/new-apps/`, `docs/sibling/phases.md` |
-| **uma-farm** | `docs/roadmap.md` and its page, `docs/handoff/`, `docs/three-game-ledger.md`, `docs/three-game-rollout.md`, `docs/rollout-session-prompts.md` |
-| **uma-quest** | `docs/roadmap.md` and its page, `docs/tasks/`, `docs/three-game-ledger.md`, `docs/three-game-rollout.md`, `docs/rollout-session-prompts.md` |
-| **uma-cyberpunk** | `docs/handoff/`, `docs/three-game-ledger.md`, `docs/three-game-rollout.md`, `docs/rollout-session-prompts.md` |
-
-The two decision logs went as well, this repo's `docs/decisions.md` and uma-cyberpunk's: each live rule now sits in the
-doc it changed, and code and tests cite those docs.
+The same day, the wipe closed the old editions' issues and pull requests: their work is gone with the editions, and what
+still counts is folded into the packets above, each of which says what it replaces.
