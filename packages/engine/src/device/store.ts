@@ -28,6 +28,22 @@ export class GameDatabase extends Dexie {
   }
 }
 
+/** How long a device has to open its database before the game says it can't. */
+export const OPEN_WITHIN = 8000
+/**
+ * Opens the database. A browser can freeze a page for its back button, and one that's frozen while it's still making the database keeps
+ * every later page waiting on it for good. A frozen page is thrown away when something is said on a channel it listens to, so each page
+ * listens while it opens, and says so before it does.
+ */
+export async function openDatabase(db: GameDatabase, within = OPEN_WITHIN): Promise<void> {
+  const channel = typeof BroadcastChannel === 'undefined' ? undefined : new BroadcastChannel(`${db.name}:opening`)
+  let late: ReturnType<typeof setTimeout> | undefined
+  if (channel) { channel.onmessage = () => {}; channel.postMessage('opening') }
+  try {
+    await Promise.race([db.open(), new Promise<never>((_, no) => { late = setTimeout(() => no(new Error(`${db.name} didn’t open in ${within / 1000} seconds`)), within) })])
+  } finally { clearTimeout(late); channel?.close() }
+}
+
 export interface Store {
   load(): Promise<{ save: Save; synced?: Synced } | undefined>
   /** Writes only over the save it was made from. Another tab's newer one wins, and this throws `stale`. */

@@ -211,6 +211,16 @@ describe('the shell', () => {
     await settle(20)
     expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).played.map((p) => p.answers)).toEqual([{}, { 'battle:opening': 'won' }])
   })
+  it('leaves a lost fight for later at the title, and still in it', async () => {
+    const rpg: Extension = { id: 'rpg', battle: { load: async () => ({ default: ({ encounter, onDone }) => createElement('button', { onClick: () => onDone({ encounter, won: false, fought: ['mara'], barSpent: {}, moments: [] }) }, 'Strike') }) } }
+    const db = await open('farm', { files: await packed(hers('opening-1', [{ say: 'her', line: 'Behind me!' }, { battle: 'yard' }, { say: 'her', line: 'We won.' }])), extensions: [rpg] })
+    await start(); await press('Next'); await press('Strike')
+    await press('Come back to it later')
+    // The title, and not the day: Life's day goes straight back to a scene that's open.
+    expect(document.querySelector('.ue-title')).not.toBeNull()
+    expect(button('Continue')).toBeTruthy()
+    expect(((await openStore(db, 'me').load())!.save.state.story as StoryState).run?.scene).toBe('heroine/mara/opening-1')
+  })
   it('has the fight read before the scene gets to it, and keeps her on screen if it still isn’t ready', async () => {
     const reads: string[] = []
     let ready: () => void = () => {}

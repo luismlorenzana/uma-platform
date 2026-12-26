@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildPack, createRules, memoryFiles, SaveTrouble, story, tiersEarned, type CloudSave, type Module, type Piece, type StoryState } from '../index.js'
-import { apiCloud, apiFiles, createSession, deviceId, GameDatabase, GUEST, openContent, openStore, type Cloud, type PackChoice, type Session, type SessionOptions } from './index.js'
+import { apiCloud, apiFiles, createSession, deviceId, GameDatabase, GUEST, openContent, openDatabase, openStore, type Cloud, type PackChoice, type Session, type SessionOptions } from './index.js'
 
 const player = { name: 'Rook', pronouns: 'she' } as const
 const met = (source: Piece['source'], last: string): Piece<'scene'> => ({
@@ -50,6 +50,29 @@ function server() {
 }
 const day = (s: Session) => (s.view().save!.state.days as { day: number }).day
 const storyOf = (s: Session) => s.view().save!.state.story as StoryState
+
+describe('opening the device', () => {
+  afterEach(() => vi.unstubAllGlobals())
+  it('listens and says it’s there while it opens, so a page that was frozen half-way is thrown away and never keeps the next one waiting', async () => {
+    const said: string[] = []
+    vi.stubGlobal('BroadcastChannel', class {
+      onmessage: unknown = null
+      constructor(readonly name: string) { said.push(`on ${name}`) }
+      postMessage(what: string) { said.push(this.onmessage ? `says ${what}, and listens` : `says ${what}`) }
+      close() { said.push('off') }
+    })
+    const db = new GameDatabase('farm', `test-${made++}`)
+    await openDatabase(db)
+    expect(db.isOpen()).toBe(true)
+    expect(said.filter((s) => !s.includes('dexie'))).toEqual([`on ${db.name}:opening`, 'says opening, and listens', 'off'])
+  })
+  it('opens where there are no channels, and says so when it never opens', async () => {
+    vi.stubGlobal('BroadcastChannel', undefined)
+    const db = new GameDatabase('farm', `test-${made++}`)
+    await openDatabase(db); expect(db.isOpen()).toBe(true)
+    await expect(openDatabase({ name: 'uma-farm-v1', open: () => new Promise(() => {}) } as never, 20)).rejects.toThrow('uma-farm-v1 didn’t open in 0.02 seconds')
+  })
+})
 
 describe('a playthrough on one device', () => {
   it('starts, saves and opens again in the middle of a scene', async () => {

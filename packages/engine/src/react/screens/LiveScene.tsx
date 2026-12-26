@@ -79,7 +79,7 @@ export default function LiveScene() {
     <Presenter key={run.piece} reading={reading} at={run.at} title={scene.piece.data.title} heroine={run.heroine} words={words} mode="play" maySkip={everything || scene.maySkip()}
       onNext={() => settle(scene.next)} onSkip={() => settle(() => scene.skip(everything))} onBack={() => scene.back()} onAnswer={(o) => settle(() => scene.answer(o))}
       onLeave={() => go('')}
-      battle={(encounter, canLose) => <Fight encounter={encounter} canLose={canLose} heroine={run.heroine} onLeave={() => go('home')} onDone={(report) => settle(() => scene.fought(report))} />} />
+      battle={(encounter, canLose) => <Fight encounter={encounter} canLose={canLose} heroine={run.heroine} onLeave={() => go('')} onDone={(report) => settle(() => scene.fought(report))} />} />
   )
 }
 
