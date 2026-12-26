@@ -163,10 +163,16 @@ for (const [game, short] of Object.entries(GAMES)) {
     const { code, out, asked, web } = run(game, 'site.sh', { curl: cloud('{"authorizedDomains":["localhost","another.example.test"]}') })
     assert.equal(code, 0, out)
     for (const line of [...asked, ...web]) { assert.doesNotMatch(line, /\b(?:delete|DELETE|PUT|set-iam-policy|config set)\b/); for (const other of Object.keys(GAMES).filter((g) => g !== game)) assert.ok(!line.includes(`uma-${other}`), line) }
-    // The two ways in are two accounts: a pull request can't be the one that deploys.
-    const binds = asked.filter((l) => l.includes('workloadIdentityUser'))
-    assert.deepEqual(binds.map((l) => [/binding (\S+?)@/.exec(l)[1], /attribute\.door\/(\S+)/.exec(l)[1]]), [[`${short}-deploy`, `luismlorenzana/uma-${game}:main`], [`${short}-preview`, `luismlorenzana/uma-${game}:pull_request`]])
-    assert.match(asked.find((l) => l.includes('create-oidc')), new RegExp(`assertion\\.repository == 'luismlorenzana/uma-${game}' && `))
+    // Two ways in for two accounts. A grant holds for the whole pool, so nothing the deployer trusts may come out of the previews' way in.
+    const made = asked.filter((l) => l.includes('create-oidc')), binds = asked.filter((l) => l.includes('workloadIdentityUser')).map((l) => [/binding (\S+?)@/.exec(l)[1], /\/(attribute\.\w+)\/(\S+)/.exec(l).slice(1)])
+    assert.deepEqual(binds, [[`${short}-deploy`, ['attribute.repository', `luismlorenzana/uma-${game}`]], [`${short}-preview`, ['attribute.preview', `luismlorenzana/uma-${game}`]]])
+    assert.equal(made.length, 2)
+    assert.match(made[0], new RegExp(`create-oidc uma-${game} .*attribute\\.repository=.*--attribute-condition=assertion\\.repository == 'luismlorenzana/uma-${game}' && assertion\\.ref == 'refs/heads/main' `))
+    assert.match(made[1], new RegExp(`create-oidc uma-${game}-previews .*attribute\\.preview=.*--attribute-condition=assertion\\.repository == 'luismlorenzana/uma-${game}' && assertion\\.event_name == 'pull_request' `))
+    assert.doesNotMatch(made[1], /attribute\.(?:repository|ref)=/)
+    // What's there already is production's: it's never changed.
+    const there = run(game, 'site.sh', { has: true, curl: cloud('{"authorizedDomains":["localhost"]}') })
+    assert.equal(there.code, 0, there.out); assert.ok(!there.asked.some((l) => /create|update-oidc/.test(l)), there.asked.join('\n'))
     assert.ok(!asked.some((l) => l.includes(`${short}-preview@`) && /run\.admin|artifactregistry|storage/.test(l)))
     // Sign-in's domains are every app's, so this one's is added to them.
     assert.match(web.find((l) => l.includes('updateMask=authorizedDomains')), new RegExp(`\\["localhost","another\\.example\\.test","uma-${game}\\.web\\.app"\\]`))

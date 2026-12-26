@@ -19,7 +19,7 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
 | Script | What it does | Who runs it |
 |---|---|---|
 | [bootstrap.sh](bootstrap.sh) | Makes what's missing in the table above. It deletes nothing | On the owner's word only: it creates cloud pieces and changes grants |
-| [site.sh](site.sh) | Makes what's around the site: the site, the web app's sign-in, and GitHub's way in for the two accounts. It adds to the project's lists and never replaces them | On the owner's word only, after `bootstrap.sh` |
+| [site.sh](site.sh) | Makes what's around the site: the site, the web app's sign-in, and GitHub's two ways in: `main`'s for the deployer, and pull requests' for the previewer. What's there is left as it is | On the owner's word only, after `bootstrap.sh` |
 | [push-image.sh](push-image.sh) | Builds the API's image and pushes it | The workflows |
 | [deploy-api.sh](deploy-api.sh) | Puts an image on one channel, then checks that the right build answers and that strangers get a 401 | The workflows. `prod` is `live.yml`'s alone |
 | [deploy-web.sh](deploy-web.sh) | Puts the built game on a preview, on staging or live, with `/api` on that channel's service, then checks what answers | The workflows. `live` is `live.yml`'s alone |
@@ -41,7 +41,7 @@ take the game's name from [game.env](../apps/api/game.env), so they're the same 
   deployer and its way in from `main` have been there since the placeholder. After `bootstrap.sh`, set the variable, and the next time the
   API goes live first.
 - **Nothing deploys until `STAGING_ENABLED` is `true`** in the repository's variables. Without it the check is only a check. `site.sh` prints
-  that and the rest: `WIF_PROVIDER`, `DEPLOY_SA` and `PREVIEW_SA`. `ALLOWED_EMAIL` is there already.
+  that and the rest: `WIF_PROVIDER`, `DEPLOY_SA`, `PREVIEW_WIF_PROVIDER` and `PREVIEW_SA`. `ALLOWED_EMAIL` is there already.
 - **A staging or preview address can be opened by anybody who has it.** It holds the game and no story: every pack, picture and save is
   behind the API, which lets in the owner's account and nobody else. Without signing in it plays the invented scene.
 - **Staging goes quiet after a month with no merge,** and comes back with the next one.
