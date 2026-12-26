@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-kit
 
+## 1.6.0
+
+### Minor Changes
+
+- `checkPlaythrough` waits for a place to be there and walks up to her, where it could take the shortcut on the day's page before the place had
+  loaded. `openGame` is exported, for a check of a game's own.
+
 ## 1.5.0
 
 ### Minor Changes

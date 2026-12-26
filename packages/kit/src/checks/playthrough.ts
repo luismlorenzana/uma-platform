@@ -230,9 +230,9 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   const uncounted = async <T,>(work: () => Promise<T>): Promise<T> => { counting = false; try { return await work() } finally { counting = true; last = Date.now() } }
 
   const day = () => raw.eval<number>(DAY).catch(() => 0)
-  /** Presses the first of these that's there. Says false when none is. */
+  /** Presses the first of these that's there. Says false when none is, and while a place is still being built: you'd wait and walk. */
   const onward = async (ways: readonly string[]) => {
-    const next = await raw.eval<string | null>(`document.querySelector('.ue-wait') ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some(${OPEN})) ?? null`)
+    const next = await raw.eval<string | null>(`document.querySelector('.ue-wait, [data-place]:not([data-ready])') ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some(${OPEN})) ?? null`)
     if (!next) { await sleep(120); return false }
     // You may be walking up to her, and there. What was the way on a moment ago is under her visit now, so it's asked again.
     if (!await press(next, at(next), 700)) return false
