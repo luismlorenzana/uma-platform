@@ -1,0 +1,49 @@
+/// <reference types="node" />
+// What the playthrough says when something's wrong. A whole game that's right is played by the template's own test
+// (tools/game-template), in all its parts, with a fight.
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterAll, describe, expect, it } from 'vitest'
+import { findChrome } from './chrome.js'
+import { checkPlaythrough, judge, sayPlayed, type BarId } from './playthrough.js'
+
+const met = (all: Partial<Record<BarId, number>>) => new Map(Object.entries(all) as [BarId, number][])
+describe('the first ten minutes', () => {
+  it('are kept, or they fail', () => {
+    expect(judge(met({ scene: 1.2, fight: 4.8, her: 6, calendar: 14 })).faults).toEqual([])
+    expect(judge(met({ scene: 2.4, her: 6 })).faults).toEqual([
+      'too late: a scene with a face, a place and a choice that’s answered, at minute 2.4 and not by 2',
+      'never came: a fight won that could have been lost, by minute 5',
+      'never came: the calendar open, and something to do with her today, by minute 20',
+    ])
+  })
+  it('can wait for a packet, and only until they’re met', () => {
+    const waiting = { fight: 'a-game#1' }
+    expect(judge(met({ scene: 1, her: 6, calendar: 14 }), waiting)).toMatchObject({ faults: [], bars: [{ minute: 1 }, { notYet: 'a-game#1' }, { minute: 6 }, { minute: 14 }] })
+    expect(judge(met({ scene: 1, fight: 4, her: 6, calendar: 14 }), waiting).faults).toEqual(['fight is met now, at minute 4, so take it out of `notYet`'])
+  })
+})
+
+const made: string[] = []
+afterAll(() => { for (const folder of made) rmSync(folder, { recursive: true, force: true }) })
+const folder = () => { const f = mkdtempSync(join(tmpdir(), 'uma-play-test-')); made.push(f); return f }
+const title = (more = '') => `<!doctype html><meta charset="utf-8"><style>button{height:48px}</style><div class="ue-root"><nav class="ue-title"><h1>A game</h1><button>New game</button></nav>${more}</div>`
+
+describe.skipIf(!findChrome() && !process.env.CI)('a game that can’t be played', { timeout: 60_000 }, () => {
+  it('says what a thumb couldn’t reach, and still leaves the atlas its run', async () => {
+    const dist = folder(), record = join(folder(), 'run')
+    writeFileSync(join(dist, 'index.html'), title('<div style="position:fixed;inset:0;background:#0008"></div>'))
+    const played = await checkPlaythrough({ dist, record })
+    expect(played.faults[0]).toMatch(/^A button that says .*New game.* is there, but a thumb can’t reach it, at minute 0/)
+    expect(played.routes.map(({ id, did }) => [id, did])).toEqual([['title', false]])
+    expect(sayPlayed(played).at(-1)).toMatch(/^Play: 1 screens, \d+ words, 0 minutes for a person, 5 faults$/)
+    expect(JSON.parse(readFileSync(join(record, 'run.json'), 'utf8'))).toMatchObject({ schema: 1, bars: [{ id: 'scene' }, { id: 'fight' }, { id: 'her' }, { id: 'calendar' }] })
+    expect(existsSync(join(record, 'title.webp'))).toBe(true)
+  })
+  it('says what broke', async () => {
+    const dist = folder()
+    writeFileSync(join(dist, 'index.html'), title().replace('<button>New game</button>', '<button onclick="throw new Error(\'No pack\')">New game</button>'))
+    expect((await checkPlaythrough({ dist })).faults.join('\n')).toMatch(/input never came.*It broke: Error: No pack/s)
+  })
+})

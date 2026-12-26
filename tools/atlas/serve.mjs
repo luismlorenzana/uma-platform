@@ -1,17 +1,16 @@
-// The atlas on this machine: the pages from docs/atlas/site, and the pictures from the git-ignored content/atlas.
+// The atlas on this machine: the pages from docs/atlas/site, and the pictures from the git-ignored .cache/atlas.
 //   node tools/atlas/serve.mjs [port]      http://127.0.0.1:4402
-// It answers on this machine only. Of the local folder it serves finished pictures and nothing else: never a save,
-// a browser profile or anything a run left in `work`.
+// It answers on this machine only, and of the local folder it serves pictures and nothing else.
 import { createServer } from 'node:http'
 import { createReadStream, realpathSync, statSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { docsServer } from '../../scripts/docs/serve.mjs'
-import { CONTENT } from './lib/servers.mjs'
+import { PICTURES } from './run.mjs'
 
-const PICTURE = /^\/captures\/(farm|quest|cyberpunk)\/([a-z0-9-]+(?:\.small)?\.webp)$/
+const PICTURE = /^\/captures\/(farm|quest|cyberpunk|skeleton)\/([a-z0-9-]+\.webp)$/
 
-export function atlasServer({ site = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/atlas/site'), content = CONTENT } = {}) {
+export function atlasServer({ site = resolve(dirname(fileURLToPath(import.meta.url)), '../../docs/atlas/site'), content = PICTURES } = {}) {
   const pages = docsServer(site)
   return createServer((req, res) => {
     const path = req.url.split('?')[0]

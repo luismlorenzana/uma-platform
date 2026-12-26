@@ -1,234 +1,212 @@
-// The grader. Builds the atlas's pages from its registers (docs/atlas/*.json) and its last runs (docs/atlas/runs/*.json).
+// The grader. Works out each route's grade from the game's last run, and builds the atlas's pages.
 //   node tools/atlas/build.mjs
-// A game has a page once it has a register, docs/atlas/<game>.json. `problems` holds every grade to its evidence.
-// The Markdown in docs/atlas reads well on its own. The HTML in docs/atlas/site is the same text with each screen's
-// picture, which only exists on the machine that made it. Edit the registers, never the built files.
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+// docs/atlas/routes.json is the one list of routes. docs/atlas/runs/<game>.json is what `run.mjs` saw. A game's own file,
+// docs/atlas/<game>.json, holds only what a run can't know: which test proves the rules, and the owner's yes.
+// The Markdown in docs/atlas reads well on its own. The HTML in docs/atlas/site is the same with each screen's picture, which only
+// exists on the machine that made it. Never edit a built file.
+import { existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { page } from '../../scripts/docs/render.mjs'
 
 export const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 export const dir = join(root, 'docs/atlas')
-export const GAMES = ['farm', 'quest', 'cyberpunk']
-export const AREAS = { story: 'Story', relationships: 'Relationships', calendar: 'Calendar', rpg: 'Battles and growth', world: 'World', economy: 'Economy', ui: 'Screens and menus', saves: 'Saves', art: 'Art', audio: 'Sound', onboarding: 'Teaching' }
-export const GRADES = ['Missing', 'Rules only', 'On screen', 'Playable', 'Full', 'Polished']
-export const SIZES = ['None', 'Small', 'Medium', 'Big']
-const LOOKS = { web: 'Web form', mixed: 'Halfway', game: 'Game screen' }
-const TITLES = { farm: 'Uma Farm', quest: 'Uma Quest', cyberpunk: 'Uma Cyberpunk' }
-/** The roadmap's first ten minutes: by which minute, the player has what. */
-export const MINUTES = [[2, 'Played a full-screen scene with a face, a place and a choice that got its own answer'], [5, "Won a fight they could have lost, against a foe they can see, using the game's own trick"], [8, 'Met a Heroine and seen her page'], [10, 'Never met a word nobody explained'], [20, 'Finished her chapter, with the calendar open and something to do with her today']]
+/** The three games, and the skeleton they all start from: what a game has before its own work. */
+export const TITLES = { farm: 'Uma Farm', quest: 'Uma Quest', cyberpunk: 'Uma Cyberpunk', skeleton: 'The skeleton' }
+export const GRADES = [
+  ['Missing', 'Nothing a player can reach, and no rule that’s tested'],
+  ['Rules', 'The logic is there: the test that’s named passes'],
+  ['On screen', 'The run got there from the title'],
+  ['Playable', 'The run did what it’s for, and it was all still there once the app had been closed'],
+  ['Full', 'It covers every Heroine, place or foe it should'],
+  ['Polished', 'The owner says so'],
+]
+/** The roadmap's first ten minutes, as the playthrough in uma-kit measures them. */
+export const MINUTES = [
+  ['scene', 2, 'A full-screen scene with a face, a place and a choice that’s answered'],
+  ['fight', 5, 'A fight won that could have been lost'],
+  ['her', 8, 'A Heroine met, and her page seen'],
+  ['calendar', 20, 'The calendar open, and something to do with her today'],
+]
+const minute = (id) => MINUTES.find(([m]) => m === id)[2]
 
-const read = (path, none) => existsSync(join(dir, path)) ? JSON.parse(readFileSync(join(dir, path), 'utf8')) : none
-/** The registers there are: `games` holds only the games that have one. */
+const read = (path, none) => (existsSync(join(dir, path)) ? JSON.parse(readFileSync(join(dir, path), 'utf8')) : none)
 export const load = () => ({
-  gaps: read('gaps.json', { gaps: [] }),
-  games: Object.fromEntries(GAMES.map((g) => [g, read(`${g}.json`)]).filter(([, register]) => register)
-    .map(([g, register]) => [g, { ...register, run: read(`runs/${g}.json`, { screens: [], checks: [], failed: [], load: {} }) }])),
+  ...read('routes.json'),
+  games: Object.fromEntries(Object.keys(TITLES).map((g) => [g, { ...read(`${g}.json`, {}), run: read(`runs/${g}.json`) }])),
 })
-const graded = ({ games }) => GAMES.filter((g) => games[g])
+const ranOf = (data) => Object.keys(TITLES).filter((g) => data.games[g]?.run)
 
-/** What's wrong with the registers: a grade without its evidence, a screen without a verdict, a gap that points nowhere. */
+/** How much of what it should cover is there, or nothing when there's nothing to count. */
+export function covered({ canon }, route, run) {
+  if (!route.count || !run) return undefined
+  const { of, by, what } = route.count, need = canon[of] ?? run.counts?.[of] ?? 0
+  const have = by === 'run' ? run.routes.find(({ id }) => id === route.id)?.have : run.counts?.[what]
+  return { have: have ?? 0, need, of, standIns: (by === 'pack' && run.counts?.standIns?.[what]) || 0 }
+}
+/** The grade, and what keeps it from the next one. It comes from the run and nothing else, except the owner's yes. */
+export function grade(data, route, { run, owner } = {}) {
+  const at = run?.routes.find(({ id }) => id === route.id), test = run?.tests?.[route.id], count = covered(data, route, run)
+  if (!at) return test?.passed ? { grade: 1, next: 'No screen reaches it yet' } : { grade: 0, next: test ? 'Its test fails' : 'Nothing yet' }
+  if (!at.did) return { grade: 2, next: 'The run got there and didn’t play it through' }
+  if (!at.kept) return { grade: 2, next: at.kept === false ? 'It isn’t the same once the app has been closed' : 'Nothing looked at it again after the app was closed' }
+  if (count && !(count.need > 0 && count.have >= count.need)) return { grade: 3, next: `${count.have} of ${count.need || 'an unknown number of'} ${count.of}${count.standIns ? `, with a stand-in for ${count.standIns}` : ''}` }
+  if (owner?.[route.id]) return { grade: 5, next: '' }
+  return { grade: count ? 4 : 3, next: 'The owner’s yes' }
+}
+export const graded = (data, g) => data.routes.map((route) => ({ ...route, ...grade(data, route, data.games[g]) }))
+/** Why this game can't launch yet, as far as a run can say. */
+export const before = (data, g) => [
+  ...data.games[g].run.bars.flatMap((b) => (b.minute === undefined ? [[`By minute ${b.by}: ${minute(b.id)}`, 'It never came', b.notYet]] : b.minute > b.by ? [[`By minute ${b.by}: ${minute(b.id)}`, `It came at minute ${b.minute}`]] : [])),
+  ...graded(data, g).filter((r) => r.grade < 3).map((r) => [r.name, r.next, r.packets?.[g]]),
+]
+
+/** What's wrong with the atlas's own files. A run is public, so it holds ids and numbers, never a word off a screen. */
 export function problems(data) {
-  const bad = [], known = new Set()
-  for (const g of graded(data)) {
-    const { features, screens, run } = data.games[g], walked = new Set(run.screens.map((s) => s.id)), seen = new Set()
-    const say = (f, what) => bad.push(`${g} ${f.id}: ${what}`)
-    for (const f of features) {
-      known.add(f.id)
-      if (seen.has(f.id)) say(f, 'two features share this id')
-      seen.add(f.id)
-      if (!AREAS[f.area]) say(f, `unknown area ${f.area}`)
-      if (!(Number.isInteger(f.grade) && f.grade >= 0 && f.grade <= 5 && f.gap >= 0 && f.gap <= 3)) say(f, 'grade or gap out of range')
-      for (const id of f.screens) if (!walked.has(id)) say(f, `no run has reached "${id}"`)
-      if (f.grade === 1 && !f.test && !f.screens.length) say(f, 'grade 1 needs a test that passes')
-      if (f.grade >= 2 && !f.screens.length) say(f, `grade ${f.grade} needs a screen`)
-      if (f.grade >= 4 && !f.count) say(f, `grade ${f.grade} needs a count`)
-    }
-    for (const id of walked) if (!screens[id]) bad.push(`${g}: the screen "${id}" has no verdict`)
-    for (const id of Object.keys(screens)) if (!walked.has(id)) bad.push(`${g}: a verdict on "${id}", which no run reached`)
+  const bad = [], ids = new Set(data.routes.map(({ id }) => id))
+  if (ids.size !== data.routes.length) bad.push('two routes share an id')
+  for (const route of data.routes) {
+    if (!data.areas[route.area]) bad.push(`${route.id}: there's no area "${route.area}"`)
+    for (const [game, packet] of Object.entries(route.packets ?? {})) if (!TITLES[game] || !/^uma-[a-z]+#\d+$/.test(packet)) bad.push(`${route.id}: "${packet}" isn't a packet of a game`)
   }
-  for (const gap of data.gaps.gaps) for (const id of gap.features) if (!known.has(id)) bad.push(`the gap "${gap.title}" points at ${id}, which isn't a feature`)
+  for (const [g, { run, tests = {}, owner = {} }] of Object.entries(data.games)) {
+    for (const id of new Set([...Object.keys(tests), ...Object.keys(owner), ...(run?.routes ?? []).map((r) => r.id)])) if (!ids.has(id)) bad.push(`${g}: there's no route "${id}"`)
+    for (const [id, on] of Object.entries(owner)) {
+      if (!/^\d{4}-\d\d-\d\d$/.test(on)) bad.push(`${g} ${id}: the owner's yes needs its day`)
+      if (ids.has(id) && grade(data, data.routes.find((r) => r.id === id), { run }).next !== 'The owner’s yes') bad.push(`${g} ${id}: the owner's yes comes last, once it's full`)
+    }
+    for (const fault of run?.faults ?? []) if (/[“”"·]|On the screen|https?:/.test(fault) || fault.length > 160) bad.push(`${g}: a fault quotes the screen`)
+  }
   return bad
 }
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ')
 const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.map(cell).join(' | ')} |`)].join('\n')
-const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const cls = (g) => (g === 'cyberpunk' ? 'cyber' : g)
-const day = (run) => run.at ? Number(run.at.slice(8, 10)) + ' ' + ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][Number(run.at.slice(5, 7)) - 1] + ' ' + run.at.slice(0, 4) : ''
-const looks = (g) => Object.values(g.screens).reduce((n, [kind]) => ({ ...n, [kind]: (n[kind] ?? 0) + 1 }), { web: 0, mixed: 0, game: 0 })
-const featureOf = (g, id) => g.features.find((f) => f.screens.includes(id))
-const gradeCell = (html, n) => n === undefined ? (html ? '<span class="g none">–</span>' : '–') : html ? `<span class="g g${n}" title="${GRADES[n]}">${n}</span>` : `**${n}**`
-
-/** The graded games side by side: every feature id any of them has, with its grade. */
-export function grid(data, html) {
-  const ids = [], { games } = data, all = graded(data)
-  for (const g of all) for (const f of games[g].features) if (!ids.some((x) => x.id === f.id)) ids.push(f)
-  const NAME = { title: 'Title and start', chapters: 'The story chapters', opening: 'The opening', 'her-opening': 'Her opening', hub: 'The hub', places: 'Places and people in them', road: 'Travel', calendar: 'The calendar', 'battle-rules': 'Battle rules', married: 'After the ending', 'bar-perks': 'The romance bar and perks' }
-  const rows = Object.keys(AREAS).flatMap((area) => ids.filter((f) => f.area === area).map((f) => [AREAS[area], (NAME[f.id] ?? f.name), ...all.map((g) => {
-    const own = games[g].features.find((x) => x.id === f.id)
-    return own && html ? `<a href="${g}.html#f-${own.id}">${gradeCell(true, own.grade)}</a>` : gradeCell(html, own?.grade) })]))
-  return table(['Area', 'Feature', ...all.map((g) => TITLES[g])], rows)
-}
-
-const intro = (data) => {
-  const count = graded(data).map((g) => looks(data.games[g])), all = count.reduce((n, c) => n + c.web + c.mixed + c.game, 0), web = count.reduce((n, c) => n + c.web, 0), game = count.reduce((n, c) => n + c.game, 0)
-  return `${web} of the ${all} screens look like a web form, and ${game} look like a game.`
-}
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const day = (run) => `${Number(run.at.slice(8, 10))} ${MONTHS[Number(run.at.slice(5, 7)) - 1]} ${run.at.slice(0, 4)}`
+const mark = (html, n) => (html ? `<span class="g g${n}" title="${GRADES[n][0]}">${n}</span>` : `**${n}**`)
+const packet = (id) => (id ? `[${id.replace('luismlorenzana/', '')}](https://github.com/luismlorenzana/${id.replace('luismlorenzana/', '').replace('#', '/issues/')})` : '')
+const PACKS = { invented: 'the invented scene', real: 'its real packs' }
+const GITHUB = 'https://github.com/luismlorenzana/uma-platform/blob/main'
+const when = (b) => (b.minute === undefined ? `Not yet${b.notYet ? `: ${packet(b.notYet)}` : ''}` : b.minute > b.by ? `**Late:** minute ${b.minute}` : `Minute ${b.minute}`)
 
 export function indexPage(data, html) {
-  const { gaps, games } = data, all = graded(data)
-  const link = (g) => `[${TITLES[g]}](${g}.md)`
-  const which = (s) => s === 'all' ? 'All three' : s.split(', ').map((g) => TITLES[g].replace('Uma ', '')).join(', ')
-  const roadmap = `${html ? 'https://github.com/luismlorenzana/uma-platform/blob/main/docs' : '..'}/ecosystem/roadmap.md`
-  const status = all.length
-    ? `**Status: ${all.map((g) => `${TITLES[g]}, ${day(games[g].run) || 'not run yet'}`).join('; ')}.** Taken from playing each game at phone size, from the title, with a new save.`
-    : '**Status: no game is graded yet.** Each game gets its register and its first run once it can be played from its title.'
-  const sections = all.length ? `
-## Every feature, side by side
-
-${all.length ? intro(data) : ''}
-
-${grid(data, html)}
-
-## The first ten minutes, game by game
-
-${table(['By minute', 'The player has', ...all.map((g) => TITLES[g])], MINUTES.map(([n, what]) => [String(n), what, ...all.map((g) => { const own = games[g].minutes.find(([m]) => m === n); return own ? (own[1] ? '**Yes.** ' : '**No.** ') + own[2] : '–' })]))}
-
-## Each game
-
-${table(['Game', 'In one line', 'Screens', 'Web form', 'Halfway', 'Game screen'], all.map((g) => { const n = looks(games[g]); return [link(g), games[g].verdict, String(n.web + n.mixed + n.game), String(n.web), String(n.mixed), String(n.game)] }))}
-${gaps.gaps.length ? `
-## The ranked gaps
-
-Ranked by how soon a player meets it, how much it hurts, and how many games share it.
-
-${table(['', 'Gap', 'Games', 'What it is like now', 'Done when', 'Whose'], gaps.gaps.map((g, i) => [String(i + 1), `**${g.title}**`, which(g.games), g.now, g.done, g.who]))}
-` : ''}` : ''
+  const ran = ranOf(data), waiting = ['farm', 'quest', 'cyberpunk'].filter((g) => !ran.includes(g)), rows = Object.fromEntries(ran.map((g) => [g, graded(data, g)]))
+  const docs = html ? `${GITHUB}/docs` : '..', repo = html ? GITHUB : '../..'
   return `# The atlas · what each game really has
 
-> ${status} A grade of 2 or more is seen in play; 0 and 1 come from the code and its tests. None comes from a plan or a
-> pull request. Pictures come from the machine that made the run and are never in git: open the launch configuration
-> \`atlas\`, at http://127.0.0.1:4402.
-
+> **${ran.length ? `Last runs: ${ran.map((g) => `${TITLES[g]}, ${day(data.games[g].run)}, with ${PACKS[data.games[g].run.packs]}`).join('; ')}.` : 'Nothing has been run yet.'}** Every
+> grade is worked out from a run: the game's own playthrough, from its title with a new save, at a phone's size. None comes from
+> a plan or a pull request.
+${waiting.length ? `\n**Not run yet:** ${waiting.map((g) => TITLES[g]).join(', ')}. A game can be run once it has \`apps/web/scripts/check-play.mjs\`, which comes with [the skeleton](${repo}/templates/game/README.md).\n` : ''}
 ## The grades
 
-${table(['Grade', 'Means', 'Needs'], GRADES.map((g, n) => [html ? `<span class="g g${n}">${n}</span> ${g}` : `**${n}** · ${g}`, ['Nothing in the code, or nothing a player can reach', 'The logic exists', 'A player can reach it from the title', 'It works from start to finish and survives a reload', 'Every Heroine, place or foe it should cover', 'Feels like a finished game'][n], ['Nothing', 'A test that passes', 'A capture, and the steps to get there', 'A recorded run', 'The count, against the canon', "The owner's yes"][n]]))}
+${table(['Grade', 'Means', 'Needs'], GRADES.map(([name, needs], n) => [mark(html, n), name, needs]))}
 
-A grade says how complete a thing is, not how good it looks. A battle can be 3, playable, and still be cards on a page. A
-game launches when it meets [the bar](${roadmap}#the-bar-for-launch).
+Where there's nothing to count, such as Settings, 3 is as far as a run can say. A story counts once it's hers and accepted: a
+stand-in is named beside it and never counted. A game launches when it meets [the bar](${docs}/ecosystem/roadmap.md#the-bar-for-launch).
+${ran.length ? `
+## Every route, side by side
+
+${table(['', 'Route', ...ran.map((g) => TITLES[g])], data.routes.map((route, i) => [data.routes[i - 1]?.area === route.area ? '' : `**${data.areas[route.area]}**`, route.name, ...ran.map((g) => (html ? `<a href="${g}.html#r-${route.id}">${mark(true, rows[g][i].grade)}</a>` : mark(false, rows[g][i].grade)))]))}
 
 ## The first ten minutes
 
-Every game is held to [this](${roadmap}#the-first-ten-minutes), from the title, with a new save:
+Every game is held to [this](${docs}/ecosystem/roadmap.md#the-first-ten-minutes), from the title, with a new save. The minutes are a
+person's: every word once at 200 a minute, and a moment for each press. Where the game itself takes longer, its time counts.
 
-${table(['By minute', 'The player has'], MINUTES.map(([n, what]) => [String(n), what]))}
-${sections}
+${table(['By minute', 'The player has', ...ran.map((g) => TITLES[g])], MINUTES.map(([id, by, what]) => [String(by), what, ...ran.map((g) => when(data.games[g].run.bars.find((b) => b.id === id)))]))}
+
+The fifth, that nobody ever meets a word that wasn't explained, is the words check's in each game's \`lint\` ([the rules](${docs}/ux.md)).
+
+## Each game
+
+${table(['Game', 'Routes at 3 or more', 'Words in the run', 'A person’s minutes', 'Between it and launch'], ran.map((g) => [`[${TITLES[g]}](${g}.md)`, `${rows[g].filter((r) => r.grade >= 3).length} of ${rows[g].length}`, data.games[g].run.words, data.games[g].run.minutes, g === 'skeleton' ? 'It isn’t a game' : `${before(data, g).length} things`]))}
+` : ''}
 ## Running it
 
-${table(['Want', 'Run in uma-platform'], [['Capture a walkthrough at phone size', '`node tools/atlas/capture.mjs farm --walk ./route.mjs`'], ['Play one by hand from the terminal', '`node tools/atlas/play.mjs open farm`'], ['Rebuild these pages', '`node tools/atlas/build.mjs`'], ['Read them with pictures', '`node tools/atlas/serve.mjs`, or the launch configuration `atlas`']])}
+${table(['Want', 'Run in uma-platform'], [
+    ['Play a game and grade it', '`node tools/atlas/run.mjs farm`, with its repo beside this one'],
+    ['The same, with its real packs', '`pnpm pack:build farm --out .cache/packs/farm`, then add `--packs tools/packs/.cache/packs/farm`'],
+    ['Grade the skeleton', `Apply [the template](${repo}/templates/game/README.md) to an empty folder and install it, then \`node tools/atlas/run.mjs skeleton --in <folder>\``],
+    ['Rebuild these pages', '`node tools/atlas/build.mjs`'],
+    ['See them with each screen’s picture', 'The launch configuration `atlas`, at http://127.0.0.1:4402. Pictures stay on the machine that made the run'],
+  ])}
 
-The local module exports a \`walk\` function that receives the page controls and capture helpers.
-
-A run uses its own ports (6101 to 6123), save and browser profile, and changes no game. It records what broke in
-\`docs/atlas/runs/\`. The grades and notes are written by hand in \`docs/atlas/<game>.json\`: a run shows whether they still
-hold, and the tests refuse a grade without its evidence.
+The run is the game's own \`check-play.mjs\`, the one its CI runs on every pull request, so the two can't disagree. A game adds its
+screens there: \`page.at('hub')\` when it gets to one, and \`page.did('hub')\` once it did what the screen's for. The routes are in
+\`docs/atlas/routes.json\`. A game's own file here, \`docs/atlas/<game>.json\`, holds what a run can't know: the test that proves a
+route's rules (\`{ "tests": { "fight": { "in": "packages/rules", "file": "battle/battle.test.ts" } } }\`), and the owner's yes
+(\`{ "owner": { "title": "2027-01-31" } }\`).
 `
 }
 
 export function gamePage(data, g, html) {
-  const game = { title: TITLES[g], ...data.games[g] }, { run } = game, n = looks(game)
-  const byId = new Map(run.screens.map((s) => [s.id, s]))
-  const name = (id) => byId.get(id)?.name ?? id
-  const proof = (f) => [f.count, f.screens.length && f.screens.map((id) => html ? `<a href="#s-${id}">${esc(name(id))}</a>` : name(id)).join(', '), f.test && `Test: ${f.test}`].filter(Boolean).join('. ')
-  const facts = (s) => [`${(s.ms / 1000).toFixed(1)} s to reach`, `${s.controls} controls${s.offScreen ? `, ${s.offScreen} off the screen` : ''}`, s.pages > 1.05 && `${s.pages} screens tall`, s.offScreenSmall > s.offScreen && `${s.offScreenSmall} off a smaller phone`, s.trouble.length && `${s.trouble.length} failed request${s.trouble.length > 1 ? 's' : ''}`, s.leaks.length && 'internal ids showing'].filter(Boolean).join(' · ')
-  const card = (s, i) => {
-    const [kind, note] = game.screens[s.id] ?? ['web', ''], f = featureOf(game, s.id)
-    return `<figure class="shot" id="s-${s.id}"><a class="pic" href="/captures/${g}/${s.id}.webp" target="_blank" rel="noopener"><img loading="lazy" width="844" height="390" src="/captures/${g}/${s.id}.webp" data-id="${s.id}" alt="${esc(s.name)}" onerror="this.closest('figure').classList.add('missing')"></a><p class="nopic">No picture on this machine. Capture this screen with a current local Atlas route.</p><figcaption><div class="sh"><span class="num">${i + 1}</span><strong>${esc(s.name)}</strong>${f ? `<a href="#f-${f.id}">${gradeCell(true, f.grade)}</a>` : ''}<span class="look ${kind}">${LOOKS[kind]}</span>${s.note === 'prepared' ? '<span class="look prep">Prepared save</span>' : ''}</div><p>${esc(note)}</p><small>${esc(facts(s))}</small></figcaption></figure>`
-  }
-  const screens = html
-    ? `<div class="bar" role="group" aria-label="Phone size"><button type="button" class="on" data-size="">iPhone, 844 × 390</button><button type="button" data-size=".small">Smaller phone, 667 × 375</button></div>\n\n<div class="shots">${run.screens.map(card).join('')}</div>\n\n<script>document.querySelectorAll('.bar button').forEach((b) => b.addEventListener('click', () => { document.querySelectorAll('.bar button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.shot img').forEach((i) => { const src = '/captures/${g}/' + i.dataset.id + b.dataset.size + '.webp'; i.src = src; i.closest('a').href = src }); document.querySelector('.shots').classList.toggle('small', !!b.dataset.size) }))</script>`
-    : table(['', 'Screen', 'Grade', 'Looks like', 'What we saw'], run.screens.map((s, i) => { const [kind, note] = game.screens[s.id] ?? ['web', '']; return [String(i + 1), s.name + (s.note === 'prepared' ? ' (prepared save)' : ''), String(featureOf(game, s.id)?.grade ?? '–'), LOOKS[kind], note] }))
-  const tally = GRADES.map((_, i) => game.features.filter((f) => f.grade === i).length)
-  const big = game.features.filter((f) => f.gap === 3)
-  return `# ${game.title}
+  const { run } = data.games[g], all = graded(data, g), seen = new Map(run.routes.map((r) => [r.id, r])), left = g === 'skeleton' ? [] : before(data, g), docs = html ? `${GITHUB}/docs` : '..'
+  const facts = (r) => `Minute ${r.minute}, ${r.controls} things to press, ${r.words} words, ${r.painted}% picture`
+  const shot = (r) => `<figure class="shot"><a class="pic" href="/captures/${g}/${r.id}.webp" target="_blank" rel="noopener"><img loading="lazy" width="844" height="390" src="/captures/${g}/${r.id}.webp" alt="${r.name}"></a><p class="nopic">The picture is on the machine that made this run.</p><figcaption><div class="sh">${mark(true, r.grade)}<b>${r.name}</b></div><small>${facts(seen.get(r.id))}</small></figcaption></figure>`
+  return `# ${TITLES[g]}
 
-> ${game.verdict}
+> ${g === 'skeleton' ? 'What a new game has before any work of its own: the title, the scene, her page and the days. The rest is each game’s to build.' : `${all.filter((r) => r.grade >= 3).length} of its ${all.length} routes can be played.`} Run on ${day(run)}, with ${PACKS[run.packs]}.
 
 ## At a glance
 
-${table(['Grade', ...GRADES.map((x, i) => `${i} · ${x}`)], [['Features', ...tally.map(String)]])}
+${table(['Grade', ...GRADES.map(([name], n) => `${n} · ${name}`)], [['Routes', ...GRADES.map((_, n) => String(all.filter((r) => r.grade === n).length))]])}
 
-${table(['What', 'Measured'], [
-    ['Screens walked', `${run.screens.length} in ${run.seconds} seconds, from the title${run.failed.length ? `; ${run.failed.length} not reached` : '; none missed'}`],
-    ['How they look', `${n.web} web form, ${n.mixed} halfway, ${n.game} game screen`],
-    ['Taller than the phone', `${run.screens.filter((s) => s.pages > 1.05).length} of ${run.screens.length}`],
-    ['No picture at all', `${run.screens.filter((s) => !s.pictures && !s.stage).length} of ${run.screens.length}`],
-    ['Title, first load', `${(run.load.title / 1000).toFixed(1)} seconds, on the developer server. A deployed site will differ`],
-    ['After closing the app', run.checks.map((c) => `${c.what.replace(/^After closing the app, /, '').replace(/^./, (x) => x.toUpperCase())}: ${c.ok ? 'yes' : '**no**'}`).join('. ') || 'Not checked'],
-    ['Failed requests', `${run.screens.reduce((t, s) => t + s.trouble.filter((x) => x.kind === 'request').length, 0)}`],
-    ['Errors in the game', `${run.screens.reduce((t, s) => t + s.trouble.filter((x) => x.kind !== 'request').length, 0)}`],
-    ['Build', `\`${run.commit}\`, ${day(run)}`]])}
-${game.prepared ? `\n**A prepared save.** ${game.prepared}\n` : ''}
 ## The first ten minutes
 
-${table(['By minute', 'There?', 'What happens'], game.minutes.map(([m, ok, what]) => [String(m), ok ? '**Yes**' : 'No', what]))}
+${table(['By minute', 'The player has', 'In this run'], run.bars.map((b) => [String(b.by), minute(b.id), when(b)]))}
+${run.faults.length ? `\n**What the run found wrong**\n\n${run.faults.map((f) => `- ${f}`).join('\n')}\n` : ''}${html ? `
+## The screens, in the order the run met them
 
-## The biggest gaps here
+<div class="shots">
+${run.routes.map((r) => shot(all.find((x) => x.id === r.id))).join('\n')}
+</div>
+` : ''}
+## Every route
 
-${big.map((f) => `- **${f.name}.** ${f.missing}`).join('\n') || 'None.'}
+${Object.entries(data.areas).map(([area, name]) => `### ${name}\n\n${table(['Route', 'Grade', 'It should be', 'What’s next', 'Comes with', 'In the run'], all.filter((r) => r.area === area).map((r) => [html ? `<span id="r-${r.id}">${r.name}</span>` : r.name, mark(html, r.grade), r.should, r.next, packet(r.packets?.[g]), seen.has(r.id) ? facts(seen.get(r.id)) : '']))}`).join('\n\n')}
+${g === 'skeleton' ? '' : `
+## Between it and launch
 
-## Every screen, in the order you meet them
-
-${html ? 'Press a picture to open it. The number is the grade of the feature it belongs to.' : 'The pictures are on the owner\'s Mac, in the `atlas` launch configuration.'}
-
-${screens}
-
-## Every feature
-
-${Object.entries(AREAS).map(([area, label]) => {
-    const rows = game.features.filter((f) => f.area === area)
-    if (!rows.length) return ''
-    return `### ${label}\n\n${table(['Feature', 'Grade', 'Gap', 'It should be', 'What is there', 'What is missing', 'Evidence'], rows.map((f) => [html ? `<span id="f-${f.id}">${esc(f.name)}</span>` : f.name, html ? `${gradeCell(true, f.grade)} ${GRADES[f.grade]}` : `${f.grade} · ${GRADES[f.grade]}`, SIZES[f.gap], f.should, f.now, f.missing, proof(f)]))}`
-  }).filter(Boolean).join('\n\n')}
-`
+${left.length ? table(['What', 'Now', 'Comes with'], left.map(([what, now, who]) => [what, now, packet(who)])) : `Nothing that a run can see. The rest of [the bar](${docs}/ecosystem/roadmap.md#the-bar-for-launch) is the owner’s.`}
+`}`
 }
 
 const CSS = `
 /* The atlas */
 .g { display: inline-block; min-width: 24px; text-align: center; padding: 1px 7px; border-radius: 7px; font-weight: 800; font-size: 13px; color: #1e2230; }
-.g0 { background: #fff; box-shadow: inset 0 0 0 1.5px #c3c8d6; } .g1 { background: #e4e9f8; } .g2 { background: #c3cff2; } .g3 { background: #97abe8; } .g4 { background: #4560bb; color: #fff; } .g5 { background: #22357c; color: #fff; }
-.g.none { color: #8a90a2; font-weight: 400; }
-td a:hover .g, .sh a:hover .g { outline: 2px solid #1e2230; } td a { text-decoration: none; }
-[id^="f-"], [id^="s-"] { scroll-margin-top: 120px; } :target { outline: 3px solid #f2b53a; outline-offset: 4px; border-radius: 6px; }
-.bar { display: flex; gap: 6px; margin: 14px 0; } .bar button { font: inherit; font-size: 13.5px; padding: 6px 14px; border-radius: 99px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; }
-.bar button.on { background: var(--night); color: #fff; border-color: var(--night); }
+.g0 { background: #fff; box-shadow: inset 0 0 0 1.5px #c3c8d6; } .g1 { background: #e4e9f8; } .g2 { background: #c3cff2; } .g3 { background: #97abe8; } .g4 { background: #4560bb; color: #fff; } .g5 { background: #1e2230; color: #ffd37a; }
+td a:hover .g { outline: 2px solid #1e2230; } td a { text-decoration: none; }
+[id^="r-"] { scroll-margin-top: 120px; } :target { outline: 3px solid #f2b53a; outline-offset: 4px; border-radius: 6px; }
 .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); gap: 20px; }
 .shot { margin: 0; background: var(--card); border-radius: 14px; overflow: hidden; box-shadow: 0 2px 14px rgba(30,34,48,.08); }
-.shot img { display: block; width: 100%; height: auto; aspect-ratio: 844 / 390; object-fit: contain; background: #0f1620; } .shots.small img { aspect-ratio: 667 / 375; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 844 / 390; object-fit: contain; background: #0f1620; }
 .nopic { display: none; margin: 0; padding: 26px 18px; background: #eef0f5; color: var(--muted); font-size: 13.5px; } .missing .pic { display: none; } .missing .nopic { display: block; }
-.shot figcaption { padding: 12px 16px 14px; } .sh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .num { color: var(--muted); font-size: 13px; min-width: 1.3em; }
-.shot p { margin: 6px 0 6px; font-size: 14px; } .shot small { color: var(--muted); font-size: 12.5px; }
-.look { font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 99px; border: 1.5px solid #b9bfce; color: #3a4053; } .look.game { background: #1e2230; border-color: #1e2230; color: #fff; } .look.mixed { background: #e3e6ee; } .look.prep { border-style: dashed; }
+.shot figcaption { padding: 12px 16px 14px; } .sh { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; } .shot small { color: var(--muted); font-size: 12.5px; }
 `
+/** A picture that isn't on this machine gives way to a line that says so. */
+const MISSING = '<script>for (const i of document.querySelectorAll(".shot img")) { const gone = () => i.closest(".shot").classList.add("missing"); i.addEventListener("error", gone); if (i.complete && !i.naturalWidth) gone() }</script>\n</body>'
 
 /** Every built file: its path under docs/atlas → its text. */
 export function outputs(data = load()) {
-  const all = graded(data), nav = [['index', 'The atlas'], ...all.map((g) => [g, TITLES[g]])]
-  const out = new Map(), pages = new Map([['README', 'index'], ...all.map((g) => [g, g])])
+  const ran = ranOf(data), nav = [['index', 'The atlas'], ...ran.map((g) => [g, TITLES[g]])]
+  const out = new Map(), pages = new Map([['README', 'index'], ...ran.map((g) => [g, g])])
   for (const [source, name] of pages) {
-    const make = (html) => source === 'README' ? indexPage(data, html) : gamePage(data, source, html)
-    out.set(`${source}.md`, '<!-- Built by tools/atlas/build.mjs from the JSON in this folder. Edit that, then rebuild. -->\n\n' + make(false))
-    out.set(`site/${name}.html`, page({ name, label: nav.find(([n]) => n === name)[1], md: make(true), nav, pages, base: '../', brand: 'Uma Atlas', sub: 'what each game really has', home: 'index.html', css: 'atlas.css', source: source === 'README' ? 'uma-platform/tools/atlas/build.mjs' : `uma-platform/docs/atlas/${source}.json`, note: 'captures stay on the machine that made them' }))
+    const make = (html) => (source === 'README' ? indexPage(data, html) : gamePage(data, source, html))
+    out.set(`${source}.md`, `<!-- Built by tools/atlas/build.mjs from the JSON in this folder. Edit that, then rebuild. -->\n\n${make(false)}`)
+    out.set(`site/${name}.html`, page({ name, label: nav.find(([n]) => n === name)[1], md: make(true), nav, pages, base: '../', brand: 'Uma Atlas', sub: 'what each game really has', home: 'index.html', css: 'atlas.css', source: 'uma-platform/tools/atlas/build.mjs', note: 'captures stay on the machine that made them' }).replace('</body>', () => MISSING))
   }
   out.set('site/atlas.css', readFileSync(join(root, 'docs/canon/canon.css'), 'utf8').replace(/\r\n/g, '\n') + CSS)
   return out
 }
-
-if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
+export function write(data = load()) {
+  const out = outputs(data)
   mkdirSync(join(dir, 'site'), { recursive: true })
-  const out = outputs()
   for (const [name, text] of out) writeFileSync(join(dir, name), text)
-  console.log(`built ${out.size} files in docs/atlas`)
+  return out.size
 }
+/** The built files that are there, so one that's no longer made is noticed. */
+export const built = () => [...readdirSync(dir).filter((f) => f.endsWith('.md')), ...readdirSync(join(dir, 'site')).map((f) => `site/${f}`)]
+
+if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) console.log(`built ${write()} files in docs/atlas`)

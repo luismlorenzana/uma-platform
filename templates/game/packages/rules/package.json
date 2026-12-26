@@ -13,7 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@luismlorenzana/uma-engine": "1.8.1"
+    "@luismlorenzana/uma-engine": "1.8.2"
   },
   "devDependencies": {
     "typescript": "~5.9.3",

@@ -20,14 +20,17 @@ adds what's missing and never writes over a file. It lists the files that differ
 | `docs` | A spec page for each system, opening with "The short answer" | |
 | `infra` | The API's cloud pieces, what they cost, and its deploy script | |
 | `scripts` | The first load's budget, private content kept out of git, and the shared versions | |
-| `apps/web/scripts` | Every word a player can see, and every screen on the way from the title to the day, held to one feel | [The rules](../../docs/ux.md) |
-| `.github/workflows/check.yml` | On every pull request: types, words, tests, the build, the budget and the feel | |
+| `apps/web/scripts` | Every word a player can see and every screen, held to one feel, and the first ten minutes played as a person would | [The rules](../../docs/ux.md) |
+| `.github/workflows/check.yml` | On every pull request: types, words, tests, the build, the budget, the feel and the playthrough | |
 | `.claude`, `CLAUDE.md`, `AGENTS.md` | The read guard, and what a session has to know | [The guard](../../tools/claude-guard/README.md) |
 
-**Still to come, each from its own packet:** the deploys to a preview, to staging and to production
-([#288](https://github.com/luismlorenzana/uma-platform/issues/288)) and the phone playthrough
-([#287](https://github.com/luismlorenzana/uma-platform/issues/287)). Until #288, a game repo keeps the `firebase.json` and
-`deploy.yml` it has, which only ever deploy its placeholder.
+**Still to come from its own packet:** the deploys to a preview, to staging and to production
+([#288](https://github.com/luismlorenzana/uma-platform/issues/288)). Until then, a game repo keeps the `firebase.json` and `deploy.yml` it
+has, which only ever deploy its placeholder.
+
+**A game that has started** takes a check it hasn't got by applying the skeleton again: the script is written, and the line that runs it
+is one of the files that differ. Add `"play": "node scripts/check-play.mjs"` to `apps/web/package.json`, and
+`&& pnpm --filter web play` to the root `build`.
 
 ## Changing it
 

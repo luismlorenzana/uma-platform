@@ -77,8 +77,9 @@ Every button, link and field has a name, so a screen reader and a test can both 
 |---|---|---|
 | **Words** | Reads every string in the game's source that a player could see: between tags, read aloud, or a sentence in the code | With `lint` |
 | **The page** | Builds the game with nobody signed in and plays it in a real Chrome: the title, the settings, a new game, her first scene to its end, the day, and every page in the menu. It looks at each one at both phone sizes and the smallest and largest text. About 20 seconds | With `build` |
+| **The playthrough** | Plays the same build as a person would, with real presses: [below](#the-playthrough). About 30 seconds | With `build` |
 
-Both are `@luismlorenzana/uma-kit/checks`, so a fix there reaches all three games. The game skeleton has them from the start. The shared
+All three are `@luismlorenzana/uma-kit/checks`, so a fix there reaches all three games. The game skeleton has them from the start. The shared
 packages' words are checked in this repo, and a pack's words by `pnpm pack:build`.
 
 **A game adds its own screens** in `apps/web/scripts/check-feel.mjs`. The rest of the walk is already there:
@@ -93,4 +94,38 @@ const walk = async (page) => {
 **Something's right after all?** Allow it where the check is, with why: `{ fault: /^hard to read: “Ghost”/, why: 'She’s fading' }`.
 A reason that doesn't convince whoever reviews it means the screen changes instead.
 
-**No Chrome?** On your machine the page check says so and is skipped. In CI it fails. `CHROME` names one that's somewhere else.
+**No Chrome?** On your machine the page check and the playthrough say so and are skipped. In CI it fails. `CHROME` names one that's somewhere else.
+
+## The playthrough
+
+It starts at the title with a new save and plays on: her first scene and its choice, the first fight, her page, a face on tomorrow, and
+whatever today has with her. Then every place in the menu, and tomorrow, to the evening that was promised. It closes the app in the
+middle of a scene and in the middle of an evening, and everything has to be there when it opens. A press goes to a point on the
+screen, so a button that's covered can't be pressed.
+
+**It fails when one of [the first ten minutes](ecosystem/roadmap.md#the-first-ten-minutes) comes too late:** a scene with an answered
+choice by minute 2, a fight by minute 5, her page by minute 8, and the calendar with something to do with her by minute 20. The
+minutes are a person's and not the robot's: every word once at 200 a minute, a second for a press and three to think in a choice or a
+fight. Where the game itself takes longer, its time counts.
+
+**A game adds its own steps** in `apps/web/scripts/check-play.mjs`, as its systems land:
+
+| In the script | What it says |
+|---|---|
+| `NOT_YET` | A promise this game can't keep yet, and the packet that brings it. Once it's kept the check says to take it out, so it can't slip back quietly |
+| `fight(page, how)` | Plays the fight that's open, `'well'` or `'badly'`, and says `'won'` or `'lost'`. Played well it has to be won, and played badly it has to be lost |
+| `toFight(page)` | The way to the first fight from the day, when no scene opens it |
+| `more(page)` | The game's own screens. `page.at('hub', '/rpg/map')` when it gets to one of [the atlas's routes](atlas/README.md), and `page.did('hub')` once it did what it's for. The path is looked at again after the app was closed. `page.at('fight', …)` names the screen that shows what a fight left behind |
+
+```js
+const STEPS = {
+  toFight: async (page) => { await page.touch('.ue-menu-button'); await page.tap('The yard') },
+  async fight(page, how) {
+    while (!await page.has('.yard[data-end]')) await page.tap(how === 'well' && await page.has('.yard[data-winding]') ? 'Hold your ground' : 'Shoo it')
+    return page.eval("document.querySelector('.yard').dataset.end")
+  },
+}
+```
+
+**Where do the minutes go?** `pnpm --filter web play --tell` says every press and its minute. `--packs <folder>` plays real packs in
+place of the invented scene, and `--record <folder>` keeps a picture of each screen: that's how [the atlas](atlas/README.md) grades a game.

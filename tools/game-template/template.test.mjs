@@ -9,6 +9,9 @@ import { after, before, test } from 'node:test'
 import { fileURLToPath } from 'node:url'
 import { promisify } from 'node:util'
 import { apply, GAMES, skeleton } from '../../templates/game/apply.mjs'
+import { grade, load } from '../atlas/build.mjs'
+import { publicRun } from '../atlas/run.mjs'
+import { extension, screen, withFight } from './fight.mjs'
 
 const repo = fileURLToPath(new URL('../..', import.meta.url)), windows = process.platform === 'win32'
 const packs = mkdtempSync(join(tmpdir(), 'uma-packs-'))
@@ -17,7 +20,7 @@ after(() => rmSync(packs, { recursive: true, force: true }))
 const exec = promisify(execFile)
 async function run(cwd, file, args) {
   // Nothing of this repo's own run leaks into the game's: it starts as a session would, in its own folder.
-  const env = Object.fromEntries(Object.entries({ ...process.env, NODE_AUTH_TOKEN: process.env.NODE_AUTH_TOKEN ?? 'none', CI: 'true' }).filter(([k]) => !/^(?:npm_|pnpm_|NODE_TEST_CONTEXT|TURBO_HASH|INIT_CWD)/i.test(k)))
+  const env = Object.fromEntries(Object.entries({ ...process.env, NODE_AUTH_TOKEN: process.env.NODE_AUTH_TOKEN ?? 'none', CI: 'true' }).filter(([k]) => !/^(?:npm_|pnpm_|NODE_TEST_CONTEXT|TURBO_HASH|INIT_CWD)/i.test(k)).concat([['PLAY_RECORD', join(cwd, 'node_modules/.cache/record')]]))
   try { return (await exec(file, args, { cwd, env, shell: windows, maxBuffer: 1 << 26 })).stdout } catch (error) {
     throw new Error(`${file} ${args.join(' ')} failed in the new game:\n${error.stdout ?? ''}${error.stderr ?? ''}`.slice(-6000))
   }
@@ -72,12 +75,12 @@ for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpun
       apply(game, folder)
       const file = join(folder, 'package.json'), pkg = JSON.parse(readFileSync(file, 'utf8'))
       writeFileSync(file, JSON.stringify({ ...pkg, pnpm: { ...pkg.pnpm, overrides } }))
-      // A battle plugged in the way the contracts say, its rules loaded as the game opens.
+      // A battle plugged in the way the contracts say, its rules loaded as the game opens, and played.
       mkdirSync(join(folder, 'apps/web/src/battle'))
-      writeFileSync(join(folder, 'apps/web/src/battle/extension.tsx'), `import type { Extension } from '@luismlorenzana/uma-engine/react'
-
-export default { id: 'rpg', module: () => import('@${GAMES[game].scope}/rules/battle').then((m) => m.rpg) } satisfies Extension
-`)
+      writeFileSync(join(folder, 'apps/web/src/battle/extension.tsx'), extension(GAMES[game].scope))
+      writeFileSync(join(folder, 'apps/web/src/battle/Yard.tsx'), screen(GAMES[game].scope))
+      const script = join(folder, 'apps/web/scripts/check-play.mjs')
+      writeFileSync(script, withFight(readFileSync(script, 'utf8')))
       await run(folder, 'git', ['init', '-q'])
       await run(folder, 'pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'])
       assert.match(await run(folder, 'pnpm', ['lint']), /Words: \d+ read, 0 a player/)
@@ -87,6 +90,15 @@ export default { id: 'rpg', module: () => import('@${GAMES[game].scope}/rules/ba
       assert.match(built, /Initial JS|gzip/i)
       // It was played in a real browser, from the title to the day and the menu, and nothing was wrong with a screen.
       assert.match(built, /Feel: 1\d screens at every size, 0 faults/)
+      // And as a person plays it: each promise of the first ten minutes in time, a fight that can be lost, and a save that survives.
+      assert.match(built, /by minute  2 +minute [01][\d.]* [\s\S]*by minute  5 +minute [234][\d.]* [\s\S]*by minute  8 +minute [\d.]+ [\s\S]*by minute 20 +minute [\d.]+ /)
+      assert.match(built, /Play: 11 screens, \d+ words, [\d.]+ minutes for a person, 0 faults/)
+      // The atlas grades that same run: everything the skeleton has can be played, and there's one woman of two hundred in it.
+      const data = load(), played = publicRun(JSON.parse(readFileSync(join(folder, 'node_modules/.cache/record/run.json'), 'utf8')), { packs: 'invented', tests: {}, counts: {} })
+      const grades = Object.fromEntries(data.routes.map((route) => [route.id, grade(data, route, { run: played })]))
+      for (const id of ['title', 'new-game', 'menu', 'settings', 'journal', 'scene', 'her', 'album', 'day', 'calendar', 'evening', 'fight']) assert.equal(grades[id].grade, 3, `${id}: ${grades[id].next}`)
+      assert.deepEqual([grades.album.next, grades.fight.next], ['1 of 200 heroines', '1 of 90 foes'])
+      assert.equal(grades.hub.grade, 0)
       t.diagnostic(/Initial JS[^\n]*/i.exec(built)?.[0] ?? built.slice(-300))
       // The battle's rules and Life's are out of the first load, and on the phone after it.
       const assets = join(folder, 'apps/web/dist/assets'), page = readFileSync(join(folder, 'apps/web/dist/index.html'), 'utf8'), kept = readFileSync(join(folder, 'apps/web/dist/sw.js'), 'utf8')

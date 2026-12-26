@@ -43,10 +43,10 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
     if (!file.from) add('picture', key, 'doesn’t say which approved picture it was made from')
   }
 
-  const foreign = Object.entries(owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, names]) => names), pattern = foreign.length && new RegExp(`(?<![\\p{L}])(?:${foreign.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})s?(?![\\p{Ll}])`, 'u')
+  // The 200 are the same women in every game, so a name of theirs is never another game's, on her own page or in anybody's mouth.
+  const women = new Set(registers.people.map(({ id }) => `person/${id}`)), hers = new Set(registers.people.flatMap(({ name }) => [name, ...name.split(/\s+/)]))
+  const foreign = Object.entries(owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, names]) => names).filter((name) => !hers.has(name)), pattern = foreign.length && new RegExp(`(?<![\\p{L}])(?:${foreign.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})s?(?![\\p{Ll}])`, 'u')
   const all: Piece[] = [...standIn, ...authored]
-  // The 200 are the same women in every game, so a name of theirs is never another game's.
-  const women = new Set(registers.people.map(({ id }) => `person/${id}`))
   for (const piece of all) {
     const hit = pattern && !women.has(piece.id) && [...said(piece.data)].map((text) => pattern.exec(text)?.[0]).find(Boolean)
     if (hit) add('name', piece.id, `"${hit}" belongs to another game`)

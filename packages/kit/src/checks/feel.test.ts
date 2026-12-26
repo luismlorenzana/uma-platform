@@ -4,7 +4,8 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
-import { checkFeel, findChrome, sayFault } from './feel.js'
+import { findChrome } from './chrome.js'
+import { checkFeel, sayFault } from './feel.js'
 
 const page = (body: string, css = '') => `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{margin:0;font:16px/1.4 sans-serif}.ue-frame{position:fixed;inset:0;background:#fff;color:#111}.ue-root{position:absolute;inset:0;overflow:hidden}button{min-width:44px;min-height:44px;background:#ddd;color:#111;border:0}${css}</style><div class="ue-frame"><div class="ue-root">${body}</div></div>`
 const made: string[] = []

@@ -1,5 +1,13 @@
 # @luismlorenzana/uma-kit
 
+## 1.3.0
+
+### Minor Changes
+
+- `checkPlaythrough` in `/checks`: a build played as a person would, from the title with a new save, with real presses at a phone's size.
+  It times the first ten minutes at a reader's pace and fails when one of them slips, and it closes the app in the middle of a scene and
+  an evening to see that everything survives. A game gives it its fight and its own screens, and the atlas grades the same run.
+
 ## 1.2.0
 
 ### Minor Changes
