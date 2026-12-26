@@ -28,11 +28,12 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 |---|---|---|
 | `uma-data` | 1.12.0 | Master types, parsers and the release client |
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
-| `uma-kit` | 0.20.1 | The shared app: theme, shell, sign-in, content |
-| `uma-stage` | 0.10.0 | The HD-2D stage and full-frame dialogue |
+| `uma-kit` | 1.0.0 | The shared app: theme, shell, sign-in, content |
+| `uma-stage` | 0.11.0 | The HD-2D stage and full-frame dialogue |
 | `uma-server` | 0.3.1 | The NestJS guard, the content proxy and the new edition's save and content routes |
-| `uma-engine` | 0.3.1 | The rebuild's shared engine: contracts, packs, scenes, saves, art and the `/next` shell |
-| `uma-life` | 0.2.0 | Relationships and the calendar in all three games: the rules, and the Farm's day on screen |
+| `uma-engine` | 1.0.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
+| `uma-life` | 2.0.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
+| `uma-stand-in-art` | 2.0.0 | A picture drawn in code for any slot without approved art |
 
 ## Layout
 

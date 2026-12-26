@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-stage",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "description": "The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites, lights and fog, and the kit and design formats. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
