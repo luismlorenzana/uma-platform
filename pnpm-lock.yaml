@@ -81,6 +81,9 @@ importers:
       '@luismlorenzana/uma-stage':
         specifier: workspace:*
         version: link:../../packages/stage
+      '@luismlorenzana/uma-stand-in-art':
+        specifier: workspace:*
+        version: link:../../packages/stand-in-art
       '@uma-platform/art-library':
         specifier: workspace:*
         version: link:../../packages/art-library
