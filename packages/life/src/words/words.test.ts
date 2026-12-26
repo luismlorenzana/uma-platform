@@ -1,4 +1,4 @@
-import { GAMES } from '@luismlorenzana/uma-engine'
+import { BAR_NAMES, GAMES } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import { DAY_MOODS, GIFTS, STORY_DAYS, WAYS } from '../index.js'
 import { asFriends, onAir, wordsOf, type Words } from './index.js'
@@ -13,6 +13,12 @@ describe.each(GAMES)('%s: the words', (game) => {
   const words = wordsOf(game), all = words.channel ? [asFriends(words), asFriends(onAir(words), true)] : [asFriends(words)]
   it('never flirt with a friend', () => {
     for (const said of all) for (const line of lines(toFriend(said))) expect(line).not.toMatch(/\bkiss|\bblush|pink|\bhand where|your shoulder|hold(s|ing)? (on to )?you\b|pillow|\bbed\b|the two of you|too long|\bflirt|in love|sweetheart|darling|\bdate\b|come out with you|ask for|free one with you|courtship|an evening out/i)
+  })
+  it('name her bar on a screen and never in a line', () => {
+    expect(words.bar).toBe(BAR_NAMES[game])
+    const { bar, ...said } = words
+    // A light, a charm or a ribbon may catch. Its name and its count are the screen's.
+    for (const line of lines(said)) { expect(line).not.toMatch(new RegExp(`\\b${bar}\\b`)); expect(line).not.toMatch(/\b(?:one|two|three|up to) (?:of )?four\b(?!’)/) }
   })
   it('have two of everything that comes round often, a name for every gift, and no blanks', () => {
     for (const pair of [...Object.values(words.landed), ...Object.values(words.fine), ...Object.values(words.tells)]) { expect(pair).toHaveLength(2); expect(pair[0]).not.toBe(pair[1]) }

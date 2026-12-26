@@ -1,5 +1,5 @@
-import { refuse, TIERS, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type World } from '@luismlorenzana/uma-engine'
-import { fill, FULL_BAR, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
+import { barsUsed, refuse, TIERS, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
+import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
 import { festivalOn, PARTS, type DayPart } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
@@ -185,11 +185,15 @@ const fresh = (state: LifeState, game: World['game']): LifeState => {
 const dawn = (state: LifeState, world: World): { state: LifeState; events: GameEvent[] } => ({ state: fresh(state, world.game), events: [{ type: 'life/day', day: state.day + 1 }] })
 const toEvening = (state: LifeState): LifeState => { const { at: _, last: __, ...rest } = state; return { ...rest, part: 'evening', visitsLeft: 0 } }
 
-/** Gives each of them something, and remembers what to show. */
-function together(state: LifeState, who: readonly HeroineId[], points: number, change: (bond: Bond) => Bond, outcome: Omit<Outcome, 'lit' | 'with'>): LifeState {
+/** What each thing you do is, to her bar. A gift isn't here: it never fills one. */
+const TIME: Readonly<Record<Exclude<VisitKind | EveningKind, 'early'>, TimeTogether>> = {
+  meet: 'visit', road: 'visit', talk: 'visit', hand: 'visit', introduce: 'visit', eat: 'meal', supper: 'meal', outing: 'outing', out: 'outing', birthday: 'birthday', festival: 'festival', date: 'date',
+}
+/** Gives each of them something, and remembers what to show. Her night fills her bar; everything else gives its points. */
+function together(state: LifeState, who: readonly HeroineId[], gives: number | 'night', change: (bond: Bond) => Bond, outcome: Omit<Outcome, 'lit' | 'with' | 'as'> & { as: keyof typeof TIME }): LifeState {
   const bonds = { ...state.bonds }, lit: Outcome['lit'] = {}
   for (const id of who) {
-    const before = bondOf(state, id), after = { ...change(fill(before, points)), seen: state.day }
+    const before = bondOf(state, id), after = { ...change(gives === 'night' ? fill(before, 'night') : fill(before, TIME[outcome.as], gives)), seen: state.day }
     bonds[id] = after
     lit[id] = [before.bar, after.bar]
   }
@@ -305,7 +309,7 @@ function answered(state: LifeState, answer: Answer, world: World): LifeState {
   if (night?.as !== 'date' || night.stage === 'done' || night.stage === 'night' || night.stage === 'goodnight') return refuse('Nobody asked.')
   const her = night.with[0]!, stay = answer === 'stay', { bar } = TUNINGS[world.game]
   const kind = state.cast[her]!.dates!.find((d) => d.n === night.date)?.kind ?? 'date'
-  const next = together(state, [her], stay ? FULL_BAR : bar.notTonight, (b) => ({ ...b, dates: b.dates + 1, evenings: b.evenings + 1, together: b.together + 2, ...(stay && { night: state.day }) }), { as: 'date' })
+  const next = together(state, [her], stay ? 'night' : bar.notTonight, (b) => ({ ...b, dates: b.dates + 1, evenings: b.evenings + 1, together: b.together + 2, ...(stay && { night: state.day }) }), { as: 'date' })
   return { ...settled(habit(next, world.game, habitOf(her, kind, 'date')), [her]), evening: { ...night, stage: stay ? 'night' : 'goodnight' } }
 }
 
@@ -394,12 +398,14 @@ export const life: Module<LifeState, LifeCommand> = {
       default: return refuse('That isn’t something you can do today.')
     }
   },
+  bond: (state, heroine) => bondView(state, heroine),
   hear(state, event, world) {
     if (event.type === 'story/done') return applyCourtshipLimits(heard(state, event, world))
     if (event.type === 'battle/done') {
-      const { barSpent, moments } = event.report
+      const { moments } = event.report
       const bonds = { ...state.bonds }
-      for (const [heroine, points] of Object.entries(barSpent)) if (bonds[heroine]) bonds[heroine] = spend(bonds[heroine], points)
+      // Only from whoever was in it. A woman you don't take into battle keeps her bar.
+      for (const [heroine, used] of Object.entries(barsUsed(event.report))) if (bonds[heroine]) bonds[heroine] = spend(bonds[heroine], used)
       return { ...state, bonds, toTalkAbout: [...state.toTalkAbout, ...moments].slice(-MOMENTS_KEPT) }
     }
     return state

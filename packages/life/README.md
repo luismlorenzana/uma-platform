@@ -16,11 +16,13 @@ import '@luismlorenzana/uma-life/life.css'
 <GameApp … extensions={[lifeExtension, rpg]} />
 ```
 
-An RPG asks for her perks, already earned and lit, and sends back what the battle used in the engine's `battle/done`:
+Life keeps every Heroine's romance bar, by [the rules all three games share](../../docs/ecosystem/contracts.md#the-bond-half-and-the-battle-half).
+An RPG never imports Life. It asks for her bond, with her perks already lit or not, and sends back what the battle used in the
+engine's `battle/done`:
 
 ```ts
-import { bondView, type LifeState } from '@luismlorenzana/uma-life'
-const bonds = party.map((heroine) => bondView(world.read<LifeState>('life')!, heroine))
+import { battleOrder } from '@luismlorenzana/uma-engine'
+const order = battleOrder(party, encounter, world.seq, world.bond)     // on a screen: useGame().bond(heroine)
 ```
 
 | Her bar | Lights | Perks lit, once her tier has earned them |

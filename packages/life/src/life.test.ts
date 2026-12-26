@@ -2,13 +2,13 @@ import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type
 import { describe, expect, it } from 'vitest'
 import {
   bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
-  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState,
+  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState, viewOf,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
 
 const cast = madeCast(40)
 const REF = { release: 'test', sha256: 'a'.repeat(64) }
-const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook', pronouns: 'they' }, at: 0, seq: 1, random: () => () => 0.5, read: () => undefined })
+const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook', pronouns: 'they' }, at: 0, seq: 1, random: () => () => 0.5, read: () => undefined, bond: (her) => viewOf(her, STRANGER) })
 const bond = (over: Partial<Bond> = {}): Bond => ({ ...STRANGER, tier: 'met', steps: 1, ...over })
 const at = (over: Partial<LifeState> = {}, game: Game = 'farm'): LifeState => ({ ...life.start(world(game)), cast, ...over })
 const go = (state: LifeState, command: LifeCommand, game: Game = 'farm') => life.apply(state, command, world(game)).state
@@ -79,7 +79,7 @@ describe('the four lights', () => {
   })
   it('stays between empty and full, and never takes a tier back', () => {
     expect(spend({ bar: 10 }, 25).bar).toBe(0)
-    expect(fill({ bar: 90 }, 25).bar).toBe(100)
+    expect(fill({ bar: 90 }, 'meal', 25).bar).toBe(100)
     expect(spend({ bar: 10 }, -25).bar).toBe(10)
     for (const tier of TIERS) expect([raise({ tier: null }, tier).tier, raise({ tier: 'true-love' as const }, tier).tier]).toEqual([tier, 'true-love'])
   })
@@ -487,6 +487,8 @@ describe('plans and gifts', () => {
 describe('what Life hears', () => {
   it('takes what a battle used, never a day or a tier', () => {
     const before = at({ part: 'second', visitsLeft: 1, bonds: { 'actor-0': bond({ tier: 'trusted', bar: 60 }) } })
+    const stayed = life.hear!(before, { type: 'battle/done', report: report({ fought: ['actor-9'], barSpent: { 'actor-0': 20 } }) }, world())
+    expect(stayed.bonds['actor-0']!.bar).toBe(60)
     const after = life.hear!(before, { type: 'battle/done', report: report({ fought: ['actor-0', 'actor-9'], barSpent: { 'actor-0': 20, 'actor-9': 20 } }) }, world())
     expect(after).toMatchObject({ day: 1, part: 'second', visitsLeft: 1, bonds: { 'actor-0': { tier: 'trusted', bar: 40 } } })
     expect(after.bonds['actor-9']).toBeUndefined()

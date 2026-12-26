@@ -1,4 +1,6 @@
-import { isGame, type Game } from './ids.js'
+import { viewBond } from './bar.js'
+import type { BondView } from './battle.js'
+import { isGame, type Game, type HeroineId } from './ids.js'
 import type { PackPins } from './pack.js'
 import { parsePlayer, type Player } from './player.js'
 import { Refusal, type Command, type GameEvent, type Module, type World } from './rules.js'
@@ -55,18 +57,26 @@ export interface Rules {
   replay(save: Save): State
   /** The words on a save's card. */
   tell(save: Save): string
+  /** Her bond in this save, as a battle may see it. */
+  bond(save: Save, heroine: HeroineId): BondView
 }
 
 export function createRules(game: Game, list: readonly Module<any, any>[]): Rules { // eslint-disable-line @typescript-eslint/no-explicit-any -- each module types its own state and commands
   const modules = list as readonly Module[]
   const byId = new Map(modules.map((m) => [m.id, m]))
   if (byId.size !== modules.length) throw new Error('Two modules have the same id')
+  const keeper = modules.find((m) => m.bond)
+  const bondIn = (state: State, heroine: HeroineId): BondView => {
+    const kept = keeper && state[keeper.id]
+    return kept === undefined ? viewBond(heroine, { tier: null, bar: 0 }) : keeper!.bond!(kept, heroine)
+  }
   const versions = () => Object.fromEntries(modules.map((m) => [m.id, m.version]))
 
   const worldOf = (save: Pick<Save, 'player' | 'seed'>, at: number, seq: number, state: () => State): World => ({
     game, player: save.player, at, seq,
     random: (label = '') => randomFrom(`${save.seed}:${seq}:${label}`),
     read: <T,>(id: string) => state()[id] as T | undefined,
+    bond: (heroine) => bondIn(state(), heroine),
   })
 
   /** One command and everything it sets off, on a state that is never touched. */
@@ -137,6 +147,7 @@ export function createRules(game: Game, list: readonly Module<any, any>[]): Rule
     rename: (save, player, at) => ({ ...save, player, seq: save.seq + 1, checkpoint: { seq: save.seq + 1, state: save.state }, journal: [], savedAt: at }),
     compact: (save) => ({ ...save, checkpoint: { seq: save.seq, state: save.state }, journal: [] }),
     replay: (save) => play(save, save.checkpoint.state, save.journal),
+    bond: (save, heroine) => bondIn(save.state, heroine),
     tell: (save) => modules.map((m) => m.tell?.(save.state[m.id])).filter(Boolean).join(' · '),
   }
 }

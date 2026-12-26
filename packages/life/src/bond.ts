@@ -1,34 +1,7 @@
-import { PERKS, TIERS, type BondView, type HeroineId, type PerkName, type Tier } from '@luismlorenzana/uma-engine'
+import { drainBar, fillBar, hasTier, type Tier, type TimeTogether } from '@luismlorenzana/uma-engine'
 
-/** Her Spark, Vow or Morale: 0 to 100, in four lights. */
-export const FULL_BAR = 100
-export const LIGHTS = 4
-export type Lights = 0 | 1 | 2 | 3 | 4
-
-declare module '@luismlorenzana/uma-engine' {
-  interface BondView {
-    /** How many of her four lights are on. Always there when Life made the view. */
-    lights?: 0 | 1 | 2 | 3 | 4
-    /** Her party, her sisters and her own picks. */
-    ties?: HeroineId[]
-  }
-}
-
-const clamp = (bar: number) => (Number.isFinite(bar) ? Math.min(FULL_BAR, Math.max(0, bar)) : 0)
-
-/** A light burns while there's anything left in it, so 25 is one light and 26 is two. */
-export const lightsOf = (bar: number): Lights => Math.ceil(clamp(bar) / (FULL_BAR / LIGHTS)) as Lights
-
-/** The perks in the order they light: the lowest tier first, so the top one goes out first. */
-export const PERK_ORDER = (Object.keys(PERKS) as PerkName[]).sort((a, b) => TIERS.indexOf(PERKS[a]) - TIERS.indexOf(PERKS[b]))
-
-export const hasTier = (tier: Tier | null, wanted: Tier): boolean => tier !== null && TIERS.indexOf(tier) >= TIERS.indexOf(wanted)
-
-/** A perk works when her tier has earned it and its light is on. */
-export function perksOf(tier: Tier, bar: number): Record<PerkName, boolean> {
-  const lights = lightsOf(bar)
-  return Object.fromEntries(PERK_ORDER.map((perk, i) => [perk, hasTier(tier, PERKS[perk]) && lights > i])) as Record<PerkName, boolean>
-}
+// The bar's rules are the engine's, so all three battles and Life count it the same way. Life only says when it fills.
+export { earnedPerks, FULL_BAR, hasTier, lightsOf, litPerks as perksOf, PERK_ORDER, viewBond as viewOf, type Lights } from '@luismlorenzana/uma-engine'
 
 export interface Bond {
   /** Null until you've met. */
@@ -51,13 +24,7 @@ export interface Bond {
 }
 export const STRANGER: Readonly<Bond> = { tier: null, bar: 0, steps: 0, together: 0, evenings: 0, dates: 0 }
 
-/** What an RPG may know. A woman you haven't met fights at her base, as someone just met would. */
-export function viewOf(heroine: HeroineId, { tier, bar }: Pick<Bond, 'tier' | 'bar'>, ties: readonly HeroineId[] = []): BondView {
-  const known = tier ?? 'met'
-  return { heroine, tier: known, bar: clamp(bar), lights: lightsOf(bar), perks: perksOf(known, bar), ties: [...ties] }
-}
-
-export const spend = <B extends Pick<Bond, 'bar'>>(bond: B, points: number): B => ({ ...bond, bar: clamp(bond.bar - Math.max(0, points || 0)) })
-export const fill = <B extends Pick<Bond, 'bar'>>(bond: B, points: number): B => ({ ...bond, bar: clamp(bond.bar + Math.max(0, points || 0)) })
+export const spend = <B extends Pick<Bond, 'bar'>>(bond: B, used: number): B => ({ ...bond, bar: drainBar(bond.bar, used) })
+export const fill = <B extends Pick<Bond, 'bar'>>(bond: B, time: TimeTogether, gives?: number): B => ({ ...bond, bar: fillBar(bond.bar, time, gives) })
 /** Tiers only ever go up: nothing earned is taken away. */
 export const raise = <B extends Pick<Bond, 'tier'>>(bond: B, tier: Tier): B => (hasTier(bond.tier, tier) ? bond : { ...bond, tier })

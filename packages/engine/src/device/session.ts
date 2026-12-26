@@ -9,7 +9,8 @@ import { battleAnswer, readScene, skipTo, type Reading } from '../read.js'
 import { Refusal, type Command } from '../rules.js'
 import type { CloudSave, Save } from '../save.js'
 import { askStory, type Played, type StoryState } from '../story.js'
-import type { BattleReport } from '../battle.js'
+import { viewBond } from '../bar.js'
+import type { BattleReport, BondView } from '../battle.js'
 import { eligibleRewards } from '../scene.js'
 import type { Cloud } from './cloud.js'
 import type { SaveCopy, Store } from './store.js'
@@ -47,6 +48,8 @@ export interface Session {
   leave(): Promise<void>
   choose(which: 'here' | 'there'): Promise<void>
   copies(): Promise<SaveCopy[]>
+  /** Her bond, as a battle may see it. */
+  bond(heroine: HeroineId): BondView
   /** The words on a save's card. This one's, or another's. */
   tell(save?: Save): string
   restore(copy: SaveCopy): Promise<void>
@@ -318,6 +321,7 @@ export function createSession(o: SessionOptions): Session {
       show({ cloud: 'saving' })
       await sync()
     },
+    bond: (heroine) => (view.save ? rules.bond(view.save, heroine) : viewBond(heroine, { tier: null, bar: 0 })),
     copies: () => store.copies(),
     tell: (save = view.save) => { try { return save ? rules.tell(save) : '' } catch { return '' } },
     restore: async (copy) => { keep = 'new-game'; adopt(copy.save); await write() },
