@@ -211,7 +211,7 @@ Each launch packet lists the whole bar.
 
 | Need | How |
 |---|---|
-| **Node** | 22.18 or later |
+| **Node** | 22, at 22.18 or later. `pnpm run doctor` in uma-platform checks it, with everything below |
 | **Installing** | `NODE_AUTH_TOKEN=$(gh auth token) pnpm install --frozen-lockfile` |
 | **gcloud** | Scope every command: `CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg`. Never `gcloud config set` |
 | **Setting up** | [The dispatch guide](dispatch.md#setting-up-a-machine) |

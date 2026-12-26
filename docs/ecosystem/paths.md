@@ -177,6 +177,7 @@ Run in `uma-platform`.
 | `node docs/canon/names-check.mjs` | Finds a name one game's canon pages or book use that another game owns, from the Names page |
 | `node docs/canon/fronts.mjs` | Refreshes every game's BOOK.json |
 | `node docs/canon/slices.mjs` | Checks every slice receipt |
+| `pnpm run doctor` | Checks that this machine can work here: Node, pnpm, gh, gcloud, the eight folders, the canon and story, the read guard |
 | `pnpm docs:build` | Builds these pages and the path register's page |
 | `pnpm docs:check --local` | Checks every link, path and page, siblings included |
 

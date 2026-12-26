@@ -1,4 +1,16 @@
-# Text files whose exact bytes matter: the docs' pages are compared with their sources, and the story tree reads the canon.
-docs/canon/** text eol=lf
-docs/ecosystem/** text eol=lf
-scripts/docs/** text eol=lf
+# Every text file is LF, in the repo and in every checkout, whatever core.autocrlf says. Tests compare fixtures, atlases,
+# built pages and generated files byte for byte, so a CRLF checkout would fail them.
+* text=auto eol=lf
+
+# Never touched.
+*.png binary
+*.jpg binary
+*.webp binary
+*.avif binary
+*.ico binary
+*.glb binary
+*.woff2 binary
+
+# Windows runs these itself.
+*.cmd text eol=crlf
+*.bat text eol=crlf
