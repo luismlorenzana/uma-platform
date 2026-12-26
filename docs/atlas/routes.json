@@ -13,6 +13,7 @@
     { "id": "road", "area": "story", "name": "Her road", "should": "From the day you meet to her promise, every step of it hers", "count": { "of": "heroines", "by": "pack", "what": "roads" }, "packets": { "farm": "uma-farm#285", "quest": "uma-quest#91", "cyberpunk": "uma-cyberpunk#230" } },
     { "id": "chapters", "area": "story", "name": "The party's chapters", "should": "The five of them together, and the acts they lead to", "count": { "of": "parties", "by": "pack", "what": "chapters" }, "packets": { "farm": "uma-farm#282", "quest": "uma-quest#88", "cyberpunk": "uma-cyberpunk#227" } },
     { "id": "ending", "area": "story", "name": "Her ending", "should": "The wedding, the life after it, and the ending the games share", "count": { "of": "heroines", "by": "pack", "what": "endings" }, "packets": { "farm": "uma-farm#283", "quest": "uma-quest#89", "cyberpunk": "uma-cyberpunk#228" } },
+    { "id": "light", "area": "story", "name": "The light", "should": "The record the three games share, filling as each is played, and the way on once it’s whole", "from": "shell" },
 
     { "id": "her", "area": "her", "name": "Her page", "should": "How she is, what's next with her, and when you can see her", "from": "life" },
     { "id": "album", "area": "her", "name": "Everyone", "should": "All of them by face, met or not, and questions in place of filters", "count": { "of": "heroines", "by": "run" }, "from": "life" },

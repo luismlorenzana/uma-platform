@@ -368,6 +368,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
         if (her) { await page.tap(/lately\?$/); await page.touch('.ul-port[data-known]'); await raw.until('.ul-page h1'); page.did('album') }
       }
       await raw.go('/menu'); await page.tap('Journal'); await raw.until('.ue-journal button'); await page.at('journal', '/journal'); await page.touch('.ue-journal button'); await raw.until('.ue-scene[data-mode=replay]'); page.did('journal')
+      if (places.includes('The light')) { await raw.go('/menu'); await page.tap('The light'); await raw.until('[data-side]'); await page.at('light', '/light'); page.did('light') }
       await raw.go('/settings'); await raw.until('.ue-settings-page [aria-pressed=false]'); await page.at('settings', '/settings'); await page.touch('.ue-settings-page [aria-pressed=false]'); page.did('settings')
       if (her) await promisedEvening(her, promisedOn)
       await more?.(page)
