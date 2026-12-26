@@ -37,6 +37,11 @@ hash. Text with no receipt plays golden. Text that changed after its receipt sto
 **Each book's format gets its reader in `src/books.ts` once its first text is accepted.** Until then the format can still change.
 Accepted text with no reader stops the build, so it can never go missing quietly.
 
+## Who a new game can start with
+
+`release/parties` lists the released parties, from `RELEASED` in `src/compile.ts`: 1 and 2. New game asks which of their ten comes
+first. The other hundred and ninety are in the pack and join as the story reaches them.
+
 ## Whose romance is open
 
 Nobody's, until the owner has reviewed her adult portrayal. The canon's `registers/portrayals.json` lists who has been:
