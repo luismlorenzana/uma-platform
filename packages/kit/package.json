@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-kit",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "description": "The app around the three Uma games: theme, primitives, frame, sign-in, updates and content loading. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",

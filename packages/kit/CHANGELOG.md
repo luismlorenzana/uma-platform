@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-kit
 
+## 1.6.1
+
+### Patch Changes
+
+- The checks' Chrome may draw in software, so a place you walk is drawn and measured on a machine with no graphics card too. It used to fall
+  back to its list there. `CHROME_FLAGS` starts it with more flags.
+
 ## 1.6.0
 
 ### Minor Changes
