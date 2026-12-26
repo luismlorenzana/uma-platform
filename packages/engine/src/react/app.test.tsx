@@ -371,7 +371,7 @@ describe('the menu, the settings and what the app adds', () => {
     await press('Journal')
     expect(document.querySelector('.ue-threads')?.textContent).toBe('She’ll want it back, Rook.')
     expect(document.querySelector('.ue-journal q')?.textContent).toBe('Mara left the light on.')
-    await press('Back'); await press('Talks')
+    await press('Back'); await press('Menu'); await press('Talks')
     expect(text()).toContain('Mara and Ines · New')
     await press('About the soup'); await press('Next'); await press('Next'); await settle(30)
     await press('Menu'); await press('Talks')
