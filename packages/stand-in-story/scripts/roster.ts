@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { RosterEntry } from '../src/compile.ts'
+import type { RosterEntry } from '../src/registers.ts'
 import type { Game } from '../src/contracts.ts'
 type NeutralFeed = {
   schemaVersion: number

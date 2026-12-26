@@ -99,7 +99,10 @@ serves them.
 | `perk/<friend, trusted, dating or true-love>` | One line in her voice, four in all | [One ladder](http://127.0.0.1:4328/#/bonds) |
 | `ending`, `after/<n>` | Her ending, and life after it | [Her ending](http://127.0.0.1:4328/#/bonds) |
 
-Party pieces (`party/<n>/strike`, `lost`, `lieutenant`, `crossing`…) and foes follow the same rule.
+**Chapters** are pieces too: `party/<n>/<chapter>`, `pair/<n>/<chapter>`, `home/<id>/<chapter>` or `story/<chapter>`, of kind
+`chapter`, with their scenes beside them. Each says its steps, what has to be done first (`after`), its five, its foes, and what
+the journal says. A party's own replaces the golden one, and `source` says which it is. **Every piece a game reads from the
+golden stories, with its id and its reader, is in [the pieces list](../../packages/stand-in-story/docs/pieces.md).**
 
 ### Scenes
 

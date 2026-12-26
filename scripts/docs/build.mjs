@@ -12,10 +12,10 @@ const dir = join(root, 'docs', 'ecosystem')
 const lf = (s) => s.replace(/\r\n/g, '\n')
 const read = (p) => lf(readFileSync(p, 'utf8'))
 
-/** [source, page name, nav label]; a README becomes the set's index. */
+/** [source, page name, nav label, where it is when it isn't in docs/ecosystem]; a README becomes the set's index. */
 export const PAGES = [
   ['README', 'index', 'Overview'], ['games', 'games', 'Games'], ['roadmap', 'roadmap', 'Roadmap'], ['dispatch', 'dispatch', 'Dispatch'],
-  ['contracts', 'contracts', 'Contracts'],
+  ['contracts', 'contracts', 'Contracts'], ['pieces', 'pieces', 'Pieces', 'packages/stand-in-story/docs/pieces.md'],
   ['story-authoring', 'story-authoring', 'Story authoring'], ['art-authoring', 'art-authoring', 'Art authoring'],
   ['delivery', 'delivery', 'Releases'], ['sessions', 'sessions', 'Sessions'], ['paths', 'paths', 'Paths'],
 ]
@@ -90,12 +90,12 @@ export function outputs() {
   out.set('site/canon.css', read(join(root, 'docs', 'canon', 'canon.css')))
   const pages = new Map(PAGES.map(([src, name]) => [src, name]))
   const nav = PAGES.map(([, name, label]) => [name, label])
-  for (const [src, name, label] of PAGES) {
-    const md = src === 'paths' ? out.get('paths.md') : read(join(dir, `${src}.md`))
+  for (const [src, name, label, from] of PAGES) {
+    const md = src === 'paths' ? out.get('paths.md') : read(from ? join(root, from) : join(dir, `${src}.md`))
     out.set(`site/${name}.html`, page({
       name, label, md, nav, pages, base: '../', repo: 'https://github.com/luismlorenzana/uma-platform/blob/main/',
       brand: 'Uma Ecosystem', sub: 'repos · story · art · sessions', home: 'index.html', css: 'canon.css',
-      source: `uma-platform/docs/ecosystem/${src}.md`, note: 'private repo: never a public URL',
+      source: `uma-platform/${from ?? `docs/ecosystem/${src}.md`}`, note: 'private repo: never a public URL',
     }))
   }
   return out

@@ -8,10 +8,15 @@ import { GAMES, type Game } from './contracts.ts'
 import { readBook } from './books.ts'
 import type { Road } from './check.ts'
 import { parseDays } from './days.ts'
-import { parseRoad } from './parse.ts'
+import { parseRoad, type ParsedPiece } from './parse.ts'
+import { VOICED } from './tempers.ts'
+import { SPEAKERS } from './tokens.ts'
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url))
-/** The golden folder: one subfolder a game, each with its book.json, its .road files and 9-days.lines. */
+/**
+ * The golden folder, one subfolder a game: `book.json`, the road's `.road` files and `9-days.lines`. Beside them, each once
+ * it's written: `voices/<temper>.road`, `campaign/*.road` and `world/*.road`.
+ */
 export const GOLDEN = resolve(process.env.UMA_GOLDEN ?? join(ROOT, '../../../uma-story/golden'))
 
 /** Whether this machine has the golden roads (a fresh clone or CI doesn't). */
@@ -28,8 +33,15 @@ export function loadRoadFrom(game: Game, folder: string): Road {
   const cast = new Set(book.cast.map((entry) => entry.id))
   const pieces = readdirSync(folder).filter((file) => file.endsWith('.road')).sort()
     .flatMap((file) => parseRoad(readFileSync(join(folder, file), 'utf8'), `golden/${game}/${file}`, cast))
+  // Folders the games asked for later. One that isn't there yet is simply nothing written.
+  const wider = new Set([...cast, ...SPEAKERS])
+  const inside = (sub: string, who: ReadonlySet<string>, only?: string): ParsedPiece[] => (existsSync(join(folder, sub)) ? readdirSync(join(folder, sub)) : [])
+    .filter((file) => file.endsWith('.road') && (!only || file === only)).sort().flatMap((file) => parseRoad(readFileSync(join(folder, sub, file), 'utf8'), `golden/${game}/${sub}/${file}`, who))
+  const stray = (existsSync(join(folder, 'voices')) ? readdirSync(join(folder, 'voices')) : []).find((file) => file.endsWith('.road') && !VOICED.some((temper) => file === `${temper}.road`))
+  if (stray) throw new Error(`golden/${game}/voices/${stray}: no temperament is called that. They're ${VOICED.join(', ')}.`)
+  const voices = Object.fromEntries(VOICED.map((temper) => [temper, inside('voices', cast, `${temper}.road`)] as const).filter(([, pieces]) => pieces.length))
   const days = (file: string) => parseDays(readFileSync(join(folder, file), 'utf8'), `golden/${game}/${file}`)
-  return { game, book, pieces, days: days('9-days.lines') }
+  return { game, book, pieces, days: days('9-days.lines'), voices, campaign: inside('campaign', wider), world: inside('world', wider) }
 }
 
 export const loadRoads = (): Road[] => GAMES.map((game) => loadRoad(game))
