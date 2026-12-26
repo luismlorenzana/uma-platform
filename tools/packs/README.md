@@ -95,6 +95,7 @@ is dealt one by the game, so a pack can ship before they're all written.
 | `road` | One of the 200 who can't be met or has no road, or a scene that's open before her review |
 | `sheet` | A battle sheet of nobody in the game, one with a field missing, or one that says something no rule reads |
 | `picture` | A picture of nobody in the game, one she may not be shown in yet, or one that isn't her frame's shape |
+| `words` | Words no story says: an id, something unfinished, code, or "stand-in" |
 | `private` | A field of a register that no pack may have. The readers take named fields only, and this makes sure |
 
 ## How a release goes

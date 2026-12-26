@@ -316,6 +316,7 @@ and her name comes from the pack ([how](../../packages/stage/README.md#a-place-y
 | **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the game already loads lands in its first load, which stays under 180 KB |
 | **`load` every screen on demand,** and your rules with `module: () => import(…)` | The same. Nothing opens until they're here. If they don't come, the game says so and offers to try again, and the save isn't touched. After the first launch they're on the phone, so it opens with no signal |
 | **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does (`PlaceView` is at home in it), and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
+| **Hold every screen to [one feel](../ux.md)** | Your build plays the game in a real Chrome and fails on a button too small for a thumb, a word that's cut off, covered or hard to read, or a word of ours. Add your own screens to its walk |
 | **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
 
 ## Where content is served

@@ -31,6 +31,8 @@ export function playerWords(typescript: typeof ts, file: string, source: string)
         if (OURS.test(called) || OURS.test(called.split('.').pop()!)) return 'ours'
       }
       if (t.isBinaryExpression(up) && /^[!=]==?$/.test(up.operatorToken.getText(tree))) return 'ours'
+      // `dev && …` is a mark for whoever's building the game.
+      if (t.isBinaryExpression(up) && up.right === from && /^(?:&&)$/.test(up.operatorToken.getText(tree)) && /\bdev\b/.test(up.left.getText(tree))) return 'ours'
       if (t.isCaseClause(up) || (t.isElementAccessExpression(up) && up.argumentExpression === from) || t.isComputedPropertyName(up)) return 'ours'
       if (t.isPropertyAssignment(up) && up.name === from) return 'ours'
       // A style's value, or a class.
@@ -41,7 +43,7 @@ export function playerWords(typescript: typeof ts, file: string, source: string)
     return 'maybe'
   }
   const visit = (node: ts.Node): void => {
-    if (t.isJsxText(node)) add(node, node.text)
+    if (t.isJsxText(node)) { if (place(node) !== 'ours') add(node, node.text) }
     else if (t.isStringLiteralLike(node) || t.isTemplateExpression(node)) {
       const text = t.isTemplateExpression(node) ? node.head.text + node.templateSpans.map((s) => `{}${s.literal.text}`).join('') : node.text, where = place(node)
       // On its own a word could be anything. A sentence is somebody talking, unless it's plainly code.
@@ -61,8 +63,8 @@ const CODE = /^[.#&@<{[(]|^[\w-]+\s*:\s*[\w#-]|[;{}]\s*$|=>|<\/?\w|\b(?:px|em|re
 export const NEVER: readonly { rule: string; is: RegExp; instead: string }[] = [
   { rule: 'our words', is: /\bstand-?ins?\b|\bplaceholders?\b|\b(?:content |asset |art )?packs?\b|\bslots?\b|\b(?:golden|sample) (?:story|stories|pieces?)\b|\bfixtures?\b|\bmock(?:ed|s)?\b/i, instead: 'what it is to the player, or nothing' },
   { rule: 'unfinished', is: /\bTODO\b|\bFIXME\b|\bTBD\b|\blorem ipsum\b|\bcoming soon\b|\bxxx+\b/i, instead: 'the real words, or leave it out' },
-  { rule: 'a code name', is: /\b(?:payload|schema|JSON|API|URL|HTTPS?|boolean|config|checkpoint|runtime|endpoint|localhost|IndexedDB|Firebase|Firestore|service worker|cache|null|NaN|undefined|async|repo|commit|changeset)\b|\[object \w+\]/, instead: 'what happened, in the game’s voice' },
-  { rule: 'an id', is: /\b(?:heroine|foe|scene|place|party|pair|chapter|date|talk|actor|soul|person)\/[\w-]+|\b(?:actor|soul|foe|scene|heroine|outfit)-\d+\b|\b[a-z]+(?:_[a-z]+)+\b|\b[a-z]+(?:-[a-z0-9]+){2,}\/|\b[a-f0-9]{12,}\b/, instead: 'her name, or the place’s' },
+  { rule: 'a code name', is: /\b(?:payload|schema|JSON|API|URL|HTTPS?|boolean|config|checkpoint|runtime|endpoint|localhost|IndexedDB|Firebase|Firestore|service worker|null|NaN|undefined|async|repo|changeset)\b|\[object \w+\]/, instead: 'what happened, in the game’s voice' },
+  { rule: 'an id', is: /\b(?:heroine|foe|scene|place|party|pair|chapter|date|talk|actor|soul|person)(?:\/[\w-]+)+|\b(?:actor|soul|foe|scene|heroine|outfit)-\d+\b|\b[a-z]+(?:_[a-z]+)+\b|\b[a-z]+(?:-[a-z0-9]+){2,}\/|\b[a-f0-9]{12,}\b/, instead: 'her name, or the place’s' },
   { rule: 'code', is: /\b(?!iPhone|iPad|iOS|macOS|eBay)[a-z]{2,}[A-Z][a-z]+\b/, instead: 'plain words' },
 ]
 export interface WordRules {

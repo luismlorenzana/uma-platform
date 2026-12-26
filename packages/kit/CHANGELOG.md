@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-kit
 
+## 1.2.0
+
+### Minor Changes
+
+- - **`/checks`: what holds a game to one feel on the phone.** `checkFeel` plays a build in a real Chrome, from its title to the day and every page in the menu, and finds buttons too small for a thumb, words that are cut off, covered or hard to read, buttons with no name, words that never got filled in, and anything still moving when it shouldn't be. `playerWords` and `wordProblems` read a game's source for words a player should never see.
+
 ## 1.1.0
 
 ### Minor Changes

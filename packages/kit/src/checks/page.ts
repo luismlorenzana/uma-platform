@@ -36,8 +36,9 @@ export function pageFaults({ tap, root: where }: PageRules): string[] {
   const CONTROL = 'button, a[href], input, select, textarea, [role=button], [role=tab], [role=switch], [role=slider]'
   const controls = [...root.querySelectorAll(CONTROL)].filter((el) => shown(el) && !whole(el)).map((el) => ({ el, box: inside(el) })).filter(({ box }) => box.width > 1 && box.height > 1)
   for (const { el, box } of controls) {
-    // A box or a slider with a label is as big as its label.
-    const label = el instanceof HTMLInputElement ? el.closest('label') ?? el.labels?.[0] : null, r = (label ?? el).getBoundingClientRect()
+    // A tick box with a label is as big as the two of them.
+    const label = el instanceof HTMLInputElement ? el.closest('label') ?? el.labels?.[0] : null, own = el.getBoundingClientRect(), more = label?.getBoundingClientRect()
+    const r = { width: Math.max(own.width, more?.width ?? 0), height: Math.max(own.height, more?.height ?? 0) }
     if (!box.scrolls && (r.width < tap - 0.5 || r.height < tap - 0.5)) out.add(`too small for a thumb: ${said(el)} (${Math.round(r.width)}×${Math.round(r.height)})`)
     if (!box.scrolls && (box.left < edge.left - 1.5 || box.top < edge.top - 1.5 || box.right > edge.right + 1.5 || box.bottom > edge.bottom + 1.5)) out.add(`past the edge: ${said(el)}`)
     const name = el.getAttribute('aria-label') ?? (el.getAttribute('aria-labelledby') ? document.getElementById(el.getAttribute('aria-labelledby')!)?.textContent : null) ?? label?.textContent ?? el.textContent ?? ''

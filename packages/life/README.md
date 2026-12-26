@@ -8,7 +8,7 @@ Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk. What it
 | `.` | The rules: calendars, the four lights, everyone's day, and the `life` module. Pure, no dependencies but the engine's. ESM and CommonJS |
 | `/react` | `lifeExtension`: the rules and the main screen, for the engine's shell |
 | `/life.css` | Its styles. Import it after the engine's |
-| `/quest.css`, `/cyberpunk.css` | That game's look, after `/life.css`. The Farm's is `/life.css` itself |
+| `/farm.css`, `/quest.css`, `/cyberpunk.css` | That game's look, after `/life.css`. Without it Quest's day and calendar have no layout at all |
 
 ```tsx
 import { lifeExtension } from '@luismlorenzana/uma-life/react'

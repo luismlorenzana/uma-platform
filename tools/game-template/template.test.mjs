@@ -80,11 +80,13 @@ export default { id: 'rpg', module: () => import('@${GAMES[game].scope}/rules/ba
 `)
       await run(folder, 'git', ['init', '-q'])
       await run(folder, 'pnpm', ['install', '--no-frozen-lockfile', '--prefer-offline'])
-      await run(folder, 'pnpm', ['lint'])
+      assert.match(await run(folder, 'pnpm', ['lint']), /Words: \d+ read, 0 a player/)
       // Both to their end, so a failure is told whole and nothing is still writing when the folder goes.
       const [tests, built] = (await Promise.allSettled([run(folder, 'pnpm', ['test']), run(folder, 'pnpm', ['build'])])).map((r) => { if (r.status === 'rejected') throw r.reason; return r.value })
       assert.match(tests, /# fail 0|ℹ fail 0/)
       assert.match(built, /Initial JS|gzip/i)
+      // It was played in a real browser, from the title to the day and the menu, and nothing was wrong with a screen.
+      assert.match(built, /Feel: 1\d screens at every size, 0 faults/)
       t.diagnostic(/Initial JS[^\n]*/i.exec(built)?.[0] ?? built.slice(-300))
       // The battle's rules and Life's are out of the first load, and on the phone after it.
       const assets = join(folder, 'apps/web/dist/assets'), page = readFileSync(join(folder, 'apps/web/dist/index.html'), 'utf8'), kept = readFileSync(join(folder, 'apps/web/dist/sw.js'), 'utf8')

@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-kit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "The app around the three Uma games: theme, primitives, frame, sign-in, updates and content loading. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
@@ -45,6 +45,10 @@
       "types": "./dist/pwa/index.d.ts",
       "default": "./dist/pwa/index.js"
     },
+    "./checks": {
+      "types": "./dist/checks/index.d.ts",
+      "default": "./dist/checks/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
@@ -68,7 +72,8 @@
     "motion": "^12.43.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
-    "react-router": "^7.18.3"
+    "react-router": "^7.18.3",
+    "typescript": ">=5.9"
   },
   "peerDependenciesMeta": {
     "@luismlorenzana/uma-data": {
@@ -78,6 +83,9 @@
       "optional": true
     },
     "firebase": {
+      "optional": true
+    },
+    "typescript": {
       "optional": true
     }
   },

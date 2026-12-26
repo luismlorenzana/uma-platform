@@ -1,12 +1,13 @@
 // What a pack has to hold before it's released: everything resolves, every name belongs to this game, the golden text keeps the
 // voice page's numbers and the lines, and every one of the 200 has a road to play.
 import { ALLIES, ANYONE, ART_FRAMES, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
+import { wordProblems } from '@luismlorenzana/uma-kit/checks'
 import { registerProblems, checkRoad, nameOwners, OWNER, SHARED } from '@uma-platform/stand-in-story/tools'
 import { build, type Sources } from './compile.ts'
 import { mayShow, slotOf } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
-export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet'; piece: string; says: string }
+export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet' | 'words'; piece: string; says: string }
 
 /** What a full road has at least, and what she can play while her portrayal waits for its review. */
 const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship', 'true-love', 'birthday', 'ending'] as const
@@ -17,6 +18,8 @@ function* said(value: unknown): Generator<string> {
   if (typeof value === 'string') yield value
   else if (value && typeof value === 'object') for (const inner of Object.values(value)) yield* said(inner)
 }
+/** What no story says in any world: an id, something unfinished, code, or a stand-in's name for itself. A pack of cards is fine. */
+const NEVER_SAID = new Set(['an id', 'unfinished', 'code']), OF_OURS = /\bstand-?ins?\b|\bplaceholders?\b/i
 /** Fields of the books' registers that are nobody's business but the owner's. None is ever read; this makes sure of it. */
 const PRIVATE = new Set(['pick', 'picks', 'board', 'ranker', 'outfit', 'faces', 'facing', 'was', 'kept', 'tier'])
 function* keys(value: unknown): Generator<string> {
@@ -47,6 +50,11 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   for (const piece of all) {
     const hit = pattern && !women.has(piece.id) && [...said(piece.data)].map((text) => pattern.exec(text)?.[0]).find(Boolean)
     if (hit) add('name', piece.id, `"${hit}" belongs to another game`)
+    // Only what reads as words: an id on its own is where it should be.
+    for (const text of said(piece.data)) if (/\p{L}\S*\s+\S*\p{L}/u.test(text)) {
+      const bad = OF_OURS.exec(text)?.[0] ?? wordProblems([{ file: piece.id, line: 0, text }]).find(({ rule }) => NEVER_SAID.has(rule))?.found
+      if (bad) add('words', piece.id, `says “${bad}”, which nobody in the game would`)
+    }
     // A tier is something a scene asks about, never a field of a person.
     for (const key of keys(piece.data)) if (PRIVATE.has(key) && !(key === 'faces' && piece.kind === 'scene')) add('private', piece.id, `has a field called ${key}`)
   }

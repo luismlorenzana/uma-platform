@@ -120,6 +120,10 @@ describe('what stops a release', () => {
     expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'The Neonish bar' } }))).toEqual(['name place/odd'])
     expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'The Farmish bar' } }))).toEqual([])
   })
+  it('words nobody in the game would say, and never a pack of cards', async () => {
+    for (const name of ['Go to heroine/mara/met now', 'A TODO for later', 'The stand-in bar', 'A visitsLeft sort of day']) expect(await wrong('farm', add({ id: 'place/odd', data: { name } }))).toEqual(['words place/odd'])
+    expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A pack of cards in the coin slot' } }))).toEqual([])
+  })
   it('a field no pack may have', async () => { expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A place', board: 'x' } as never }))).toEqual(['private place/odd']) })
   it('a reference that leads nowhere', async () => {
     expect(await wrong('farm', (sources) => { sources.standIn = sources.standIn.filter(({ id }) => id !== 'party/1/strike/hook') })).toEqual(['reference party/1/strike'])
