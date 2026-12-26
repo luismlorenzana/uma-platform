@@ -1,6 +1,5 @@
-// How the shell moves (uma-racer's `hub/nav.ts`): every place is a link, so Back and the iPhone's edge swipe work
-// everywhere. A side panel is `/:page?peek=:place` and a global sheet `?sheet=…` on the route it opens over, so Back
-// closes either. An entry pushed from inside the app carries `back`, and leaving it pops history; a deep link replaces
+// How the shell moves: every place is a link, so Back and the iPhone's edge swipe work everywhere. A sheet is `?sheet=…`
+// on the route it opens over, so Back closes it. An entry pushed from inside the app carries `back`, and leaving it pops history; a deep link replaces
 // itself with where it would have come from.
 import { useCallback } from 'react'
 import { useLocation, useNavigate, type Location } from 'react-router'
@@ -10,8 +9,6 @@ export interface KitNavState {
   /** Pushed from inside the app: leaving pops back to where it came from. */
   readonly back?: boolean
 }
-
-export const peekPath = (page: string, placeId: string): string => `/${page}?peek=${encodeURIComponent(placeId)}`
 
 /** The location with one search param set (or removed with null), path kept. */
 export function withParam(location: Pick<Location, 'pathname' | 'search'>, key: string, value: string | null): string {

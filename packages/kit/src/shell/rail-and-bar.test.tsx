@@ -7,11 +7,9 @@ import type { ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
-import { HomeIcon } from '../ui/icons/index.js'
 import { KitStage, type StageLayout } from '../ui/stage.js'
 import { AccountBar } from './AccountBar.js'
 import { AppFrame } from './AppFrame.js'
-import { BottomBar, type BarTab } from './BottomBar.js'
 
 const markup = (node: ReactNode, layout?: StageLayout) =>
   renderToStaticMarkup(<MemoryRouter>{layout ? <KitStage layout={layout}>{node}</KitStage> : node}</MemoryRouter>)
@@ -23,14 +21,9 @@ const CHIPS = [
   { key: 'date', mark: 'season/spring', value: 3, to: '/calendar', label: 'Calendar: Spring 3' },
   { key: 'gold', mark: 'currency/gold', value: 1200, to: '/bin', label: 'Gold: 1,200g' },
 ]
-const TABS: BarTab[] = [
-  { key: 'farm', to: '/', label: 'Farm', Icon: HomeIcon, active: true },
-  { key: 'town', to: '/town', label: 'Town', Icon: HomeIcon, active: false, badge: 2, badgeLabel: 'Town, 2 new' },
-  { key: 'people', to: '/hearts', label: 'People', Icon: HomeIcon, active: false },
-]
 const end = <a href="/?sheet=end" data-test="end">End day</a>
 const bar = <AccountBar landscape="bar" chips={CHIPS} actions={end} menu={MENU} />
-const rail = <BottomBar side="left" tabs={TABS} label="Pages" />
+const rail = <nav data-test-rail>Pages</nav>
 
 describe('AppFrame landscape="rail-and-bar"', () => {
   it('puts the pages down the left edge, full height, and the bar across the top of the page column', () => {
@@ -41,8 +34,7 @@ describe('AppFrame landscape="rail-and-bar"', () => {
     expect(frame.dataset.arrangement).toBe('rail-and-bar')
     expect(classes(frame)).toContain('flex-row')
     const [left, column, over] = [...frame.children]
-    expect(left?.getAttribute('data-kit')).toBe('bottom-bar')
-    expect(left?.getAttribute('data-side')).toBe('left')
+    expect(left?.hasAttribute('data-test-rail')).toBe(true)
     expect(column?.getAttribute('data-kit')).toBe('frame-column')
     expect(classes(column)).toEqual(expect.arrayContaining(['flex', 'flex-1', 'flex-col', 'min-w-0']))
     expect(over?.hasAttribute('data-test-over')).toBe(true)
@@ -66,7 +58,7 @@ describe('AppFrame landscape="rail-and-bar"', () => {
     const frame = parse(<AppFrame landscape="rail-and-bar" fullScreen top={bar} bottom={rail}>Fight</AppFrame>, 'landscape')
       .querySelector('[data-kit="frame"]')!
     expect(frame.getAttribute('data-full-screen')).toBe('true')
-    expect(frame.querySelector('[data-kit="bottom-bar"], [data-kit="account-bar"]')).toBeNull()
+    expect(frame.querySelector('[data-test-rail], [data-kit="account-bar"]')).toBeNull()
     expect(frame.textContent).toBe('Fight')
   })
 
@@ -129,51 +121,5 @@ describe('AccountBar landscape="bar"', () => {
     for (const layout of [undefined, 'portrait'] as const) {
       expect(markup(<AccountBar landscape="bar" {...props} />, layout)).toBe(markup(<AccountBar {...props} />, layout))
     }
-  })
-})
-
-describe('BottomBar side="left"', () => {
-  it('runs down the left edge: a right border, clear of the left inset, the marker on its inner (right) edge, labels under the icons', () => {
-    const nav = parse(rail, 'landscape').querySelector('nav[data-kit="bottom-bar"]')!
-    expect(nav.getAttribute('aria-label')).toBe('Pages')
-    expect(nav.getAttribute('data-side')).toBe('left')
-    expect(classes(nav)).toEqual(expect.arrayContaining(['pt-safe', 'pb-safe', 'pl-safe', 'border-r', 'flex-col']))
-    expect(classes(nav)).not.toContain('pr-safe')
-    expect(classes(nav)).not.toContain('border-l')
-    const active = nav.querySelector('a[aria-current="page"]')!
-    const mark = active.querySelector('span[aria-hidden="true"].bg-accent')!
-    expect(classes(mark)).toEqual(expect.arrayContaining(['right-0', 'rounded-l-full']))
-    expect(classes(mark)).not.toContain('left-0')
-    const look = active.firstElementChild!
-    expect(classes(look)).toEqual(expect.arrayContaining(['flex-col', 'h-14']))
-    expect(look.lastElementChild?.textContent).toBe('Farm')
-    expect(nav.querySelector('a[href="/town"]')?.getAttribute('aria-label')).toBe('Town, 2 new')
-  })
-
-  it('has no menu slot, even when given one', () => {
-    const nav = parse(<BottomBar side="left" tabs={TABS} menu={MENU} label="Pages" />, 'landscape').querySelector('nav')!
-    expect(nav.querySelectorAll('a')).toHaveLength(TABS.length)
-    expect(nav.querySelector('a[aria-label="Every place"]')).toBeNull()
-  })
-
-  it("raises the disc out of the rail's inner (right) edge, with its badge and glow", () => {
-    const tabs: BarTab[] = [...TABS, { key: 'end', to: '/end', label: 'End day', Icon: HomeIcon, active: false, raised: true, badge: 3, glow: true }]
-    const disc = parse(<BottomBar side="left" tabs={tabs} label="Pages" />, 'landscape').querySelector('a[href="/end"] > span')!
-    expect(classes(disc)).toContain('-mr-5')
-    expect(classes(disc)).not.toContain('-ml-5')
-    expect(classes(disc)).toContain('size-[62px]')
-    expect(disc.querySelector('.bg-success')?.textContent).toBe('3')
-    expect(disc.querySelector('[data-glow]')).not.toBeNull()
-  })
-
-  it('keeps the right rail by default, and the portrait bar (with its menu) off a landscape stage', () => {
-    const right = parse(<BottomBar tabs={TABS} menu={MENU} label="Pages" />, 'landscape').querySelector('nav')!
-    expect(right.hasAttribute('data-side')).toBe(false)
-    expect(classes(right)).toEqual(expect.arrayContaining(['pr-safe', 'border-l']))
-    for (const layout of [undefined, 'portrait'] as const) {
-      expect(markup(<BottomBar side="left" tabs={TABS} menu={MENU} label="Pages" />, layout)).toBe(markup(<BottomBar tabs={TABS} menu={MENU} label="Pages" />, layout))
-    }
-    // Off a landscape stage a left rail without a menu draws the four tabs and no fifth slot.
-    expect(parse(<BottomBar side="left" tabs={TABS} label="Pages" />).querySelectorAll('nav a')).toHaveLength(TABS.length)
   })
 })

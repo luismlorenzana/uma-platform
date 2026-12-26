@@ -2,15 +2,16 @@ import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import type { BattleReport } from '../../battle.js'
 import type { RunningScene } from '../../device/index.js'
 import type { Words } from '../../player.js'
-import { TIERS, type Tier } from '../../scene.js'
+import { TIERS, type Step, type Tier } from '../../scene.js'
 import { hasPlayed, tiersEarned, type Played, type StoryState } from '../../story.js'
 import { heroinePiece } from '../../ids.js'
-import { useNext } from '../context.js'
+import { useGame } from '../context.js'
+import type { Extension } from '../extension.js'
 import { Picture } from '../picture.js'
 import { Presenter } from '../Presenter.js'
 
 export function useWords(heroine?: string, place?: string): Words {
-  const { person, place: placeOf, config } = useNext()
+  const { person, place: placeOf, config } = useGame()
   return useMemo(() => {
     const her = heroine ? person(heroine) : undefined
     const at = place && place !== 'here' ? placeOf(place)?.name : undefined
@@ -18,9 +19,22 @@ export function useWords(heroine?: string, place?: string): Words {
   }, [heroine, place, person, placeOf, config])
 }
 
+type Battle = NonNullable<Extension['battle']>
+const opened = new WeakMap<Battle, ReturnType<Battle['load']>>()
+/** The game's fight, read once. A read that fails is tried again the next time somebody asks. */
+function openFight(battle: Battle): ReturnType<Battle['load']> {
+  const kept = opened.get(battle)
+  if (kept) return kept
+  const job = battle.load()
+  opened.set(battle, job)
+  job.catch(() => opened.delete(battle))
+  return job
+}
+const hasFight = (steps: readonly Step[]): boolean => steps.some((s) => 'battle' in s || ('then' in s && !!s.then && hasFight(s.then)) || ('else' in s && !!s.else && hasFight(s.else)) || ('choice' in s && s.options.some((o) => !!o.then && hasFight(o.then))))
+
 /** The scene the save is in. It opens where it was left, on the words it started with. */
 export default function LiveScene() {
-  const { session, state, go, save, view } = useNext()
+  const { session, state, go, save, view, config } = useGame()
   const story = state<StoryState>('story')
   const run = story?.run
   const [scene, setScene] = useState<RunningScene | null>()
@@ -28,6 +42,10 @@ export default function LiveScene() {
   const leaving = useRef(false)
   const words = useWords(run?.heroine ?? ended?.played.heroine, scene?.piece.data.place)
   const piece = run?.piece
+  // Her first chapter runs into the one with the fight, so it's read from the start and is there when the scene reaches it.
+  const battle = config.extensions.find((e) => e.battle)?.battle
+  const soon = !!scene && (hasFight(scene.piece.data.steps) || !!run?.scene.endsWith('/opening-1'))
+  useEffect(() => { if (battle && soon) openFight(battle).catch(() => undefined) }, [battle, soon])
   useEffect(() => {
     if (!piece) return
     let live = true
@@ -65,7 +83,7 @@ export default function LiveScene() {
 }
 
 function Lost() {
-  const { session, go } = useNext()
+  const { session, go } = useGame()
   return (
     <div className="ue-center">
       <p>This scene can’t be opened while you’re offline. Your place in it is kept.</p>
@@ -80,23 +98,23 @@ function Lost() {
 function Fight({ encounter, canLose, heroine, onDone, onLeave }: { encounter: string; canLose: boolean; heroine?: string; onDone: (r: BattleReport) => void; onLeave: () => void }) {
   const [lost, setLost] = useState(false)
   const [round, setRound] = useState(0)
-  const { config } = useNext()
+  const { config } = useGame()
   const battle = config.extensions.find((e) => e.battle)?.battle
-  const Screen = useMemo(() => battle && lazy(battle.load), [battle])
+  const Screen = useMemo(() => battle && lazy(() => openFight(battle)), [battle])
   // The scene has nothing to say about losing, so the fight waits until it's won.
   const done = (report: BattleReport) => { if (report.won || canLose) onDone({ ...report, encounter }); else setLost(true) }
   if (lost) return (
     <div className="ue-choices"><button type="button" autoFocus onClick={() => { setLost(false); setRound(round + 1) }}><span>Get up and try again</span></button>
       <button type="button" onClick={onLeave}><span>Come back to it later</span></button></div>
   )
-  if (Screen) return <div className="ue-fight"><Suspense fallback={<div className="ue-wait" role="status"><i /></div>}><Screen key={round} encounter={battle?.fights?.[encounter] ?? encounter} heroine={heroine} onDone={done} /></Suspense></div>
+  if (Screen) return <div className="ue-fight"><Suspense fallback={<div className="ue-soon" role="status" aria-label="Nearly there"><i /></div>}><Screen key={round} encounter={battle?.fights?.[encounter] ?? encounter} heroine={heroine} onDone={done} /></Suspense></div>
   // Until this game's battles are in, the story goes on as if it was won.
   return <div className="ue-choices"><button type="button" autoFocus onClick={() => onDone({ encounter, won: true, fought: heroine ? [heroine] : [], barSpent: {}, moments: [] })}><span>Hold them off</span></button></div>
 }
 
 /** What a scene gave, once, in the game's own words. A scene that gave nothing just ends. */
 export function Earned({ played, before, onDone }: { played: Played; before: StoryState; onDone: () => void }) {
-  const { config, person, sound } = useNext()
+  const { config, person, sound } = useGame()
   const tier = [...TIERS].reverse().find((t: Tier) => played.earned.includes(`tier/${t}`))
   const show = tier && played.heroine && !tiersEarned(before, played.heroine).has(tier)
   const own = config.extensions.find((e) => e.earned)?.earned

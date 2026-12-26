@@ -16,7 +16,7 @@ export function frameLayout(viewportWidth: number, viewportHeight: number, v: In
 const FrameContext = createContext<FrameLayout | null>(null)
 export function useFrame(): FrameLayout {
   const frame = useContext(FrameContext)
-  if (!frame) throw new Error('useFrame needs the /next shell around it')
+  if (!frame) throw new Error('useFrame needs the GameApp around it')
   return frame
 }
 

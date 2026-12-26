@@ -10,14 +10,16 @@ export interface SaveCopy { id: string; owner: string; why: 'new-game' | 'update
 interface PieceRow { hash: string; piece: Piece }
 interface NoteRow { key: string; value: unknown }
 
-/** The new edition's own database. No live save is in it, and it never opens theirs. */
-export class NextDatabase extends Dexie {
+/** What a game's own storage on this device is called: its database, its file cache and its channel between tabs. */
+export const databaseName = (game: Game): string => `uma-${game}-v1`
+
+export class GameDatabase extends Dexie {
   declare saves: Table<SaveRow, string>
   declare copies: Table<SaveCopy, string>
   declare pieces: Table<PieceRow, string>
   /** This device's own things: its id, how fast lines appear. Never part of a save. */
   declare notes: Table<NoteRow, string>
-  constructor(game: Game, name = `uma-${game}-next`) {
+  constructor(game: Game, name = databaseName(game)) {
     super(name)
     this.version(1).stores({ saves: 'owner', copies: 'id, owner', pieces: 'hash', notes: 'key' })
   }
@@ -38,7 +40,7 @@ export interface Store {
 /** Copies kept per owner. The oldest go first. */
 export const COPY_LIMIT = 10
 
-export function openStore(db: NextDatabase, owner: string, now: () => number = Date.now): Store {
+export function openStore(db: GameDatabase, owner: string, now: () => number = Date.now): Store {
   const copyOf = (save: Save, why: SaveCopy['why']): SaveCopy => ({ id: `${save.id}:${save.seq}`, owner, why, at: now(), save })
   async function keep(copy: SaveCopy) {
     await db.copies.put(copy)
@@ -69,7 +71,7 @@ export function openStore(db: NextDatabase, owner: string, now: () => number = D
 }
 
 /** A name for this device, made once. The server keeps it beside the save, never anything about the phone. */
-export const deviceId = (db: NextDatabase): Promise<string> => db.transaction('rw', db.notes, async () => {
+export const deviceId = (db: GameDatabase): Promise<string> => db.transaction('rw', db.notes, async () => {
   const row = await db.notes.get('device')
   if (typeof row?.value === 'string') return row.value
   const value = crypto.randomUUID()

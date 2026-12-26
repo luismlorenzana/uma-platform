@@ -1,9 +1,9 @@
 /**
- * Plays a game's `/next` the way a player does, for each game's own test: a new game, her first scene, a reload in the
+ * Plays a game's opening the way a player does, for each game's own test: a new game, her first scene, a reload in the
  * middle of it, and the end. The game mounts its real route; this only presses what's on the screen.
  */
 export interface Stage {
-  /** Renders the game at `/next`, fresh, as a reload does. */
+  /** Renders the game from its title, fresh, as a reload does. */
   open(): Promise<void>
   /** Lets effects and storage finish. React's `act` around a short wait. */
   settle(ms?: number): Promise<void>
@@ -13,7 +13,7 @@ export interface Stage {
 /** `home` is all the words on the main screen it came back to. */
 export interface Playthrough { title: string; leftAt: number; cameBackAt: number; end: string; home: string }
 
-export async function playFirstScene({ open, settle, act }: Stage, name = 'Rook'): Promise<Playthrough> {
+export async function playOpening({ open, settle, act }: Stage, name = 'Rook'): Promise<Playthrough> {
   const all = <T extends Element>(css: string) => [...document.querySelectorAll<T>(css)]
   const labelOf = (b: Element) => b.getAttribute('aria-label') ?? b.textContent ?? ''
   const find = (label: string) => all<HTMLButtonElement>('button').find((b) => labelOf(b).includes(label))
@@ -50,10 +50,16 @@ export async function playFirstScene({ open, settle, act }: Stage, name = 'Rook'
     const answer = document.querySelector<HTMLButtonElement>('.ue-choices button')
     if (answer) { await settle(340); await act(() => answer.click()); await settle(300) } else await on()
   }
-  const end = await wait('What it gave', () => document.querySelector<HTMLButtonElement>('.ue-earned'))
+  // The shell's own card, or a track's in its place, such as Life's: the one button there is once the scene has gone, with the
+  // tier in bold.
+  const end = await wait('What it gave', () => {
+    if (scene() || document.querySelector('.ue-wait')) return undefined
+    const [only, more] = all<HTMLButtonElement>('.ue-root button')
+    return only && !more && only.querySelector('b') ? only : undefined
+  })
   const given = end.querySelector('b')?.textContent ?? ''
   await act(() => end.click())
   // Whichever track's main screen it is: something to read, once the card is gone and nothing is loading.
-  const home = await wait('The main screen', () => !document.querySelector('.ue-earned, .ue-scene, .ue-wait') && document.querySelector('.ue-root')?.textContent?.trim())
+  const home = await wait('The main screen', () => !end.isConnected && !document.querySelector('.ue-scene, .ue-wait') && document.querySelector('.ue-root')?.textContent?.trim())
   return { title, leftAt, cameBackAt, end: given, home }
 }

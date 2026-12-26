@@ -1,45 +1,13 @@
 // @vitest-environment jsdom
-// The places on a landscape stage (0.20.0, uma-farm's F74): `AccountPage columns={2}` lays its panels in two CSS columns
-// once the page is at least 36rem wide (a container query on a wrapper that measures the page), each panel kept whole;
-// `UpdateNotice clearSides` keeps clear of the left and right safe areas as well as the top. Both are opt-in: without
-// them the markup is as before.
+// The update notice on a landscape stage: `clearSides` keeps clear of the left and right safe areas as well as the top.
+// Without it the markup is as before.
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
-import { AccountPage } from './AccountPage.js'
 import { UpdateLifecycle } from './update-lifecycle.js'
 import { UpdateNotice } from './UpdateNotice.js'
 
 const parse = (html: string) => new DOMParser().parseFromString(html, 'text/html')
 const classes = (element: Element | null | undefined) => (element?.getAttribute('class') ?? '').split(' ')
-const page = (columns?: 1 | 2) => renderToStaticMarkup(
-  <AccountPage columns={columns} rename={{ value: 'Farmer', maxLength: 20, onSave: async () => {} }} notifications={<p>Off</p>}
-    sections={<><section>Name</section><section>Copies</section></>} info={[{ label: 'Build', value: 'local' }]} onSignOut={() => {}} />,
-)
-
-describe('AccountPage columns={2}', () => {
-  it('sets its panels in two columns on a page at least 36rem wide, each kept whole', () => {
-    const doc = parse(page(2))
-    const wrapper = doc.body.firstElementChild!
-    expect(wrapper.getAttribute('data-kit')).toBe('account-columns')
-    expect(classes(wrapper)).toEqual(['@container'])
-    const account = wrapper.firstElementChild!
-    expect(account.getAttribute('data-kit')).toBe('account')
-    expect(account.getAttribute('data-columns')).toBe('2')
-    expect(classes(account)).toEqual(expect.arrayContaining(['@xl:columns-2', '@xl:gap-x-3', '*:break-inside-avoid', 'space-y-3']))
-    // The panels are the columns' direct children, in the page's order.
-    expect([...account.children].map((child) => child.textContent)).toEqual(expect.arrayContaining(['Off', 'Name', 'Copies', 'Sign out']))
-    expect(account.children.length).toBeGreaterThanOrEqual(6)
-  })
-
-  it('is one column by default, or with columns={1}', () => {
-    expect(page(1)).toBe(page())
-    const account = parse(page()).body.firstElementChild!
-    expect(account.getAttribute('data-kit')).toBe('account')
-    expect(account.hasAttribute('data-columns')).toBe(false)
-    expect(account.getAttribute('class')).toBe('space-y-3 px-4 pt-3 pb-24')
-  })
-})
-
 describe('UpdateNotice clearSides', () => {
   const waiting = () => {
     const lifecycle = new UpdateLifecycle()

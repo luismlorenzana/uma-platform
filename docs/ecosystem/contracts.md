@@ -1,8 +1,9 @@
 # Contracts · what the three games share
 
-> **Status: version 1, 21 December 2026; uma-engine 0.3.0.** The shapes every track of the rebuild ([roadmap](roadmap.md)) builds against.
+> **Status: 26 December 2026; uma-engine 1.0.0.** The shapes every packet of the new games ([roadmap](roadmap.md)) builds on.
 > **The code is the truth:** `@luismlorenzana/uma-engine`, in [packages/engine](../../packages/engine/README.md). This page
-> explains it. The Uma Engine session owns both. Want a change? Message that session with the reason.
+> explains it. Want a change? It's a uma-platform packet, or an issue there with the reason. What each library is for is in
+> [architecture](../architecture.md#32-the-libraries).
 
 ## Use it
 
@@ -11,41 +12,22 @@ NODE_AUTH_TOKEN=$(gh auth token) pnpm add -E @luismlorenzana/uma-engine
 ```
 
 Inside uma-platform, a package depends on `"@luismlorenzana/uma-engine": "workspace:*"`. The main entry works in the browser,
-in Node and in the games' CommonJS APIs. If you copied shapes from version 0 into your own `contracts.ts`, delete that file and import.
+in Node and in the games' CommonJS APIs.
 
 | Import | For |
 |---|---|
 | `@luismlorenzana/uma-engine` | The shapes, the scene reader, packs and their checks, the art resolver, the rules runner. Pure |
-| `…/react` | `NextApp`, `useNext()`, `Extension`, `Picture`, `Presenter`, `Sheet` |
+| `…/react` | `GameApp`, `useGame()`, `Extension`, `Picture`, `Presenter`, `Sheet` |
 | `…/device` | The save on the device, the content reader, the online save |
 | `…/node` | `writePack(folder, files)` and the version check |
-| `…/testing` | `playFirstScene`: plays `/next` like a player, for a game's own test |
-
-## What changed from version 0
-
-| | Version 0 | Version 1 | Why |
-|---|---|---|---|
-| **A pack** | One, with both layers in mind | One pack per layer, and it says which (`source`) | The two are made and published by different tracks |
-| **Pointing at a pack** | A release name | `PackRef`: the name and its manifest's hash | Uma Cyberpunk's archives proved a name alone can drift |
-| **Finding a piece** | Not said | A part holds every id that starts with its name; the longest name wins | No index to download or keep in step |
-| **A piece** | `data` of any kind | Has a `kind`, and each kind has a shape. A track adds its own | Checked when it loads |
-| **Names** | Not said | `person/<id>`, `place/<id>` and `foe/<slot>` pieces, and nowhere else | uma-farm and uma-cyberpunk are public |
-| **Moods and looks** | Free words | 16 moods and 12 outfit slots, from the art team's own lists | Stand-ins and real art match one for one |
-| **`portrait` and `expression`** | Overlapped | A portrait is head to thigh and takes a mood. An expression is her face, square | Both exist in the real art |
-| **Scene steps** | 8 | 10, all settled: `place` and `sound` are new, `battle` can branch on won and lost, `earn` has fixed words | See [scenes](#scenes) |
-| **Where a scene is up to** | Not said | One number: how many lines in, given the answers so far | From Uma Quest. It survives a reload and drives the log and replay |
-| **A save's journal** | Commands only, replayed on load | Commands, their checkpoint **and** the current state, kept together | Opens at once, and an old journal can't break on new rules |
-| **`revision`** | Inside the save | Beside it, in `CloudSave` | It belongs to the server's copy |
-| **Rules** | `(state, command) → state` | A `Module` per track, with events between them | Life and each RPG share a save without touching each other's state |
-| **Sound** | Not there | A slot, like art: `music/tender`, `effect/hit-heavy` | [The first ten minutes](roadmap.md#the-first-ten-minutes) |
-| **`moments`** | Sentences | `{ kind, by, whom }` | A battle has no names or words to write one with |
+| `…/testing` | `playOpening`: plays the first scene like a player, for a game's own test |
 
 ## The decisions
 
 | | All three games | Why |
 |---|---|---|
-| **Language** | TypeScript, strict, everywhere: client, API, tools | Already true |
-| **Client** | React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme | Already true; the versions move together from [one shared list](https://github.com/luismlorenzana/uma-platform/issues/271) |
+| **Language** | TypeScript, strict, everywhere: client, API, tools | One set of tools and habits |
+| **Client** | React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme | The versions move together, from [one shared list](../../packages/engine/versions.json) that each game's own test checks |
 | **Rules** | Pure functions with no input or output. Seeded randomness only | Tests, replays and undo come free |
 | **Screens** | Menus in React. Places, dungeons and battles on `uma-stage` (HD-2D, Three.js), one version in all three | One look, one set of fixes. No more card-only places |
 | **Dialogue** | One player and one full-frame presenter for every scene in every game | Three players became three sets of bugs |
@@ -175,14 +157,14 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 
 **Switched off for now.** `SOUND_ON` in `packages/engine/src/react/audio.ts` is false, so nothing plays, no sound is
 downloaded or made, and no control shows. The calls below still work and do nothing. If your track makes its own sounds or draws its
-own mute button, check `useNext().hasSound` first; in an extension's `layers` it's `about.hasSound`. Turning sound on is that one
+own mute button, check `useGame().hasSound` first; in an extension's `layers` it's `about.hasSound`. Turning sound on is that one
 line and a release.
 
 Ask for a moment, never a file: `music/title`, `place/rain`, `effect/hit-heavy`, `ui/choose`. `music/tender-night` falls back to
 `music/tender`, and `light.1` and `light-1` are the same moment. A missing sound is silence, never an error.
 
 ```ts
-const { sound } = useNext()
+const { sound } = useGame()
 await sound.load(['effect/hit-heavy', 'effect/hit-weak', 'music/fight'])   // while the fight opens
 sound.music('music/fight', ['drums'])                                       // the layers you hear
 sound.music('music/fight', ['drums', 'tune'])                               // the tune joins, on the beat
@@ -223,7 +205,8 @@ export const life: Module<LifeState, LifeCommand> = {
 - **`story/done` says `again`** when a scene has already given everything it gave this time. A "not yet" that becomes a yes another
   day still counts.
 - **A running scene or battle finishes on the pack it started with.**
-- **New saves have their own family** (`<game>-next`). Live saves are never read, moved or written by `/next`.
+- **A save names its family** (`<game>-v1`), and one of another family is never read as this one. On the device everything of a
+  game's is under one name, `uma-<game>-v1`.
 - **Changing your slice's shape?** Raise `version` and add `upgrade`. The old save is kept as a copy first.
 
 ## The bond half and the battle half
@@ -258,31 +241,34 @@ One Heroine profile in all three games, from the Life track, with a slot each RP
 
 ## How your track plugs in
 
-The shell finds your screens by itself. You never edit its files. In a game, an RPG session adds one file:
+The shell finds your screens by itself. You never edit its files. In a game, the battle adds one file:
 
 ```tsx
-// apps/web/src/rpg/next.tsx
+// apps/web/src/battle/extension.tsx
 import type { Extension } from '@luismlorenzana/uma-engine/react'
 
 export default {
   id: 'rpg',
-  module: rpg,                                                          // your slice and rules
-  screens: [{ path: 'rpg', title: 'The Hollow', load: () => import('./Hollow') }],   // opens at /next/rpg
+  module: rpg,                                                          // your slice and rules, from packages/rules
+  screens: [{ path: 'rpg', title: 'The board', load: () => import('./Board') }],     // opens at /rpg
   heroineTabs: [{ id: 'battle', title: 'Battle', load: () => import('./HeroineBattle') }],
   battle: { load: () => import('./StoryBattle'),                        // plays a scene's `battle` step
     fights: { opening: 'last-lift' } },                                 // the story's word for a fight, and yours
   earned: { load: () => import('./Earned') },                           // shows a new tier (Life's)
-  layers: async (about) => ({ art: [...], sounds: [...] }),             // pictures and sounds made in code, loaded with /next
+  layers: async (about) => ({ art: [...], sounds: [...] }),             // pictures and sounds made in code, loaded as the game opens
 } satisfies Extension
 ```
 
-Inside a screen, `useNext()` gives the save, `send(command)`, your slice (`state('rpg')`), the art resolver, sound and the names.
-`path` is the address below `/next`, and `go('rpg/map')` moves there. The Life package exports the same `Extension`, and the
-engine session adds it to all three games. A screen marked `home: true` becomes the main screen.
+Inside a screen, `useGame()` gives the save, `send(command)`, your slice (`state('rpg')`), the art resolver, sound and the names.
+`path` is the address without its first slash, and `go('rpg/map')` moves there. The Life package exports the same `Extension`,
+and each game mounts it beside its own. A screen marked `home: true` becomes the main screen.
+
+The shell reads your fight ahead of time, from her first chapter on, and keeps the scene on screen until it's ready. So
+`battle.load` may be called before anybody fights, and only once.
 
 | Rule | Why |
 |---|---|
-| **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the live game already loads lands in the live game's first load |
+| **Take nothing new from react-router.** `go` and `path` are enough | Anything a lazy screen adds from a library the game already loads lands in its first load, which stays under 180 KB |
 | **`load` every screen on demand** | The same |
 | **A screen with its own frame says `ownFrame: true`** | uma-stage's `TurnedStage` turns by itself. Otherwise the shell's frame does, and `useFrame()` has the size, turn and safe areas in uma-stage's own shape |
 | **Style with the shell's variables** (`--ue-accent`, `--ue-panel`, `--ue-display`…) | One look per game |
@@ -293,14 +279,15 @@ The same routes in all three games, signed in, from each game's own private buck
 
 | Route | What |
 |---|---|
-| `/api/next/content/<layer>.json` | Which release a layer is on. `<layer>` is `stand-in` or `authored` |
-| `/api/next/content/packs/<release>.<hash>.json` | A pack's manifest |
-| `/api/next/content/files/<name>.<hash>.<json, webp, png or avif>` | A part or a picture |
-| `/api/next/save` | `GET` and `PUT`, by revision |
+| `/api/content/<layer>.json` | Which release a layer is on. `<layer>` is `stand-in` or `authored` |
+| `/api/content/packs/<release>.<hash>.json` | A pack's manifest |
+| `/api/content/files/<name>.<hash>.<json, webp, png or avif>` | A part or a picture |
+| `/api/save` | `GET` and `PUT`, by revision |
 
-The routes are `NextModule` in uma-server 0.3.0. In a bucket, everything sits under `next/`. Locally, `writePack` puts a pack in
-the game's git-ignored `content/next/`, and the game plays it on the next reload. With no stand-in published, `/next` plays a
-small invented scene.
+The engine asks for these from 1.0.0. uma-server answers them once [the game API](https://github.com/luismlorenzana/uma-platform/issues/274)
+lands, and [the packs](https://github.com/luismlorenzana/uma-platform/issues/276) settle the bucket's layout. Locally, `writePack`
+puts a pack in the game's git-ignored `content/packs/`, and the game plays it on the next reload. With no stand-in published, a
+game plays a small invented scene.
 
 ## What the player sees when two saves differ
 
@@ -310,10 +297,11 @@ and when it was played. The one not picked is kept under **Saves**, with the sav
 ## Where code goes
 
 ```text
-uma-platform/packages/engine          ids, packs, scenes, saves, art resolver, /next shell      (Uma Engine)
-uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page              (Uma Life)
+uma-platform/packages/engine          ids, packs, scenes, saves, the art resolver, the shell a scene plays in
+uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page
 uma-platform/packages/stand-in-story  the golden packs' format, checker and compiler; the roads: uma-story/golden/ (private)
-uma-platform/packages/stand-in-art    the stand-in pictures' generator                          (Uma Stand-in Art)
-<game>/apps/web/src/next              the new game: its look, words and settings                 (Uma Engine sets it up)
-<game>/apps/web/src/rpg, packages/…   its RPG                                                   (that game's RPG session)
+uma-platform/packages/stand-in-art    the stand-in pictures' generator
+<game>/packages/rules                 the game's own rules: its battle, and its week's flavour
+<game>/apps/web                       the game: its look, its words, its places and its battle's screens
+<game>/apps/api                       uma-server, with the game's name
 ```

@@ -1,7 +1,7 @@
 {
   "name": "@luismlorenzana/uma-stage",
   "version": "0.10.0",
-  "description": "The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites, lights and fog, and the kit and design formats (uma-platform ST1, P140). Private; personal use only.",
+  "description": "The Uma games' HD-2D stage: a three.js world built from 2D kits, pixel sprites, lights and fog, and the kit and design formats. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
   "repository": {
@@ -76,7 +76,7 @@
   },
   "peerDependencies": {
     "@luismlorenzana/uma-data": "^1.11.0",
-    "@luismlorenzana/uma-kit": ">=0.18.0 <1.0.0",
+    "@luismlorenzana/uma-kit": "^1.0.0",
     "react": "^19.3.0",
     "three": "0.187.0"
   },

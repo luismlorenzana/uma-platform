@@ -10,10 +10,7 @@ import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AccountBar } from '../shell/AccountBar.js'
 import { AppFrame } from '../shell/AppFrame.js'
-import { BottomBar } from '../shell/BottomBar.js'
-import { PeekPanel } from '../shell/PeekPanel.js'
 import { BottomSheet, Sheet } from './BottomSheet.js'
-import { HomeIcon } from './icons/index.js'
 import { setReducedMotion } from './motion.js'
 import { KitStage, toStageDelta, type StageLayout, type StageTurn } from './stage.js'
 
@@ -124,40 +121,21 @@ describe('the sheet on a stage', () => {
   })
 })
 
-describe('the frame and the bars on a landscape stage', () => {
-  const tabs = [
-    { key: 'home', to: '/', label: 'Home', Icon: HomeIcon, active: true },
-    { key: 'play', to: '/play', label: 'Play', Icon: HomeIcon, active: false, raised: true },
-  ]
+describe('the frame on a landscape stage', () => {
   const menu = { to: '/menu', label: 'Menu', text: 'Menu' }
 
   it('lays the frame out as a row, the top bar its left rail and the bottom bar its right', () => {
     const doc = new DOMParser().parseFromString(onStage('landscape',
       <AppFrame top={<AccountBar initial="T" account={{ to: '/account', label: 'Account' }} chips={[]} menu={menu} />}
-        bottom={<BottomBar tabs={tabs} menu={menu} label="Places" />}>Stage</AppFrame>), 'text/html')
+        bottom={<nav>Actions</nav>}>Stage</AppFrame>), 'text/html')
     const frame = doc.querySelector<HTMLElement>('[data-kit="frame"]')!
     expect(frame.dataset.layout).toBe('landscape')
     expect(frame.className).toContain('flex-row')
     const [left, , right] = [...frame.children]
     expect(left?.getAttribute('data-kit')).toBe('account-bar')
     expect(left?.className).toContain('pl-safe')
-    expect(right?.getAttribute('data-kit')).toBe('bottom-bar')
-    expect(right?.className).toContain('pr-safe')
-    // The menu is the left rail's on a landscape stage, by the left thumb, and only there.
+    expect(right?.tagName).toBe('NAV')
+    // The menu is the left rail's on a landscape stage, by the left thumb.
     expect(left?.querySelector('a[aria-label="Menu"]')?.getAttribute('data-kit')).toBe('rail-menu')
-    expect(right?.querySelector('a[aria-label="Menu"]')).toBeNull()
-    expect(right?.querySelectorAll('a')).toHaveLength(2)
   })
-
-  it('gives the side panel the right inset, and reads its swipe on the stage', async () => {
-    expect(onStage('landscape', <PeekPanel title="Inn" onClose={() => {}} words={{ close: 'Close', about: 'About', backTo: 'Back' }}>Body</PeekPanel>))
-      .toContain('pr-safe')
-    const close = vi.fn()
-    await mount(<KitStage turn={90}><PeekPanel title="Inn" onClose={close} words={{ close: 'Close', about: 'About', backTo: 'Back' }}>Body</PeekPanel></KitStage>)
-    const panel = document.querySelector('[data-kit="side-panel"]')!
-    await gesture(panel, { x: 200, y: 300 }, { x: 40, y: 300 })
-    expect(close).not.toHaveBeenCalled()
-    await gesture(panel, { x: 200, y: 300 }, { x: 200, y: 460 })
-    expect(close).toHaveBeenCalledTimes(1)
-  })
-})
+})

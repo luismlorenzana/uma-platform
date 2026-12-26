@@ -5,7 +5,7 @@ import type { CloudSave } from '../save.js'
 /** The server's copy. `put` answers null when its revision isn't the one named: read again and decide. */
 export interface Cloud { get(): Promise<CloudSave>; put(next: CloudSave): Promise<CloudSave | null> }
 
-export function apiCloud({ game, owner, path = '/api/next/save', headers = async () => ({}), fetch: go = (...a) => globalThis.fetch(...a) }: {
+export function apiCloud({ game, owner, path = '/api/save', headers = async () => ({}), fetch: go = (...a) => globalThis.fetch(...a) }: {
   game: Game; owner: string; path?: string; headers?: () => Promise<Record<string, string>>; fetch?: typeof fetch
 }): Cloud {
   const ask = async (init: RequestInit) => {

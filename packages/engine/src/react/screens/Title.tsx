@@ -3,12 +3,12 @@ import { SaveCopies } from './Saves.js'
 import { SettingsRows, Sheet } from '../Presenter.js'
 import { Picture } from '../picture.js'
 import { ago } from '../road.js'
-import { useNext } from '../context.js'
+import { useGame } from '../context.js'
 
 const CLOUD = { off: 'Saved on this device', saving: 'Saving online…', saved: 'Saved online', offline: 'Offline. Saved on this device', ask: 'Two saves differ' } as const
 
 export default function Title() {
-  const { config, view, save, session, go, state, sound } = useNext()
+  const { config, view, save, session, go, state, sound } = useGame()
   const [open, setOpen] = useState<'settings' | 'saves' | 'over'>()
   const scene = state<{ run?: unknown }>('story')?.run
   const tell = save && session.tell()

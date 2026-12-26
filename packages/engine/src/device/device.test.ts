@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildPack, createRules, memoryFiles, SaveTrouble, story, tiersEarned, type CloudSave, type Module, type Piece, type StoryState } from '../index.js'
-import { apiCloud, apiFiles, createSession, deviceId, NextDatabase, openContent, openStore, type Cloud, type Session, type SessionOptions } from './index.js'
+import { apiCloud, apiFiles, createSession, deviceId, GameDatabase, openContent, openStore, type Cloud, type Session, type SessionOptions } from './index.js'
 
 const player = { name: 'Rook', pronouns: 'she' } as const
 const met = (source: Piece['source'], last: string): Piece<'scene'> => ({
@@ -24,8 +24,8 @@ const content = async (real = false) => openContent('farm', memoryFiles(standIn.
 let made = 0
 const open: { close(): void }[] = []
 afterEach(() => { for (const s of open.splice(0)) s.close() })
-async function phone(o: Partial<SessionOptions> & { db?: NextDatabase; real?: boolean } = {}) {
-  const db = o.db ?? new NextDatabase('farm', `test-${made++}`)
+async function phone(o: Partial<SessionOptions> & { db?: GameDatabase; real?: boolean } = {}) {
+  const db = o.db ?? new GameDatabase('farm', `test-${made++}`)
   const { library, pins } = await content(o.real)
   const session = createSession({ rules, store: openStore(db, 'me'), owner: 'me', device: `phone-${made}`, library, pins, quiet: 1_000_000, ...o })
   open.push(session)
@@ -60,11 +60,11 @@ describe('a playthrough on one device', () => {
     expect(await session.play('heroine/mara/met')).toEqual({ ok: true })
     const scene = (await session.running())!
     scene.next()
-    session.remember('/next/scene')
+    session.remember('scene')
     await session.settled()
 
     const { session: again } = await phone({ db })
-    expect(again.view().save).toMatchObject({ player, where: '/next/scene' })
+    expect(again.view().save).toMatchObject({ player, where: 'scene' })
     const back = (await again.running())!
     expect(storyOf(again).run!.at).toBe(1)
     expect(back.next()).toEqual({ ok: true })
@@ -287,7 +287,7 @@ describe('two phones', () => {
 
 describe('content and cloud over the network', () => {
   const answer = (files: Map<string, Uint8Array>, log: string[]) => (async (url: string | URL | Request) => {
-    const path = String(url).replace('/api/next/content/', '')
+    const path = String(url).replace('/api/content/', '')
     log.push(path)
     const bytes = files.get(path)
     return bytes ? new Response(bytes as Uint8Array<ArrayBuffer>) : new Response('', { status: 404 })
@@ -312,7 +312,7 @@ describe('content and cloud over the network', () => {
     expect(await apiCloud({ game: 'farm', owner: 'me', fetch: go as typeof fetch }).put({ revision: 1, device: 'x', save: null })).toBeNull()
   })
   it('names a device once', async () => {
-    const db = new NextDatabase('farm', 'ids')
+    const db = new GameDatabase('farm', 'ids')
     expect(await deviceId(db)).toBe(await deviceId(db))
   })
 })

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { artKey, type Art, type ArtSlot } from '../art.js'
 import { placeholder } from '../resolver.js'
-import { useNext } from './context.js'
+import { useGame } from './context.js'
 
 type Shown = { key: string; url: string; art: Art }
 
@@ -10,7 +10,7 @@ type Shown = { key: string; url: string; art: Art }
  * file that won't open becomes the drawn card.
  */
 export function Picture({ slot, alt = '', className = '', style }: { slot: ArtSlot; alt?: string; className?: string; style?: CSSProperties }) {
-  const { art: resolver, files } = useNext()
+  const { art: resolver, files } = useGame()
   const key = artKey(slot)
   const [shown, setShown] = useState<Shown[]>([])
   const live = useRef(true)
@@ -46,7 +46,7 @@ export function Picture({ slot, alt = '', className = '', style }: { slot: ArtSl
 
 /** Has the next lines' pictures ready before they're needed. */
 export function usePreload(slots: readonly ArtSlot[]) {
-  const { art, files } = useNext()
+  const { art, files } = useGame()
   const key = slots.map(artKey).join('|')
   useEffect(() => {
     for (const slot of slots) { const a = art.resolve(slot); if (a.signed) void files.picture(a.url).catch(() => undefined) }

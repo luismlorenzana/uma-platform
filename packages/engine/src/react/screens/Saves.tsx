@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 import type { SaveCopy } from '../../device/index.js'
 import type { Save } from '../../save.js'
-import { useNext } from '../context.js'
+import { useGame } from '../context.js'
 import { Sheet } from '../Presenter.js'
 import { ago } from '../road.js'
 
 const WHY: Record<SaveCopy['why'], string> = { 'new-game': 'Kept when a new game started', update: 'Kept before an update', 'other-device': 'Kept from another device' }
 
 export function SaveCopies({ onOpen }: { onOpen: () => void }) {
-  const { session } = useNext()
+  const { session } = useGame()
   const [copies, setCopies] = useState<SaveCopy[]>()
   useEffect(() => { void session.copies().then(setCopies) }, [session])
   if (!copies) return <div className="ue-wait" role="status"><i /></div>
@@ -22,7 +22,7 @@ const count = (s: Save) => { const n = (s.state.story as { played?: unknown[] } 
 
 /** Two devices moved on separately. The player picks, and nothing is lost either way. */
 export function TwoSaves() {
-  const { view, session } = useNext()
+  const { view, session } = useGame()
   const [busy, setBusy] = useState(false)
   const [failed, setFailed] = useState(false)
   if (!view.ask) return null

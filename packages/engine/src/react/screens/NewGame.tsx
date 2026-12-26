@@ -1,14 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { NAME_LIMIT, playerName, PRONOUNS, type Pronouns } from '../../player.js'
-import { useNext } from '../context.js'
+import { useGame } from '../context.js'
 import { Picture } from '../picture.js'
-import { heroinesOf } from '../road.js'
+import { heroinesOf, workOf } from '../road.js'
 
 /** The scene a new game opens on: her own opening when she has one, else the first time you two meet. */
 const FIRST = ['opening-1', 'met'] as const
 
 export default function NewGame() {
-  const { config, library, session, person, go, sound } = useNext()
+  const { config, library, session, person, go, sound } = useGame()
   const [step, setStep] = useState<'you' | 'her'>('you')
   const [name, setName] = useState('')
   const [pronouns, setPronouns] = useState<Pronouns>('they')
@@ -46,7 +46,7 @@ export default function NewGame() {
     <section className="ue-pick">
       <header><button type="button" className="ue-button" onClick={() => setStep('you')}>Back</button><h2>{config.words.askHeroine}</h2></header>
       {trouble && <p role="alert">{trouble}</p>}
-      <div className="ue-cards">{heroines.map((id) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={person(id)?.work} onPick={() => { void begin(id) }} />)}</div>
+      <div className="ue-cards">{heroines.map((id) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={workOf(person, id)} onPick={() => { void begin(id) }} />)}</div>
     </section>
   )
 }

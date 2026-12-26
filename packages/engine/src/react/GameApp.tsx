@@ -1,7 +1,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, type ComponentType, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { NextProvider, useNext, type NextConfig } from './context.js'
-import type { NextScreen } from './extension.js'
+import { GameProvider, useGame, type GameConfig } from './context.js'
+import type { GameScreen } from './extension.js'
 import { Frame, useFrame, type FrameLayout } from './frame.js'
 import Home from './screens/Home.js'
 import { Journal, Replay } from './screens/Journal.js'
@@ -18,7 +18,7 @@ class Guard extends Component<{ children: ReactNode; at: string }, { failed?: st
   override componentDidUpdate(before: { at: string }) { if (before.at !== this.props.at && this.state.failed) this.setState({ failed: undefined }) }
   override render() {
     return this.state.failed
-      ? <div className="ue-center"><p>This screen stopped working. Your game is saved.</p><a className="ue-button" data-main href="/next">Back to the title</a></div>
+      ? <div className="ue-center"><p>This screen stopped working. Your game is saved.</p><a className="ue-button" data-main href="/">Back to the title</a></div>
       : this.props.children
   }
 }
@@ -27,17 +27,17 @@ const Waiting = () => <div className="ue-wait" role="status" aria-label="Opening
 /** Some screens draw a frame of their own, so the shell's steps aside for them. */
 type Dress = (layout: FrameLayout, children: ReactNode) => ReactNode
 
-export interface NextAppProps extends NextConfig {
+export interface GameAppProps extends GameConfig {
   /** Wraps every screen, such as in uma-kit's `KitStage`. */
   dress?: Dress
 }
 
-export function NextApp({ dress, ...config }: NextAppProps) {
+export function GameApp({ dress, ...config }: GameAppProps) {
   return (
-    <NextProvider config={config} opening={<Shell game={config.game}><Waiting /></Shell>}
+    <GameProvider config={config} opening={<Shell game={config.game}><Waiting /></Shell>}
       failed={(again) => <Shell game={config.game}><div className="ue-center"><p>The game couldn’t open on this device.</p><button type="button" className="ue-button" data-main onClick={again}>Try again</button></div></Shell>}>
       <Screens dress={dress} />
-    </NextProvider>
+    </GameProvider>
   )
 }
 
@@ -50,11 +50,11 @@ function Dressed({ dress, children }: { dress?: Dress; children: ReactNode }) {
 }
 
 function Screens({ dress }: { dress?: Dress }) {
-  const { config, view, settings, session, path } = useNext()
+  const { config, view, settings, session, path } = useGame()
   const { pathname } = useLocation()
   const screens = useMemo(() => config.extensions.flatMap((e) => e.screens ?? []).map((s) => ({ ...s, View: lazy(s.load) })), [config.extensions])
   const own = screens.find((s) => s.ownFrame && under(path, s))
-  useEffect(() => { document.documentElement.toggleAttribute('data-next-still', settings.still); return () => document.documentElement.removeAttribute('data-next-still') }, [settings.still])
+  useEffect(() => { document.documentElement.toggleAttribute('data-still', settings.still); return () => document.documentElement.removeAttribute('data-still') }, [settings.still])
   if (own) return <Guard at={pathname}><Suspense fallback={<Waiting />}><own.View /></Suspense></Guard>
   if (view.trouble) return (
     <Shell game={config.game} dress={dress}><div className="ue-center"><p>{view.trouble.message}</p>
@@ -72,10 +72,10 @@ function Screens({ dress }: { dress?: Dress }) {
     </Shell>
   )
 }
-type Loaded = NextScreen & { View: ComponentType }
+type Loaded = GameScreen & { View: ComponentType }
 /**
- * Which screen an address means. Plain on purpose: react-router's own `Routes` would add its weight to the first load of
- * all three live games, and Uma Cyberpunk's has no room left.
+ * Which screen an address means. Plain on purpose: react-router's own `Routes` would add its weight to every game's first
+ * load.
  */
 function screenAt(rest: string, screens: readonly Loaded[]): ReactNode {
   const [first = '', second] = rest.split('/')
@@ -90,4 +90,4 @@ function screenAt(rest: string, screens: readonly Loaded[]): ReactNode {
     default: return <Title />
   }
 }
-const under = (path: string, screen: NextScreen) => path === screen.path || path.startsWith(`${screen.path}/`)
+const under = (path: string, screen: GameScreen) => path === screen.path || path.startsWith(`${screen.path}/`)

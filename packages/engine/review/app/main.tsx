@@ -1,9 +1,9 @@
-// The /next shell on its own, for looking at: ?game=farm, quest or cyberpunk. The games mount the same thing.
+// The shell on its own, for looking at: ?game=farm, quest or cyberpunk. The games mount the same thing.
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { isGame, type Game } from '../../src/index.js'
-import { NextApp, type GameWords } from '../../src/react/index.js'
+import { GameApp, type GameWords } from '../../src/react/index.js'
 import { samplePack } from '../../src/sample.js'
 import { sketchLayer } from '../../src/sketch.js'
 import '../../src/react/engine.css'
@@ -23,6 +23,5 @@ const words: Record<Game, GameWords> = {
 const { ref, read } = await samplePack(game)
 createRoot(document.getElementById('root')!).render(
   <StrictMode><BrowserRouter><Routes>
-    <Route path="/next/*" element={<NextApp game={game} words={words[game]} owner="review" headers={async () => ({})} sample={{ ref, read }} extensions={[{ id: 'sketch', art: [sketchLayer(game)] }]} open={{ cloud: false }} />} />
-    <Route path="*" element={<Navigate to="/next" replace />} />
+    <Route path="/*" element={<GameApp game={game} words={words[game]} owner="review" headers={async () => ({})} sample={{ ref, read }} extensions={[{ id: 'sketch', art: [sketchLayer(game)] }]} open={{ cloud: false }} />} />
   </Routes></BrowserRouter></StrictMode>)

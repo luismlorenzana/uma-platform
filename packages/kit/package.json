@@ -1,7 +1,7 @@
 {
   "name": "@luismlorenzana/uma-kit",
   "version": "0.20.1",
-  "description": "The shared app of the Uma games: theme, primitives, shell and Hub map (uma-platform P48). Private; personal use only.",
+  "description": "The app around the three Uma games: theme, primitives, frame, sign-in, updates and content loading. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
   "repository": {
@@ -24,22 +24,6 @@
     "./shell": {
       "types": "./dist/shell/index.d.ts",
       "default": "./dist/shell/index.js"
-    },
-    "./hub": {
-      "types": "./dist/hub/index.d.ts",
-      "default": "./dist/hub/index.js"
-    },
-    "./roster": {
-      "types": "./dist/roster/index.d.ts",
-      "default": "./dist/roster/index.js"
-    },
-    "./album": {
-      "types": "./dist/album/index.d.ts",
-      "default": "./dist/album/index.js"
-    },
-    "./work": {
-      "types": "./dist/work/index.d.ts",
-      "default": "./dist/work/index.js"
     },
     "./auth": {
       "types": "./dist/auth/index.d.ts",
@@ -65,15 +49,12 @@
     "build": "rm -rf dist && tsc -p tsconfig.build.json && node scripts/check-dist.mjs",
     "prepack": "node ../../scripts/prepack.mjs",
     "lint": "tsc --noEmit",
-    "test": "vitest run",
-    "review": "node review/build.mjs"
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@luismlorenzana/uma-data": "^1.0.0",
-    "@luismlorenzana/uma-work": "^0.1.0",
     "firebase": "^12.19.0",
     "motion": "^12.43.0",
-    "phaser": "4.2.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router": "^7.18.3"
@@ -82,19 +63,12 @@
     "@luismlorenzana/uma-data": {
       "optional": true
     },
-    "@luismlorenzana/uma-work": {
-      "optional": true
-    },
     "firebase": {
-      "optional": true
-    },
-    "phaser": {
       "optional": true
     }
   },
   "devDependencies": {
     "@luismlorenzana/uma-data": "workspace:*",
-    "@luismlorenzana/uma-work": "workspace:*",
     "@tailwindcss/vite": "^4.3.3",
     "@types/node": "^22.20.5",
     "@types/react": "^19.3.0",
@@ -102,7 +76,6 @@
     "firebase": "^12.19.0",
     "jsdom": "^26.1.0",
     "motion": "^12.43.0",
-    "phaser": "4.2.1",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-router": "^7.18.3",

@@ -3,7 +3,9 @@
 // which opens in the morning, and Uma Cyberpunk's, which opens on a call at 0140.
 import 'fake-indexeddb/auto'
 import type { Game, Piece } from '@luismlorenzana/uma-engine'
-import { NextApp } from '@luismlorenzana/uma-engine/react'
+import { GameApp } from '@luismlorenzana/uma-engine/react'
+import { samplePack } from '@luismlorenzana/uma-engine/sample'
+import { playOpening } from '@luismlorenzana/uma-engine/testing'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -49,8 +51,8 @@ async function start(game: Game, her: RegExp, road?: Piece[]) {
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
   const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
-  await act(async () => { root!.render(<MemoryRouter initialEntries={['/next/new']}><Routes><Route path="/next/*" element={
-    <NextApp game={game} words={words} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+  await act(async () => { root!.render(<MemoryRouter initialEntries={['/new']}><Routes><Route path="/*" element={
+    <GameApp game={game} words={words} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
   for (let i = 0; i < 100 && !document.querySelector('input'); i++) await nap()
   await type('input', 'Ren')
   await tap(/That’s me/); await tap(her); await read()
@@ -65,6 +67,25 @@ const forAnyone = (more: Record<string, [kind: string, data: unknown]> = {}): Pi
   ...Object.entries(more).map(([id, [kind, data]]) => ({ id, kind, source: 'stand-in', data }) as Piece),
 ]
 const shown = (where: string) => document.querySelector(where)?.textContent ?? ''
+
+it('plays the opening the way a game’s own test does, with Life’s screen for a new tier', { timeout: 30_000 }, async () => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
+  vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
+  const { ref, read: file } = await samplePack('farm'), box = document.body.appendChild(document.createElement('div'))
+  const played = await playOpening({
+    open: async () => {
+      act(() => root?.unmount())
+      root = createRoot(box)
+      await act(async () => { root!.render(<MemoryRouter initialEntries={['/']}><Routes><Route path="/*" element={
+        <GameApp game="farm" words={words} owner="test-opening" headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
+    },
+    settle: nap, act: async (work) => { await act(async () => { work() }) },
+  })
+  expect(played.cameBackAt).toBe(played.leftAt)
+  expect(played.end).toBe(tiers.met)
+  expect(played.home).not.toBe('')
+  vi.unstubAllGlobals()
+})
 
 it('gives a new player someone to meet, her page, an evening and a second morning', { timeout: 30_000 }, async () => {
   await start('farm', /^Hanne/)

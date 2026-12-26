@@ -13,7 +13,7 @@ Relationships and the calendar in Uma Farm, Uma Quest and Uma Cyberpunk. What it
 ```tsx
 import { lifeExtension } from '@luismlorenzana/uma-life/react'
 import '@luismlorenzana/uma-life/life.css'
-<NextApp … extensions={[lifeExtension, rpg]} />
+<GameApp … extensions={[lifeExtension, rpg]} />
 ```
 
 An RPG asks for her perks, already earned and lit, and sends back what the battle used in the engine's `battle/done`:
@@ -35,7 +35,7 @@ const bonds = party.map((heroine) => bondView(world.read<LifeState>('life')!, he
 
 ```bash
 pnpm --filter @luismlorenzana/uma-engine build
-pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/next?game=farm&at=new
+pnpm --filter @luismlorenzana/uma-life demo       # http://127.0.0.1:6300/?game=farm&at=new
 ```
 
 `at=new` is a new game, `at=friends` is day five with three friends, and `at=dating` is day six, dating one of five.
