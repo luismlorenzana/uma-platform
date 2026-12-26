@@ -59,6 +59,13 @@ export function copyKeepingTime(from, toFile) {
   utimesSync(toFile, atime, mtime)
 }
 
+/** How to start gcloud. On Windows it's `gcloud.cmd`, which Node only starts through the shell, so arguments with spaces
+ * or quotes are quoted there. Anywhere else it runs directly: a shell would read the ( in --format=json(…) as syntax. */
+export function gcloudCommand(args, platform = process.platform) {
+  if (platform !== 'win32') return { file: 'gcloud', args, shell: false }
+  return { file: 'gcloud', args: args.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)), shell: true }
+}
+
 /**
  * Runs one set's command line. A set is:
  *   name, bucket ('gs://…/prefix'), state ('.x-sync.json'), folder (the default folder), flag ('--canon'), env ('UMA_CANON'),
@@ -83,8 +90,8 @@ export function run(set, argv = process.argv.slice(2)) {
 
   function gcloud(args, { quiet = false } = {}) {
     const env = { ...process.env, CLOUDSDK_ACTIVE_CONFIG_NAME: 'default', CLOUDSDK_CORE_PROJECT: PROJECT, PYTHONWARNINGS: 'ignore' }
-    const quoted = args.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a))
-    const r = spawnSync('gcloud', quoted, { env, encoding: 'utf8', shell: true, maxBuffer: 256 * 1024 * 1024, stdio: quiet ? 'pipe' : ['ignore', 'pipe', 'inherit'] })
+    const c = gcloudCommand(args)
+    const r = spawnSync(c.file, c.args, { env, encoding: 'utf8', shell: c.shell, maxBuffer: 256 * 1024 * 1024, stdio: quiet ? 'pipe' : ['ignore', 'pipe', 'inherit'] })
     if (r.status !== 0) {
       console.error(quiet ? r.stderr : '')
       console.error(`gcloud ${args[0]} ${args[1]} failed. Signed in? Run "gcloud auth list" and see ${set.readme}.`)

@@ -1,10 +1,13 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { link, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
 import { join, dirname } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { FARM_WARDROBE_OUTFITS, planFarmWardrobe, stageFarmWardrobe, verifyFarmSplashProvenance } from './farm-wardrobe.mjs'
+
+// Git-ignored, and not the system's temp folder: macOS keeps that inside a folder named "private", which staging refuses.
+const cache = join(dirname(fileURLToPath(import.meta.url)), '.cache')
 
 const png = (sha256,file = 'approved/base.png') => ({ sha256, file, width: 100, height: 140, approvedOn: '2026-01-01' })
 const base = png('1'.repeat(64))
@@ -36,7 +39,8 @@ test('rejects a painting paired to a different approved base and any reserved in
 })
 
 test('resumes the same approved hardlink and writes one immutable catalog', async t => {
-  const work = await mkdtemp(join(tmpdir(), 'farm-wardrobe-'))
+  await mkdir(cache, { recursive: true })
+  const work = await mkdtemp(join(cache, 'farm-wardrobe-'))
   t.after(() => rm(work, { recursive: true, force: true }))
   const content = join(work, 'content')
   await mkdir(content)
