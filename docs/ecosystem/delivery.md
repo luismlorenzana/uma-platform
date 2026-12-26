@@ -14,7 +14,7 @@
 | **Master data** | The importers here | `latest` moves, after a candidate is read back | The release id in the channel |
 | **Shared packages** | A changeset here | The release workflow publishes; each game pins the exact version | The version in the game's lockfile |
 | **A milestone's stop** | The roadmap's milestone | Its last packet closes, and the coordinating session runs each game's production deploy ([deploys](https://github.com/luismlorenzana/uma-platform/issues/288)); the owner's yes of 26 December covers every stop | The deploy's site checks, then the owner playing the live game |
-| **A game's launch** | Its launch packet | The owner's yes, once it meets [the bar](roadmap.md#the-bar-for-launch) | The last production deploy ([deploys](https://github.com/luismlorenzana/uma-platform/issues/288)), with a rollback rehearsed on staging |
+| **A game's launch** | Its launch packet | The owner's yes, once it meets [the bar](roadmap.md#the-bar-for-launch) | The last production deploy ([deploys](https://github.com/luismlorenzana/uma-platform/issues/288)). A rollback redeploys the previous stop's tag |
 
 ## Story: from the book to the game
 
@@ -41,7 +41,7 @@ and only if it names the save's release as its predecessor. An open scene, date 
 | Repo | To land a change | What a merge to `main` does |
 |---|---|---|
 | **uma-platform** | A branch and a pull request | Runs CI; deploys the Platform app when `apps/` or its packages change; publishes packages after a version commit |
-| **uma-farm**, **uma-quest**, **uma-cyberpunk** | A branch and a pull request through protected CI | Deploys the placeholder, hosting only, until M1's stop; then staging. Production changes only at a milestone's stop |
+| **uma-farm**, **uma-quest**, **uma-cyberpunk** | A branch and a pull request through protected CI | Deploys the placeholder, hosting only, until M1's stop; after that, nothing. Production changes only at a milestone's stop, and there's no staging or preview |
 | **uma-art-authoring** | Its default branch, `feat/initial-preview` | Runs CI. Nothing deploys |
 
 - **Each deploy signs in for its own repo's `main` only,** and each app has its own service account.
