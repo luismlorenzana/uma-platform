@@ -13,7 +13,7 @@ import type { Command, Module } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
-import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, GUEST, openContent, openStore, type Files, type FileCache, type PackChoice, type PackMemory, type Reply, type Session, type View } from '../device/index.js'
+import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, openDatabase, GUEST, openContent, openStore, type Files, type FileCache, type PackChoice, type PackMemory, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
 import { layerStep } from './layers.js'
@@ -154,6 +154,7 @@ async function openGame(config: GameConfig): Promise<Opened> {
   // Before anything's read or written: with a module missing there's no game to open.
   const modules = await rulesOf(extensions)
   const db = open.db ?? new GameDatabase(game)
+  await openDatabase(db)
   const files = open.files ?? apiFiles({ headers, cache: open.cache ?? deviceCache(game) })
   // The invented pack's own pictures and words are in the build, so they're tried when the API has no such file.
   const memory: PackMemory = {
