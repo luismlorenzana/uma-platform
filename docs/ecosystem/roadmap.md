@@ -7,10 +7,14 @@
 
 ## The short answer
 
-- **Nothing of the old games is kept.** Every edition in the three game repos goes: the live ones, the old ones, `/next`
-  and the RPG prototypes. Their services and stored saves are taken down once the owner says yes to the exact list
-  ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)). Until each game launches, its site shows a placeholder.
-- **What's kept:** each game's RPG definition (`docs/rpg/`), which is now the new game's battle spec; the shared libraries,
+- **Nothing of the old games stays live.** Each site shows a placeholder until its game launches, and the services and
+  stored saves are taken down once the owner says yes to the exact list ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)).
+- **The old code goes after a harvest, not blind.** Sessions never read git history, so what leaves `main` is gone for
+  them. Each game's wipe first moves the code that implements an accepted spec to where the new game uses it: the battle
+  rules into `packages/rules/battle`, and the battle screens and `/next` wiring into `harvest/`. Then every old edition
+  is deleted. `harvest/` is empty by launch.
+- **What's kept:** each game's RPG definition (`docs/rpg/`), which is now the new game's battle spec, with what the harvest
+  keeps; the shared libraries,
   checked and reworked ([#271](https://github.com/luismlorenzana/uma-platform/issues/271)); the data, art and server pipelines; Life's definition; the canon in uma-canon; and the
   story in uma-story.
 - **The target is the full new release** of all three games: the canon's first release, Parties 1 and 2 played to their
@@ -43,10 +47,10 @@ it needs the owner's word, hands or eye; `parked` when the owner has set it asid
 | Packet | Lane |
 |---|---|
 | The owner's yes on the takedown list ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)) | First. The three game wipes merge only after it |
-| Wipe the Farm ([Farm #273](https://github.com/luismlorenzana/uma-farm/issues/273)), Quest ([Quest #79](https://github.com/luismlorenzana/uma-quest/issues/79)) and Cyberpunk ([Cyberpunk #218](https://github.com/luismlorenzana/uma-cyberpunk/issues/218)) | Side by side, one session per repo |
+| Wipe the Farm ([Farm #273](https://github.com/luismlorenzana/uma-farm/issues/273)), Quest ([Quest #79](https://github.com/luismlorenzana/uma-quest/issues/79)) and Cyberpunk ([Cyberpunk #218](https://github.com/luismlorenzana/uma-cyberpunk/issues/218)), each in three pull requests: offline, harvest, delete | Side by side, one session per repo. Each reads its harvest sources: the draft pull requests [Farm #241](https://github.com/luismlorenzana/uma-farm/pull/241), [Quest #51](https://github.com/luismlorenzana/uma-quest/pull/51), [Cyberpunk #185](https://github.com/luismlorenzana/uma-cyberpunk/pull/185) and [Cyberpunk #192](https://github.com/luismlorenzana/uma-cyberpunk/pull/192), and the branches each packet names |
 | Wipe uma-platform of the old editions and `/next` ([#270](https://github.com/luismlorenzana/uma-platform/issues/270)) | Side by side with the game wipes |
-| Then: take the services down and delete the saves ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)) | After the three wipes merge, so no deploy brings a service back |
-| The old picture folders, checked against the art library ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)), and the old branches ([#269](https://github.com/luismlorenzana/uma-platform/issues/269)) | Any time, each on the owner's yes to its own list |
+| Then: take the services down and delete the saves ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)) | After each game's offline pull request merges, so no deploy brings a service back. The `/next` golden packs go last, once the wipes close |
+| The old picture folders, checked against the art library ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)), and the old branches ([#269](https://github.com/luismlorenzana/uma-platform/issues/269)) | Any time, each on the owner's yes to its own list. Branches a harvest still reads wait until its wipe closes |
 
 ### Wave 1: the foundation, shared by the three games
 
