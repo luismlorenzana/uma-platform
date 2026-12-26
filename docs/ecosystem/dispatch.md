@@ -9,8 +9,9 @@
   and the lanes that run side by side.
 - **Set a machine up once:** the eight Uma folders side by side, Node 22 (22.18 or later), pnpm, `gh` and gcloud signed in as the
   owner, the canon and story pulled, and the read guard installed.
-- **Take a packet** whose needs are closed, say so on the issue before starting, work on a branch named for it, and close it
-  with your pull request.
+- **Take a packet** in the roadmap's [current milestone](roadmap.md#milestones-where-every-session-stops) whose needs are
+  closed, say so on the issue before starting, work on a branch named for it, and close it with your pull request. When
+  the milestone has nothing left for you, stop and report.
 - **Two lanes.** Code sessions take every packet except those labelled `lane:story`. The story lane, on the story
   machine, takes those: ChatGPT writes, and a Claude review session accepts ([below](#two-lanes-code-and-story)).
 - **Code sessions read the canon and the story; they never edit them.** Pull both before work. A canon question goes to
@@ -63,8 +64,10 @@
 
 ## Taking a packet
 
-1. **Find one:** `gh issue list -R luismlorenzana/<repo> --label wave:<n> --state open`. Pick the earliest wave with open
-   packets, in the roadmap's lane order. Never take a `lane:story` packet: it's the story lane's. Leave `owner`
+1. **Find one:** take only packets in the roadmap's
+   [current milestone](roadmap.md#milestones-where-every-session-stops); when it has none left for your repo, say so and
+   stop. `gh issue list -R luismlorenzana/<repo> --label wave:<n> --state open` lists them; inside the milestone, keep
+   the roadmap's lane order. Never take a `lane:story` packet: it's the story lane's. Leave `owner`
    packets to the owner unless the owner is there. `--search "-label:lane:story -label:owner"` leaves both out.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
@@ -119,9 +122,10 @@ by side: the claim comments keep them apart.
 ```text
 You're a code session for the Uma games, on the code machine. Read uma-platform/docs/ecosystem/dispatch.md and
 the roadmap beside it, and follow them exactly. If this machine isn't set up yet, do "Setting up a machine" first,
-and stop at anything that needs my sign-in. Then take the earliest open packet in the roadmap's order that's free
-and ready, and never one labelled lane:story or owner: claim it, build it on its branch with its tests, open the
-pull request, watch its CI, merge it once it passes, and take the next. You read the canon and the story; you never
+and stop at anything that needs my sign-in. Then take the earliest open packet in the roadmap's current milestone
+that's free and ready, and never one labelled lane:story or owner: claim it, build it on its branch with its tests,
+open the pull request, watch its CI, merge it once it passes, and take the next. When the milestone has nothing
+left for you, stop and tell me. You read the canon and the story; you never
 write in uma-canon or uma-story, and never push either sync. When a packet needs a line of story it doesn't have,
 open a lane:story issue naming the kind of piece, never the words, and build on the golden stand-in. Tell me only
 what needs my hands or my word.
