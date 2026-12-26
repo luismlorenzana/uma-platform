@@ -137,6 +137,20 @@ export const farm: Words = {
     wins: '“You *beat* me.” She’s delighted. She’s going to tell absolutely everybody.',
     loses: '“I win! I win, I *win*.” She buys the chips anyway, and eats most of them.',
   },
+  fair: {
+    ask: 'There’ll be bunting on the trams by ten. Who are you going with?', one: 'Go with {her}', five: 'Bring her whole team', alone: 'Go by yourself', stay: 'Just an ordinary day. You’ll see the lights at dusk', home: 'Walk home with everybody',
+    left: ['There’s time for one more', 'There’s time for {n} more', 'It’s nearly dusk'], nobody: 'Everybody you know’s busy having a nice time. So are you, it turns out.',
+    stalls: [
+      ['The cake table', 'Eleven sponges, and one of them’s a protest. {her} buys the protest.', '{met} only came to get her tin back. She’s on her third slice.'],
+      ['The brass band', 'They know four tunes. {her} asks for a fifth, and they play the first one *louder*.', '{met} is holding somebody’s tuba. She won’t say how it happened.'],
+      ['Lost and found', '“That’s *my* umbrella,” says {her}. It isn’t. It’s a much better umbrella.', '{met} has lost a glove. You look for it together for ages. She’s wearing it.'],
+      ['The duck race', '{her}’s duck comes last. She’s telling everybody it was robbed.', '{met} has money on number nine. Number nine has stopped for a nap.'],
+      ['The jam tent', 'They’re a judge short. {her} says you’ll do it, and then she tells you who ought to win.', '{met} is judging, with a very straight face. She slips you a spoon.'],
+      ['Paint a sign', 'Yours is a cat. {her} says it’s a very good horse.', '{met} has painted her sign green, and her sleeves, and a fair bit of the table.'],
+      ['The raffle', 'First prize is a wheelbarrow. {her} wins it. Guess who’s pushing.', '{met} has won a ham. She’d like to talk to you about the ham.'],
+    ],
+    dusk: { go: 'On to dusk', line: 'The street lights go off, all down the road, all at once. Nobody says a word. There’s a box of matches coming along the line.', ask: 'What do you light?', picks: ['A paper boat', 'The lamp on the corner', 'Whatever’s in your pocket'], then: 'It catches. Then the one beside it does, and the one beside that, and you can see everybody’s face.' },
+  },
   gifts: { 'brass-tap': 'a brass tap', 'ridiculous-hat': 'a ridiculous hat', 'somebodys-jam': 'a jar of somebody else’s jam', 'duck-whistle': 'a whistle shaped like a duck', 'half-a-map': 'half a map', 'small-trophy': 'a very small trophy', 'odd-buttons': 'a tin of odd buttons', 'sea-postcard': 'a postcard of the sea' },
   gift: {
     found: 'You’ve come home with {what}.', wants: '{her} was after one of those.', give: 'Give her {what}', shelf: 'On her shelf', after: 'She’s after {what}',

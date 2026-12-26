@@ -32,7 +32,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `uma-stage` | 0.12.0 | The HD-2D stage, places you walk, and full-frame dialogue |
 | `uma-server` | 1.0.1 | The games' whole API: the guard, the content and the saves |
 | `uma-engine` | 1.7.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
-| `uma-life` | 3.1.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
+| `uma-life` | 3.2.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
 | `uma-stand-in-art` | 2.0.0 | A picture drawn in code for any slot without approved art |
 
 ## Layout

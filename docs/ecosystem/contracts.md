@@ -81,7 +81,8 @@ borrows only what it calls shared: her opening, and her lines in a fight.
 | `party` | `Party`: its five, the one who leads first, its pair and its sister, its wave, its home and its foe | `party/<n>` |
 | `release` | `{ parties }`: whose stories a new game may start with | `release/parties` |
 | `chapter` | `Chapter`: its steps, what has to be done first, its five, its foes and its journal line | `party/<n>/<chapter>` and the like |
-| `calendar` | uma-life's `Calendar`: what the seasons, days and festivals are called, and the festivals' days | `calendar/year` |
+| `calendar` | uma-life's `Calendar`: what the seasons, days and festivals are called, and the festivals' days, big and small | `calendar/year` |
+| `fair` | uma-life's `Fairground`: a festival's own seven stalls, and what everybody does at dusk. Without one it has the game's | `fair/<festival>` |
 
 Need another kind? Declare it, and it's checked and typed like the rest:
 

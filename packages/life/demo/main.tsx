@@ -18,6 +18,7 @@ import '../src/react/looks/quest.css'
 import '../src/react/looks/cyberpunk.css'
 import { drawnLayer } from './draw.js'
 import './hands.js'
+import './faults.js'
 import { demoPack } from './pack.js'
 
 const asked = new URLSearchParams(location.search), g = asked.get('game')

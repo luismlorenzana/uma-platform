@@ -39,6 +39,16 @@ const order = battleOrder(party, encounter, world.seq, world.bond)     // on a s
 the one who leads first. A name is there once you've met her. Her page has her portrait and the ladder of five, then **Her**,
 **Perks**, **Road**, **Ties** and any page an RPG adds. Which story is a stand-in shows only after opening the game with `?dev=1`.
 
+## Festivals
+
+A festival takes the whole day, and Life plays all of it: who you go with, seven stalls, and dusk
+([how](../../docs/life/definition.md#festivals-and-birthdays)). An RPG can add a day of its own, kept every year from then on, from
+any screen. Cyberpunk's is the date a capital was freed:
+
+```ts
+send({ type: 'life/keep-day', festival: { id: 'free-day-1', name, season, day } })     // the name is the pack's
+```
+
 ## Looking at it
 
 ```bash
@@ -54,6 +64,14 @@ has the first five aboard.
 It plays its own short road until `node packages/life/demo/roads.mjs` copies in the stand-in story's (git ignores the copy). In the
 browser's console, `await tap(/Go on/)` and `await read()` play it for you, and `await live(1)` lives a day and says what
 happened.
+
+**Before you change a screen's layout, and after:** `await fresh()` starts a new game, and `await week('largest', 7)` lives a week at
+that text size, opens every other page, and lists each screen's faults: words cut off or covered, buttons on top of each other, too
+small to tap, or past the edge. An empty list is the goal at 844×390 and 667×375, at `'normal'` and `'largest'`. `quick(3)` first plays
+it three times as fast, even in a window nobody's looking at. `faults()` is this screen alone.
+
+**The screens that are pictures** (the day, a visit, the evening, the week, a festival) are drawn for a grid of 52 by 24 letters, and must
+fit one of 43 by 22. A bigger text size grows their words until the picture's full. Everything for reading grows all the way.
 
 ## Changing how it plays
 

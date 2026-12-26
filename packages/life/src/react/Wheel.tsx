@@ -15,11 +15,11 @@ export function Wheel({ it }: { it: Life }) {
   const turn = (by: number) => { const next = Math.max(state.day, day + by); if (next !== day) { moment('play-tick'); setDay(next) } }
   const people = Object.keys(state.bonds).filter((id) => bondOf(state, id).tier && state.cast[id]).sort((a, b) => bondOf(state, b).steps - bondOf(state, a).steps || (a < b ? -1 : 1))
   const birthday = (n: number) => people.find((id) => { const on = dateOf(game, n), b = birthdayOf(game, id); return hasTier(bondOf(state, id).tier, 'friend') && b.season === on.season && b.day === on.day })
-  const booked = (n: number) => state.plans.find((p) => p.day === n), plan = booked(day), party = festivalOn(game, day), cake = birthday(day), may = away >= 0 && away <= TUNINGS[game].bookAhead && !(away === 0 && state.evening)
+  const booked = (n: number) => state.plans.find((p) => p.day === n), plan = booked(day), party = festivalOn(game, day, state.days), cake = birthday(day), may = away >= 0 && away <= TUNINGS[game].bookAhead && !(away === 0 && state.evening)
   // Somebody whose scene is about ready: likely, not promised.
   const likely = people.find((id) => { const next = nextWith(state, game, id); return next && !next.waits && next.of - next.done === away && away > 0 })
   const free = people.filter((id) => isOff(sky, id, day)).slice(0, 3), spin = -(d.day - 1) * 12
-  const marks = Array.from({ length: DAYS_A_SEASON }, (_, i) => ({ i, who: booked(start + i)?.heroine ?? birthday(start + i), party: festivalOn(game, start + i) })).filter((m) => m.who || m.party)
+  const marks = Array.from({ length: DAYS_A_SEASON }, (_, i) => ({ i, who: booked(start + i)?.heroine ?? birthday(start + i), party: festivalOn(game, start + i, state.days) })).filter((m) => m.who || m.party)
   const promise = (id: HeroineId) => { if (act({ type: 'life/plan', plan: { day, heroine: id, as: eveningWith(state, id) } })) moment('plan-pin') }
   const rows: [string, string, HeroineId | undefined][] = [
     ...(party ? [[party.name, away ? 'Everybody’s going' : 'It’s today', undefined] as [string, string, undefined]] : []),

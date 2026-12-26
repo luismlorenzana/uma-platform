@@ -1,7 +1,7 @@
 // Plays the bond half by itself, on the engine's own rules, to tune it and to catch a player who gets stuck. Tests and
 // scripts/simulate.ts use it. Never part of the package.
 import { createRules, randomFrom, story, type BattleReport, type Command, type Game, type HeroineId, type Module, type Save, type Tier } from '@luismlorenzana/uma-engine'
-import { bondOf, choosePiece, datesWith, DATE_KINDS, festivalOn, freeTonight, life, MAPS, mayTake, nextWith, seat, skyOf, today, waysFor, moodOf, lands, whereIs, hasTier, type Cast, type LifeState, type RoadStep, type VisitKind } from './index.js'
+import { bondOf, choosePiece, datesWith, DATE_KINDS, festivalOn, fiveOf, freeTonight, life, MAPS, mayFair, mayTake, nextWith, seat, skyOf, today, waysFor, moodOf, lands, whereIs, hasTier, type Cast, type LifeState, type RoadStep, type VisitKind } from './index.js'
 
 export const PLAYERS = ['devoted', 'party', 'social', 'random', 'quiet', 'never-stays'] as const
 export type Style = (typeof PLAYERS)[number]
@@ -22,7 +22,7 @@ const fights: Module<null, { type: 'fights/done'; report: BattleReport }> = { id
 const EARNS: Partial<Record<RoadStep, Tier>> = { met: 'met', 'friend-1': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
 const REF = { release: 'sim', sha256: '0'.repeat(64) }
 
-export interface Told { game: Game; style: Style; days: number; tierDay: Partial<Record<Tier, number>>; met: number; bar: number[]; stuck: string[]; repeats: number; threads: number[]; nights: number; landed: number; offered: number }
+export interface Told { game: Game; style: Style; days: number; tierDay: Partial<Record<Tier, number>>; met: number; bar: number[]; stuck: string[]; repeats: number; threads: number[]; nights: number; fairs: number; landed: number; offered: number }
 
 export function simulate(game: Game, style: Style, seed: number, days = 120, cast = madeCast(), who?: HeroineId): { told: Told; save: Save; state: LifeState } {
   const rules = createRules(game, [story, life, fights]), roll = randomFrom(`${game}${style}${seed}`)
@@ -34,7 +34,7 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     for (const [choice, option] of Object.entries(answers)) send({ type: 'story/answer', choice, option, at: 1 } as Command)
     send({ type: 'story/finish', earned, asked: {} } as Command)
   }
-  const told: Told = { game, style, days, tierDay: {}, met: 0, bar: [], stuck: [], repeats: 0, threads: [], nights: 0, landed: 0, offered: 0 }
+  const told: Told = { game, style, days, tierDay: {}, met: 0, bar: [], stuck: [], repeats: 0, threads: [], nights: 0, fairs: 0, landed: 0, offered: 0 }
   const first = who ?? Object.keys(cast)[Math.floor(roll() * Object.keys(cast).length)]!, five = Object.keys(cast).filter((id) => cast[id]!.party === cast[first]!.party)
   const note = (tier: Tier) => { told.tierDay[tier] ??= state().day }
   const recent: string[] = []
@@ -51,6 +51,15 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
       if (known.length) told.bar.push(known.reduce((sum, id) => sum + bondOf(state(), id).bar, 0) / known.length)
       const fought = five.filter((id) => bondOf(state(), id).tier)
       send({ type: 'fights/done', report: { encounter: 'big', won: true, fought, barSpent: Object.fromEntries(fought.map((id) => [id, OUTING[game]])), moments: fought.slice(0, 2).map((by) => ({ kind: 'covered', by })) } } as Command)
+    }
+    if (mayFair(state(), game) && (style === 'quiet' ? roll() < 0.3 : roll() < 0.8)) {
+      const known = Object.keys(state().bonds).filter((id) => bondOf(state(), id).tier), her = style === 'devoted' || style === 'party' ? known.find((id) => id === first) ?? known[0]! : known[Math.floor(roll() * known.length)]!
+      send({ type: 'life/festival', with: style === 'party' ? fiveOf(state(), game, her) : style === 'devoted' || roll() < 0.5 ? [her] : [] } as Command)
+      for (const stall of [4, 0, 6, 2]) send({ type: 'life/stop', stall } as Command)
+      send({ type: 'life/dusk' } as Command)
+      told.fairs++
+      send({ type: 'life/turn' } as Command)
+      continue
     }
     if (style === 'quiet' && roll() < 0.7) { send({ type: 'life/quiet-day' } as Command); if (state().part !== 'evening') continue }
     while (state().part !== 'evening') {

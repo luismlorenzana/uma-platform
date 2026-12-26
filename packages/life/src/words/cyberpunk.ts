@@ -139,6 +139,20 @@ export const cyberpunk: Words = {
     wins: '“You *beat* me.” She’s delighted. It’ll be all over the ship by breakfast.',
     loses: '“I win! I win, I *win*. Log, write that down.” She does her own mending anyway. She only wanted to win.',
   },
+  fair: {
+    ask: 'All hands, no duty roster. Who are you with?', one: 'Go with {her}', five: 'Bring her party', alone: 'Walk the decks by yourself', stay: 'Treat it as an ordinary day. Lights go down at dusk either way', home: 'Lights up',
+    left: ['Time for one more', 'Time for {n} more', 'It’s nearly lights down'], nobody: 'Nobody you know on this deck. The soup’s good, though.',
+    stalls: [
+      ['The galley line', 'Forty people, thirty chairs. {her} takes the floor and calls it a booth.', '{met} is running the line like a launch. You get soup. You didn’t order soup.'],
+      ['The sled race', 'Two cargo sleds, and no rules that {her} will admit to.', '{met} is timing it. She’s also in it.'],
+      ['Worst jacket', 'There’s a prize. {her} has entered yours.', '{met} has won. It lights up. It does *not* turn off.'],
+      ['The open mic', 'Somebody reads a maintenance report as a poem. {her} asks for it again.', '{met} does four minutes on the coffee machine. It’s fair.'],
+      ['The noodle bet', '{her} says she can take the red one. Medical has been told.', '{met} can’t talk. She points at the red one and shakes her head.'],
+      ['The photo wall', 'Everyone who’s ever flown with you, badly lit. {her} has found the one where you’re asleep.', '{met} is straightening the frames. She’s been at it an hour.'],
+      ['Repair amnesty', 'Bring it in broken, no questions. {her} has brought a door.', '{met} is mending a toaster that isn’t a toaster. You don’t ask.'],
+    ],
+    dusk: { go: 'Lights down', line: 'The lights drop to red on every deck. The channel’s open, and nobody’s talking.', ask: 'Who do you name?', picks: ['{a}', '{b}', 'Somebody who isn’t here'], then: 'You say it into the dark. One deck down, somebody says another. It takes a while to get round the whole ship.' },
+  },
   gifts: { 'real-lemon': 'a real lemon', 'paper-map': 'a paper map', 'one-song': 'a chip with one song on', 'purple-paint': 'a pot of purple paint', 'admirals-button': 'a button off an admiral', 'blank-postcard': 'a postcard with no address', 'weather-radio': 'a radio that only gets weather', 'handled-cup': 'a cup with a handle' },
   gift: {
     found: 'There’s something in your pocket. It’s {what}. *Log:* origin not stated.', wants: '{her} was after one of those.', give: 'Give her {what}', shelf: 'By her bunk', after: 'She’s after {what}',

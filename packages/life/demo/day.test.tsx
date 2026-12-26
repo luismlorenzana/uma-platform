@@ -11,7 +11,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension } from '../src/react/index.js'
-import { calendarOf, DAY_MOODS } from '../src/index.js'
+import { calendarOf, DAY_MOODS, STALLS } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces } from './pack.js'
 
@@ -127,6 +127,38 @@ it('has everybody in the album by party, and says on her page how far you’ve c
   for (let i = 0; i < 20 && !shown('.ul-party'); i++) await nap()
   expect(shown('.ul-party')).toBe('The Early Shift · Team 1')
   expect(shown('.ul-page')).not.toContain('Stand-in')
+  vi.unstubAllGlobals()
+})
+
+it('gives a festival its whole day, on the pack’s date and with its own stalls, and ends it at dusk', { timeout: 30_000 }, async () => {
+  await start('farm', 'hanne', forAnyone({
+    'calendar/year': ['calendar', { ...calendarOf('farm'), festivals: [{ id: 'cheese-day', name: 'Cheese Day', season: 0, day: 2, small: true }] }],
+    'fair/cheese-day': ['fair', { stalls: Array.from({ length: STALLS }, (_, i) => [`Cheese ${i + 1}`, `{her} likes number ${i + 1}.`, `{met} likes number ${i + 1}.`]), dusk: { go: 'On to the big one', line: 'They bring it out.', ask: 'Where do you cut it?', picks: ['Here', 'There', '{b}, stand back'], then: 'It’s enormous.' } }],
+  }))
+  await tap(/^Hanne, /); await tap(/Say hello/); await read()
+  await tap(/Back to the day|^Close$/); await tap(/On to the afternoon/); await tap(/On to the evening/); await tap(/early night/); await tap(/Goodnight/)
+  for (let i = 0; i < 100 && !document.querySelector('.ul-fair'); i++) await nap(30)
+  // It's the first thing about the day, and an ordinary one is a tap away and a tap back.
+  expect(shown('.ul-fair h2')).toBe('Cheese Day')
+  await tap(/^Just an ordinary day/); expect(shown('.ul-today')).toContain('Cheese Day is today')
+  await tap(/^Cheese Day is today/); await tap(/^Go with Hanne$/)
+  await vi.waitFor(() => expect(shown('.ul-booths')).toContain('Cheese 7'))
+  await tap(/^Cheese 3$/)
+  expect(shown('.ul-told-here')).toContain('Hanne likes number 3.')
+  expect(shown('.ul-told-here')).toContain('time for 3 more')
+  for (const n of [1, 5, 7]) await tap(new RegExp(`^Cheese ${n}$`))
+  expect(find(/^Cheese 2$/)).toBeUndefined()
+  await tap(/^On to the big one$/)
+  // Nobody else is about, so there's nobody to tell to stand back.
+  expect([...document.querySelectorAll('.ul-picks button')].map((b) => b.textContent)).toEqual(['Here', 'There'])
+  await tap(/^Here$/); expect(shown('.ul-said')).toContain('It’s enormous.')
+  await tap(/^Walk home/)
+  await vi.waitFor(() => expect(shown('.ul-done')).toContain('Hanne'))
+  await nap(600)
+  expect(document.querySelectorAll('.ul-lights i[data-on]')).toHaveLength(1)
+  await tap(/Goodnight/)
+  for (let i = 0; i < 100 && !/Spring 3/.test(shown('.ul-ribbon')); i++) await nap(30)
+  expect(shown('.ul-ribbon')).toContain('Spring 3')
   vi.unstubAllGlobals()
 })
 
