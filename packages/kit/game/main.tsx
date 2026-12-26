@@ -12,7 +12,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Route, Routes } from 'react-router'
 import { registerSW } from 'virtual:pwa-register'
-import { GameShell } from '../src/game/index.js'
+import { GameShell, playedShare } from '../src/game/index.js'
 
 const asked = new URLSearchParams(location.search)
 for (const key of ['game', 'theme']) { const value = asked.get(key); if (value) sessionStorage.setItem(key, value) }
@@ -25,5 +25,5 @@ document.documentElement.dataset.build = import.meta.env.VITE_BUILD ?? 'local'
 const { ref, read } = await samplePack(game)
 createRoot(document.getElementById('root')!).render(
   <StrictMode><BrowserRouter><Routes>
-    <Route path="/*" element={<GameShell game={game} theme={theme} words={words} firebase="local" registerSW={registerSW} sample={{ ref, read }} extensions={[{ id: 'sketch', art: [sketchLayer(game)] }]} />} />
+    <Route path="/*" element={<GameShell game={game} theme={theme} words={words} firebase="local" registerSW={registerSW} sample={{ ref, read }} record={async () => ({ default: { heart: (at) => playedShare(at, ['heroine/sample-heroine/met', 'heroine/sample-heroine/friend-1']), deed: () => 0 } })} extensions={[{ id: 'sketch', art: [sketchLayer(game)] }]} />} />
   </Routes></BrowserRouter></StrictMode>)

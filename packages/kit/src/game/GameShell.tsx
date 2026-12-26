@@ -58,7 +58,7 @@ function Shell({ registerSW, record, ...game }: Omit<GameShellProps, 'firebase'>
     return token ? { Authorization: `Bearer ${token}` } : {}
   }, [idToken])
   const store = useMemo(() => (record ? new RecordStore({ game: game.game, owner, ...(authRequired && uid && { headers }) }) : undefined), [record, game.game, owner, authRequired, uid, headers])
-  useEffect(() => () => store?.close(), [store])
+  useEffect(() => { store?.open(); return () => store?.close() }, [store])
   const { extensions, dress } = game, all = useMemo(() => (record ? [...extensions, recordExtension] : extensions), [record, extensions])
   if (!store || !record) return <GameApp {...game} owner={owner} headers={headers} app={app} />
   return (

@@ -3,8 +3,8 @@
 import type { CorsOptionsDelegate } from '@nestjs/common/interfaces/external/cors-options.interface'
 import type { Request } from 'express'
 
-/** A game's own site, and its previews and staging, which Hosting names after it. */
-const GAME_SITE = /^https:\/\/uma-(?:farm|quest|cyberpunk)(?:--[a-z0-9-]+)?\.web\.app$/
+/** The games' live sites. There are no others. */
+const GAME_SITE = /^https:\/\/uma-(?:farm|quest|cyberpunk)\.web\.app$/
 const SHARED = /^\/api\/prism(?:\/|$)/
 
 export const mayAsk = (origin: string | undefined, path: string, own: readonly string[]): boolean =>

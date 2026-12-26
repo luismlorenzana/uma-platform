@@ -54,6 +54,30 @@ pnpm --filter @luismlorenzana/uma-kit game          # http://127.0.0.1:6100/?gam
 pnpm --filter @luismlorenzana/uma-kit game:built    # the same, built: installs, plays offline, updates
 ```
 
+### The record the three games share
+
+Each game fills two sides of one record, and all six open every game's true ending
+([the contract](../../docs/ecosystem/contracts.md#the-record-the-three-games-share)). Give the shell the file that counts yours, and it
+does the rest: the report, offline too, the place in the menu, the scene when a side lights, and the way on when they all have.
+
+```tsx
+<GameShell … record={() => import('./sides')} />
+```
+
+```ts
+// sides.ts, loaded once the game is open
+import { playedShare, type Sides } from '@luismlorenzana/uma-kit/game'
+import { closestShare, isFree, type LifeState } from '@luismlorenzana/uma-life'
+
+export default {
+  heart: ({ state }) => closestShare(state.life as LifeState, 5),   // the five women closest to you, each along her own road
+  deed: (at) => playedShare(at, ['story/act-1/end', …]),            // or count your own slice: state.rpg
+  free: ({ state }) => isFree(state.life as LifeState),              // not in the middle of an evening
+} satisfies Sides
+```
+
+`useRecord()` gives the record to a screen of yours, and `RecordStore` is the part with no React in it.
+
 ## Use it in a game
 
 ```css

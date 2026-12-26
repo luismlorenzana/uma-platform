@@ -24,7 +24,7 @@ export default function Light() {
   const { back, go, state, session, library, config } = useGame(), { record, from } = useRecord(), lit = litSides(record), whole = isWhole(record)
   const [there, setThere] = useState(false), open = trueEnding(record, state<StoryState>('story')) === 'open'
   useEffect(() => { let here = true; if (open) void library.find(TRUE_ENDING, 'scene').then((piece) => { if (here) setThere(!!piece) }, () => undefined); return () => { here = false } }, [open, library])
-  const account = config.app?.account, row: CSSProperties = { display: 'flex', gap: '.6em', alignItems: 'baseline', padding: '.28em 0' }
+  const account = config.app?.account, row: CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: '0 .6em', alignItems: 'baseline', padding: '.28em 0' }
   return (
     <section className="ue-pick" data-whole={whole || undefined}>
       <header><button type="button" className="ue-button" autoFocus onClick={() => back()}>Back</button><h2>The light</h2><p>{COUNT[lit]} lit</p></header>
@@ -41,12 +41,12 @@ export default function Light() {
         </svg>
         <div>
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>{GAMES.map((game) => (
-            <li key={game} style={row}><i aria-hidden style={{ width: '.7em', height: '.7em', borderRadius: '50%', background: WORLDS[game].colour, flex: 'none' }} /><b>{WORLDS[game].title}</b>
+            <li key={game} style={row}><i aria-hidden style={{ width: '.7em', height: '.7em', borderRadius: '50%', background: WORLDS[game].colour, flex: 'none' }} /><b style={{ whiteSpace: 'nowrap' }}>{WORLDS[game].title}</b>
               <span>{SIDES.map((side) => `${WORLDS[game][side]}: ${howFar(record.sides[game][side]).toLowerCase()}`).join(' · ')}</span></li>
           ))}</ul>
-          {from === 'device' && account && !account.signedIn && <p>Sign in, and what you do in the other two games shows here too.</p>}
-          {from === 'device' && (!account || account.signedIn) && <p>This is what this device knows. The other two games join in once you’re online.</p>}
-          {open && there && <button type="button" className="ue-button" data-main onClick={() => { void session.play(TRUE_ENDING).then((played) => { if (played.ok) go('scene') }) }}>Follow it</button>}
+          {from === 'device' && account && !account.signedIn && <p style={{ margin: '.9em 0 0', opacity: 0.8 }}>Sign in, and what you do in the other two games shows here too.</p>}
+          {from === 'device' && (!account || account.signedIn) && <p style={{ margin: '.9em 0 0', opacity: 0.8 }}>This is what this device knows. The other two games join in once you’re online.</p>}
+          {open && there && <button type="button" className="ue-button" data-main style={{ marginTop: '1em' }} onClick={() => { void session.play(TRUE_ENDING).then((played) => { if (played.ok) go('scene') }) }}>Follow it</button>}
         </div>
       </div>
     </section>

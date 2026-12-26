@@ -77,8 +77,8 @@ describe('the route', () => {
   })
   it('answers the three games’ sites here and nowhere else', async () => {
     const ask = await api(), allowed = async (path: string, origin: string) => (await ask(path, { method: 'OPTIONS', origin })).headers.get('access-control-allow-origin')
-    for (const origin of [FARM, 'https://uma-quest.web.app', 'https://uma-cyberpunk--staging-ab12.web.app', 'https://uma-platform.web.app']) expect(await allowed('/api/prism/farm', origin)).toBe(origin)
-    for (const origin of ['https://uma-farm.web.app.evil.test', 'https://evil-uma-farm.web.app', 'http://uma-farm.web.app', 'https://uma-rpg.web.app']) expect(await allowed('/api/prism', origin), origin).toBeNull()
+    for (const origin of [FARM, 'https://uma-quest.web.app', 'https://uma-cyberpunk.web.app', 'https://uma-platform.web.app']) expect(await allowed('/api/prism/farm', origin)).toBe(origin)
+    for (const origin of ['https://uma-farm.web.app.evil.test', 'https://evil-uma-farm.web.app', 'http://uma-farm.web.app', 'https://uma-rpg.web.app', 'https://uma-cyberpunk--staging-ab12.web.app']) expect(await allowed('/api/prism', origin), origin).toBeNull()
     for (const path of ['/api/story/manifest', '/api/prismatic', '/api/canon/file']) { expect(await allowed(path, FARM), path).toBeNull(); expect(await allowed(path, 'https://uma-platform.web.app')).toBe('https://uma-platform.web.app') }
   })
 })

@@ -66,15 +66,21 @@ export class RecordStore {
     this.asking ??= this.ask().catch(() => undefined).finally(() => { this.asking = undefined })
     return this.asking
   }
+  /** Whether this device knows more of this game's two sides than the API does. */
+  private get news() { const mine = this.kept.record.sides[this.o.game]; return SIDES.some((side) => mine[side].progress > this.kept.sent[side]) }
   private async ask(): Promise<void> {
     const headers = await this.o.headers?.()
     if (!headers || !Object.keys(headers).length || this.closed) return
-    const { game, url = RECORD_URL } = this.o, mine = this.kept.record.sides[game], said = { heart: mine.heart.progress, deed: mine.deed.progress }
-    const news = SIDES.some((side) => said[side] > this.kept.sent[side]), get = this.o.fetch ?? ((...a: Parameters<typeof fetch>) => globalThis.fetch(...a))
-    const reply = await (news ? get(`${url}/${game}`, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(said) }) : get(url, { headers }))
+    const { game, url = RECORD_URL } = this.o, mine = this.kept.record.sides[game], said = this.news ? { heart: mine.heart.progress, deed: mine.deed.progress } : undefined
+    const get = this.o.fetch ?? ((...a: Parameters<typeof fetch>) => globalThis.fetch(...a))
+    const reply = await (said ? get(`${url}/${game}`, { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(said) }) : get(url, { headers }))
     if (!reply.ok || this.closed) return
-    const record = joinRecords(this.kept.record, readRecord(await reply.json()))
-    this.keep({ record, sent: news ? said : this.kept.sent }, 'shared')
+    const theirs = readRecord(await reply.json()), has = theirs.sides[game]
+    // What it has now is what's been sent, so a side it never got, or lost, goes again.
+    this.keep({ record: joinRecords(this.kept.record, theirs), sent: { heart: Math.max(has.heart.progress, said?.heart ?? 0), deed: Math.max(has.deed.progress, said?.deed ?? 0) } }, 'shared')
+    if (this.news) await this.ask()
   }
-  close(): void { this.closed = true; clearTimeout(this.timer); this.heard.clear() }
+  /** Stops it asking and sending, when the account changes. What it was told is kept, and `open` starts it again. */
+  close(): void { this.closed = true; clearTimeout(this.timer) }
+  open(): void { this.closed = false }
 }
