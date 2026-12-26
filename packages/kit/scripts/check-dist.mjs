@@ -2,7 +2,7 @@
 // carry their `.js`. Firebase stays out, behind `/auth`'s lazy import, and uma-data behind `/content`'s.
 import { readdirSync, readFileSync } from 'node:fs'
 
-for (const entry of ['ui', 'shell', 'auth', 'places', 'content']) await import(`@luismlorenzana/uma-kit/${entry}`)
+for (const entry of ['ui', 'shell', 'auth', 'places', 'content', 'game', 'pwa']) await import(`@luismlorenzana/uma-kit/${entry}`)
 
 // `/auth` may name `firebase` only in `import()`: a static import would put the SDK in every game's startup bundle.
 const auth = new URL('../dist/auth/', import.meta.url)

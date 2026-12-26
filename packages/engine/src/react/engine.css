@@ -214,7 +214,7 @@
 .ue-day { position: absolute; left: var(--edge-x); top: max(.6em, var(--inset-top)); z-index: 6; padding: .35em .9em !important; font: 700 .95em/1.4 var(--ue-display); background: var(--ue-plate); border: 1px solid var(--ue-panel-edge); border-radius: var(--ue-round); clip-path: var(--ue-cut); pointer-events: none; }
 .ue-root .ue-menu-button { position: absolute; right: var(--edge-x); top: max(.6em, var(--inset-top)); z-index: 6; width: 48px; height: 48px; display: grid; place-items: center; background: var(--ue-plate); border: 1px solid var(--ue-panel-edge); border-radius: var(--ue-round); }
 .ue-pick > header p { margin-left: auto; color: var(--ue-soft); }
-.ue-menu nav { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11em, 30cqw), 1fr)); grid-auto-rows: minmax(4.6em, 1fr); gap: .7em; padding: .2em; }
+.ue-menu nav { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(11em, 30cqw), 1fr)); grid-auto-rows: minmax(4.6em, 8.5em); align-content: safe center; gap: .7em; padding: .2em; }
 .ue-root .ue-place-button { display: grid; place-content: center; justify-items: center; gap: .35em; padding: .5em; background: var(--ue-plate); border: 1px solid var(--ue-panel-edge); border-radius: var(--ue-round); clip-path: var(--ue-cut); transition: background .15s; }
 .ue-place-button svg { width: 2em; height: 2em; color: var(--ue-accent); }
 .ue-place-button b { font: 700 1.05em/1.2 var(--ue-display); text-align: center; }

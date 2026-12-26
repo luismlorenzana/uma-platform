@@ -86,7 +86,7 @@ export function Day({ it, onTurn }: { it: Life; onTurn: () => void }) {
       </nav>}</>}
       <div className="ul-corner">
         <span className="ul-visits" role="status" aria-label={`${state.visitsLeft} visits left`}>{Array.from({ length: TUNINGS[game].visits }, (_, i) => <i key={i} data-on={i < state.visitsLeft || undefined} />)}{others > 2 && !first && game === 'farm' ? `and ${others} more about` : ''}</span>
-        {!first && <div className="ul-tools"><button type="button" onClick={() => go('life/calendar')}>{{ farm: 'Calendar', quest: 'Crownwheel', cyberpunk: 'Watch bill' }[game]}</button><button type="button" onClick={() => go('life/book')}>Everyone</button><button type="button" onClick={() => { act({ type: 'life/read' }); go('life/messages') }}>{words.mail.title}{mail > 0 && <i>{mail}</i>}</button>
+        {!first && <div className="ul-tools"><button type="button" onClick={() => { act({ type: 'life/read' }); go('life/messages') }}>{words.mail.title}{mail > 0 && <i>{mail}</i>}</button>
           {matter !== undefined && <button type="button" onClick={() => { moment('play-tick'); go('life/desk') }}>Desk{state.desk?.day !== state.day && <i>1</i>}</button>}</div>}
         {!first && <button type="button" className="ul-quiet" onClick={() => { act({ type: 'life/quiet-day' }) }}>{words.quietDay}</button>}
       </div>

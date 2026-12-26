@@ -130,7 +130,7 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   await tap(/^MoraleThere|Go on/); await read()
 
   // The sample portrayal has restricted relationship content.
-  await tap(/^Everyone$/); await type('.ul-find input', 'petra'); await tap(/^Petra/)
+  await tap(/^Menu$/); await tap(/^Everyone$/); await type('.ul-find input', 'petra'); await tap(/^Petra/)
   expect(shown('.ul-page')).toContain('Her story isn’t here yet')
   expect(shown('.ul-page')).not.toContain('Same time tomorrow')
   vi.unstubAllGlobals()
