@@ -24,7 +24,7 @@ package's `GameApp`. What's on screen is the same in all three games:
 | Screen | What's there |
 |---|---|
 | **Title** | Continue (the day, the chapter, when), New game, Settings. A new version, and saving online, are offered in the corner |
-| **New game** | A name and pronouns, *they* by default. Then the first scene: the game's `opening`, or the first Heroine's |
+| **New game** | A name and pronouns, *they* by default. Then who comes first, when the pack's `release/parties` has more than one of them (`library.released()`). Then the first scene: the game's `opening`, running into hers, or hers alone |
 | **Playing** | The game's main screen, the day in one corner and the menu in another. Nothing else stays on screen |
 | **Menu** | The Heroines, the calendar, the Journal, the map, the cross-game record, the game's other screens, Settings, Title. A place the game hasn't got isn't shown |
 | **Settings** | Text size and speed, lines that move on, what Skip passes, movement, buzzing, saving online, the game as a file, older saves, installing. What the phone can't do isn't shown |

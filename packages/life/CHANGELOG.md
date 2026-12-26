@@ -1,5 +1,14 @@
 # @luismlorenzana/uma-life
 
+## 3.1.0
+
+### Minor Changes
+
+- ccb6dfe: - **The album:** all two hundred, party by party, under Everyone.
+  - **Her page** has the ladder of five tiers, her ending once it's played, her party's name, and a Perks page: each perk, whether it's lit, and what she says of it.
+  - Uma Quest's chosen town no longer covers the heading on its day, and the chosen tab on her page can be read.
+  - The "Stand-in story" mark is for developers only. Needs uma-engine 1.7.
+
 ## 3.0.0
 
 ### Major Changes

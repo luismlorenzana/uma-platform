@@ -79,6 +79,7 @@ borrows only what it calls shared: her opening, and her lines in a fight.
 | `date` | `DateCard`: what the calendar offers. A card, never a scene | `heroine/<id>/date/<n>` |
 | `eligibility` | `CourtshipEligibility`: whose portrayals have been reviewed, and what anybody may borrow | `eligibility/stand-in` |
 | `party` | `Party`: its five, the one who leads first, its pair and its sister, its wave, its home and its foe | `party/<n>` |
+| `release` | `{ parties }`: whose stories a new game may start with | `release/parties` |
 | `chapter` | `Chapter`: its steps, what has to be done first, its five, its foes and its journal line | `party/<n>/<chapter>` and the like |
 | `calendar` | uma-life's `Calendar`: what the seasons, days and festivals are called, and the festivals' days | `calendar/year` |
 
@@ -265,9 +266,17 @@ One Heroine profile in all three games, from the Life track, with a slot each RP
 
 | Tab | Owner |
 |---|---|
-| **Her** (portrait, tier, bar, what's next with her, stand-in mark) · **Road** · **Dates** · **Journal** | Life |
+| **Her** (portrait, the ladder, the tell of today, her bar, what's next with her, when you can see her) · **Perks** (each one, whether it's lit, and what she says of it) · **Road** (what you've shared, and her ending) | Life |
 | **Battle** (her role, loadout, skills, perks as they work in this game) | That game's RPG |
-| **Wardrobe** · **Ties** (her party, sisters and picks) | Life |
+| **Ties** (her party by name, and who she's close to) | Life |
+
+**Everyone** in the menu opens the album: all two hundred, party by party, the one who leads first. A name is there once you've met
+her, and everybody has a page.
+
+**Who's released.** The pack's `release/parties` says whose stories a new game may start with, and `library.released()` has their
+women. New game asks who comes first when there's more than one, then plays the game's own first scene and runs into hers. **Which
+story is golden is never shown to a player:** open the game once with `?dev=1` and this device marks it, and `?dev=0` stops that.
+`useGame().dev` says so to your own screens.
 
 ## How your track plugs in
 

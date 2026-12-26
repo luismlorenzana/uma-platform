@@ -85,6 +85,8 @@ export interface GameConfig {
 }
 
 export interface RunningGame {
+  /** Marks which story is golden and which is her own. For whoever's building the game. */
+  dev: boolean
   config: GameConfig
   session: Session
   view: View
@@ -151,6 +153,10 @@ async function openGame(config: GameConfig): Promise<Opened> {
   const read: ReadFile = content.sample ? sample.read : files.read
   const people = new Map<string, Person>(), places = new Map<string, Place>()
   const about: About = { game, hasSound, person: (id) => people.get(id), place: (id) => places.get(id), restrictsCourtship: (id) => library.restrictsCourtship(id) }
+  // `?dev=1` keeps the developer's marks on this device, and `?dev=0` takes them off. A player never sees one.
+  const asked = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('dev')
+  if (asked !== null) await db.notes.put({ key: 'dev', value: asked === '1' })
+  const dev = (await db.notes.get('dev'))?.value === true
   // A track's pictures or sounds that won't load leave the rest, and the plain card.
   const drawn = Promise.all(extensions.map((e) => e.layers?.(about).catch((error: unknown) => { console.error(`Loading ${e.id}:`, error); return undefined })))
   const layers = await Promise.all(library.layers.map((l) => Promise.all([l.art().catch(() => undefined), hasSound ? l.sound().catch(() => undefined) : undefined])))
@@ -180,7 +186,7 @@ async function openGame(config: GameConfig): Promise<Opened> {
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const settings = { ...SETTINGS, still, ...(kept?.value as Partial<Settings> | undefined) }
   sound.volume(settings)
-  return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place }
+  return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place, dev }
 }
 
 export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void) => ReactNode }) {

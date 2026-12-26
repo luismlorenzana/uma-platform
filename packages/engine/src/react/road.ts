@@ -9,14 +9,14 @@ export interface RoadStop { id: PieceId; name: string; source: Source; state: 'p
 export const heroinesOf = (library: Library): readonly HeroineId[] => library.heroines()
 
 const FIRST = ['opening-1', 'met'] as const
-/** The scene a new game opens on: the game's own, or else the first Heroine's opening. Nothing when none can be read. */
-export async function openingOf(library: Library, wanted?: PieceId): Promise<{ scene: PieceId; heroine?: HeroineId } | undefined> {
+/** The scene a new game opens on: the game's own, then her opening, whoever was picked. Nothing when none can be read. */
+export async function openingOf(library: Library, wanted?: PieceId, her?: HeroineId): Promise<{ scene: PieceId; heroine?: HeroineId } | undefined> {
   const written = (id: PieceId) => library.find(id, 'scene').catch(() => undefined)
   if (wanted) {
-    const piece = await written(wanted), whose = piece?.heroine ?? /^heroine\/([^/]+)\//.exec(wanted)?.[1]
+    const piece = await written(wanted), whose = piece?.heroine ?? her ?? /^heroine\/([^/]+)\//.exec(wanted)?.[1]
     if (piece) return { scene: wanted, ...(whose && { heroine: whose }) }
   }
-  for (const heroine of heroinesOf(library).slice(0, 5)) for (const name of FIRST) if (await written(`heroine/${heroine}/${name}`)) return { scene: `heroine/${heroine}/${name}`, heroine }
+  for (const heroine of her ? [her] : (library.released().length ? library.released() : heroinesOf(library)).slice(0, 5)) for (const name of FIRST) if (await written(`heroine/${heroine}/${name}`)) return { scene: `heroine/${heroine}/${name}`, heroine }
   return undefined
 }
 

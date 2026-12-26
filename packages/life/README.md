@@ -33,6 +33,12 @@ const order = battleOrder(party, encounter, world.seq, world.bond)     // on a s
 | Above 0 | 1 | Friend |
 | 0 | 0 | None. She fights at her full base strength |
 
+## Everyone, and her page
+
+**Everyone** in the menu asks who's free, who's low and so on, and **All of them** is the album: every party in the order it joins,
+the one who leads first. A name is there once you've met her. Her page has her portrait and the ladder of five, then **Her**,
+**Perks**, **Road**, **Ties** and any page an RPG adds. Which story is a stand-in shows only after opening the game with `?dev=1`.
+
 ## Looking at it
 
 ```bash

@@ -110,6 +110,26 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
   vi.unstubAllGlobals()
 })
 
+it('has everybody in the album by party, and says on her page how far you’ve come and what each perk is', { timeout: 30_000 }, async () => {
+  await start('farm', 'hanne', [...forAnyone(), { id: 'party/1', kind: 'party', source: 'stand-in', data: { number: 1, name: 'The Early Shift', members: ['odile', 'hanne', 'bryn', 'maren', 'sunniva'] } } as Piece])
+  // You meet her, and her page opens by itself.
+  await tap(/^Hanne, /); await tap(/Say hello/); await read()
+  await tap(/^Close$/); await tap(/^Menu$/); await tap(/^Everyone$/); await tap(/^All of them$/)
+  for (let i = 0; i < 20 && !shown('.ul-album').includes('The Early Shift'); i++) await nap()
+  // The one who leads is first. A name is there once you've met her.
+  expect(shown('.ul-album li')).toMatch(/The Early ShiftTeam 1 · 1 of 5 met\?Hanne\?/)
+  expect(document.querySelectorAll('.ul-album button')).toHaveLength(10)
+  await tap(/^Hanne$/)
+  expect(document.querySelector('.ul-ladder')?.getAttribute('aria-label')).toBe('Met, 1 of 5')
+  await tap(/^Perks$/)
+  expect([...document.querySelectorAll('.ul-perks li')].map((li) => li.textContent)).toEqual(['FriendsNot yet', 'TrustedNot yet', 'TogetherNot yet', 'PromisedNot yet'])
+  await tap(/^Ties$/)
+  for (let i = 0; i < 20 && !shown('.ul-party'); i++) await nap()
+  expect(shown('.ul-party')).toBe('The Early Shift · Team 1')
+  expect(shown('.ul-page')).not.toContain('Stand-in')
+  vi.unstubAllGlobals()
+})
+
 it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a story is missing', { timeout: 30_000 }, async () => {
   const road = [...forAnyone(), ...demoPieces(['petra']).filter(piece => piece.kind === 'eligibility')]
   // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
