@@ -124,6 +124,7 @@ export default function LookScreen() {
       <div className="pointer-events-none absolute inset-x-0 top-0 flex flex-col gap-2 p-3" style={{ paddingTop: 'max(12px, env(safe-area-inset-top))', paddingLeft: 'max(12px, env(safe-area-inset-left))', paddingRight: 'max(12px, env(safe-area-inset-right))' }}>
         <div className="pointer-events-auto flex flex-wrap items-center gap-2">
           <Link to="/" className={`${pill} ${off}`}>‹ Home</Link>
+          <a href="/look?place" className={`${pill} ${off}`}>A place you walk</a>
           <span className={`${pill} ${off} tabular-nums`}>{fps} fps · {TIERS[tier].label}</span>
           {phase === 'loading' && <span className={`${pill} ${off}`}>Loading…</span>}
           {progress && <span className={`${pill} bg-amber-300 text-black tabular-nums`}>Test {progress.step}/{progress.of}: {TIERS[progress.tier].label}, {Math.floor(progress.left / 60)}:{String(progress.left % 60).padStart(2, '0')} left</span>}

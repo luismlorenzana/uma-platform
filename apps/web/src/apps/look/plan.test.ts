@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { meets, minutesLabel, PHONE_TEST, testPlan } from './plan'
+import { parsePlace, placeGrid } from '@luismlorenzana/uma-stage/formats'
+import { samplePlaces } from '@luismlorenzana/uma-stage/place'
+import { meets, minutesLabel, PHONE_TEST, PLACE_ROUND, placeSeconds, testPlan } from './plan'
 
 describe('the phone test plan', () => {
   it('runs High for ten minutes, then Medium and Saver for three', () => {
@@ -14,5 +16,13 @@ describe('the phone test plan', () => {
     expect(meets({ sustained30: 0.97, gpuMB: 180 })).toBe(true)
     expect(meets({ sustained30: 0.9, gpuMB: 180 })).toBe(false)
     expect(meets({ sustained30: 0.99, gpuMB: 420 })).toBe(false)
+  })
+})
+
+describe('the place’s phone test', () => {
+  it('walks only where you can, for three minutes unless it’s told', () => {
+    const grid = placeGrid(parsePlace(samplePlaces('city')[0]))
+    for (const [x, z] of PLACE_ROUND) expect(grid.walkable(Math.floor(x), Math.floor(z)), `${x},${z}`).toBe(true)
+    expect([placeSeconds(''), placeSeconds('?place&minutes=1'), placeSeconds('?minutes=0.01')]).toEqual([180, 60, 10])
   })
 })

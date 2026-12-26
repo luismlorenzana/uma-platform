@@ -19,3 +19,8 @@ export const BUDGET = { sustained30: 0.95, gpuMB: 400, firstLoadMB: 15 } as cons
 export const meets = (s: { sustained30: number; gpuMB: number }): boolean => s.sustained30 >= BUDGET.sustained30 && s.gpuMB <= BUDGET.gpuMB
 
 export const minutesLabel = (plan: readonly TestStep[]): string => `${Math.round((plan.reduce((a, s) => a + s.seconds + SETTLE_SECONDS, 0) / 60) * 10) / 10} minutes`
+
+/** Where the place's phone test walks: past everybody in uma-stage's sample, behind the house, up the terrace and back. */
+export const PLACE_ROUND: readonly (readonly [number, number])[] = [[19.5, 13.5], [24.5, 16.5], [15.5, 17.5], [9.5, 16.5], [1.5, 12.5], [5.5, 8.5], [10.5, 7.5], [16.5, 11.5]]
+/** How long it walks: three minutes, or `?minutes=`. */
+export const placeSeconds = (search: string): number => { const m = Number(new URLSearchParams(search).get('minutes')); return m > 0 ? Math.max(10, Math.round(m * 60)) : 180 }
