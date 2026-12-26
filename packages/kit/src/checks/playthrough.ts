@@ -379,7 +379,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
       for (const r of paths) {
         const was = before.get(r.id)!, now = await says(r.path!)
         r.kept = now === was
-        if (!r.kept) faults.push(`${r.id} says something else after the app is closed and opened: ${changed(was, now)}`)
+        if (!r.kept) faults.push(`${r.id} says something else after the app is closed and opened. On the screen: ${changed(was, now)}`)
       }
       // Your name's at the top of the menu.
       routes.get('new-game')!.kept = !!routes.get('menu')?.kept
