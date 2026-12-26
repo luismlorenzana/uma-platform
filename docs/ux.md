@@ -113,7 +113,7 @@ fight. Where the game itself takes longer, its time counts.
 | In the script | What it says |
 |---|---|
 | `NOT_YET` | A promise this game can't keep yet, and the packet that brings it. Once it's kept the check says to take it out, so it can't slip back quietly |
-| `fight(page, how)` | Plays the fight that's open, `'well'` or `'badly'`, and says `'won'` or `'lost'`. Played well it has to be won, and played badly it has to be lost |
+| `fight(page, how)` | Plays the fight that's open and leaves it, `'well'` or `'badly'`, and says `'won'` or `'lost'`. Played well it has to be won, and played badly it has to be lost |
 | `toFight(page)` | The way to the first fight from the day, when no scene opens it |
 | `more(page)` | The game's own screens. `page.at('hub', '/rpg/map')` when it gets to one of [the atlas's routes](atlas/README.md), and `page.did('hub')` once it did what it's for. The path is looked at again after the app was closed. `page.at('fight', …)` names the screen that shows what a fight left behind |
 
@@ -122,10 +122,12 @@ const STEPS = {
   toFight: async (page) => { await page.touch('.ue-menu-button'); await page.tap('The yard') },
   async fight(page, how) {
     while (!await page.has('.yard[data-end]')) await page.tap(how === 'well' && await page.has('.yard[data-winding]') ? 'Hold your ground' : 'Shoo it')
-    return page.eval("document.querySelector('.yard').dataset.end")
+    const end = await page.eval("document.querySelector('.yard').dataset.end")
+    await page.tap('Go home')
+    return end
   },
 }
 ```
 
 **Where do the minutes go?** `pnpm --filter web play --tell` says every press and its minute. `--packs <folder>` plays real packs in
-place of the invented scene, and `--record <folder>` keeps a picture of each screen: that's how [the atlas](atlas/README.md) grades a game.
+place of the invented scene, `--minutes` stops once every promise is kept or missed, and `--record <folder>` keeps a picture of each screen: that's how [the atlas](atlas/README.md) grades a game.

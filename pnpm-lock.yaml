@@ -632,6 +632,9 @@ importers:
       '@luismlorenzana/uma-stand-in-art':
         specifier: workspace:*
         version: link:../../packages/stand-in-art
+      '@uma-platform/packs':
+        specifier: workspace:*
+        version: link:../packs
 
   tools/packs:
     devDependencies:

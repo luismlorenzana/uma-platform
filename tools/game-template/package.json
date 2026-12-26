@@ -12,6 +12,7 @@
     "@luismlorenzana/uma-kit": "workspace:*",
     "@luismlorenzana/uma-life": "workspace:*",
     "@luismlorenzana/uma-server": "workspace:*",
-    "@luismlorenzana/uma-stand-in-art": "workspace:*"
+    "@luismlorenzana/uma-stand-in-art": "workspace:*",
+    "@uma-platform/packs": "workspace:*"
   }
 }

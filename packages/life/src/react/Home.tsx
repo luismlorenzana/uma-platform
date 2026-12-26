@@ -37,9 +37,12 @@ export default function Home() {
     void play(scene, morning.heroine).then((played) => { if (!played) act({ type: 'life/morning-done' }) })
   }, [morning, run, ready, turning, state, story, play, act])
 
-  // The first time you meet anyone, her page opens by itself: it's how you learn there is one.
-  const last = story?.played.at(-1), firstMet = last?.scene.endsWith('/met') && last.heroine && state && !state.taught.includes('page') ? last.heroine : undefined
-  useEffect(() => { if (firstMet && !run && ready) { act({ type: 'life/taught', word: 'page' }); go(`life/her/${firstMet}`) } }, [firstMet, run, ready, act, go])
+  // Her page opens by itself twice, for the first of them only, and that's how you learn there is one. At the end of her own two
+  // chapters, the moment you know anybody (the canon's `pages/bonds.md`, Her opening), it says who she is and where to find her. When
+  // you've met, it has something for the two of you to do.
+  const last = story?.played.at(-1), scene = last?.scene ?? '', word = /\/opening-[12]$/.test(scene) ? 'opening-page' : /\/met$/.test(scene) ? 'page' : undefined
+  const first = !!state && Object.values(state.bonds).filter((b) => b.tier).length <= 1, opens = word && first && !state.taught.includes(word) ? last?.heroine : undefined
+  useEffect(() => { if (opens && word && !run && ready) { act({ type: 'life/taught', word }); go(`life/her/${opens}`) } }, [opens, word, run, ready, act, go])
 
   if (!state || !save || !ready || run) return <div className="ue-wait" role="status" aria-label="Opening"><i /></div>
   const turn = () => { setTurning(state.part === 'evening' ? 'day' : state.part === 'second' ? 'evening' : undefined); if (state.part === 'first') act({ type: 'life/turn' }) }

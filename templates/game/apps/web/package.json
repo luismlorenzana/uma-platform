@@ -15,9 +15,9 @@
   },
   "dependencies": {
     "@__SCOPE__/rules": "workspace:*",
-    "@luismlorenzana/uma-engine": "1.8.2",
-    "@luismlorenzana/uma-kit": "1.3.0",
-    "@luismlorenzana/uma-life": "3.4.0",
+    "@luismlorenzana/uma-engine": "1.8.3",
+    "@luismlorenzana/uma-kit": "1.4.0",
+    "@luismlorenzana/uma-life": "3.5.0",
     "@luismlorenzana/uma-stand-in-art": "2.0.0",
     "dexie": "^4.4.7",
     "firebase": "^12.19.0",

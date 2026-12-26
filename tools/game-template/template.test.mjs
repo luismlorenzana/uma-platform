@@ -11,6 +11,7 @@ import { promisify } from 'node:util'
 import { apply, GAMES, skeleton } from '../../templates/game/apply.mjs'
 import { grade, load } from '../atlas/build.mjs'
 import { publicRun } from '../atlas/run.mjs'
+import { inventedPacks } from '../packs/test/invented.ts'
 import { extension, screen, withFight } from './fight.mjs'
 
 const repo = fileURLToPath(new URL('../..', import.meta.url)), windows = process.platform === 'win32'
@@ -68,7 +69,7 @@ test('a game that has started keeps what it has', () => {
   } finally { rmSync(folder, { recursive: true, force: true }) }
 })
 
-for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpunk']) {
+for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['farm']) {
   test(`${game}: an empty folder becomes a repo whose checks pass`, { timeout: 300_000 }, async (t) => {
     const folder = mkdtempSync(join(tmpdir(), `uma-${game}-`))
     try {
@@ -99,6 +100,13 @@ for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['cyberpun
       for (const id of ['title', 'new-game', 'menu', 'settings', 'journal', 'scene', 'her', 'album', 'day', 'calendar', 'evening', 'fight']) assert.equal(grades[id].grade, 3, `${id}: ${grades[id].next}`)
       assert.deepEqual([grades.album.next, grades.fight.next], ['1 of 200 heroines', '1 of 90 foes'])
       assert.equal(grades.hub.grade, 0)
+      // With an opening as long as a real one, which has a fight in it, every promise is still kept in time. The Farm's only: in
+      // Cyberpunk's short lines the same words take twice the presses, and its own opening has fewer of them.
+      if (game === 'farm') {
+        const long = await run(folder, 'pnpm', ['--filter', 'web', 'play', '--minutes', '--packs', await inventedPacks(game, join(folder, 'node_modules/.cache/invented'))])
+        assert.match(long, /by minute  5 +minute [2-4][\d.]* [\s\S]*by minute  8 +minute [5-7][\d.]* [\s\S]*, 0 faults/)
+        for (const line of long.split('\n')) if (/by minute|Play:/.test(line)) t.diagnostic(line.trim())
+      }
       t.diagnostic(/Initial JS[^\n]*/i.exec(built)?.[0] ?? built.slice(-300))
       // The battle's rules and Life's are out of the first load, and on the phone after it.
       const assets = join(folder, 'apps/web/dist/assets'), page = readFileSync(join(folder, 'apps/web/dist/index.html'), 'utf8'), kept = readFileSync(join(folder, 'apps/web/dist/sw.js'), 'utf8')

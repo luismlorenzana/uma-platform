@@ -56,6 +56,11 @@ async function start(game: Game, her: string, road?: Piece[]) {
   for (let i = 0; i < 100 && !document.querySelector('input'); i++) await nap()
   await type('input', 'Ren')
   await tap(/That’s me/); await read()
+  // The moment you know anybody her page opens: who she is, where to find her, and nothing the two of you haven't got yet.
+  expect(shown('.ul-page h1').toLowerCase()).toBe(her)
+  expect(shown('.ul-four')).toMatch(/Next with her.*(?:Go and find her|Stay on the channel)/)
+  expect(find(/^Plan a day$|tonight$/)).toBeUndefined()
+  await tap(/^(?:Find her|Back to the evening)$/)
 }
 async function type(where: string, what: string) {
   const input = document.querySelector<HTMLInputElement>(where)!
