@@ -262,7 +262,8 @@ export default {
 
 Inside a screen, `useGame()` gives the save, `send(command)`, your slice (`state('rpg')`), the art resolver, sound and the names.
 `path` is the address without its first slash, and `go('rpg/map')` moves there. The Life package exports the same `Extension`,
-and each game mounts it beside its own. A screen marked `home: true` becomes the main screen.
+and each game mounts it beside its own. A screen marked `home: true` becomes the main screen. The shell draws the day and the
+menu's button on it, and `menu` adds your places to that menu ([how](../../packages/engine/README.md#in-a-game)).
 
 The shell reads your fight ahead of time, from her first chapter on, and keeps the scene on screen until it's ready. So
 `battle.load` may be called before anybody fights, and only once.

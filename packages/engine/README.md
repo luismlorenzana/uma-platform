@@ -11,18 +11,30 @@ shapes, and this code is the truth. Each new game builds on it from its scaffold
 | `/engine.css`, `/themes/<game>.css` | The shared look, and each game's |
 | `/sample` | An invented scene per game, played until a stand-in is published |
 | `/node` | `writePack`, and the check for `versions.json` |
-| `/testing` | `playOpening`: plays the first scene like a player, whichever track draws the card at its end |
+| `/testing` | `playOpening`: plays from the title through a new game and its first scene, to the menu and back, whichever track draws the screens in between |
 
 Private; personal use only. Published to GitHub Packages: each game needs **Read** access to this package (Package settings →
 Manage Actions access) for its CI to install it.
 
 ## In a game
 
-```tsx
-<BrowserRouter><Routes><Route path="/*" element={
-  <GameApp game="farm" words={words} owner={uid} headers={signedIn} sample={sample} extensions={[lifeExtension, battle]} />
-} /></Routes></BrowserRouter>
-```
+A game mounts uma-kit's [`GameShell`](../kit/README.md#a-games-shell-game), which adds signing in, updates and installing to this
+package's `GameApp`. What's on screen is the same in all three games:
+
+| Screen | What's there |
+|---|---|
+| **Title** | Continue (the day, the chapter, when), New game, Settings. A new version, and saving online, are offered in the corner |
+| **New game** | A name and pronouns, *they* by default. Then the first scene: the game's `opening`, or the first Heroine's |
+| **Playing** | The game's main screen, the day in one corner and the menu in another. Nothing else stays on screen |
+| **Menu** | The Heroines, the calendar, the Journal, the map, the cross-game record, the game's other screens, Settings, Title. A place the game hasn't got isn't shown |
+| **Settings** | Text size and speed, lines that move on, what Skip passes, movement, buzzing, saving online, the game as a file, older saves, installing. What the phone can't do isn't shown |
+
+- **Places in the menu** come from extensions: `menu: [{ at: 'calendar', title: 'Calendar', path: 'life/calendar' }]`. A screen that
+  isn't the main one is in it already. `ownDay` on the main screen says it shows the day itself.
+- **Going back** closes whatever is on top. `Sheet` does it by itself, `useLayer(close)` does it for anything else that opens over
+  a screen, and `back()` from `useGame()` returns to the screen before.
+- **A theme is one CSS file.** `engine.css` lists its variables: palette, type, frame and motion. Nothing in the shell has a colour
+  of its own, and `theme` puts one game's look on another.
 
 `GameApp` owns every address of the site, and an extension's screens open at their own `path`. It asks the game's API for
 `/api/content/…` and `/api/save`, and keeps everything on the device under `uma-<game>-v1`.

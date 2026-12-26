@@ -4,6 +4,8 @@ The app around the three Uma games, coded once. The games stay their own: rules,
 
 | Import | What |
 |---|---|
+| `@luismlorenzana/uma-kit/game` | **What a game mounts:** `GameShell`, the whole app from the title to the pause menu |
+| `@luismlorenzana/uma-kit/pwa` | `gamePwa`: how a game installs, plays offline and updates, for its Vite config |
 | `@luismlorenzana/uma-kit/theme.css` | Tokens in light and dark (the same names in both), base styles, utilities |
 | `@luismlorenzana/uma-kit/ui` | Icons, `UiMark`/`TierCrest`, `Button`, `Chip`, `Tabs`, `Panel`, `BottomSheet`/`Sheet`, `VirtualGrid`, `HelpButton`, `AnimatedNumber`, `MotionRoot`, `KitStage`, appearance and device preferences, `KitArtProvider` |
 | `@luismlorenzana/uma-kit/shell` | `AppFrame`, `AccountBar`, `PlaceHeader`, nav helpers |
@@ -12,9 +14,44 @@ The app around the three Uma games, coded once. The games stay their own: rules,
 | `@luismlorenzana/uma-kit/content` | Master data and art through the game's API: `createContentClient`, `ContentProvider`, `useContent`, `useArtUrl`, `usePackUrl`, `imagePath`, `AtlasSprite`, `contentProblem` |
 
 **1.0.0 dropped** `/work`, `/hub`, `/album` and `/roster`, `BottomBar`, `PlaceMenu`, `PeekPanel`, `FloatingPill`, `AccountPage`,
-`ShelfView`, `ExchangeRows`, `ProfileFrame` and `UnlockConfirm`: only the first versions of the games used them. The new games'
-shell and pages are built here next ([the shell](https://github.com/luismlorenzana/uma-platform/issues/278),
-[the cast](https://github.com/luismlorenzana/uma-platform/issues/282)).
+`ShelfView`, `ExchangeRows`, `ProfileFrame` and `UnlockConfirm`: only the first versions of the games used them. The cast's pages come next
+([the cast](https://github.com/luismlorenzana/uma-platform/issues/282)).
+
+## A game's shell (`/game`)
+
+```tsx
+// main.tsx
+import '@luismlorenzana/uma-engine/engine.css'
+import '@luismlorenzana/uma-engine/themes/farm.css'
+import { GameShell } from '@luismlorenzana/uma-kit/game'
+import { registerSW } from 'virtual:pwa-register'
+
+<BrowserRouter><Routes><Route path="/*" element={
+  <GameShell game="farm" words={words} firebase={firebase} registerSW={registerSW} sample={sample} extensions={[lifeExtension, battle]} />
+} /></Routes></BrowserRouter>
+```
+
+The screens are uma-engine's ([what's on them](../engine/README.md#in-a-game)). The shell adds what only the app around them can do:
+
+- **Signing in is offered, never asked for.** Until somebody does, the game is on this device. At the first sign-in it becomes the
+  account's. The next time it opens on that account's game at once, offline too, before Google has answered. `firebase="local"`
+  is for an API on this computer with its sign-in off, and a build that lost its sign-in settings says so instead of starting.
+- **A new version waits for the title.** It downloads while you play, and nothing says so until the title offers it. Taking it saves
+  first, then opens the new build on the same game.
+- **Installing** is in Settings: a button where the browser can ask, and the way through Safari's share menu on an iPhone.
+
+```ts
+// vite.config.ts
+VitePWA(gamePwa({ name: 'Uma Farm', short: 'Uma Farm', description: '…', night: '#1b1a2e' }))   // icons: public/icons/{icon-192,icon-512,maskable-512}.png
+```
+
+**The test game** is the whole shell with nothing of a real game in it. `?game=` picks which game's sample scene plays, and
+`?theme=` puts another game's look on it.
+
+```bash
+pnpm --filter @luismlorenzana/uma-kit game          # http://127.0.0.1:6100/?game=farm&theme=quest
+pnpm --filter @luismlorenzana/uma-kit game:built    # the same, built: installs, plays offline, updates
+```
 
 ## Use it in a game
 
