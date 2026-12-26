@@ -115,6 +115,12 @@ const at = (selector: string) => `[...document.querySelectorAll(${JSON.stringify
 /** The same words a minute later: "just now" has gone by. */
 const lasting = (words: readonly string[]) => words.map((w) => w.replace(/just now|a (?:moment|minute) ago|\d+ (?:seconds?|minutes?|min) ago/gi, '…')).join('\n')
 
+/** What was on a screen and isn't, and what's there now. */
+const changed = (was: string, now: string) => {
+  const [a, b] = [was.split('\n'), now.split('\n')], few = (words: string[]) => words.slice(0, 4).map((w) => `“${w.slice(0, 60)}”`).join(', ') || 'nothing'
+  return `${few(a.filter((w) => !b.includes(w)))} before, ${few(b.filter((w) => !a.includes(w)))} after`
+}
+
 /** Which promises were kept, and in time. One that isn't due yet can only wait until it's met. */
 export function judge(met: ReadonlyMap<BarId, number>, notYet: Partial<Record<BarId, string>> = {}): { bars: PlayedBar[]; faults: string[] } {
   const faults: string[] = []
@@ -220,11 +226,18 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     }
     throw new Error('Her first scene never ended')
   }
-  /** Everything a path says, once it has stopped arriving. */
+  /** Everything a path says, once it has stopped arriving. A place you walk names its doors once it's drawn, and that can take a while. */
   const says = async (path: string) => {
     await raw.go(path)
-    let now = ''
-    for (let i = 0; i < 40; i++) { await sleep(150); const next = lasting(await raw.eval<string[]>(WORDS)); if (next && next === now && !await raw.has('.ue-wait')) return next; now = next }
+    let now = '', same = 0
+    for (let i = 0; i < 200; i++) {
+      await sleep(150)
+      const arriving = await raw.has('.ue-wait, [data-place]:not([data-ready])'), next = lasting(await raw.eval<string[]>(WORDS))
+      same = next && next === now && !arriving ? same + 1 : 0
+      if (same >= (await raw.has('[data-place]') ? 3 : 1)) return next
+      now = next
+      if (i >= 40 && !arriving) return now
+    }
     return now
   }
   const uncounted = async <T,>(work: () => Promise<T>): Promise<T> => { counting = false; try { return await work() } finally { counting = true; last = Date.now() } }
@@ -363,7 +376,11 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
       const paths = [...routes.values()].filter((r) => r.path !== undefined), before = new Map<string, string>()
       for (const r of paths) before.set(r.id, await says(r.path!))
       await raw.go('/'); await page.tap(/^Continue/); routes.get('title')!.kept = true
-      for (const r of paths) { r.kept = await says(r.path!) === before.get(r.id); if (!r.kept) faults.push(`${r.id} says something else after the app is closed and opened`) }
+      for (const r of paths) {
+        const was = before.get(r.id)!, now = await says(r.path!)
+        r.kept = now === was
+        if (!r.kept) faults.push(`${r.id} says something else after the app is closed and opened: ${changed(was, now)}`)
+      }
       // Your name's at the top of the menu.
       routes.get('new-game')!.kept = !!routes.get('menu')?.kept
 
