@@ -28,12 +28,12 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 |---|---|---|
 | `uma-data` | 1.12.0 | Master types, parsers and the release client |
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
-| `uma-kit` | 0.20.1 | The shared app: theme, shell, sign-in, content |
-| `uma-stage` | 0.10.0 | The HD-2D stage and full-frame dialogue |
+| `uma-kit` | 1.0.0 | The shared app: theme, shell, sign-in, content |
+| `uma-stage` | 0.11.0 | The HD-2D stage and full-frame dialogue |
 | `uma-server` | 0.3.1 | The NestJS guard, the content proxy and the new edition's save and content routes |
-| `uma-work` | 0.1.0 | The work engine |
-| `uma-engine` | 0.3.1 | The rebuild's shared engine: contracts, packs, scenes, saves, art and the `/next` shell |
-| `uma-life` | 0.2.0 | Relationships and the calendar in all three games: the rules, and the Farm's day on screen |
+| `uma-engine` | 1.0.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
+| `uma-life` | 2.0.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
+| `uma-stand-in-art` | 2.0.0 | A picture drawn in code for any slot without approved art |
 
 ## Layout
 
@@ -46,7 +46,6 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `packages/art` | `@luismlorenzana/uma-art`: the original art atlases ([README](packages/art/README.md)) |
 | `packages/kit` | `@luismlorenzana/uma-kit`: the shared app, theme, shell, Hub map, sign-in and place frames ([README](packages/kit/README.md), [sibling plan](docs/sibling/README.md)) |
 | `packages/server` | `@luismlorenzana/uma-server`: the NestJS pieces both game APIs share, starting with the auth guard ([README](packages/server/README.md)) |
-| `packages/work` | `@luismlorenzana/uma-work`: the work engine both games run, jobs, queues, tickets and building levels ([README](packages/work/README.md)) |
 | `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
 | `packages/life` | `@luismlorenzana/uma-life`: the day, the bond and its four lights ([README](packages/life/README.md), [definition](docs/life/definition.md)) |
@@ -181,7 +180,7 @@ steps:
 ```
 
 A game repo's `GITHUB_TOKEN` can read the package only after the package grants that repo access: on GitHub, open the
-`uma-data` package (and each other package it installs: `uma-art`, `uma-kit`, `uma-work`, `uma-server`) → **Package settings** → **Manage
+`uma-data` package (and each other package it installs: `uma-art`, `uma-kit`, `uma-engine`, `uma-life`, `uma-stage`, `uma-stand-in-art`, `uma-server`) → **Package settings** → **Manage
 Actions access** → add the game repo with the **Read** role.
 
 **Reading releases.** Each game's API reads the private bucket with its own read-only service account and serves the
@@ -209,7 +208,8 @@ accepts every newer release, so new characters, cards and skills arrive without 
 
 1. A change to `packages/*` comes with a changeset: `pnpm changeset` (minor for additive schema changes, major for
    breaking ones; see AGENTS.md).
-2. On `main`, `pnpm version-packages` bumps versions and writes the changelog; commit and push.
+2. `pnpm version-packages` bumps versions, writes the changelog and updates the games' version list
+   (`packages/engine/versions.json`); commit it on a branch and merge it.
 3. The **Release packages** workflow publishes every version not yet on GitHub Packages, using the workflow's
    `GITHUB_TOKEN` with `packages: write`, and pushes the release tags.
    It builds every package once, in dependency order, and then publishes; each package's `prepack`

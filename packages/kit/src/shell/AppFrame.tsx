@@ -3,7 +3,7 @@
 // viewport a status bar short, which left an empty band under the bottom bar on an iPhone 15. A full-screen flow (a
 // fight, a race, a ceremony) passes `fullScreen` and the bars go.
 //
-// A `tint` (0.12.0, uma-rpg's tiers) shifts the accent and washes the Hub map: theme.css reads it from `<html data-tint>`,
+// A `tint` (0.12.0, uma-rpg's tiers) shifts the accent: theme.css reads it from `<html data-tint>`,
 // not from the frame, because sheets portal to `document.body` and must tint too. `day`, the default, sets nothing.
 //
 // On a landscape `KitStage` (0.18.0, KL1) the frame is a row: `top` becomes the left rail and `bottom` the right rail, so a

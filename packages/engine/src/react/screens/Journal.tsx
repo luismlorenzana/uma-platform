@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { Piece } from '../../pack.js'
 import { readScene, skipTo } from '../../read.js'
 import type { StoryState } from '../../story.js'
-import { useNext } from '../context.js'
+import { useGame } from '../context.js'
 import { Picture } from '../picture.js'
 import { Presenter } from '../Presenter.js'
 import { ago } from '../road.js'
@@ -10,7 +10,7 @@ import { useWords } from './LiveScene.js'
 
 /** Everything played, newest first. Each one replays the version that was played. */
 export function Journal() {
-  const { state, session, person, go } = useNext()
+  const { state, session, person, go } = useGame()
   const played = state<StoryState>('story')?.played ?? []
   const [titles, setTitles] = useState<Record<string, string>>({})
   useEffect(() => {
@@ -32,7 +32,7 @@ export function Journal() {
 }
 
 export function Replay({ n }: { n: number }) {
-  const { state, session, go } = useNext()
+  const { state, session, go } = useGame()
   const row = state<StoryState>('story')?.played[n]
   const [found, setFound] = useState<{ piece: Piece<'scene'>; same: boolean } | null>()
   const [at, setAt] = useState(0)

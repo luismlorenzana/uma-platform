@@ -1,4 +1,4 @@
-/* The new edition's look, shared by the three games. Each game sets the variables below in its own theme and may dress a
+/* The games' look, shared by the three games. Each game sets the variables below in its own theme and may dress a
    part further under [data-game="…"]. Everything sizes from the frame, so a phone and a desk look like one game. */
 .ue-probe { position: fixed; inset: 0; visibility: hidden; pointer-events: none; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 .ue-frame {
@@ -179,6 +179,7 @@
 .ue-wait { display: grid; place-items: center; background: var(--ue-night); }
 .ue-wait i { width: 2.2em; height: 2.2em; border-radius: 50%; border: .2em solid var(--ue-panel-edge); border-top-color: var(--ue-accent); animation: ue-turn .9s linear infinite; }
 .ue-sheet .ue-wait { position: static; background: none; min-height: 6em; }
+.ue-soon i { position: absolute; right: calc(var(--edge-x) + 1.2em); bottom: calc(var(--edge-y) + 1.2em); width: 1.5em; height: 1.5em; border-radius: 50%; border: .18em solid rgb(255 255 255 / .3); border-top-color: var(--ue-accent); animation: ue-in .4s 1.5s ease both, ue-turn .9s linear infinite; }
 @keyframes ue-turn { to { rotate: 1turn; } }
 .ue-note { position: absolute; left: 50%; translate: -50% 0; top: max(.7em, var(--inset-top)); z-index: 30; max-width: min(36em, 76cqw); padding: .7em 1.3em !important; background: var(--ue-ink) !important; color: var(--ue-night) !important; border-radius: var(--ue-round); box-shadow: 0 .5em 2em rgb(0 0 0 / .5); animation: ue-rise .25s ease both; }
 
@@ -194,8 +195,8 @@
 @keyframes ue-draw { from { transform: scaleX(0); } }
 
 /* Less movement: the phone's own setting, or the game's. Fades stay; nothing slides, drifts or floats. */
-:root[data-next-still] .ue-frame :is(.ue-place, .ue-title-art, .ue-figure .ue-picture, .ue-more) { animation: none !important; }
-:root[data-next-still] .ue-frame .ue-air { display: none; }
-:root[data-next-still] .ue-frame :is(.ue-figure, .ue-box, .ue-choices button, .ue-sheet, .ue-note, .ue-earned-her, .ue-earned-text) { animation-name: ue-in !important; animation-delay: 0s !important; transition: none !important; }
-:root[data-next-still] .ue-frame .ue-titlecard { animation: ue-still-card 3.4s linear both; }
+:root[data-still] .ue-frame :is(.ue-place, .ue-title-art, .ue-figure .ue-picture, .ue-more) { animation: none !important; }
+:root[data-still] .ue-frame .ue-air { display: none; }
+:root[data-still] .ue-frame :is(.ue-figure, .ue-box, .ue-choices button, .ue-sheet, .ue-note, .ue-earned-her, .ue-earned-text) { animation-name: ue-in !important; animation-delay: 0s !important; transition: none !important; }
+:root[data-still] .ue-frame .ue-titlecard { animation: ue-still-card 3.4s linear both; }
 @keyframes ue-still-card { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }

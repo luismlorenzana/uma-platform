@@ -4,7 +4,7 @@ import type { PackRef, Piece } from './pack.js'
 import type { Person, Place, Scene } from './scene.js'
 
 /**
- * A small invented pack, so `/next` plays before any stand-in is published. Every name and line here is made up for this
+ * A small invented pack, so a game plays before any stand-in is published. Every name and line here is made up for this
  * file. It never ships beside a real pack: the first published stand-in replaces it.
  */
 interface Sample { her: Person; friend: Person; places: Record<string, Place>; home: string; met: Scene; friend1: Scene }

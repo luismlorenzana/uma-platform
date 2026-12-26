@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { levelOf, useNext } from '@luismlorenzana/uma-engine/react'
+import { levelOf, useGame } from '@luismlorenzana/uma-engine/react'
 
 /** The bond half's moments (definition, "How it feels in the hand"). A real sound under the same name takes over. */
 export type Moment = 'day-turn' | 'morning' | 'visit-open' | 'visit-lands' | 'visit-fine' | 'light-1' | 'light-2' | 'light-3' | 'light-4' | 'plan-pin' | 'supper-sit' | 'bond-grows' | 'hush' | 'door-close' | 'tier' | 'play-tick' | 'play-good' | 'call-in' | 'call-open' | 'gift'
@@ -48,6 +48,6 @@ const silent = (_: Moment): void => undefined
  * until the engine's one switch, `SOUND_ON`, says otherwise.
  */
 export function useMoments() {
-  const { settings, sound, hasSound } = useNext(), level = levelOf(settings, 'effect')
+  const { settings, sound, hasSound } = useGame(), level = levelOf(settings, 'effect')
   return useMemo(() => (hasSound ? (moment: Moment) => { sound.play(`effect/${moment}`); if (level > 0) ring(NOTES[moment], level) } : silent), [hasSound, level, sound])
 }

@@ -1,6 +1,7 @@
 import { ContentTrouble, openLayer, openLibrary, readPointer, type Library, type ReadFile } from '../content.js'
 import type { Game, Source } from '../ids.js'
 import type { PackPins, PackRef } from '../pack.js'
+import { databaseName } from './store.js'
 
 /** Where read files are kept. The browser's Cache Storage, or nothing. */
 export interface FileCache { match(key: string): Promise<Response | undefined>; put(key: string, response: Response): Promise<void> }
@@ -18,11 +19,11 @@ const PICTURES = 120
  * Reads content through the game's signed-in API. A file named by its hash is read once and kept; a pointer is asked for
  * every time, and the last one answers when the phone is offline.
  */
-export function apiFiles({ base = '/api/next/content/', headers = async () => ({}), fetch: get = (...a) => globalThis.fetch(...a), cache }: {
+export function apiFiles({ base = '/api/content/', headers = async () => ({}), fetch: get = (...a) => globalThis.fetch(...a), cache }: {
   base?: string; headers?: () => Promise<Record<string, string>>; fetch?: typeof fetch; cache?: Promise<FileCache | null>
 } = {}): Files {
   const reading = new Map<string, Promise<Response>>()
-  const key = (path: string) => `https://uma-next.invalid/${path}`
+  const key = (path: string) => `https://uma-content.invalid/${path}`
   async function load(path: string): Promise<Response> {
     const kept = await cache?.catch(() => null) ?? null
     const old = await kept?.match(key(path)).catch(() => undefined)
@@ -66,7 +67,7 @@ export function apiFiles({ base = '/api/next/content/', headers = async () => ({
 }
 
 export const deviceCache = (game: Game): Promise<FileCache | null> =>
-  typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(`uma-${game}-next`).catch(() => null)
+  typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(databaseName(game)).catch(() => null)
 
 export interface OpenedContent { library: Library; pins: PackPins; /** Nothing is published yet, so this is the invented pack. */ sample: boolean }
 

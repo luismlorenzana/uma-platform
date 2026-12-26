@@ -1,9 +1,8 @@
 // Every entry must load in plain Node ESM, the way a game's Vitest loads its dependencies: relative imports in `dist`
-// carry their `.js` (0.1.1). Phaser stays out, behind the Hub scene's lazy import, Firebase behind `/auth`'s, and
-// uma-data behind `/content`'s.
+// carry their `.js`. Firebase stays out, behind `/auth`'s lazy import, and uma-data behind `/content`'s.
 import { readdirSync, readFileSync } from 'node:fs'
 
-for (const entry of ['ui', 'shell', 'hub', 'roster', 'album', 'work', 'auth', 'places', 'content']) await import(`@luismlorenzana/uma-kit/${entry}`)
+for (const entry of ['ui', 'shell', 'auth', 'places', 'content']) await import(`@luismlorenzana/uma-kit/${entry}`)
 
 // `/auth` may name `firebase` only in `import()`: a static import would put the SDK in every game's startup bundle.
 const auth = new URL('../dist/auth/', import.meta.url)

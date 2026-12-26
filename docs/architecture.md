@@ -131,30 +131,39 @@ enemy boards + approved keys ─ pnpm enemies:pack ▶ enemies, enemy-keys  ─�
   publishing, link it locally (`pnpm link`) and never commit the link.
 - Game CI installs packages with a token that has `read:packages`.
 
-### 3.2 Shared vs owned
+### 3.2 The libraries
 
-| Shared: one implementation, same behavior everywhere | Owned by each game: expected to diverge |
-|---|---|
-| Master data schema, validators, release client | Game rules and balance numbers |
-| Content loading: manifest, IndexedDB cache, sprite and atlas loading | Game screens: battles, races, maps of play, careers |
-| React ↔ canvas scene host, and the Hub map: terrain, buildings, place buttons, swipe | Which pages and places exist, and their content |
-| Passive-generator math: rates, caps, offline accrual, timers | Farm content: what's produced, buildings, recipes |
-| Login (Firebase + owner allowlist), save sync, app update prompt | Leveling curves and per-Uma progression |
-| Design tokens (light and dark), primitives and the app shell: top bar, bottom bar, menu, side panel, sheets | Save format and economy |
-| Uma lists: portraits, album engine, filters, sorts, pickers; the work UI (phases B–C) | Game-only content packs |
-| Original art from `assets/` | |
+The one map of the shared code. Every library was checked on 26 December 2026 against what the new games need: the canon,
+[Life's definition](life/definition.md) and the three battle specs. "The games" means all three.
 
-### 3.3 Extract on second use
+| Library | What it's for | Who uses it | Next |
+|---|---|---|---|
+| **`uma-engine`** | The game's spine: ids, content packs, scenes and their player, saves on the device and online, the art resolver, the rules runner, and the React app a game mounts (`GameApp`, `useGame()`) | The games, uma-life, uma-stand-in-art's tests, `stand-in-story` | Saves ([#275](https://github.com/luismlorenzana/uma-platform/issues/275)), packs ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)), the bar contract ([#283](https://github.com/luismlorenzana/uma-platform/issues/283)), pictures ([#280](https://github.com/luismlorenzana/uma-platform/issues/280)) |
+| **`uma-life`** | The bond half: the day, the evening's four lights, moods, dates, festivals and her page, with a simulator for each game | The games | Life in the new games ([#284](https://github.com/luismlorenzana/uma-platform/issues/284)) |
+| **`uma-kit`** | The app around a game: theme tokens, buttons, sheets, the frame, Google sign-in, updates and content loading | The games, the Uma Platform app, uma-stage | The game shell ([#278](https://github.com/luismlorenzana/uma-platform/issues/278)), the cast's pages ([#282](https://github.com/luismlorenzana/uma-platform/issues/282)) |
+| **`uma-stage`** | The HD-2D world in three.js: places and battles, sprites, light and fog, and full-frame dialogue | The games, the Uma Platform app's Look, `scripts/kit-art` | Walking a place on a phone ([#281](https://github.com/luismlorenzana/uma-platform/issues/281)) |
+| **`uma-server`** | The NestJS API: the sign-in guard and owner allowlist, content, and saves | The games' APIs, the Uma Platform app's API | One API for the three games ([#274](https://github.com/luismlorenzana/uma-platform/issues/274)) |
+| **`uma-data`** | Master data: its types, validators and release client | The data and art pipelines, the Uma Platform app, uma-stage, uma-kit's content loading | Kept as it is |
+| **`uma-art`** | Original pixel art and HD-2D kits, drawn in code | The games, the Uma Studio | Kept as it is |
+| **`uma-stand-in-art`** | A picture drawn in code for any slot. A fallback only, for a slot whose approved art doesn't exist yet | The games, through the art resolver | Fallback rules ([#280](https://github.com/luismlorenzana/uma-platform/issues/280)) |
+| **`stand-in-story`** (private) | The golden stories' format, checker and compiler | The story lane, and the packs | The golden campaign ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)) |
+| **`art-library`** (private) | The published art library's names and paths | The Uma Platform app, the data pipeline | Kept as it is |
 
-All three games get a similar Hub, farm-like passive generators and per-game Uma leveling. These are built
-first in uma-rpg (Phase 2), kept in clearly separated folders, and extracted into uma-platform when uma-racer becomes
-the second user (Phase 3). No shared package is created before a game needs it, except `uma-data`.
+**Retired on 26 December 2026:** `uma-work`, the timed jobs, queues and Speed Tickets of the dormant games, which no new
+game's spec asks for; and with it uma-kit's `/work`, `/hub`, `/album` and `/roster`, its tab bar and side panel, and its shop,
+warehouse, account and profile frames. Published versions stay on GitHub Packages.
 
-The shared app code ships as **one package, `@luismlorenzana/uma-kit`**, with subpath exports: `/theme.css`,
-`/ui`, `/shell` and `/hub` first, then `/album`, `/roster` and `/work`, later `/places`, `/auth` and `/content`; the
-[sibling plan](sibling/README.md) orders the work. Pure rules that a game's API runs too ship apart from the React kit:
-**`@luismlorenzana/uma-work`** is the work engine both games run (ESM and CJS), and `@luismlorenzana/uma-server`
-holds the NestJS pieces both APIs repeat, starting with the auth guard (`/auth`).
+**What stays each game's own:** its worlds, places and words, its battle and its numbers, and its look.
+
+### 3.3 One list of versions
+
+[`packages/engine/versions.json`](../packages/engine/versions.json) says which version of every library the three games use.
+Outside libraries are raised there by hand; `pnpm version-packages` writes the Uma packages' own versions into it, and a test
+here fails when it's behind. Each game's own test checks its package files against the list and fails when one drifts.
+
+### 3.4 Extract on second use
+
+What two games need alike is built once, here. No shared package is created before a game needs it.
 
 ## 4. Game baseline
 
@@ -164,7 +173,7 @@ New games start from the uma-racer stack, which already runs well on the owner's
 |---|---|
 | Tooling | pnpm 10, Node 22, Turbo, TypeScript strict with `noUncheckedIndexedAccess`, Vitest |
 | Web | React 19, Vite, Tailwind 4, Motion (`LazyMotion strict`), Zustand + Dexie, TanStack Query for network data only, PWA |
-| Canvas scenes | **Phaser 4** for new scenes: maps, battles, Hub. uma-racer's PixiJS scenes stay until they're reworked. uma-quest uses three.js |
+| Canvas scenes | **three.js**, through uma-stage |
 | API | NestJS on Cloud Run: `AuthGuard` (Firebase token + owner allowlist), save and sync, content proxy |
 | Hosting | Firebase Hosting (classic), one Firebase/GCP project per game; uma-quest and uma-farm in uma-rpg's, isolated |
 | Deploy | GitHub Actions with keyless Workload Identity Federation |

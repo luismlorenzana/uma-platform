@@ -1,5 +1,5 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
-import { heroinesOf, Picture } from '@luismlorenzana/uma-engine/react'
+import { heroinesOf, Picture, workOf } from '@luismlorenzana/uma-engine/react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
 import { birthdayOf, bondOf, CALENDARS, closeTo, dateOf, eveningWith, freeTonight, hasTier, isOff, moodOf, nextWith, PERK_ORDER, perksOf, readingOf, skyOf, wishOf, tieOf, whereIs, areaOf, type LifeState } from '../index.js'
 import { Beads, Face, FACES, Lights, Said } from './bits.js'
@@ -26,7 +26,7 @@ export function Her({ it, her }: { it: Life; her: HeroineId }) {
       <Picture slot={{ kind: 'place', subject: at.spot }} className="ul-place" /><div className="ul-warm" aria-hidden />
       <Picture slot={{ kind: 'portrait', subject: her, mood: known ? FACES[mood] : 'neutral' }} className="ul-page-her" alt={name(her)} />
       {standIn && <span className="ue-mark ul-standin">Stand-in story</span>}
-      <div className="ul-name"><h1>{tier || entry?.unwritten ? name(her) : 'Somebody new'}</h1><p>{[tier && config.words.tiers[tier], tier && person(her)?.work].filter(Boolean).join(' · ')}</p></div>
+      <div className="ul-name"><h1>{tier || entry?.unwritten ? name(her) : 'Somebody new'}</h1><p>{[tier && config.words.tiers[tier], tier && workOf(person, her)].filter(Boolean).join(' · ')}</p></div>
       <div className="ul-tabs" role="tablist">{[...LIFE_TABS.map((id) => ({ id: id as string, title: { her: 'Her', road: 'Road', ties: 'Ties' }[id] })), ...theirs].map((t) => <button key={t.id} type="button" role="tab" aria-selected={tab === t.id} onClick={() => setTab(t.id)}>{t.title}</button>)}
         <button type="button" onClick={() => go('home')} aria-label="Close">✕</button></div>
       <div className="ul-sheet">

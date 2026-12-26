@@ -2,7 +2,7 @@
 // Tier marks follow the eligibility of the current portrayal.
 import 'fake-indexeddb/auto'
 import type { Game, Tier } from '@luismlorenzana/uma-engine'
-import { NextApp } from '@luismlorenzana/uma-engine/react'
+import { GameApp } from '@luismlorenzana/uma-engine/react'
 import { act, useEffect, useState } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
@@ -22,8 +22,8 @@ async function shown(game: Game, heroine: string, tier: Tier): Promise<HTMLEleme
   const { ref, read } = await demoPack(game, road)
   const Only = () => { const [on, setOn] = useState(false); useEffect(() => setOn(true), []); return on ? <TierMoment heroine={heroine} tier={tier} played={{ scene: `heroine/${heroine}/${tier}`, heroine, answers: {}, earned: [`tier/${tier}`] } as never} onDone={() => undefined} /> : null }
   root = createRoot(document.body.appendChild(document.createElement('div')))
-  await act(async () => { root!.render(<MemoryRouter initialEntries={['/next/only']}><Routes><Route path="/next/*" element={
-    <NextApp game={game} words={{ title: '', tagline: '', office: 'Mayor', askName: '', askHeroine: '', begin: '', tiers }} owner={`tier-${game}-${heroine}-${tier}`} headers={async () => ({})} sample={{ ref, read }} open={{ cloud: false }}
+  await act(async () => { root!.render(<MemoryRouter initialEntries={['/only']}><Routes><Route path="/*" element={
+    <GameApp game={game} words={{ title: '', tagline: '', office: 'Mayor', askName: '', askHeroine: '', begin: '', tiers }} owner={`tier-${game}-${heroine}-${tier}`} headers={async () => ({})} sample={{ ref, read }} open={{ cloud: false }}
       extensions={[{ id: 'life', module: lifeModule, screens: [{ path: 'only', title: 'Only', load: async () => ({ default: Only }) }] }]} />} /></Routes></MemoryRouter>) })
   for (let i = 0; i < 100 && !document.querySelector('.ul-tier'); i++) await act(() => new Promise<void>((r) => { setTimeout(r, 20) }))
   return document.querySelector<HTMLElement>('.ul-tier')!

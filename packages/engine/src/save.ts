@@ -15,7 +15,7 @@ export interface Entry { seq: number; at: number; command: Command }
 export interface Save {
   schema: 1
   game: Game
-  /** A family of its own. Live saves are never read, moved or written. */
+  /** Which line of saves this is. One of another family is never read as this one. */
   family: SaveFamily
   owner: string
   /** This playthrough. Another device's copy of the same one shares it. */
@@ -34,8 +34,8 @@ export interface Save {
   savedAt: number
 }
 
-export type SaveFamily = `${Game}-next`
-export const saveFamily = (game: Game): SaveFamily => `${game}-next`
+export type SaveFamily = `${Game}-v1`
+export const saveFamily = (game: Game): SaveFamily => `${game}-v1`
 
 /** What the server keeps. `revision` goes up by one on every write, and a write must name the one it read. */
 export interface CloudSave { revision: number; device: string; save: Save | null }

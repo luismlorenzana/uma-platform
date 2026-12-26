@@ -1,5 +1,5 @@
 {
-  "about": "The library versions the three games share. Raise one here, release uma-engine, then raise it in all three games. A game's own test (apps/web/src/next/versions.test.ts) fails when it drifts.",
+  "about": "The library versions the three games share. Raise an outside library here, release uma-engine, then raise it in all three games. `pnpm version-packages` writes the Uma packages' own versions. A game's versions test fails when it drifts.",
   "libraries": {
     "@google-cloud/storage": "^7.22.0",
     "@nestjs/cli": "^11.0.24",
@@ -39,24 +39,11 @@
   "packages": {
     "@luismlorenzana/uma-art": "2.31.0",
     "@luismlorenzana/uma-data": "1.12.0",
-    "@luismlorenzana/uma-engine": "0.3.1",
-    "@luismlorenzana/uma-kit": "0.20.0",
+    "@luismlorenzana/uma-engine": "1.0.0",
+    "@luismlorenzana/uma-kit": "1.0.0",
+    "@luismlorenzana/uma-life": "2.0.0",
     "@luismlorenzana/uma-server": "0.3.1",
-    "@luismlorenzana/uma-stage": "0.10.0",
-    "@luismlorenzana/uma-work": "0.1.0"
-  },
-  "behind": {
-    "farm": {},
-    "quest": {
-      "@luismlorenzana/uma-art": "2.28.0, until the live edition's battles and field are retired",
-      "@luismlorenzana/uma-data": "1.11.0 (web) and 1.4.0 (domain), with the live edition's rules",
-      "@luismlorenzana/uma-kit": "0.18.0, with the live edition's shell",
-      "@luismlorenzana/uma-stage": "0.3.0 for the live field; uma-stage-dialogue is 0.10.0 beside it"
-    },
-    "cyberpunk": {
-      "@luismlorenzana/uma-art": "2.29.0, with the live edition",
-      "@luismlorenzana/uma-data": "1.5.0 (domain), with the live edition's rules",
-      "@luismlorenzana/uma-kit": "0.19.0, with the live edition's shell"
-    }
+    "@luismlorenzana/uma-stage": "0.11.0",
+    "@luismlorenzana/uma-stand-in-art": "2.0.0"
   }
 }

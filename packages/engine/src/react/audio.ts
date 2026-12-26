@@ -27,7 +27,7 @@ export interface Sound {
 
 /**
  * The one switch for music and sound, in all three games. While it's off nothing plays, no sound is downloaded or made, and no
- * sound control shows. To hear one game while working on it, give its `NextApp` `sound` instead.
+ * sound control shows. To hear one game while working on it, give its `GameApp` `sound` instead.
  */
 export const SOUND_ON: boolean = false
 /** What screens get while sound is off: the same calls, and nothing happens. */

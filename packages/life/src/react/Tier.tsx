@@ -1,5 +1,5 @@
 import { perkPiece, say as fill, TIERS, type PerkName, type Tier } from '@luismlorenzana/uma-engine'
-import { Picture, useNext, useWords, type EarnedProps } from '@luismlorenzana/uma-engine/react'
+import { Picture, useGame, useWords, type EarnedProps } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
 import { COURTSHIP_LIMIT, hasTier, isCourtshipRestricted, type LifeState } from '../index.js'
 import { asFriends, onAir, say, wordsOf } from '../words/index.js'
@@ -13,7 +13,7 @@ const PERK: Partial<Record<Tier, PerkName>> = { friend: 'friend', trusted: 'trus
  * and she says what it means in a fight, in her own words. It has to read in silence. A tap anywhere goes on.
  */
 export default function TierMoment({ heroine, tier, onDone }: EarnedProps) {
-  const { config, person, library, state, save } = useNext(), life = state<LifeState>('life'), moment = useMoments(), her = person(heroine), name = her?.short ?? her?.name ?? 'Her', filled = useWords(heroine)
+  const { config, person, library, state, save } = useGame(), life = state<LifeState>('life'), moment = useMoments(), her = person(heroine), name = her?.short ?? her?.name ?? 'Her', filled = useWords(heroine)
   // Only show tiers through Trusted when courtship content is unavailable.
   const friend = isCourtshipRestricted(life?.cast ?? {}, heroine) || library.restrictsCourtship(heroine), marks = friend ? TIERS.slice(0, TIERS.indexOf(COURTSHIP_LIMIT) + 1) : TIERS
   const words = useMemo(() => { const own = wordsOf(config.game), said = config.game === 'cyberpunk' && !life?.bonds[heroine]?.aboard ? onAir(own) : own; return friend ? asFriends(said) : said }, [config.game, friend, life, heroine])

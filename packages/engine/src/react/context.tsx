@@ -12,7 +12,7 @@ import type { Command } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
-import { apiCloud, apiFiles, createSession, deviceCache, deviceId, NextDatabase, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
+import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
 
@@ -33,7 +33,7 @@ export interface GameWords {
   tiers: Record<'met' | 'friend' | 'trusted' | 'dating' | 'true-love', string>
 }
 
-export interface NextConfig {
+export interface GameConfig {
   game: Game
   words: GameWords
   extensions: readonly Extension[]
@@ -44,11 +44,11 @@ export interface NextConfig {
   /** Turns sound on or off for this game alone. Left out, it's `SOUND_ON`. */
   sound?: boolean
   /** Tests open their own. */
-  open?: { db?: NextDatabase; files?: Files; cloud?: boolean; cache?: Promise<FileCache | null> }
+  open?: { db?: GameDatabase; files?: Files; cloud?: boolean; cache?: Promise<FileCache | null> }
 }
 
-export interface Next {
-  config: NextConfig
+export interface RunningGame {
+  config: GameConfig
   session: Session
   view: View
   library: Library
@@ -65,32 +65,32 @@ export interface Next {
   place(id: PlaceId): Place | undefined
 }
 
-const NextContext = createContext<Next | null>(null)
+const GameContext = createContext<RunningGame | null>(null)
 
 /**
- * What a screen needs: the save, a way to change it, pictures, sounds and names. `path` is the address below `/next`, and
- * `go('rpg/map')` moves there. Use these instead of react-router: anything new from it lands in the live games' first load.
+ * What a screen needs: the save, a way to change it, pictures, sounds and names. `path` is the address, without its first
+ * slash, and `go('rpg/map')` moves there. Use these instead of react-router: anything new from it lands in the first load.
  */
-export function useNext(): Next & { save: Save | undefined; send: (command: Command) => Reply; go: (path: string) => void; path: string; state: <T>(module: string) => T | undefined } {
-  const next = useContext(NextContext)
-  if (!next) throw new Error('useNext needs the /next shell around it')
-  const view = useSyncExternalStore(next.session.subscribe, next.session.view)
+export function useGame(): RunningGame & { save: Save | undefined; send: (command: Command) => Reply; go: (path: string) => void; path: string; state: <T>(module: string) => T | undefined } {
+  const game = useContext(GameContext)
+  if (!game) throw new Error('useGame needs the GameApp around it')
+  const view = useSyncExternalStore(game.session.subscribe, game.session.view)
   const navigate = useNavigate()
-  const go = useCallback((path: string) => { void navigate(`/next${path ? `/${path}` : ''}`) }, [navigate])
+  const go = useCallback((path: string) => { void navigate(`/${path}`) }, [navigate])
   const { pathname } = useLocation()
-  const path = pathname.replace(/^\/next\/?/, '').replace(/\/+$/, '')
+  const path = pathname.replace(/^\/+|\/+$/g, '')
   const { save } = view
-  return { ...next, view, save, send: next.session.send, go, path, state: <T,>(id: string) => save?.state[id] as T | undefined }
+  return { ...game, view, save, send: game.session.send, go, path, state: <T,>(id: string) => save?.state[id] as T | undefined }
 }
-export const useArt = (slot: ArtSlot) => useNext().art.resolve(slot)
+export const useArt = (slot: ArtSlot) => useGame().art.resolve(slot)
 /** The player and their words, for {@link import('../player.js').fill}. */
-export const usePlayer = (): Player => useNext().save?.player ?? { name: 'You', pronouns: 'they' }
+export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You', pronouns: 'they' }
 
-type Opened = Omit<Next, 'config' | 'view' | 'settings' | 'set'> & { db: NextDatabase; settings: Settings }
+type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set'> & { db: GameDatabase; settings: Settings }
 
-async function openGame(config: NextConfig): Promise<Opened> {
+async function openGame(config: GameConfig): Promise<Opened> {
   const { game, owner, headers, extensions, sample, sound: hasSound = SOUND_ON, open = {} } = config
-  const db = open.db ?? new NextDatabase(game)
+  const db = open.db ?? new GameDatabase(game)
   const files = open.files ?? apiFiles({ headers, cache: open.cache ?? deviceCache(game) })
   // The invented pack's own pictures and words are in the build, so they're tried when the API has no such file.
   const [content, device, kept] = await Promise.all([openContent(game, files.read, sample), deviceId(db), db.notes.get('settings')])
@@ -117,7 +117,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
     rules: createRules(game, [story, ...extensions.flatMap((e) => (e.module ? [e.module] : []))]),
     store: openStore(db, owner), owner, device, library, pins: content.pins,
     ...(open.cloud !== false && { cloud: apiCloud({ game, owner, headers }) }),
-    ...(typeof BroadcastChannel !== 'undefined' && { channel: new BroadcastChannel(`uma-${game}-next:${owner}`) as NonNullable<Parameters<typeof createSession>[0]['channel']> }),
+    ...(typeof BroadcastChannel !== 'undefined' && { channel: new BroadcastChannel(`${databaseName(game)}:${owner}`) as NonNullable<Parameters<typeof createSession>[0]['channel']> }),
   })
   // The title doesn't wait for the server. It joins in when it answers.
   void session.open()
@@ -127,7 +127,7 @@ async function openGame(config: NextConfig): Promise<Opened> {
   return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place }
 }
 
-export function NextProvider({ config, children, opening, failed }: { config: NextConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void) => ReactNode }) {
+export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void) => ReactNode }) {
   const [opened, setOpened] = useState<Opened>()
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
@@ -153,7 +153,7 @@ export function NextProvider({ config, children, opening, failed }: { config: Ne
     o.sound.volume(settings)
     return { ...o, settings }
   }), [])
-  const value = useMemo<Next | null>(() => opened ? { ...opened, ...(!opened.hasSound && { settings: { ...opened.settings, muted: true } }), config, set, view: opened.session.view() } : null, [opened, config, set])
+  const value = useMemo<RunningGame | null>(() => opened ? { ...opened, ...(!opened.hasSound && { settings: { ...opened.settings, muted: true } }), config, set, view: opened.session.view() } : null, [opened, config, set])
   if (error) return <>{failed(() => setAttempt((n) => n + 1))}</>
-  return value ? <NextContext.Provider value={value}>{children}</NextContext.Provider> : <>{opening}</>
+  return value ? <GameContext.Provider value={value}>{children}</GameContext.Provider> : <>{opening}</>
 }

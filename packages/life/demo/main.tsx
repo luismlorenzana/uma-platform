@@ -2,14 +2,14 @@
 // festival (the one with a scene), birthday (hers, today), late (two days after it), love (True Love, with her ending ahead)
 // It plays the stand-in story's roads once demo/roads.mjs has fetched them, and its own short one until then (&road=own).
 import { isGame, type Game, type Piece } from '@luismlorenzana/uma-engine'
-import { NextApp, type GameWords } from '@luismlorenzana/uma-engine/react'
+import { GameApp, type GameWords } from '@luismlorenzana/uma-engine/react'
 import '@luismlorenzana/uma-engine/engine.css'
 import '@luismlorenzana/uma-engine/themes/farm.css'
 import '@luismlorenzana/uma-engine/themes/quest.css'
 import '@luismlorenzana/uma-engine/themes/cyberpunk.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import { BrowserRouter, Route, Routes } from 'react-router'
 import { birthdayOf, CALENDARS, STRANGER, type Bond, type LifeState } from '../src/index.js'
 import { lifeExtension } from '../src/react/index.js'
 import { lifeModule as life } from '../src/react/life.js'
@@ -52,6 +52,5 @@ const road = sessionStorage.getItem('road') === 'own' ? undefined : await fetch(
 const { ref, read } = await demoPack(game, road)
 createRoot(document.getElementById('root')!).render(
   <StrictMode><BrowserRouter><Routes>
-    <Route path="/next/*" element={<NextApp game={game} words={words[game]} owner={`demo-${at}${road ? '-road' : ''}`} headers={async () => ({})} sample={{ ref, read }} extensions={[start, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} />
-    <Route path="*" element={<Navigate to="/next" replace />} />
+    <Route path="/*" element={<GameApp game={game} words={words[game]} owner={`demo-${at}${road ? '-road' : ''}`} headers={async () => ({})} sample={{ ref, read }} extensions={[start, { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} />
   </Routes></BrowserRouter></StrictMode>)

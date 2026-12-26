@@ -107,7 +107,6 @@
     { "name": "@luismlorenzana/uma-kit", "path": "uma-platform/packages/kit", "what": "The shared app: theme, shell, sign-in, content loading" },
     { "name": "@luismlorenzana/uma-stage", "path": "uma-platform/packages/stage", "what": "The HD-2D stage and the full-frame dialogue" },
     { "name": "@luismlorenzana/uma-server", "path": "uma-platform/packages/server", "what": "The NestJS auth guard and content proxy" },
-    { "name": "@luismlorenzana/uma-work", "path": "uma-platform/packages/work", "what": "The work engine: jobs, queues, tickets" },
     { "name": "@luismlorenzana/uma-stand-in-art", "path": "uma-platform/packages/stand-in-art", "what": "Stand-in pictures for the three games, drawn by code" },
     { "name": "@luismlorenzana/uma-engine", "path": "uma-platform/packages/engine", "what": "The rebuild's shared engine: contracts, packs, scenes, saves, art" },
     { "name": "@luismlorenzana/uma-life", "path": "uma-platform/packages/life", "what": "Relationships and the calendar in all three games: the rules, then the screens" },

@@ -1,7 +1,7 @@
 {
   "name": "@luismlorenzana/uma-life",
-  "version": "1.0.0",
-  "description": "Relationships and the calendar in the three Uma games: the day, the bond and its four lights (uma-platform P264). Private; personal use only.",
+  "version": "2.0.0",
+  "description": "Relationships and the calendar in the three Uma games: the day, the bond and its four lights. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
   "repository": {
@@ -55,7 +55,7 @@
     "demo": "vite --config demo/vite.config.mjs"
   },
   "peerDependencies": {
-    "@luismlorenzana/uma-engine": ">=0.3.0 <1.0.0",
+    "@luismlorenzana/uma-engine": "^1.0.0",
     "react": "^19.3.0"
   },
   "devDependencies": {

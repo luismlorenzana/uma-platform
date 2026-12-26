@@ -9,8 +9,8 @@ import type { SoundLayer } from './audio.js'
 
 type Load<P = object> = () => Promise<{ default: ComponentType<P> }>
 
-export interface NextScreen {
-  /** `rpg` opens at `/next/rpg` and owns everything below it. */
+export interface GameScreen {
+  /** `rpg` opens at `/rpg` and owns everything below it. */
   path: string
   title: string
   load: Load
@@ -39,12 +39,12 @@ export interface About {
   restrictsCourtship: (id: HeroineId) => boolean
 }
 
-/** What a track adds to the game. A game's RPG exports one as the default of `apps/web/src/rpg/next.tsx`. */
+/** What a track adds to the game. A game's battle exports one as the default of `apps/web/src/battle/extension.tsx`. */
 export interface Extension {
   id: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each module types its own state and commands
   module?: Module<any, any>
-  screens?: NextScreen[]
+  screens?: GameScreen[]
   heroineTabs?: HeroineTab[]
   /**
    * Plays a scene's `battle` step. `fights` says which of the game's own fights a story's word means, such as
@@ -56,7 +56,7 @@ export interface Extension {
   /** Pictures drawn in code, asked before the shell's plain card. */
   art?: ArtLayer[]
   /**
-   * The same, and sounds, from code that's only loaded when `/next` opens:
+   * The same, and sounds, from code that's only loaded when the game opens:
    * `layers: async (about) => { const { … } = await import('…'); return { art: [...], sounds: [...] } }`
    */
   layers?: (about: About) => Promise<{ art?: ArtLayer[]; sounds?: SoundLayer[] }>

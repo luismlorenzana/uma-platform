@@ -1,6 +1,0 @@
-@import 'tailwindcss';
-@import '../../theme.css';
-@source '../../src';
-@source '.';
-
-body { background: var(--color-page); color: var(--color-ink); font-family: var(--font-ui); }

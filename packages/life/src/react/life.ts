@@ -1,6 +1,6 @@
 import { bondOf, DATE_KINDS, DAY_MOODS, isCourtshipRestricted, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
 import { requiresCourtship, type HeroineId, type Library, type PieceId, type PieceKinds, type StoryState } from '@luismlorenzana/uma-engine'
-import { heroinesOf, useNext } from '@luismlorenzana/uma-engine/react'
+import { heroinesOf, useGame } from '@luismlorenzana/uma-engine/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { hash } from '../dice.js'
 import { asFriends, onAir, wordsOf, say } from '../words/index.js'
@@ -16,17 +16,17 @@ declare module '@luismlorenzana/uma-engine' {
   }
 }
 
-/** Everything a Life screen needs, over the engine's own `useNext`. */
+/** Everything a Life screen needs, over the engine's own `useGame`. */
 export function useLife() {
-  const next = useNext()
-  const state = next.state<LifeState>('life'), story = next.state<StoryState>('story'), { game } = next.config
+  const running = useGame()
+  const state = running.state<LifeState>('life'), story = running.state<StoryState>('story'), { game } = running.config
   const words = useMemo(() => wordsOf(game), [game]), air = useMemo(() => onAir(words), [words])
   /** Still a voice on the channel, so the words are the ones you'd say down a line. */
   const away = useCallback((id: HeroineId | undefined) => game === 'cyberpunk' && !!id && !!state && !bondOf(state, id).aboard, [game, state])
   const friends = useMemo(() => [asFriends(words), asFriends(air, true)] as const, [words, air])
   /** What's said to her: down the line, and only ever as a friend when that's what she is. */
   const wordsFor = useCallback((id: HeroineId | undefined) => (id && isCourtshipRestricted(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
-  const name = useCallback((id: HeroineId | undefined) => { const p = id ? next.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [next.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
+  const name = useCallback((id: HeroineId | undefined) => { const p = id ? running.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [running.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   /** Her own tells once her part is open, and the street's news. The book's lines until then, and whenever a pack has none. */
   const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly Paper[]>()
   const tell = useCallback((id: HeroineId, mood: DayMood) => {
@@ -34,7 +34,7 @@ export function useLife() {
     return own ? { see: own.see, why: own.why, told: `“${own.told}”` } : { see: seen[mood], why: reasons[mood], told: told[mood] }
   }, [away, tells, wordsFor])
   const own = useMemo(() => words.news.map((days): Paper => ({ days })), [words])
-  const { send: raw, session, go } = next
+  const { send: raw, session, go } = running
   const [trouble, setTrouble] = useState('')
   const act = useCallback((command: LifeCommand) => {
     const reply = raw(command)
@@ -43,24 +43,24 @@ export function useLife() {
   }, [raw])
   /** Plays a scene when the pack has it. False when it hasn't, so the day goes on without it. */
   const play = useCallback(async (piece: PieceId, heroine: HeroineId) => {
-    if (!await next.library.find(piece, 'scene').catch(() => undefined)) return false
+    if (!await running.library.find(piece, 'scene').catch(() => undefined)) return false
     const reply = await session.play(piece, heroine)
     if (reply.ok) go('scene'); else setTrouble(reply.reason)
     return reply.ok
-  }, [next.library, session, go])
+  }, [running.library, session, go])
   const asked = useRef(new Set<HeroineId>()), cast = useRef(state?.cast)
   cast.current = state?.cast
   /** Reads her own part of the pack, once a sitting, so a new release reaches a save that already knows her. */
   const refresh = useCallback((id: HeroineId) => {
     if (asked.current.has(id)) return
     asked.current.add(id)
-    void tellsOf(next.library, id).then((found) => setTells((old) => ({ ...old, [id]: found })))
-    void entryOf(next.library, id).then((entry) => {
+    void tellsOf(running.library, id).then((found) => setTells((old) => ({ ...old, [id]: found })))
+    void entryOf(running.library, id).then((entry) => {
       const was = cast.current?.[id], now = { ...was, ...entry }
       if (JSON.stringify(was) !== JSON.stringify(now)) act({ type: 'life/know', heroine: id, entry })
     }, () => asked.current.delete(id))
-  }, [next.library, act])
-  return { ...next, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
+  }, [running.library, act])
+  return { ...running, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
 }
 export type Life = ReturnType<typeof useLife>
 

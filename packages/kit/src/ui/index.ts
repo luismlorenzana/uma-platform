@@ -1,4 +1,4 @@
-// @luismlorenzana/uma-kit/ui: the shared primitives of uma-rpg and uma-racer.
+// @luismlorenzana/uma-kit/ui: the shared primitives.
 export * from './icons/index.js'
 export { KitArtProvider, useKitArt, type Atlas, type AtlasFrame, type AtlasIndex, type KitArt } from './art.js'
 export { UiMark, TierCrest } from './UiMark.js'
@@ -9,6 +9,7 @@ export { Panel } from './Panel.js'
 export { BottomSheet, Sheet, SHEET_SIZES, type BottomSheetProps, type SheetSize } from './BottomSheet.js'
 export { HelpButton } from './HelpButton.js'
 export { AnimatedNumber } from './AnimatedNumber.js'
+export { VirtualGrid } from './VirtualGrid.js'
 export { MotionRoot, useReducedMotionSetting, setReducedMotion, deviceReducedMotion } from './motion.js'
 export { fillScreen } from './screen.js'
 export { KitStage, STAGE_TURNS, toStageDelta, useKitStage, type KitStageValue, type StageLayout, type StageTurn } from './stage.js'

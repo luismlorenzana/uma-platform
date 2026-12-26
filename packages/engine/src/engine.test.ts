@@ -368,20 +368,11 @@ describe('writing a pack', () => {
 })
 
 describe('the shared versions', () => {
-  it('finds a library that drifted, and lets a package named as behind be behind', async () => {
+  it('finds a library that drifted', async () => {
     const { versionProblems } = await import('./node.js')
-    const list = { libraries: { react: '^19.3.0' }, packages: { '@x/kit': '2.0.0' }, behind: { farm: {}, quest: { '@x/kit': 'until the old shell goes' }, cyberpunk: {} } }
+    const list = { libraries: { react: '^19.3.0' }, packages: { '@x/kit': '2.0.0' } }
     const files = { web: { dependencies: { react: '^19.2.0', '@x/kit': '1.0.0', other: '1' } } }
-    expect(versionProblems(files, 'farm', list)).toEqual(['web: react is ^19.2.0, and the list says ^19.3.0', 'web: @x/kit is 1.0.0, and the list says 2.0.0'])
-    expect(versionProblems(files, 'quest', list)).toHaveLength(1)
-  })
-  it('matches the packages in this repo', async () => {
-    const { versions } = await import('./node.js')
-    const { readFile } = await import('node:fs/promises')
-    for (const [name, version] of Object.entries(versions().packages)) {
-      const folder = name.replace('@luismlorenzana/uma-', '')
-      const here = (JSON.parse(await readFile(new URL(`../../${folder}/package.json`, import.meta.url), 'utf8')) as { version: string }).version.split('.')
-      expect(Number(here[0]) * 1000 + Number(here[1]), name).toBeGreaterThanOrEqual(Number(version.split('.')[0]) * 1000 + Number(version.split('.')[1]))
-    }
+    expect(versionProblems(files, list)).toEqual(['web: react is ^19.2.0, and the list says ^19.3.0', 'web: @x/kit is 1.0.0, and the list says 2.0.0'])
+    expect(versionProblems({ web: { dependencies: { react: '^19.3.0', '@x/kit': 'workspace:*' } } }, list)).toEqual([])
   })
 })

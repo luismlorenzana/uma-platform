@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, 
 import type { HeroineId } from '../ids.js'
 import { fill, type Words } from '../player.js'
 import { comingArt, type Beat, type Reading, type Stage } from '../read.js'
-import { useNext, usePlayer } from './context.js'
+import { useGame, usePlayer } from './context.js'
 import { Picture, usePreload } from './picture.js'
 import { autoWait, emphasis, unstarred, useTyping } from './typing.js'
 import { SOUND_KINDS, type SoundKind } from '../sound.js'
@@ -29,9 +29,9 @@ export interface PresenterProps {
 const GUARD = 320
 
 export function Presenter({ reading, at, title, heroine, words, mode, onNext, onBack, onSkip, onAnswer, onLeave, battle }: PresenterProps) {
-  const next = useNext()
+  const running = useGame()
   const player = usePlayer()
-  const { settings, sound, person, place, set } = next
+  const { settings, sound, person, place, set } = running
   const [open, setOpen] = useState<'log' | 'menu'>()
   const beat = reading.beats[Math.min(at, reading.beats.length - 1)]!
   const say = useCallback((line: string) => fill(line, player, words), [player, words])
@@ -264,7 +264,7 @@ export function Sheet({ title, onClose, wide, children }: { title: string; onClo
 }
 
 export function SettingsRows() {
-  const { settings: s, set, sound, hasSound } = useNext()
+  const { settings: s, set, sound, hasSound } = useGame()
   const pick = <T extends string>(label: string, now: T, all: readonly (readonly [T, string])[], onPick: (v: T) => void) => (
     <div className="ue-setting"><span>{label}</span><div className="ue-segments" role="group" aria-label={label}>
       {all.map(([value, text]) => <button key={value} type="button" aria-pressed={now === value} onClick={() => { sound.play('ui/move'); onPick(value) }}>{text}</button>)}
