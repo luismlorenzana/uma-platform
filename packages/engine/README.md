@@ -1,7 +1,7 @@
 # @luismlorenzana/uma-engine
 
 What the three Uma games are rebuilt on. [Contracts](../../docs/ecosystem/contracts.md) explains the
-shapes, and this code is the truth. [Moving over](../../docs/ecosystem/moving-over.md) is how each game gets here.
+shapes, and this code is the truth. Each new game builds on it from its scaffold packet ([the roadmap](../../docs/ecosystem/roadmap.md)).
 
 | Subpath | What |
 |---|---|

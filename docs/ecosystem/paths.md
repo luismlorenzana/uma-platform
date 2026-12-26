@@ -8,9 +8,9 @@
 | Repo | Branch | Who can see it | What it is | Start with |
 |---|---|---|---|---|
 | [uma-platform](https://github.com/luismlorenzana/uma-platform) | `main` | public | Master data, shared packages, original art, the story canon, these docs, and the Uma Platform app | [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [docs/README.md](../../docs/README.md) |
-| [uma-farm](https://github.com/luismlorenzana/uma-farm) | `main` | public | Uma Farm: the game, its API and its story importer | [AGENTS.md](https://github.com/luismlorenzana/uma-farm/blob/main/AGENTS.md), [docs/game-mechanics.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/game-mechanics.md), [docs/technical/architecture.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/technical/architecture.md) |
-| [uma-quest](https://github.com/luismlorenzana/uma-quest) | `main` | private | Uma Quest: the game, its API and its story importer | [AGENTS.md](https://github.com/luismlorenzana/uma-quest/blob/main/AGENTS.md), [docs/game.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/game.md), [docs/technical/elarion.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/technical/elarion.md) |
-| [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk) | `main` | public | Uma Cyberpunk: the game, its API and its story importer | [AGENTS.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/AGENTS.md), [docs/game/README.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/game/README.md), [docs/design/campaign-edition.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/design/campaign-edition.md) |
+| [uma-farm](https://github.com/luismlorenzana/uma-farm) | `main` | public | Uma Farm: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-farm/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) |
+| [uma-quest](https://github.com/luismlorenzana/uma-quest) | `main` | private | Uma Quest: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-quest/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) |
+| [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk) | `main` | public | Uma Cyberpunk: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
 | [uma-story-authoring](https://github.com/luismlorenzana/uma-story-authoring) | `feat/initial-preview` | public | Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/) | [AGENTS.md](https://github.com/luismlorenzana/uma-story-authoring/blob/feat/initial-preview/AGENTS.md), [README.md](https://github.com/luismlorenzana/uma-story-authoring/blob/feat/initial-preview/README.md) |
 | [uma-art-authoring](https://github.com/luismlorenzana/uma-art-authoring) | `feat/initial-preview` | public | The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/) | [AGENTS.md](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/AGENTS.md), [docs/workflows/authoring.md](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
 | [uma-rpg](https://github.com/luismlorenzana/uma-rpg) | `main` | private, dormant | The first game; its Google Cloud project hosts every app here | Not checked out on this machine |
@@ -99,9 +99,9 @@ Every site asks for the owner's sign-in. The health page names the running commi
 
 | Site | What | Health |
 |---|---|---|
-| [uma-farm.web.app](https://uma-farm.web.app) | Uma Farm | [build](https://uma-farm.web.app/api/health) |
-| [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest | [build](https://uma-quest.web.app/api/health) |
-| [uma-cyberpunk.web.app/campaign](https://uma-cyberpunk.web.app/campaign) | Uma Cyberpunk | [build](https://uma-cyberpunk.web.app/api/health) |
+| [uma-farm.web.app](https://uma-farm.web.app) | Uma Farm: a placeholder until launch | — |
+| [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest: a placeholder until launch | — |
+| [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) | Uma Cyberpunk: a placeholder until launch | — |
 | [uma-platform.web.app](https://uma-platform.web.app) | The Uma Platform app: the tiles below | [build](https://uma-platform.web.app/api/health) |
 | [uma-platform.web.app/character-art](https://uma-platform.web.app/character-art) | Uma Character Art | — |
 | [uma-platform.web.app/enemy-art](https://uma-platform.web.app/enemy-art) | Uma Enemy Art | — |
@@ -124,9 +124,9 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | http://127.0.0.1:4318 | `studio` | uma-platform | Uma Studio: the sprite tools |
 | http://127.0.0.1:4410 | `look` | uma-platform | uma-stage's look bench |
 | http://127.0.0.1:5204 | `platform-web` | uma-platform | The Platform app; its API is platform-api on 8111 |
-| http://127.0.0.1:5194 | `farm-web` | uma-farm | Uma Farm; its API is farm-api on 8101 |
-| http://127.0.0.1:5184 | `quest-web` | uma-quest | Uma Quest; its API is quest-api on 8091 |
-| http://127.0.0.1:5214 | `cyber-web` | uma-cyberpunk | Uma Cyberpunk; its API is cyber-api on 8121 |
+| http://127.0.0.1:5194 | `farm-web` | uma-farm | The old Uma Farm, until the harvest; its API is farm-api on 8101 |
+| http://127.0.0.1:5184 | `quest-web` | uma-quest | The old Uma Quest, until the harvest; its API is quest-api on 8091 |
+| http://127.0.0.1:5214 | `cyber-web` | uma-cyberpunk | The old Uma Cyberpunk, until the harvest; its API is cyber-api on 8121 |
 
 ## Cloud
 
@@ -138,10 +138,10 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | `gs://uma-platform-content/canon/` | `uma-rpg` | The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it | node tools/canon-viewer/sync.mjs push |
 | `gs://uma-platform-content/uma-story/` | `uma-rpg` | The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it | node tools/story-viewer/sync.mjs push |
 | `gs://uma-platform-content/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | The owner's roster tool |
-| `gs://uma-farm-content` | `uma-rpg` | The Farm's story releases and art bindings | uma-farm's story publishers |
-| `gs://uma-quest-content` | `uma-rpg` | Quest's campaign releases and keys | uma-quest's tools/story-delivery |
-| `Cloud Run farm-api, quest-api, cyber-api, platform-api` | `uma-rpg` | One API per app, one instance at most | Each repo's deploy workflow, on a push to main |
-| `Firestore farm, quest, cyber` | `uma-rpg` | Cloud saves, one database per game | Each game's API |
+| `gs://uma-farm-content` | `uma-rpg` | The Farm's content: art bindings and the old releases, until the new packs replace them | The content packs (tools/packs) |
+| `gs://uma-quest-content` | `uma-rpg` | Quest's content: art keys and the old releases, until the new packs replace them | The content packs (tools/packs) |
+| `Cloud Run platform-api` | `uma-rpg` | The Platform app's API, one instance at most. The games' APIs were deleted on 25 December; each new game's comes with its packets | uma-platform's deploy workflow, on a merge to main |
+| `Artifact Registry farm, quest, cyber` | `uma-rpg` | Empty image repositories, kept for the new games' APIs. The old save databases were deleted on 25 December | Each game's deploy workflow, once it has an API again |
 
 ## Packages
 
@@ -203,33 +203,3 @@ Run in `uma-art-authoring`.
 | `pnpm ranker:albums --universe <universe> --dry-run` | Refreshes one game's album index |
 | `pnpm albums --check` | Validates the saved album pages |
 | `pnpm run publish <game> --dry-run` | Plans a publication; the real run is on the owner's word |
-
-### Uma Farm's story
-
-Run in `uma-farm`.
-
-| Command | What it does |
-|---|---|
-| `pnpm lanternwell:compile-checked` | Compiles checked parts of the new book against its pinned predecessor |
-| `pnpm lanternwell:prepare` | Builds an accepted book into private staging |
-| `pnpm lanternwell:readback` | Compares the candidate with what is being served |
-| `pnpm lanternwell:publish` | Stages, then selects, with the story and art receipts |
-
-### Uma Quest's story
-
-Run in `uma-quest`.
-
-| Command | What it does |
-|---|---|
-| `pnpm stories:stage-elarion` | Stages a campaign locally and reads it back |
-| `node tools/story-delivery/publish-elarion.mjs inspect\|stage\|promote\|rollback` | The hosted publisher |
-
-### Uma Cyberpunk's story
-
-Run in `uma-cyberpunk`.
-
-| Command | What it does |
-|---|---|
-| `pnpm campaign:edition check\|pack\|select` | Checks and packs the edition book from its BOOK.json |
-| `pnpm campaign:edition:hosted verify-local\|stage\|verify\|selection\|select` | The hosted publisher |
-| `pnpm art:publish` | Art-only releases for a selected campaign |

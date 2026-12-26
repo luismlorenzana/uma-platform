@@ -4,9 +4,9 @@
   "about": "Every repo, folder, link, port, bucket, site and command of the Uma workspace. The one place to change a path: docs/ecosystem/paths.md is built from this file (pnpm docs:build). Local paths are relative to the workspace folder (~/workspace).",
   "repos": [
     { "id": "uma-platform", "path": "uma-platform", "branch": "main", "visibility": "public", "state": "active", "role": "Master data, shared packages, original art, the story canon, these docs, and the Uma Platform app", "docs": ["AGENTS.md", "CLAUDE.md", "docs/README.md"] },
-    { "id": "uma-farm", "path": "uma-farm", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Farm: the game, its API and its story importer", "docs": ["AGENTS.md", "docs/game-mechanics.md", "docs/technical/architecture.md"] },
-    { "id": "uma-quest", "path": "uma-quest", "branch": "main", "visibility": "private", "state": "active", "role": "Uma Quest: the game, its API and its story importer", "docs": ["AGENTS.md", "docs/game.md", "docs/technical/elarion.md"] },
-    { "id": "uma-cyberpunk", "path": "uma-cyberpunk", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Cyberpunk: the game, its API and its story importer", "docs": ["AGENTS.md", "docs/game/README.md", "docs/design/campaign-edition.md"] },
+    { "id": "uma-farm", "path": "uma-farm", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Farm: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
+    { "id": "uma-quest", "path": "uma-quest", "branch": "main", "visibility": "private", "state": "active", "role": "Uma Quest: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
+    { "id": "uma-cyberpunk", "path": "uma-cyberpunk", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Cyberpunk: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
     { "id": "uma-story-authoring", "path": "uma-story-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "retired", "role": "Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/)", "docs": ["AGENTS.md", "README.md"] },
     { "id": "uma-art-authoring", "path": "uma-art-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "active", "role": "The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/)", "docs": ["AGENTS.md", "docs/workflows/authoring.md"] },
     { "id": "uma-rpg", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "The first game; its Google Cloud project hosts every app here", "docs": [] },
@@ -65,9 +65,9 @@
     { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story/books/cyberpunk", "why": "As above, for Cyberpunk" }
   ],
   "sites": [
-    { "url": "https://uma-farm.web.app", "what": "Uma Farm", "health": "https://uma-farm.web.app/api/health" },
-    { "url": "https://uma-quest.web.app", "what": "Uma Quest", "health": "https://uma-quest.web.app/api/health" },
-    { "url": "https://uma-cyberpunk.web.app/campaign", "what": "Uma Cyberpunk", "health": "https://uma-cyberpunk.web.app/api/health" },
+    { "url": "https://uma-farm.web.app", "what": "Uma Farm: a placeholder until launch", "health": null },
+    { "url": "https://uma-quest.web.app", "what": "Uma Quest: a placeholder until launch", "health": null },
+    { "url": "https://uma-cyberpunk.web.app", "what": "Uma Cyberpunk: a placeholder until launch", "health": null },
     { "url": "https://uma-platform.web.app", "what": "The Uma Platform app: the tiles below", "health": "https://uma-platform.web.app/api/health" },
     { "url": "https://uma-platform.web.app/character-art", "what": "Uma Character Art", "health": null },
     { "url": "https://uma-platform.web.app/enemy-art", "what": "Uma Enemy Art", "health": null },
@@ -85,9 +85,9 @@
     { "port": 4318, "name": "studio", "in": "uma-platform", "what": "Uma Studio: the sprite tools" },
     { "port": 4410, "name": "look", "in": "uma-platform", "what": "uma-stage's look bench" },
     { "port": 5204, "name": "platform-web", "in": "uma-platform", "what": "The Platform app; its API is platform-api on 8111" },
-    { "port": 5194, "name": "farm-web", "in": "uma-farm", "what": "Uma Farm; its API is farm-api on 8101" },
-    { "port": 5184, "name": "quest-web", "in": "uma-quest", "what": "Uma Quest; its API is quest-api on 8091" },
-    { "port": 5214, "name": "cyber-web", "in": "uma-cyberpunk", "what": "Uma Cyberpunk; its API is cyber-api on 8121" }
+    { "port": 5194, "name": "farm-web", "in": "uma-farm", "what": "The old Uma Farm, until the harvest; its API is farm-api on 8101" },
+    { "port": 5184, "name": "quest-web", "in": "uma-quest", "what": "The old Uma Quest, until the harvest; its API is quest-api on 8091" },
+    { "port": 5214, "name": "cyber-web", "in": "uma-cyberpunk", "what": "The old Uma Cyberpunk, until the harvest; its API is cyber-api on 8121" }
   ],
   "cloud": [
     { "name": "gs://uma-platform-master-data", "project": "uma-platform-lm", "what": "Master data releases, read by every game", "writer": "pnpm release:publish" },
@@ -96,10 +96,10 @@
     { "name": "gs://uma-platform-content/canon/", "project": "uma-rpg", "what": "The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it", "writer": "node tools/canon-viewer/sync.mjs push" },
     { "name": "gs://uma-platform-content/uma-story/", "project": "uma-rpg", "what": "The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it", "writer": "node tools/story-viewer/sync.mjs push" },
     { "name": "gs://uma-platform-content/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "The owner's roster tool" },
-    { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's story releases and art bindings", "writer": "uma-farm's story publishers" },
-    { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's campaign releases and keys", "writer": "uma-quest's tools/story-delivery" },
-    { "name": "Cloud Run farm-api, quest-api, cyber-api, platform-api", "project": "uma-rpg", "what": "One API per app, one instance at most", "writer": "Each repo's deploy workflow, on a push to main" },
-    { "name": "Firestore farm, quest, cyber", "project": "uma-rpg", "what": "Cloud saves, one database per game", "writer": "Each game's API" }
+    { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's content: art bindings and the old releases, until the new packs replace them", "writer": "The content packs (tools/packs)" },
+    { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's content: art keys and the old releases, until the new packs replace them", "writer": "The content packs (tools/packs)" },
+    { "name": "Cloud Run platform-api", "project": "uma-rpg", "what": "The Platform app's API, one instance at most. The games' APIs were deleted on 25 December; each new game's comes with its packets", "writer": "uma-platform's deploy workflow, on a merge to main" },
+    { "name": "Artifact Registry farm, quest, cyber", "project": "uma-rpg", "what": "Empty image repositories, kept for the new games' APIs. The old save databases were deleted on 25 December", "writer": "Each game's deploy workflow, once it has an API again" }
   ],
   "packages": [
     { "name": "@luismlorenzana/uma-data", "path": "uma-platform/packages/data", "what": "Master types, validators and the release client" },
@@ -140,21 +140,6 @@
       ["pnpm ranker:albums --universe <universe> --dry-run", "Refreshes one game's album index"],
       ["pnpm albums --check", "Validates the saved album pages"],
       ["pnpm run publish <game> --dry-run", "Plans a publication; the real run is on the owner's word"]
-    ] },
-    { "group": "Uma Farm's story", "in": "uma-farm", "rows": [
-      ["pnpm lanternwell:compile-checked", "Compiles checked parts of the new book against its pinned predecessor"],
-      ["pnpm lanternwell:prepare", "Builds an accepted book into private staging"],
-      ["pnpm lanternwell:readback", "Compares the candidate with what is being served"],
-      ["pnpm lanternwell:publish", "Stages, then selects, with the story and art receipts"]
-    ] },
-    { "group": "Uma Quest's story", "in": "uma-quest", "rows": [
-      ["pnpm stories:stage-elarion", "Stages a campaign locally and reads it back"],
-      ["node tools/story-delivery/publish-elarion.mjs inspect|stage|promote|rollback", "The hosted publisher"]
-    ] },
-    { "group": "Uma Cyberpunk's story", "in": "uma-cyberpunk", "rows": [
-      ["pnpm campaign:edition check|pack|select", "Checks and packs the edition book from its BOOK.json"],
-      ["pnpm campaign:edition:hosted verify-local|stage|verify|selection|select", "The hosted publisher"],
-      ["pnpm art:publish", "Art-only releases for a selected campaign"]
     ] }
   ]
 }

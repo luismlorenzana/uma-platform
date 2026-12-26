@@ -17,8 +17,9 @@
   keeps; the shared libraries,
   checked and reworked ([#271](https://github.com/luismlorenzana/uma-platform/issues/271)); the data, art and server pipelines; Life's definition; the canon in uma-canon; and the
   story in uma-story.
-- **The target is the full new release** of all three games: the canon's first release, Parties 1 and 2 played to their
-  end, with every other Heroine on her game's golden road. Each game launches when it meets [the bar](#the-bar-for-launch).
+- **The target is the full new release** of all three games: the canon's first release, each game whole from its first
+  chapter to its ending and the true ending. Parties 1 and 2 and the chapters every party shares are written in full;
+  every other party plays the golden campaign, and every other Heroine the golden road. Each game launches when it meets [the bar](#the-bar-for-launch).
 - **Five waves:** the wipe, the shared foundation, each game's systems, the first release's story and art, then the launch.
   Within a wave, the lanes below run side by side.
 - **The canon decides.** Every packet cites the canon pages it builds from, by path. Where a packet and the canon differ,
@@ -60,7 +61,7 @@ All in uma-platform. Start with the two that need nothing, then follow the arrow
 |---|---|
 | **Machines** | [#272](https://github.com/luismlorenzana/uma-platform/issues/272): every machine gets to green tests in one pass. Start now, beside the wipe |
 | **Libraries** | [#271](https://github.com/luismlorenzana/uma-platform/issues/271) first. Then side by side: the skeleton ([#273](https://github.com/luismlorenzana/uma-platform/issues/273)), the API ([#274](https://github.com/luismlorenzana/uma-platform/issues/274)), the bar contract ([#283](https://github.com/luismlorenzana/uma-platform/issues/283)) and the stage ([#281](https://github.com/luismlorenzana/uma-platform/issues/281)) |
-| **Story into the game** | The golden roads ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)), then packs ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)). Can start beside [#271](https://github.com/luismlorenzana/uma-platform/issues/271) |
+| **Story into the game** | The golden roads and campaign ([#277](https://github.com/luismlorenzana/uma-platform/issues/277)), then packs ([#276](https://github.com/luismlorenzana/uma-platform/issues/276)). Can start beside [#271](https://github.com/luismlorenzana/uma-platform/issues/271) |
 | **Saves and shell** | Saves ([#275](https://github.com/luismlorenzana/uma-platform/issues/275), after [#274](https://github.com/luismlorenzana/uma-platform/issues/274)), then the shell ([#278](https://github.com/luismlorenzana/uma-platform/issues/278)), then the scene player ([#279](https://github.com/luismlorenzana/uma-platform/issues/279), after [#276](https://github.com/luismlorenzana/uma-platform/issues/276)) |
 | **What fills the shell** | After the shell and packs: pictures ([#280](https://github.com/luismlorenzana/uma-platform/issues/280)), the cast ([#282](https://github.com/luismlorenzana/uma-platform/issues/282)), Life ([#284](https://github.com/luismlorenzana/uma-platform/issues/284), after [#279](https://github.com/luismlorenzana/uma-platform/issues/279) and [#283](https://github.com/luismlorenzana/uma-platform/issues/283)) and the cross-game record ([#285](https://github.com/luismlorenzana/uma-platform/issues/285)) |
 | **Feel and checks** | The UX rules ([#286](https://github.com/luismlorenzana/uma-platform/issues/286)) any time; then the phone playthrough and atlas ([#287](https://github.com/luismlorenzana/uma-platform/issues/287)) and deploys ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), after [#273](https://github.com/luismlorenzana/uma-platform/issues/273) |
@@ -112,13 +113,15 @@ Every issue labelled `owner`. Right now:
 
 | Call | Issue |
 |---|---|
-| Yes or no on the takedown list: the three APIs, the three save databases, the Farm's push job and key, and the story and save folders | [#267](https://github.com/luismlorenzana/uma-platform/issues/267) |
 | The old picture folders and the old branches, each from its exact list | [#268](https://github.com/luismlorenzana/uma-platform/issues/268), [#269](https://github.com/luismlorenzana/uma-platform/issues/269) |
-| **A canon question:** minute 8 of the bar wants something to do with a Heroine today, but the canon opens the calendar after her party's first chat | [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284), [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90), [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) |
-| What "to its end" means for two parties, where later chapters need every party | [Farm #285](https://github.com/luismlorenzana/uma-farm/issues/285) |
 | Open Uma Story signed in | [#245](https://github.com/luismlorenzana/uma-platform/issues/245) |
 | The look on the phone | [#247](https://github.com/luismlorenzana/uma-platform/issues/247) |
 | Each launch, after the owner's own play on the iPhone | [Farm #286](https://github.com/luismlorenzana/uma-farm/issues/286), [Quest #92](https://github.com/luismlorenzana/uma-quest/issues/92), [Cyberpunk #231](https://github.com/luismlorenzana/uma-cyberpunk/issues/231) |
+
+**Settled on 25 December:** the takedown and the old API images; her page opens when you meet her, and the calendar
+when her chapter ends; Cyberpunk's first fight ends her Errand, and the party's strike is its first fight together; and
+the first release is each game whole, with every other party on the golden campaign. The canon's `pages/bonds.md`,
+`games/cyberpunk/battle.md` and `README.md` say so, and the packets build to them.
 
 The picks the tracks made, accepted on 25 December, are written into each game's `docs/rpg/definition.md` and
 [Life's definition](../life/definition.md#the-five-choices).
@@ -135,8 +138,9 @@ from the title, with a new save, and the phone playthrough measures it ([#287](h
 |---|---|---|
 | **2** | Played a full-screen scene with a face, a place and a choice that got its own answer | Scenes, story, art |
 | **5** | Won a fight they could have lost, against a foe they can see, using the game's own trick | That game's battle |
-| **8** | Met a Heroine, seen her page, and found something to do with her today | Life |
+| **8** | Met a Heroine and seen her page | Life, story |
 | **10** | Never met a word nobody explained | All of them |
+| **20** | Finished her chapter, with the calendar open and something to do with her today | Life, story |
 
 - **Sound is parked.** The new games ship silent, and every moment has to read without it.
 - **Teaching:** each system is taught in play, the first time it matters ([#286](https://github.com/luismlorenzana/uma-platform/issues/286)).

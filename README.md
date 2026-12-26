@@ -20,9 +20,9 @@ It owns:
 
 ## Status
 
-21 December 2026: all three games are live on one cast and one canon, and each is working on the same release, the first
-two parties from first meeting to ending. The tasks are GitHub issues in each repo; the order of work is the
-[roadmap](docs/ecosystem/roadmap.md).
+25 December 2026: all three games are offline and restarting, on one cast and one canon, toward the first full
+release: each game whole, with Parties 1 and 2 written in full. The work is packets, GitHub issues in each repo, in the
+waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dispatch.md) says how a session takes one.
 
 | Package | Version | What |
 |---|---|---|

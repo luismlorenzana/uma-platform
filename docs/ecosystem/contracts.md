@@ -45,7 +45,7 @@ in Node and in the games' CommonJS APIs. If you copied shapes from version 0 int
 | | All three games | Why |
 |---|---|---|
 | **Language** | TypeScript, strict, everywhere: client, API, tools | Already true |
-| **Client** | React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme | Already true; the versions move together from [one shared list](moving-over.md#one-list-of-library-versions) |
+| **Client** | React 19, Vite 7, one state store (Zustand), React Router, Tailwind on the shared theme | Already true; the versions move together from [one shared list](https://github.com/luismlorenzana/uma-platform/issues/271) |
 | **Rules** | Pure functions with no input or output. Seeded randomness only | Tests, replays and undo come free |
 | **Screens** | Menus in React. Places, dungeons and battles on `uma-stage` (HD-2D, Three.js), one version in all three | One look, one set of fixes. No more card-only places |
 | **Dialogue** | One player and one full-frame presenter for every scene in every game | Three players became three sets of bugs |

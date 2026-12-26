@@ -1,14 +1,15 @@
 # Sessions
 
-> **Status: 21 December 2026.** Who works where. A session's title says its job: check yours before you write. The story
+> **Status: 25 December 2026.** Who works where. A session's title says its job: check yours before you write. The story
 > sessions' full split is canon ([sessions and paths](../canon/pages/sessions.md)).
 
 ## The short answer
 
 - **Four Claude sessions keep the story:** one for the canon, one per book.
-- **The rebuild picked up again on 25 December.** It paused on 22 December. Its tracks are issues now, in the [roadmap](roadmap.md)'s order.
-- **ChatGPT writes the books and draws the characters,** in its own threads. It also built the live editions; the program
-  recommends it stops writing game code, and that word is the owner's.
+- **The new release's code is packets:** GitHub issues in each repo, in the [roadmap](roadmap.md)'s waves. Any code
+  session, on any machine, takes one as [dispatch](dispatch.md) says: claim it, one writer per package, merge your own.
+- **ChatGPT writes the books and draws the characters,** in its own threads. Whether it writes game code is the owner's
+  word.
 - **The uma-platform session** keeps the shared packages, the Platform app, master data and code-drawn art.
 - **Nobody writes in another's folder.** Ask the owning session, or leave a packet.
 
@@ -16,33 +17,24 @@
 
 | Session | Owns | Reads first | Never |
 |---|---|---|---|
-| **Uma Story Canon** | `docs/canon`, `docs/ecosystem`, the story tree's structure, each game's front | [The canon](../canon/README.md) | A book's packets or text |
-| **Uma Farm Story** | `content/farm/book/` | `farm/README.md`, `farm/CANON.md`, `farm/book/README.md` | Another book, the canon, uma-farm's code |
-| **Uma Quest Story** | `content/quest/book/` | `quest/README.md`, `quest/CANON.md` | Another book, the canon, uma-quest's code |
-| **Uma Cyberpunk Story** | `content/cyberpunk/book/` | `cyberpunk/README.md`, `cyberpunk/CANON.md`, `cyberpunk/book/status.json` | Another book, the canon, uma-cyberpunk's code |
+| **Uma Story Canon** | The canon in `uma-canon`, `docs/canon`, `docs/ecosystem`, the story home's structure | [The canon](../canon/README.md) | A book's packets or text |
+| **Uma Farm Story** | `uma-story/books/farm/` | `books/farm/README.md`, `CANON.md`, `book/README.md` | Another book, the canon, uma-farm's code |
+| **Uma Quest Story** | `uma-story/books/quest/` | `books/quest/README.md`, `CANON.md` | Another book, the canon, uma-quest's code |
+| **Uma Cyberpunk Story** | `uma-story/books/cyberpunk/` | `books/cyberpunk/README.md`, `CANON.md`, `book/status.json` | Another book, the canon, uma-cyberpunk's code |
 | **uma-platform** (opened when needed) | This repo's packages, apps, scripts and the roadmap | [CLAUDE.md](../../CLAUDE.md), the [roadmap](roadmap.md) | A game's story; character art |
 
-## The rebuild's sessions
+The five sessions in this table open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude
+app, so each one can message the others.
 
-Paused on 22 December and picked up again on 25 December. Their work is GitHub issues now, in the [roadmap](roadmap.md)'s order, and any session can take one.
+## Code sessions
 
-| Session | Owns | Merges |
-|---|---|---|
-| **The program session** | The [roadmap](roadmap.md), the shared rules, playing each milestone. It can log a canon call a track needs | The RPGs' milestones, once it has played them |
-| **Uma Atlas** | `tools/atlas`, [docs/atlas](../atlas/README.md) | Its own |
-| **Uma Engine** | `packages/engine`, each game's `/next` shell, [contracts](contracts.md) | Its own |
-| **Uma Stand-in Story** | `packages/stand-in-story` | Its own |
-| **Uma Stand-in Art** | `packages/stand-in-art` | Its own |
-| **Uma Life** | `packages/life`, [docs/life](../life/definition.md) | Its own |
-| **Uma Farm RPG, Uma Quest RPG, Uma Cyberpunk RPG** | That game's `docs/rpg`, its battle package and `apps/web/src/rpg` | Never themselves: the program session does |
+| Session | Takes | Works in | Merges |
+|---|---|---|---|
+| **One per packet** | One packet at a time, claimed on its issue with a comment and an empty `feat/<n>-<slug>` branch | The packet's repo; a step in another repo only where the packet names it | Its own, once CI passes |
+| **The owner's packets** | Labelled `owner`: the calls, the picture and branch lists, and the launches | Prepared by any session, decided by the owner | On the owner's yes |
 
-None of them writes in a book or the canon's pages. A book's session never waits for them: a real story replaces its stand-in when
-it lands.
-
-The five sessions in the first table open in `~/workspace/uma-platform`. The four story sessions are linked in the Claude app, so each one can message
-the others.
-
-The older sprite and Windows setup sessions have been idle since November or earlier.
+A code session never writes in a book or the canon. A book's session never waits for code: the golden roads and
+campaign stand in for a story until it lands.
 
 ## ChatGPT's threads
 
@@ -51,11 +43,10 @@ says where the result goes.
 
 | Lane | Works in | Starts from | Hands over |
 |---|---|---|---|
-| **A live edition's fixes**, one per game | That game's repo, on a branch | Its issues, in the [roadmap](roadmap.md)'s order | A pull request that closes its issue |
 | **A book's writing**, one per book | `uma-story/books/<game>/book/packets/<ID>/` and `text/` | The packet's `prompt.md` | `handback/`, with the gate's output and its own review |
-| **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into a receipt, or named blockers |
+| **Story review** | The same packet folder, reading only | A handback | A verdict the book's session turns into an acceptance, or named blockers |
 | **Character art**, by outfit or category | `uma-art-authoring/content/<game>/` | The game's art guide and the board's checklist | A review page; then the approved album version |
-| **Publishing** | The game's publisher, or the art publisher | An accepted receipt or approval, and the owner's word | A readback |
+| **Publishing art** | The art publisher | An approval, and the owner's word | A readback |
 | **Rules, reviews and tools** | `uma-art-authoring`; the story tools in `uma-platform/tools/story-viewer/` | Each repo's `AGENTS.md` | A pull request |
 
 ## The owner
@@ -65,7 +56,8 @@ says where the result goes.
 | Picks the cast, tiers, parties and enemies | Their own roster tool; the result is the [neutral roster feed](../platform-app/neutral-roster.md) |
 | Approves pictures | The [gallery](http://127.0.0.1:4323)'s review pages |
 | Settles the canon | The canon's own pages |
-| Plays | The three installed apps |
+| Decides the `owner` packets | Their issues |
+| Plays | Each game before its launch, on the iPhone |
 
 The owner runs no commands. A session that needs their hands asks for one thing, with its link.
 
@@ -73,12 +65,12 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 
 | From | To | As |
 |---|---|---|
-| The owner's idea about the shared world | Uma Story Canon | A new UC call, the pages, a commit, a message to the books |
+| The owner's idea about the shared world | Uma Story Canon | The pages, pushed, and a message to the books |
 | The canon | A book | A row in `CANON.md`; the book's next packet carries it |
-| The canon | A game's code | The second table in `CANON.md`; the game's session decides when |
+| The canon | A game's code | The packets cite canon pages by path; a canon change that moves a packet updates its issue |
 | A book | ChatGPT | One packet: `packets/<ID>/README.md` and `prompt.md` |
-| A book | Its game | A receipt or an accepted handback, and a note of what is new |
-| A game | Its book | A request naming its packet and the exact slice it needs |
+| A book | Its game | Accepted text, which the packs compile |
+| A game | Its book | A request naming the chapters or lines it needs |
 | A game | uma-platform | "Both apps:" for shared code ([change protocol](../change-protocol.md)) |
 | The roster feed | Books, albums, games | An export with a revision number; each one takes it on purpose |
 
@@ -87,8 +79,8 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 | For | Open in | Then read |
 |---|---|---|
 | **The shared story world** | uma-platform | [The canon's README](../canon/README.md) |
-| **One book** | uma-platform, or its game's repo | `content/story-authoring/README.md` in the game, or `uma-story/books/<game>/README.md` (pull it first: `node tools/story-viewer/sync.mjs pull`) |
-| **One game's code** | That game's repo | Its `AGENTS.md`, then its queue ([games](games.md)) |
+| **One book** | uma-platform, or its game's repo | `uma-story/books/<game>/README.md` (pull it first: `node tools/story-viewer/sync.mjs pull`) |
+| **A packet** | Its repo | That repo's `AGENTS.md`, then [dispatch](dispatch.md) and the packet's issue |
 | **Character art** | uma-art-authoring | Its `AGENTS.md`, then the [shared workflow](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
 | **Shared code or the Platform app** | uma-platform | [AGENTS.md](../../AGENTS.md), then its [issues](https://github.com/luismlorenzana/uma-platform/issues) |
 
@@ -97,5 +89,5 @@ The owner runs no commands. A session that needs their hands asks for one thing,
 - **Look before you commit.** `git status` first; leave every file you did not change.
 - **Use a worktree** outside `~/workspace` for a branch, and remove it once merged.
 - **One writer per folder.** An open packet's folder belongs to its run until it hands back.
-- **Say what you proved.** Written, gated, accepted, staged and live are five different states.
+- **Say what you proved.** Written, gated, accepted, released and launched are five different states.
 - **Stop only what you started,** on the ports in [paths](paths.md#local-ports).
