@@ -19,6 +19,7 @@ export default function SettingsScreen() {
           <div className="ue-setting"><span>Saving online</span><div className="ue-row">
             {account.signedIn
               ? <><p>{account.name ? `Signed in as ${account.name}` : 'Signed in'}</p><button type="button" className="ue-button" onClick={account.signOut}>Sign out</button></>
+              : account.later ? <p>This comes later. Your game is kept on this device.</p>
               : <button type="button" className="ue-button" disabled={!account.ready} onClick={account.signIn}>Sign in with Google</button>}
           </div></div>
         )}

@@ -53,7 +53,14 @@ export interface GameWords {
  * has no button.
  */
 export interface AppParts {
-  account?: { ready: boolean; signedIn: boolean; name?: string; /** Why the last try didn't work, for the player. */ trouble?: string; signIn(): void; signOut(): void }
+  account?: {
+    ready: boolean; signedIn: boolean; name?: string
+    /** This game has no API yet, so there's nowhere online to save. Signing in isn't offered, and nothing says it's offline. */
+    later?: boolean
+    /** Why the last try didn't work, for the player. */
+    trouble?: string
+    signIn(): void; signOut(): void
+  }
   /** A newer version is ready. The title offers it, and nothing reloads before the player says so. */
   update?: () => void
   /** `ask` has a button; on an iPhone the player does it from Safari's share menu. */

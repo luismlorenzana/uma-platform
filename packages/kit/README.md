@@ -37,6 +37,8 @@ The screens are uma-engine's ([what's on them](../engine/README.md#in-a-game)). 
 - **Signing in is offered, never asked for.** Until somebody does, the game is on this device. At the first sign-in it becomes the
   account's. The next time it opens on that account's game at once, offline too, before Google has answered. `firebase="local"`
   is for an API on this computer with its sign-in off, and a build that lost its sign-in settings says so instead of starting.
+- **A game without an API doesn't offer it.** The shell asks `/api/health` as it opens. Until this game answers there, the title says the
+  game is saved on this device, and Settings says that saving online comes later. The same build offers it once the API is up.
 - **A new version waits for the title.** It downloads while you play, and nothing says so until the title offers it. Taking it saves
   first, then opens the new build on the same game.
 - **Installing** is in Settings: a button where the browser can ask, and the way through Safari's share menu on an iPhone.
