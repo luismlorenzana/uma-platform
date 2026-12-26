@@ -120,7 +120,7 @@ It goes to `gs://uma-platform-content`: pictures under names made from their has
 | Reader | Gets it from |
 |---|---|
 | **[Uma Character Art](https://uma-platform.web.app/character-art)** and **[Uma Enemy Art](https://uma-platform.web.app/enemy-art)** | The published boards ([layout](../platform-app/art-layout.md)) |
-| **The three games** | The art index in each game's pack, which points into the published boards by soul ID ([pictures](https://github.com/luismlorenzana/uma-platform/issues/280)) |
+| **The three games** | The pictures in each game's pack, made from the published boards by soul ID, on the owner's word ([pictures](../../tools/packs/README.md#pictures)). `pnpm art:coverage <game>` counts what's still a stand-in. **A picture needs its `outfit` in the catalog,** or no game can use it |
 | **Master data** | `pnpm art:release uma-farm`, here: the Farm's portraits, profile pictures and illustrations |
 
 The Farm's full steps, with the Windows notes, are in the

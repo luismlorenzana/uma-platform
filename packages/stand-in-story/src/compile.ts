@@ -100,7 +100,7 @@ export function packPieces(road: Road, cast?: Cast): Piece[] {
 }
 
 /** A release's name says what's in it, so the same words always make the same one. */
-export const releaseName = (kind: string, pieces: readonly Piece[]): string => `${kind}-${createHash('sha256').update(JSON.stringify(pieces)).digest('hex').slice(0, 12)}`
+export const releaseName = (kind: string, what: readonly unknown[]): string => `${kind}-${createHash('sha256').update(JSON.stringify(what)).digest('hex').slice(0, 12)}`
 
 export async function compile(road: Road, cast?: Cast) {
   const pieces = packPieces(road, cast)

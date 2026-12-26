@@ -1,23 +1,38 @@
 // pnpm pack:build <game|all> [--out <folder>]        compiles and checks; with --out, writes what a game's content/packs/ serves
 // pnpm pack:release <game> dev [--dry-run]           compiles, checks, and releases to the game's own private bucket
 // pnpm pack:release <game> prod --release <name>     gives production the release dev has, on the owner's yes
+//   --pictures first|all                             with approved art from the library: Parties 1 and 2's, or everybody's. The owner's yes
+// pnpm art:coverage <game|all> [--list]              what the first release shows in approved art, and what's still a stand-in
 // What's printed is kinds and counts, never the story's words. A finding can quote a word: keep it on this machine.
 import { join, resolve } from 'node:path'
 import { GAMES, type Game } from '@luismlorenzana/uma-engine'
 import { writePack } from '@luismlorenzana/uma-engine/node'
 import { check } from './check.ts'
 import { build, counts, read } from './compile.ts'
-import { bucket, CHANNELS, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
+import { coverage, firstRelease } from './coverage.ts'
+import { makePictures, mayShow, readShelf } from './pictures.ts'
+import { bucket, CHANNELS, library, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
 
 const [command, ...rest] = process.argv.slice(2).filter((arg) => arg !== '--')
 const option = (name: string) => { const at = rest.indexOf(name); return at < 0 ? undefined : rest[at + 1] }
 const stop = (says: string): never => { console.error(says); process.exit(1) }
 
+/** Approved art for the first release's ten, or for everybody, when it's asked for. */
+async function withPictures(game: Game) {
+  const sources = read(game), who = option('--pictures')
+  if (!who) return sources
+  if (who !== 'first' && who !== 'all') stop('--pictures takes first or all')
+  const shelf = await readShelf(game, library), ten = new Set(firstRelease(sources.registers, sources.approved).heroines), reviewed = new Set(sources.approved)
+  const wanted = shelf.approved.filter(({ slot }) => (who === 'all' || ten.has(slot.subject)) && mayShow(slot, reviewed))
+  console.log(`  Making ${wanted.length} pictures from the library`)
+  return { ...sources, pictures: await makePictures(game, wanted, library) }
+}
 async function checked(game: Game) {
-  const sources = read(game), problems = await check(sources), { standIn, authored } = await build(sources), c = counts(sources)
+  const sources = await withPictures(game), problems = await check(sources), { standIn, authored } = await build(sources), c = counts(sources)
   const size = (files: ReadonlyMap<string, Uint8Array>) => `${Math.round([...files.values()].reduce((sum, bytes) => sum + bytes.byteLength, 0) / 1024)} KB`
   console.log(`\n${game}: ${standIn.ref.release}, ${sources.standIn.length} pieces, ${size(standIn.files)}${authored ? ` · ${authored.ref.release}, ${c.authored} pieces, ${size(authored.files)}` : ' · nothing in the book is released yet, so everything plays golden'}`)
   console.log(`  ${c.heroines} Heroines in ${c.parties} parties, ${c.foes} foes · romance is open for ${c.approved} of ${c.heroines}${c.approved < c.heroines ? ', and the rest wait for their portrayal’s review' : ''}`)
+  if (c.pictures) console.log(`  ${c.pictures} approved pictures`)
   if (c.unnamed) console.log(`  ${c.unnamed} places Life uses have no name yet, and read as their id`)
   const left = c.golden.filter(({ have, of }) => have < of)
   if (left.length) console.log(`  Golden pieces not written yet: ${left.map(({ kind, have, of }) => `${of - have} ${kind}`).join(' · ')}`)
@@ -48,4 +63,15 @@ if (command === 'build') {
     if (!name) stop('Production is the owner’s yes, for one release they’ve seen on dev: add --release <its name>.')
     told(one, channel, await promote(one, bucket(one, 'dev'), bucket(one, channel), name!))
   }
-} else stop('pnpm pack:build <game|all>, or pnpm pack:release <game> <dev|prod>')
+} else if (command === 'coverage') {
+  if (game !== 'all' && !GAMES.includes(game as Game)) stop(`Which game? ${GAMES.join(', ')} or all`)
+  for (const one of game === 'all' ? GAMES : [game as Game]) {
+    const { registers, approved } = read(one), shelf = await readShelf(one, library), first = firstRelease(registers, approved), { rows, left, held, unnamed } = coverage(one, first, shelf, approved)
+    console.log(`\n${one}: ${first.heroines.length} Heroines and ${first.foes.length} foes in the first release`)
+    console.log('  Slot                 Need   Approved   Stand-in   Held back')
+    for (const { kind, need, approved: done, key } of rows) console.log(`  ${kind.padEnd(18)} ${String(need).padStart(6)} ${String(done).padStart(10)} ${String(need - done - key).padStart(10)} ${String(key).padStart(11)}`)
+    console.log(`  Held back: ${held.length} on a title, an opening, a promise, an ending or a wedding. Nothing is drawn there until it's approved.`)
+    if (unnamed) console.log(`  ${unnamed} published pictures don't say which outfit they are, so none of them is used.`)
+    if (rest.includes('--list')) for (const key of left) console.log(`    ${key}`)
+  }
+} else stop('pnpm pack:build <game|all>, pnpm pack:release <game> <dev|prod>, or pnpm art:coverage <game|all>')

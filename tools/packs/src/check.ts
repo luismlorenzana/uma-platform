@@ -1,11 +1,12 @@
 // What a pack has to hold before it's released: everything resolves, every name belongs to this game, the golden text keeps the
 // voice page's numbers and the lines, and every one of the 200 has a road to play.
-import { ALLIES, ANYONE, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
+import { ALLIES, ANYONE, ART_FRAMES, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
 import { registerProblems, checkRoad, nameOwners, OWNER, SHARED } from '@uma-platform/stand-in-story/tools'
 import { build, type Sources } from './compile.ts'
+import { mayShow, slotOf } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
-export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private'; piece: string; says: string }
+export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture'; piece: string; says: string }
 
 /** What a full road has at least, and what she can play while her portrayal waits for its review. */
 const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship', 'true-love', 'birthday', 'ending'] as const
@@ -23,11 +24,20 @@ function* keys(value: unknown): Generator<string> {
 }
 
 export async function check(sources: Sources, owners = nameOwners()): Promise<Problem[]> {
-  const { game, road, registers, standIn, authored, approved } = sources, found: Problem[] = []
+  const { game, road, registers, standIn, authored, approved, pictures } = sources, found: Problem[] = []
   const add = (rule: Problem['rule'], piece: string, says: string) => { found.push({ rule, piece, says }) }
   for (const says of registerProblems(registers)) add('register', 'the registers', says)
   for (const { piece, at, says } of [...checkPieces(standIn), ...checkPieces(authored, standIn)]) add('reference', piece, `${at} ${says}`)
   for (const { piece, rule, detail } of checkRoad(road, owners).findings) add('golden', piece, `${rule}: ${detail}`)
+
+  const reviewed = new Set(approved), here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)])
+  for (const [key, file] of Object.entries(pictures?.index.files ?? {})) {
+    const slot = slotOf(key), frame = ART_FRAMES[slot.kind]
+    if (!here.has(slot.subject)) add('picture', key, 'is of nobody in this game')
+    else if (!mayShow(slot, reviewed)) add('picture', key, 'is only for after her review')
+    if (Math.abs(file.width / file.height - frame.width / frame.height) > 0.02) add('picture', key, `is ${file.width} × ${file.height}, and its frame is ${frame.width} × ${frame.height}`)
+    if (!file.from) add('picture', key, 'doesn’t say which approved picture it was made from')
+  }
 
   const foreign = Object.entries(owners).filter(([owner]) => owner !== OWNER[game]).flatMap(([, names]) => names), pattern = foreign.length && new RegExp(`(?<![\\p{L}])(?:${foreign.map((name) => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})s?(?![\\p{Ll}])`, 'u')
   const all: Piece[] = [...standIn, ...authored]

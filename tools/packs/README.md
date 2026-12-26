@@ -15,6 +15,9 @@ From the repo root, with the canon and the story pulled (`node tools/canon-viewe
 | `pnpm pack:release <game> dev` | Compiles, checks and releases to `gs://uma-<game>-content/release/dev/`. `--dry-run` sends nothing |
 | `pnpm pack:release <game> prod --release <name>` | Gives production the release `dev` has, file for file. **The owner's yes, each time** |
 
+| `… --pictures first` or `all`, on a build or a `dev` release | With approved art from the library: Parties 1 and 2's, or everybody's. **On the owner's word** |
+| `pnpm art:coverage <game>` or `all` | What the first release shows in approved art, and what's still a stand-in, by kind of slot. `--list` adds each slot, by soul ID |
+
 What's printed is counts and ids. **A finding can quote a word of the story, so keep it on this machine.**
 
 ## What's in a pack
@@ -24,9 +27,9 @@ What's printed is counts and ids. **A finding can quote a word of the story, so 
 | **The registers** | The canon's `registers/` and the calendar in `games/<game>/hub.md`; the book's own registers | The 200 by name with their parties, pairs, waves and ties; the 90 foes; the places; the year |
 | **Golden** | `uma-story/golden/<game>/` ([the pieces](../../packages/stand-in-story/docs/pieces.md)) | One road in five temperaments, lent to whoever has none of her own, and the campaign made out to every party, pair and home |
 | **Authored** | `uma-story/books/<game>/`, accepted text only | Whatever the book has released. It answers before golden does |
-| **Pictures** | The art library | None yet: [#280](https://github.com/luismlorenzana/uma-platform/issues/280) |
+| **Pictures** | The art library's published catalogs, by soul ID | Copies of approved art at a phone's size, each with the hash of the picture it was made from |
 
-The first two are the `stand-in` pack and the third is the `authored` one. A game reads both.
+The first two are the `stand-in` pack, and the other two are the `authored` one. A game reads both.
 
 **Released means a receipt says so.** `books/<game>/book/kit/slices/<id>.json`, with the status `accepted`, names each file and its
 hash. Text with no receipt plays golden. Text that changed after its receipt stops the build.
@@ -45,6 +48,18 @@ Nobody's, until the owner has reviewed her adult portrayal. The canon's `registe
 She has the whole road. Everybody else has her opening, her fights and her party's chapters. This tool only reads the list. No
 session fills it in without the owner's word.
 
+## Pictures
+
+- **Only what the library has published,** from `character-art/<game>/<group>/base-art/board-index.json`, and only a picture that says
+  which outfit it is. One that doesn't is counted and never guessed at.
+- **Only ever made smaller.** Each is checked against its approved hash first, then cropped to her frame from the top of her head,
+  at two sizes: one for a scene and one for a list.
+- **Only what she may be seen in.** Before her review, that's what a friend would see: never nightwear, swimwear, an evening out or
+  a wedding.
+- **They stay.** A release with no `--pictures` keeps the ones the game has, except any she may not be shown in any more.
+- **No stand-in on a title, an opening, a promise, an ending or a wedding.** The engine holds those back until they're approved, and
+  the scene goes on over its place. They're still in the art queue.
+
 ## What's checked
 
 | Rule | What stops a release |
@@ -54,6 +69,7 @@ session fills it in without the owner's word.
 | `name` | Another game's name, by the canon's names register |
 | `golden` | Anything the golden checker finds: the lines, the voice page's numbers, a choice that leads nowhere |
 | `road` | One of the 200 who can't be met or has no road, or a scene that's open before her review |
+| `picture` | A picture of nobody in the game, one she may not be shown in yet, or one that isn't her frame's shape |
 | `private` | A field of a register that no pack may have. The readers take named fields only, and this makes sure |
 
 ## How a release goes

@@ -56,6 +56,13 @@ export interface Art {
   key: string
   /** Read through the signed-in API, so an `<img>` can't open `url` itself. The engine's art component does. */
   signed?: boolean
+  /** The same picture for a list or a small card, so a page of faces doesn't load two hundred full ones. */
+  small?: { url: string; width: number; height: number }
+  /**
+   * Nothing's approved yet for a moment that's never drawn as a stand-in ({@link isKeyArt}). Show what's behind it: the
+   * art component draws nothing.
+   */
+  hold?: true
 }
 
 /** One layer's pictures, by {@link artKey}. Published beside a story pack as its `art` part. */
@@ -66,7 +73,16 @@ export interface ArtIndex {
   release: string
   files: Record<string, ArtFile>
 }
-export interface ArtFile { path: string; sha256: string; bytes: number; width: number; height: number; focus?: readonly [number, number]; sheet?: Sheet; cutout?: true }
+export interface ArtFile {
+  path: string; sha256: string; bytes: number; width: number; height: number; focus?: readonly [number, number]; sheet?: Sheet; cutout?: true
+  small?: { path: string; sha256: string; bytes: number; width: number; height: number }
+  /** The approved picture in the art library this was made from, by its hash. */
+  from?: string
+}
+
+const KEY_MOMENT = /^(?:opening-\d+|true-love|wedding|ending)(?:\/|$)/
+/** The title, her opening, her promise, her ending and any wedding. They're shown in approved art, or not at all. */
+export const isKeyArt = ({ kind, subject, look = '' }: ArtSlot): boolean => /^wedding(?:\/|$)/.test(look) || (kind === 'splash' && (subject === 'title' || KEY_MOMENT.test(look)))
 
 /** A slot as a key: `portrait/<subject>/<look>/<mood>`, with `-` where the slot says nothing. */
 export const artKey = (slot: ArtSlot): string => [slot.kind, slot.subject, slot.look ?? '-', slot.mood ?? '-'].join('/')

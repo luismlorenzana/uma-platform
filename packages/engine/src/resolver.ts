@@ -1,4 +1,4 @@
-import { ART_FRAMES, artKey, BASE_LOOK, type Art, type ArtIndex, type ArtKind, type ArtLayer, type ArtResolver, type ArtSlot } from './art.js'
+import { ART_FRAMES, artKey, BASE_LOOK, isKeyArt, type Art, type ArtIndex, type ArtKind, type ArtLayer, type ArtResolver, type ArtSlot } from './art.js'
 
 const PEOPLE: readonly ArtKind[] = ['portrait', 'expression', 'sprite', 'battle']
 
@@ -38,7 +38,8 @@ export function indexLayer(index: ArtIndex, url: (path: string) => string, signe
     source: index.source,
     find: (key) => {
       const file = Object.hasOwn(index.files, key) ? index.files[key] : undefined
-      return file && { url: url(file.path), width: file.width, height: file.height, ...(file.focus && { focus: file.focus }), ...(file.sheet && { sheet: file.sheet }), ...(file.cutout && { cutout: true }), signed }
+      return file && { url: url(file.path), width: file.width, height: file.height, ...(file.focus && { focus: file.focus }), ...(file.sheet && { sheet: file.sheet }), ...(file.cutout && { cutout: true }),
+        ...(file.small && { small: { url: url(file.small.path), width: file.small.width, height: file.small.height } }), signed }
     },
   }
 }
@@ -77,14 +78,24 @@ export function artResolver(layers: readonly ArtLayer[], { restrictsCourtship }:
   const known = new Map<string, Art>()
   const look = (asked: ArtSlot): Art => {
     const slot = HER_PICTURES.includes(asked.kind) && restrictsCourtship?.(asked.subject) ? friendSlot(asked) : asked
-    for (const layer of order) for (const near of nearest(slot)) {
+    const key = isKeyArt(slot)
+    for (const layer of order) {
+      // No stand-in is drawn for a moment that matters most. She's shown as she is every day, and a full picture waits.
+      if (key && layer.source === 'stand-in' && slot.kind === 'splash') continue
+      const found = first(layer, nearest(key && layer.source === 'stand-in' ? { ...slot, look: BASE_LOOK } : slot))
+      if (found) return found
+    }
+    return { ...placeholder(slot), ...(key && slot.kind === 'splash' && { hold: true as const }) }
+  }
+  const first = (layer: ArtLayer, tries: readonly ArtSlot[]): Art | undefined => {
+    for (const near of tries) {
       const key = artKey(near)
       try {
         const found = layer.find(key, near)
         if (found) return { ...found, source: layer.source, key }
       } catch { /* A layer that fails has nothing for this slot. */ }
     }
-    return placeholder(slot)
+    return undefined
   }
   return {
     resolve: (slot) => {
