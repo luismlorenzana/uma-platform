@@ -39,7 +39,7 @@ export interface PlayOptions {
   dist: string
   /** A folder of packs, as `content/packs` is. Without one the game plays its invented scene. */
   packs?: string | undefined
-  /** Plays the fight that's open: to win, or so badly that it's lost. */
+  /** Plays the fight that's open, to its end and out of it: to win, or so badly that it's lost. */
   fight?: Fight
   /** Goes to the first fight from the day, when no scene opens it. */
   toFight?: (page: PlayPage) => Promise<void>
@@ -47,6 +47,8 @@ export interface PlayOptions {
   more?: (page: PlayPage) => Promise<void>
   /** A bar that can't be met yet, and the packet that will: `{ fight: 'uma-farm#278' }`. Once it's met, it can't stay here. */
   notYet?: Partial<Record<BarId, string>>
+  /** `'minutes'` stops once the promises are kept or missed. Nothing's closed, and there's no second game. */
+  only?: 'minutes' | undefined
   /** Writes `run.json` and a picture of each screen here, for the atlas. */
   record?: string | undefined
   /** Told every press and its minute, to see where the time goes. */
@@ -130,7 +132,7 @@ const FIND = ['.ul-turn', '.ue-earned', '.ul-tier', '.ul-done', '.ul-door', '.ul
 /** The way on through Life's days, the first of these that's there: whatever is open is finished before the day goes on. */
 const ONWARD = ['.ul-turn', '.ue-earned', '.ul-tier', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-evening .ul-main', '.ul-ticket', '.ul-main', '.ul-visit button:not(.ul-back)', '.ul-booths button', '.ue-root button:not(.ul-back, .ue-menu-button, .ul-quiet)']
 
-export async function checkPlaythrough({ dist, packs, fight, toFight, more, notYet = {}, record, tell, chrome }: PlayOptions): Promise<Played> {
+export async function checkPlaythrough({ dist, packs, fight, toFight, more, notYet = {}, only, record, tell, chrome }: PlayOptions): Promise<Played> {
   const game = await openGame({ dist, packs, chrome }), { page: raw } = game, began = new Date()
   const faults: string[] = [], routes = new Map<string, PlayedRoute>(), met = new Map<BarId, number>(), read = new Set<string>()
   let seconds = 0, words = 0, last = Date.now(), counting = true, thinking = false
@@ -147,6 +149,8 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   }
   const minutes = () => Math.round((seconds / 60) * 10) / 10
   const bar = (id: BarId) => { if (!met.has(id)) met.set(id, minutes()) }
+  /** You've met: the card that says so has been and gone. */
+  let together = false
   const press = async (what: string, find: string) => {
     let there: { x: number; y: number } | null = null
     for (const from = Date.now(); !there; await sleep(40)) {
@@ -206,7 +210,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
         // The line after the answer: the choice did something.
         if (asked && face && place) { await live(0); bar('scene') }
         if (await raw.has('.ue-tap')) { await page.touch('.ue-tap'); continue }
-      } else if (await raw.has('.ue-earned, .ul-tier')) { await page.touch('.ue-earned, .ul-tier'); continue } else if (!await raw.has('.ue-wait')) return true
+      } else if (await raw.has('.ue-earned, .ul-tier')) { await page.touch('.ue-earned, .ul-tier'); together = true; continue } else if (!await raw.has('.ue-wait')) return true
       await sleep(120)
     }
     throw new Error('Her first scene never ended')
@@ -229,19 +233,17 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     for (let j = 0; j < 30 && next === '.ul-turn' && await raw.has('.ul-turn'); j++) await sleep(80)
     return true
   }
-  /**
-   * Her page opens by itself the first time you meet, which is how anybody learns there is one. That's at the end of a short first
-   * scene, or out in the first days once her own two chapters are over: whoever the day points at is the one to go and find.
-   */
-  const meet = async () => {
+  /** Goes on through the first days, to whoever they point at, until something's true. Three days is long enough to wait for anybody. */
+  const goOn = async (there: () => Promise<boolean>) => {
     for (let i = 0; i < 240; i++) {
-      if (await raw.has('.ul-page h1')) return raw.eval<string>(`document.querySelector('.ul-page h1').textContent.trim()`)
+      if (await there()) return true
       if (await raw.has('.ue-scene')) { await scene('well'); continue }
-      if (await day() > 3) break
+      if (await day() > 3) return false
       await onward(FIND)
     }
-    return undefined
+    return false
   }
+  const herPage = () => raw.has('.ul-page h1')
   /**
    * Back on the day, and whatever it has with her: a line that names her, or the day's own way on when she's already coming along. Once
    * she's been seen today, it's the evening that's left, and her page is where that's asked.
@@ -296,12 +298,20 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     await start('Rook'); page.did('title')
     await page.at('scene')
     await scene('well'); page.did('scene')
-    const her = await meet()
-    if (her) {
+    // Her page opens by itself the moment you know anybody, which is how you learn there is one.
+    const known = await goOn(herPage)
+    let her: string | undefined
+    if (known) {
+      her = await raw.eval<string>(`document.querySelector('.ul-page h1').textContent.trim()`)
       await page.at('her', await raw.eval<string>('location.pathname')); await live(0); bar('her')
       await page.touch('.ul-tabs button:nth-child(2)'); page.did('her')
       await page.tap(/^Close$/)
-    } else faults.push('nobody could be met in the first three days')
+    }
+    // Her own chapters come before the two of you meet. She's the one to go and find.
+    if (!await goOn(async () => together && !await raw.has('.ue-scene, .ue-earned, .ul-tier, .ue-wait'))) { her = undefined; faults.push('nobody could be met in the first three days') }
+    // Now her page has something for the two of you, so it opens once more.
+    if (her && !await herPage()) await sleep(700)
+    if (await herPage()) await page.tap(/^Close$/)
 
     await raw.go('/home'); await raw.until('.ue-menu-button')
     await page.at('day', '/home')
@@ -331,7 +341,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     }
 
     // Now the rest, with nobody counting: each place in the menu opens and does what it's for.
-    await uncounted(async () => {
+    if (only !== 'minutes') await uncounted(async () => {
       if (places.includes('Everyone')) {
         await raw.go('/menu'); await page.tap('Everyone'); await raw.until('.ul-book'); await page.at('album', '/life/book')
         page.count('album', await raw.eval<number>(`(document.querySelector('.ul-find')?.innerText.match(/\\d+/g) ?? []).reduce((sum, n) => sum + Number(n), 0)`))
