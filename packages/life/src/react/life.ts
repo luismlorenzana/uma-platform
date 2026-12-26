@@ -1,4 +1,4 @@
-import { bondOf, DATE_KINDS, DAY_MOODS, isCourtshipRestricted, hasTier, life as lifeModule, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
+import { bondOf, DATE_KINDS, DAY_MOODS, isCourtshipRestricted, hasTier, life as lifeModule, plainName, STEPS, STORY_DAYS, TIERS_BY_STEP, type CastEntry, type DateOffer, type DayMood, type LifeCommand, type LifeState, type RoadStep } from '../index.js'
 import { requiresCourtship, type HeroineId, type Library, type PieceId, type PieceKinds, type StoryState } from '@luismlorenzana/uma-engine'
 import { heroinesOf, useGame } from '@luismlorenzana/uma-engine/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -26,6 +26,8 @@ export function useLife() {
   const friends = useMemo(() => [asFriends(words), asFriends(air, true)] as const, [words, air])
   /** What's said to her: down the line, and only ever as a friend when that's what she is. */
   const wordsFor = useCallback((id: HeroineId | undefined) => (id && isCourtshipRestricted(state?.cast ?? {}, id) ? friends[away(id) ? 1 : 0] : away(id) ? air : words), [away, air, words, friends, state])
+  /** What a place is called. The pack says. */
+  const placeName = useCallback((id: string | undefined) => (id ? running.place(id)?.name ?? plainName(id) : ''), [running.place]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   const name = useCallback((id: HeroineId | undefined) => { const p = id ? running.person(id) : undefined; return p?.short ?? p?.name ?? 'Someone' }, [running.person]) // eslint-disable-line react-hooks/exhaustive-deps -- the lookup never changes
   /** Her own tells once her part is open, and the street's news. The book's lines until then, and whenever a pack has none. */
   const [tells, setTells] = useState<Tells>({}), [papers, setPapers] = useState<readonly Paper[]>()
@@ -60,7 +62,7 @@ export function useLife() {
       if (JSON.stringify(was) !== JSON.stringify(now)) act({ type: 'life/know', heroine: id, entry })
     }, () => asked.current.delete(id))
   }, [running.library, act])
-  return { ...running, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, act, play, trouble, say }
+  return { ...running, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, placeName, act, play, trouble, say }
 }
 export type Life = ReturnType<typeof useLife>
 

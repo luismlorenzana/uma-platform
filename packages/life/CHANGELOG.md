@@ -1,5 +1,13 @@
 # @luismlorenzana/uma-life
 
+## 3.0.0
+
+### Major Changes
+
+- Names come from the pack. `place/<id>` says what a place is called, and `calendar/year` what the seasons, days and festivals are, and when. Until a pack says, a place reads as its id and the calendar in plain words. Festivals are on the canon's days.
+
+  **To move:** `CALENDARS[game]` is `calendarOf(game)`, `PORTS` is the calendar's `ports`, and `Spot` and `Area` have no `name`: ask `useLife().placeName(id)`. A game that mounts `lifeExtension` changes nothing. Needs uma-engine 1.4.
+
 ## 2.2.0
 
 ### Minor Changes

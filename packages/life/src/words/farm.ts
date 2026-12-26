@@ -85,7 +85,7 @@ export const farm: Words = {
     ['{a} has borrowed {b}’s ladder.', '{b} would like her ladder back.', 'It was never {b}’s ladder, says {a}.', 'There are now two ladders. Nobody’s speaking of it.'],
     ['{a} has entered the pie contest. {b} is worried.', '{a} is practising. {b} has moved her bed.', '{b} has eaten nine pies, out of love.', '{a} came fourth. {b} says it was a fix.'],
     ['{a} bet {b} she couldn’t whistle.', '{b} can’t whistle.', '{b} has been heard practising in the bath.', '{b} can whistle. {a} is sorry she asked.'],
-    ['{b} has cut her own fringe.', '{a} says it’s lovely. {a} said it from a distance.', '{a} has cut hers to match.', 'Half of Rookhaven’s asked for the same.'],
+    ['{b} has cut her own fringe.', '{a} says it’s lovely. {a} said it from a distance.', '{a} has cut hers to match.', 'Half the street’s asked for the same.'],
     ['{a} has found a cat.', '{b} says it’s her cat.', 'It’s the tram company’s cat.', 'The cat has chosen {b}. {a} visits.'],
     ['{a} and {b} aren’t speaking. It’s about soup.', 'It’s still about soup.', '{a} has left a pan on {b}’s step.', 'They’re speaking. They’re speaking about soup.'],
     ['{b} is learning the trombone.', '{a} has bought {b} a book. It’s about gardening.', 'There’s a petition. {a} started it.', '{b} played at the tram stop. {a} cried.'],

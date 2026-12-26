@@ -1,0 +1,24 @@
+{
+  "name": "@uma-platform/packs",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Compiles, checks and releases the content pack each game plays, from the registers, the books' accepted text and the golden stories. Never published.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "pack": "node src/cli.ts",
+    "lint": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@luismlorenzana/uma-engine": "workspace:*",
+    "@luismlorenzana/uma-life": "workspace:*",
+    "@types/node": "^22.20.5",
+    "@uma-platform/stand-in-story": "workspace:*",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.7"
+  }
+}

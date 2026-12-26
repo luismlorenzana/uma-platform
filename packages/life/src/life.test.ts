@@ -1,7 +1,7 @@
 import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import {
-  bondOf, bondView, birthdayOf, CALENDARS, DATE_KINDS, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
+  bondOf, bondView, birthdayOf, calendarOf, calendarProblems, DATE_KINDS, keepCalendar, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
   raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState, viewOf,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
@@ -41,12 +41,24 @@ describe('the calendar', () => {
       expect(dateOf(g, 1)).toMatchObject({ year: 1, season: 0, day: 1, week: 1, weekday: 0 })
       expect(dateOf(g, 120)).toMatchObject({ year: 1, season: 3, day: 30 })
       expect(dateOf(g, 121)).toMatchObject({ year: 2, season: 0, day: 1 })
-      expect(CALENDARS[g].festivals.map((f) => f.season)).toEqual([0, 1, 2, 3])
+      expect(calendarOf(g).festivals.map((f) => f.season)).toEqual([0, 1, 2, 3])
       expect(nextFestival(g, 119).inDays).toBeGreaterThanOrEqual(0)
     }
     expect(dateOf('quest', 44)).toMatchObject({ season: 1, day: 14, week: 8, weekday: 1 })
     expect(festivalOn('quest', 45)?.id).toBe('tourney-of-five')
     expect(() => dateOf('farm', 0)).toThrow(RangeError)
+  })
+  it('is called what the pack calls it, on the pack’s days, and never takes one that would move a save', () => {
+    const plain = calendarOf('quest'), named = { ...plain, seasons: ['Bud', 'Leaf', 'Seed', 'Frost'] as const, festivals: [{ id: 'cheese-day', name: 'Cheese Day', season: 1, day: 3 }] }
+    keepCalendar('quest', named)
+    expect(festivalOn('quest', 33)?.name).toBe('Cheese Day')
+    expect(festivalOn('quest', 45)).toBeUndefined()
+    const short = { ...named, weekdays: ['One', 'Two'] }
+    expect(calendarProblems('quest', short)).toEqual(['needs 6 days in a week'])
+    keepCalendar('quest', short)
+    expect(calendarOf('quest')).toBe(plain)
+    expect(calendarProblems('quest', { ...named, festivals: [{ ...named.festivals[0]!, day: 31 }] })).toEqual(['has a festival on no day'])
+    expect(GAMES.flatMap((g) => calendarProblems(g, calendarOf(g)))).toEqual([])
   })
   it('turns through two parts and an evening, then it is morning', () => {
     let state = at()
@@ -116,7 +128,7 @@ describe('everyone’s day', () => {
   it('keeps birthdays off festivals, and the same in every save', () => {
     for (const g of GAMES) for (const id of Object.keys(cast)) {
       const b = birthdayOf(g, id)
-      expect(CALENDARS[g].festivals.some((f) => f.season === b.season && f.day === b.day)).toBe(false)
+      expect(calendarOf(g).festivals.some((f) => f.season === b.season && f.day === b.day)).toBe(false)
     }
   })
   it('has something going on between two different women every day', () => {
@@ -393,7 +405,7 @@ describe('her road', () => {
     expect(go(hers({ aboard: true }), { type: 'life/give', gift, to: 'actor-0' }, 'cyberpunk').keepsakes).toHaveLength(1)
     for (let day = 1; day < 60; day++) expect(go({ ...hers({}), day, part: 'evening' }, { type: 'life/evening', as: 'out', with: ['actor-0'] }, 'cyberpunk').last!.found).toBeUndefined()
   })
-  it('brings two strangers a day at most, and to wherever you are by Highbell in Uma Quest', () => {
+  it('brings two strangers a day at most, and to wherever you are by the afternoon in Uma Quest', () => {
     let state = at({ day: 4, bonds: { 'actor-0': bond({ together: 1 }) } }, 'cyberpunk'), met = 0
     for (let n = 0; n < 4; n++) { const face = newFace(state, 'cyberpunk'); if (!face) break; state = { ...state, visited: [...state.visited, face.heroine], bonds: { ...state.bonds, [face.heroine]: bond() } }; met++ }
     expect(met).toBe(2)

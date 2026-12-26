@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useRef, useState, type PointerEvent } from 'react'
-import { birthdayOf, bondOf, CALENDARS, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextFestival, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
+import { birthdayOf, bondOf, calendarOf, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextFestival, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
 import type { Weather } from '../world.js'
 import { Face } from './bits.js'
 import type { Life } from './life.js'
@@ -11,7 +11,7 @@ const SKIES: Record<Weather, string> = { fair: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0
 /** The week on the kitchen wall. Drop a face on a day to plan it: never a form. */
 export function Calendar({ it }: { it: Life }) {
   const { game, name, act, go, trouble, words } = it, state = it.state!, moment = useMoments(), sky = skyOf(state, game)
-  const { weekdays, seasons } = CALENDARS[game], ahead = TUNINGS[game].bookAhead
+  const { weekdays, seasons } = calendarOf(game), ahead = TUNINGS[game].bookAhead
   const [held, setHeld] = useState<HeroineId>(), [over, setOver] = useState<number>(), [ghost, setGhost] = useState<{ x: number; y: number }>(), [whole, setWhole] = useState(false)
   const box = useRef<HTMLDivElement>(null), moved = useRef(false)
   const people = Object.keys(state.bonds).filter((id) => bondOf(state, id).tier && state.cast[id]).sort((a, b) => bondOf(state, b).steps - bondOf(state, a).steps || (a < b ? -1 : 1))
@@ -43,7 +43,7 @@ export function Calendar({ it }: { it: Life }) {
             <span className="ul-date">{!whole && weekdays[d.weekday]!.slice(0, 3)}<b>{d.day}</b>{!whole && near < 3 && <svg viewBox="0 0 24 24" data-of={weatherOn(sky, day)}><path d={SKIES[weatherOn(sky, day)]} /></svg>}</span>
             <span className="ul-slot" data-pinned={(booked && true) || undefined}>{booked ? <Face id={booked.heroine} size={whole ? 1.7 : 2.9} lit={booked.as === 'date'} /> : cake ? <span className="ul-cake"><Face id={cake} size={whole ? 1.5 : 2.7} faint /></span> : likely && !whole ? <Face id={likely} size={2.7} faint /> : null}</span>
             {crew && !whole && <span className="ul-off" aria-hidden>{people.filter((id) => bondOf(state, id).aboard && isOff(sky, id, day)).slice(0, 3).map((id) => <Face key={id} id={id} size={1.35} />)}</span>}
-            {!whole && <small>{party ? party.name : booked ? { date: words.evening.herTurn && 'A date', out: 'An evening out', supper: 'Supper' }[booked.as] : cake ? `${name(cake)}’s birthday` : likely ? `${name(likely)}, probably` : d.weekday === CALENDARS[game].rest ? 'Nobody works' : ''}</small>}
+            {!whole && <small>{party ? party.name : booked ? { date: words.evening.herTurn && 'A date', out: 'An evening out', supper: 'Supper' }[booked.as] : cake ? `${name(cake)}’s birthday` : likely ? `${name(likely)}, probably` : d.weekday === calendarOf(game).rest ? 'Nobody works' : ''}</small>}
             {whole && party && <i className="ul-flag" title={party.name} />}
           </button>
         )

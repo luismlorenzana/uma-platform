@@ -60,12 +60,16 @@ Each game has two packs, one per layer. A pack is a manifest (`Pack`) and its pa
 |---|---|
 | `person`, `place`, `foe` | Every name in the game: people, places, foes |
 | `heroine/<id>` | Her whole road |
-| `party/<n>` | A party's pieces |
+| `party/<n>`, `pair/<n>`, `home/<id>` | A party's pieces, a pair's and a home's |
 | `art`, `sound` | This layer's index of pictures (`ArtIndex`) and of sounds (`SoundIndex`), not pieces |
 
 **A road anyone can borrow.** A stand-in pack can hold one road, `heroine/anyone/<piece>`. Any Heroine without a piece of her own
-gets it, made out to her: her id in the cast, the questions, the facts and the pictures. Hers takes over piece by piece. Everyone
-with a `person/<id>` piece and a `party` can then be met.
+gets it, made out to her: her id in the cast, the questions, the facts and the pictures, and her own four where it says `ally1` to
+`ally4`. `heroine/anyone-<temper>/<piece>` is the same piece in another temperament, for whoever has it. Hers takes over piece by
+piece. Everyone with a `person/<id>` piece and a `party` can then be met.
+
+**Romance is closed until it's opened.** `eligibility/stand-in` lists whose adult portrayal the owner has reviewed. Anybody else
+borrows only what it calls shared: her opening, and her lines in a fight.
 
 | Kind | Shape | Ids |
 |---|---|---|
@@ -73,7 +77,10 @@ with a `person/<id>` piece and a `party` can then be met.
 | `line` | `Line`: one line in her voice | `heroine/<id>/perk/<friend, trusted, dating or true-love>` (`perkPiece` builds it) |
 | `person`, `place`, `foe` | `Person`, `Place`, `Foe` | `person/<id>`, `place/<id>`, `foe/<slot>` |
 | `date` | `DateCard`: what the calendar offers. A card, never a scene | `heroine/<id>/date/<n>` |
-| `eligibility` | `CourtshipEligibility`: Shared-scene metadata | `eligibility/stand-in` |
+| `eligibility` | `CourtshipEligibility`: whose portrayals have been reviewed, and what anybody may borrow | `eligibility/stand-in` |
+| `party` | `Party`: its five, the one who leads first, its pair and its sister, its wave, its home and its foe | `party/<n>` |
+| `chapter` | `Chapter`: its steps, what has to be done first, its five, its foes and its journal line | `party/<n>/<chapter>` and the like |
+| `calendar` | uma-life's `Calendar`: what the seasons, days and festivals are called, and the festivals' days | `calendar/year` |
 
 Need another kind? Declare it, and it's checked and typed like the rest:
 
@@ -301,9 +308,13 @@ The same routes in all three games, signed in, from each game's own private buck
 
 The engine asks for these from 1.0.0, and uma-server answers them from 1.0.0 ([how](../../packages/server/README.md#game)). A
 release is `release/<channel>/` in the game's content bucket, and a save is one object an account in its save bucket. The
-channels are `dev` and `prod`, each with its own saves. Locally, `writePack`
-puts a pack in the game's git-ignored `content/packs/`, and the game plays it on the next reload. With no stand-in published, a
-game plays a small invented scene.
+channels are `dev` and `prod`, each with its own saves. `pnpm pack:release <game> dev` compiles, checks and releases a pack
+([how](../../tools/packs/README.md)). Locally, `pnpm pack:build <game> --out <the game>/content/packs` puts one in the game's
+git-ignored folder, and the game plays it from its second reload. With no stand-in published, a game plays a small invented scene.
+
+A device plays the packs it kept last time. The newest story comes down in the background, all of its words, and plays from the
+next launch, so it's there with no signal too. A build can say which packs it was made with (`GameConfig.packs`), for a new
+device to open on.
 
 ## What the player sees when two saves differ
 
@@ -318,6 +329,7 @@ uma-platform/packages/engine          ids, packs, scenes, saves, the art resolve
 uma-platform/packages/life            calendar, bonds, dates, bar, perks, her page
 uma-platform/packages/stand-in-story  the golden packs' format, checker and compiler; the roads: uma-story/golden/ (private)
 uma-platform/packages/stand-in-art    the stand-in pictures' generator
+uma-platform/tools/packs              compiles, checks and releases each game's pack
 uma-platform/templates/game           what a game's repo starts from (templates/game/apply.mjs)
 <game>/packages/rules                 the game's own rules: its battle (@<game>/rules/battle), and its week's flavour
 <game>/apps/web                       the game: its look, its words, its places and its battle's screens

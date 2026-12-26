@@ -1,7 +1,7 @@
 import type { ArtIndex } from './art.js'
-import { ANYONE, isGame, isId, isPieceId, personPiece, placePiece, SOURCES, type CastId, type Game, type HeroineId, type PieceId, type PlaceId, type Source } from './ids.js'
+import { ALLIES, ANYONE, anyoneIn, isAnyone, isGame, isId, foePiece, isPieceId, partyPiece, personPiece, placePiece, SOURCES, type CastId, type Game, type HeroineId, type PieceId, type PlaceId, type Source } from './ids.js'
 import { partOf, type Pack, type PackRef, type PartFile, type Piece, type PieceKind } from './pack.js'
-import { checkScene, type Problem } from './read.js'
+import { checkScene, lentTokens, type Problem } from './read.js'
 import { unknownTokens } from './player.js'
 import { canBorrow, COURTSHIP_ELIGIBILITY, requiresCourtship, type CourtshipEligibility, type Person, type Place } from './scene.js'
 import type { SoundIndex } from './sound.js'
@@ -114,18 +114,27 @@ export async function openLayer(ref: PackRef, read: ReadFile, game: Game): Promi
 /** Where a piece names whose road it is. Only these change hands; a line that happens to say "anyone" doesn't. */
 const WHOSE = new Set(['say', 'move', 'subject', 'when', 'earn', 'cast'])
 
-/** The borrowed road, made out to her: the same words, with her id wherever it named nobody's. */
-export function lend(piece: Piece, to: HeroineId): Piece {
-  const mine = (text: string) => (text === ANYONE ? to
-    : text.startsWith(`heroine/${ANYONE}/`) ? `heroine/${to}/${text.slice(9 + ANYONE.length)}`
-      : text.startsWith(`fact/${ANYONE}.`) ? `fact/${to}.${text.slice(6 + ANYONE.length)}` : text)
+/** One of her other four: who says a line, and what `{ally1}` reads as. */
+export interface Ally { id: CastId; name: string }
+interface Hers { temper?: string; allies: Ally[] }
+
+/**
+ * The borrowed road, made out to her: the same words, with her id wherever it named nobody's, and her own four where it
+ * named the other four.
+ */
+export function lend(piece: Piece, to: HeroineId, allies: readonly Ally[] = []): Piece {
+  const other = (text: string) => allies[(ALLIES as readonly string[]).indexOf(text)]
+  const named = (text: string) => (allies.length ? text.replace(/\{(ally[1-4])\}/g, (raw, token: string) => other(token)?.name ?? raw) : text)
+  const mine = (text: string) => (text === ANYONE ? to : other(text)?.id
+    ?? (text.startsWith(`heroine/${ANYONE}/`) ? `heroine/${to}/${text.slice(9 + ANYONE.length)}`
+      : text.startsWith(`fact/${ANYONE}.`) ? `fact/${to}.${text.slice(6 + ANYONE.length)}` : text))
   const walk = (value: unknown, whose: boolean): unknown => {
-    if (typeof value === 'string') return whose ? mine(value) : value
+    if (typeof value === 'string') return whose ? mine(value) : named(value)
     if (Array.isArray(value)) return value.map((v) => walk(v, whose))
     if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, walk(v, WHOSE.has(k))]))
     return value
   }
-  return { ...piece, id: mine(piece.id), heroine: to, data: walk(piece.data, false) as Piece['data'] }
+  return { ...piece, id: `heroine/${to}/${piece.id.split('/').slice(2).join('/')}`, heroine: to, data: walk(piece.data, false) as Piece['data'] }
 }
 
 /** The content a game plays on: her authored piece, else her stand-in, else the road anyone can borrow. */
@@ -147,7 +156,7 @@ export interface Library {
 
 export function openLibrary(standIn: Layer | undefined, authored: Layer | undefined): Library {
   const layers = [authored, standIn].filter((l): l is Layer => !!l)
-  const split = (id: PieceId) => { const [kind, who, ...rest] = id.split('/'); return kind === 'heroine' && who && who !== ANYONE ? { who, name: rest.join('/') } : undefined }
+  const split = (id: PieceId) => { const [kind, who, ...rest] = id.split('/'); return kind === 'heroine' && who && !isAnyone(who) ? { who, name: rest.join('/') } : undefined }
   const lends = !!standIn && Object.hasOwn(standIn.pack.parts, `heroine/${ANYONE}`)
 
   async function readEligibility(): Promise<CourtshipEligibility | undefined> {
@@ -177,18 +186,36 @@ export function openLibrary(standIn: Layer | undefined, authored: Layer | undefi
     const her = split(id)
     const policy = her && lends && await eligibility()
     if (!her || !policy || !canBorrow(policy, her.who, her.name)) return undefined
-    const piece = await standIn!.find(`heroine/${ANYONE}/${her.name}`)
-    return piece && lend(piece, her.who)
+    const { temper, allies } = await hers(her.who)
+    const piece = (temper ? await standIn!.find(`heroine/${anyoneIn(temper)}/${her.name}`) : undefined) ?? await standIn!.find(`heroine/${ANYONE}/${her.name}`)
+    return piece && lend(piece, her.who, allies)
+  }
+  /** Her temperament, and her other four in her party's order. Without a party, the pack's own four. */
+  const asked = new Map<HeroineId, Promise<Hers>>()
+  function hers(who: HeroineId): Promise<Hers> {
+    const before = asked.get(who)
+    if (before) return before
+    const reading = (async (): Promise<Hers> => {
+      const person = (await find(personPiece(who), 'person'))?.data
+      const party = person?.party === undefined ? undefined : (await find(partyPiece(person.party), 'party'))?.data
+      const four = party ? party.members.filter((id) => id !== who).slice(0, ALLIES.length) : ALLIES
+      const allies = await Promise.all(four.map(async (id) => { const found = (await find(personPiece(id), 'person'))?.data; return found && { id, name: found.short ?? found.name } }))
+      return { ...(person?.temper && { temper: person.temper }), allies: allies.filter((ally) => !!ally) }
+    })()
+    reading.catch(() => asked.delete(who))
+    asked.set(who, reading)
+    return reading
   }
   const sources = (id: PieceId) => [...layers.map((l) => () => l.find(id)), () => borrowed(id)]
 
-  const find = async <K extends PieceKind>(id: PieceId, kind: K) => {
+  const find = async <K extends PieceKind>(id: PieceId, kind: K): Promise<Piece<K> | undefined> => {
     if (await restricted(id)) return undefined
     let trouble: unknown
     for (const look of sources(id)) {
       try {
         const piece = await look()
-        if (piece?.kind === kind) return piece as Piece<K>
+        // The road as nobody's, which a pack with no names in it is read as.
+        if (piece?.kind === kind) return (id.startsWith(`heroine/${ANYONE}/`) ? lend(piece, ANYONE, (await hers(ANYONE)).allies) : piece) as Piece<K>
       } catch (error) { trouble ??= error } // An authored part that won't open still leaves her stand-in.
     }
     if (trouble) throw trouble
@@ -250,11 +277,23 @@ export function checkPieces(pieces: readonly Piece[], others: readonly Piece[] =
   for (const piece of pieces) {
     if (!isPieceId(piece.id)) found.push({ piece: String(piece.id), at: 'id', says: 'is not a piece id' })
     if (piece.kind === 'scene') found.push(...checkScene(piece.id, (piece as Piece<'scene'>).data, known))
-    if (piece.kind === 'line') for (const token of unknownTokens((piece as Piece<'line'>).data.line ?? '')) found.push({ piece: piece.id, at: 'line', says: `nothing fills {${token}}` })
+    if (piece.kind === 'line') for (const token of unknownTokens((piece as Piece<'line'>).data.line ?? '', lentTokens(piece.id))) found.push({ piece: piece.id, at: 'line', says: `nothing fills {${token}}` })
     if ((piece.kind === 'person' || piece.kind === 'place') && !(piece as Piece<'person'>).data.name?.trim()) found.push({ piece: piece.id, at: 'name', says: 'is missing' })
+    if (piece.kind === 'party') for (const id of (piece as Piece<'party'>).data.members) if (!known.cast(id)) found.push({ piece: piece.id, at: 'members', says: `nobody is called "${id}"` })
+    if (piece.kind === 'chapter') {
+      const { steps, after, cast, foes } = (piece as Piece<'chapter'>).data, bad = (at: string, says: string) => found.push({ piece: piece.id, at, says })
+      if (!steps.length) bad('steps', 'is empty')
+      steps.forEach(({ scene }, i) => { if (all.get(scene)?.kind !== 'scene') bad(`steps[${i}]`, `no scene is called "${scene}"`) })
+      for (const id of cast) if (!known.cast(id)) bad('cast', `nobody is called "${id}"`)
+      for (const slot of foes) if (!all.has(foePiece(slot))) bad('foes', `no foe is called "${slot}"`)
+      // Her road may be borrowed, so what it's waiting for there is asked of the library and not of the list.
+      for (const id of after) if (!id.startsWith('heroine/') && !all.has(id)) bad('after', `nothing is called "${id}", so it would never open`)
+    }
   }
   return found
 }
+
+const GROUPS = new Set(['heroine', 'party', 'pair', 'home'])
 
 /** Packs pieces into the files a game serves. The same input always gives the same bytes. */
 export async function buildPack(input: { game: Game; source: Source; release: string; previous?: PackRef; pieces: readonly Piece[]; art?: ArtIndex; sound?: SoundIndex }): Promise<{ ref: PackRef; files: Map<string, Uint8Array> }> {
@@ -272,7 +311,8 @@ export async function buildPack(input: { game: Game; source: Source; release: st
   for (const piece of [...input.pieces].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))) {
     if (piece.source !== input.source) throw new Error(`${piece.id} is ${piece.source}, and this pack is ${input.source}`)
     const [first, second] = piece.id.split('/')
-    const name = (first === 'heroine' || first === 'party') && second ? `${first}/${second}` : first!
+    // Whoever has pieces of their own has a part of their own, so nobody else's is read with it.
+    const name = GROUPS.has(first!) && second ? `${first}/${second}` : first!
     groups.set(name, [...(groups.get(name) ?? []), piece])
   }
   for (const name of INDEXES) if (groups.has(name)) throw new Error(`"${name}" is an index of files, not a piece`)

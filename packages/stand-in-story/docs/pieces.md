@@ -23,7 +23,10 @@
 | `campaign/*.road` | The chapters and the chats |
 | `world/*.road` | Foes' lines, and what the towns, the tellers and the briefs say |
 
-The last three folders are new. A folder that isn't there yet means nothing in it is written, and that's fine.
+Beside the three games, `uma-story/golden/tempers.json` says who has which temperament, once for all three:
+`{ "<soul id>": "gentle", … }`. Whoever isn't in it is `bold`.
+
+The last three folders and `tempers.json` are new. One that isn't there yet means nothing in it is written, and that's fine.
 
 ## Her road
 
@@ -58,7 +61,7 @@ lines (`battle/first-…`, and Cyberpunk's `battle/break`, `battle/kneel`, `batt
 ### Temperaments
 
 Five ways of saying the same thing: `bold`, `cool`, `gentle`, `grand` and `sly`. The road is written in `bold`, and a file in
-`voices/` holds another one's version of a piece, under the same id. Which one is hers comes with her in the registers, and
+`voices/` holds another one's version of a piece, under the same id. Which one is hers is in `tempers.json`, and
 is never a list in the code.
 
 - **Where it shows most, and what's counted:** the scenes that earn a tier, her ending, her seven invitations, her perk lines

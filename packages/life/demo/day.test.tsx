@@ -11,7 +11,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension } from '../src/react/index.js'
-import { DAY_MOODS } from '../src/index.js'
+import { calendarOf, DAY_MOODS } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces } from './pack.js'
 
@@ -121,11 +121,11 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   await tap(/^Answer$/); await read()
   expect(shown('.ul-page')).toContain('She leaves the channel open')
   await tap(/Same time tomorrow/); await tap(/Back to the evening/); await tap(/Till tomorrow/)
-  for (let i = 0; i < 100 && !/Keel 2/.test(shown('.ul-ribbon')); i++) await nap(30)
+  for (let i = 0; i < 100 && !/First season 2/.test(shown('.ul-ribbon')); i++) await nap(30)
   expect(shown('.ul-today')).toContain('you promised Runa')
   expect(document.querySelectorAll('.ul-room[data-lit]')).toHaveLength(1)
 
-  await tap(/^Runa, The night channel/); await tap(/^Eat with her/)
+  await tap(/^Runa, Channel/); await tap(/^Eat with her/)
   expect(shown('.ul-after')).toContain('It seats forty')
   await tap(/^MoraleThere|Go on/); await read()
 
@@ -139,17 +139,21 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
 it('takes Uma Quest down the road with company, on the story’s own tells, news and evenings out', { timeout: 30_000 }, async () => {
   await start('quest', 'bryn', forAnyone({
     ...Object.fromEntries(DAY_MOODS.map((mood) => [`heroine/anyone/tell/${mood}`, ['tell', { see: ['She’s told a horse it’s lovely.', 'She’s told a horse it’s lovely.'], why: 'A coin.', told: 'Come here.' }]])),
+    // What this pack calls the day, the year and one of its towns.
+    'calendar/year': ['calendar', { ...calendarOf('quest'), seasons: ['Bud', 'Leaf', 'Seed', 'Frost'], parts: { first: 'Early', second: 'Midday', evening: 'Late' } }],
+    'place/mill-town': ['place', { name: 'Cogsby' }],
     'news/1': ['news', { title: 'The fish', days: Array(4).fill('{a} caught a fish, and it was {b}.') }],
     'heroine/anyone/out/1': ['scene', { title: 'A nice quiet walk', place: 'here', cast: ['anyone'], steps: [{ narrate: 'There’s a man behind that tree with a lute.' }] }],
   }))
   // Nobody to walk with yet, and she's in one of the four towns.
   expect(shown('.ul-beside')).toContain('Just you and the Crown')
+  expect(shown('.ul-towns')).toContain('Cogsby'); expect(shown('.ul-towns')).toContain('Orchard wall')
   await tap(/^Set out$/); await tap(/^Bryn, /); await tap(/Say hello/); await read()
   expect(shown('.ul-page')).toContain('She’s told a horse it’s lovely')
   await tap(/Supper tonight/); await tap(/Back to the day/)
   expect(shown('.ul-news')).toMatch(/caught a fish/)
-  await tap(/On to Highbell/); await tap(/On to Starbell/); await tap(/Pull up a bench/); await tap(/Goodnight/)
-  for (let i = 0; i < 100 && !/Greenwake 2/.test(shown('.ul-ribbon')); i++) await nap(30)
+  await tap(/On to Midday/); await tap(/On to Late/); await tap(/Pull up a bench/); await tap(/Goodnight/)
+  for (let i = 0; i < 100 && !/Bud 2/.test(shown('.ul-ribbon')); i++) await nap(30)
 
   // She walks with you the next morning, and what she's got for you happens on the way.
   expect(shown('.ul-beside')).toContain('Bryn has something for you')
@@ -157,7 +161,7 @@ it('takes Uma Quest down the road with company, on the story’s own tells, news
   expect(shown('.ul-plate')).toContain('On the road')
   await tap(/^Bryn has something/); await read()
   expect(shown('.ul-with')).toContain('Bryn walked here with you')
-  await tap(/On to Highbell/); await tap(/On to Starbell/); await tap(/Knock on her door/)
+  await tap(/On to Midday/); await tap(/On to Late/); await tap(/Knock on her door/)
   for (let i = 0; i < 40 && !document.querySelector('.ue-scene'); i++) await nap()
   expect(document.body.textContent).toContain('A nice quiet walk')
   await read()

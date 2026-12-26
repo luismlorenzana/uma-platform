@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { inFormat, progressOf, ANYONE, artResolver, eligibleRewards, askStory, buildPack, checkPieces, checkScene, comingArt, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
+import { inFormat, progressOf, ANYONE, artResolver, eligibleRewards, askStory, buildPack, checkPieces, checkScene, comingArt, type Chapter, compareSaves, createRules, hasPlayed, indexLayer, JOURNAL_LIMIT, LOOKS, memoryFiles, MOODS,
   lend, nearest, openLayer, openLibrary, parseCloudSave, parseSave, perkPiece, randomFrom, readPointer, readScene, refuse, Refusal, SaveTrouble, skipTo, story, tiersEarned,
   type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
@@ -118,6 +118,18 @@ describe('content packs', () => {
     expect(checkPieces([bad, bad]).map((p) => p.says)).toEqual(['is used twice', 'nobody is called "mara"', 'nobody is called "mara"'])
     expect(checkPieces([bad], [mara])).toEqual([])
   })
+  it('says when a chapter could never open, or a party has somebody nobody knows', async () => {
+    const chapter = (id: string, more: Partial<Chapter> = {}): Piece<'chapter'> => ({ id, kind: 'chapter', source: 'stand-in', data: { title: 'T', act: 1, steps: [{ kind: 'scene', scene: `${id}/scene` }], after: ['heroine/mara/gathering'], cast: ['mara'], foes: ['first.slot'], journal: 'J', thread: 'T', ...more } })
+    const scene = (id: string): Piece => ({ id: `${id}/scene`, kind: 'scene', source: 'stand-in', data: { title: 'T', place: 'here', cast: ['mara'], steps: [{ narrate: 'It rains.' }] } })
+    const mara: Piece = { id: 'person/mara', kind: 'person', source: 'stand-in', data: { name: 'Mara' } }, foe: Piece = { id: 'foe/first.slot', kind: 'foe', source: 'stand-in', data: { slot: 'first.slot', name: 'F' } }
+    const party: Piece<'party'> = { id: 'party/1', kind: 'party', source: 'stand-in', data: { number: 1, members: ['mara'] } }
+    const whole = [mara, foe, party, chapter('party/1/strike'), scene('party/1/strike'), chapter('pair/1/crossing', { after: ['party/1/strike'] }), scene('pair/1/crossing')]
+    expect(checkPieces(whole)).toEqual([])
+    expect(checkPieces([mara, party, { ...party, id: 'party/2', data: { number: 2, members: ['ines'] } }, chapter('party/1/strike', { after: ['party/1/lost'] })]).map(({ at, says }) => `${at} ${says}`)).toEqual([
+      'members nobody is called "ines"', 'steps[0] no scene is called "party/1/strike/scene"', 'foes no foe is called "first.slot"', 'after nothing is called "party/1/lost", so it would never open'])
+    // Each pair and each home is read on its own.
+    expect(Object.keys((await openLayer(...(await (async () => { const { ref, files } = await buildPack({ game: 'farm', source: 'stand-in', release: 's1', pieces: whole }); return [ref, memoryFiles(files), 'farm'] as const })()))).pack.parts)).toContain('pair/1')
+  })
 })
 
 describe('the road anyone can borrow', () => {
@@ -145,6 +157,21 @@ describe('the road anyone can borrow', () => {
       { say: 'her', line: 'anyone' }, { show: { subject: 'mara' } }, { when: 'heroine/mara/met#help' }, { when: 'fact/mara.met', then: [{ earn: 'fact/mara.twice' }] }, { earn: 'fact/mara.met' }] } })
     expect(lend(road('met'), 'mara')).toEqual(met)
     expect((await library.list('heroine/mara')).map((r) => r.id)).toEqual(names.map((n) => `heroine/mara/${n}`).sort())
+  })
+  it('is told in her temperament where that’s written, with her own four in her party’s order', async () => {
+    const line = (id: string, text: string): Piece => ({ id: `heroine/${id}`, kind: 'scene', source: 'stand-in', data: { title: 'T', place: 'here', cast: ['anyone', 'ally1', 'ally4'], steps: [{ say: 'ally1', line: text }, { say: 'ally4', line: 'And {ally1} knows.' }] } })
+    const five = ['ines', 'mara', 'noa', 'pia', 'zoe'], party: Piece<'party'> = { id: 'party/1', kind: 'party', source: 'stand-in', data: { number: 1, members: ['zoe', 'mara', 'ines', 'pia', 'noa'] } }
+    const named = five.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id.toUpperCase(), party: 1, ...(id === 'mara' && { temper: 'gentle' }) } }))
+    const spare = [1, 2, 3, 4].map((n) => who(`ally${n}`)), all: Piece<'eligibility'> = { ...policy, data: { approved: five, shared: [] } }
+    const pieces = [...named, ...spare, who('anyone'), party, all, line('anyone/met', 'Plainly, {ally4}.'), line('anyone/friend-1', 'Plainly.'), line('anyone-gentle/met', 'Gently, {ally4}.')]
+    expect(checkPieces(pieces)).toEqual([])
+    const library = await open(pieces)
+    expect(library.heroines()).toEqual(five)
+    expect((await library.find('heroine/mara/met', 'scene'))!).toMatchObject({ id: 'heroine/mara/met', heroine: 'mara', data: { cast: ['mara', 'zoe', 'noa'], steps: [{ say: 'zoe', line: 'Gently, NOA.' }, { say: 'noa', line: 'And ZOE knows.' }] } })
+    expect((await library.find('heroine/mara/friend-1', 'scene'))!.data.steps[0]).toMatchObject({ line: 'Plainly.' })
+    expect((await library.find('heroine/ines/met', 'scene'))!.data.steps[0]).toMatchObject({ say: 'zoe', line: 'Plainly, NOA.' })
+    // Read as nobody's, it has the pack's own four.
+    expect((await library.find('heroine/anyone/met', 'scene'))!.data).toMatchObject({ cast: ['anyone', 'ally1', 'ally4'], steps: [{ line: 'Plainly, ally4.' }, {}] })
   })
   it('gives an unapproved Heroine only shared scenes from the sample road', async () => {
     const library = await open([...people, policy, ...names.map(road)])

@@ -13,7 +13,7 @@ import type { Command } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
-import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, GUEST, openContent, openStore, type Files, type FileCache, type Reply, type Session, type View } from '../device/index.js'
+import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, GUEST, openContent, openStore, type Files, type FileCache, type PackChoice, type PackMemory, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
 import { layerStep } from './layers.js'
@@ -73,6 +73,11 @@ export interface GameConfig {
   owner: string
   headers: () => Promise<Record<string, string>>
   sample: { ref: PackRef; read: ReadFile }
+  /**
+   * The packs this build was made with, by hash. A new device opens on them, and takes a newer story from its second launch on.
+   * Left out, it opens on the newest.
+   */
+  packs?: PackChoice
   /** Turns sound on or off for this game alone. Left out, it's `SOUND_ON`. */
   sound?: boolean
   /** Tests open their own. */
@@ -130,12 +135,18 @@ export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You', 
 
 type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings }
 
+const KEEP_AFTER = 3000
+
 async function openGame(config: GameConfig): Promise<Opened> {
   const { game, owner, headers, extensions, sample, sound: hasSound = SOUND_ON, open = {} } = config
   const db = open.db ?? new GameDatabase(game)
   const files = open.files ?? apiFiles({ headers, cache: open.cache ?? deviceCache(game) })
   // The invented pack's own pictures and words are in the build, so they're tried when the API has no such file.
-  const [content, device, kept] = await Promise.all([openContent(game, files.read, sample), deviceId(db), db.notes.get('settings')])
+  const memory: PackMemory = {
+    get: async () => (await db.notes.get('packs'))?.value as PackChoice | undefined,
+    put: async (packs) => { await db.notes.put({ key: 'packs', value: packs }) },
+  }
+  const [content, device, kept] = await Promise.all([openContent(game, files.read, sample, { memory, ...(config.packs && { built: config.packs }) }), deviceId(db), db.notes.get('settings')])
   const { library } = content
   const read: ReadFile = content.sample ? sample.read : files.read
   const people = new Map<string, Person>(), places = new Map<string, Place>()
@@ -155,6 +166,7 @@ async function openGame(config: GameConfig): Promise<Opened> {
       if (piece) into.set(row.id.slice(kind.length + 1), piece.data as never)
     }
   }))
+  await Promise.all(extensions.map((e) => e.ready?.(library).catch((error: unknown) => { console.error(`Reading the pack for ${e.id}:`, error) })))
   const session = createSession({
     rules: createRules(game, [story, ...extensions.flatMap((e) => (e.module ? [e.module] : []))]),
     store: openStore(db, owner), owner, guest: GUEST, device, library, pins: content.pins,
@@ -163,6 +175,8 @@ async function openGame(config: GameConfig): Promise<Opened> {
   })
   // The title doesn't wait for the server. It joins in when it answers.
   void session.open()
+  // Once the title is up, the newest story comes onto the device for the next time, and for a day with no signal.
+  if (typeof window !== 'undefined') setTimeout(() => { void content.keep().catch(() => undefined) }, KEEP_AFTER)
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const settings = { ...SETTINGS, still, ...(kept?.value as Partial<Settings> | undefined) }
   sound.volume(settings)

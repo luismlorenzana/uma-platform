@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildPack, createRules, memoryFiles, SaveTrouble, story, tiersEarned, type CloudSave, type Module, type Piece, type StoryState } from '../index.js'
-import { apiCloud, apiFiles, createSession, deviceId, GameDatabase, GUEST, openContent, openStore, type Cloud, type Session, type SessionOptions } from './index.js'
+import { apiCloud, apiFiles, createSession, deviceId, GameDatabase, GUEST, openContent, openStore, type Cloud, type PackChoice, type Session, type SessionOptions } from './index.js'
 
 const player = { name: 'Rook', pronouns: 'she' } as const
 const met = (source: Piece['source'], last: string): Piece<'scene'> => ({
@@ -135,6 +135,44 @@ describe('a playthrough on one device', () => {
     await session.play('heroine/mara/friend-2')
     ;(await session.running())!.next()
     expect([...tiersEarned(storyOf(session), 'mara')]).toEqual(['trusted'])
+  })
+  it('keeps the whole story on the device, and takes a newer one on the next launch', async () => {
+    const memory = { packs: undefined as PackChoice | undefined, get: async () => memory.packs, put: async (packs: PackChoice) => { memory.packs = packs } }
+    const files = new Map([...standIn.files]), asked: string[] = [], online = memoryFiles(files)
+    const cache = new Map<string, Response>(), { read } = apiFiles({
+      fetch: (async (url: string) => { const path = url.replace('/api/content/', ''); asked.push(path); if (offline) throw new Error('offline'); try { return new Response(await online(path) as Uint8Array<ArrayBuffer>) } catch { return new Response('', { status: 404 }) } }) as unknown as typeof fetch,
+      cache: Promise.resolve({ match: async (key: string) => cache.get(key)?.clone(), put: async (key: string, answer: Response) => { cache.set(key, answer) } }),
+    })
+    let offline = false
+    const launch = () => openContent('farm', read, sample, { memory })
+    // The first launch opens on the newest, then brings all of it.
+    const first = await launch()
+    expect(first.pins).toEqual({ standIn: standIn.ref })
+    expect(await first.keep()).toBe(false)
+    expect(memory.packs).toEqual({ standIn: standIn.ref })
+    // With no signal, every word is here.
+    offline = true
+    const away = await launch()
+    expect(await away.library.find('heroine/mara/met', 'scene')).toBeDefined()
+    expect((await away.library.person('mara'))?.name).toBe('Mara')
+    expect(await away.keep()).toBe(false)
+    // A newer story waits for the launch after the one that brings it.
+    offline = false
+    const next = await buildPack({ game: 'farm', source: 'stand-in', release: 's2', previous: standIn.ref, pieces: [mara, met('stand-in', 'Newer.'), fight] })
+    for (const [path, bytes] of [...next.files, ...authored.files]) files.set(path, bytes)
+    const reading = await launch()
+    expect(reading.pins).toEqual({ standIn: standIn.ref })
+    expect(await reading.keep()).toBe(true)
+    offline = true
+    expect((await launch()).pins).toEqual({ standIn: next.ref, authored: authored.ref })
+  })
+  it('opens a new device on the packs its build was made with, and on the newest when it can’t', async () => {
+    const next = await buildPack({ game: 'farm', source: 'stand-in', release: 's2', pieces: [mara, met('stand-in', 'Newer.')] })
+    const read = memoryFiles(next.files, standIn.files)
+    expect((await openContent('farm', read, sample, { built: { standIn: standIn.ref } })).pins.standIn).toEqual(standIn.ref)
+    expect((await openContent('farm', read, sample, { built: { standIn: { release: 'gone', sha256: '0'.repeat(64) } } })).pins.standIn).toEqual(next.ref)
+    // Half of what was kept isn't the story that was kept.
+    expect((await openContent('farm', read, sample, { built: { standIn: standIn.ref, authored: authored.ref } })).pins.standIn).toEqual(next.ref)
   })
   it('starts a scene again when its words are gone everywhere', async () => {
     const { session, db } = await phone()

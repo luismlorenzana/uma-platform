@@ -1,5 +1,14 @@
 # @luismlorenzana/uma-engine
 
+## 1.4.0
+
+### Minor Changes
+
+- - **A borrowed road is lent as it's read,** with her own four from her party in it and in her own temperament. A pack holds one road instead of two hundred.
+  - **New kinds of piece:** `party` and `chapter`, both checked. A pair and a home have parts of their own.
+  - **A device keeps the whole story.** It opens on the packs it kept, brings the newest down in the background, and plays it from the next launch, offline too. `GameConfig.packs` names the ones a build was made with.
+  - **`Extension.ready`** reads what a track needs from the pack before anything plays.
+
 ## 1.3.0
 
 ### Minor Changes

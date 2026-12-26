@@ -1,0 +1,194 @@
+// The whole way, on an invented canon and story home: read, compile, check, release to a bucket that's a map, and play offline.
+import { createHash } from 'node:crypto'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { ContentTrouble, GAMES, openLayer, openLibrary, type Game, type Piece } from '@luismlorenzana/uma-engine'
+import { openContent, type PackChoice } from '@luismlorenzana/uma-engine/device'
+import type { Calendar } from '@luismlorenzana/uma-life'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { authoredPieces, releasedText } from '../src/books.ts'
+import { calendarFrom } from '../src/calendar.ts'
+import { check } from '../src/check.ts'
+import { build, counts, read, type Sources } from '../src/compile.ts'
+import type { Homes } from '../src/homes.ts'
+import { readRegisters } from '../src/registers.ts'
+import { live, promote, readBack, release, type Store } from '../src/release.ts'
+import { secret, soul, writeHomes } from './homes.ts'
+
+const folder = mkdtempSync(join(tmpdir(), 'packs-'))
+let homes: Homes
+beforeAll(() => { homes = writeHomes(join(folder, 'one')) })
+afterAll(() => rmSync(folder, { recursive: true, force: true }))
+const OWNERS = { farm: ['Farmish'], quest: ['Questish'], cyber: ['Neonish'] }
+const put = (file: string, value: unknown) => { mkdirSync(join(file, '..'), { recursive: true }); writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)) }
+
+/** A bucket in memory. Files named by their hash are never written twice, as on the real one. */
+function shelf() {
+  const files = new Map<string, Uint8Array>(), wrote: string[] = []
+  const store: Store = {
+    read: async (path) => files.get(path),
+    add: async (more) => { for (const [path, bytes] of more) if (!files.has(path)) { files.set(path, bytes); wrote.push(path) } },
+    point: async (path, bytes) => { files.set(path, bytes); wrote.push(path) },
+  }
+  return { store, files, wrote }
+}
+
+describe.each(GAMES)('%s', (game) => {
+  it('puts one shape on three books’ registers, and takes nothing else from them', () => {
+    const { people, parties, pairs, homes: places, foes, last } = readRegisters(game, homes)
+    expect([people.length, parties.length, pairs.length, places.length, foes.length, last!.length]).toEqual([200, 40, 20, 5, 90, 5])
+    expect(parties[0]).toMatchObject({ n: 1, pair: 1, wave: 1, members: [soul(3), soul(1), soul(2), soul(4), soul(5)], lieutenant: 'first.outer.lieutenant-1' })
+    expect(parties[1]).toMatchObject({ n: 2, pair: 1, lieutenant: 'first.inner.lieutenant-1' })
+    expect(pairs.every(({ herald }) => herald?.includes('herald'))).toBe(true)
+    expect(places.every(({ herald, queens }) => herald?.endsWith('inner.herald-3') && queens!.length === 2)).toBe(true)
+    expect(people[0]!.more!.ties).toEqual([soul(9)])
+    expect(JSON.stringify([people, parties, pairs, places, foes])).not.toContain(secret)
+  })
+
+  it('compiles and passes every check, the same bytes every time', async () => {
+    const sources = read(game, homes)
+    expect(await check(sources, OWNERS)).toEqual([])
+    const { standIn, authored } = await build(sources)
+    expect(authored).toBeUndefined()
+    expect((await build(read(game, homes))).standIn.ref).toEqual(standIn.ref)
+    expect([...standIn.files.values()].some((bytes) => new TextDecoder().decode(bytes).includes(secret))).toBe(false)
+    expect(counts(sources)).toMatchObject({ heroines: 200, parties: 40, foes: 90, approved: 0, authored: 0 })
+    expect(counts(sources).golden.filter(({ have, of }) => have < of)).toEqual([])
+  })
+
+  it('releases to dev, reads it back, and a game plays all of it offline after one launch', async () => {
+    const { store, files, wrote } = shelf(), sources = read(game, homes)
+    const [done] = await release(sources, store)
+    expect(done).toMatchObject({ source: 'stand-in', done: 'released' })
+    // The pointer moved last.
+    expect(wrote.at(-1)).toBe('stand-in.json')
+    expect((await readBack(store, game, done!.ref)).parts).toBeGreaterThan(40)
+    // The same words again send nothing.
+    const before = wrote.length
+    expect((await release(sources, store))[0]).toMatchObject({ done: 'already there' })
+    expect(wrote).toHaveLength(before)
+
+    // One launch with a signal, then none.
+    const phone = new Map<string, Uint8Array>(); let online = true
+    const memory = { packs: undefined as PackChoice | undefined, get: async () => memory.packs, put: async (packs: PackChoice) => { memory.packs = packs } }
+    const file = async (path: string) => { const kept = phone.get(path) ?? (online ? files.get(path) : undefined); if (!kept) throw new ContentTrouble(path, online ? 'missing' : 'offline'); phone.set(path, kept); return kept }
+    const none = { ref: { release: 'none', sha256: '0'.repeat(64) }, read: async () => { throw new Error('the invented pack was opened') } }
+    await (await openContent(game, file, none, { memory })).keep()
+    online = false
+    const { library, sample } = await openContent(game, file, none, { memory })
+    expect(sample).toBe(false)
+    expect(library.heroines()).toHaveLength(200)
+    expect(await library.find(`heroine/${soul(200)}/opening-1`, 'scene')).toBeDefined()
+    expect(await library.find('party/40/chat/five/1', 'scene')).toBeDefined()
+    expect((await library.find('calendar/year', 'calendar'))?.data.festivals).toHaveLength(4)
+  })
+})
+
+describe('whose romance is open', () => {
+  const approve = (approved: string[], where: string) => { const there = writeHomes(join(folder, where)); put(join(there.canon, 'registers/portrayals.json'), { approved }); return there }
+  const library = async (sources: Sources) => { const { standIn } = await build(sources); const opened = openLibrary(await openLayer(standIn.ref, async (path) => standIn.files.get(path)!, sources.game), undefined); await opened.meet(); return opened }
+  it('is nobody’s until the owner says so', async () => {
+    const opened = await library(read('farm', homes))
+    expect(opened.heroines().every(opened.restrictsCourtship)).toBe(true)
+    for (const piece of ['met', 'courtship', 'date/1/night', 'out/1']) expect(await opened.find(`heroine/${soul(1)}/${piece}`, 'scene')).toBeUndefined()
+  })
+  it('is only hers whose portrayal was reviewed, and she has the whole road', async () => {
+    const sources = read('quest', approve([soul(7)], 'approved')), opened = await library(sources)
+    expect(await check(sources, OWNERS)).toEqual([])
+    expect(await opened.find(`heroine/${soul(7)}/true-love`, 'scene')).toBeDefined()
+    expect(await opened.find(`heroine/${soul(8)}/true-love`, 'scene')).toBeUndefined()
+  })
+  it('can’t be given to somebody who isn’t there', () => { expect(() => read('farm', approve(['somebody'], 'stranger'))).toThrow('nobody in this game') })
+})
+
+describe('what stops a release', () => {
+  const wrong = async (game: Game, change: (sources: Sources) => void) => { const sources = read(game, homes); change(sources); return (await check(sources, OWNERS)).map(({ rule, piece }) => `${rule} ${piece}`) }
+  const add = (piece: Partial<Piece> & { id: string }) => (sources: Sources) => { sources.standIn.push({ kind: 'place', source: 'stand-in', data: { name: 'A place' }, ...piece } as Piece) }
+  it('another game’s name', async () => {
+    expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'The Neonish bar' } }))).toEqual(['name place/odd'])
+    expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'The Farmish bar' } }))).toEqual([])
+  })
+  it('a field no pack may have', async () => { expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A place', board: 'x' } as never }))).toEqual(['private place/odd']) })
+  it('a reference that leads nowhere', async () => {
+    expect(await wrong('farm', (sources) => { sources.standIn = sources.standIn.filter(({ id }) => id !== 'party/1/strike/hook') })).toEqual(['reference party/1/strike'])
+  })
+  it('a Heroine with no road', async () => {
+    const found = await wrong('farm', (sources) => { sources.standIn = sources.standIn.filter(({ id }) => id !== 'heroine/anyone/gathering') })
+    expect(found).toHaveLength(200)
+    expect(found[0]).toMatch(/^road /)
+  })
+  it('a golden text that breaks a rule', async () => {
+    expect(await wrong('farm', (sources) => { const met = sources.road.pieces.find(({ id }) => id === 'met')!; met.scene.steps.push({ narrate: 'That girl is here.' }) })).toContain('golden met')
+  })
+})
+
+describe('a book’s accepted text', () => {
+  const text = '{"words":"invented"}', sha256 = createHash('sha256').update(text).digest('hex')
+  const accepted = (where: string, receipt: object, words = text) => {
+    const there = writeHomes(join(folder, where)), book = join(there.story, 'books/farm/book')
+    put(join(book, 'text/one.json'), words); put(join(book, 'text/two.json'), text)
+    put(join(book, 'kit/slices/first.json'), { status: 'accepted', pieces: [{ id: 'one', path: 'text/one.json', sha256 }], ...receipt })
+    return there
+  }
+  it('is what a receipt accepts, and nothing beside it', () => {
+    expect(releasedText('farm', homes)).toEqual([])
+    expect(releasedText('farm', accepted('receipt', {})).map(({ id }) => id)).toEqual(['one'])
+    expect(releasedText('farm', accepted('old', { status: 'superseded' }))).toEqual([])
+  })
+  it('is refused once it’s changed, or once it isn’t there', () => {
+    expect(() => releasedText('farm', accepted('changed', {}, 'other words'))).toThrow('has changed since')
+    expect(() => releasedText('farm', accepted('gone', { pieces: [{ id: 'x', path: 'text/none.json', sha256 }] }))).toThrow("isn't there")
+    expect(() => releasedText('farm', accepted('outside', { pieces: [{ id: 'x', path: '../../../../canon/registers/heroines.json', sha256 }] }))).toThrow("isn't there")
+  })
+  it('never waits quietly for a reader, and is its own layer once it has one', async () => {
+    const there = accepted('reader', {})
+    expect(() => read('farm', there)).toThrow("can't read this book's format yet")
+    const pieces = authoredPieces('farm', there, { farm: (released) => released.map(({ id }): Piece => ({ id: `party/1/${id}`, kind: 'scene', source: 'authored', data: { title: 'T', place: 'here', cast: [], steps: [{ narrate: 'Accepted.' }] } })) })
+    const sources = { ...read('farm', homes), authored: pieces }, { store } = shelf()
+    expect(await check(sources, OWNERS)).toEqual([])
+    expect((await release(sources, store)).map(({ source }) => source)).toEqual(['stand-in', 'authored'])
+    await expect(release({ ...sources, authored: [] }, store)).rejects.toThrow('Taking a layer away')
+  })
+})
+
+describe('going live', () => {
+  it('names the release before it, so a save can follow', async () => {
+    const { store } = shelf(), sources = read('farm', homes)
+    await release(sources, store)
+    const first = (await live(store)).standIn!
+    sources.standIn.push({ id: 'place/new', kind: 'place', source: 'stand-in', data: { name: 'Somewhere new' } })
+    await release(sources, store)
+    const now = (await live(store)).standIn!, manifest = JSON.parse(new TextDecoder().decode(await store.read(`packs/${now.release}.${now.sha256}.json`)))
+    expect(now.release).not.toBe(first.release)
+    expect(manifest.previous).toEqual(first)
+  })
+  it('never points at a pack that didn’t arrive whole', async () => {
+    const { store, files } = shelf()
+    const lossy: Store = { ...store, add: async (more) => { const [lost] = [...more.keys()].filter((path) => path.startsWith('files/')); await store.add(new Map([...more].filter(([path]) => path !== lost))) } }
+    await expect(release(read('farm', homes), lossy)).rejects.toThrow("isn't there")
+    expect(files.has('stand-in.json')).toBe(false)
+  })
+  it('gives production what dev has, once it’s the one that was looked at', async () => {
+    const dev = shelf(), prod = shelf()
+    await expect(promote('farm', dev.store, prod.store, 'x')).rejects.toThrow('nothing on dev')
+    const [{ ref } = { ref: undefined! }] = await release(read('farm', homes), dev.store)
+    await expect(promote('farm', dev.store, prod.store, 'another')).rejects.toThrow('Look at that one first')
+    expect(await promote('farm', dev.store, prod.store, ref.release)).toMatchObject([{ ref, done: 'released' }])
+    expect([...prod.files.keys()].sort()).toEqual([...dev.files.keys()].sort())
+  })
+})
+
+describe('the canon’s calendar', () => {
+  it('gives each game its own words, and its festivals their days', () => {
+    const quest = read('quest', homes).standIn.find(({ id }) => id === 'calendar/year')!.data
+    expect(quest).toMatchObject({ seasons: ['Bud', 'Leaf', 'Seed', 'Frost'], parts: { first: 'Early', second: 'Midday', evening: 'Late' } })
+    expect((quest as Calendar).festivals).toEqual([
+      { id: 'crown-day', name: 'Somebody’s Hat Day', season: 0, day: 2 }, { id: 'tourney-of-five', name: 'The Race of Five', season: 1, day: 9 },
+      { id: 'harvest-oath', name: 'The Big Lunch', season: 2, day: 11 }, { id: 'veilnight', name: 'Sockmas', season: 3, day: 30 }])
+    expect(read('farm', homes).standIn.find(({ id }) => id === 'place/observatory')?.data).toEqual({ name: 'The looking tower' })
+  })
+  it('stops when the canon’s table says something else', () => {
+    expect(() => calendarFrom('quest', '| **The seasons** | **A**, **B**, **C** and **D** |\n| **The big festivals** | One Day (A 2) |')).toThrow('one big festival a season')
+  })
+})

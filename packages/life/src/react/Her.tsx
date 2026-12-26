@@ -1,7 +1,7 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { heroinesOf, Picture, workOf } from '@luismlorenzana/uma-engine/react'
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
-import { birthdayOf, bondOf, CALENDARS, closeTo, dateOf, eveningWith, freeTonight, hasTier, isOff, moodOf, nextWith, PERK_ORDER, perksOf, readingOf, skyOf, wishOf, tieOf, whereIs, areaOf, type LifeState } from '../index.js'
+import { birthdayOf, bondOf, calendarOf, closeTo, dateOf, eveningWith, freeTonight, hasTier, isOff, moodOf, nextWith, PERK_ORDER, perksOf, readingOf, skyOf, wishOf, tieOf, whereIs, areaOf, type LifeState } from '../index.js'
 import { Beads, Face, FACES, Lights, Said } from './bits.js'
 import { say, type Life } from './life.js'
 import { useMoments } from './sound.js'
@@ -16,7 +16,7 @@ export function Her({ it, her }: { it: Life; her: HeroineId }) {
   useEffect(() => { if (bond.tier) it.refresh(her) }, [bond.tier, it.refresh, her]) // eslint-disable-line react-hooks/exhaustive-deps -- as her page opens
   const [tab, setTab] = useState<string>('her'), [standIn, setStandIn] = useState(false)
   useEffect(() => { void library.list(`heroine/${her}`).then((rows) => setStandIn(rows.some((r) => r.source === 'stand-in')), () => undefined) }, [library, her])
-  const tier = bond.tier, perks = tier && perksOf(tier, bond.bar), known = tier && reading !== 'tell', { weekdays, seasons } = CALENDARS[game]
+  const tier = bond.tier, perks = tier && perksOf(tier, bond.bar), known = tier && reading !== 'tell', { weekdays, seasons } = calendarOf(game)
   const played = story?.played.filter((p) => p.heroine === her) ?? [], booked = state.plans.find((p) => p.heroine === her), birthday = birthdayOf(game, her)
   const Extra = theirs.find((t) => t.id === tab), moment = useMoments()
   const tonight = tier && !state.evening && !state.plans.some((p) => p.day === state.day) && freeTonight(state, game).includes(her) ? eveningWith(state, her) : undefined
@@ -37,7 +37,7 @@ export function Her({ it, her }: { it: Life; her: HeroineId }) {
           <div><small>Next with her</small>{next ? <><b>{next.ready ? say('She has {what}', { what: words.steps[next.step] }) : words.steps[next.step]}</b><Beads done={next.done} of={next.of} />
             <p>{next.ready ? 'Go and find her' : next.waits ? words.waits[next.waits] : `${next.of - next.done} more time${next.of - next.done > 1 ? 's' : ''} together`}</p></> : entry?.unwritten ? <><b>{words.restricted.none}</b><p>{words.restricted.noneLine}</p></> : hasTier(tier, 'true-love') ? <><b>Nothing to wait for</b><p>Every day’s yours now</p></> : <><b>{words.restricted.friend}</b><p>{words.restricted.friendLine}</p></>}</div>
           <div><small>When you can see her</small>{onLine ? <><b>{words.when}</b><p>{booked ? (booked.day === state.day ? 'Tonight’s booked' : 'You’ve got something booked') : words.whenLine}</p></> : <><span className="ul-days">{Array.from({ length: weekdays.length }, (_, i) => { const day = state.day + i; return <i key={day} data-off={isOff(sky, her, day) || undefined} data-booked={booked?.day === day || undefined}>{weekdays[dateOf(game, day).weekday]![0]}</i> })}</span>
-            <p>{booked ? (booked.day === state.day ? 'Tonight’s booked' : 'You’ve got something booked') : `${areaOf(game, at.area)?.name}, just now`}{hasTier(tier, 'friend') && ` · birthday ${seasons[birthday.season]} ${birthday.day}`}</p></>}</div>
+            <p>{booked ? (booked.day === state.day ? 'Tonight’s booked' : 'You’ve got something booked') : `${it.placeName(at.area)}, just now`}{hasTier(tier, 'friend') && ` · birthday ${seasons[birthday.season]} ${birthday.day}`}</p></>}</div>
         </div>}
         {tab === 'road' && <ol className="ul-road-list">{next && <li data-next><Beads done={next.done} of={next.of} />{words.steps[next.step]}</li>}
           {state.keepsakes.filter((k) => k.to === her).map((k) => <li key={k.gift + k.day} data-kept>{words.gift.shelf}: {words.gifts[k.gift] ?? k.gift}</li>)}

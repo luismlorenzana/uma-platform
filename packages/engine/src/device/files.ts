@@ -1,4 +1,4 @@
-import { ContentTrouble, openLayer, openLibrary, readPointer, type Library, type ReadFile } from '../content.js'
+import { ContentTrouble, openLayer, openLibrary, readPointer, type Layer, type Library, type ReadFile } from '../content.js'
 import type { Game, Source } from '../ids.js'
 import type { PackPins, PackRef } from '../pack.js'
 import { databaseName } from './store.js'
@@ -69,18 +69,57 @@ export function apiFiles({ base = '/api/content/', headers = async () => ({}), f
 export const deviceCache = (game: Game): Promise<FileCache | null> =>
   typeof caches === 'undefined' ? Promise.resolve(null) : caches.open(databaseName(game)).catch(() => null)
 
-export interface OpenedContent { library: Library; pins: PackPins; /** Nothing is published yet, so this is the invented pack. */ sample: boolean }
+/** The packs a game plays: which releases, by hash. */
+export type PackChoice = Partial<PackPins>
+export interface OpenedContent {
+  library: Library
+  pins: PackPins
+  /** Nothing is published yet, so this is the invented pack. */
+  sample: boolean
+  /**
+   * Brings the newest story onto the device, all of its words, for the next launch and for playing offline. True when it's
+   * newer than what's open now. Nothing changes under a player who's reading.
+   */
+  keep: () => Promise<boolean>
+}
+/** Where a device remembers which packs to open next time. */
+export interface PackMemory { get(): Promise<PackChoice | undefined>; put(packs: PackChoice): Promise<void> }
 
-/** Both layers as they are now. With no stand-in published, the invented pack stands in for it. */
-export async function openContent(game: Game, read: ReadFile, sample: { ref: PackRef; read: ReadFile }): Promise<OpenedContent> {
-  const pointer = async (source: Source) => { try { return await readPointer(read, source) } catch { return undefined } }
-  const layer = async (source: Source) => {
-    const ref = await pointer(source)
-    try { return ref && await openLayer(ref, read, game) } catch { return undefined } // The other layer still plays.
+const same = (a?: PackRef, b?: PackRef) => a?.sha256 === b?.sha256
+
+/**
+ * Opens both layers: the packs this device kept last time, else the ones the build was made with, else the newest. With no
+ * stand-in published, the invented pack stands in for it.
+ */
+export async function openContent(game: Game, read: ReadFile, sample: { ref: PackRef; read: ReadFile }, { memory, built }: { memory?: PackMemory; built?: PackChoice } = {}): Promise<OpenedContent> {
+  // A pointer that can't be read says nothing. One that isn't there says there's no such layer.
+  const pointer = async (source: Source) => { try { return { ref: await readPointer(read, source) } } catch { return undefined } }
+  const open = async (ref: PackRef | undefined) => { try { return ref && await openLayer(ref, read, game) } catch { return undefined } } // The other layer still plays.
+  const newest = async (): Promise<PackChoice> => { const [s, a] = await Promise.all([pointer('stand-in'), pointer('authored')]); return { ...(s?.ref && { standIn: s.ref }), ...(a?.ref && { authored: a.ref }) } }
+  const both = (packs: PackChoice) => Promise.all([open(packs.standIn), open(packs.authored)])
+  let published: Layer | undefined, authored: Layer | undefined
+  for (const packs of [await memory?.get().catch(() => undefined), built]) {
+    if (!packs?.standIn || published) continue
+    const [s, a] = await both(packs)
+    // Half of what was kept would be another story, so it's all of it or the next choice.
+    if (s && (a || !packs.authored)) [published, authored] = [s, a]
   }
-  const [published, authored] = await Promise.all([layer('stand-in'), layer('authored')])
+  if (!published) [published, authored] = await both(await newest())
   const standIn = published ?? await openLayer(sample.ref, sample.read, game)
   const library = openLibrary(standIn, authored)
   await library.meet()
-  return { library, pins: { standIn: standIn.ref, ...(authored && { authored: authored.ref }) }, sample: !published }
+  const pins: PackPins = { standIn: standIn.ref, ...(authored && { authored: authored.ref }) }
+  async function keep(): Promise<boolean> {
+    const [s, a] = await Promise.all([pointer('stand-in'), pointer('authored')])
+    if (!s?.ref || !a) return false // Offline, or nothing is published.
+    const next: PackChoice = { standIn: s.ref, ...(a.ref && { authored: a.ref }) }
+    // Every word first, one file at a time, so a pack is only ever chosen when all of it is here.
+    for (const ref of [next.standIn, next.authored]) if (ref) {
+      const layer = [published, authored].find((l) => same(l?.ref, ref)) ?? await openLayer(ref, read, game)
+      for (const name of Object.keys(layer.pack.parts)) await read(layer.pack.parts[name]!.path)
+    }
+    await memory?.put(next)
+    return !same(next.standIn, pins.standIn) || !same(next.authored, pins.authored)
+  }
+  return { library, pins, sample: !published, keep }
 }

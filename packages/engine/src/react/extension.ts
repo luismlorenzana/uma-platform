@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import type { ArtLayer } from '../art.js'
 import type { BattleReport } from '../battle.js'
 import type { CastId, Game, HeroineId, PlaceId } from '../ids.js'
+import type { Library } from '../content.js'
 import type { Module } from '../rules.js'
 import type { Person, Place, Tier } from '../scene.js'
 import type { Played } from '../story.js'
@@ -55,6 +56,8 @@ export interface Extension {
   id: string
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- each module types its own state and commands
   module?: Module<any, any>
+  /** Reads what its rules need from the pack, such as the calendar. Nothing plays until it's done. */
+  ready?: (library: Library) => Promise<void>
   screens?: GameScreen[]
   /** Places inside its screens that belong in the menu, such as everyone's page or the calendar. */
   menu?: MenuEntry[]

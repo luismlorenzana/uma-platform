@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { askedOf, FOE_LINES, worldOf } from '../src/asked.ts'
 import { CHAPTERS, CHATS } from '../src/campaign.ts'
 import { checkRoad, missing, type Road } from '../src/check.ts'
-import { compile, packPieces, roadFor } from '../src/compile.ts'
+import { compile, packPieces, roadFor, SHARED } from '../src/compile.ts'
 import { GAMES, type Chapter, type Piece, type Scene } from '../src/contracts.ts'
 import { campaignPieces } from '../src/fill.ts'
 import { loadRoadFrom } from '../src/load.ts'
@@ -17,11 +17,11 @@ import { invented, inventedRegisters, writeGolden } from './golden.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'golden-'))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
-const registers = inventedRegisters(), OWNERS = { farm: [], cyber: [], quest: [] }
+const registers = inventedRegisters(), cast = { registers, approved: registers.people.slice(0, 5).map(({ id }) => id) }, OWNERS = { farm: [], cyber: [], quest: [] }
 
 describe.each(GAMES)('an invented %s', (game) => {
   const road = loadRoadFrom(game, writeGolden(join(folder, game), invented(game)))
-  const pieces = packPieces(road, registers.people, true, registers), byId = new Map(pieces.map((piece) => [piece.id, piece]))
+  const pieces = packPieces(road, cast), byId = new Map(pieces.map((piece) => [piece.id, piece]))
   const of = <K extends Piece['kind']>(kind: K) => pieces.filter((piece): piece is Piece<K> => piece.kind === kind)
   const chapters = new Map(of('chapter').map((piece) => [piece.id, piece.data as Chapter]))
 
@@ -33,8 +33,8 @@ describe.each(GAMES)('an invented %s', (game) => {
   })
   it('makes a pack the engine finds nothing wrong with, the same bytes every time', async () => {
     expect(checkPieces(pieces)).toEqual([])
-    const { ref, files } = await compile(road, registers.people, true, registers)
-    expect((await compile(road, registers.people, true, registers)).ref).toEqual(ref)
+    const { ref, files } = await compile(road, cast)
+    expect((await compile(road, cast)).ref).toEqual(ref)
     const library = openLibrary(await openLayer(ref, memoryFiles(files), game), undefined)
     const [first] = CHAPTERS[game].filter(({ per }) => per === 'party')
     expect((await library.find(`party/40/${first!.id}`, 'chapter'))?.data).toEqual(chapters.get(`party/40/${first!.id}`))
@@ -87,12 +87,16 @@ describe.each(GAMES)('an invented %s', (game) => {
     for (const piece of of('scene')) if (/^(party\/1|pair\/1|home\/home-1|story)\//.test(piece.id)) play(piece.data as Scene, {})
     expect(ends).toBeGreaterThan(50)
   })
-  it('reads each Heroine in her own temperament, and the same things happen', () => {
-    const met = TEMPERS.map((temper) => roadFor(road, { id: 'her-id', temper }).find(({ id }) => id.endsWith('/met'))!.data as Scene)
-    expect(new Set(met.map((scene) => JSON.stringify(scene))).size).toBe(TEMPERS.length)
+  it('reads each Heroine in her own temperament, and the same things happen', async () => {
+    // Party 1 has one of each.
+    const { ref, files } = await compile(road, cast), library = openLibrary(await openLayer(ref, memoryFiles(files), game), undefined)
+    const told = async (name: string) => Promise.all(TEMPERS.map(async (_, i) => { const { data } = (await library.find(`heroine/actor-1-${i + 1}/${name}`, 'scene'))!; return JSON.stringify(data.steps.filter((step) => 'narrate' in step)) }))
+    expect(new Set(await told('met')).size).toBe(TEMPERS.length)
     // A piece nobody wrote for her temperament is everyone's.
-    const out = TEMPERS.map((temper) => JSON.stringify(roadFor(road, { id: 'her-id', temper }).find(({ id }) => id.endsWith('/out/1'))))
-    expect(new Set(out).size).toBe(1)
+    expect(new Set(await told('out/1')).size).toBe(1)
+    // The road is there once for each temperament, not once for each of the two hundred.
+    expect(new Set(pieces.filter(({ id }) => id.startsWith('heroine/')).map(({ id }) => id.split('/')[1]))).toEqual(new Set(['anyone', 'anyone-cool', 'anyone-gentle', 'anyone-grand', 'anyone-sly']))
+    expect(SHARED).not.toContain('met')
   })
   it('carries what the battles and Life asked for', () => {
     const ids = new Set(roadFor(road).map(({ id }) => id.replace('heroine/anyone/', '')))

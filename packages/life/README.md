@@ -52,8 +52,10 @@ happened.
 ## Changing how it plays
 
 - **The numbers** are one table a game, in `src/tuning.ts`: visits, supper seats, moods, the pace, what each thing gives.
-- **The words** are in `src/words/`, one file a game. **Festivals and seasons** are in `src/calendar.ts`; a festival marked
-  `standIn` has a day of mine until its book names one. **Places** are in `src/places.ts`.
+- **The words** are in `src/words/`, one file a game. **Names are the pack's:** `src/places.ts` has ids and what each place is
+  like, and `src/calendar.ts` has the lengths and the festivals' ids. A `place/<id>` piece says what a place is called, and
+  `calendar/year` says what the seasons, the days and the festivals are. Without them a place reads as its id, and the calendar
+  in plain words.
 - **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
   each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
 

@@ -1,4 +1,4 @@
-import type { Game } from '@luismlorenzana/uma-engine'
+import { isId, type Game, type Library } from '@luismlorenzana/uma-engine'
 
 /** A day is two parts of visits, then one evening. Each game has its own words for them. */
 export const PARTS = ['first', 'second', 'evening'] as const
@@ -13,9 +13,12 @@ export interface Festival {
   name: string
   season: number
   day: number
-  /** Its day is mine until the book's session names one. */
-  standIn?: true
 }
+declare module '@luismlorenzana/uma-engine' {
+  // One in a pack: `calendar/year`.
+  interface PieceKinds { calendar: Calendar }
+}
+/** A game's year, as its pack names it. */
 export interface Calendar {
   seasons: readonly [string, string, string, string]
   parts: Readonly<Record<DayPart, string>>
@@ -24,40 +27,59 @@ export interface Calendar {
   /** The weekday nobody works, if there is one. */
   rest?: number
   festivals: readonly Festival[]
+  /** Uma Cyberpunk: where the ship puts in, in turn. */
+  ports?: readonly string[]
 }
 
-/** Three calendars, one shape: four seasons of thirty days. */
-export const CALENDARS: Readonly<Record<Game, Calendar>> = {
+const PLAIN_PORTS = ['The first port', 'The second port', 'The third port']
+/** Three calendars, one shape: four seasons of thirty days. In plain words, until a pack says what each game calls them. */
+const PLAIN: Readonly<Record<Game, Calendar>> = {
   farm: {
     seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], parts: { first: 'Morning', second: 'Afternoon', evening: 'Evening' },
     weekdays: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], rest: 6,
     festivals: [
-      { id: 'glasshouse-parade', name: 'The Glasshouse Parade', season: 0, day: 7, standIn: true },
-      { id: 'silverfloat-fair', name: 'The Silverfloat Fair', season: 1, day: 14, standIn: true },
-      { id: 'lantern-night', name: 'Lantern night', season: 2, day: 21, standIn: true },
-      { id: 'the-slide', name: 'The Slide', season: 3, day: 12, standIn: true },
+      { id: 'glasshouse-parade', name: 'The spring festival', season: 0, day: 22 }, { id: 'silverfloat-fair', name: 'The summer festival', season: 1, day: 13 },
+      { id: 'bright-basket-cup', name: 'The autumn festival', season: 2, day: 24 }, { id: 'lantern-night', name: 'The winter festival', season: 3, day: 19 },
     ],
   },
   quest: {
-    seasons: ['Greenwake', 'Highsun', 'Goldfall', 'Deepfrost'], parts: { first: 'Dawnbell', second: 'Highbell', evening: 'Starbell' },
+    seasons: ['Spring', 'Summer', 'Autumn', 'Winter'], parts: { first: 'Morning', second: 'Afternoon', evening: 'Evening' },
     weekdays: ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Rest'], rest: 5,
     festivals: [
-      { id: 'crown-day', name: 'Crown Day', season: 0, day: 6, standIn: true },
-      { id: 'tourney-of-five', name: 'The Tourney of Five', season: 1, day: 15 },
-      { id: 'harvest-oath', name: 'The Harvest Oath', season: 2, day: 20 },
-      { id: 'veilnight', name: 'Veilnight', season: 3, day: 30 },
+      { id: 'crown-day', name: 'The spring festival', season: 0, day: 12 }, { id: 'tourney-of-five', name: 'The summer festival', season: 1, day: 15 },
+      { id: 'harvest-oath', name: 'The autumn festival', season: 2, day: 20 }, { id: 'veilnight', name: 'The winter festival', season: 3, day: 30 },
     ],
   },
   cyberpunk: {
-    seasons: ['Keel', 'Signal', 'Longlight', 'Farwake'], parts: { first: 'Duty watch', second: 'Free watch', evening: 'Night' },
+    seasons: ['First season', 'Second season', 'Third season', 'Fourth season'], parts: { first: 'Duty watch', second: 'Free watch', evening: 'Night' },
     weekdays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
     festivals: [
-      { id: 'charter-day', name: 'The Charter Table', season: 0, day: 1 },
-      { id: 'dead-air', name: 'Dead Air', season: 1, day: 16, standIn: true },
-      { id: 'long-watch', name: 'The Long Watch', season: 2, day: 15, standIn: true },
-      { id: 'last-light', name: 'Last Light', season: 3, day: 29, standIn: true },
+      { id: 'charter-day', name: 'The first festival', season: 0, day: 1 }, { id: 'open-channel', name: 'The second festival', season: 1, day: 16 },
+      { id: 'long-watch', name: 'The third festival', season: 2, day: 15 }, { id: 'engines-down', name: 'The fourth festival', season: 3, day: 29 },
     ],
   },
+}
+const years: Record<Game, Calendar> = { ...PLAIN }
+/** A game's calendar. A page plays one game on one pack, so it's settled once, before anything plays. */
+export const calendarOf = (game: Game): Calendar => years[game]
+export const CALENDAR_PIECE = 'calendar/year'
+
+/** What's wrong with a pack's calendar. A week of another length would move every day in a save. */
+export function calendarProblems(game: Game, year: Calendar): string[] {
+  const plain = PLAIN[game], said = (list: unknown, count: number) => Array.isArray(list) && list.length === count && list.every((name) => typeof name === 'string' && !!name.trim())
+  return [
+    ...(said(year?.seasons, SEASONS_A_YEAR) ? [] : ['needs four seasons']), ...(said(year?.weekdays, plain.weekdays.length) ? [] : [`needs ${plain.weekdays.length} days in a week`]),
+    ...(PARTS.every((part) => typeof year?.parts?.[part] === 'string') ? [] : ['needs a name for each part of the day']), ...(year?.rest === plain.rest ? [] : ['has another day of rest']),
+    ...(year?.ports === undefined || said(year.ports, year.ports.length) ? [] : ['has a port with no name']),
+    ...(Array.isArray(year?.festivals) && year.festivals.length > 0 && year.festivals.every((f) => isId(f.id) && typeof f.name === 'string' && Number.isInteger(f.season) && f.season >= 0 && f.season < SEASONS_A_YEAR && Number.isInteger(f.day) && f.day > 0 && f.day <= DAYS_A_SEASON) ? [] : ['has a festival on no day']),
+  ]
+}
+/** Takes a game's calendar from its pack, or its plain one back when the pack has none that fits. */
+export function keepCalendar(game: Game, year?: Calendar): void {
+  years[game] = year && !calendarProblems(game, year).length ? year : PLAIN[game]
+}
+export async function readCalendar(game: Game, library: Library): Promise<void> {
+  keepCalendar(game, (await library.find(CALENDAR_PIECE, 'calendar'))?.data)
 }
 
 /** A day of the save as the player reads it. Everything counts from 1, except `season` and `weekday`, which index a list. */
@@ -67,7 +89,7 @@ export interface CalendarDate { year: number; season: number; day: number; week:
 export function dateOf(game: Game, day: number): CalendarDate {
   if (!Number.isInteger(day) || day < 1) throw new RangeError(`Day ${day} isn't on the calendar`)
   const at = day - 1
-  const week = CALENDARS[game].weekdays.length
+  const week = years[game].weekdays.length
   return {
     year: Math.floor(at / DAYS_A_YEAR) + 1,
     season: Math.floor((at % DAYS_A_YEAR) / DAYS_A_SEASON),
@@ -78,14 +100,13 @@ export function dateOf(game: Game, day: number): CalendarDate {
 }
 export function festivalOn(game: Game, day: number): Festival | undefined {
   const at = dateOf(game, day)
-  return CALENDARS[game].festivals.find((f) => f.season === at.season && f.day === at.day)
+  return years[game].festivals.find((f) => f.season === at.season && f.day === at.day)
 }
-/** Uma Cyberpunk puts in twice a week: shore leave in the free watch, and back by morning. Stand-in names. */
-export const PORTS = ['Tidewell', 'Ninepenny', 'Saltlight', 'Farrow Dock', 'Long Quay'] as const
 const PORT_DAYS: readonly number[] = [2, 5]
+/** Uma Cyberpunk puts in twice a week: shore leave in the free watch, and back by morning. */
 export function portOn(game: Game, day: number): string | undefined {
-  const at = dateOf(game, day), n = PORT_DAYS.indexOf(at.weekday)
-  return game !== 'cyberpunk' || n < 0 ? undefined : PORTS[(at.week * PORT_DAYS.length + n) % PORTS.length]
+  const at = dateOf(game, day), n = PORT_DAYS.indexOf(at.weekday), ports = years[game].ports ?? PLAIN_PORTS
+  return game !== 'cyberpunk' || n < 0 ? undefined : ports[(at.week * PORT_DAYS.length + n) % ports.length]
 }
 /** The next one from this day on, and how many days off it is. */
 export function nextFestival(game: Game, day: number): { festival: Festival; inDays: number } {

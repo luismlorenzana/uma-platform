@@ -4,12 +4,16 @@ import type { HeroineId } from './contracts.ts'
 import { TEMPERS, type Temper } from './tempers.ts'
 import type { Rank } from './campaign.ts'
 
-export interface RosterEntry { id: HeroineId; name: string; party: number; home?: string; work?: string; colour?: string; temper?: Temper }
+export interface RosterEntry {
+  id: HeroineId; name: string; party: number; home?: string; work?: string; colour?: string; temper?: Temper
+  /** What Life and the battle read of her besides, as her `person` piece carries it: `area`, `ties`. */
+  more?: Readonly<Record<string, unknown>>
+}
 /** Five of them. The first steps up as Leader. */
-export interface PartyEntry { n: number; name?: string; members: readonly HeroineId[]; pair: number; lieutenant?: string }
+export interface PartyEntry { n: number; name?: string; members: readonly HeroineId[]; pair: number; wave?: number; lieutenant?: string }
 export interface PairEntry { n: number; home: string; herald?: string }
 export interface HomeEntry { id: string; name: string; herald?: string; queens?: readonly string[] }
-export interface FoeEntry { slot: string; name: string; rank: Rank; title?: string }
+export interface FoeEntry { slot: string; name: string; rank: Rank; title?: string; /** What her game's battle reads of her besides. */ more?: Readonly<Record<string, unknown>> }
 export interface Registers { people: readonly RosterEntry[]; parties: readonly PartyEntry[]; pairs: readonly PairEntry[]; homes: readonly HomeEntry[]; foes: readonly FoeEntry[]; /** The game's last foe, when she isn't a home's. */ last?: readonly string[] }
 
 /** What's wrong with it, in words. A chapter filled from a broken register would name the wrong woman. */
