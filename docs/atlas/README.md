@@ -35,6 +35,7 @@ stand-in is named beside it and never counted. A game launches when it meets [th
 |  | Her road | **0** |
 |  | The party's chapters | **0** |
 |  | Her ending | **0** |
+|  | The light | **3** |
 | **Her** | Her page | **3** |
 |  | Everyone | **3** |
 |  | How she fights | **0** |
@@ -59,10 +60,10 @@ person's: every word once at 200 a minute, and a moment for each press. Where th
 
 | By minute | The player has | The skeleton |
 |---|---|---|
-| 2 | A full-screen scene with a face, a place and a choice that’s answered | Minute 0.7 |
-| 5 | A fight won that could have been lost | Not yet: [uma-cyberpunk#223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223) |
-| 8 | A Heroine met, and her page seen | Minute 1.6 |
-| 20 | The calendar open, and something to do with her today | Minute 2.5 |
+| 2 | A full-screen scene with a face, a place and a choice that’s answered | Minute 0.9 |
+| 5 | A fight won that could have been lost | Not yet: [uma-farm#278](https://github.com/luismlorenzana/uma-farm/issues/278) |
+| 8 | A Heroine met, and her page seen | Minute 1.9 |
+| 20 | The calendar open, and something to do with her today | Minute 2.7 |
 
 The fifth, that nobody ever meets a word that wasn't explained, is the words check's in each game's `lint` ([the rules](../ux.md)).
 
@@ -70,7 +71,7 @@ The fifth, that nobody ever meets a word that wasn't explained, is the words che
 
 | Game | Routes at 3 or more | Words in the run | A person’s minutes | Between it and launch |
 |---|---|---|---|---|
-| [The skeleton](skeleton.md) | 11 of 25 | 388 | 2.5 | It isn’t a game |
+| [The skeleton](skeleton.md) | 12 of 26 | 443 | 2.7 | It isn’t a game |
 
 ## Running it
 
