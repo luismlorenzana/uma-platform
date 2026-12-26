@@ -282,10 +282,12 @@ The same routes in all three games, signed in, from each game's own private buck
 | `/api/content/<layer>.json` | Which release a layer is on. `<layer>` is `stand-in` or `authored` |
 | `/api/content/packs/<release>.<hash>.json` | A pack's manifest |
 | `/api/content/files/<name>.<hash>.<json, webp, png or avif>` | A part or a picture |
-| `/api/save` | `GET` and `PUT`, by revision |
+| `/api/save` | `GET` and `PUT`, by revision: the mark of the save it replaces, which only the server sets |
+| `/api/health` | The game and the build that answers, open to anyone |
 
-The engine asks for these from 1.0.0. uma-server answers them once [the game API](https://github.com/luismlorenzana/uma-platform/issues/274)
-lands, and [the packs](https://github.com/luismlorenzana/uma-platform/issues/276) settle the bucket's layout. Locally, `writePack`
+The engine asks for these from 1.0.0, and uma-server answers them from 1.0.0 ([how](../../packages/server/README.md#game)). A
+release is `release/<channel>/` in the game's content bucket, and a save is one object an account in its save bucket. The
+channels are `dev` and `prod`, each with its own saves. Locally, `writePack`
 puts a pack in the game's git-ignored `content/packs/`, and the game plays it on the next reload. With no stand-in published, a
 game plays a small invented scene.
 
@@ -303,5 +305,5 @@ uma-platform/packages/stand-in-story  the golden packs' format, checker and comp
 uma-platform/packages/stand-in-art    the stand-in pictures' generator
 <game>/packages/rules                 the game's own rules: its battle, and its week's flavour
 <game>/apps/web                       the game: its look, its words, its places and its battle's screens
-<game>/apps/api                       uma-server, with the game's name
+<game>/apps/api                       uma-server, with the game's name in game.env (templates/game)
 ```

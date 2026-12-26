@@ -37,5 +37,5 @@ export interface Save {
 export type SaveFamily = `${Game}-v1`
 export const saveFamily = (game: Game): SaveFamily => `${game}-v1`
 
-/** What the server keeps. `revision` goes up by one on every write, and a write must name the one it read. */
+/** What the server keeps. `revision` is its mark for this save, 0 for none. Only the server sets it, and a write names the one it read. */
 export interface CloudSave { revision: number; device: string; save: Save | null }

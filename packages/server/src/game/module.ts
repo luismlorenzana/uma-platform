@@ -68,7 +68,7 @@ export class GameApiModule {
         PrivatePackModule.forRoot({ route: 'content', allow: RELEASED, source: parts.content ?? contentOf(settings.content) }),
       ],
       controllers: [HealthController, SaveController],
-      providers: [{ provide: SAVES, useFactory: () => parts.saves ?? ('bucket' in settings.saves ? new BucketSaves(settings.saves.bucket) : new FolderSaves(settings.saves.dir)) }],
+      providers: [{ provide: SAVES, useFactory: () => parts.saves ?? ('bucket' in settings.saves ? new BucketSaves(settings.saves.bucket, settings.saves.channel) : new FolderSaves(settings.saves.dir)) }],
     }
   }
 }

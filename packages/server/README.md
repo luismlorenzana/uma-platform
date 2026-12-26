@@ -1,17 +1,16 @@
 # @luismlorenzana/uma-server
 
-The NestJS pieces both Uma game APIs repeat. A React kit shouldn't carry NestJS and the APIs
-shouldn't install React, so server code ships here, one subpath per area:
+The three games' API, and the pieces the Uma Platform app's API shares with it, in NestJS. One subpath per area:
 
 | Subpath | What | Since |
 |---|---|---|
 | `/auth` | The Firebase ID token and owner allowlist guard, `CurrentUid`, `@Public()` | 0.1.0 |
 | `/content` | The master data release proxy and a game's private packs | 0.2.0 |
-| `/next` | The new edition's saves and content, the same in all three games | 0.3.0 |
+| `/game` | A game's whole API: sign-in, the save, the released content and a health check | 1.0.0 |
 
-CommonJS (both APIs build with `nest build` to CommonJS), with types. Peer dependencies: `@nestjs/common` and
-`@nestjs/core` 11, `firebase-admin` 13, `rxjs` 7, and optionally `@google-cloud/storage` 7 for `/content`'s bucket:
-the ranges both APIs already use.
+CommonJS, with types. Peer dependencies: `@nestjs/common` and `@nestjs/core` 11, `firebase-admin` 13 and `rxjs` 7.
+`/content` and `/game` read buckets with `@google-cloud/storage` 7, and `/game` also needs `@nestjs/platform-express` 11 and
+`reflect-metadata`.
 
 Private; personal use only. Published to GitHub Packages: each game needs **Read** access to this package (Package
 settings → Manage Actions access) for its CI to install it.
@@ -104,22 +103,41 @@ import { PrivatePackModule, ReleaseProxyModule } from '@luismlorenzana/uma-serve
 header must be exactly `Bearer <token>`; a Firebase start-up failure is a 500 instead of a 401. Everything else is the
 same (uma-rpg's and uma-racer's guards were identical).
 
-## `/next`
+## `/game`
 
 ```ts
-import { NextModule } from '@luismlorenzana/uma-server/next'
+// A game's apps/api/src/main.ts, all of it
+import { serveGame } from '@luismlorenzana/uma-server/game'
 
-NextModule.forRoot({
-  game: 'farm',
-  content: { bucket: process.env.STORY_BUCKET, dir: resolve(process.cwd(), '../../content/next') },
-  saves: process.env.PERSISTENCE === 'firestore' ? { database: process.env.FIRESTORE_DATABASE } : { file: resolve(process.cwd(), '.data/save.json.next') },
-})
+await serveGame(process.env)
 ```
 
-- **`GET` and `PUT /api/next/save`:** one save per account. A `PUT` names the revision it read. If the save has moved on it
-  answers **409** and changes nothing. A save for another account, game or family is a **400**.
-- **`/api/next/content/…`:** the two layers' pointers, their manifests and hash-named files, from `next/` in the bucket or from
-  the local folder. Anything else is a 404.
-- **In Firestore:** `nextSaves/{uid}`, gzipped. A playthrough that another one replaces is kept in `nextSaveCopies`. No live
-  collection is named.
-- **Both controllers carry the guard,** like `/content`.
+The code is the same in all three games. A game only gives its name, in `GAME`. [The template](../../templates/game/apps/api)
+has the files a game copies: this one, its Dockerfile and its cloud scripts.
+
+| Route | What |
+|---|---|
+| `GET /api/health` | `{ ok, game, build }`, open to anyone |
+| `GET /api/save` | The account's save: `{ revision, device, save }`, or revision 0 and no save |
+| `PUT /api/save` | Replaces the save whose `revision` it names. **409** when that one has been replaced already, and nothing changes. **400** for a save of another account, game or format |
+| `GET /api/content/<layer>.json` | Which release a layer is on, asked for every time |
+| `GET /api/content/packs/…`, `GET /api/content/files/…` | A release's manifest and its files, named by their hash and kept for good. Anything else is a **404** |
+
+- **A save is one object,** `saves/<channel>/<account>.json.gz` in the game's save bucket, and its revision is the object's own
+  generation. Cloud Storage checks it and writes in one step (`ifGenerationMatch`), so two devices can never overwrite each
+  other. The bucket's versioning keeps every older copy.
+- **Released content** is under `release/<channel>/` in the game's content bucket.
+- **The settings,** read once at the start:
+
+| Variable | What |
+|---|---|
+| `GAME` | `farm`, `quest` or `cyberpunk` |
+| `ALLOWED_EMAIL` | The one account let in |
+| `CONTENT_BUCKET`, `SAVE_BUCKET` | The game's two private buckets |
+| `CHANNEL` | `dev` or `prod`: which release it serves, and whose saves it keeps |
+| `CONTENT_DIR`, `SAVE_DIR` | Folders instead, on your computer: `content/packs` in the repo, and `.data/saves` |
+| `AUTH_MODE` | `disabled` lets everyone in as `local-dev`, with folders only |
+| `PORT`, `BUILD_ID` | Where it listens (on your computer 8101 for the Farm, 8091 for Quest, 8121 for Cyberpunk), and the commit it was built from |
+
+**It refuses to start** on Cloud Run without its buckets, its channel or the email, and anywhere with the sign-in off and a
+bucket named. So a wrong setting stops a deploy, and never opens a save.

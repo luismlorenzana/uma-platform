@@ -153,7 +153,7 @@ All published to GitHub Packages from uma-platform, except the last.
 | `@luismlorenzana/uma-art` | [packages/art](../../packages/art) | Original pixel art and HD-2D kits, drawn in code |
 | `@luismlorenzana/uma-kit` | [packages/kit](../../packages/kit) | The shared app: theme, shell, sign-in, content loading |
 | `@luismlorenzana/uma-stage` | [packages/stage](../../packages/stage) | The HD-2D stage and the full-frame dialogue |
-| `@luismlorenzana/uma-server` | [packages/server](../../packages/server) | The NestJS auth guard and content proxy |
+| `@luismlorenzana/uma-server` | [packages/server](../../packages/server) | The games' whole API in NestJS, and the guard and content routes the Platform app shares |
 | `@luismlorenzana/uma-stand-in-art` | [packages/stand-in-art](../../packages/stand-in-art) | Stand-in pictures for the three games, drawn by code |
 | `@luismlorenzana/uma-engine` | [packages/engine](../../packages/engine) | The games' shared engine: contracts, packs, scenes, saves, art |
 | `@luismlorenzana/uma-life` | [packages/life](../../packages/life) | Relationships and the calendar in all three games: the rules, then the screens |

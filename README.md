@@ -30,7 +30,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `uma-art` | 2.31.0 | Original pixel art and HD-2D kits |
 | `uma-kit` | 1.0.0 | The shared app: theme, shell, sign-in, content |
 | `uma-stage` | 0.11.0 | The HD-2D stage and full-frame dialogue |
-| `uma-server` | 0.3.1 | The NestJS guard, the content proxy, and the save and content routes |
+| `uma-server` | 0.3.1 | The games' whole API: the guard, the content and the saves |
 | `uma-engine` | 1.0.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
 | `uma-life` | 2.0.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
 | `uma-stand-in-art` | 2.0.0 | A picture drawn in code for any slot without approved art |

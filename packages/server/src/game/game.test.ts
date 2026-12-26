@@ -49,7 +49,7 @@ describe('what a save upload must be', () => {
 
 describe.each([
   ['a folder', async (): Promise<Saves> => new FolderSaves(join(await folder(), 'deep', 'saves'))],
-  ['a bucket', async (): Promise<Saves> => { const { bucket } = cloud(); return new BucketSaves('b', async () => bucket) }],
+  ['a bucket', async (): Promise<Saves> => { const { bucket } = cloud(); return new BucketSaves('b', 'dev', async () => bucket) }],
 ])('saves in %s', (_, make) => {
   it('start empty, take the next write, and refuse a stale one', async () => {
     const saves = await make()
@@ -75,21 +75,27 @@ describe.each([
 })
 
 describe('saves in a bucket', () => {
+  it('are apart for each channel', async () => {
+    const { bucket } = cloud(), dev = new BucketSaves('b', 'dev', async () => bucket), prod = new BucketSaves('b', 'prod', async () => bucket)
+    await prod.put('u1', upload(0, { seq: 70 }))
+    await dev.put('u1', upload(0, { seq: 1 }))
+    expect((await prod.load('u1')).save).toMatchObject({ seq: 70 })
+  })
   it('keep one object an account, zipped, and every older copy of it', async () => {
-    const { bucket, versions } = cloud(), saves = new BucketSaves('b', async () => bucket)
+    const { bucket, versions } = cloud(), saves = new BucketSaves('b', 'dev', async () => bucket)
     const first = (await saves.put('u1', upload(0)))!
     await saves.put('u1', upload(first.revision, { id: 'save-0002' }))
-    expect([...versions.keys()]).toEqual(['saves/u1.json.gz'])
-    expect(versions.get('saves/u1.json.gz')).toHaveLength(2)
-    expect([...versions.get('saves/u1.json.gz')![0]!.bytes.slice(0, 2)]).toEqual([0x1f, 0x8b])
+    expect([...versions.keys()]).toEqual(['saves/dev/u1.json.gz'])
+    expect(versions.get('saves/dev/u1.json.gz')).toHaveLength(2)
+    expect([...versions.get('saves/dev/u1.json.gz')![0]!.bytes.slice(0, 2)]).toEqual([0x1f, 0x8b])
   })
   it('are never read as empty when the cloud fails', async () => {
     const { bucket } = cloud()
-    await new BucketSaves('b', async () => bucket).put('u1', upload(0))
+    await new BucketSaves('b', 'dev', async () => bucket).put('u1', upload(0))
     const gone: SaveBucket = { file: (path, options) => ({ ...bucket.file(path), download: async () => { throw failed(options ? 404 : 500) } }) }
-    await expect(new BucketSaves('b', async () => gone).load('u1')).rejects.toThrow('404')
+    await expect(new BucketSaves('b', 'dev', async () => gone).load('u1')).rejects.toThrow('404')
     let tries = 0
-    const flaky = new BucketSaves('b', async () => { if (!tries++) throw new Error('no network'); return bucket })
+    const flaky = new BucketSaves('b', 'dev', async () => { if (!tries++) throw new Error('no network'); return bucket })
     await expect(flaky.load('u1')).rejects.toThrow('no network')
     expect((await flaky.load('u1')).revision).toBeGreaterThan(0)
   })
@@ -98,8 +104,8 @@ describe('saves in a bucket', () => {
 describe('the settings', () => {
   const online = { K_SERVICE: 'farm-api', GAME: 'farm', ALLOWED_EMAIL: 'owner@example.test', CONTENT_BUCKET: 'c', SAVE_BUCKET: 's', CHANNEL: 'dev', PORT: '8080', BUILD_ID: 'abc' }
   it('come from the environment, with folders when there are no buckets', () => {
-    expect(gameApiSettings(online, '/repo')).toEqual({ game: 'farm', port: 8080, build: 'abc', auth: { mode: 'enabled', allowedEmail: 'owner@example.test' }, content: { bucket: 'c', channel: 'dev' }, saves: { bucket: 's' } })
-    expect(gameApiSettings({ GAME: 'quest', AUTH_MODE: 'disabled', CONTENT_DIR: 'packs', SAVE_DIR: 'saves' }, '/repo')).toMatchObject({ game: 'quest', auth: { mode: 'disabled' }, content: { dir: join('/repo', 'packs') }, saves: { dir: join('/repo', 'saves') } })
+    expect(gameApiSettings(online, '/repo')).toEqual({ game: 'farm', port: 8080, build: 'abc', auth: { mode: 'enabled', allowedEmail: 'owner@example.test' }, content: { bucket: 'c', channel: 'dev' }, saves: { bucket: 's', channel: 'dev' } })
+    expect(gameApiSettings({ GAME: 'quest', AUTH_MODE: 'disabled', CONTENT_DIR: 'packs', SAVE_DIR: 'saves' }, '/repo')).toMatchObject({ game: 'quest', port: 8091, auth: { mode: 'disabled' }, content: { dir: join('/repo', 'packs') }, saves: { dir: join('/repo', 'saves') } })
   })
   it('stop a deploy that would be open, homeless or nameless', () => {
     for (const [change, words] of [
@@ -118,7 +124,7 @@ describe.each(GAMES)('the %s API', (game: Game) => {
   async function serve() {
     const { bucket } = cloud()
     app = await serveGame({ GAME: game, ALLOWED_EMAIL: 'owner@example.test', PORT: '0', BUILD_ID: 'abc' }, {
-      quiet: true, saves: new BucketSaves('b', async () => bucket), content: { read: async (p) => (p in files ? new TextEncoder().encode(files[p]) : null) },
+      quiet: true, saves: new BucketSaves('b', 'dev', async () => bucket), content: { read: async (p) => (p in files ? new TextEncoder().encode(files[p]) : null) },
       verifyIdToken: async (token) => { if (token === 'forged') throw new Error('no'); return { uid: 'u1', email: token } },
     })
     const base = (await app.getUrl()).replace('[::1]', '127.0.0.1').replace('0.0.0.0', '127.0.0.1')

@@ -85,12 +85,15 @@ const zip = promisify(gzip), unzip = promisify(gunzip)
 const code = (error: unknown) => (error as { code?: number }).code
 
 /**
- * `saves/<account>.json.gz` in the game's save bucket. The revision is the object's own generation, so the check and the
+ * `saves/<channel>/<account>.json.gz` in the game's save bucket, so a build being tried out never touches the save of the
+ * game people play. The revision is the object's own generation, so the check and the
  * write are one step in Cloud Storage: `ifGenerationMatch`, where 0 means there's no object yet.
  */
 export class BucketSaves implements Saves {
   private bucket: Promise<SaveBucket> | undefined
-  constructor(private readonly name: string, private readonly connect?: () => Promise<SaveBucket>) {}
+  constructor(private readonly name: string, private readonly channel: string, private readonly connect?: () => Promise<SaveBucket>) {}
+
+  private path(uid: string): string { return `saves/${this.channel}/${fileOf(uid, '.json.gz')}` }
 
   private open(): Promise<SaveBucket> {
     this.bucket ??= this.connect ? this.connect() : import('@google-cloud/storage').then(({ Storage }) => new Storage().bucket(this.name) as unknown as SaveBucket)
@@ -103,7 +106,7 @@ export class BucketSaves implements Saves {
     return generation
   }
   async load(uid: string): Promise<CloudSave> {
-    const bucket = await this.open(), path = `saves/${fileOf(uid, '.json.gz')}`
+    const path = this.path(uid), bucket = await this.open()
     let revision: number
     try { revision = this.mark((await bucket.file(path).getMetadata())[0].generation) } catch (error) {
       if (code(error) === 404) return NO_SAVE
@@ -116,7 +119,7 @@ export class BucketSaves implements Saves {
     return { revision, device, save }
   }
   async put(uid: string, { revision, device, save }: CloudSave): Promise<CloudSave | null> {
-    const file = (await this.open()).file(`saves/${fileOf(uid, '.json.gz')}`)
+    const path = this.path(uid), file = (await this.open()).file(path)
     try {
       await file.save(await zip(JSON.stringify({ device, save })), { resumable: false, contentType: 'application/gzip', preconditionOpts: { ifGenerationMatch: revision } })
       return { revision: this.mark(file.metadata.generation), device, save }

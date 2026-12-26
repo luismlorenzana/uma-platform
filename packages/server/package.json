@@ -1,7 +1,7 @@
 {
   "name": "@luismlorenzana/uma-server",
   "version": "0.3.1",
-  "description": "The NestJS pieces both Uma game APIs share: the Firebase auth guard and owner allowlist, the master data release proxy and private packs. Private; personal use only.",
+  "description": "The game APIs' server, in NestJS: the Firebase guard and owner allowlist, private content, and a game's whole API with its saves. Private; personal use only.",
   "license": "UNLICENSED",
   "repository": {
     "type": "git",
@@ -21,9 +21,9 @@
       "types": "./dist/content/index.d.ts",
       "default": "./dist/content/index.js"
     },
-    "./next": {
-      "types": "./dist/next/index.d.ts",
-      "default": "./dist/next/index.js"
+    "./game": {
+      "types": "./dist/game/index.d.ts",
+      "default": "./dist/game/index.js"
     },
     "./package.json": "./package.json"
   },
@@ -35,8 +35,8 @@
       "content": [
         "./dist/content/index.d.ts"
       ],
-      "next": [
-        "./dist/next/index.d.ts"
+      "game": [
+        "./dist/game/index.d.ts"
       ]
     }
   },
@@ -58,11 +58,19 @@
     "@google-cloud/storage": "^7.22.0",
     "@nestjs/common": "^11.2.4",
     "@nestjs/core": "^11.2.4",
+    "@nestjs/platform-express": "^11.2.4",
     "firebase-admin": "^13.10.0",
+    "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   },
   "peerDependenciesMeta": {
     "@google-cloud/storage": {
+      "optional": true
+    },
+    "@nestjs/platform-express": {
+      "optional": true
+    },
+    "reflect-metadata": {
       "optional": true
     }
   },
