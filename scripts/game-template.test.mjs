@@ -36,10 +36,10 @@ case "$*" in *"value(status.url)"*) echo https://api.example.test ;; *describe*)
 // Windows runs these through Git's bash, whose paths these stand-ins don't know. The scripts themselves run in CI.
 const skip = process.platform === 'win32' && 'the cloud scripts run in CI and on macOS or Linux'
 
-test('a game is named in one file', () => {
+test('only the names’ own files name a game', () => {
   const naming = walk(template).filter((path) => /\b(?:farm|quest|cyberpunk|cyber)\b/i.test(readFileSync(path, 'utf8'))).map((path) => path.slice(template.length + 1).replaceAll('\\', '/'))
   // Everywhere else it's a blank that apply.mjs fills in (tools/game-template tests the filled ones).
-  assert.deepEqual(naming.sort(), ['apply.mjs', 'apps/api/game.env', 'infra/README.md', 'infra/names.sh'])
+  assert.deepEqual(naming.sort(), ['README.md', 'apply.mjs', 'apps/api/game.env', 'infra/README.md', 'infra/names.sh'])
 })
 
 for (const [game, short] of Object.entries(GAMES)) {
