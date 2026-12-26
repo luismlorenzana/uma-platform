@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-server",
-  "version": "0.3.1",
+  "version": "1.0.0",
   "description": "The game APIs' server, in NestJS: the Firebase guard and owner allowlist, private content, and a game's whole API with its saves. Private; personal use only.",
   "license": "UNLICENSED",
   "repository": {
