@@ -60,6 +60,44 @@ export interface Person {
   party?: number
   /** A CSS colour: her name plate and her stand-in pictures. */
   colour?: string
+  /** How she'd say it: which telling of a borrowed road is hers. */
+  temper?: string
+}
+/** Five who belong together, the one who leads first. */
+export interface Party {
+  number: number
+  members: HeroineId[]
+  name?: string
+  /** The other party of its pair. */
+  sister?: number
+  /** The two of them, 1 to 20. */
+  pair?: number
+  /** When they join the story, 1 to 4. */
+  wave?: number
+  /** Where they're from: `place/<id>`. */
+  home?: PlaceId
+  /** The foe with a name who's theirs. */
+  foe?: FoeSlot
+}
+
+/** What a part of a chapter is for. A quiet chapter is one `scene`. */
+export type ChapterPart = 'hook' | 'road' | 'choice' | 'fight' | 'camp' | 'end' | 'scene'
+/**
+ * A chapter of the game's story. It opens once everything in `after` is done: chapters, or a scene of somebody's own road.
+ * Its last step ends it.
+ */
+export interface Chapter {
+  title: string
+  /** 0 is before the first act, and 5 is the ending. */
+  act: 0 | 1 | 2 | 3 | 4 | 5
+  steps: { kind: ChapterPart; scene: PieceId }[]
+  after: PieceId[]
+  /** Who's in it, the one who leads first. */
+  cast: HeroineId[]
+  foes: FoeSlot[]
+  /** What the journal says when it's over, and one thread home. */
+  journal: string
+  thread: string
 }
 export interface Place { name: string; area?: PlaceId; text?: string }
 export interface Foe { slot: FoeSlot; name: string; title?: string; text?: string }

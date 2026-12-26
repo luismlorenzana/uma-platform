@@ -44,10 +44,10 @@ export function fill(line: string, player: Player, words: Words = {}): string {
 }
 
 /** The tokens in a line that no game can fill. A content check refuses them. */
-export function unknownTokens(line: string): string[] {
+export function unknownTokens(line: string, also: readonly string[] = []): string[] {
   return [...line.matchAll(/\{([^{}]*)\}/g)].map((m) => m[1]!).filter((raw) => {
     const token = raw.split('|')[0]!
     const agrees = raw.split('|').length === 1 || (raw.split('|').length === 3 && token.toLowerCase() === 'they')
-    return !agrees || !token || !(TOKENS as readonly string[]).includes(token[0]!.toLowerCase() + token.slice(1))
+    return !agrees || !token || !((TOKENS as readonly string[]).includes(token[0]!.toLowerCase() + token.slice(1)) || also.includes(token))
   })
 }

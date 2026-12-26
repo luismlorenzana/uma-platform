@@ -28,4 +28,10 @@ export const personPiece = (person: CastId): PieceId => `person/${person}`
 export const placePiece = (place: PlaceId): PieceId => `place/${place}`
 /** The road every Heroine can borrow from while her own isn't written: `heroine/anyone/met`. Never her authored one. */
 export const ANYONE: HeroineId = 'anyone'
+/** The same road in another temperament, for whoever has it: `heroine/anyone-gentle/met`. It borrows {@link ANYONE}'s where it has none. */
+export const anyoneIn = (temper: string): HeroineId => `${ANYONE}-${temper}`
+export const isAnyone = (heroine: HeroineId): boolean => heroine === ANYONE || heroine.startsWith(`${ANYONE}-`)
+/** The other four of whoever borrows a road: who speaks, and `{ally1}` in a line. */
+export const ALLIES = ['ally1', 'ally2', 'ally3', 'ally4'] as const
+export const partyPiece = (party: number): PieceId => `party/${party}`
 export const foePiece = (slot: FoeSlot): PieceId => `foe/${slot}`

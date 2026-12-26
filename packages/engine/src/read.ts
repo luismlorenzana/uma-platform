@@ -1,6 +1,6 @@
 import { artKey, LOOKS, MOODS, ART_KINDS, type ArtSlot } from './art.js'
 import { fill, unknownTokens, type Player, type Words } from './player.js'
-import type { CastId, PieceId, PlaceId } from './ids.js'
+import { ALLIES, isAnyone, type CastId, type PieceId, type PlaceId } from './ids.js'
 import type { Earned, Option, Scene, Spot, Step } from './scene.js'
 import type { Look, Mood } from './art.js'
 import { isSoundSlot, type SoundSlot } from './sound.js'
@@ -137,6 +137,9 @@ export interface Problem { piece: PieceId; at: string; says: string }
 const SPOTS = ['left', 'center', 'right', 'away']
 const EARNED = /^(?:tier\/(?:met|friend|trusted|dating|true-love)|perk\/(?:friend|trusted|dating|true-love)|ending|fact\/[a-z0-9]+(?:[._-][a-z0-9]+)*)$/
 /** Checks a scene someone wrote or built. An empty list means the player can reach the end of it. */
+/** A road anybody can borrow may name her other four. Lending it fills them in. */
+export const lentTokens = (piece: PieceId): readonly string[] => (isAnyone(piece.split('/')[1] ?? '') ? ALLIES : [])
+
 export function checkScene(piece: PieceId, scene: Scene, known?: { cast?: (id: CastId) => boolean; place?: (id: PlaceId) => boolean }): Problem[] {
   const found: Problem[] = []
   const bad = (at: string, says: string) => { found.push({ piece, at, says }) }
@@ -151,7 +154,7 @@ export function checkScene(piece: PieceId, scene: Scene, known?: { cast?: (id: C
   atPlace('place', scene.place)
   const line = (at: string, text: unknown) => {
     if (typeof text !== 'string' || !text.trim()) { bad(at, 'has no words'); return }
-    for (const token of unknownTokens(text)) bad(at, `nothing fills {${token}}`)
+    for (const token of unknownTokens(text, lentTokens(piece))) bad(at, `nothing fills {${token}}`)
   }
   const person = (at: string, id: unknown) => { if (typeof id !== 'string' || !cast.has(id)) bad(at, `"${String(id)}" is not in the cast`) }
   const mood = (at: string, m: unknown) => { if (m !== undefined && !(MOODS as readonly unknown[]).includes(m)) bad(at, `"${String(m)}" is not one of the moods`) }
