@@ -92,7 +92,7 @@ test('a name it does not know stops every script', { skip }, () => {
 
 // What the deployed API answers: healthy to anyone, and 401 to anyone without a good token.
 const answers = (closed) => `case "$*" in */api/health*) echo '{"ok":true,"game":"quest","build":"abc"}' ;; *) echo ${closed} ;; esac`
-const deploy = { args: ['img:abc', 'abc'], env: { ALLOWED_EMAIL: 'owner@example.test', GO_LIVE: 'yes' } }
+const deploy = { args: ['img:abc', 'prod', 'abc'], env: { ALLOWED_EMAIL: 'owner@example.test', GO_LIVE: 'yes' } }
 
 test('a deploy sets the pack’s channel, the buckets and the email, then checks the door is shut', { skip }, () => {
   const { code, out, asked } = run('quest', 'deploy-api.sh', { ...deploy, curl: answers(401) })
@@ -102,8 +102,8 @@ test('a deploy sets the pack’s channel, the buckets and the email, then checks
 
 test('a deploy fails when the API is open, when an old build answers, and when nobody is let in', { skip }, () => {
   assert.match(run('quest', 'deploy-api.sh', { ...deploy, curl: answers(200) }).out, /open to anyone/)
-  assert.match(run('quest', 'deploy-api.sh', { ...deploy, args: ['img:new', 'new'], curl: answers(401) }).out, /wrong build/)
-  for (const wrong of [{ ...deploy, env: { ALLOWED_EMAIL: '', GO_LIVE: 'yes' } }, { ...deploy, args: ['img:abc'] }]) {
+  assert.match(run('quest', 'deploy-api.sh', { ...deploy, args: ['img:new', 'prod', 'new'], curl: answers(401) }).out, /wrong build/)
+  for (const wrong of [{ ...deploy, env: { ALLOWED_EMAIL: '', GO_LIVE: 'yes' } }, { ...deploy, args: ['img:abc', 'dev', 'abc'] }]) {
     const { code, asked } = run('quest', 'deploy-api.sh', { ...wrong, curl: answers(401) })
     assert.notEqual(code, 0)
     assert.deepEqual(asked, [])
@@ -114,7 +114,7 @@ test('a deploy fails when the API is open, when an old build answers, and when n
 const site = (build = 'abc') => `case "$*" in *--head*) echo 'cache-control: no-cache' ;; */api/health*) echo '{"ok":true,"game":"quest","build":"${build}"}' ;; */api/save*) echo 401 ;; *) echo '<title>Uma Quest</title>' ;; esac`
 
 test('the site goes live with its API behind it, or alone until there is one', { skip }, () => {
-  const live = (more, curl = site(), args = ['abc'], game = 'quest', rest = {}) => run(game, 'deploy-web.sh', { args, env: { GO_LIVE: 'yes', ...more }, curl, ...rest })
+  const live = (more, curl = site(), args = ['live', 'abc'], game = 'quest', rest = {}) => run(game, 'deploy-web.sh', { args, env: { GO_LIVE: 'yes', ...more }, curl, ...rest })
   const { code, out, web } = live({ API_ENABLED: 'true' })
   assert.equal(code, 0, out)
   assert.match(web[0], /^firebase dlx firebase-tools@\S+ deploy --only hosting:uma-quest .*"serviceId":"quest-api"$/)
@@ -125,12 +125,12 @@ test('the site goes live with its API behind it, or alone until there is one', {
   const up = live({}, alone(404))
   assert.equal(up.code, 0, up.out); assert.match(up.web[0], /deploy --only hosting:uma-quest .*--non-interactive "source":"!\/@\(api\)\/\*\*"$/)
   assert.match(live({}, alone(200)).out, /there's no API/)
-  assert.match(live({}, alone(404), ['abc'], 'farm').out, /isn't Uma Farm/)
-  for (const wrong of [live({}, alone(404), ['abc'], 'quest', { built: false }), live({}, alone(404), [])]) { assert.notEqual(wrong.code, 0); assert.deepEqual(wrong.web, []) }
+  assert.match(live({}, alone(404), ['live', 'abc'], 'farm').out, /isn't Uma Farm/)
+  for (const wrong of [live({}, alone(404), ['live', 'abc'], 'quest', { built: false }), live({}, alone(404), ['staging', 'abc']), live({}, alone(404), ['live'])]) { assert.notEqual(wrong.code, 0); assert.deepEqual(wrong.web, []) }
 })
 
 test('production is the only place there is, and live.yml the only way to it', { skip }, () => {
-  for (const [script, args] of [['deploy-web.sh', ['abc']], ['deploy-api.sh', ['img:abc', 'abc']]]) {
+  for (const [script, args] of [['deploy-web.sh', ['live', 'abc']], ['deploy-api.sh', ['img:abc', 'prod', 'abc']]]) {
     const shut = run('quest', script, { args, env: { ALLOWED_EMAIL: 'owner@example.test' }, curl: site() })
     assert.equal(shut.code, 1); assert.match(shut.out, /Only the Go live workflow/); assert.deepEqual([shut.web, shut.asked], [[], []])
   }

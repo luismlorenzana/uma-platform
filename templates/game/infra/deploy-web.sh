@@ -2,14 +2,16 @@
 set -euo pipefail
 
 # Puts the built game (apps/web/dist) on its live site, then checks that it answers. It's live.yml's alone:
-#   GO_LIVE=yes bash infra/deploy-web.sh <commit>
+#   GO_LIVE=yes bash infra/deploy-web.sh live <commit>
 # Without API_ENABLED=true the site goes up alone, and the game plays and saves on the device. The last line it prints is the address.
+# Going back runs an older build's own copy of this from today's live.yml, so what it's called with never changes.
 
 # shellcheck source=names.sh
 source "$(dirname "${BASH_SOURCE[0]}")/names.sh"
 only_live
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-BUILD_ID="${1:?the commit}"
+[[ "${1:-}" == live ]] || { echo "It goes live and nowhere else, not to '${1:-}'" >&2; exit 1; }
+BUILD_ID="${2:?the commit}"
 if [[ "${API_ENABLED:-}" == true ]]; then BEHIND="${SERVICE}"; else BEHIND=""; fi
 [[ -f "${ROOT}/apps/web/dist/index.html" ]] || { echo "There's no build in apps/web/dist: pnpm build" >&2; exit 1; }
 
