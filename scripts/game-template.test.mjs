@@ -38,7 +38,8 @@ const skip = process.platform === 'win32' && 'the cloud scripts run in CI and on
 
 test('a game is named in one file', () => {
   const naming = walk(template).filter((path) => /\b(?:farm|quest|cyberpunk|cyber)\b/i.test(readFileSync(path, 'utf8'))).map((path) => path.slice(template.length + 1).replaceAll('\\', '/'))
-  assert.deepEqual(naming.sort(), ['apps/api/game.env', 'infra/README.md', 'infra/names.sh'])
+  // Everywhere else it's a blank that apply.mjs fills in (tools/game-template tests the filled ones).
+  assert.deepEqual(naming.sort(), ['apply.mjs', 'apps/api/game.env', 'infra/README.md', 'infra/names.sh'])
 })
 
 for (const [game, short] of Object.entries(GAMES)) {

@@ -47,7 +47,7 @@ waves of the [roadmap](docs/ecosystem/roadmap.md); [dispatch](docs/ecosystem/dis
 | `packages/kit` | `@luismlorenzana/uma-kit`: the shared app: theme, frame, sign-in, updates and content loading ([README](packages/kit/README.md)) |
 | `packages/server` | `@luismlorenzana/uma-server`: the three games' API, in NestJS ([README](packages/server/README.md)) |
 | `packages/stand-in-art` | `@luismlorenzana/uma-stand-in-art`: the stand-in pictures for the three games, drawn by code ([README](packages/stand-in-art/README.md)) |
-| `templates/game` | What a game repo copies: its API and cloud scripts so far, and the rest with [the skeleton](https://github.com/luismlorenzana/uma-platform/issues/273) |
+| `templates/game` | What each new game's repo starts from: `node templates/game/apply.mjs <game> <folder>` ([README](templates/game/README.md)) |
 | `packages/engine` | `@luismlorenzana/uma-engine`: what the three games are rebuilt on ([README](packages/engine/README.md), [contracts](docs/ecosystem/contracts.md)) |
 | `packages/life` | `@luismlorenzana/uma-life`: the day, the bond and its four lights ([README](packages/life/README.md), [definition](docs/life/definition.md)) |
 | `scripts/data` | the upstream catalog importer and the release publisher ([README](scripts/data/README.md)) |

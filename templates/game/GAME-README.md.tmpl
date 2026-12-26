@@ -1,0 +1,19 @@
+# __TITLE__
+
+One of the three Uma games: a personal, private game for one phone, played sideways. It stands on
+[uma-platform](https://github.com/luismlorenzana/uma-platform)'s shared libraries, and started from its
+[game skeleton](https://github.com/luismlorenzana/uma-platform/tree/main/templates/game).
+
+| Folder | What |
+|---|---|
+| [`apps/web`](apps/web/README.md) | The game, as an app you install |
+| `apps/api` | Its API: sign-in, saves and released content. The game's name is in `game.env` |
+| [`packages/rules`](packages/rules/README.md) | Its own rules, pure and tested |
+| [`docs`](docs/README.md) | A spec page for each system |
+| [`infra`](infra/README.md) | Its cloud pieces, and what they cost |
+
+```bash
+NODE_AUTH_TOKEN=$(gh auth token) pnpm install
+pnpm lint && pnpm test && pnpm build
+pnpm dev            # http://127.0.0.1:__WEB_PORT__, with the API on __API_PORT__
+```

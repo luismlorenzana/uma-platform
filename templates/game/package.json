@@ -1,0 +1,26 @@
+{
+  "name": "uma-__GAME__",
+  "private": true,
+  "version": "0.1.0",
+  "description": "__TITLE__: the game, its API and its rules.",
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build && node scripts/check-size.mjs apps/web/dist",
+    "lint": "turbo run lint",
+    "test": "node --test scripts/*.test.mjs && turbo run test",
+    "test:ci": "node --test scripts/*.test.mjs && turbo run test --concurrency=1"
+  },
+  "devDependencies": {
+    "@luismlorenzana/uma-engine": "1.2.0",
+    "turbo": "^2.10.13"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild"
+    ]
+  }
+}
