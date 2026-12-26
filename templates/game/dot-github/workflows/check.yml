@@ -2,7 +2,7 @@ name: Check
 
 # Every pull request, and every merge to main: types, words, tests, the build, the first load's budget, and the game played at a
 # phone's size. Then that build goes to an address of its own for a pull request, or to staging for a merge, once STAGING_ENABLED
-# is `true` (infra/README.md). Production is launch.yml's alone.
+# is `true` (infra/README.md). Production is live.yml's alone.
 
 on:
   push:
