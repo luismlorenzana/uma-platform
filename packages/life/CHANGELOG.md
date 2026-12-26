@@ -1,5 +1,14 @@
 # @luismlorenzana/uma-life
 
+## 3.4.0
+
+### Minor Changes
+
+- - **With less movement on, nothing flickers.** Endless animations ran at a hundred times a second. Now they stop.
+  - Words that were hard to read against what's behind them: the ship's room names, the days on her page, the channel's count, a road's button, the weather, a festival's morning.
+  - Her page's buttons no longer crowd its words at the largest text on the smallest phone.
+  - `/farm.css`, so every game loads its own look by the same name.
+
 ## 3.3.0
 
 ### Minor Changes

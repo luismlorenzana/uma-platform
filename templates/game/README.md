@@ -20,12 +20,12 @@ adds what's missing and never writes over a file. It lists the files that differ
 | `docs` | A spec page for each system, opening with "The short answer" | |
 | `infra` | The API's cloud pieces, what they cost, and its deploy script | |
 | `scripts` | The first load's budget, private content kept out of git, and the shared versions | |
-| `.github/workflows/check.yml` | On every pull request: types, tests, the build and the budget | |
+| `apps/web/scripts` | Every word a player can see, and every screen on the way from the title to the day, held to one feel | [The rules](../../docs/ux.md) |
+| `.github/workflows/check.yml` | On every pull request: types, words, tests, the build, the budget and the feel | |
 | `.claude`, `CLAUDE.md`, `AGENTS.md` | The read guard, and what a session has to know | [The guard](../../tools/claude-guard/README.md) |
 
 **Still to come, each from its own packet:** the deploys to a preview, to staging and to production
-([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), the words check
-([#286](https://github.com/luismlorenzana/uma-platform/issues/286)) and the phone playthrough
+([#288](https://github.com/luismlorenzana/uma-platform/issues/288)) and the phone playthrough
 ([#287](https://github.com/luismlorenzana/uma-platform/issues/287)). Until #288, a game repo keeps the `firebase.json` and
 `deploy.yml` it has, which only ever deploy its placeholder.
 

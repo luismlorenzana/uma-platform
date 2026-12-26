@@ -6,6 +6,7 @@ The app around the three Uma games, coded once. The games stay their own: rules,
 |---|---|
 | `@luismlorenzana/uma-kit/game` | **What a game mounts:** `GameShell`, the whole app from the title to the pause menu |
 | `@luismlorenzana/uma-kit/pwa` | `gamePwa`: how a game installs, plays offline and updates, for its Vite config |
+| `@luismlorenzana/uma-kit/checks` | **What holds a game to [one feel](../../docs/ux.md):** `checkFeel` plays a build in a real Chrome, and `playerWords` with `wordProblems` read its source. For scripts and CI, never a page |
 | `@luismlorenzana/uma-kit/theme.css` | Tokens in light and dark (the same names in both), base styles, utilities |
 | `@luismlorenzana/uma-kit/ui` | Icons, `UiMark`/`TierCrest`, `Button`, `Chip`, `Tabs`, `Panel`, `BottomSheet`/`Sheet`, `VirtualGrid`, `HelpButton`, `AnimatedNumber`, `MotionRoot`, `KitStage`, appearance and device preferences, `KitArtProvider` |
 | `@luismlorenzana/uma-kit/shell` | `AppFrame`, `AccountBar`, `PlaceHeader`, nav helpers |
