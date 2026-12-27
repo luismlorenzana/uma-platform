@@ -1,6 +1,6 @@
 # Sessions
 
-> **Status: 26 December 2026.** Who works where. Two lanes, on two machines: the code lane builds the games and the
+> **Status: 27 December 2026.** Who works where. Two lanes, on two machines: the code lane builds the games and the
 > story lane writes them. A session's title says its job, so check yours before you write. The story lane's full plan is
 > `uma-story/AUTHORING.md`, in the private story home.
 
@@ -21,8 +21,11 @@
 
 | Session | Takes | Works in | Merges |
 |---|---|---|---|
-| **One per packet,** on the code machine | Any open packet not labelled `lane:story` or `owner`, claimed on its issue with a comment and an empty `feat/<n>-<slug>` branch | The packet's repo; a step in another repo only where the packet names it | Its own, once CI passes |
-| **The owner's packets** | Labelled `owner`: the calls, the picture and branch lists, and the launches | Prepared by any session, decided by the owner | On the owner's yes |
+| **One per packet,** on the code machine | Any open packet not labelled `lane:story`, claimed on its issue with a comment and an empty `feat/<n>-<slug>` branch | The packet's repo; a step in another repo only where the packet names it | Its own, once CI passes |
+
+There are no owner packets (the owner, 27 December). Sessions decide, with the reason in the doc it changes. A
+deletion, a take-down or making something public waits only for the owner's one-line yes in chat, which the
+coordinating session asks for.
 
 ## The story lane
 
@@ -50,10 +53,10 @@ stand in for a story until it's accepted.
 |---|---|
 | Picks the cast, tiers, parties and enemies | Their own roster tool; the result is the [neutral roster feed](../platform-app/neutral-roster.md) |
 | Leaves verdicts on the story | The story viewer, or Uma Story signed in |
-| Approves pictures | The [gallery](http://127.0.0.1:4323)'s review pages |
+| Approves pictures, whenever they choose to; nothing waits for it | The [gallery](http://127.0.0.1:4323)'s review pages |
 | Settles the canon | The canon's own pages |
-| Decides the `owner` packets | Their issues |
-| Plays | Each game before its launch, on the iPhone |
+| Says yes to a deletion, a take-down or making something public | One line in chat, to a rule |
+| Plays the live games: the only testing they do | Each game's production site, at every milestone's stop |
 
 The owner runs no commands. A session that needs their hands asks for one thing, with its link.
 

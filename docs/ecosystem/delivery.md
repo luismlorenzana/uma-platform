@@ -28,7 +28,7 @@ One route for all three games:
 4. **Check** before release: every name belongs to its game, everything a scene mentions is there, the golden text keeps the
    voice page's numbers, and every Heroine has a road to play.
 5. **Release** to the game's own bucket: `pnpm pack:release <game> dev` while it's built. `prod` gets the very release that was
-   looked at on `dev`, on the owner's yes, with its launch.
+   checked on `dev`, at a milestone's stop, on the owner's standing yes.
 
 **Why there are two keys.** The story's acceptance says these words are accepted. The art approval says these pictures
 are. Neither covers the other.

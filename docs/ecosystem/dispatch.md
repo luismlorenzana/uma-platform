@@ -1,6 +1,6 @@
 # The dispatch guide
 
-> **Status: 26 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
+> **Status: 27 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
 > works beside the other sessions without stepping on them.
 
 ## The short answer
@@ -68,8 +68,8 @@
 1. **Find one:** take only packets in the roadmap's
    [current milestone](roadmap.md#milestones-where-every-session-stops); when it has none left for your repo, say so and
    stop. `gh issue list -R luismlorenzana/<repo> --label slice:<n> --state open` lists the current slice's; inside the
-   milestone, keep the roadmap's order. Never take a `lane:story` packet: it's the story lane's. Leave `owner`
-   packets to the owner unless the owner is there. `--search "-label:lane:story -label:owner"` leaves both out.
+   milestone, keep the roadmap's order. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
+   leaves those out. No packet waits on the owner.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
 3. **Claim it** before writing anything, with one comment: `Taking this: <machine>, branch feat/<n>-<slug>`. Push the
@@ -82,8 +82,9 @@
 7. **The pull request:** small and whole, with `Closes luismlorenzana/<repo>#<n>`. Watch one CI run
    (`gh pr checks <pr> --watch --interval 60`), merge your own once it passes (`gh pr merge <pr> --squash`), delete the
    branch, and go back to an up-to-date `main`.
-8. **Blocked?** Comment on the packet with exactly what's missing. If only the owner can settle it, add the `owner` label
-   and move to another packet. Never wait in a loop.
+8. **Blocked?** Comment on the packet with exactly what's missing. Decide what you can, with the reason in the spec page.
+   A clash with the canon goes to the canon session. A deletion, a take-down or making something public goes to the
+   coordinating session, which asks the owner in one line. Then move to another packet. Never wait in a loop.
 
 A packet that turns out too big for one pull request becomes several: open an issue for each part, link them from the
 packet, and keep the packet open until the last one lands.
@@ -137,7 +138,8 @@ what needs my hands or my word.
 - **uma-canon and uma-story aren't git.** Their one copy is the bucket, and the sync is three-way: `pull` brings the other
   side's changes and keeps yours, and `push` refuses a conflict until it's settled.
 - **Code sessions pull and read.** They don't edit the canon or the story. When a packet finds a gap or a conflict in the
-  canon, comment on the packet citing the page by path, add `owner`, and carry on with what doesn't depend on it.
+  canon, comment on the packet citing the page by path, tell the coordinating session, which takes it to the canon
+  session, and carry on with what doesn't depend on it.
 - **The story lane** works in `uma-story/books/` and `uma-story/golden/` through its own packets and gates, on the story
   machine. It pulls before and pushes after. A code machine pulls the story and never pushes it.
 - **Nothing private goes public.** No canon or story text, names, places, plot, art or captures go into a public repo's
@@ -146,6 +148,8 @@ what needs my hands or my word.
 ## What only the owner does
 
 - Sign in: `gh`, gcloud and Firebase, on each machine.
-- Say yes to anything that deletes, takes down or makes public, from the exact list.
-- Settle the `owner` packets: the canon's questions, the art approvals and the launches.
-- Play each game on the iPhone before it launches.
+- Say yes in chat to a deletion, a take-down or making something public: one line, to a rule, never a list to review.
+- Settle the canon in the canon session, and approve pictures in the gallery, whenever they choose to. Nothing in the
+  code lane waits for either.
+- Play the live games at each milestone's stop. That's the only testing the owner does (26 December), and no packet
+  waits on the owner (27 December).
