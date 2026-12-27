@@ -38,7 +38,7 @@ function yearCount(game: Game, text: string, firstSeason: string): CalendarYears
       if (start) return { before: from, after: '', offset: start - 1, format: 'since' }
     }
     const era = /^the (\w+) year of (.+)$/iu.exec(example)
-    const reset = /^\.\s*When ([^,]+),.*?\b(?:starts|begins|resets)\b.*?\b(\w+) year of (.+?)\.?$/iu.exec(ending.trim())
+    const reset = /^\.\s*When (.+),\s+[^,.]*?\b(?:starts|begins|resets)\b[^,.]*?\b(\w+) year of ([^,]+?)\.?$/iu.exec(ending.trim())
     if (from && era && reset && yearNumber(reset[2]!) === 1) {
       const start = yearNumber(era[1]!)
       if (start) return { before: era[2]!, after: reset[3]!, offset: start - 1, afterWhen: reset[1]! }

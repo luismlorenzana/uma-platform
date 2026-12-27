@@ -96,7 +96,7 @@ describe.each(GAMES)('%s', (game) => {
     expect(calendar?.festivals.filter((f) => !f.small)).toHaveLength(4)
     expect(calendar?.years).toEqual({
       farm: { before: 'the Nuv', after: '', offset: 2, format: 'since' },
-      quest: { before: 'the Wex', after: 'the Hurn', offset: 4, afterWhen: 'two lamps meet' },
+      quest: { before: 'the Wex', after: 'the Hurn', offset: 4, afterWhen: 'two lamps meet, and both stay lit' },
       cyberpunk: { before: 'Zelm Year', after: '', offset: 1, format: 'prefix' },
     }[game])
   })

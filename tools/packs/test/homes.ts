@@ -18,7 +18,7 @@ const HUB = {
 }
 const YEAR_ROW = {
   farm: '| **The years** | Plain count from the Nuv: "three years since the Nuv" |',
-  quest: '| **The years** | Elapsed from the Blen: "the fifth year of the Wex". When two lamps meet, the count begins again as the first year of the Hurn |',
+  quest: '| **The years** | Elapsed from the Blen: "the fifth year of the Wex". When two lamps meet, and both stay lit, the count begins again as the first year of the Hurn |',
   cyberpunk: '| **The years** | Zelm Years: One 1, Zelm Year 2 |',
 }
 
