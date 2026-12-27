@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 4.1.0
+
+### Minor Changes
+
+- Read each game's year count from its calendar pack, including the starting year and the condition for a second count. Older packs display plain years.
+
 ## 4.0.1
 
 ### Patch Changes
