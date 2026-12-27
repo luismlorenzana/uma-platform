@@ -30,6 +30,13 @@ it('names no piece the checker doesn’t know', () => {
   expect(patterns.filter(({ name, matches }) => kinds.test(name) && !packed.has(name) && !ids.some((id) => matches.test(id))).map(({ name }) => name)).toEqual([])
 })
 
+it.each(GAMES)('documents the opening word ranges that the checker enforces in %s', (game) => {
+  for (const { id, words } of beats(game).filter(({ part }) => part === 'opening')) {
+    const row = page.split('\n').find((line) => line.startsWith(`| \`${id}\` |`))
+    expect(row?.split('|')[2]?.trim(), id).toBe(words.join('–'))
+  }
+})
+
 it.each(GAMES)('lists the chapters of %s, under whoever they belong to', (game) => {
   const column = GAMES.indexOf(game) + 1, row: Record<Exclude<Per, 'heroine'>, string> = { game: 'The game', party: 'Each party', home: 'Each home', pair: 'Each pair of parties' }
   for (const per of ['game', 'party', 'home', 'pair'] as const) {

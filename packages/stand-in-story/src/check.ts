@@ -68,7 +68,7 @@ export function nameOwners(): Record<string, string[]> {
 /** Whose names are whose, as the canon's register calls the games. */
 export const OWNER: Readonly<Record<Game, string>> = { farm: 'farm', quest: 'quest', cyberpunk: 'cyber' }
 
-export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwners()): { findings: Finding[]; measures: Measures; repeated: { phrase: string; count: number }[] } {
+export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwners(), festivals?: ReadonlySet<string>): { findings: Finding[]; measures: Measures; repeated: { phrase: string; count: number }[] } {
   const { game, book, pieces } = road
   const findings: Finding[] = []
   const add = (piece: string, rule: string, detail: string) => findings.push({ game, piece, rule, detail })
@@ -105,7 +105,7 @@ export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwn
   }
 
   if (road.days) checkDays(road.days, foreign, add)
-  checkFairs(game, road.fairs ?? [], foreign, add)
+  checkFairs(game, road.fairs ?? [], foreign, add, festivals)
 
   findings.push(...measured(game, book, pieces, 'the road'))
   const scenes = pieces.map((piece) => piece.scene.steps)
@@ -369,10 +369,11 @@ function checkDays(days: Days, foreign: readonly string[], add: (piece: string, 
 }
 
 /** The festivals' own stalls and dusk: Life puts them on the screen as they are, so they're whole or they aren't there. */
-function checkFairs(game: Game, fairs: readonly Fair[], foreign: readonly string[], add: Add) {
+function checkFairs(game: Game, fairs: readonly Fair[], foreign: readonly string[], add: Add, festivals?: ReadonlySet<string>) {
   const seen = new Set<string>()
   for (const fair of fairs) {
     const { id, data: { stalls, dusk } } = fair
+    if (festivals && !festivals.has(id.slice('fair/'.length))) add(id, 'festival', 'is for no festival in this game’s calendar')
     if (seen.has(id)) add(id, 'twice', 'the same festival is written twice')
     seen.add(id)
     if (stalls.length !== FAIR_STALLS) add(id, 'missing', `${stalls.length} stalls, not ${FAIR_STALLS}`)

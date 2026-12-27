@@ -10,6 +10,8 @@
 
 From the repo root, with the story home beside this checkout (or `UMA_GOLDEN` pointing at its `golden/` folder). None of
 them runs in CI, which has no golden folder: the repo's `pnpm build` skips this package, and the tests skip the golden roads.
+Build the workspace first for a golden check with fairs. It reads the festival IDs from the pack calendar compiled from
+`games/<game>/hub.md` in the canon, so each `fair/<festival>` belongs to that game's year.
 
 | Command | What it does |
 |---|---|
