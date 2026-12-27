@@ -47,7 +47,8 @@ and only if it names the save's release as its predecessor. An open scene, date 
 - **Each deploy signs in for its own repo's `main` only,** and each app has its own service account.
 - **CI refuses private content** (`check-private-content` or `check-private`), so a book, a pack or a picture can't be
   committed by accident.
-- **uma-quest is private,** so its CI uses the account's monthly Actions minutes. Check locally first, and watch one run.
+- **uma-quest is public,** like the other two games (the owner, 26 December), so its CI costs no Actions minutes. Check
+  locally first, and watch one run.
 
 ## Shared packages
 

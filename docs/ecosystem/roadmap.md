@@ -235,13 +235,12 @@ Each launch packet lists the whole bar.
 3. **Production changes only at a stop.** A merge to a game's `main` deploys nothing: there's no staging and no
    preview. Production changes only through the production deploy ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), which the coordinating session runs at each
    [milestone's stop](#milestones-where-every-session-stops) on the owner's standing yes; launch is the last of them. Each deploy is tagged `live-<day>-<run>`, which a rollback puts back.
-4. **Private stays private.** uma-platform, uma-farm, uma-cyberpunk, uma-art-authoring and uma-story-authoring are public
+4. **Private stays private.** uma-platform, uma-farm, uma-quest, uma-cyberpunk, uma-art-authoring and uma-story-authoring are public
    on GitHub: no canon or story text, names, places, plot, art or captures in their commits, issues or pull requests.
    Cite the canon and the story by path, and use only the words a public spec already uses. Owner-private art is off
    limits to every agent, always.
 5. **The lines hold everywhere:** every woman an adult, nothing explicit, her own yes.
-6. **Shared limits.** uma-quest is private, so its CI runs on a monthly allowance. GitHub's API allows 5,000 requests an
-   hour for everyone together. Check locally first, watch one run at a time (`gh run watch --interval 60`), and never loop
+6. **Shared limits.** GitHub's API allows 5,000 requests an hour for everyone together. Check locally first, watch one run at a time (`gh run watch --interval 60`), and never loop
    over `gh`.
 7. **Read only the eight Uma folders, and never commit history** ("Where a session may read" in every CLAUDE.md). The
    read guard in each folder's `.claude/` enforces both, and its refusal is final (`tools/claude-guard/`).

@@ -15,7 +15,7 @@
 | **Her romance bar** | Spark | Vow | Morale |
 | **The hub and five homes** | Lanternwell, then Silverbank, Harbourlight, Amberdune, Whitepeak, Fernbrook | The Hub, then Aldenmark, Corvenna, Sunreach, the Northmarch, Sylvane | The Homestretch, then Arclight, Nacre, Cindervale, Far Meridian, Virelai |
 | **The battle spec** | [The Hollow's definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) | [The road's definition](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) | [The board's definition](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
-| **Repo** | [uma-farm](https://github.com/luismlorenzana/uma-farm), public | [uma-quest](https://github.com/luismlorenzana/uma-quest), private | [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk), public |
+| **Repo** | [uma-farm](https://github.com/luismlorenzana/uma-farm), public | [uma-quest](https://github.com/luismlorenzana/uma-quest), public | [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk), public |
 | **The site, live at each milestone's stop** | [uma-farm.web.app](https://uma-farm.web.app) | [uma-quest.web.app](https://uma-quest.web.app) | [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) |
 | **Its packets** | [Its issues](https://github.com/luismlorenzana/uma-farm/issues) | [Its issues](https://github.com/luismlorenzana/uma-quest/issues) | [Its issues](https://github.com/luismlorenzana/uma-cyberpunk/issues) |
 
