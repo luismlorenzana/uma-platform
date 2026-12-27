@@ -1,7 +1,7 @@
 // Plays a built game in the Chrome that's on this machine, looks at every screen it passes at each phone size and text size, and
 // says what breaks docs/ux.md.
 import { drawn, openGame, PHONES, sleep, type GamePage } from './chrome.js'
-import { contrastFaults, PAGE_RULES, pageFaults, type PageRules } from './page.js'
+import { contrastFaults, PAGE_RULES, pageFaults, wordsNow, type PageRules } from './page.js'
 
 export const TEXT_SIZES = ['normal', 'largest'] as const
 export interface FeelFault { screen: string; at: string; says: string }
@@ -10,6 +10,13 @@ export interface FeelPage extends GamePage {
   look(screen: string): Promise<void>
 }
 export type Walk = (page: FeelPage) => Promise<void>
+
+/** The game sizes its own frame when it hears that the phone's size has changed, which is a moment after it has. A page without one is as it is. */
+const FITS = (width: number) => `(async () => {
+  const frame = document.querySelector('.ue-frame'), fits = () => innerWidth === ${width} && (!frame || Math.abs(frame.getBoundingClientRect().width - innerWidth) < 1)
+  for (const from = performance.now(); !fits() && performance.now() - from < 3000;) await new Promise((r) => setTimeout(r, 30))
+  for (let i = 0; i < 2; i++) await new Promise((r) => requestAnimationFrame(r))
+})()`
 
 export interface FeelOptions {
   /** The built game: `apps/web/dist`. */
@@ -35,12 +42,20 @@ export async function checkFeel({ dist, walk = opening, rules, allow = [], chrom
         await game.size(phone)
         await page.eval(`(() => { const f = document.querySelector('.ue-frame'); if (f) { if (${JSON.stringify(text)} === 'normal') delete f.dataset.size; else f.dataset.size = ${JSON.stringify(text)} } })()`)
         await sleep(160)
+        await page.eval(FITS(PHONES[phone][0]))
         // Whatever comes in is in, so it's judged where it lands.
         await page.eval(`document.getAnimations().forEach((a) => { if (Number(a.effect?.getComputedTiming().endTime) < 9000) try { a.finish() } catch {} })`)
         const at = `${PHONES[phone].join('×')}, ${text} text`
         add(at, await page.eval<string[]>(`(${pageFaults.toString()})(${JSON.stringify(all)})`))
         if (phone !== 'phone') continue
-        add(at, await page.eval<string[]>(`(${contrastFaults.toString()})(${JSON.stringify({ root: all.root, picture: `data:image/png;base64,${await drawn(game)}` })})`))
+        // Only a picture of the page as it still is can be judged. One that never holds still is judged as it goes.
+        const now = `(${wordsNow.toString()})(${JSON.stringify(all.root)})`
+        for (let i = 1; ; i++) {
+          const { picture, was } = await drawn<string>(game, now)
+          const [says, is] = await page.eval<[string[], string]>(`(async () => [await (${contrastFaults.toString()})(${JSON.stringify({ root: all.root, picture: `data:image/png;base64,${picture}` })}), ${now}])()`)
+          if (is === was || i === 12) { add(at, says); break }
+          await sleep(120)
+        }
       }
       add('with less movement', await page.eval<string[]>(`[...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).map((a) => 'still moving: ' + (a.effect?.target?.className?.toString?.() || a.animationName)))]`))
     },

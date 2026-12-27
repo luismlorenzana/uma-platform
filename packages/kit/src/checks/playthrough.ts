@@ -277,6 +277,8 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     const name = JSON.stringify(her.toLowerCase()), says = `document.querySelector('.ue-root').innerText.toLowerCase().includes(${name})`
     const offer = `(() => { const all = [...document.querySelectorAll('.ue-root button')].filter((b) => (${OPEN})(b) && !b.matches('.ue-menu-button, .ul-done, .ul-door, .ul-ticket, .ul-early')); return all.find((b) => (b.getAttribute('aria-label') ?? b.textContent ?? '').toLowerCase().includes(${name})) ?? (${says} ? all.find((b) => b.matches('.ul-main, [data-main]')) : undefined) })()`
     await sleep(400)
+    // She may be in a place that isn't drawn yet.
+    for (let i = 0; i < 150 && await raw.has(ARRIVING); i++) await sleep(100)
     const words = async () => (await raw.eval<string[]>(WORDS)).join(), was = await words()
     if (await raw.eval<boolean>(`!!${offer}`)) {
       await press('Something to do with her today', offer)
