@@ -22,8 +22,8 @@
 - **Four things ship separately:** code, story, art and master data. A game's story reaches it only as a checked
   pack, and its pictures only with a separate art approval ([releases](delivery.md)).
 - **The new release.** On 25 December the owner wiped the live games, to build all three anew on the shared libraries,
-  with Parties 1 and 2 first. The [roadmap](roadmap.md) gives the waves, and [dispatch](dispatch.md) how a session
-  takes a packet. Every game is offline until its launch
+  with Parties 1 and 2 first. The [roadmap](roadmap.md) gives the three slices, and [dispatch](dispatch.md) how a session
+  takes a packet. Each game is live as far as the milestones have taken it
   ([games](games.md)).
 
 ## How it flows
@@ -65,7 +65,7 @@
 | Page | What it answers |
 |---|---|
 | [Games](games.md) | What each game is, how it plays, what's left of the old one, and what the new ones share |
-| [The roadmap](roadmap.md) | The new release's waves and lanes, the owner's calls, the launch bar, the rules every session shares, and every packet |
+| [The roadmap](roadmap.md) | The new release's three slices and the books party by party, the launch bar, the rules every session shares, and every packet |
 | [Dispatch](dispatch.md) | Setting up a machine, taking a packet, and working side by side with other sessions |
 | [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |
