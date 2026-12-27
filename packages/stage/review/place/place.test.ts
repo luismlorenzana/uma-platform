@@ -17,7 +17,7 @@ describe.skipIf(!findChrome() && !process.env.CI)('the sample place, at a phoneâ
   beforeAll(async () => {
     dist = mkdtempSync(join(tmpdir(), 'uma-place-'))
     await build({ configFile: join(here, 'vite.config.mjs'), logLevel: 'error', build: { outDir: dist, emptyOutDir: true, chunkSizeWarningLimit: 5000 } })
-    game = await openGame({ dist })
+    game = await openGame({ dist, threeD: true })
   }, 120_000)
   afterAll(async () => { await game?.close(); rmSync(dist, { recursive: true, force: true }) })
 

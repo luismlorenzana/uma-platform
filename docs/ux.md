@@ -96,6 +96,12 @@ A reason that doesn't convince whoever reviews it means the screen changes inste
 
 **No Chrome?** On your machine the page check and the playthrough say so and are skipped. In CI it fails. `CHROME` names one that's somewhere else.
 
+**In CI there's no 3D.** GitHub's machines have no graphics card, and a fight or a walk drawn in software moves a frame at a time, for
+longer than a check waits. So there the checks see what a phone without 3D shows: every word, button and rule, and none of the drawing.
+On your own machine the same checks run in 3D, so run them before a pull request that changes what's drawn. A check of the drawing
+itself, such as uma-stage's budget, asks for it with `threeD: true`, and so does a game whose fight can't be played without it. A check
+that's given a `chrome` of its own leaves that one as it is.
+
 ## The playthrough
 
 It starts at the title with a new save and plays on: her first scene and its choice, the first fight, her page, a face on tomorrow, and

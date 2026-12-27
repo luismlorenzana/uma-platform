@@ -19,10 +19,12 @@ export interface FeelOptions {
   /** What's allowed after all, each with why. */
   allow?: readonly { fault: RegExp; screen?: RegExp; why: string }[]
   chrome?: string
+  /** Draws in 3D: see `OpenOptions`. */
+  threeD?: boolean
 }
 /** Every fault on the way, and every screen that was looked at. */
-export async function checkFeel({ dist, walk = opening, rules, allow = [], chrome }: FeelOptions): Promise<{ faults: FeelFault[]; screens: string[] }> {
-  const game = await openGame({ dist, chrome, still: true }), all: PageRules = { ...PAGE_RULES, ...rules }
+export async function checkFeel({ dist, walk = opening, rules, allow = [], chrome, threeD }: FeelOptions): Promise<{ faults: FeelFault[]; screens: string[] }> {
+  const game = await openGame({ dist, chrome, threeD, still: true }), all: PageRules = { ...PAGE_RULES, ...rules }
   const found: FeelFault[] = [], screens: string[] = []
   const page: FeelPage = {
     ...game.page,

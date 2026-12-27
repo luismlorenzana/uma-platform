@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appUpdateLifecycle, type RegisterSW } from '../places/update-lifecycle.js'
 import { gamePwa } from '../pwa/index.js'
+import { ARRIVING } from '../checks/playthrough.js'
 import { askForApi } from './has-api.js'
 import { GameShell, type GameShellProps } from './index.js'
 
@@ -102,6 +103,13 @@ describe.each(GAMES)('%s, on the shell', (game) => {
     expect(calls).toEqual([])
     expect(await owners(game)).toEqual([[GUEST, 'Rook']])
   }, 30_000)
+})
+
+it('has nothing on its way once a scene is open, so the playthrough goes on through it', async () => {
+  await open('farm'); await begin('Rook'); await settle(40)
+  expect(document.querySelector('.ue-scene .ue-back[data-place]')).not.toBeNull()
+  expect(document.querySelector('.ue-tap')).not.toBeNull()
+  expect(document.querySelector(ARRIVING)).toBeNull()
 })
 
 describe('signing in', () => {

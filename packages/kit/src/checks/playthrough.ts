@@ -54,6 +54,8 @@ export interface PlayOptions {
   /** Told every press and its minute, to see where the time goes. */
   tell?: ((line: string) => void) | undefined
   chrome?: string | undefined
+  /** Draws in 3D: see `OpenOptions`. */
+  threeD?: boolean | undefined
 }
 export interface PlayedRoute { id: string; minute: number; path?: string; did: boolean; /** Said the same after the app was closed. Missing when nothing looked. */ kept?: boolean; have?: number; controls: number; words: number; pictures: number; /** How much of the screen is a picture, 0 to 100. */ painted: number }
 export interface PlayedBar { id: BarId; by: number; minute?: number; notYet?: string }
@@ -135,13 +137,17 @@ export function judge(met: ReadonlyMap<BarId, number>, notYet: Partial<Record<Ba
 }
 
 const FACE = '.ue-figure:not([data-out]) img, .ue-figure:not([data-out]) canvas, .ue-figure:not([data-out]) svg'
+/** A place you walk. A scene's background says where it is too, and there's nothing in it to wait for or walk to. */
+const PLACE = '[data-place]:not(.ue-back)'
+/** Something's still on its way: a screen, or a place that isn't drawn yet. */
+export const ARRIVING = `.ue-wait, ${PLACE}:not([data-ready])`
 /** The way to whoever the first days point at, the first of these that's there. */
 const FIND = ['.ul-turn', '.ue-earned', '.ul-tier', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-visit button:not(.ul-back)', '.ul-person[data-wants]', '.ul-person[data-new]', '[data-place] [aria-label^="Talk to"]', '.ul-today li button', '.ul-ribbon [aria-expanded=false]', '.ul-set-out', '.ul-evening .ul-main', '.ul-early', '.ul-ticket', '.ul-main']
 /** The way on through Life's days, the first of these that's there: whatever is open is finished before the day goes on. */
 const ONWARD = ['.ul-turn', '.ue-earned', '.ul-tier', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-evening .ul-main', '.ul-ticket', '.ul-main', '.ul-visit button:not(.ul-back)', '.ul-booths button', '.ue-root button:not(.ul-back, .ue-menu-button, .ul-quiet)']
 
-export async function checkPlaythrough({ dist, packs, fight, toFight, more, notYet = {}, only, record, tell, chrome }: PlayOptions): Promise<Played> {
-  const game = await openGame({ dist, packs, chrome }), { page: raw } = game, began = new Date()
+export async function checkPlaythrough({ dist, packs, fight, toFight, more, notYet = {}, only, record, tell, chrome, threeD }: PlayOptions): Promise<Played> {
+  const game = await openGame({ dist, packs, chrome, threeD }), { page: raw } = game, began = new Date()
   const faults: string[] = [], routes = new Map<string, PlayedRoute>(), met = new Map<BarId, number>(), read = new Set<string>()
   let seconds = 0, words = 0, last = Date.now(), counting = true, thinking = false
   if (record) { rmSync(record, { recursive: true, force: true }); mkdirSync(record, { recursive: true }) }
@@ -232,9 +238,9 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     let now = '', same = 0
     for (let i = 0; i < 200; i++) {
       await sleep(150)
-      const arriving = await raw.has('.ue-wait, [data-place]:not([data-ready])'), next = lasting(await raw.eval<string[]>(WORDS))
+      const arriving = await raw.has(ARRIVING), next = lasting(await raw.eval<string[]>(WORDS))
       same = next && next === now && !arriving ? same + 1 : 0
-      if (same >= (await raw.has('[data-place]') ? 3 : 1)) return next
+      if (same >= (await raw.has(PLACE) ? 3 : 1)) return next
       now = next
       if (i >= 40 && !arriving) return now
     }
@@ -245,7 +251,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   const day = () => raw.eval<number>(DAY).catch(() => 0)
   /** Presses the first of these that's there. Says false when none is, and while a place is still being built: you'd wait and walk. */
   const onward = async (ways: readonly string[]) => {
-    const next = await raw.eval<string | null>(`document.querySelector('.ue-wait, [data-place]:not([data-ready])') ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some(${OPEN})) ?? null`)
+    const next = await raw.eval<string | null>(`document.querySelector(${JSON.stringify(ARRIVING)}) ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some(${OPEN})) ?? null`)
     if (!next) { await sleep(120); return false }
     // You may be walking up to her, and there. What was the way on a moment ago is under her visit now, so it's asked again.
     if (!await press(next, at(next), 700)) return false

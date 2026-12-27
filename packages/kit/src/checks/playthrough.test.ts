@@ -1,12 +1,13 @@
 /// <reference types="node" />
-// What the playthrough says when something's wrong. A whole game that's right is played by the template's own test
-// (tools/game-template), in all its parts, with a fight.
+// What the playthrough says when something's wrong, and a small game made by hand that it plays to the end. A real one that's right is
+// played by the template's own test (tools/game-template), in all its parts, with a fight.
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { findChrome } from './chrome.js'
 import { checkPlaythrough, judge, sayPlayed, type BarId } from './playthrough.js'
+import { SMALL_GAME } from './small-game.fixtures.js'
 
 const met = (all: Partial<Record<BarId, number>>) => new Map(Object.entries(all) as [BarId, number][])
 describe('the first ten minutes', () => {
@@ -45,5 +46,17 @@ describe.skipIf(!findChrome() && !process.env.CI)('a game that can’t be played
     const dist = folder()
     writeFileSync(join(dist, 'index.html'), title().replace('<button>New game</button>', '<button onclick="throw new Error(\'No pack\')">New game</button>'))
     expect((await checkPlaythrough({ dist })).faults.join('\n')).toMatch(/input never came.*It broke: Error: No pack/s)
+  })
+})
+
+describe.skipIf(!findChrome() && !process.env.CI)('a game that can', { timeout: 120_000 }, () => {
+  it('is played to the end, through a scene that opens on the way to the evening that was promised', async () => {
+    const dist = folder(), pressed: string[] = []
+    writeFileSync(join(dist, 'index.html'), SMALL_GAME)
+    const played = await checkPlaythrough({ dist, notYet: { fight: 'a-game#1' }, tell: (line) => pressed.push(line.trim()) })
+    expect(played.faults, [...pressed, ...sayPlayed(played)].join('\n')).toEqual([])
+    expect(played.routes.filter(({ did }) => did).map(({ id }) => id)).toEqual(['title', 'new-game', 'scene', 'her', 'day', 'menu', 'calendar', 'journal', 'settings', 'evening'])
+    // Everything was the same once it had been closed, the evening too, though the place took a different while to be ready each time.
+    expect(played.routes.filter(({ kept }) => kept === false)).toEqual([])
   })
 })
