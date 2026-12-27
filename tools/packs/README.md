@@ -32,6 +32,10 @@ What's printed is counts and ids. **A finding can quote a word of the story, so 
 
 The first two are the `stand-in` pack, and the other two are the `authored` one. A game reads both.
 
+The row labeled **The years** in each `games/<game>/hub.md` supplies the year count in `calendar/year`. The compiler stops if it
+cannot read the row. For a count that starts during play, the pack carries the condition and the game records the day it
+is met. See `pages/duality.md` and the game's hub page.
+
 **Released means a receipt says so.** `books/<game>/book/kit/slices/<id>.json`, with the status `accepted`, names each file and its
 hash. Text with no receipt plays golden. Text that changed after its receipt stops the build.
 

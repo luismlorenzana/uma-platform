@@ -16,6 +16,11 @@ const HUB = {
   quest: '| **The seasons** | **Bud**, **Leaf**, **Seed** and **Frost**, thirty days each |\n| **The day** | Three bells: **Early**, **Midday** and **Late** |\n| **The big festivals** | Somebody’s Hat Day (Bud 2), the Race of Five (Leaf 9), the Big Lunch (Seed 11) and Sockmas, the longest night (Frost 30) |\n| **The Hat Days** | One for each of them: Somebody’s (Bud 2), Nobody’s (Leaf 6) and the Middle’s (Frost 12) |',
   cyberpunk: '| **The seasons** | **One**, **Two**, **Three** and **Four**, thirty days each |\n| **The day** | Three watches: Duty, Free and Night |\n| **The big festivals** | The First Table (One 1), Loud Day (Two 16), the Slow Watch (Three 15) and Lights On (Four 29) |',
 }
+const YEAR_ROW = {
+  farm: '| **The years** | Plain count from the Nuv: "three years since the Nuv" |',
+  quest: '| **The years** | Elapsed from the Blen: "the fifth year of the Wex". When two lamps meet, the count begins again as the first year of the Hurn |',
+  cyberpunk: '| **The years** | Zelm Years: One 1, Zelm Year 2 |',
+}
 
 export function writeHomes(folder: string): Homes {
   const homes = { canon: join(folder, 'canon'), story: join(folder, 'story') }
@@ -35,7 +40,7 @@ export function writeHomes(folder: string): Homes {
   }
   put(join(homes.canon, 'registers/heroines.json'), { schemaVersion: 1, souls: people })
   put(join(homes.canon, 'registers/roster.json'), { courts: SYSTEMS.map((system) => ({ system, home: { cyber: `Port ${system}`, quest: 'Q', farm: 'F' } })), slots })
-  for (const game of GAMES) { put(join(homes.canon, 'games', game, 'hub.md'), `# Hub\n\n| | What it holds |\n|---|---|\n${HUB[game]}\n`); writeGolden(join(homes.story, 'golden', game), invented(game)) }
+  for (const game of GAMES) { put(join(homes.canon, 'games', game, 'hub.md'), `# Hub\n\n| | What it holds |\n|---|---|\n${HUB[game]}\n${YEAR_ROW[game]}\n`); writeGolden(join(homes.story, 'golden', game), invented(game)) }
 
   const farm = (file: string, value: unknown) => put(join(homes.story, 'books/farm/book/registers', file), value), quest = (file: string, value: unknown) => put(join(homes.story, 'books/quest/book/registers', file), value), cyber = (file: string, value: unknown) => put(join(homes.story, 'books/cyberpunk/book/registers', file), value)
   const number = (pair: string) => { const [system, wave] = pair.split('-') as [(typeof SYSTEMS)[number], string]; return (Number(wave) - 1) * 5 + SYSTEMS.indexOf(system) + 1 }

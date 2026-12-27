@@ -22,6 +22,17 @@ export interface Fairground {
   stalls: readonly (readonly [name: string, together: string, alone: string])[]
   dusk: { go: string; line: string; ask: string; picks: readonly string[]; then: string }
 }
+/** The year labels and the starting count. The game records the save day when a second count begins. */
+export interface CalendarYears {
+  before: string
+  /** The second label, empty for a calendar with one named count. */
+  after: string
+  /** The first named year is one plus this offset. */
+  offset?: number
+  afterWhen?: string
+  /** An elapsed count is shown beside the plain year. A prefix goes immediately before the number. */
+  format?: 'since' | 'prefix'
+}
 declare module '@luismlorenzana/uma-engine' {
   // One in a pack: `calendar/year`. And one for each festival that has its own fair: `fair/<festival>`.
   interface PieceKinds { calendar: Calendar; fair: Fairground }
@@ -35,6 +46,7 @@ export interface Calendar {
   /** The weekday nobody works, if there is one. */
   rest?: number
   festivals: readonly Festival[]
+  years?: CalendarYears
   /** Uma Cyberpunk: where the ship puts in, in turn. */
   ports?: readonly string[]
 }
@@ -75,6 +87,15 @@ export const CALENDAR_PIECE = 'calendar/year'
 /** Whether a festival has a name, an id and a day of the year. */
 export const onADay = (f: Festival): boolean => isId(f.id) && typeof f.name === 'string' && !!f.name.trim() && Number.isInteger(f.season) && f.season >= 0 && f.season < SEASONS_A_YEAR && Number.isInteger(f.day) && f.day > 0 && f.day <= DAYS_A_SEASON
 
+function validYears(years: CalendarYears | undefined): boolean {
+  return years === undefined || (
+    typeof years?.before === 'string' && !!years.before.trim() && typeof years.after === 'string' &&
+    (years.offset === undefined || (Number.isSafeInteger(years.offset) && years.offset >= 0)) &&
+    (years.afterWhen === undefined || (typeof years.afterWhen === 'string' && !!years.afterWhen.trim() && !!years.after.trim())) &&
+    (years.format === undefined || years.format === 'since' || years.format === 'prefix')
+  )
+}
+
 /** What's wrong with a pack's calendar. A week of another length would move every day in a save. */
 export function calendarProblems(game: Game, year: Calendar): string[] {
   const plain = PLAIN[game], said = (list: unknown, count: number) => Array.isArray(list) && list.length === count && list.every((name) => typeof name === 'string' && !!name.trim())
@@ -82,6 +103,7 @@ export function calendarProblems(game: Game, year: Calendar): string[] {
     ...(said(year?.seasons, SEASONS_A_YEAR) ? [] : ['needs four seasons']), ...(said(year?.weekdays, plain.weekdays.length) ? [] : [`needs ${plain.weekdays.length} days in a week`]),
     ...(PARTS.every((part) => typeof year?.parts?.[part] === 'string') ? [] : ['needs a name for each part of the day']), ...(year?.rest === plain.rest ? [] : ['has another day of rest']),
     ...(year?.ports === undefined || said(year.ports, year.ports.length) ? [] : ['has a port with no name']),
+    ...(validYears(year?.years) ? [] : ['has an invalid year count']),
     ...(Array.isArray(year?.festivals) && year.festivals.length > 0 && year.festivals.every(onADay) ? [] : ['has a festival on no day']),
     ...(Array.isArray(year?.festivals) && new Set(year.festivals.map((f) => f.season * DAYS_A_SEASON + f.day)).size < year.festivals.length ? ['has two festivals on one day'] : []),
   ]
@@ -109,6 +131,18 @@ export function dateOf(game: Game, day: number): CalendarDate {
     week: Math.floor(at / week) + 1,
     weekday: at % week,
   }
+}
+/** The year as the pack names it. A story change starts year one on its saved day. */
+export function calendarYearLabel(game: Game, day: number, changedOn?: number): string {
+  const { year } = dateOf(game, day), count = calendarOf(game).years
+  if (!count) return `Year ${year}`
+  if (count.after && changedOn !== undefined && Number.isSafeInteger(changedOn) && changedOn > 0 && day >= changedOn) {
+    return `${count.after} · ${1 + Math.floor((day - changedOn) / DAYS_A_YEAR)}`
+  }
+  const namedYear = year + (count.offset ?? 0)
+  if (count.format === 'since') return `Year ${year} · ${namedYear} ${namedYear === 1 ? 'year' : 'years'} since ${count.before}`
+  if (count.format === 'prefix') return `${count.before} ${namedYear}`
+  return `${count.before} · ${namedYear}`
 }
 /** The festival on a day of the save. `kept` is the days this save has come to keep (`LifeState.days`). */
 export function festivalOn(game: Game, day: number, kept: readonly Festival[] = []): Festival | undefined {

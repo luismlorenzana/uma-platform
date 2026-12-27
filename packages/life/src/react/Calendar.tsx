@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useRef, useState, type PointerEvent } from 'react'
-import { birthdayOf, bondOf, calendarOf, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextFestival, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
+import { birthdayOf, bondOf, calendarOf, calendarYearLabel, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextFestival, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
 import type { Weather } from '../world.js'
 import { Face } from './bits.js'
 import type { Life } from './life.js'
@@ -28,7 +28,7 @@ export function Calendar({ it }: { it: Life }) {
   return (
     <section className="ul-week" ref={box} data-whole={whole || undefined} {...drag}>
       <header><button type="button" className="ul-back" onClick={() => go('home')} aria-label="Back to the day">‹</button><h2>{game === 'cyberpunk' && 'Watch bill · '}{seasons[at.season]}{!whole && `, week ${Math.ceil(at.day / weekdays.length)}`}</h2>
-        <p>{inDays === 0 ? `${festival.name} is today` : `${festival.name} is ${inDays} day${inDays > 1 ? 's' : ''} off`}</p>
+        <p><span>{calendarYearLabel(game, state.day)}</span><span>{inDays === 0 ? `${festival.name} is today` : `${festival.name} is ${inDays} day${inDays > 1 ? 's' : ''} off`}</span></p>
         <button type="button" className="ul-small" onClick={() => { moment('play-tick'); setWhole(!whole) }}>{whole ? 'This week' : 'The whole season'}</button></header>
       <div className="ul-notes">{days.map((day) => {
         const d = dateOf(game, day), booked = state.plans.find((p) => p.day === day), party = festivalOn(game, day, state.days), near = day - state.day, past = near < 0, may = near >= 0 && near <= ahead && !(near === 0 && state.evening)
