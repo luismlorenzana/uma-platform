@@ -1,6 +1,6 @@
 # The dispatch guide
 
-> **Status: 25 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
+> **Status: 26 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
 > works beside the other sessions without stepping on them.
 
 ## The short answer
@@ -11,7 +11,8 @@
   owner, the canon and story pulled, and the read guard installed.
 - **Take a packet** in the roadmap's [current milestone](roadmap.md#milestones-where-every-session-stops) whose needs are
   closed, say so on the issue before starting, work on a branch named for it, and close it with your pull request. When
-  the milestone has nothing left for you, stop and report. uma-platform's session keeps going in the waves' order.
+  the milestone has nothing left for you, stop and report. uma-platform's session keeps going past a stop, the current
+  slice's packets first.
 - **Two lanes.** Code sessions take every packet except those labelled `lane:story`. The story lane, on the story
   machine, takes those: ChatGPT writes, and a Claude review session accepts ([below](#two-lanes-code-and-story)).
 - **Code sessions read the canon and the story; they never edit them.** Pull both before work. A canon question goes to
@@ -66,8 +67,8 @@
 
 1. **Find one:** take only packets in the roadmap's
    [current milestone](roadmap.md#milestones-where-every-session-stops); when it has none left for your repo, say so and
-   stop. `gh issue list -R luismlorenzana/<repo> --label wave:<n> --state open` lists them; inside the milestone, keep
-   the roadmap's lane order. Never take a `lane:story` packet: it's the story lane's. Leave `owner`
+   stop. `gh issue list -R luismlorenzana/<repo> --label slice:<n> --state open` lists the current slice's; inside the
+   milestone, keep the roadmap's order. Never take a `lane:story` packet: it's the story lane's. Leave `owner`
    packets to the owner unless the owner is there. `--search "-label:lane:story -label:owner"` leaves both out.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
@@ -92,8 +93,8 @@ packet, and keep the packet open until the last one lands.
 - **One session per packet,** and one claim comment per packet.
 - **One writer per package at a time.** Packets that change the same shared library (uma-engine, uma-kit, uma-life,
   uma-server, uma-stage) go one after another, or as small pull requests rebased often. The roadmap names the groups.
-- **In a game repo,** the scaffold packet goes alone. After it, the battle lane (`packages/rules/battle` and the battle
-  screen), the world lane (the hub and Life) and the story lane can run side by side.
+- **In a game repo,** a slice's packets run side by side where the roadmap says so, and one after another where they
+  change the same screens.
 - **Releases:** a shared library's version changes only through Changesets, and `packages/engine/versions.json` stays the
   one list. A game takes a new version in its own pull request.
 - **Before every push:** `git fetch` and rebase on `main`. If someone else's merge changed your files, rerun the suite.
