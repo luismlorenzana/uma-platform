@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-kit
 
+## 1.7.2
+
+### Patch Changes
+
+- The playthrough goes on through a scene that opens on its way to the promised evening. It took the scene's background for a place that was still being drawn, waited for good, and said the evening never came. And in CI the checks' Chrome has no 3D now, unless a check asks for it with `threeD: true` or brings its own `chrome`: with no graphics card a fight's turn took longer than a check waits. A game whose fight can't be played without 3D has to ask.
+
 ## 1.7.1
 
 ### Patch Changes

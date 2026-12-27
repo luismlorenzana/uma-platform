@@ -50,10 +50,10 @@ export const sleep = (ms: number) => new Promise<void>((r) => { setTimeout(r, ms
 
 type Reply = { result?: { value?: unknown; description?: string }; exceptionDetails?: { text: string; exception?: { description?: string } }; data?: string }
 interface Chrome { send(method: string, params?: object): Promise<Reply>; close(): Promise<void>; trouble: string[] }
-async function open(chrome: string): Promise<Chrome> {
+async function open(chrome: string, threeD: boolean): Promise<Chrome> {
   const profile = mkdtempSync(join(tmpdir(), 'uma-feel-'))
-  // A machine with no graphics card, such as GitHub's, draws a place in software. Chrome only does that when it's told it may.
-  const child = spawn(chrome, ['--headless=new', '--enable-unsafe-swiftshader', ...(process.env.CHROME_FLAGS?.split(' ').filter(Boolean) ?? []), '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync', '--disable-extensions', '--mute-audio', '--hide-scrollbars',
+  // With no graphics card Chrome draws 3D in software, and only when it's told it may.
+  const child = spawn(chrome, ['--headless=new', threeD ? '--enable-unsafe-swiftshader' : '--disable-3d-apis', ...(process.env.CHROME_FLAGS?.split(' ').filter(Boolean) ?? []), '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--no-default-browser-check', '--disable-background-networking', '--disable-sync', '--disable-extensions', '--mute-audio', '--hide-scrollbars',
     ...(process.env.CI ? ['--no-sandbox'] : []), '--window-size=900,520', 'about:blank'], { stdio: ['ignore', 'ignore', 'pipe'] })
   const kill = () => { child.kill() }
   process.once('exit', kill)
@@ -102,10 +102,24 @@ export interface OpenGame {
   touch(x: number, y: number): Promise<void>
   close(): Promise<void>
 }
-/** Opens a built game at a phone's size. `still` asks it for less movement. */
-export async function openGame({ dist, packs, chrome = findChrome(), still = false }: { dist: string; packs?: string | undefined; chrome?: string | undefined; still?: boolean }): Promise<OpenGame> {
+export interface OpenOptions {
+  dist: string
+  packs?: string | undefined
+  chrome?: string | undefined
+  /** Asks the game for less movement. */
+  still?: boolean | undefined
+  /**
+   * Draws in 3D. Left out, it does on your own machine, and in CI only with a `chrome` you've set up yourself. GitHub's machines have no graphics card, and in software a fight or a
+   * walk moves a frame at a time, for longer than a check waits. There the game is seen as a phone without 3D has it, all of it but the
+   * drawing. A check of the drawing itself says `true`, and so does a game that can't be played without it.
+   */
+  threeD?: boolean | undefined
+}
+/** Opens a built game at a phone's size. */
+export async function openGame({ dist, packs, chrome: own, still = false, threeD = !process.env.CI || !!own }: OpenOptions): Promise<OpenGame> {
+  const chrome = own ?? findChrome()
   if (!chrome) throw new Error('There’s no Chrome here. Install it, or say where it is with CHROME.')
-  const site = await serve(dist, packs), browser = await open(chrome).catch((error: unknown) => { site.stop(); throw error }), { send } = browser
+  const site = await serve(dist, packs), browser = await open(chrome, threeD).catch((error: unknown) => { site.stop(); throw error }), { send } = browser
   const run = async <T,>(script: string): Promise<T> => {
     const r = await send('Runtime.evaluate', { expression: script, awaitPromise: true, returnByValue: true, userGesture: true })
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text)
