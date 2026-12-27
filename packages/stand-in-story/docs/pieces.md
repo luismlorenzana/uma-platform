@@ -19,14 +19,15 @@
 | `book.json` | The road's own people, places, seasons and defaults |
 | `*.road` | The road, with her lines in a fight and her reckoning |
 | `9-days.lines` | Her six moods and the forty small stories |
+| `fairs.lines` | The festivals that have stalls and a dusk of their own |
 | `voices/<temper>.road` | Another temperament's version of some of the road: `cool`, `gentle`, `grand`, `sly` |
-| `campaign/*.road` | The chapters and the chats |
+| `campaign/*.road` | The chapters, the chats and the record's two scenes |
 | `world/*.road` | Foes' lines, and what the towns, the tellers and the briefs say |
 
 Beside the three games, `uma-story/golden/tempers.json` says who has which temperament, once for all three:
 `{ "<soul id>": "gentle", … }`. Whoever isn't in it is `bold`.
 
-The last three folders and `tempers.json` are new. One that isn't there yet means nothing in it is written, and that's fine.
+`fairs.lines`, the last three folders and `tempers.json` may not be there. Then nothing in them is written, and that's fine.
 
 **Two steps any scene may have:** `@note <line> | <thread home>` writes in the journal when the scene ends, and the thread is
 optional. `@door` closes the door on a date's night: the scene fades there, and nothing may be written after it. The compiler
@@ -58,9 +59,26 @@ lines (`battle/first-…`, and Cyberpunk's `battle/break`, `battle/kneel`, `batt
 
 | Game | Lines | Read by |
 |---|---|---|
-| **Uma Farm** | `battle/strike/<n>`, `battle/pass/<n>`, `battle/fall/<n>`, `battle/rise/<n>`, `battle/together/<n>` | [uma-farm#277](https://github.com/luismlorenzana/uma-farm/issues/277), [#278](https://github.com/luismlorenzana/uma-farm/issues/278) |
+| **Uma Farm** | `battle/strike/<n>`, `battle/pass/<n>`, `battle/fall/<n>`, `battle/rise/<n>`, `battle/together/<n>`, and one `battle/teach/<idea>` for each idea | [uma-farm#277](https://github.com/luismlorenzana/uma-farm/issues/277), [#278](https://github.com/luismlorenzana/uma-farm/issues/278) |
 | **Uma Quest** | `battle/strike/<n>`, `battle/break/<n>`, `battle/finisher/<n>`, `battle/fall/<n>`, `battle/rise/<n>`, `battle/win/<n>`, `battle/together/<n>` | [uma-quest#83](https://github.com/luismlorenzana/uma-quest/issues/83), [#84](https://github.com/luismlorenzana/uma-quest/issues/84) |
-| **Uma Cyberpunk** | `battle/hit/<n>`, `battle/part-lost/<n>`, `battle/out/<n>`, `battle/together/<n>` | [uma-cyberpunk#242](https://github.com/luismlorenzana/uma-cyberpunk/issues/242), [#223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223) |
+| **Uma Cyberpunk** | `battle/hit/<n>`, `battle/part-lost/<n>`, `battle/out/<n>`, `battle/together/<n>`, and one each of `battle/first-start`, `battle/first-with`, `battle/first-wrong-side`, `battle/first-answered`, `battle/late` and `battle/sign` | [uma-cyberpunk#242](https://github.com/luismlorenzana/uma-cyberpunk/issues/242), [#223](https://github.com/luismlorenzana/uma-cyberpunk/issues/223) |
+
+**Uma Farm's ideas** are what a fight teaches: said by whoever it helps, the first time each matters, once a save. A line has to say the
+thing plainly enough to play by. What each is about is in the Farm's
+[definition](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md), "What people say". They're `first`, `five`, `masks`,
+`swing`, `again`, `wary`, `low`, `blow`, `pass`, `bloom`, `glass`, `guard`, `floored`, `guttered`, `ring`, `trouble`, `ask` and `duo`, and one for
+each coven's rule: `storm`, `steel`, `tide`, `dream`, `flame`, `radiance`, `shade`, `frost`, `gale` and `thorn`.
+
+**Uma Cyberpunk's six:**
+
+| Piece | When it's heard |
+|---|---|
+| `battle/first-start` | The board opens on her first fight, before anybody's moved |
+| `battle/first-with` | The same moment, from whoever takes the second rig. Somebody from the cast or an ally says it, never `her`, and the game calls that person by name for the whole fight. It's the same person in every temperament |
+| `battle/first-wrong-side` | The player's looking at a strike that would land on a shield or a plate |
+| `battle/first-answered` | A foe with Charge has just hit back |
+| `battle/late` | It can't be won from here, and a turn ought to be taken back. Any fight, not only the first |
+| `battle/sign` | What she calls her signature, four words at most. It's on its button, and across the screen when she does it |
 
 ### Temperaments
 
@@ -139,6 +157,19 @@ in order. The lamps' are offered at a lamp too (`opens.at` is `lamp`).
 | `chat/two/<n>` | Two of them, `a` and `b` | 5 |
 | `chat/lamp/<n>` | Two of them, `a` and `b`, when a night's five sit down. Uma Farm only | 5 |
 
+### The record's two scenes
+
+One of each a game, 40 to 220 words, played once in a save when this game's own side of the record the three share lights. Read by the shell
+([#285](https://github.com/luismlorenzana/uma-platform/issues/285)). The canon's `pages/soul.md`, "The six sides", says what each one is.
+
+| Piece | When it plays |
+|---|---|
+| `record/heart` | This game's bonds have lit their side |
+| `record/deed` | This game's battles have lit theirs |
+
+No Heroine's with you, so nobody says `her` or an ally, and it needs a `@place`. It can ask what the game's own chapters asked, with
+`@if choice/chapter/<chapter>/<part>/<choice> = <option>`. It has no fight, and nobody names the record.
+
 ## The world
 
 ### Foes with a name
@@ -148,9 +179,11 @@ Written once for a rank (`lieutenant`, `herald`, `queen`) as `foe/<rank>/<what>/
 
 | Game | Lines | Read by |
 |---|---|---|
-| **Uma Farm** | `foe/<rank>/talk/<n>`, `foe/<rank>/offer/<n>`, `foe/<rank>/lost/<n>`, `foe/<rank>/home/<n>` | [uma-farm#279](https://github.com/luismlorenzana/uma-farm/issues/279) |
+| **Uma Farm** | `foe/<rank>/talk/<n>`, `foe/<rank>/offer/<n>`, `foe/<rank>/answer/take/<n>`, `foe/<rank>/answer/refuse/<n>`, `foe/<rank>/lost/<n>`, `foe/<rank>/home/<n>` | [uma-farm#279](https://github.com/luismlorenzana/uma-farm/issues/279) |
 | **Uma Quest** | `foe/<rank>/flirt/<n>`, `foe/<rank>/answered/<n>`, `foe/<rank>/losing/<n>` | [uma-quest#85](https://github.com/luismlorenzana/uma-quest/issues/85) |
 | **Uma Cyberpunk** | `foe/<rank>/channel/<n>`, `foe/<rank>/again/<n>` | [uma-cyberpunk#224](https://github.com/luismlorenzana/uma-cyberpunk/issues/224) |
+
+How she takes your answer to her offer is `answer/take` or `answer/refuse`, two of each, fourteen words at most.
 
 ### Everybody else
 
@@ -159,12 +192,47 @@ Short scenes with the id they're written under. No Heroine is in them, so they c
 | Game | Pieces | What they are | Read by |
 |---|---|---|---|
 | **All three** | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`, a line a day for four days | Life ([#284](https://github.com/luismlorenzana/uma-platform/issues/284)) |
-| **Uma Farm** | `thing/<mood>/ask/<n>`, `thing/<mood>/kind/<n>`, `thing/<mood>/cheeky/<n>`, `thing/<mood>/practical/<n>` | What a lost thing says when you talk to it, and your three answers. Moods: `proud`, `shy`, `cross`, `wistful` | [uma-farm#277](https://github.com/luismlorenzana/uma-farm/issues/277) |
+| **Uma Farm** | `thing/<mood>/ask/<n>`, `thing/<mood>/kind/<n>`, `thing/<mood>/cheeky/<n>`, `thing/<mood>/practical/<n>`, `thing/<mood>/well/<n>`, `thing/<mood>/badly/<n>` | What a lost thing says when you talk to it, your three answers, and how it takes the right one and the wrong one. Moods: `proud`, `shy`, `cross`, `wistful` | [uma-farm#277](https://github.com/luismlorenzana/uma-farm/issues/277) |
 | | `street/<n>`, `hint/<n>` | What the player hears by day about tonight's street, and a hint after a loss | [uma-farm#280](https://github.com/luismlorenzana/uma-farm/issues/280) |
+| | `hint/<what>/<n>` | A hint for what went wrong, two of each, by somebody who saw it. `*word*` leans on the word that matters. What: `no-colour`, `let-it-swing`, `hit-the-same-one`, `no-pass`, `no-glass`, `lightning`, `nearly` | [uma-farm#278](https://github.com/luismlorenzana/uma-farm/issues/278) |
 | **Uma Quest** | `town/<action>/proper/<n>`, `town/<action>/cheeky/<n>`, `town/<action>/refused/<n>` | Townsfolk. Actions: `challenge`, `relieve`, `read`, `invite`, `tend` | [uma-quest#86](https://github.com/luismlorenzana/uma-quest/issues/86) |
-| | `teller/<when>/<n>`, `hint/<n>` | The storyteller's line on `break`, `weakness`, `miss`, `kneel`, `focus` and `road`, and a hint after a loss | [uma-quest#84](https://github.com/luismlorenzana/uma-quest/issues/84) |
+| | `teller/<when>/<n>`, `hint/<n>` | The storyteller's line on `break`, `weakness`, `miss`, `kneel`, `focus` and `road`, and at every other moment [below](#the-storytellers-moments), and a hint after a loss | [uma-quest#84](https://github.com/luismlorenzana/uma-quest/issues/84) |
 | | `law/<n>` | A law to choose | [uma-quest#87](https://github.com/luismlorenzana/uma-quest/issues/87) |
 | **Uma Cyberpunk** | `brief/<n>`, `board/<n>`, `hint/<n>` | A mission's brief, what the board looks like after, and a hint after a loss | [uma-cyberpunk#225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225) |
+
+Anything here but a town's scene is one line, told by nobody: the fight shows the first line and nothing after it.
+
+### The storyteller's moments
+
+`teller/<when>/<n>`, three of each, 3 to 24 words. `{who}` is whoever did it and `{whom}` is whoever it was done to. The fight fills them in, and
+gives a name that starts a sentence its capital. A kingdom's first street teaches in lines of its own, so these aren't heard there.
+
+| Moments | `<when>` |
+|---|---|
+| **Shields** | `stopped`: she was Broken with something held up · `many`: several at once · `back` · `beaten` |
+| **Hers** | `stand` · `stepped-in` · `flourish` · `strike` · `party-crown` · `heal` · `might` · `guard` · `dares` |
+| **The Crown** | `bright`: somebody may go for it now · `gives` · `kept` · `knocked` |
+| **Big moves** | `raised` · `hammer` |
+| **The powers' hooks** | `dared` · `offered` · `collects` · `claim` · `propose` · `taken` · `objected` · `traded` · `song` · `lunch` · `spotted` · `gone` · `unmasked` · `changes`: a boss at half her health |
+| **The fight** | `opening` · `won` · `lost` |
+
+### Festivals
+
+`fair/<festival>`, one for each festival that has stalls and a dusk of its own, big or small. Any other plays the game's own seven stalls. They're
+in `fairs.lines`, in the format [the README](https://github.com/luismlorenzana/uma-platform/blob/main/packages/stand-in-story/README.md#a-festival) shows. Read by Life
+([#284](https://github.com/luismlorenzana/uma-platform/issues/284)). The canon's `pages/duality.md`, "Festivals", says what each game does at dusk.
+`pnpm pack:build <game> --fairs` lists the festivals by id, and which have theirs.
+
+| Part | How many | Words | It may say |
+|---|---|---|---|
+| **A stall:** its name | 7 | 5 | |
+| with whoever you're with | 7 | 30 | `{her}` |
+| by yourself, with whoever you run into | 7 | 30 | `{met}`, always |
+| **Dusk:** `go`, the button that starts it | 1 | 6 | |
+| `line`, what happens | 1 | 45 | |
+| `ask`, the question | 1 | 12 | |
+| `pick`, an answer | 3 | 10 | `{a}` and `{b}`, two women who are there |
+| `then`, what comes after | 1 | 45 | |
 
 ## Not lines, but the story lane's too
 
@@ -186,6 +254,7 @@ A few things a game reads aren't lines, and are written as data in the private f
 | `lines`, `claims` | A youth word, a counted age, anatomy, restraint, the player's body or clothes, an unnamed "he", a family she hasn't claimed |
 | `door` | A door anywhere but a date's night, or anything written after it |
 | `bar` | A chapter, a chat or a line that names her romance bar |
+| `line` | More than one line where a fight has room for one, or a line said by the wrong person |
 | `name` | Another game's names |
 | `shape` | A temperament's version where something else happens |
 | `missing`, `twice`, `unknown`, `card` | A gap in the road or in a chapter that's begun, a piece written twice, an id that isn't on this page |

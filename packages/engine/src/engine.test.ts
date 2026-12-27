@@ -161,6 +161,12 @@ describe('content packs', () => {
   })
 })
 
+it('lets a storyteller’s line leave a name for the fight to fill in, and nobody else’s', () => {
+  const told = (id: string, narrate: string): Piece => ({ id, kind: 'scene', source: 'stand-in', data: { title: 'T', place: 'here', cast: [], steps: [{ narrate }] } })
+  expect(checkPieces([told('teller/strike/1', '{who} hits {whom}.')])).toEqual([])
+  expect(checkPieces([told('teller/strike/1', '{her} hits {where}.'), told('town/read/1', '{who} waves.')]).map(({ piece, says }) => `${piece} ${says}`)).toEqual(['teller/strike/1 nothing fills {where}', 'town/read/1 nothing fills {who}'])
+})
+
 describe('the road anyone can borrow', () => {
   const who = (id: string, party?: number): Piece => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name: id, ...(party && { party }) } })
   const road = (name: string): Piece => ({ id: `heroine/anyone/${name}`, kind: 'scene', source: 'stand-in', heroine: ANYONE, data: {

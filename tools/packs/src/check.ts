@@ -3,11 +3,11 @@
 import { ALLIES, ANYONE, ART_FRAMES, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
 import { wordProblems } from '@luismlorenzana/uma-kit/checks'
 import { registerProblems, checkRoad, nameOwners, OWNER } from '@uma-platform/stand-in-story/tools'
-import { build, type Sources } from './compile.ts'
+import { build, festivalsOf, type Sources } from './compile.ts'
 import { slotOf } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
-export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet' | 'words'; piece: string; says: string }
+export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet' | 'words' | 'fair'; piece: string; says: string }
 
 /** What a full road has at least. Every one of the 200 has one, hers or the golden one. */
 const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship', 'true-love', 'birthday', 'ending'] as const
@@ -33,6 +33,10 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   for (const { piece, at, says } of [...checkPieces(standIn), ...checkPieces(authored, standIn)]) add('reference', piece, `${at} ${says}`)
   for (const { piece, rule, detail } of checkRoad(road, owners).findings) add('golden', piece, `${rule}: ${detail}`)
 
+  // A fair for a festival that isn't in the year is never played.
+  const festivals = new Set(festivalsOf(sources))
+  for (const { id, kind } of [...standIn, ...authored]) if (kind === 'fair' && !festivals.has(id.slice('fair/'.length))) add('fair', id, 'is for no festival in this game’s calendar')
+
   const here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)])
   for (const [key, file] of Object.entries(pictures?.index.files ?? {})) {
     const slot = slotOf(key), frame = ART_FRAMES[slot.kind]
@@ -54,7 +58,8 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
       if (bad) add('words', piece.id, `says “${bad}”, which nobody in the game would`)
     }
     // A tier is something a scene asks about, never a field of a person.
-    for (const key of keys(piece.data)) if (PRIVATE.has(key) && !(key === 'faces' && piece.kind === 'scene')) add('private', piece.id, `has a field called ${key}`)
+    // Two of those words are also a public shape's own: a scene's faces, and the answers at a festival's dusk.
+    for (const key of keys(piece.data)) if (PRIVATE.has(key) && !(key === 'faces' && piece.kind === 'scene') && !(key === 'picks' && piece.kind === 'fair')) add('private', piece.id, `has a field called ${key}`)
   }
 
   if (found.some(({ rule }) => rule === 'reference' || rule === 'register')) return found // A road can't be walked through a hole.

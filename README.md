@@ -31,7 +31,7 @@ three slices of the [roadmap](docs/ecosystem/roadmap.md) (the bond half, the bat
 | `uma-kit` | 1.7.4 | The shared app: theme, shell, sign-in, content |
 | `uma-stage` | 0.13.0 | The HD-2D stage, places you walk, and full-frame dialogue |
 | `uma-server` | 1.0.1 | The games' whole API: the guard, the content and the saves |
-| `uma-engine` | 2.0.0 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
+| `uma-engine` | 2.0.1 | The games' spine: contracts, packs, scenes, saves, art and the app they play in |
 | `uma-life` | 4.0.0 | Relationships and the calendar in all three games: the rules, and each game's day on screen |
 | `uma-stand-in-art` | 3.0.0 | A picture drawn in code for any slot without approved art |
 

@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 2.0.1
+
+### Patch Changes
+
+- A storyteller's line, `teller/<when>/<n>`, may say `{who}` and `{whom}`: the fight that tells it fills them in, so checking a pack doesn't refuse them any more.
+
 ## 2.0.0
 
 ### Major Changes
