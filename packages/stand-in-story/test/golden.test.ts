@@ -201,6 +201,13 @@ describe('what the checker says about the new kinds', () => {
     expect(rules((all) => { all['fairs.lines'] += `\n${all['fairs.lines']}` }, fair)).toContain('twice')
     for (const [text, says] of [['# fair/a b', 'the first festival'], ['# feast/x\ngo: On', 'isn\'t a festival\'s'], ['# fair/x\n- A stall | With her', 'a stall needs'], ['# fair/x\ngo: On\ngo: On', 'twice'], ['# fair/x\ngo: On', 'has no "line:"'], ['# fair/x\nwhat: On', 'a festival has stalls']] as const) expect(() => parseFairs(text, 'fairs.lines'), text).toThrow(says)
   })
+  it('finds a fair whose id has no matching festival', () => {
+    const [fair] = parseFairs(files['fairs.lines']!.replace(/^# fair\/[^\s]+/, '# fair/zemril-day'), 'fairs.lines')
+    const road = loadRoadFrom('farm', writeGolden(join(folder, 'festival-id'), files))
+    const findings = checkRoad({ ...road, fairs: [fair!] }, OWNERS, new Set(['venlo-day'])).findings
+    expect(findings).toEqual([{ game: 'farm', piece: 'fair/zemril-day', rule: 'festival', detail: 'is for no festival in this game’s calendar' }])
+    expect(checkRoad({ ...road, fairs: [fair!] }, OWNERS, new Set(['zemril-day'])).findings).toEqual([])
+  })
   it('the record’s scenes have nobody of yours in them, and nobody says what it is', () => {
     const change = (to: string) => replace('campaign/record.road', /(?<=# record\/heart \|[^\n]+\n@place assembly\n)/, to)
     expect(rules(() => undefined, 'record/heart')).toEqual([])

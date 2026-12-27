@@ -40,7 +40,9 @@ her own.
 
 | Piece | Words | What it is | Read by |
 |---|---|---|---|
-| `opening-1`, `opening-2`, `gathering` | 280–620 | Her opening. The first choice comes within 220 words, and the first fight within 640 | The scene player ([#279](https://github.com/luismlorenzana/uma-platform/issues/279)), each game's story |
+| `opening-1` | 280–540 | The opening through the first choice, which comes within 220 words | The scene player ([#279](https://github.com/luismlorenzana/uma-platform/issues/279)), each game's story |
+| `opening-2` | 300–580 | The opening through the first fight, which comes within 640 words across both pieces | The scene player, each game's story |
+| `gathering` | 340–620 | The party gathers | The scene player, each game's story |
 | `met`, `friend-1`, `friend-2`, `friend-3`, `trusted`, `courtship`, `true-love` | 250–700 | The scenes that earn each tier. The last two can be answered "not yet" | Life ([#284](https://github.com/luismlorenzana/uma-platform/issues/284)) |
 | `talk/<tier>/<n>` | 40–170 | A minute with her, six or more a tier. An answer can say its way: `- id [tease] \| …` | Life: which way suits her day |
 | `meal/<n>`, `gift/<n>` | 35–190 | Eating together, and gifts | Life |
@@ -51,6 +53,9 @@ her own.
 | `perk/friend`, `perk/trusted`, `perk/dating`, `perk/true-love` | 4–22 | One line for each perk | Every fight, and her page ([#282](https://github.com/luismlorenzana/uma-platform/issues/282)) |
 | `ending`, `after/<n>` | 60–640 | Her ending, and life after it | Each game's ending packet |
 | `reckoning` | 300–700 | The Farm and Quest: her own story's peak, with a choice in it | Each game's story |
+
+The opening ranges come from `src/beats.ts`. Those are the limits used to pace the games' first-ten-minutes checks, so
+the writing guide uses the same floors and ceilings.
 
 ### Her lines in a fight
 
