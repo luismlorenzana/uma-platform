@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 4.0.1
+
+### Patch Changes
+
+- Keep the road visit result, including any wager, open while the game's walkable destination loads behind it.
+
 ## 4.0.0
 
 ### Major Changes
