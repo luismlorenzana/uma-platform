@@ -43,13 +43,13 @@ async function read() {
 // The tier's screen is fetched when it's first needed, which can take a phone a moment. It does here too, every time.
 const slowly = (life = lifeExtension): typeof lifeExtension => ({ ...life, earned: { load: async () => { await new Promise((r) => { setTimeout(r, 400) }); return life.earned!.load() } } })
 const heard = vi.fn()
-async function start(game: Game, her: string, road?: Piece[], life = lifeExtension) {
+async function start(game: Game, her: string, road?: Piece[], life = lifeExtension, unwritten?: readonly string[]) {
   heard.mockClear()
   // Sound is parked, so nothing of Life's may ask for a note.
   vi.stubGlobal('AudioContext', class { constructor() { heard(new Error().stack); throw new Error('No sound on this device') } })
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
-  const { ref, read: file } = await demoPack(game, road), box = document.body.appendChild(document.createElement('div'))
+  const { ref, read: file } = await demoPack(game, road, unwritten), box = document.body.appendChild(document.createElement('div'))
   root = createRoot(box)
   await act(async () => { root!.render(<MemoryRouter initialEntries={['/new']}><Routes><Route path="/*" element={
     <GameApp game={game} words={words} opening={`heroine/${her}/opening-1`} owner={`test-${game}`} headers={async () => ({})} sample={{ ref, read: file }} extensions={[slowly(life), { id: 'drawn', art: [drawnLayer] }]} open={{ cloud: false }} />} /></Routes></MemoryRouter>) })
@@ -168,10 +168,10 @@ it('gives a festival its whole day, on the pack’s date and with its own stalls
 })
 
 it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a story is missing', { timeout: 30_000 }, async () => {
-  const road = [...forAnyone(), ...demoPieces(['petra']).filter(piece => piece.kind === 'eligibility')]
+  const road = forAnyone()
   // Set on the channel, as the stand-in story files them, so they can play before the ship comes.
   for (const p of road) if (/\/(met|friend-1|meal|talk\/met)/.test(p.id)) (p.data as { place: string }).place = 'channel'
-  await start('cyberpunk', 'runa', road)
+  await start('cyberpunk', 'runa', road, lifeExtension, ['petra'])
 
   // It's the middle of the night, and nobody's aboard but you.
   expect(shown('.ul-first')).toContain('0140')
@@ -186,7 +186,7 @@ it('opens Uma Cyberpunk on a call, lights the mess, and says plainly when a stor
   expect(shown('.ul-after')).toContain('It seats forty')
   await tap(/^MoraleThere|Go on/); await read()
 
-  // The sample portrayal has restricted relationship content.
+  // Petra has an opening in this pack, and nothing after it.
   await tap(/^Menu$/); await tap(/^Everyone$/); await type('.ul-find input', 'petra'); await tap(/^Petra/)
   expect(shown('.ul-page')).toContain('Her story isn’t here yet')
   expect(shown('.ul-page')).not.toContain('Same time tomorrow')

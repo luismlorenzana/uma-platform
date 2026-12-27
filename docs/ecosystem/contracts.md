@@ -68,8 +68,8 @@ gets it, made out to her: her id in the cast, the questions, the facts and the p
 `ally4`. `heroine/anyone-<temper>/<piece>` is the same piece in another temperament, for whoever has it. Hers takes over piece by
 piece. Everyone with a `person/<id>` piece and a `party` can then be met.
 
-**Romance is closed until it's opened.** `eligibility/stand-in` lists whose adult portrayal the owner has reviewed. Anybody else
-borrows only what it calls shared: her opening, and her lines in a fight.
+**Every Heroine has her whole road,** in all three games. Nothing opens it and nothing holds it back: the canon makes each of them a grown
+woman (uma-canon `pages/roster.md` and `pages/heroines.md`, "The lines"), and her consent decides each scene (`pages/bonds.md`).
 
 | Kind | Shape | Ids |
 |---|---|---|
@@ -77,7 +77,6 @@ borrows only what it calls shared: her opening, and her lines in a fight.
 | `line` | `Line`: one line in her voice | `heroine/<id>/perk/<friend, trusted, dating or true-love>` (`perkPiece` builds it) |
 | `person`, `place`, `foe` | `Person`, `Place`, `Foe` | `person/<id>`, `place/<id>`, `foe/<slot>` |
 | `date` | `DateCard`: what the calendar offers. A card, never a scene | `heroine/<id>/date/<n>` |
-| `eligibility` | `CourtshipEligibility`: whose portrayals have been reviewed, and what anybody may borrow | `eligibility/stand-in` |
 | `party` | `Party`: its five, the one who leads first, its pair and its sister, its wave, its home and its foe | `party/<n>` |
 | `release` | `{ parties }`: whose stories a new game may start with | `release/parties` |
 | `chapter` | `Chapter`: its steps, what has to be done first, its five, its foes and its journal line | `party/<n>/<chapter>` and the like |

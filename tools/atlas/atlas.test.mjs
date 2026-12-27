@@ -78,11 +78,11 @@ test('a pack’s own text is counted, and its stand-ins apart', () => {
   const layer = (source, pieces) => { put(`${source}.json`, { schema: 1, pack: { release: source, sha256: 'x' } }); put(`packs/${source}.x.json`, { parts: { all: { path: `files/${source}.json` } } }); put(`files/${source}.json`, { schema: 1, pieces }) }
   const scenes = (who, names) => names.map((name) => ({ id: `heroine/${who}/${name}`, kind: 'scene', data: {} })), chapter = (id) => ({ id, kind: 'chapter', data: {} })
   try {
-    layer('stand-in', [...['ann', 'bea', 'cat'].map((id) => ({ id: `person/${id}`, kind: 'person', data: { party: 1 } })), { id: 'person/guard', kind: 'person', data: {} }, { id: 'eligibility/stand-in', kind: 'eligibility', data: { approved: ['ann', 'bea'], shared: [] } },
+    layer('stand-in', [...['ann', 'bea', 'cat'].map((id) => ({ id: `person/${id}`, kind: 'person', data: { party: 1 } })), { id: 'person/guard', kind: 'person', data: {} },
       ...scenes('anyone', ['opening-1', 'opening-2', 'ending']), chapter('party/1/strike'), chapter('party/1/camp'), chapter('party/2/strike'), { id: 'place/yard', kind: 'place', data: {} }, { id: 'sheet/ann', kind: 'sheet', data: {} }])
-    assert.deepEqual(counts(box), { places: 1, sheets: 1, openings: 0, roads: 0, endings: 0, chapters: 0, standIns: { openings: 3, roads: 0, endings: 2, chapters: 2 } })
+    assert.deepEqual(counts(box), { places: 1, sheets: 1, openings: 0, roads: 0, endings: 0, chapters: 0, standIns: { openings: 3, roads: 0, endings: 3, chapters: 2 } })
     layer('authored', [...scenes('ann', ['opening-1', 'opening-2', 'ending']), ...scenes('bea', ['opening-1']), chapter('party/1/strike'), chapter('party/2/strike')])
-    assert.deepEqual(counts(box), { places: 1, sheets: 1, openings: 1, roads: 0, endings: 1, chapters: 1, standIns: { openings: 2, roads: 0, endings: 1, chapters: 1 } })
+    assert.deepEqual(counts(box), { places: 1, sheets: 1, openings: 1, roads: 0, endings: 1, chapters: 1, standIns: { openings: 2, roads: 0, endings: 2, chapters: 1 } })
     assert.throws(() => counts(join(box, 'nowhere')), /no packs/)
   } finally { rmSync(box, { recursive: true, force: true }) }
 })

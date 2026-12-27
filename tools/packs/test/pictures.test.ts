@@ -10,7 +10,7 @@ import { check } from '../src/check.ts'
 import { read, type Sources } from '../src/compile.ts'
 import { coverage, firstRelease } from '../src/coverage.ts'
 import type { Homes } from '../src/homes.ts'
-import { makePictures, mayShow, readCatalog, readShelf, slotOf, type ReadLibrary } from '../src/pictures.ts'
+import { makePictures, readCatalog, readShelf, slotOf, type ReadLibrary } from '../src/pictures.ts'
 import { live, promote, release, type Store } from '../src/release.ts'
 import { soul, writeHomes } from './homes.ts'
 
@@ -38,7 +38,7 @@ afterAll(() => rmSync(folder, { recursive: true, force: true }))
 const shelf = () => { const files = new Map<string, Uint8Array>(); return { files, store: { read: async (path) => files.get(path), add: async (more) => { for (const [path, bytes] of more) files.set(path, bytes) }, point: async (path, bytes) => { files.set(path, bytes) }, list: async () => new Set(files.keys()) } satisfies Store } }
 const withPictures = async (): Promise<Sources> => {
   const sources = read('farm', homes), { approved } = await readShelf('farm', readLibrary)
-  return { ...sources, pictures: await makePictures('farm', approved.filter(({ slot }) => mayShow(slot, new Set())), readLibrary) }
+  return { ...sources, pictures: await makePictures('farm', approved, readLibrary) }
 }
 
 describe('the library', () => {
@@ -52,18 +52,12 @@ describe('the library', () => {
     for (const path of [`uma-farm/group-1/${soul(2)}/base-art/${sha(bytes)}.png`, `uma-farm/group-1/${soul(1)}/base-art/../../x.png`, `other/${sha(bytes)}.png`]) expect(() => readCatalog(catalog([asset(soul(1), bytes, 'spring', { path })]), 'farm', 'group-1', 'base-art'), path).toThrow('outside its own album')
     expect(() => readCatalog({ ...catalog([]), world: 'uma-quest' }, 'farm', 'group-1', 'base-art')).toThrow("isn't a catalog")
   })
-  it('shows a woman whose portrayal isn’t reviewed only as a friend would see her', () => {
-    const slot = (look: string) => slotOf(`portrait/${soul(1)}/${look}/-`)
-    expect(['spring', 'winter', 'workwear', 'combat'].every((look) => mayShow(slot(look), new Set()))).toBe(true)
-    expect(['swimwear', 'pajamas', 'wedding', 'outing'].some((look) => mayShow(slot(look), new Set()))).toBe(false)
-    expect(mayShow(slot('swimwear'), new Set([soul(1)]))).toBe(true)
-  })
 })
 
 describe('the copies a phone loads', () => {
   it('are her approved picture made smaller, in her frame, with her head in it', async () => {
     const { index, files } = await withPictures().then(({ pictures }) => pictures!), spring = index.files[`portrait/${soul(1)}/spring/-`]!
-    expect(Object.keys(index.files)).toEqual([`portrait/${soul(1)}/spring/-`, `portrait/${soul(1)}/workwear/-`, `portrait/${soul(2)}/spring/-`, `portrait/${soul(90)}/spring/-`])
+    expect(Object.keys(index.files)).toEqual([`portrait/${soul(1)}/spring/-`, `portrait/${soul(1)}/swimwear/-`, `portrait/${soul(1)}/workwear/-`, `portrait/${soul(2)}/spring/-`, `portrait/${soul(90)}/spring/-`])
     expect([spring.width / spring.height, spring.small!.width / spring.small!.height]).toEqual([0.75, 0.75])
     expect(spring).toMatchObject({ cutout: true, small: { width: 264, height: 352 } })
     expect(spring.width).toBeLessThanOrEqual(1024)
@@ -100,34 +94,32 @@ describe('in a release', () => {
     await release(read('farm', homes), dev.store)
     expect((await live(dev.store)).authored).toEqual(before)
     await promote('farm', dev.store, prod.store, (await live(dev.store)).standIn!.release)
-    expect([...prod.files.keys()].filter((path) => path.endsWith('.webp'))).toHaveLength(8)
+    expect([...prod.files.keys()].filter((path) => path.endsWith('.webp'))).toHaveLength(10)
   })
   it('don’t go live when one is lost on the way', async () => {
     const { store, files } = shelf()
     await expect(release(await withPictures(), { ...store, add: async (more) => { const [lost] = [...more.keys()].filter((path) => path.endsWith('.webp')); await store.add(new Map([...more].filter(([path]) => path !== lost))) } })).rejects.toThrow("didn't arrive")
     expect(files.has('authored.json')).toBe(false)
   })
-  it('are refused for somebody else, for after her review, or in another shape', async () => {
+  it('are refused for somebody else, or in another shape', async () => {
     const sources = await withPictures(), [key, file] = Object.entries(sources.pictures!.index.files)[0]!
     const wrong = async (entry: Record<string, typeof file>) => (await check({ ...sources, pictures: { ...sources.pictures!, index: { ...sources.pictures!.index, files: entry } } }, OWNERS)).map(({ says }) => says)
     expect(await wrong({ 'portrait/somebody/spring/-': file })).toEqual(['is of nobody in this game'])
-    expect(await wrong({ [`portrait/${soul(1)}/swimwear/-`]: file })).toEqual(['is only for after her review'])
     expect((await wrong({ [key]: { ...file, width: 1024, height: 1536 } }))[0]).toContain('its frame is 525 × 700')
   })
 })
 
 describe('the coverage report', () => {
   it('counts the first release’s ten and their foes, and what no stand-in may fill', async () => {
-    const { registers } = read('farm', homes), first = firstRelease(registers, []), library = await readShelf('farm', readLibrary), { rows, left, held, unnamed } = coverage('farm', first, library, [])
+    const { registers } = read('farm', homes), first = firstRelease(registers), library = await readShelf('farm', readLibrary), { rows, left, held, unnamed } = coverage('farm', first, library)
     expect([first.heroines.length, first.foes.length]).toEqual([10, 6])
     const portraits = rows.find(({ kind }) => kind === 'Portrait')!
-    expect(portraits.approved).toBe(3)
+    expect(portraits.approved).toBe(4)
     expect(rows.reduce((sum, { need, approved }) => sum + need - approved, 0)).toBe(left.length)
     expect(held).toContain('splash/title/-/-')
     expect(held).toContain(`splash/${soul(1)}/opening-2/-`)
     expect(unnamed).toBe(1)
-    // Nothing for after her review is asked for before it.
-    expect(left.some((key) => /swimwear|pajamas|date-/.test(key))).toBe(false)
-    expect(coverage('farm', firstRelease(registers, first.heroines), library, first.heroines).left.some((key) => key.includes('date-1'))).toBe(true)
+    // Her whole road is asked for, dates and all.
+    expect(left.some((key) => key.includes('date-1'))).toBe(true)
   })
 })

@@ -7,7 +7,7 @@ import { dirname, join } from 'node:path'
 import { ContentTrouble, openLayer, parsePointer, pointerPath, type Game, type PackRef, type Source } from '@luismlorenzana/uma-engine'
 import { gcloudCommand } from '../../sync/sync.mjs'
 import { build, type Built, type Sources } from './compile.ts'
-import { LIBRARY, mayShow, slotOf, type ReadLibrary } from './pictures.ts'
+import { LIBRARY, type ReadLibrary } from './pictures.ts'
 
 export const CHANNELS = ['dev', 'prod'] as const
 export type Channel = (typeof CHANNELS)[number]
@@ -102,14 +102,14 @@ export async function release(sources: Sources, store: Store): Promise<Outcome[]
   const now = await live(store)
   return send(store, sources.game, await build({ ...sources, ...(!sources.pictures && await carried(sources, store, now)) }, now), now)
 }
-/** A release that brings no pictures keeps the ones the game has, except any she may not be shown in any more. */
-async function carried({ game, approved }: Sources, store: Store, now: Live): Promise<Pick<Sources, 'pictures'>> {
+/** A release that brings no pictures keeps the ones the game has. */
+async function carried({ game }: Sources, store: Store, now: Live): Promise<Pick<Sources, 'pictures'>> {
   if (!now.authored) return {}
   const read = async (path: string) => { const bytes = await store.read(path); if (!bytes) throw new ContentTrouble(`${path} isn't there`, 'missing'); return bytes }
   const art = await (await openLayer(now.authored, read, game)).art()
   if (!art) return {}
-  const reviewed = new Set(approved), { release: _, ...index } = art
-  return { pictures: { index: { ...index, files: Object.fromEntries(Object.entries(art.files).filter(([key]) => mayShow(slotOf(key), reviewed))) }, files: new Map() } }
+  const { release: _, ...index } = art
+  return { pictures: { index, files: new Map() } }
 }
 
 /** Production gets what dev has, file for file, and never a build of its own. `expected` is the release that was looked at. */

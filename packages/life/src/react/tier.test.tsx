@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-// Tier marks follow the eligibility of the current portrayal.
+// The moment a tier is earned: every Heroine's road has five marks, and the newest one sets.
 import 'fake-indexeddb/auto'
 import type { Game, Tier } from '@luismlorenzana/uma-engine'
 import { GameApp } from '@luismlorenzana/uma-engine/react'
@@ -18,7 +18,6 @@ const tiers = { met: 'Met', friend: 'Friends', trusted: 'She trusts you', dating
 async function shown(game: Game, heroine: string, tier: Tier): Promise<HTMLElement> {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }))
   const road = JSON.parse(JSON.stringify(demoPieces().filter((p) => p.id.startsWith('heroine/hanne/'))).replaceAll('"hanne"', '"anyone"').replaceAll('heroine/hanne/', 'heroine/anyone/')) as ReturnType<typeof demoPieces>
-  road.push(...demoPieces(['petra']).filter(piece => piece.kind === 'eligibility'))
   const { ref, read } = await demoPack(game, road)
   const Only = () => { const [on, setOn] = useState(false); useEffect(() => setOn(true), []); return on ? <TierMoment heroine={heroine} tier={tier} played={{ scene: `heroine/${heroine}/${tier}`, heroine, answers: {}, earned: [`tier/${tier}`] } as never} onDone={() => undefined} /> : null }
   root = createRoot(document.body.appendChild(document.createElement('div')))
@@ -29,13 +28,8 @@ async function shown(game: Game, heroine: string, tier: Tier): Promise<HTMLEleme
   return document.querySelector<HTMLElement>('.ul-tier')!
 }
 
-it.each(['farm', 'quest', 'cyberpunk'] as const)('%s: shows a friend her trust, and nothing past it', async (game) => {
+it.each(['farm', 'quest', 'cyberpunk'] as const)('%s: shows five marks for anybody, with the newest one setting', async (game) => {
   const at = await shown(game, 'petra', 'trusted')
   expect(at.textContent).toContain('She trusts you')
-  expect(at.querySelectorAll('.ul-tier-marks i')).toHaveLength(3); expect(at.querySelectorAll('.ul-tier-marks i:not([data-on])')).toHaveLength(0)
-  expect(at.textContent).not.toMatch(/evening|night’s yours|ask for|courtship|date|love/i)
-})
-it('shows everyone else the five marks, with the newest one setting', async () => {
-  const at = await shown('farm', 'hanne', 'trusted')
   expect(at.querySelectorAll('.ul-tier-marks i')).toHaveLength(5); expect(at.querySelectorAll('.ul-tier-marks i[data-on]')).toHaveLength(3); expect(at.querySelectorAll('.ul-tier-marks i[data-new]')).toHaveLength(1)
 })

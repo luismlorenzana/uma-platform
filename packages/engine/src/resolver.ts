@@ -13,25 +13,6 @@ export function nearest(slot: ArtSlot): ArtSlot[] {
   return tries.filter((t) => { const key = artKey(t); return !seen.has(key) && !!seen.add(key) })
 }
 
-/** What a friend may be drawn wearing, and the moments she may be drawn in. Nothing else is ever asked for. */
-const FRIEND_LOOKS = new Set(['spring', 'summer', 'fall', 'winter', 'workwear', 'combat', 'awakened', 'pilot'])
-const FRIEND_MOMENTS = /^(?:met|gathering|opening-\d+|friend-\d+|trusted|strike|lost|festival|birthday|season-\d+)$/
-/** A battler's or a walker's `look` can also be a pose, alone or after an outfit: `combat/hit`. */
-const POSES = new Set(['idle', 'ready', 'act', 'attack', 'strike', 'cast', 'guard', 'hit', 'hurt', 'broken', 'break', 'rig-break', 'dazzled', 'kneel',
-  'guttered', 'down', 'win', 'victory', 'limit', 'bloom', 'weary', 'walk', 'run', 'hop', 'rise', 'leave', 'windup'])
-const COURTING = new Set(['tender', 'loving', 'flustered', 'shy'])
-/**
- * The slot asked for in place of this one when she's a friend and never more. It goes by what's allowed, so a look or a
- * moment nobody thought of is refused, not drawn.
- */
-export function friendSlot({ look, mood, ...slot }: ArtSlot): ArtSlot {
-  const worn = slot.kind === 'splash' ? (look && FRIEND_MOMENTS.test(look) ? look : 'gathering')
-    : slot.kind === 'battle' || slot.kind === 'sprite' ? (look?.split('/').every((part) => FRIEND_LOOKS.has(part) || POSES.has(part)) ? look : undefined)
-      : look && (FRIEND_LOOKS.has(look) ? look : BASE_LOOK)
-  return { ...slot, ...(worn && { look: worn }), ...(mood && { mood: COURTING.has(mood) ? 'happy' : mood }) }
-}
-const HER_PICTURES: readonly ArtKind[] = ['portrait', 'expression', 'splash', 'sprite', 'battle']
-
 /** A layer from a published index. `url` turns a file's path into something the game can open. */
 export function indexLayer(index: ArtIndex, url: (path: string) => string, signed = true): ArtLayer {
   return {
@@ -68,16 +49,12 @@ export function placeholder(slot: ArtSlot): Art {
   return { url: `data:image/svg+xml,${encodeURIComponent(svg)}`, source: 'stand-in', width: w, height: h, key: artKey(slot), ...(person && { focus: [0.5, 0.3] as const, cutout: true as const }) }
 }
 
-/**
- * Layers in order: authored first, then stand-ins. `restrictsCourtship` applies the relationship eligibility policy. Whatever a screen
- * asks for, no layer is ever asked for a picture of her on a date, at a wedding, or in swimwear or sleepwear.
- */
-export function artResolver(layers: readonly ArtLayer[], { restrictsCourtship }: { restrictsCourtship?: (id: string) => boolean } = {}): ArtResolver {
+/** Layers in order: authored first, then stand-ins. */
+export function artResolver(layers: readonly ArtLayer[]): ArtResolver {
   const order = [...layers].sort((a, b) => Number(a.source === 'stand-in') - Number(b.source === 'stand-in'))
   const missing = new Map<string, number>()
   const known = new Map<string, Art>()
-  const look = (asked: ArtSlot): Art => {
-    const slot = HER_PICTURES.includes(asked.kind) && restrictsCourtship?.(asked.subject) ? friendSlot(asked) : asked
+  const look = (slot: ArtSlot): Art => {
     const key = isKeyArt(slot)
     for (const layer of order) {
       // No stand-in is drawn for a moment that matters most. She's shown as she is every day, and a full picture waits.

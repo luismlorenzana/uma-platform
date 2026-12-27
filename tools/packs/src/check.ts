@@ -2,16 +2,15 @@
 // voice page's numbers and the lines, and every one of the 200 has a road to play.
 import { ALLIES, ANYONE, ART_FRAMES, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
 import { wordProblems } from '@luismlorenzana/uma-kit/checks'
-import { registerProblems, checkRoad, nameOwners, OWNER, SHARED } from '@uma-platform/stand-in-story/tools'
+import { registerProblems, checkRoad, nameOwners, OWNER } from '@uma-platform/stand-in-story/tools'
 import { build, type Sources } from './compile.ts'
-import { mayShow, slotOf } from './pictures.ts'
+import { slotOf } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
 export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet' | 'words'; piece: string; says: string }
 
-/** What a full road has at least, and what she can play while her portrayal waits for its review. */
+/** What a full road has at least. Every one of the 200 has one, hers or the golden one. */
 const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship', 'true-love', 'birthday', 'ending'] as const
-const PENDING = ['opening-1', 'opening-2', 'gathering'] as const
 
 /** Every string a player could read, in a piece. */
 function* said(value: unknown): Generator<string> {
@@ -27,18 +26,17 @@ function* keys(value: unknown): Generator<string> {
 }
 
 export async function check(sources: Sources, owners = nameOwners()): Promise<Problem[]> {
-  const { game, road, registers, standIn, authored, approved, pictures } = sources, found: Problem[] = []
+  const { game, road, registers, standIn, authored, pictures } = sources, found: Problem[] = []
   const add = (rule: Problem['rule'], piece: string, says: string) => { found.push({ rule, piece, says }) }
   for (const says of registerProblems(registers)) add('register', 'the registers', says)
   for (const { piece, says } of sources.sheets.problems) add('sheet', piece, says)
   for (const { piece, at, says } of [...checkPieces(standIn), ...checkPieces(authored, standIn)]) add('reference', piece, `${at} ${says}`)
   for (const { piece, rule, detail } of checkRoad(road, owners).findings) add('golden', piece, `${rule}: ${detail}`)
 
-  const reviewed = new Set(approved), here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)])
+  const here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)])
   for (const [key, file] of Object.entries(pictures?.index.files ?? {})) {
     const slot = slotOf(key), frame = ART_FRAMES[slot.kind]
     if (!here.has(slot.subject)) add('picture', key, 'is of nobody in this game')
-    else if (!mayShow(slot, reviewed)) add('picture', key, 'is only for after her review')
     if (Math.abs(file.width / file.height - frame.width / frame.height) > 0.02) add('picture', key, `is ${file.width} × ${file.height}, and its frame is ${frame.width} × ${frame.height}`)
     if (!file.from) add('picture', key, 'doesn’t say which approved picture it was made from')
   }
@@ -66,15 +64,10 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   const met = new Set(library.heroines())
   for (const { id } of registers.people) {
     if (!met.has(id)) { add('road', id, 'can’t be met'); continue }
-    for (const name of approved.includes(id) ? ROAD : PENDING) {
+    for (const name of ROAD) {
       const scene = (await library.find(`heroine/${id}/${name}`, 'scene').catch(() => undefined))?.data
       if (!scene) add('road', id, `has no ${name}`)
       else if (JSON.stringify(scene).match(new RegExp(`"(?:${[ANYONE, ...ALLIES].join('|')})"|\\{ally\\d\\}`))) add('road', id, `${name} still names nobody`)
-    }
-    // Closed until it's opened: nothing past her opening for anybody whose portrayal hasn't been reviewed.
-    if (!approved.includes(id)) for (const row of await library.list(`heroine/${id}`)) {
-      const name = row.id.split('/').slice(2).join('/')
-      if (row.source === 'stand-in' && !SHARED.some((shared) => shared === name || (shared.endsWith('/*') && name.startsWith(shared.slice(0, -1))))) add('road', id, `${name} is open before her review`)
     }
   }
   return found

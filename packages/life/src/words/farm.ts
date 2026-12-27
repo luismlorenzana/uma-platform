@@ -177,13 +177,9 @@ export const farm: Words = {
       { title: 'A bridge that hums', ask: 'It started in the night. It’s quite a nice tune.', does: [{ name: 'Mend it', then: 'It stops. You hadn’t known you’d miss it.', later: 'People are humming on the bridge, so that it doesn’t feel left out.' }, { name: 'Leave it', then: 'You write *leave it* on the form, and then you go and listen for a bit.', later: 'The bridge has learnt a second verse.' }] },
     ],
   },
-  friends: {
-    tier: { friend: { battle: 'One light of her {bar}, and her first trick’s ready', you: 'You’ll know what sort of day she’s having, and you can turn up for supper without knocking.' }, trusted: { battle: 'Two lights, and she’s got another', you: 'You’ll know what’s behind her moods. She’ll tell you when you’re wrong, too. It’s an honour.' } },
-    landed: { sunny: ['That does it. She laughs until she’s got the hiccups, and the whole street looks round to see what it missed.', 'She’s laughing so much that she has to sit on a bollard. “Do it again,” says {her}. “Do the *voice*.”'], 'worn-out': ['Her shoulders come down about an inch. You hadn’t noticed they were up. “Ta,” she says. “I needed that.”', 'She shuts her eyes for a second. “That’s better,” says {her}. “Is there any tea?”'], elsewhere: ['It takes a minute. Then she’s back, and she tells you the lot, starting in the middle.', 'She tells you. It’s not very long. “Anyway,” says {her}. “*Anyway*. Do you want to see a goat?”'], restless: ['She’s got her coat on before you’ve finished. “I thought nobody was *ever* going to ask.”', '“Yes,” says {her}, before you’ve got to the end. “Yes. Wherever it is. *Yes*.”'] },
-    spark: 'The charm on her coat has caught. “It does that,” says {her}, “when I’ve had good company. Friends count. Friends count *double*.”', yours: 'That’s three times now. That’s a tradition, that is.', tonight: 'Supper’s on, tonight',
-  },
+  supperTonight: 'Supper’s on, tonight',
   five: 'Team {n}',
-  restricted: { none: 'Her story isn’t here yet', noneLine: 'She’ll still fight beside you. The rest of it hasn’t been written.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
+  unwritten: { title: 'Her story isn’t here yet', line: 'She’ll still fight beside you. The rest of it hasn’t been written.' },
   spark: 'The charm at her throat has caught. “It does that,” says {her}, “when I’ve had good company.” She looks down at it. “It doesn’t usually go on *this* long.”',
   waits: { evening: 'She’d like an evening with you first', aboard: 'When the ship comes in' },
   tier: {

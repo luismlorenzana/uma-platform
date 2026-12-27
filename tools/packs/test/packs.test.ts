@@ -62,7 +62,7 @@ describe.each(GAMES)('%s', (game) => {
     expect(authored).toBeUndefined()
     expect((await build(read(game, homes))).standIn.ref).toEqual(standIn.ref)
     expect([...standIn.files.values()].some((bytes) => new TextDecoder().decode(bytes).includes(secret))).toBe(false)
-    expect(counts(sources)).toMatchObject({ heroines: 200, parties: 40, foes: 90, approved: 0, authored: 0 })
+    expect(counts(sources)).toMatchObject({ heroines: 200, parties: 40, foes: 90, authored: 0 })
     expect(counts(sources).golden.filter(({ have, of }) => have < of)).toEqual([])
   })
 
@@ -96,21 +96,22 @@ describe.each(GAMES)('%s', (game) => {
   })
 })
 
-describe('whose romance is open', () => {
-  const approve = (approved: string[], where: string) => { const there = writeHomes(join(folder, where)); put(join(there.canon, 'registers/portrayals.json'), { approved }); return there }
-  const library = async (sources: Sources) => { const { standIn } = await build(sources); const opened = openLibrary(await openLayer(standIn.ref, async (path) => standIn.files.get(path)!, sources.game), undefined); await opened.meet(); return opened }
-  it('is nobody’s until the owner says so', async () => {
-    const opened = await library(read('farm', homes))
-    expect(opened.heroines().every(opened.restrictsCourtship)).toBe(true)
-    for (const piece of ['met', 'courtship', 'date/1/night', 'out/1']) expect(await opened.find(`heroine/${soul(1)}/${piece}`, 'scene')).toBeUndefined()
+describe('her road', () => {
+  it.each(['farm', 'quest', 'cyberpunk'] as const)('%s: is whole for every one of the two hundred, with nothing to open it', async (game) => {
+    const sources = read(game, homes), { standIn } = await build(sources), library = openLibrary(await openLayer(standIn.ref, async (path) => standIn.files.get(path)!, game), undefined)
+    await library.meet()
+    const whole = sources.standIn.filter(({ id }) => id.startsWith('heroine/anyone/')).map(({ id }) => id.slice('heroine/anyone/'.length)).sort()
+    expect(whole).toEqual(expect.arrayContaining(['met', 'courtship', 'date/1/night', 'date/7/morning', 'true-love', 'ending', 'after/1']))
+    expect(library.heroines()).toHaveLength(200)
+    for (const her of library.heroines()) expect((await library.list(`heroine/${her}`)).map(({ id }) => id.slice(`heroine/${her}/`.length)).sort(), her).toEqual(whole)
+    expect(await library.find(`heroine/${soul(200)}/true-love`, 'scene')).toMatchObject({ heroine: soul(200) })
   })
-  it('is only hers whose portrayal was reviewed, and she has the whole road', async () => {
-    const sources = read('quest', approve([soul(7)], 'approved')), opened = await library(sources)
-    expect(await check(sources, OWNERS)).toEqual([])
-    expect(await opened.find(`heroine/${soul(7)}/true-love`, 'scene')).toBeDefined()
-    expect(await opened.find(`heroine/${soul(8)}/true-love`, 'scene')).toBeUndefined()
+  it('stops the release when any of it is missing', async () => {
+    const sources = read('farm', homes)
+    sources.standIn = sources.standIn.filter(({ id }) => !/^heroine\/anyone[^/]*\/courtship$/.test(id))
+    const found = (await check(sources, OWNERS)).filter(({ rule }) => rule === 'road')
+    expect(found).toHaveLength(200); expect(found[0]!.says).toBe('has no courtship')
   })
-  it('can’t be given to somebody who isn’t there', () => { expect(() => read('farm', approve(['somebody'], 'stranger'))).toThrow('nobody in this game') })
 })
 
 describe('what stops a release', () => {

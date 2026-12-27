@@ -3,7 +3,6 @@ import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond
 import { DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
-import { COURTSHIP_LIMIT, isCourtshipRestricted } from './portrayal.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
 import { CHANNEL, MAPS, PORT } from './places.js'
 import { roll, shuffled } from './dice.js'
@@ -133,11 +132,7 @@ declare module '@luismlorenzana/uma-engine' {
 export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
-export function bondOf(state: Pick<LifeState, 'bonds'> & Partial<Pick<LifeState, 'cast'>>, heroine: HeroineId): Bond {
-  const bond = state.bonds[heroine] ?? STRANGER
-  // Everything reads her through here, so even a save from somewhere else shows a restricted Heroine as a friend.
-  return state.cast && isCourtshipRestricted(state.cast, heroine) && bond.tier && !hasTier(COURTSHIP_LIMIT, bond.tier) ? { ...bond, tier: COURTSHIP_LIMIT } : bond
-}
+export const bondOf = (state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond => state.bonds[heroine] ?? STRANGER
 export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds })
 /** Her bond, as a battle may see it. */
 export const bondView = (state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId): BondView => viewOf(heroine, bondOf(state, heroine), closeTo(state.cast, heroine))
@@ -148,11 +143,8 @@ export const habitOf = (heroine: HeroineId, what: string, where: string): string
 export const TIERS_BY_STEP: Partial<Record<RoadStep, Tier>> = { met: 'met', 'friend-1': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love' }
 /** Scenes that keep the tier they're in still belong to it, so a road that stops at Friend stops before `trusted`. */
 const NEEDS: Record<RoadStep, Tier> = { met: 'met', 'friend-1': 'friend', 'friend-2': 'friend', 'friend-3': 'friend', trusted: 'trusted', courtship: 'dating', 'true-love': 'true-love', ending: 'true-love' }
-/** Only steps through Trusted are available when courtship content is unavailable. */
-const needs = (step: RoadStep, restricted: boolean): Tier | undefined =>
-  !restricted || hasTier(COURTSHIP_LIMIT, NEEDS[step]) ? NEEDS[step] : undefined
 
-const ABOARD = STEPS.indexOf('friend-2'), COURTSHIP = STEPS.indexOf('courtship')
+const ABOARD = STEPS.indexOf('friend-2')
 
 export interface NextWithHer {
   step: RoadStep
@@ -165,10 +157,8 @@ export interface NextWithHer {
 }
 /** What's next on her road. Nothing when it's all behind you, or when nothing more is written for her. */
 export function nextWith(state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game'], heroine: HeroineId): NextWithHer | undefined {
-  const bond = bondOf(state, heroine), entry = state.cast[heroine], restricted = isCourtshipRestricted(state.cast, heroine), step = STEPS.find((s, i) => i >= bond.steps && needs(s, restricted) && !entry?.missing?.includes(s))
-  // A road that goes past Trusted is a courtship route from its first scene.
-  if (restricted && entry?.upTo && !hasTier(COURTSHIP_LIMIT, entry.upTo)) return undefined
-  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, needs(step, restricted)!))) return undefined
+  const bond = bondOf(state, heroine), entry = state.cast[heroine], step = STEPS.find((s, i) => i >= bond.steps && !entry?.missing?.includes(s))
+  if (!step || !entry || entry.unwritten || (entry.upTo && !hasTier(entry.upTo, NEEDS[step]))) return undefined
   const pace = TUNINGS[game].pace[step]
   const [have, of] = pace.dates ? [bond.dates, pace.dates] : [bond.together, pace.together]
   const done = Math.min(have, of)
@@ -185,7 +175,6 @@ export const seat = (state: Pick<LifeState, 'bonds' | 'cast'>, game: World['game
 /** Whether a kind of evening is open with her. */
 export function mayTake(state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId, as: 'date' | 'out'): boolean {
   const { tier } = bondOf(state, heroine)
-  if (isCourtshipRestricted(state.cast, heroine)) return false
   return as === 'date' ? hasTier(tier, 'dating') && !!state.cast[heroine]?.dates?.length : hasTier(tier, 'friend') && !hasTier(tier, 'dating')
 }
 
@@ -253,7 +242,6 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   if (MAPS[game].moves !== 'free' && state.at && state.at !== area) return refuse('She’s across town. You’d have to go there first.')
   const bonds = who.map((id) => bondOf(state, id))
   if (as === 'meet') { if (bonds[0]!.tier) return refuse('You’ve met.') } else if (bonds.some((b) => !b.tier)) return refuse('You haven’t met yet.')
-  if (as === 'outing' && isCourtshipRestricted(state.cast, her)) return refuse('She’s got plans with her friends.')
   if (as === 'introduce' && !hasTier(bonds[0]!.tier, 'friend')) return refuse('Get to know her a little first.')
   if (as === 'road' && !nextWith(state, game, her)?.ready) return refuse('It isn’t the moment yet.')
   if (as === 'birthday' && !(sinceBirthday(game, her, state.day) <= tuning.lateBirthday)) return refuse('It isn’t her birthday.')
@@ -387,18 +375,8 @@ function plan(state: LifeState, wanted: Plan, world: World): LifeState {
   return { ...state, plans: [...state.plans.filter((p) => p.day !== day), { day, heroine, as, ...(early && { early }) }].sort((a, b) => a.day - b.day) }
 }
 
-/** Whatever a scene, an older save or another pack gave a restricted Heroine, she's a friend: no tier past Trusted, and nothing planned. */
-function applyCourtshipLimits(state: LifeState): LifeState {
-  const past = Object.entries(state.bonds).filter(([id, b]) => isCourtshipRestricted(state.cast, id) && (b.night !== undefined || b.dates > 0 || (b.steps > COURTSHIP && b.steps < STEPS.length) || (b.tier && !hasTier(COURTSHIP_LIMIT, b.tier))))
-  const plans = state.plans.filter((p) => p.as === 'supper' || !isCourtshipRestricted(state.cast, p.heroine)), out = state.evening && (state.evening.as === 'date' || state.evening.as === 'out') && state.evening.with.some((id) => isCourtshipRestricted(state.cast, id))
-  const woke = state.morning && isCourtshipRestricted(state.cast, state.morning.heroine)
-  if (!past.length && plans.length === state.plans.length && !out && !woke) return state
-  const { evening, morning, ...rest } = state
-  return {
-    ...rest, plans, ...(evening && !out && { evening }), ...(morning && !woke && { morning }),
-    bonds: { ...state.bonds, ...Object.fromEntries(past.map(([id, { night: _, ...b }]) => [id, { ...b, dates: 0, steps: Math.min(b.steps, COURTSHIP), tier: b.tier && !hasTier(COURTSHIP_LIMIT, b.tier) ? COURTSHIP_LIMIT : b.tier }])) },
-  }
-}
+/** What a cast's row says of her road. `unwritten` isn't here: it's looked up again. */
+const FROM_THE_PACK: readonly string[] = ['party', 'ties', 'area', 'work', 'upTo', 'missing', 'dates', 'waits'] satisfies (keyof CastEntry)[]
 
 const isTier = (word: string): word is Tier => (TIERS as readonly string[]).includes(word)
 const without = (list: readonly string[], one: string): string[] => { const at = list.indexOf(one); return at < 0 ? [...list] : list.filter((_, i) => i !== at) }
@@ -406,15 +384,15 @@ const without = (list: readonly string[], one: string): string[] => { const at =
 /** The bond half's slice of a save. A battle never costs a day, and a day never costs a bond. */
 export const life: Module<LifeState, LifeCommand> = {
   id: 'life',
-  version: 3,
+  version: 4,
   start: (world) => ({
     seed: Math.floor(world.random('life')() * 2 ** 31), day: 1, part: PARTS[0], visitsLeft: TUNINGS[world.game].visits, cast: {}, bonds: {}, visited: [], read: [], plans: [],
     ties: {}, habits: {}, pocket: [], keepsakes: [], heard: {}, toTalkAbout: [], taught: [],
   }),
   apply(state, command, world) {
     switch (command.type) {
-      case 'life/cast': return { state: applyCourtshipLimits({ ...state, cast: checkCast(command.cast) }) }
-      case 'life/know': return { state: applyCourtshipLimits({ ...state, cast: { ...state.cast, ...checkCast({ [command.heroine]: { ...state.cast[command.heroine], ...command.entry } }) } }) }
+      case 'life/cast': return { state: { ...state, cast: checkCast(command.cast) } }
+      case 'life/know': return { state: { ...state, cast: { ...state.cast, ...checkCast({ [command.heroine]: { ...state.cast[command.heroine], ...command.entry } }) } } }
       case 'life/visit': return { state: visit(state, command, world) }
       case 'life/go': mayGo(state, world.game, command.to); return { state: { ...state, at: command.to } }
       case 'life/evening': {
@@ -471,7 +449,7 @@ export const life: Module<LifeState, LifeCommand> = {
   },
   bond: (state, heroine) => bondView(state, heroine),
   hear(state, event, world) {
-    if (event.type === 'story/done') return applyCourtshipLimits(heard(state, event, world))
+    if (event.type === 'story/done') return heard(state, event, world)
     if (event.type === 'battle/done') {
       const { moments } = event.report
       const bonds = { ...state.bonds }
@@ -481,13 +459,14 @@ export const life: Module<LifeState, LifeCommand> = {
     }
     return state
   },
-  /** From 0.1.0, which kept only a day, a tier and a bar. */
+  /**
+   * Up to 3 a save could mark a Heroine as closed, and as not written yet along with it. Her road's open, so she keeps what the pack said of
+   * her and nothing else, and what isn't written is read again when you go to her. From 1, which kept only a day, a tier and a bar, it's all new.
+   */
   upgrade(old, from) {
-    if (from === 2) {
-      const prior = old as LifeState & { cast: Record<HeroineId, CastEntry & { held?: true }> }
-      const cast = Object.fromEntries(Object.entries(prior.cast).map(([id, { held, ...entry }]) =>
-        [id, { ...entry, ...(held && { courtshipRestricted: true as const }) }]))
-      return applyCourtshipLimits({ ...prior, cast })
+    if (from > 1) {
+      const was = old as LifeState
+      return { ...was, cast: Object.fromEntries(Object.entries(was.cast).map(([id, entry]) => [id, Object.fromEntries(Object.entries(entry).filter(([key]) => FROM_THE_PACK.includes(key)))])) }
     }
     const was = old as { day: number; part: DayPart; visitsLeft: number; bonds: Record<HeroineId, { tier: Tier | null; bar: number }>; toTalkAbout: Moment[] }
     const steps = (tier: Tier | null) => (tier ? 1 + STEPS.indexOf((Object.keys(TIERS_BY_STEP) as RoadStep[]).find((s) => TIERS_BY_STEP[s] === tier)!) : 0)

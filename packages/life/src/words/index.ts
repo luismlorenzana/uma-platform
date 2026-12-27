@@ -63,12 +63,12 @@ export interface Words {
   wagers?: { list: readonly { bet: string; you: string; her: string }[]; you: string; her: string; paid: string }
   /** Uma Cyberpunk's shore leave. */
   ashore?: { title: string; line: string }
-  /** For portrayals with current relationship content restrictions: these take over wherever a line could be read another way. */
-  friends: { landed: Partial<Record<DayMood, readonly [string, string]>>; spark: string; yours: string; tonight: string; tier: Pick<Record<Tier, { battle?: string; you: string }>, 'friend' | 'trusted'> }
+  /** On the day itself, when it's supper you've promised her. */
+  supperTonight: string
   /** One of the forty, by number, in this game's word for them. */
   five: string
-  /** Whoever the pack holds back, and whoever isn't written yet: said plainly, on her page and in the book. */
-  restricted: { none: string; noneLine: string; friend: string; friendLine: string }
+  /** Whoever isn't written yet, or isn't written any further: said plainly, on her page and in the book. */
+  unwritten: { title: string; line: string }
   /** Uma Cyberpunk's first night, before you've met anyone. */
   first?: Record<'time' | 'line' | 'ring' | 'go' | 'done', string>
   spark: string
@@ -88,8 +88,6 @@ export type OnAir = Pick<Words, 'tells' | 'landed' | 'fine' | 'did' | 'ways' | '
 
 const WORDS: Record<Game, Words> = { farm, quest, cyberpunk }
 export const wordsOf = (game: Game): Words => WORDS[game]
-/** The same words, for a friend. What's said down a line already suits one, so only what's said in a room changes. */
-export const asFriends = (words: Words, air = false): Words => ({ ...words, ...(!air && { landed: { ...words.landed, ...words.friends.landed }, spark: words.friends.spark }), evening: { ...words.evening, yours: words.friends.yours }, tier: { ...words.tier, ...words.friends.tier } })
 /** The same words as they're said down a line. */
 export function onAir(words: Words): Words {
   const { channel } = words

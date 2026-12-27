@@ -136,19 +136,6 @@ export type PerkName = keyof typeof PERKS
 /** Her line for a perk: `heroine/<id>/perk/true-love`. Named by the tier that earns it, since an id has no capitals. */
 export const perkPiece = (heroine: HeroineId, perk: PerkName): PieceId => `heroine/${heroine}/perk/${PERKS[perk]}`
 
-export const COURTSHIP_ELIGIBILITY = 'eligibility/stand-in'
-
-/** Reviewed identities and the shared scenes available while review is pending. */
-export interface CourtshipEligibility { approved: HeroineId[]; shared: string[] }
-
-export const requiresCourtship = (name: string): boolean =>
-  /^(?:courtship$|true-love$|ending$|after(?:\/|$)|date\/|[a-z-]+\/(?:dating|true-love)(?:\/|$))/.test(name)
-
-export const eligibleRewards = (earned: readonly Earned[]): Earned[] => earned.filter((e) => e !== 'ending' && !/^(?:tier|perk)\/(?:dating|true-love)$/.test(e))
-
-export const canBorrow = (policy: CourtshipEligibility, heroine: HeroineId, name: string): boolean =>
-  policy.approved.includes(heroine) || policy.shared.some((scene) => scene === name || (scene.endsWith('/*') && name.startsWith(scene.slice(0, -1))))
-
 /** The pieces a complete road has. A checker counts these; a stand-in covers them all. */
 export const ROAD = ['opening-1', 'opening-2', 'gathering', 'met', 'friend-1', 'friend-2', 'friend-3', 'trusted', 'courtship',
   'true-love', 'birthday', 'ending'] as const
