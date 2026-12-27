@@ -92,7 +92,13 @@ describe.each(GAMES)('%s', (game) => {
     expect([...library.released()].sort()).toEqual(Array.from({ length: 10 }, (_, i) => soul(i + 1)))
     expect(await library.find(`heroine/${soul(200)}/opening-1`, 'scene')).toBeDefined()
     expect(await library.find('party/40/chat/five/1', 'scene')).toBeDefined()
-    expect((await library.find('calendar/year', 'calendar'))?.data.festivals.filter((f) => !f.small)).toHaveLength(4)
+    const calendar = (await library.find('calendar/year', 'calendar'))?.data
+    expect(calendar?.festivals.filter((f) => !f.small)).toHaveLength(4)
+    expect(calendar?.years).toEqual({
+      farm: { before: 'the Nuv', after: '', offset: 2, format: 'since' },
+      quest: { before: 'the Wex', after: 'the Hurn', offset: 4, afterWhen: 'two lamps meet, and both stay lit' },
+      cyberpunk: { before: 'Zelm Year', after: '', offset: 1, format: 'prefix' },
+    }[game])
   })
 })
 
@@ -233,5 +239,11 @@ describe('the canon’s calendar', () => {
   it('stops when the canon’s table says something else', () => {
     expect(() => calendarFrom('quest', '| **The seasons** | **A**, **B**, **C** and **D** |\n| **The big festivals** | One Day (A 2) |')).toThrow('one big festival a season')
     expect(() => calendarFrom('quest', '| **The seasons** | **A**, **B**, **C** and **D** |\n| **The big festivals** | One (A 2), Two (B 2), Three (C 2) and Four (D 2) |\n| **The smaller ones** | Five (E 2) |')).toThrow('Five is in a season')
+  })
+  it('names the unreadable or missing year row without quoting it', () => {
+    const festivals = '| **The big festivals** | One (Spring 2), Two (Summer 2), Three (Autumn 2) and Four (Winter 2) |'
+    for (const years of ['', '\n| **The years** | A Zare ticks twice |']) {
+      expect(() => calendarFrom('farm', festivals + years)).toThrow('cannot read the years row in games/farm/hub.md')
+    }
   })
 })

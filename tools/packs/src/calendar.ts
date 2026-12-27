@@ -1,10 +1,9 @@
 // What each game calls its year, read from the canon's own table: `games/<game>/hub.md`, the rows of the calendar. The days
-// and lengths Life plays by are its own; this gives them their names, and the festivals their dates: the big ones, the smaller
-// ones, and a day for each home.
+// and lengths Life plays by are its own. The table gives them names, dates for the festivals and the way years are counted.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Game } from '@luismlorenzana/uma-engine'
-import { calendarOf, calendarProblems, PARTS, type Calendar, type Festival } from '@luismlorenzana/uma-life'
+import { calendarOf, calendarProblems, PARTS, type Calendar, type CalendarYears, type Festival } from '@luismlorenzana/uma-life'
 import type { Homes } from './homes.ts'
 
 const bold = (text: string) => [...text.matchAll(/\*\*([^*]+)\*\*/g)].map((match) => match[1]!)
@@ -12,6 +11,46 @@ const upper = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 const slug = (text: string) => text.toLowerCase().replaceAll(/[’']/g, '').replaceAll(/[^a-z0-9]+/g, '-').replaceAll(/^-|-$/g, '')
 /** Days of the year for homes whose table names them and leaves the date to the game: `[season, day]`, clear of the canon's own. */
 const HOME_DAYS: readonly (readonly [season: number, day: number])[] = [[0, 9], [1, 4], [2, 16], [3, 6], [3, 27]]
+
+const NUMBERS = [
+  ['one', 'first'], ['two', 'second'], ['three', 'third'], ['four', 'fourth'], ['five', 'fifth'],
+  ['six', 'sixth'], ['seven', 'seventh'], ['eight', 'eighth'], ['nine', 'ninth'], ['ten', 'tenth'],
+]
+
+function yearNumber(word: string): number {
+  const numeral = /^([1-9]\d*)(?:st|nd|rd|th)?$/i.exec(word)?.[1]
+  if (numeral) {
+    const n = Number(numeral)
+    return Number.isSafeInteger(n) ? n : 0
+  }
+  return NUMBERS.findIndex((pair) => pair.includes(word.toLowerCase())) + 1
+}
+
+function yearCount(game: Game, text: string, firstSeason: string): CalendarYears {
+  const line = text.replace(/\|\s*$/, '').trim()
+  const quoted = /^([^:]+):\s*["“]([^"”]+)["”](.*)$/u.exec(line)
+  if (quoted) {
+    const [, intro = '', example = '', ending = ''] = quoted
+    const elapsed = /^(\w+) years? since (.+)$/iu.exec(example)
+    const from = /\bfrom (.+)$/iu.exec(intro)?.[1]
+    if (elapsed && from && !ending.trim() && from === elapsed[2]) {
+      const start = yearNumber(elapsed[1]!)
+      if (start) return { before: from, after: '', offset: start - 1, format: 'since' }
+    }
+    const era = /^the (\w+) year of (.+)$/iu.exec(example)
+    const reset = /^\.\s*When (.+),\s+[^,.]*?\b(?:starts|begins|resets)\b[^,.]*?\b(\w+) year of ([^,]+?)\.?$/iu.exec(ending.trim())
+    if (from && era && reset && yearNumber(reset[2]!) === 1) {
+      const start = yearNumber(era[1]!)
+      if (start) return { before: era[2]!, after: reset[3]!, offset: start - 1, afterWhen: reset[1]! }
+    }
+  }
+  const dated = /^[^:]+:\s*(.+?)\s+(\d+),\s*(.+?)\s+(\d+)$/u.exec(line)
+  if (dated && dated[1] === firstSeason && Number(dated[2]) === 1) {
+    const start = yearNumber(dated[4]!)
+    if (start) return { before: dated[3]!, after: '', offset: start - 1, format: 'prefix' }
+  }
+  throw new Error(`${game}: cannot read the years row in games/${game}/hub.md`)
+}
 
 export function calendarFrom(game: Game, page: string): Calendar {
   const plain = calendarOf(game), rows = page.split('\n').filter((line) => line.startsWith('| **'))
@@ -42,7 +81,8 @@ export function calendarFrom(game: Game, page: string): Calendar {
     // With no dates, the game sets them. The names are whatever's called a Day.
     else add([...text.matchAll(/(\p{Lu}[\p{L}’']+ Day)\b/gu)].slice(0, HOME_DAYS.length).map(([, name], i) => ({ name: name!, season: HOME_DAYS[i]![0], day: HOME_DAYS[i]![1] })))
   }
-  const calendar: Calendar = { ...plain, seasons: named, parts: parts.length === PARTS.length ? { first: parts[0]!, second: parts[1]!, evening: parts[2]! } : plain.parts, festivals }
+  const years = yearCount(game, row(/^\s*\*\*The years\*\*\s*$/), named[0])
+  const calendar: Calendar = { ...plain, seasons: named, parts: parts.length === PARTS.length ? { first: parts[0]!, second: parts[1]!, evening: parts[2]! } : plain.parts, festivals, years }
   const problems = calendarProblems(game, calendar)
   if (problems.length) throw new Error(`${game}: the calendar ${problems.join(', and ')}`)
   return calendar

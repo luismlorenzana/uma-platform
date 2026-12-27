@@ -1,7 +1,7 @@
 import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import {
-  bondOf, bondView, birthdayOf, calendarOf, calendarProblems, DATE_KINDS, keepCalendar, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, fiveOf, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayFair, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
+  bondOf, bondView, birthdayOf, calendarOf, calendarProblems, calendarYearLabel, DATE_KINDS, keepCalendar, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, fiveOf, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayFair, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
   raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState, viewOf,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
@@ -60,6 +60,27 @@ describe('the calendar', () => {
     expect(calendarProblems('quest', { ...named, festivals: [{ ...named.festivals[0]!, day: 31 }] })).toEqual(['has a festival on no day'])
     expect(calendarProblems('quest', { ...named, festivals: [named.festivals[0]!, { ...named.festivals[0]!, id: 'ham-day' }] })).toEqual(['has two festivals on one day'])
     expect(GAMES.flatMap((g) => calendarProblems(g, calendarOf(g)))).toEqual([])
+  })
+  it('labels pack years and counts a second era from the saved transition day', () => {
+    try {
+      const plain = calendarOf('quest')
+      const years = { before: 'Wex', after: 'Hurn', offset: 4, afterWhen: 'the lamps meet' }
+      expect(calendarYearLabel('quest', 121)).toBe('Year 2')
+      keepCalendar('quest', { ...plain, years })
+      expect(calendarYearLabel('quest', 1)).toBe('Wex · 5')
+      expect(calendarYearLabel('quest', 199, 200)).toBe('Wex · 6')
+      expect(calendarYearLabel('quest', 200, 200)).toBe('Hurn · 1')
+      expect(calendarYearLabel('quest', 319, 200)).toBe('Hurn · 1')
+      expect(calendarYearLabel('quest', 320, 200)).toBe('Hurn · 2')
+      expect(calendarProblems('quest', { ...plain, years: { ...years, offset: 0.5 } })).toContain('has an invalid year count')
+      keepCalendar('farm', { ...calendarOf('farm'), years: { before: 'the Nuv', after: '', format: 'since' } })
+      expect(calendarYearLabel('farm', 1)).toBe('Year 1 · 1 year since the Nuv')
+      expect(calendarYearLabel('farm', 121)).toBe('Year 2 · 2 years since the Nuv')
+      keepCalendar('cyberpunk', { ...calendarOf('cyberpunk'), years: { before: 'Zelm Year', after: '', format: 'prefix', offset: 1 } })
+      expect(calendarYearLabel('cyberpunk', 121)).toBe('Zelm Year 3')
+    } finally {
+      for (const game of GAMES) keepCalendar(game)
+    }
   })
   it('turns through two parts and an evening, then it is morning', () => {
     let state = at()
