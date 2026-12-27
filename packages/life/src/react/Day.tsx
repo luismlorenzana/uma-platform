@@ -43,7 +43,7 @@ export function Day({ it, onTurn, onFair, calling, to, Place }: DayProps) {
   const walked = area === CHANNEL ? SHIP : area, people = useDayPeople(state, game, Place && walked)
   // The day's page is there on a fresh morning. A place needs the room, so it folds away as soon as you set off.
   const [page, setPage] = useState(() => state.part === 'first' && !state.visited.length)
-  if (call && (!Place || setting)) return call
+  if (call && !Place) return call
 
   const place = areaOf(game, area) ?? areas[0]!.area, wanted = newFace(state, game)?.heroine
   // A few faces, never a crowd: the one you're looking for, and everyone you know here, two to a spot.
@@ -88,14 +88,15 @@ export function Day({ it, onTurn, onFair, calling, to, Place }: DayProps) {
   </>
   return (
     <section className="ul-day" data-part={state.part} data-setting={setting || undefined} data-walked={inPlace || undefined}>
-      {setting ? <Crossroads it={it} sky={sky} list={list} wanted={wanted} tell={(t) => told(t, it)} onWalk={visit} /> : !Place ? own : <Walk own={own}>
+      {setting ? !call && <Crossroads it={it} sky={sky} list={list} wanted={wanted} tell={(t) => told(t, it)} onWalk={visit} /> : !Place ? own : <Walk own={own}>
         <div className="ul-walk" onPointerDownCapture={() => { if (page) setPage(false) }}>
           <Place area={walked} people={people} busy={!!call} onVisit={visit} onArea={(id) => { if (areas.some((a) => a.open && a.area.id === id)) setArea(id) }} />
         </div>
         {game === 'cyberpunk' && !call && <Calls it={it} wanted={wanted} person={person} />}
       </Walk>}
-      {inPlace && call}
-      {!(inPlace && call) && <>
+      {/* Arrival swaps the picker for the place while the same visit stays open. */}
+      {call}
+      {!call && <>
       <header className="ul-ribbon">{inPlace ? <button type="button" aria-expanded={page} aria-label={`${weekdays[at.weekday]}, ${seasons[at.season]} ${at.day}. What’s on today`} onClick={() => { moment('play-tick'); setPage(!page) }}>{date}</button> : date}</header>
 
       {!setting && (page || !inPlace) && <div className="ul-paper ul-today">
@@ -138,7 +139,7 @@ function Call({ it, her, to }: { it: Life; her: HeroineId; to?: string | undefin
   // Asked as it opens: by the time it's over, she's been seen today.
   const [may] = useState(() => mayCallOn(state!, game, her, to))
   useEffect(() => { if (!may) go('home') }, []) // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
-  return may ? <Visit it={it} her={her} to={to} onDone={back} /> : null
+  return may ? <Visit it={it} her={her} to={to} onLeave={back} onDone={to ? () => go('home') : back} /> : null
 }
 
 /** Someone about, wherever this game puts her: her face if you know it. */

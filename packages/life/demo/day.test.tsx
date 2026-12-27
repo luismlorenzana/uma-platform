@@ -11,7 +11,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension, lifeWith, type DayPlaceProps } from '../src/react/index.js'
-import { calendarOf, DAY_MOODS, STALLS } from '../src/index.js'
+import { calendarOf, DAY_MOODS, life, STALLS } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces } from './pack.js'
 
@@ -223,6 +223,39 @@ it('takes Uma Quest down the road with company, on the story’s own tells, news
   expect(document.body.textContent).toContain('A nice quiet walk')
   await read()
   expect(shown('.ul-done')).toContain('She’s the one with the sword')
+  vi.unstubAllGlobals()
+})
+
+it('keeps a road visit and its wager open when the destination mounts', { timeout: 30_000 }, async () => {
+  const Town = ({ area, busy, people, onVisit }: DayPlaceProps) => (
+    <div data-town={area} data-busy={busy}>
+      {people.filter((p) => p.may).map((p) => (
+        <button key={p.heroine} type="button" disabled={busy} onClick={() => onVisit(p.heroine)}>{`Meet ${p.heroine}`}</button>
+      ))}
+    </div>
+  )
+  const extension = lifeWith({ place: async () => ({ default: Town }) })
+  // With this seed, the second morning's road talk starts a wager.
+  const road = forAnyone().filter((piece) => !piece.id.includes('/talk/'))
+  await start('quest', 'bryn', road, { ...extension, module: { ...life, start: (world) => ({ ...life.start(world), seed: 1 }) } })
+  await tap(/^Set out$/); await tap(/^Meet bryn$/); await tap(/Say hello/); await read()
+  await tap(/Supper tonight/); await tap(/Back to the day/)
+  await tap(/On to Afternoon/); await tap(/On to Evening/); await tap(/Pull up a bench/); await tap(/Goodnight/)
+
+  await tap(/^Set out$/)
+  const visit = document.querySelector('.ul-visit')
+  expect(visit).not.toBeNull()
+  expect(document.querySelector('[data-town]')).toBeNull()
+  await act(async () => { visit!.querySelector<HTMLButtonElement>('.ul-ways button')!.click() })
+  await vi.waitFor(() => expect(document.querySelector('.ul-visit[data-done]')).toBe(visit))
+  expect(shown('.ul-after')).toMatch(/owes? (you|her) supper/)
+  await vi.waitFor(() => expect(document.querySelector('[data-town]')?.getAttribute('data-busy')).toBe('true'))
+
+  const town = document.querySelector('[data-town]')
+  await tap(/Go on$/)
+  expect(document.querySelector('.ul-visit')).toBeNull()
+  expect(document.querySelector('[data-town]')).toBe(town)
+  expect(town?.getAttribute('data-busy')).toBe('false')
   vi.unstubAllGlobals()
 })
 

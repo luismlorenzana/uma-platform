@@ -60,6 +60,7 @@ export default function CityDay({ area, onArea, people, onVisit, busy }: DayPlac
 
 - **It stays mounted while a visit is open,** so closing one brings you back to where you stood. A scene is another screen, so after one
   it's built again: keep `stage.where` if you want her to be standing there still.
+- **A visit on the way stays open through arrival.** The destination mounts behind the result with `busy` set until the player continues to town.
 - **`people` is everybody you know or are looking for,** in every area, whoever matters most first. `may` is false once you've seen her,
   when the day has no time left, and while you're somewhere else.
 - **`onArea` is refused** for an area that isn't open today, and `area` stays as it was. A line on the day's page sets it too.
