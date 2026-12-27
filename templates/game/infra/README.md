@@ -35,7 +35,7 @@ game, and every other check is ours, here and in CI.
 - **It has one way in.** `live.yml` won't start without the owner's yes, in their words and with its day, and the scripts refuse to run
   from anywhere else. No pull request has a way into the cloud.
 - **A game goes live before it has an API.** Until `API_ENABLED` is `true` in the repository's variables, only the site goes up. The game
-  plays its invented scene, saves on the device and says it's offline. It needs nothing that isn't in the cloud already: the site, the
+  plays its invented scene and saves on the device, and nobody's asked to sign in. It needs nothing that isn't in the cloud already: the site, the
   deployer and its way in from `main` have been there since the placeholder.
 - **The API is a later yes of the owner's.** It's how the released packs reach a game. `bootstrap.sh` makes its pieces, then the variable
   turns it on, and the next time the API goes live first.

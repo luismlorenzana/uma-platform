@@ -486,6 +486,22 @@ describe('the menu, the settings and what the app adds', () => {
     await press('Sign out')
     expect(signOut).toHaveBeenCalledOnce()
   })
+  it('offers no sign-in while there’s nowhere online to save, and never calls that being offline', async () => {
+    const signIn = vi.fn(), signOut = vi.fn(), account = { ready: true, signedIn: false, later: true, signIn, signOut }
+    const db = await toTheDay({ app: { account } })
+    await press('Menu'); await press('Title')
+    expect(text()).toContain('Saved on this device')
+    expect(text()).not.toMatch(/sign in|online|offline/i)
+    await press('Settings')
+    expect(text()).toContain('This comes later. Your game is kept on this device.')
+    expect(text()).not.toMatch(/sign in/i)
+    // Somebody who signed in before can still sign out, and is told the same.
+    await open('farm', { db, app: { account: { ...account, signedIn: true, name: 'Rook' } } })
+    expect(text()).toContain('Saved on this device')
+    expect(text()).not.toMatch(/offline|saving/i)
+    await press('Settings'); await press('Sign out')
+    expect(signOut).toHaveBeenCalledOnce()
+  })
   it('wears any theme without knowing its name', async () => {
     await open('farm', { theme: 'quest' })
     expect(document.querySelector('.ue-frame')?.getAttribute('data-game')).toBe('quest')

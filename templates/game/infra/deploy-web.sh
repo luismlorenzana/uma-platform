@@ -15,8 +15,8 @@ BUILD_ID="${2:?the commit}"
 if [[ "${API_ENABLED:-}" == true ]]; then BEHIND="${SERVICE}"; else BEHIND=""; fi
 [[ -f "${ROOT}/apps/web/dist/index.html" ]] || { echo "There's no build in apps/web/dist: pnpm build" >&2; exit 1; }
 
-# firebase.json sends /api to the game's own service. With none, /api is nobody's: it answers 404, which the game takes as being
-# offline, and never the game's own page.
+# firebase.json sends /api to the game's own service. With none, /api is nobody's: it answers 404, which tells the
+# game that saving online comes later, and never the game's own page.
 CONFIG="${ROOT}/.firebase.live.json"
 trap 'rm -f "${CONFIG}"' EXIT
 node -e '

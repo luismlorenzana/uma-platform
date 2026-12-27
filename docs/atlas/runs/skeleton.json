@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "at": "2026-12-26T23:01Z",
+ "at": "2026-12-26T23:52Z",
  "packs": "invented",
  "tests": {},
  "counts": {},
- "minutes": 2.7,
- "words": 443,
+ "minutes": 2.6,
+ "words": 436,
  "bars": [
   {
    "id": "scene",
@@ -20,12 +20,12 @@
   {
    "id": "her",
    "by": 8,
-   "minute": 1.9
+   "minute": 1.8
   },
   {
    "id": "calendar",
    "by": 20,
-   "minute": 2.7
+   "minute": 2.6
   }
  ],
  "routes": [
@@ -33,15 +33,15 @@
    "id": "title",
    "minute": 0,
    "did": true,
-   "controls": 3,
+   "controls": 2,
    "pictures": 0,
    "painted": 0,
-   "words": 10,
+   "words": 5,
    "kept": true
   },
   {
    "id": "new-game",
-   "minute": 0.1,
+   "minute": 0,
    "did": true,
    "controls": 6,
    "pictures": 0,
@@ -51,7 +51,7 @@
   },
   {
    "id": "scene",
-   "minute": 0.2,
+   "minute": 0.1,
    "did": true,
    "controls": 5,
    "pictures": 1,
@@ -61,12 +61,12 @@
   },
   {
    "id": "her",
-   "minute": 1.6,
+   "minute": 1.5,
    "did": true,
    "controls": 8,
    "pictures": 2,
    "painted": 100,
-   "words": 65,
+   "words": 62,
    "kept": true
   },
   {
@@ -76,12 +76,12 @@
    "controls": 11,
    "pictures": 1,
    "painted": 100,
-   "words": 47,
+   "words": 44,
    "kept": true
   },
   {
    "id": "menu",
-   "minute": 2.2,
+   "minute": 2.1,
    "did": true,
    "controls": 7,
    "pictures": 0,
@@ -101,18 +101,18 @@
   },
   {
    "id": "album",
-   "minute": 2.7,
+   "minute": 2.6,
    "did": true,
    "controls": 9,
    "pictures": 1,
    "painted": 6,
-   "words": 38,
+   "words": 35,
    "have": 1,
    "kept": true
   },
   {
    "id": "journal",
-   "minute": 2.7,
+   "minute": 2.6,
    "did": true,
    "controls": 2,
    "pictures": 1,
@@ -122,7 +122,7 @@
   },
   {
    "id": "light",
-   "minute": 2.7,
+   "minute": 2.6,
    "did": true,
    "controls": 1,
    "pictures": 0,
@@ -132,17 +132,17 @@
   },
   {
    "id": "settings",
-   "minute": 2.7,
+   "minute": 2.6,
    "did": true,
-   "controls": 17,
+   "controls": 16,
    "pictures": 0,
    "painted": 0,
-   "words": 45,
+   "words": 41,
    "kept": true
   },
   {
    "id": "evening",
-   "minute": 2.7,
+   "minute": 2.6,
    "did": true,
    "controls": 5,
    "pictures": 2,

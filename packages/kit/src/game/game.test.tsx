@@ -13,6 +13,7 @@ import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { appUpdateLifecycle, type RegisterSW } from '../places/update-lifecycle.js'
 import { gamePwa } from '../pwa/index.js'
+import { askForApi } from './has-api.js'
 import { GameShell, type GameShellProps } from './index.js'
 
 type Listener = (user: { uid: string; displayName: string; email: string; getIdToken(): Promise<string> } | null) => void
@@ -45,14 +46,19 @@ const until = async (what: string, look: () => unknown) => { for (let i = 0; i <
 let root: Root | undefined
 let online: Record<string, { revision: number; device: string; save: { player: { name: string } } | null }>
 let calls: { who: string | null; method: string }[]
+/** What the site has behind /api: this game's API, nobody, or no signal at all. */
+let behind: 'api' | 'nobody' | 'no signal'
 beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true)
   vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }))
   Object.defineProperty(HTMLImageElement.prototype, 'decode', { value: async () => {}, configurable: true })
   localStorage.clear()
-  Object.assign(google, { user: null, tell: undefined, asked: 0 }); online = {}; calls = []
+  Object.assign(google, { user: null, tell: undefined, asked: 0 }); online = {}; calls = []; behind = 'api'
   // Each account has a save of its own, as on the real API, and nobody else gets in.
   vi.stubGlobal('fetch', async (url: string, init: RequestInit = {}) => {
+    if (behind === 'no signal') throw new TypeError('offline')
+    if (behind === 'nobody') return new Response('<title>Page Not Found</title>', { status: 404, headers: { 'content-type': 'text/html' } })
+    if (url === '/api/health') return Response.json({ ok: true, game: opened, build: 'test' })
     if (url !== '/api/save') return new Response('', { status: 404 })
     const who = new Headers(init.headers).get('authorization')
     calls.push({ who, method: init.method ?? 'GET' })
@@ -70,7 +76,9 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
+let opened: Game | undefined
 async function open(game: Game, props: Partial<GameShellProps> = {}) {
+  opened = game
   await act(async () => root?.unmount())
   document.body.innerHTML = '<div id="root"></div>'
   root = createRoot(document.getElementById('root')!)
@@ -130,6 +138,41 @@ describe('signing in', () => {
     expect(text()).not.toContain('Continue')
     await begin('Finch')
     expect(await owners('farm')).toEqual(expect.arrayContaining([['u1', 'Rook'], [GUEST, 'Finch']]))
+  })
+  it('isn’t offered by a game with no API yet, and is by the same build once there is one', async () => {
+    behind = 'nobody'
+    await open('quest'); await begin('Rook')
+    await press('Menu'); await press('Save and go to the title')
+    await settle(60)
+    expect(text()).toContain('Saved on this device')
+    expect(text()).not.toMatch(/sign in|online|offline/i)
+    await press('Settings'); await until('What comes later', () => text().includes('This comes later'))
+    behind = 'api'
+    await open('quest')
+    await press('Sign in to save online')
+    expect(google.asked).toBe(1)
+  })
+  it('tells somebody who signed in before there was an API that the game is on this device', async () => {
+    behind = 'nobody'; google.user = { uid: 'u1', displayName: 'Wren' }
+    await open('farm'); await settle(40); await begin('Rook')
+    await press('Menu'); await press('Save and go to the title')
+    await until('Where it’s saved', () => text().includes('Saved on this device'))
+    expect(text()).not.toMatch(/offline|saving/i)
+  })
+  it('waits to offer it while there’s no signal, and asks again when it’s back', async () => {
+    behind = 'no signal'
+    await open('farm'); await settle(60)
+    expect(text()).not.toMatch(/sign in/i)
+    behind = 'api'
+    await act(async () => { window.dispatchEvent(new Event('online')) })
+    await until('The offer', () => text().includes('Sign in to save online'))
+  })
+  it('knows this game’s API from another’s, a page and a server in trouble', async () => {
+    const said = (answer: Response) => askForApi('farm', async () => answer)
+    expect(await said(Response.json({ ok: true, game: 'farm' }))).toBe('yes')
+    expect(await said(Response.json({ ok: true, game: 'quest' }))).toBe('no')
+    expect(await said(new Response('<!doctype html>'))).toBe('no')
+    expect(await said(new Response('', { status: 503 }))).toBe('unknown')
   })
   it('refuses a build that lost its settings', async () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})

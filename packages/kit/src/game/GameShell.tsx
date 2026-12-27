@@ -8,6 +8,7 @@ import { appUpdateLifecycle, watchAppUpdates, type RegisterSW } from '../places/
 import { useAppUpdate } from '../places/UpdateNotice.js'
 import { recordExtension, RecordProvider, RecordWatch, type LoadSides } from '../record/index.js'
 import { RecordStore } from '../record/store.js'
+import { useHasApi } from './has-api.js'
 import { useInstall } from './install.js'
 
 export interface GameShellProps extends Omit<GameAppProps, 'owner' | 'headers' | 'app'> {
@@ -39,20 +40,22 @@ function Shell({ registerSW, record, ...game }: Omit<GameShellProps, 'firebase'>
   useEffect(() => { if (authRequired && uid) { remember(game.game, uid); setOwner(uid) } }, [authRequired, uid, game.game])
   useEffect(() => { if (registerSW) watchAppUpdates(registerSW) }, [registerSW])
 
-  const update = useAppUpdate(), install = useInstall()
+  const update = useAppUpdate(), install = useInstall(), hasApi = useHasApi(game.game, authRequired)
   const signIn = useCallback(() => { setTrouble(undefined); auth.signIn().catch(() => setTrouble('Signing in didn’t finish. Try again.')) }, [auth])
   const signOut = useCallback(() => {
     void auth.signOut().then(() => { remember(game.game, undefined); setOwner(GUEST) }, () => setTrouble('Signing out didn’t finish. Try again.'))
   }, [auth, game.game])
   const app = useMemo<AppParts>(() => ({
     ...(authRequired && { account: {
-      ready: auth.ready, signedIn: !!uid, signIn, signOut,
+      // Offered once there's somewhere to save, and not a moment before.
+      ready: auth.ready && hasApi === 'yes', signedIn: !!uid, signIn, signOut,
+      ...(hasApi === 'no' && { later: true }),
       ...(auth.user?.name && { name: auth.user.name }),
       ...((trouble ?? auth.error) && { trouble: trouble ?? 'Signing in didn’t finish. Try again.' }),
     } }),
     ...(update.status !== 'current' && { update: () => appUpdateLifecycle.requestRestart() }),
     ...(install && { install }),
-  }), [authRequired, auth.ready, auth.user, auth.error, uid, signIn, signOut, trouble, update.status, install])
+  }), [authRequired, auth.ready, auth.user, auth.error, uid, hasApi, signIn, signOut, trouble, update.status, install])
   const headers = useCallback(async (): Promise<Record<string, string>> => {
     const token = await idToken()
     return token ? { Authorization: `Bearer ${token}` } : {}

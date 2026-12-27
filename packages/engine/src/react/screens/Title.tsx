@@ -11,6 +11,8 @@ const CLOUD = { off: 'Saved on this device', saving: 'Saving online…', saved: 
 export default function Title() {
   const { config, view, save, session, go, state, sound, buzz } = useGame()
   const { account, update } = config.app ?? {}
+  // With nowhere online to save to, a save that didn't get there isn't a phone that's offline.
+  const cloud = account?.later && view.cloud !== 'saved' ? 'off' : view.cloud
   const [over, setOver] = useState(false)
   const [updating, setUpdating] = useState(false)
   const scene = state<StoryState>('story')?.run
@@ -33,8 +35,8 @@ export default function Title() {
       </nav>
       <aside className="ue-title-side">
         {update && <button type="button" className="ue-button" data-main disabled={updating} onClick={renew}>{updating ? 'Updating…' : 'Update to the new version'}</button>}
-        {view.ready && save && <p data-state={view.cloud}>{CLOUD[view.cloud]}</p>}
-        {account && !account.signedIn && account.ready && <button type="button" className="ue-link" onClick={account.signIn}>Sign in to save online</button>}
+        {view.ready && save && <p data-state={cloud}>{CLOUD[cloud]}</p>}
+        {account && !account.signedIn && account.ready && !account.later && <button type="button" className="ue-link" onClick={account.signIn}>Sign in to save online</button>}
         {account?.trouble && <p role="alert">{account.trouble}</p>}
       </aside>
       {over && <Sheet title="Start a new game?" onClose={() => setOver(false)}>

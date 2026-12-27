@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 1.9.1
+
+### Patch Changes
+
+- A game with no API yet doesn't offer to save online. The shell asks `/api/health` as it opens. Until this game answers there, the title says the game is saved on this device, Settings says saving online comes later, and nobody who has signed in is told they're offline. The same build offers signing in once the API is up. In uma-engine it's `account.later`.
+
 ## 1.9.0
 
 ### Minor Changes
