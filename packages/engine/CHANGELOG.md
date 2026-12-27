@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 2.0.0
+
+### Major Changes
+
+- Every Heroine has her whole road. Romance was held closed behind a list of reviewed portrayals, and that gate is gone: the canon makes every Heroine an adult, and her consent decides each scene. The `eligibility` piece kind, `COURTSHIP_ELIGIBILITY`, `CourtshipEligibility`, `requiresCourtship`, `eligibleRewards`, `canBorrow` and `friendSlot` are removed, and so is `restrictsCourtship` from `Library`, from `About` and from `artResolver`, which now takes only its layers. A pack's road for anyone is lent whole to everybody in the pack who has a party, and to nobody else. An older pack that still has the list plays the same, and nobody reads it.
+
 ## 1.9.3
 
 ### Patch Changes

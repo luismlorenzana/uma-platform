@@ -81,8 +81,8 @@ send({ type: 'life/keep-day', festival: { id: 'free-day-1', name, season, day } 
 
 ## How far the bonds have come
 
-`closestShare(state, count)` says how far along the `count` women closest to you are, 0 to 1 over all of them, each on her own road: whoever
-stays a friend is there at the end of a friend's. It's for the game's side of
+`closestShare(state, count)` says how far along the `count` women closest to you are, 0 to 1 over all of them, True Love being the whole of it.
+It's for the game's side of
 [the record the three games share](../../docs/ecosystem/contracts.md#the-record-the-three-games-share). `isFree(state)` is false in the
 middle of an evening or a festival, when nothing should break in.
 

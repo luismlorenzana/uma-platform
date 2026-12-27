@@ -147,17 +147,16 @@ describe('a playthrough on one device', () => {
     expect((await later.running())!.piece.source).toBe('authored')
     expect([...tiersEarned(storyOf(later), 'mara')]).toEqual(['met'])
   })
-  it('applies eligibility to awards from an already-open scene', async () => {
+  it('gives everything a scene earns', async () => {
     const giving: Piece<'scene'> = { ...met('authored', ''), id: 'heroine/mara/friend-2', data: { title: 'T', place: 'here', cast: ['mara'], steps: [{ say: 'her', line: 'Hi.' }, { earn: 'tier/trusted' }, { earn: 'tier/dating' }] } }
-    const policy: Piece<'eligibility'> = { id: 'eligibility/stand-in', kind: 'eligibility', source: 'stand-in', data: { approved: [], shared: [] } }
-    const low = await buildPack({ game: 'farm', source: 'stand-in', release: 's5', pieces: [mara, policy] })
+    const low = await buildPack({ game: 'farm', source: 'stand-in', release: 's5', pieces: [mara] })
     const high = await buildPack({ game: 'farm', source: 'authored', release: 'a5', pieces: [giving] })
     const { library, pins } = await openContent('farm', memoryFiles(low.files, high.files), sample)
     const { session } = await phone({ library, pins })
     session.begin(player)
     await session.play('heroine/mara/friend-2')
     ;(await session.running())!.next()
-    expect([...tiersEarned(storyOf(session), 'mara')]).toEqual(['trusted'])
+    expect([...tiersEarned(storyOf(session), 'mara')]).toEqual(['trusted', 'dating'])
   })
   it('keeps the whole story on the device, and takes a newer one on the next launch', async () => {
     const memory = { packs: undefined as PackChoice | undefined, get: async () => memory.packs, put: async (packs: PackChoice) => { memory.packs = packs } }

@@ -173,13 +173,9 @@ export const quest: Words = {
     ],
     you: 'You owe {her} supper', her: '{her} owes you supper', paid: 'That’s the supper paid for. She’s already thinking of the next one.',
   },
-  friends: {
-    tier: { friend: { battle: 'One knot of her {bar}, and she’s got a trick for you', you: 'You’ll know what sort of mood she’s in before she’s through the door. There’s always a place at her table.' }, trusted: { battle: 'Two knots, and she’s got another', you: 'You’ll know *why*. She’s told you the verse that she doesn’t sing for anybody.' } },
-    landed: { 'fired-up': ['“*Ha!*” says {her}, and she’s off, and so are you, and nobody’s said where.', '“You’re *on*!” says {her}, and she spits on her hand to shake on it, and then she can’t find a cloth.'], 'worn-out': ['She sits down all at once, like a tent. “Good,” says {her}. “Is there any of that pie?”', '“You’re the only person today,” says {her}, “who hasn’t asked me to lift something.” She’s asleep before you can answer.'] },
-    spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “It does that,” she says, “when I’ve had good company. In a fight I let one go, and you want to be standing back.”', yours: 'That’s three times now. It’s a tradition, so it’s going in the song.', tonight: 'There’s a place laid, tonight',
-  },
+  supperTonight: 'There’s a place laid, tonight',
   five: 'Five {n}',
-  restricted: { none: 'Her story isn’t here yet', noneLine: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.', friend: 'A good friend', friendLine: 'That’s the whole of it, and it’s plenty.' },
+  unwritten: { title: 'Her story isn’t here yet', line: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.' },
   spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “It does that,” she says, “when I’ve had good company. In a fight I let one go, and you want to be standing back.”',
   waits: { evening: 'She’d like an evening with you first', aboard: 'When the road gets there' },
   tier: {

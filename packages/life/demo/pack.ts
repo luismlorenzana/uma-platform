@@ -71,11 +71,10 @@ const ROAD: Record<string, [title: string, steps: Step[], time?: string]> = {
 }
 const PERKS = { friend: 'Get behind me, love. I’ve got this one.', trusted: 'I’ve had my turn. You have it, and make it *loud*.', dating: 'I’ve got somebody to get home to.', 'true-love': 'Lantern up, my heart. Every light in the place.' }
 
-export function demoPieces(restricted: readonly string[] = []): Piece[] {
+export function demoPieces(): Piece[] {
   const piece = (id: string, kind: string, data: unknown) => ({ id, kind, source: 'stand-in', data }) as Piece
   const ids = CAST.map(([id]) => id)
   return [
-    { id: 'eligibility/stand-in', kind: 'eligibility', source: 'stand-in', data: { approved: ids.filter(id => !restricted.includes(id)), shared: [] } },
     ...CAST.map(([id, name, work, colour, area, job], i) => piece(`person/${id}`, 'person', { name, work, colour, area, job, party: Math.floor(i / 5) + 1, ties: [ids[(i + 5) % 10]!, ids[(i * 3 + 1) % 10]!].filter((t) => t !== id) })),
     ...CAST.flatMap(([id]) => [
       ...Object.entries(ROAD).map(([name, [title, steps, time]]) => piece(`heroine/${id}/${name}`, 'scene', { title, place: 'here', ...(time && { time }), cast: [id], steps } satisfies Scene)),
@@ -84,17 +83,17 @@ export function demoPieces(restricted: readonly string[] = []): Piece[] {
     ]),
   ]
 }
-/** Make the shared stand-in scenes available to the demo cast. */
-export function roadPieces(road: Piece[]): Piece[] {
-  const own = demoPieces().filter((piece) => piece.kind === 'person' || (piece.kind === 'eligibility' && !road.some(p => p.kind === 'eligibility')))
+/** One road for the whole demo cast, but whoever's in `unwritten` has nothing past her opening. */
+export function roadPieces(road: Piece[], unwritten: readonly string[] = []): Piece[] {
+  const own = demoPieces().filter((piece) => piece.kind === 'person')
   const shared = road.filter((piece) => piece.id.startsWith('heroine/anyone/'))
   const of = (id: string): Piece[] => JSON.parse(JSON.stringify(shared).replaceAll('heroine/anyone/', 'heroine/' + id + '/').replaceAll('fact/anyone.', 'fact/' + id + '.').replaceAll('"anyone"', '"' + id + '"')) as Piece[]
   return [
     ...own, ...road.filter((p) => !p.id.startsWith('heroine/') && p.id !== 'person/anyone'),
-    ...CAST.flatMap(([id]) => of(id)),
+    ...CAST.flatMap(([id]) => of(id).filter((p) => !unwritten.includes(id) || p.id.startsWith(`heroine/${id}/opening-`))),
   ]
 }
-export async function demoPack(game: Game, road?: Piece[]) {
-  const { ref, files } = await buildPack({ game, source: 'stand-in', release: 'life-demo', pieces: road ? roadPieces(road) : demoPieces() })
+export async function demoPack(game: Game, road?: Piece[], unwritten?: readonly string[]) {
+  const { ref, files } = await buildPack({ game, source: 'stand-in', release: 'life-demo', pieces: road ? roadPieces(road, unwritten) : demoPieces() })
   return { ref, read: memoryFiles(files) }
 }

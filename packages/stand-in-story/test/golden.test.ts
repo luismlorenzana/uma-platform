@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from 'vitest'
 import { askedOf, FOE_LINES, worldOf } from '../src/asked.ts'
 import { CHAPTERS, CHATS } from '../src/campaign.ts'
 import { checkRoad, missing, type Road } from '../src/check.ts'
-import { compile, packPieces, roadFor, SHARED } from '../src/compile.ts'
+import { compile, packPieces, roadFor } from '../src/compile.ts'
 import { GAMES, type Chapter, type Piece, type Scene } from '../src/contracts.ts'
 import { campaignPieces } from '../src/fill.ts'
 import { loadRoadFrom } from '../src/load.ts'
@@ -17,7 +17,7 @@ import { invented, inventedRegisters, writeGolden } from './golden.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'golden-'))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
-const registers = inventedRegisters(), cast = { registers, approved: registers.people.slice(0, 5).map(({ id }) => id) }, OWNERS = { farm: [], cyber: [], quest: [] }
+const registers = inventedRegisters(), cast = { registers }, OWNERS = { farm: [], cyber: [], quest: [] }
 
 describe.each(GAMES)('an invented %s', (game) => {
   const road = loadRoadFrom(game, writeGolden(join(folder, game), invented(game)))
@@ -111,7 +111,6 @@ describe.each(GAMES)('an invented %s', (game) => {
     expect(new Set(await told('out/1')).size).toBe(1)
     // The road is there once for each temperament, not once for each of the two hundred.
     expect(new Set(pieces.filter(({ id }) => id.startsWith('heroine/')).map(({ id }) => id.split('/')[1]))).toEqual(new Set(['anyone', 'anyone-cool', 'anyone-gentle', 'anyone-grand', 'anyone-sly']))
-    expect(SHARED).not.toContain('met')
   })
   it('carries what the battles and Life asked for', () => {
     const ids = new Set(roadFor(road).map(({ id }) => id.replace('heroine/anyone/', '')))

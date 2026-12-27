@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 4.0.0
+
+### Major Changes
+
+- Any Heroine can be walked to True Love and past it. `isCourtshipRestricted`, `COURTSHIP_LIMIT` and a cast's `courtshipRestricted` are removed, with the words that were kept for them. An older save lets go of both marks it could carry beside her name, that she was closed and that she wasn't written yet, and nothing between the two of you changes. A Heroine the pack has no meeting for is now found before anybody goes to her, so she's never offered and the book says her story isn't here yet. `closestShare` takes only the bonds. Needs uma-engine 2.
+
 ## 3.7.0
 
 ### Minor Changes

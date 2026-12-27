@@ -18,8 +18,6 @@ export interface CastEntry {
   /** Smaller scenes her pack doesn't have. Her road goes past them. */
   missing?: RoadStep[]
   dates?: DateOffer[]
-  /** The pack and Life’s eligibility list both enforce the current authored portrayal. */
-  courtshipRestricted?: true
   /** There's no first scene for her yet, so nobody offers to introduce her. */
   unwritten?: boolean
   /** Uma Cyberpunk: her party's own chapters bring the ship to her, so her road waits for them. */
@@ -31,7 +29,7 @@ export type Cast = Record<HeroineId, CastEntry>
 export function checkCast(cast: unknown): Cast {
   if (!cast || typeof cast !== 'object') return refuse('The list of Heroines can’t be read.', 'cast')
   for (const [id, row] of Object.entries(cast as Cast)) {
-    const fine = isId(id) && row && typeof row === 'object' && (row.upTo === undefined || TIERS.includes(row.upTo)) && (row.courtshipRestricted === undefined || row.courtshipRestricted === true) && (row.ties ?? []).every(isId) && (row.missing ?? []).every((m) => STEPS.includes(m))
+    const fine = isId(id) && row && typeof row === 'object' && (row.upTo === undefined || TIERS.includes(row.upTo)) && (row.ties ?? []).every(isId) && (row.missing ?? []).every((m) => STEPS.includes(m))
       && (row.dates ?? []).every((d) => Number.isInteger(d.n) && d.n > 0 && DATE_KINDS.includes(d.kind))
     if (!fine) return refuse('The list of Heroines can’t be read.', 'cast')
   }

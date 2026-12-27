@@ -1,8 +1,8 @@
 // Turns a road into the pack the games load (contracts.md, "Content packs"). The engine writes the files, so a pack here is
 // a pack there.
 import { createHash } from 'node:crypto'
-import { ANYONE, anyoneIn, buildPack, COURTSHIP_ELIGIBILITY } from '@luismlorenzana/uma-engine'
-import type { DateCard, HeroineId, Piece, Scene, Step } from './contracts.ts'
+import { ANYONE, anyoneIn, buildPack } from '@luismlorenzana/uma-engine'
+import type { DateCard, Piece, Scene, Step } from './contracts.ts'
 import { askedOf } from './asked.ts'
 import { beats, type Tier } from './beats.ts'
 import type { Road } from './check.ts'
@@ -11,9 +11,6 @@ import { walk } from './parse.ts'
 import type { Registers } from './registers.ts'
 import { VOICED, type Voiced } from './tempers.ts'
 import { ALLIES } from './tokens.ts'
-
-/** What anybody may borrow while her own portrayal waits for its review: her opening, and what she says in a fight. */
-export const SHARED: readonly string[] = ['opening-1', 'opening-2', 'gathering', 'battle/*']
 
 /**
  * The road, as the engine's pieces. It's written once and lent: the engine makes it out to whoever has none of her own, with
@@ -72,8 +69,8 @@ export function roadFor(road: Road, temper?: Voiced): Piece[] {
   return out
 }
 
-/** Who's in the game, and whose portrayals have been reviewed. Anybody who isn't in `approved` borrows only what's {@link SHARED}. */
-export interface Cast { registers: Registers; approved: readonly HeroineId[] }
+/** Who's in the game. Each of them walks the whole road, until hers is written. */
+export interface Cast { registers: Registers }
 
 /** Everything a golden pack holds. With no cast it's a reading sample: one road, made out to nobody and lent to nobody. */
 export function packPieces(road: Road, cast?: Cast): Piece[] {
@@ -89,17 +86,14 @@ export function packPieces(road: Road, cast?: Cast): Piece[] {
   ]
   if (!cast) return own
 
-  const { registers, approved } = cast, { people, parties, pairs } = registers
-  const strangers = approved.filter((id) => !people.some((person) => person.id === id))
-  if (strangers.length) throw new Error(`${strangers.length} of the approved portrayals are of nobody in this game`)
+  const { registers } = cast, { people, parties, pairs } = registers
   const named = people.map(({ id, name, party, home, work, colour, temper, more }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { ...more, name, party, home: home ?? book.silent.home, work: work ?? book.silent.work, ...(colour && { colour }), ...(temper && temper !== 'bold' && { temper }) } }))
   const fives = parties.map(({ n, name, members, pair, wave, lieutenant }): Piece => ({ id: `party/${n}`, kind: 'party', source, data: {
     number: n, members: [...members], pair, ...(name && { name }), ...(wave && { wave }), ...(lieutenant && { foe: lieutenant }),
     ...Object.fromEntries(parties.filter((other) => other.pair === pair && other.n !== n).map((other) => ['sister', other.n])), home: pairs.find((p) => p.n === pair)!.home,
   } }))
-  const policy: Piece = { id: COURTSHIP_ELIGIBILITY, kind: 'eligibility', source, data: { approved: [...approved].sort(), shared: [...SHARED] } }
   const here = new Set(own.map(({ id }) => id))
-  return [...own, ...named, ...fives, policy, ...worldPieces(road, registers).filter(({ id }) => !here.has(id)), ...campaignPieces(road, registers)]
+  return [...own, ...named, ...fives, ...worldPieces(road, registers).filter(({ id }) => !here.has(id)), ...campaignPieces(road, registers)]
 }
 
 /** A release's name says what's in it, so the same words always make the same one. */

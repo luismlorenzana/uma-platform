@@ -4,7 +4,7 @@
 // isn't a rule, and a guess could put her in the wrong clothes. Nothing here opens anything but the published catalogs and
 // the pictures they name.
 import { createHash } from 'node:crypto'
-import { artKey, friendSlot, isId, type ArtFile, type ArtIndex, type ArtSlot, type Game, type Look } from '@luismlorenzana/uma-engine'
+import { artKey, isId, type ArtFile, type ArtIndex, type ArtSlot, type Game, type Look } from '@luismlorenzana/uma-engine'
 import sharp from 'sharp'
 
 /** Reads a published file by its path under the library's `character-art/`, or nothing when it isn't there. */
@@ -56,9 +56,6 @@ export function slotOf(key: string): ArtSlot {
   const [kind, subject, ...rest] = key.split('/'), mood = rest.pop(), look = rest.join('/')
   return { kind: kind as ArtSlot['kind'], subject: subject!, ...(look && look !== '-' && { look }), ...(mood && mood !== '-' && { mood: mood as NonNullable<ArtSlot['mood']> }) }
 }
-
-/** Whether she may be shown in it: anything, once her portrayal's been reviewed, and otherwise what a friend may see. */
-export const mayShow = (slot: ArtSlot, reviewed: ReadonlySet<string>): boolean => reviewed.has(slot.subject) || artKey(friendSlot(slot)) === artKey(slot)
 
 /** A phone's full height at three pixels to one, and a card in a list. Her frame is three wide to four high, from the top of her head. */
 const FULL = { width: 1050, height: 1400 }, SMALL = { width: 264, height: 352 }

@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-stand-in-art
 
+## 3.0.0
+
+### Major Changes
+
+- Every picture is drawn for every Heroine: `courtshipRestricted` is removed from what's known of her and from `Roster`, and the queue asks for all of her moments.
+
 ## 2.0.0
 
 ### Major Changes

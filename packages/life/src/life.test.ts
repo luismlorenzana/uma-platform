@@ -351,18 +351,6 @@ describe('her road', () => {
     expect(['actor-11', 'actor-5', 'actor-9'].map((id) => !!bondOf(g.state(), id).aboard)).toEqual([false, true, true])
     expect(Object.keys(g.state().cast).filter((id) => g.state().cast[id]!.party === g.state().cast['actor-0']!.party).every((id) => bondOf(g.state(), id).aboard)).toBe(true)
   })
-  it('keeps a restricted Heroine a friend, whatever a pack holds', () => {
-    const only: Cast = { ...cast, 'actor-0': { ...cast['actor-0'], courtshipRestricted: true, upTo: 'true-love' } }
-    const friend = at({ cast: only, bonds: { 'actor-0': bond({ tier: 'friend', steps: 4, together: 9, evenings: 3 }) } })
-    // Her pack's road goes to True Love, so it's a romance from its first scene, and none of it is offered.
-    expect(nextWith(friend, 'farm', 'actor-0')).toBeUndefined()
-    expect(nextWith({ ...friend, cast: { ...only, 'actor-0': { ...only['actor-0'], upTo: 'trusted' } } }, 'farm', 'actor-0')).toMatchObject({ step: 'trusted' })
-    expect(() => go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'out', with: ['actor-0'] })).toThrow()
-    // Even a save that somehow says "dating" opens nothing.
-    expect(() => go({ ...friend, part: 'evening', bonds: { 'actor-0': DATING } }, { type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 })).toThrow()
-    for (let day = 1; day < 90; day++) { expect(waysFor(skyOf(friend, 'farm'), 'actor-0', day)).not.toContain('flirt'); expect(moodOf(skyOf(friend, 'farm'), 'actor-0', day)).not.toBe('soft') }
-    expect(go({ ...friend, part: 'evening' }, { type: 'life/evening', as: 'supper', with: ['actor-0'] }).evening!.as).toBe('supper')
-  })
   it('opens her ending with True Love, with nothing more to fill, and life goes on after it', () => {
     const g = game('farm', { 'actor-0': bond({ tier: 'dating', steps: 6, dates: 5 }) })
     // Not before it's hers, however it's reached.
@@ -375,67 +363,34 @@ describe('her road', () => {
     // A pack without one doesn't promise one.
     expect(nextWith({ ...g.state(), cast: { ...cast, 'actor-0': { ...cast['actor-0'], missing: ['ending'] } } }, 'farm', 'actor-0')).toBeUndefined()
   })
-  it('upgrades a previous cast restriction without losing the bond', () => {
-    const prior = game('farm', { 'actor-0': DATING }).state()
-    const old = { ...prior, cast: { ...prior.cast, 'actor-0': { ...prior.cast['actor-0'], held: true } } }
-    const upgraded = life.upgrade!(old, 2) as LifeState
-    expect(upgraded.day).toBe(prior.day)
-    expect(upgraded.cast['actor-0']?.courtshipRestricted).toBe(true)
-    expect(bondOf(upgraded, 'actor-0').tier).toBe('trusted')
+  it('opens a save that had marked her closed, and keeps what the two of you have', () => {
+    const prior = game('farm', { 'actor-0': bond({ tier: 'trusted', steps: 5, together: 9, evenings: 9 }) }).state(), row = { ...prior.cast['actor-0'], upTo: 'true-love' as const }
+    // What an older version wrote beside her name, by whatever name, and that she isn't written yet.
+    for (const from of [2, 3]) {
+      const old = { ...prior, cast: { ...prior.cast, 'actor-0': { ...row, held: true, closed: true, unwritten: true } } }
+      const upgraded = life.upgrade!(old, from) as LifeState
+      expect(upgraded.cast['actor-0']).toEqual(row)
+      expect({ ...upgraded, cast: {} }).toEqual({ ...prior, cast: {} })
+      expect(nextWith(upgraded, 'farm', 'actor-0')).toMatchObject({ step: 'courtship', ready: true })
+    }
+    expect(life.version).toBe(4)
   })
-
-  describe('current relationship eligibility', () => {
-    const restricted = ['restricted-actor']
-    for (const which of GAMES) it.each(restricted)(`${which}: %s cannot advance past Trusted through a pack, scene, or save`, (her) => {
-      // The worst case: the cast marks her as restricted, but the pack and old save contain courtship.
-      const loud: Cast = { ...cast, [her]: { courtshipRestricted: true, upTo: 'true-love', dates: DATE_KINDS.map((kind, i) => ({ n: i + 1, kind })), ties: ['actor-0'] } }
-      const g = game(which, { [her]: bond({ tier: 'true-love', steps: 7, bar: 100, dates: 6, evenings: 9, together: 9, night: 1, aboard: true }), 'actor-0': bond({ tier: 'friend', steps: 2 }) }, loud)
-      expect(bondOf(g.state(), her).tier).toBe('trusted')
-      g.send({ type: 'life/cast', cast: loud })
-      expect(g.state().bonds[her]).toMatchObject({ tier: 'trusted', dates: 0 }); expect(g.state().bonds[her]!.night).toBeUndefined()
-      // No scene can take her further, by any name.
-      for (const scene of ['courtship', 'true-love', 'date/1/invite', 'ending']) g.scene(her, scene, ['tier/dating', 'tier/true-love'])
-      expect(bondOf(g.state(), her).tier).toBe('trusted')
-      expect(bondView(g.state(), her).perks).toMatchObject({ dating: false, trueLove: false })
-      const base = { ...g.state(), day: 3 }, tries = (over: Partial<LifeState>, command: LifeCommand) => expect(() => life.apply({ ...base, ...over }, command, world(which))).toThrow()
-      expect(nextWith(base, which, her)).toBeUndefined()
-      for (const as of ['date', 'out'] as const) {
-        expect(mayTake(base, her, as)).toBe(false)
-        tries({}, { type: 'life/plan', plan: { day: 4, heroine: her, as } })
-        for (let date = 1; date < 8; date++) tries({ part: 'evening' }, { type: 'life/evening', as, with: [her], date })
-        tries({ part: 'second' }, { type: 'life/evening', as, with: [her], date: 1, early: true })
-      }
-      expect(datesWith(base, which, her)).toEqual([]); expect(eveningWith(base, her)).toBe('supper')
-      tries({}, { type: 'life/visit', with: [her], as: 'outing' }); tries({ part: 'evening' }, { type: 'life/answer', answer: 'stay' })
-      for (let day = 1; day < 60; day++) {
-        const sky = skyOf(base, which)
-        expect(moodOf(sky, her, day)).not.toBe('soft'); expect(waysFor(sky, her, day)).not.toContain('flirt'); expect(waysFor(sky, her, day).some((w) => lands(moodOf(sky, her, day), w))).toBe(true)
-      }
-      // A plan or an evening left over from before is let go.
-      const left = life.apply({ ...base, plans: [{ day: 5, heroine: her, as: 'date' }], part: 'evening', evening: { as: 'date', with: [her], date: 1, stage: 'invite' }, morning: { heroine: her, date: 1 } }, { type: 'life/cast', cast: loud }, world(which)).state
-      expect(left.plans).toEqual([]); expect(left.evening).toBeUndefined(); expect(left.morning).toBeUndefined()
-      // And she's still good company.
-      expect(go({ ...base, part: 'evening' }, { type: 'life/evening', as: 'supper', with: [her] }, which).evening!.as).toBe('supper')
-    })
-    it.each(GAMES)('%s: stops authored progression at Trusted when courtship is unavailable', (which) => {
-      const her = restricted[0]!, g = game(which, { [her]: bond({ tier: 'friend', steps: 4, together: 4, aboard: true }) })
-      g.send({ type: 'life/cast', cast: { ...cast, [her]: { courtshipRestricted: true, upTo: 'trusted' } } })
-      expect(nextWith(g.state(), which, her)).toMatchObject({ step: 'trusted', ready: true })
-      g.scene(her, 'trusted', ['tier/trusted'])
-      const settled = g.state().bonds[her]!
-      expect(settled).toMatchObject({ tier: 'trusted', steps: 5 })
-      const later = { ...g.state(), bonds: { ...g.state().bonds, [her]: { ...settled, together: 5 } } }
-      expect(nextWith(later, which, her)).toBeUndefined()
-      g.scene(her, 'ending', ['ending'])
-      expect(g.state().bonds[her]).toEqual(settled)
-    })
-    it.each(GAMES)('%s: ninety days of spending time together stop at Trusted', (which) => {
-      const all = madeCast(40), one = restricted[0]!, { ['actor-0']: first, ...others } = all
-      const { told, state } = simulate(which, 'devoted', 7, 90, { [one]: { ...first, courtshipRestricted: true, upTo: 'trusted', party: first!.party! }, ...others }, one)
-      expect(state.bonds[one]!.tier).toBe('trusted'); expect(told.nights).toBe(0); expect(told.stuck).toEqual([])
-    })
+  it.each(GAMES)('%s: any Heroine at all can be walked to True Love, and past it', (which) => {
+    const all = madeCast(200)
+    for (const her of Object.keys(all)) {
+      const g = game(which, { [her]: bond({ tier: null, steps: 0, aboard: true }) }, all)
+      const earned: Partial<Record<string, string[]>> = { met: ['tier/met'], 'friend-1': ['tier/friend'], trusted: ['tier/trusted'], courtship: ['tier/dating'], 'true-love': ['tier/true-love'], ending: ['ending'] }
+      for (const step of STEPS) { expect(nextWith(g.state(), which, her)?.step, her).toBe(step); g.scene(her, step, earned[step]) }
+      expect(bondOf(g.state(), her)).toMatchObject({ tier: 'true-love', steps: STEPS.length })
+      expect(Object.values(bondView(g.state(), her).perks), her).toHaveLength(4)
+      expect(mayTake(g.state(), her, 'date')).toBe(true)
+    }
   })
-  it('brings three messages a day at most, and respects relationship eligibility', () => {
+  it.each(GAMES)('%s: somebody who takes their time with one woman gets there by themselves', (which) => {
+    const { told, state } = simulate(which, 'devoted', 7, 120, madeCast(40), 'actor-3')
+    expect(state.bonds['actor-3']!.tier).toBe('true-love'); expect(told.stuck).toEqual([])
+  })
+  it('brings three messages a day at most, from whoever has something to say', () => {
     const five = { 'actor-0': { ...DATING, bar: 100 }, 'actor-1': DATING, 'actor-2': bond({ tier: 'friend', steps: 2 }), 'actor-3': bond({ tier: 'friend', steps: 2 }) }, dated: Cast = Object.fromEntries(Object.entries(cast).map(([id, c]) => [id, { ...c, dates: [{ n: 1, kind: 'walk' as const }] }]))
     const kinds = new Set<string>()
     for (let day = 1; day < 120; day++) {
@@ -444,8 +399,6 @@ describe('her road', () => {
       post.forEach((m) => kinds.add(m.kind))
     }
     expect([...kinds].sort()).toEqual(['asks-out', 'chat', 'eve', 'how', 'wish'])
-    const restrictedHeroine = 'restricted-actor'
-    for (let day = 2; day < 120; day++) for (const m of messages(at({ day, cast: { ...dated, [restrictedHeroine]: { ...dated['actor-0'], courtshipRestricted: true, upTo: 'true-love' } }, bonds: { [restrictedHeroine]: { ...DATING, bar: 100 }, 'actor-1': bond({ tier: 'friend', steps: 2 }) } }), 'farm')) if (m.from === restrictedHeroine) expect(['wish', 'chat']).toContain(m.kind)
   })
   it('turns up things she’s after, keeps them, and never fills her bar with one', () => {
     let state = at({ bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } }), found = 0
@@ -516,7 +469,7 @@ describe('her road', () => {
     for (let day = 1; day < 20; day++) { const face = newFace(at({ day, bonds: { [a]: bond() } }), 'cyberpunk'); if (face?.through) expect(cast[face.heroine]!.party).not.toBe(cast[a]!.party) }
   })
   it('finds somebody else to meet when the first woman has no story here yet', () => {
-    const none: Cast = { ...cast, 'actor-3': { ...cast['actor-3'], courtshipRestricted: true, unwritten: true } }
+    const none: Cast = { ...cast, 'actor-3': { ...cast['actor-3'], unwritten: true } }
     const face = newFace(at({ cast: none, first: 'actor-3' }), 'farm')
     expect(face).toMatchObject({ through: 'actor-3' }); expect(face!.heroine).not.toBe('actor-3')
   })

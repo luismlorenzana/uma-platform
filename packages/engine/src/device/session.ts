@@ -11,7 +11,6 @@ import type { CloudSave, Save } from '../save.js'
 import { askStory, type Played, type StoryState } from '../story.js'
 import { viewBond } from '../bar.js'
 import type { BattleReport, BondView } from '../battle.js'
-import { eligibleRewards } from '../scene.js'
 import type { Cloud } from './cloud.js'
 import type { SaveCopy, Store } from './store.js'
 
@@ -377,8 +376,6 @@ export function createSession(o: SessionOptions): Session {
       }
       const now_ = () => { const r = storyOf()?.run; return r && r.scene === piece.id ? r : undefined }
       const reading = () => { const r = now_(); return r ? readScene(piece.data, r.answers, r.heroine, askStory(storyOf(), r.heroine)) : null }
-      /** Apply portrayal eligibility to rewards from an opened scene. */
-      const gives = ({ earned }: Reading, heroine?: HeroineId) => (heroine && library.restrictsCourtship(heroine) ? eligibleRewards(earned) : earned)
       const gone: Reply = { ok: false, reason: 'This scene has ended.', code: 'closed' }
       const move = (to: (r: Reading, at: number) => number): Reply => {
         const r = reading(), run = now_()
@@ -387,7 +384,7 @@ export function createSession(o: SessionOptions): Session {
         if (beat && ((beat.kind === 'choice' && !beat.picked) || (beat.kind === 'battle' && !beat.outcome))) return { ok: false, reason: 'She is waiting for your answer.', code: 'waiting' }
         const at = to(r, run.at)
         if (at < r.beats.length) return send({ type: 'story/go', at } as Command)
-        return r.whole ? send({ type: 'story/finish', earned: gives(r, run.heroine), asked: r.asked, ...(r.note && { note: r.note }) } as Command) : gone
+        return r.whole ? send({ type: 'story/finish', earned: r.earned, asked: r.asked, ...(r.note && { note: r.note }) } as Command) : gone
       }
       /** What's been read, with everything up to the furthest this time. */
       const known = (r: Reading) => { const { at = 0, most = at } = now_() ?? {}; return new Set([...read, ...r.beats.slice(0, most + 1).flatMap((beat) => lineKey(beat) ?? [])]) }
@@ -397,7 +394,7 @@ export function createSession(o: SessionOptions): Session {
         const last = run.at + 1 >= after.beats.length
         const said = send({ type: 'story/answer', choice, option, at: last ? run.at : run.at + 1 } as Command)
         // Nothing follows this answer, so it ends the scene.
-        return said.ok && last && after.whole ? send({ type: 'story/finish', earned: gives(after, run.heroine), asked: after.asked, ...(after.note && { note: after.note }) } as Command) : said
+        return said.ok && last && after.whole ? send({ type: 'story/finish', earned: after.earned, asked: after.asked, ...(after.note && { note: after.note }) } as Command) : said
       }
       return {
         piece, reading,

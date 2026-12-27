@@ -1,8 +1,8 @@
 import { perkPiece, say as fill, TIERS, type PerkName, type Tier } from '@luismlorenzana/uma-engine'
 import { Picture, useGame, useWords, type EarnedProps } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState, type CSSProperties } from 'react'
-import { COURTSHIP_LIMIT, hasTier, isCourtshipRestricted, type LifeState } from '../index.js'
-import { asFriends, onAir, say, wordsOf } from '../words/index.js'
+import { hasTier, type LifeState } from '../index.js'
+import { onAir, say, wordsOf } from '../words/index.js'
 import { Said } from './bits.js'
 import { useMoments } from './sound.js'
 
@@ -14,9 +14,7 @@ const PERK: Partial<Record<Tier, PerkName>> = { friend: 'friend', trusted: 'trus
  */
 export default function TierMoment({ heroine, tier, onDone }: EarnedProps) {
   const { config, person, library, state, save } = useGame(), life = state<LifeState>('life'), moment = useMoments(), her = person(heroine), name = her?.short ?? her?.name ?? 'Her', filled = useWords(heroine)
-  // Only show tiers through Trusted when courtship content is unavailable.
-  const friend = isCourtshipRestricted(life?.cast ?? {}, heroine) || library.restrictsCourtship(heroine), marks = friend ? TIERS.slice(0, TIERS.indexOf(COURTSHIP_LIMIT) + 1) : TIERS
-  const words = useMemo(() => { const own = wordsOf(config.game), said = config.game === 'cyberpunk' && !life?.bonds[heroine]?.aboard ? onAir(own) : own; return friend ? asFriends(said) : said }, [config.game, friend, life, heroine])
+  const words = useMemo(() => { const own = wordsOf(config.game); return config.game === 'cyberpunk' && !life?.bonds[heroine]?.aboard ? onAir(own) : own }, [config.game, life, heroine])
   const perk = PERK[tier], [line, setLine] = useState('')
   useEffect(() => {
     let here = true
@@ -30,7 +28,7 @@ export default function TierMoment({ heroine, tier, onDone }: EarnedProps) {
       <i className="ul-tier-rays" aria-hidden /><i className="ul-tier-shade" aria-hidden />
       <span className="ul-tier-frame">
         <Picture slot={{ kind: 'portrait', subject: heroine, mood: hasTier(tier, 'dating') ? 'tender' : 'happy' }} className="ul-tier-her" />
-        <span className="ul-tier-marks" aria-hidden>{marks.map((t, i) => <i key={t} data-on={hasTier(tier, t) || undefined} data-new={t === tier || undefined} style={{ '--n': i } as CSSProperties} />)}</span>
+        <span className="ul-tier-marks" aria-hidden>{TIERS.map((t, i) => <i key={t} data-on={hasTier(tier, t) || undefined} data-new={t === tier || undefined} style={{ '--n': i } as CSSProperties} />)}</span>
       </span>
       <span className="ul-tier-text"><small>{name}</small><b>{config.words.tiers[tier]}</b>
         {line && player && <em><Said>{`“${fill(line, player, filled)}”`}</Said></em>}

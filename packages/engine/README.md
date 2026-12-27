@@ -40,8 +40,10 @@ package's `GameApp`. What's on screen is the same in all three games:
 `/api/content/…` and `/api/save`, and keeps everything on the device under `uma-<game>-v1`.
 
 **From 0.3 to 1.0:** `NextApp` is `GameApp`, `useNext()` is `useGame()`, `playFirstScene` is `playOpening`, `NextScreen` is
-`GameScreen` and `NextDatabase` is `GameDatabase`. A pack's `hold` is an `eligibility` piece, and `friendsOnly` is
-`restrictsCourtship`: a pack without one approves nobody. `versionProblems(files)` takes no game.
+`GameScreen` and `NextDatabase` is `GameDatabase`. `versionProblems(files)` takes no game.
+
+**From 1 to 2:** every Heroine's romance is open, so nothing asks about it, and `artResolver` takes only its layers. What's gone is in the
+[changelog](CHANGELOG.md). An older pack plays the same.
 
 ## How a save works
 

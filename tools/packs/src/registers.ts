@@ -108,9 +108,3 @@ export function readRegisters(game: Game, homes: Homes): Registers {
     last: slots.filter((slot) => slot.rank === 'queen' && slot.position === 'inner').map(({ id }) => id),
   }
 }
-
-/**
- * Whose adult portrayal the owner has reviewed: `registers/portrayals.json` in the canon, `{ "approved": ["<soul id>", …] }`.
- * Romance opens for whoever's in it and nobody else. This tool never writes it, and never fills it in for anybody.
- */
-export const readApprovals = (homes: Homes): string[] => readIfThere<{ approved: string[] }>(join(homes.canon, 'registers/portrayals.json'))?.approved ?? []

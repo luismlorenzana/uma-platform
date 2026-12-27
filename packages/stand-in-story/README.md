@@ -74,7 +74,6 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
-| `eligibility/stand-in` | Whose portrayals have been reviewed, and what anybody may borrow until hers is: her opening, and her lines in a fight. Only with registers |
 | `person/<id>`, `party/<n>` | Everybody by name, with her party, her temperament and her ties, and each party with its pair, its wave and its foe. Only with registers |
 | `party/<n>/…`, `pair/<n>/…`, `home/<id>/…`, `story/…` | The campaign: chapters, their scenes, and the chats. Only with registers, since a chapter is always somebody's |
 | `foe/<slot>` and `foe/<slot>/<what>/<n>` | Each foe by name, with her rank's lines |

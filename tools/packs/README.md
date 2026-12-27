@@ -42,17 +42,6 @@ Accepted text with no reader stops the build, so it can never go missing quietly
 `release/parties` lists the released parties, from `RELEASED` in `src/compile.ts`: 1 and 2. New game asks which of their ten comes
 first. The other hundred and ninety are in the pack and join as the story reaches them.
 
-## Whose romance is open
-
-Nobody's, until the owner has reviewed her adult portrayal. The canon's `registers/portrayals.json` lists who has been:
-
-```json
-{ "approved": ["<soul id>"] }
-```
-
-She has the whole road. Everybody else has her opening, her fights and her party's chapters. This tool only reads the list. No
-session fills it in without the owner's word.
-
 ## Battle sheets
 
 How each Heroine and each named foe fights is one row of data, which her game's rules read. The story lane writes them in the

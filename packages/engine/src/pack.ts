@@ -1,5 +1,5 @@
 import type { Game, HeroineId, PieceId, Source } from './ids.js'
-import type { Chapter, CourtshipEligibility, DateCard, Foe, Line, Party, Person, Place, Scene } from './scene.js'
+import type { Chapter, DateCard, Foe, Line, Party, Person, Place, Scene } from './scene.js'
 
 /** Points at one immutable release, by name and by the hash of its manifest. A save keeps these, never content. */
 export interface PackRef { release: string; sha256: string }
@@ -28,7 +28,6 @@ export interface PieceKinds {
   place: Place
   foe: Foe
   date: DateCard
-  eligibility: CourtshipEligibility
   party: Party
   /** Whose own stories this pack can start with: `release/parties`. */
   release: { parties: number[] }

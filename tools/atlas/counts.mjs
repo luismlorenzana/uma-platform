@@ -22,11 +22,11 @@ export function counts(folder) {
   const chaptersOf = (pieces) => { const by = new Map(); for (const { id, kind } of pieces.values()) { const n = kind === 'chapter' && /^party\/(\d+)\//.exec(id)?.[1]; if (n) by.set(n, (by.get(n) ?? 0) + 1) } return by }
   const golden = chaptersOf(standIn), written = chaptersOf(authored)
   const own = { openings: has(OPENING), roads: has(ROAD), endings: has(['ending']), chapters: [...written].filter(([n, count]) => count >= (golden.get(n) ?? 1)).length }
-  // A stand-in is lent: an opening to anybody, and a road or an ending to whoever's portrayal has been reviewed.
-  const lent = (steps) => steps.every((step) => standIn.has(`heroine/anyone/${step}`)), open = [...standIn.values()].find(({ kind }) => kind === 'eligibility')?.data.approved.length ?? 0
+  // A stand-in is lent to everybody who has none of her own.
+  const lent = (steps) => steps.every((step) => standIn.has(`heroine/anyone/${step}`))
   const people = [...standIn.values()].filter(({ id, data }) => id.startsWith('person/') && data.party !== undefined).length
   return {
     places: kinds('place'), sheets: [...standIn.keys(), ...authored.keys()].filter((id) => id.startsWith('sheet/')).length, ...own,
-    standIns: { openings: lent(OPENING) ? people - own.openings : 0, roads: lent(ROAD) ? open - own.roads : 0, endings: lent(['ending']) ? open - own.endings : 0, chapters: golden.size - own.chapters },
+    standIns: { openings: lent(OPENING) ? people - own.openings : 0, roads: lent(ROAD) ? people - own.roads : 0, endings: lent(['ending']) ? people - own.endings : 0, chapters: golden.size - own.chapters },
   }
 }

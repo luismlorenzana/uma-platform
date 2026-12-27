@@ -9,7 +9,7 @@ import { hasGolden, loadRoad } from '../src/load.ts'
 import { ALLIES, TOKENS } from '../src/tokens.ts'
 import { inventedRegisters } from './golden.ts'
 
-const registers = inventedRegisters(), cast = { registers, approved: ['actor-1-1'] }
+const registers = inventedRegisters(), cast = { registers }
 
 it('uses the engine’s own moods, tokens and kinds of sound', () => {
   expect(MOODS).toEqual(ENGINE_MOODS)
@@ -55,15 +55,13 @@ else describe.each(GAMES)('%s', (game) => {
     expect(JSON.stringify(gathering)).not.toMatch(/ally\d/)
     for (const { id, kind } of await library.list('heroine/actor-1-1')) expect(JSON.stringify(await library.find(id, kind)), id).not.toMatch(/(?:fact|heroine)\/anyone|"anyone"|ally\d/)
   })
-  it('gives the whole road to whoever’s been reviewed, and only the shared scenes to everybody else', async () => {
-    const library = await open(cast)
-    expect(await library.find('heroine/actor-1-1/courtship', 'scene')).toBeDefined()
-    expect(await library.find('heroine/actor-1-1/date/1/night', 'scene')).toBeDefined()
-    expect(library.restrictsCourtship('actor-1-1')).toBe(false)
-    expect(await library.find('heroine/actor-1-2/opening-1', 'scene')).toBeDefined()
-    for (const piece of ['met', 'courtship', 'date/1/night', 'out/1']) expect(await library.find(`heroine/actor-1-2/${piece}`, 'scene'), piece).toBeUndefined()
-    expect(library.restrictsCourtship('actor-1-2')).toBe(true)
-    expect(() => packPieces(road, { registers, approved: ['somebody'] })).toThrow('nobody in this game')
+  it('gives every one of the two hundred the whole road', async () => {
+    const library = await open(cast), whole = roadFor(road).map(({ id }) => id.replace('heroine/anyone/', '')).sort()
+    for (const her of library.heroines()) {
+      const hers = (await library.list(`heroine/${her}`)).map(({ id }) => id.replace(`heroine/${her}/`, '')).sort()
+      expect(hers, her).toEqual(whole)
+      for (const piece of ['met', 'courtship', 'date/1/night', 'true-love', 'ending']) expect(await library.find(`heroine/${her}/${piece}`, 'scene'), `${her} ${piece}`).toBeDefined()
+    }
   })
   it('asks the engine about her tier, so her real story’s tiers count as well', () => {
     const season = roadFor(road).filter((piece) => piece.kind === 'scene' && JSON.stringify(piece.data).includes('"when":"tier/dating"'))
