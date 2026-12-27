@@ -102,6 +102,25 @@ export interface OpenGame {
   touch(x: number, y: number): Promise<void>
   close(): Promise<void>
 }
+let marks = 0
+/**
+ * A picture of the page as it is now, as a PNG. On a slow machine Chrome can hand over one from before the last change, so a dot goes in the
+ * bottom right corner, over everything and in a colour of its own, and no picture counts until it's there. What was changed before the
+ * dot was is in the same picture.
+ */
+export async function drawn({ page, shot }: Pick<OpenGame, 'page' | 'shot'>, ms = 20_000): Promise<string> {
+  const n = ++marks, colour = [(n * 97) % 256, (n * 57 + 31) % 256, 255 - ((n * 41) % 256)]
+  await page.eval(`(() => { const dot = document.createElement('i'); dot.id = 'uma-drawn'; dot.popover = 'manual'; dot.style.cssText = 'all:initial;position:fixed;inset:auto 0 0 auto;width:1px;height:1px;background:rgb(${colour.join()});pointer-events:none'; document.documentElement.append(dot); dot.showPopover() })()`)
+  try {
+    for (const from = Date.now(); ; await sleep(50)) {
+      const picture = await shot()
+      const corner = await page.eval<number[]>(`(async () => { const image = new Image(); image.src = 'data:image/png;base64,${picture}'; await image.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(image, 1 - image.width, 1 - image.height); return [...g.getImageData(0, 0, 1, 1).data] })()`)
+      if (colour.every((c, i) => Math.abs(c - corner[i]!) < 4)) return picture
+      if (Date.now() - from > ms) throw new Error(`The page wasn't drawn again in ${ms / 1000} seconds, so there's no picture to judge`)
+    }
+  } finally { await page.eval(`document.getElementById('uma-drawn')?.remove()`).catch(() => undefined) }
+}
+
 export interface OpenOptions {
   dist: string
   packs?: string | undefined

@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 1.9.3
+
+### Patch Changes
+
+- What's done just after a sheet closes stays done on a slow phone. The browser takes the sheet's step back in its own time, and it undid whatever came in between: a second sheet shut by itself, and a page that was gone to was left again. Now a new sheet, `go` and `back` wait for that step. Two sheets closed one just after the other both leave the history clean.
+
 ## 1.9.2
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 // Plays a built game in the Chrome that's on this machine, looks at every screen it passes at each phone size and text size, and
 // says what breaks docs/ux.md.
-import { openGame, PHONES, sleep, type GamePage } from './chrome.js'
+import { drawn, openGame, PHONES, sleep, type GamePage } from './chrome.js'
 import { contrastFaults, PAGE_RULES, pageFaults, type PageRules } from './page.js'
 
 export const TEXT_SIZES = ['normal', 'largest'] as const
@@ -40,7 +40,7 @@ export async function checkFeel({ dist, walk = opening, rules, allow = [], chrom
         const at = `${PHONES[phone].join('×')}, ${text} text`
         add(at, await page.eval<string[]>(`(${pageFaults.toString()})(${JSON.stringify(all)})`))
         if (phone !== 'phone') continue
-        add(at, await page.eval<string[]>(`(${contrastFaults.toString()})(${JSON.stringify({ root: all.root, picture: `data:image/png;base64,${await game.shot()}` })})`))
+        add(at, await page.eval<string[]>(`(${contrastFaults.toString()})(${JSON.stringify({ root: all.root, picture: `data:image/png;base64,${await drawn(game)}` })})`))
       }
       add('with less movement', await page.eval<string[]>(`[...new Set(document.getAnimations().filter((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations === Infinity).map((a) => 'still moving: ' + (a.effect?.target?.className?.toString?.() || a.animationName)))]`))
     },

@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-kit
 
+## 1.7.3
+
+### Patch Changes
+
+- The page check never judges contrast on a picture from before the page was drawn again. It marks the page after each change of size and takes the picture again until the mark is in it, so a slow machine can't fail a screen that's fine.
+
 ## 1.7.2
 
 ### Patch Changes
