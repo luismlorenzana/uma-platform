@@ -60,7 +60,8 @@ the milestone's last packet closes, the coordinating session checks the result, 
 site and stops every game session. The owner plays the live games and says when the next milestone starts.
 
 **Current milestone: M2, the bond half,** from the owner's word on 26 December. Every game session takes only `slice:1`
-packets ([slice 1](#slice-1-the-bond-half)), and uma-platform's three come first. M1 stopped and went live on 26 December.
+packets ([slice 1](#slice-1-the-bond-half)), and uma-platform's session takes the gate out ([#357](https://github.com/luismlorenzana/uma-platform/issues/357)) beside them. M1 stopped
+and went live on 26 December.
 
 | Milestone | Its packets | Live at the stop, for the owner to play |
 |---|---|---|
@@ -103,7 +104,7 @@ party's Act I chapters from the golden campaign, so the crew can come aboard (th
 
 | | uma-platform | Farm | Quest | Cyberpunk |
 |---|---|---|---|---|
-| **First** | Every Heroine's whole road ([#357](https://github.com/luismlorenzana/uma-platform/issues/357)), the playthrough's fix ([#356](https://github.com/luismlorenzana/uma-platform/issues/356)), and a home for the pieces the story is waiting to write ([#359](https://github.com/luismlorenzana/uma-platform/issues/359)) | | | |
+| **Alongside** | Every Heroine's whole road ([#357](https://github.com/luismlorenzana/uma-platform/issues/357)), then a home for the pieces the story is waiting to write ([#359](https://github.com/luismlorenzana/uma-platform/issues/359)). The playthrough's fix ([#356](https://github.com/luismlorenzana/uma-platform/issues/356)) is in | | | |
 | **The hub** | | Done ([Farm #275](https://github.com/luismlorenzana/uma-farm/issues/275)) | [Quest #81](https://github.com/luismlorenzana/uma-quest/issues/81) | [Cyberpunk #220](https://github.com/luismlorenzana/uma-cyberpunk/issues/220) |
 | **Her opening** | | [Farm #309](https://github.com/luismlorenzana/uma-farm/issues/309) | [Quest #110](https://github.com/luismlorenzana/uma-quest/issues/110) | [Cyberpunk #263](https://github.com/luismlorenzana/uma-cyberpunk/issues/263), with Act I |
 | **The days** | | [Farm #276](https://github.com/luismlorenzana/uma-farm/issues/276) | [Quest #82](https://github.com/luismlorenzana/uma-quest/issues/82) | [Cyberpunk #221](https://github.com/luismlorenzana/uma-cyberpunk/issues/221) |
@@ -111,8 +112,11 @@ party's Act I chapters from the golden campaign, so the crew can come aboard (th
 | **The first ten minutes** | | [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284) | [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90) | [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) |
 | **The story lane's part** | The golden texts ([#294](https://github.com/luismlorenzana/uma-platform/issues/294), [#295](https://github.com/luismlorenzana/uma-platform/issues/295), [#296](https://github.com/luismlorenzana/uma-platform/issues/296)), [#307](https://github.com/luismlorenzana/uma-platform/issues/307), [#312](https://github.com/luismlorenzana/uma-platform/issues/312) and [#320](https://github.com/luismlorenzana/uma-platform/issues/320) | [Farm #300](https://github.com/luismlorenzana/uma-farm/issues/300) | | [Cyberpunk #253](https://github.com/luismlorenzana/uma-cyberpunk/issues/253), [Cyberpunk #255](https://github.com/luismlorenzana/uma-cyberpunk/issues/255) |
 
-- **In order:** uma-platform's three first. In each game, the hub and her opening side by side, then the days, then her
-  ending and the first ten minutes. Each game takes [#357](https://github.com/luismlorenzana/uma-platform/issues/357)'s new versions in its own small pull request.
+- **In order:** in each game, the hub and her opening side by side, then the days, then her ending and the first ten
+  minutes. uma-platform takes the gate out ([#357](https://github.com/luismlorenzana/uma-platform/issues/357)) beside them, and the days are the first packets that need it:
+  while the gate is in, the pack lends every Heroine only her opening and her lines in a fight, and Life stops her at
+  Trusted. Each game takes its new versions in its own small pull request, before its days. Then [#359](https://github.com/luismlorenzana/uma-platform/issues/359), which only
+  the story lane waits for.
 - **The spec** is [Life's definition](../life/definition.md) in all three, and each game's own way is in its
   `docs/life.md`.
 - **One stop, at the end** (the owner, 26 December): M2 goes live once all three games have the whole slice.
