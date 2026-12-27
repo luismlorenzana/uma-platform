@@ -1,8 +1,8 @@
 # How things go live
 
 > **Status: 26 December 2026.** Each game goes live on its production site at every [milestone](roadmap.md#milestones-where-every-session-stops)'s stop,
-> and serves its placeholder until M1's. Code still deploys on every merge: the Platform app, and each game's placeholder
-> until then. Nothing here needs the owner's hands except an approval, or playing the live games.
+> and all three went live at M1's, on 26 December. Only the Platform app deploys on a merge; a game's merge deploys
+> nothing. Nothing here needs the owner's hands except an approval, or playing the live games.
 
 ## The routes
 
@@ -41,7 +41,7 @@ and only if it names the save's release as its predecessor. An open scene, date 
 | Repo | To land a change | What a merge to `main` does |
 |---|---|---|
 | **uma-platform** | A branch and a pull request | Runs CI; deploys the Platform app when `apps/` or its packages change; publishes packages after a version commit |
-| **uma-farm**, **uma-quest**, **uma-cyberpunk** | A branch and a pull request through protected CI | Deploys the placeholder, hosting only, until M1's stop; after that, nothing. Production changes only at a milestone's stop, and there's no staging or preview |
+| **uma-farm**, **uma-quest**, **uma-cyberpunk** | A branch and a pull request through protected CI | A merge deploys nothing. Production changes only at a milestone's stop, through `live.yml`, and there's no staging or preview. Live since M1's stop, 26 December: hosting only, saves on the device |
 | **uma-art-authoring** | Its default branch, `feat/initial-preview` | Runs CI. Nothing deploys |
 
 - **Each deploy signs in for its own repo's `main` only,** and each app has its own service account.

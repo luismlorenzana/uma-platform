@@ -8,9 +8,9 @@
 | Repo | Branch | Who can see it | What it is | Start with |
 |---|---|---|---|---|
 | [uma-platform](https://github.com/luismlorenzana/uma-platform) | `main` | public | Master data, shared packages, original art, the story canon, these docs, and the Uma Platform app | [AGENTS.md](../../AGENTS.md), [CLAUDE.md](../../CLAUDE.md), [docs/README.md](../../docs/README.md) |
-| [uma-farm](https://github.com/luismlorenzana/uma-farm) | `main` | public | Uma Farm: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-farm/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) |
-| [uma-quest](https://github.com/luismlorenzana/uma-quest) | `main` | private | Uma Quest: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-quest/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) |
-| [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk) | `main` | public | Uma Cyberpunk: offline and restarting; the placeholder site, the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
+| [uma-farm](https://github.com/luismlorenzana/uma-farm) | `main` | public | Uma Farm: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-farm/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) |
+| [uma-quest](https://github.com/luismlorenzana/uma-quest) | `main` | private | Uma Quest: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-quest/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) |
+| [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk) | `main` | public | Uma Cyberpunk: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
 | [uma-story-authoring](https://github.com/luismlorenzana/uma-story-authoring) | `feat/initial-preview` | public | Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/) | [AGENTS.md](https://github.com/luismlorenzana/uma-story-authoring/blob/feat/initial-preview/AGENTS.md), [README.md](https://github.com/luismlorenzana/uma-story-authoring/blob/feat/initial-preview/README.md) |
 | [uma-art-authoring](https://github.com/luismlorenzana/uma-art-authoring) | `feat/initial-preview` | public | The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/) | [AGENTS.md](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/AGENTS.md), [docs/workflows/authoring.md](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
 | [uma-rpg](https://github.com/luismlorenzana/uma-rpg) | `main` | private, dormant | The first game; its Google Cloud project hosts every app here | Not checked out on this machine |
@@ -99,9 +99,9 @@ Every site asks for the owner's sign-in. The health page names the running commi
 
 | Site | What | Health |
 |---|---|---|
-| [uma-farm.web.app](https://uma-farm.web.app) | Uma Farm: the placeholder until M1's stop, then live at each milestone's stop | — |
-| [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest: the placeholder until M1's stop, then live at each milestone's stop | — |
-| [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) | Uma Cyberpunk: the placeholder until M1's stop, then live at each milestone's stop | — |
+| [uma-farm.web.app](https://uma-farm.web.app) | Uma Farm: live at each milestone's stop, since M1's on 26 December | — |
+| [uma-quest.web.app](https://uma-quest.web.app) | Uma Quest: live at each milestone's stop, since M1's on 26 December | — |
+| [uma-cyberpunk.web.app](https://uma-cyberpunk.web.app) | Uma Cyberpunk: live at each milestone's stop, since M1's on 26 December | — |
 | [uma-platform.web.app](https://uma-platform.web.app) | The Uma Platform app: the tiles below | [build](https://uma-platform.web.app/api/health) |
 | [uma-platform.web.app/character-art](https://uma-platform.web.app/character-art) | Uma Character Art | — |
 | [uma-platform.web.app/enemy-art](https://uma-platform.web.app/enemy-art) | Uma Enemy Art | — |
