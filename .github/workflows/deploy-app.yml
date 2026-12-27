@@ -149,5 +149,9 @@ jobs:
           curl --fail --silent --show-error "${HOSTING_URL}/canon-viewer/index.html" | grep -q 'id="doc"'
           test "$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "${HOSTING_URL}/api/story/manifest")" = "401"
           curl --fail --silent --show-error "${HOSTING_URL}/story-viewer/index.html" | grep -q 'id="doc"'
-          # A guard against a site mix-up: the games' own sites still answer.
-          curl --fail --silent --show-error https://uma-quest.web.app/api/health > /dev/null
+          # A guard against a site mix-up: each game's site still has its own page. A game may have no API yet, so none is asked for one.
+          for title in 'Uma Farm' 'Uma Quest' 'Uma Cyberpunk'; do
+            GAME_URL="https://$(tr ' A-Z' '-a-z' <<< "${title}").web.app/"
+            PAGE="$(curl --fail --silent --show-error --retry 5 --retry-delay 3 "${GAME_URL}")"
+            [[ "${PAGE}" == *"<title>${title}</title>"* ]] || { echo "::error::${GAME_URL} isn't ${title}"; exit 1; }
+          done
