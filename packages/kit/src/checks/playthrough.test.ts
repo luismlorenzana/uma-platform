@@ -56,6 +56,8 @@ describe.skipIf(!findChrome() && !process.env.CI)('a game that can', { timeout: 
     const played = await checkPlaythrough({ dist, notYet: { fight: 'a-game#1' }, tell: (line) => pressed.push(line.trim()) })
     expect(played.faults, [...pressed, ...sayPlayed(played)].join('\n')).toEqual([])
     expect(played.routes.filter(({ did }) => did).map(({ id }) => id)).toEqual(['title', 'new-game', 'scene', 'her', 'day', 'menu', 'calendar', 'journal', 'settings', 'evening'])
+    // She was found in the place, though it wasn't drawn yet when the check first came back to it.
+    expect(pressed.some((line) => line.endsWith('Something to do with her today'))).toBe(true)
     // Everything was the same once it had been closed, the evening too, though the place took a different while to be ready each time.
     expect(played.routes.filter(({ kept }) => kept === false)).toEqual([])
   })

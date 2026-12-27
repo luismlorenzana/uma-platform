@@ -102,6 +102,25 @@ export interface OpenGame {
   touch(x: number, y: number): Promise<void>
   close(): Promise<void>
 }
+let marks = 0
+/**
+ * A picture of the page as it is now, as a PNG, with what `about` said of the page in that same moment. On a slow machine Chrome can hand
+ * over a picture from before the last change, so a dot goes in the top left corner, over everything and in a colour of its own, and no
+ * picture counts until it's there. That corner is the same place however far a page that's too wide has been zoomed out.
+ */
+export async function drawn<T>({ page, shot }: Pick<OpenGame, 'page' | 'shot'>, about: string, ms = 20_000): Promise<{ picture: string; was: T }> {
+  const n = ++marks, colour = [(n * 97) % 256, (n * 57 + 31) % 256, 255 - ((n * 41) % 256)]
+  const was = await page.eval<T>(`(() => { const dot = document.createElement('i'); dot.id = 'uma-drawn'; dot.popover = 'manual'; dot.style.cssText = 'all:initial;position:fixed;inset:0 auto auto 0;width:2px;height:2px;background:rgb(${colour.join()});pointer-events:none'; document.documentElement.append(dot); dot.showPopover(); return (${about}) })()`)
+  try {
+    for (const from = Date.now(); ; await sleep(50)) {
+      const picture = await shot()
+      const corner = await page.eval<number[]>(`(async () => { const image = new Image(); image.src = 'data:image/png;base64,${picture}'; await image.decode(); const c = document.createElement('canvas'); c.width = c.height = 1; const g = c.getContext('2d'); g.drawImage(image, -1, -1); return [...g.getImageData(0, 0, 1, 1).data] })()`)
+      if (colour.every((c, i) => Math.abs(c - corner[i]!) < 4)) return { picture, was }
+      if (Date.now() - from > ms) throw new Error(`The page wasn't drawn again in ${ms / 1000} seconds, so there's no picture to judge`)
+    }
+  } finally { await page.eval(`document.getElementById('uma-drawn')?.remove()`).catch(() => undefined) }
+}
+
 export interface OpenOptions {
   dist: string
   packs?: string | undefined

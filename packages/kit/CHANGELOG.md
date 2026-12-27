@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-kit
 
+## 1.7.3
+
+### Patch Changes
+
+- The page check never judges contrast on a picture that isn't of the page as it is, so a slow machine can't fail a screen that's fine. After each change of size it waits for the game's own frame to fill it. A picture only counts once a dot that was put in the corner is in it, and it's taken again when a word has moved since. The playthrough waits for a place to be drawn before it looks for her in it, too.
+
 ## 1.7.2
 
 ### Patch Changes

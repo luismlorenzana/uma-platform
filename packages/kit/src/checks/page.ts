@@ -74,6 +74,20 @@ export function pageFaults({ tap, root: where }: PageRules): string[] {
   return [...out]
 }
 
+/** Where every word on the page is and how it's drawn, to tell whether anything has moved on since. */
+export function wordsNow(where: string): string {
+  const page = document.querySelector(where) ?? document.body, walker = document.createTreeWalker(page, NodeFilter.SHOW_TEXT), all: string[] = [`${innerWidth}×${innerHeight}`]
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const el = node.parentElement!, words = node.textContent!.trim()
+    if (!words) continue
+    let clear = 1
+    for (let e: Element | null = el; e && e !== page.parentElement; e = e.parentElement) clear *= Number(getComputedStyle(e).opacity)
+    const r = el.getBoundingClientRect()
+    all.push([words, Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height), getComputedStyle(el).color, clear.toFixed(1)].join(' '))
+  }
+  return all.join('\n')
+}
+
 /**
  * Words that are hard to read against what's really behind them, from a picture of the page: 4.5 to 1, or 3 to 1 for big ones. It
  * looks at the pixels, so a word over a painting is judged by the painting.

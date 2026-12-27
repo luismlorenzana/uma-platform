@@ -16,7 +16,7 @@ import { story } from '../story.js'
 import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, openDatabase, GUEST, openContent, openStore, type Files, type FileCache, type PackChoice, type PackMemory, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
-import { layerStep } from './layers.js'
+import { afterStep, layerStep, stepBack } from './layers.js'
 
 export interface Settings extends Volume {
   /** How fast a line appears. */
@@ -129,11 +129,12 @@ export function useGame(): RunningGame & { save: Save | undefined; send: (comman
   if (!game) throw new Error('useGame needs the GameApp around it')
   const view = useSyncExternalStore(game.session.subscribe, game.session.view)
   const navigate = useNavigate()
-  // A move from an open sheet takes the sheet's step in the browser's history, so going back never lands on it.
-  const go = useCallback((path: string) => { void navigate(`/${path}`, { replace: layerStep() > 0 }) }, [navigate])
+  // A move from an open sheet takes the sheet's step in the browser's history, so going back never lands on it. One from a sheet that has
+  // just closed waits for its step to be gone, which would take this move with it.
+  const go = useCallback((path: string) => { afterStep(() => { void navigate(`/${path}`, { replace: layerStep() > 0 }) }) }, [navigate])
   const { save } = view
   const home = save ? 'home' : ''
-  const back = useCallback(() => { if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) void navigate(-1); else go(home) }, [navigate, go, home])
+  const back = useCallback(() => { afterStep(() => { if (((window.history.state as { idx?: number } | null)?.idx ?? 0) > 0) stepBack(); else go(home) }) }, [go, home])
   const { pathname } = useLocation()
   const path = pathname.replace(/^\/+|\/+$/g, '')
   return { ...game, view, save, send: game.session.send, bond: game.session.bond, go, back, path, state: <T,>(id: string) => save?.state[id] as T | undefined }

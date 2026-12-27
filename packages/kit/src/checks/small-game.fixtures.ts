@@ -1,6 +1,6 @@
 // A whole game in one page, for the playthrough's own test: a title, a scene, her page, a calendar, two days and an evening. It's made
 // by hand from what the check looks for, so it can put things where no real game happens to have them. The day is a place you walk,
-// ready after a while that's never the same twice, and a scene opens on the way to the evening that was promised.
+// ready after a while that's never the same twice, with her in it once it is, and a scene opens on the way to the evening that was promised.
 function play() {
   type State = { name: string; day: number; evening: boolean; second: boolean; scene: '' | 'first' | 'second'; line: number; picked: boolean; pinned: boolean; slow: number; still: boolean }
   const FRESH: State = { name: '', day: 1, evening: false, second: false, scene: '', line: 0, picked: false, pinned: false, slow: 0, still: false }
@@ -36,11 +36,10 @@ function play() {
     else if (path === '/her') { root.innerHTML = '<div class="ul-page"><h1>Bryn</h1><div class="ul-tabs"><button>How she is</button><button>Her five</button></div><button class="shut">Close</button></div>'; on('.shut', () => { void go('/home') }) }
     else if (path === '/home') {
       root.innerHTML = `${menu}<p>Day ${s.day}</p>${s.evening ? '<div class="ul-evening"><p>Bryn brought soup.</p><button class="ul-main">Goodnight</button></div>'
-        : `<div data-place="yard"></div><button class="bryn">Bryn is by the gate</button><button class="ul-ticket">${s.day === 1 ? 'On to tomorrow' : 'On to the evening'}</button>`}`
+        : `<div data-place="yard"></div><button class="ul-ticket">${s.day === 1 ? 'On to tomorrow' : 'On to the evening'}</button>`}`
       const yard = root.querySelector<HTMLElement>('[data-place]')
-      if (yard) setTimeout(() => { yard.textContent = 'The gate'; yard.dataset.ready = 'true' }, (s.slow++ % 3) * 500)
+      if (yard) setTimeout(() => { yard.innerHTML = '<p>The gate</p><button class="bryn">Talk to Bryn</button>'; yard.dataset.ready = 'true'; on('.bryn', () => { root.querySelector('p')!.textContent = 'Bryn says you’re early.' }) }, 600 + (s.slow++ % 3) * 400)
       on('.ue-menu-button', () => { void go('/menu') })
-      on('.bryn', () => { root.querySelector('p')!.textContent = 'Bryn says you’re early.' })
       on('.ul-main', () => { s.day++; s.evening = false; void go('/home') })
       on('.ul-ticket', () => {
         if (s.day === 2 && !s.second) { s.scene = 'second'; void go('/scene'); return }
