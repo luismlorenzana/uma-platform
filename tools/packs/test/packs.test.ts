@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ContentTrouble, GAMES, openLayer, openLibrary, type Game, type Piece } from '@luismlorenzana/uma-engine'
 import { openContent, type PackChoice } from '@luismlorenzana/uma-engine/device'
-import type { Calendar } from '@luismlorenzana/uma-life'
+import { MAPS, type Calendar } from '@luismlorenzana/uma-life'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { authoredPieces, releasedText } from '../src/books.ts'
 import { calendarFrom } from '../src/calendar.ts'
@@ -220,6 +220,37 @@ describe('going live', () => {
     await expect(promote('farm', dev.store, prod.store, 'another')).rejects.toThrow('Look at that one first')
     expect(await promote('farm', dev.store, prod.store, ref.release)).toMatchObject([{ ref, done: 'released' }])
     expect([...prod.files.keys()].sort()).toEqual([...dev.files.keys()].sort())
+  })
+})
+
+describe('map place names', () => {
+  it('packs the names of the five Farm walks and four city destinations', async () => {
+    const there = writeHomes(join(folder, 'farm-map-names'))
+    const register = join(there.story, 'books/farm/book/registers/places.json')
+    put(register, { places: [] })
+    const without = counts(read('farm', there)).unnamed
+    const ids = [...MAPS.farm.areas.map(({ id }) => `${id}-farm`), 'city-house', 'city-upstairs', 'city-yard', 'city-radio']
+    const places = ids.map((id, i) => ({ id, name: `Velkin ${i + 1}` }))
+    put(register, { places: [...places, { id: 'vrelt-farm', name: 'Vrelt' }] })
+    const sources = read('farm', there), { standIn } = await build(sources)
+    expect(counts(sources).unnamed).toBe(without - 9)
+    const library = openLibrary(await openLayer(standIn.ref, async (path) => standIn.files.get(path)!, 'farm'), undefined)
+    for (const { id, name } of places) expect(await library.place(id)).toEqual({ name })
+    expect(await library.place('vrelt-farm')).toBeUndefined()
+  })
+
+  it.each(['quest', 'cyberpunk'] as const)('reads only map IDs named by the %s register', async (game) => {
+    const there = writeHomes(join(folder, `${game}-map-names`))
+    const id = MAPS[game].areas[0]!.spots[0]!.id, before = read(game, there)
+    expect(before.standIn.find((piece) => piece.id === `place/${id}`)).toBeUndefined()
+    put(join(there.story, 'books', game, 'book/registers/places.json'), {
+      places: [{ id, name: 'Nelmor' }, { id: 'vrelt', name: 'Vrelt' }],
+    })
+    const sources = read(game, there), { standIn } = await build(sources)
+    expect(counts(sources).unnamed).toBe(counts(before).unnamed - 1)
+    const library = openLibrary(await openLayer(standIn.ref, async (path) => standIn.files.get(path)!, game), undefined)
+    expect(await library.place(id)).toEqual({ name: 'Nelmor' })
+    expect(await library.place('vrelt')).toBeUndefined()
   })
 })
 

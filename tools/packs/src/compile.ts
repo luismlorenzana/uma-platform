@@ -1,7 +1,7 @@
 // One game's packs, from today's registers, golden stories and accepted text. Two layers, as the engine plays them: the
 // stand-in layer has the registers and everything golden, and the authored one has whatever the book has released.
 import { join } from 'node:path'
-import { buildPack, RELEASE_PIECE, type Game, type PackRef, type Piece } from '@luismlorenzana/uma-engine'
+import { buildPack, placePiece, RELEASE_PIECE, type Game, type PackRef, type Piece } from '@luismlorenzana/uma-engine'
 import { CALENDAR_PIECE, MAPS } from '@luismlorenzana/uma-life'
 import { loadRoadFrom, missing, packPieces, releaseName, type Missing, type Registers, type Road } from '@uma-platform/stand-in-story/tools'
 import { authoredPieces } from './books.ts'
@@ -16,15 +16,24 @@ export const RELEASED: readonly number[] = [1, 2]
 export type Built = Awaited<ReturnType<typeof buildPack>>
 export interface Sources { game: Game; road: Road; registers: Registers; standIn: Piece[]; authored: Piece[]; /** How everybody fights. Its pieces are in `standIn`. */ sheets: Omit<Sheets, 'pieces'>; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
 
-/** Names for the places Life puts people in, where the Farm's register has them. A place with none reads as its id. */
+/** The IDs a book's place register can name. Farm's walking map adds a farm per quarter and four city destinations. */
+function mapPlaceIds(game: Game): string[] {
+  const areas = MAPS[game].areas
+  const ids = areas.flatMap(({ id, spots }) => [id, ...spots.map((spot) => spot.id)])
+  if (game === 'farm') ids.push(...areas.map(({ id }) => `${id}-farm`), 'city-house', 'city-upstairs', 'city-yard', 'city-radio')
+  return [...new Set(ids)]
+}
+
+interface PlaceRow { id: string; name: string }
+
+/** Add register names for the game's map. The golden pack already supplies some places. */
 function placesFor(game: Game, homes: Homes, have: ReadonlySet<string>): Piece[] {
-  if (game !== 'farm') return []
-  const folder = join(homes.story, 'books/farm/book/registers')
-  const named = new Map([
-    ...readIfThere<{ places: { id: string; name: string }[] }>(join(folder, 'places.json'))?.places ?? [], ...readIfThere<{ quarters: { id: string; name: string }[] }>(join(folder, 'world.json'))?.quarters ?? [],
-  ].map(({ id, name }) => [id, name]))
-  return MAPS[game].areas.flatMap((area) => [area.id, ...area.spots.map(({ id }) => id)]).filter((id) => named.has(id) && !have.has(`place/${id}`))
-    .map((id): Piece => ({ id: `place/${id}`, kind: 'place', source: 'stand-in', data: { name: named.get(id)! } }))
+  const folder = join(homes.story, 'books', game, 'book/registers')
+  const places = readIfThere<{ places: PlaceRow[] }>(join(folder, 'places.json'))?.places ?? []
+  const quarters = game === 'farm' ? readIfThere<{ quarters: PlaceRow[] }>(join(folder, 'world.json'))?.quarters ?? [] : []
+  const named = new Map([...places, ...quarters].map(({ id, name }) => [id, name]))
+  return mapPlaceIds(game).filter((id) => named.has(id) && !have.has(placePiece(id)))
+    .map((id): Piece => ({ id: placePiece(id), kind: 'place', source: 'stand-in', data: { name: named.get(id)! } }))
 }
 
 export function read(game: Game, homes = ours()): Sources {
@@ -57,6 +66,6 @@ export const hasFair = ({ standIn, authored }: Pick<Sources, 'standIn' | 'author
 export interface Counts { heroines: number; parties: number; foes: number; authored: number; pictures: number; golden: Missing[]; unnamed: number; sheets: { heroines: number; foes: number }; /** Festivals, and how many have stalls and a dusk of their own. */ festivals: { have: number; of: number } }
 export function counts({ game, road, registers, standIn, authored, pictures, sheets: { heroines, foes } }: Sources): Counts {
   const festivals = festivalsOf({ standIn, authored })
-  const have = new Set(standIn.map(({ id }) => id)), places = MAPS[game].areas.flatMap((area) => [area.id, ...area.spots.map(({ id }) => id)])
-  return { heroines: registers.people.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, pictures: Object.keys(pictures?.index.files ?? {}).length, golden: missing(road), unnamed: places.filter((id) => !have.has(`place/${id}`)).length, sheets: { heroines, foes }, festivals: { have: festivals.filter((id) => hasFair({ standIn, authored }, id)).length, of: festivals.length } }
+  const have = new Set(standIn.map(({ id }) => id))
+  return { heroines: registers.people.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, pictures: Object.keys(pictures?.index.files ?? {}).length, golden: missing(road), unnamed: mapPlaceIds(game).filter((id) => !have.has(placePiece(id))).length, sheets: { heroines, foes }, festivals: { have: festivals.filter((id) => hasFair({ standIn, authored }, id)).length, of: festivals.length } }
 }

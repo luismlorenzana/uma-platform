@@ -32,6 +32,10 @@ What's printed is counts and ids. **A finding can quote a word of the story, so 
 
 The first two are the `stand-in` pack, and the other two are the `authored` one. A game reads both.
 
+Each game's `books/<game>/book/registers/places.json` supplies display names for the areas and spots on its Life map.
+Farm also reads names for the farm beyond each quarter and the four city destinations used by its walk. The pack puts
+these names in `place/<id>` pieces. The compiler uses the same set of IDs for the unnamed-place count.
+
 The row labeled **The years** in each `games/<game>/hub.md` supplies the year count in `calendar/year`. The compiler stops if it
 cannot read the row. For a count that starts during play, the pack carries the condition and the game records the day it
 is met. See `pages/duality.md` and the game's hub page.
