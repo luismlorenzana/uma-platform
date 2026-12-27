@@ -48,9 +48,9 @@
 **Labels**, in every repo: `slice:1`, `slice:2` and `slice:3`, for the slice a packet is in; `track:foundation`,
 `track:life`, `track:battle`, `track:world`, `track:ux`, `track:story`, `track:integration`, `track:art`,
 `track:platform`, `track:launch` and `track:wipe`; `game:farm`, `game:quest`, `game:cyberpunk`, `game:all`; `size:S` (an
-hour or two), `size:M` (a day or so), `size:L` (several days); `owner` when it needs the owner's word, hands or eye;
+hour or two), `size:M` (a day or so), `size:L` (several days);
 `parked` when the owner has set it aside; `lane:story` for the story lane's packets, which code sessions never take. The
-`wave:0` to `wave:4` labels are left on closed issues only.
+`wave:0` to `wave:4` labels are left on closed issues only, and `owner` is retired: no packet waits on the owner.
 
 ## Milestones: where every session stops
 
@@ -86,7 +86,10 @@ and went live on 26 December.
   After that, it takes nothing outside the current milestone.
 - **Inside a milestone** are its packets, the fixes and small packets they turn up (a new issue that names one of them),
   and must-fixes on its pull requests. A new packet that belongs to a later slice gets that slice's label.
-- **Owner calls are asked when a milestone starts,** so its stop isn't held up.
+- **No packet waits on the owner** (the owner, 27 December). The owner plays each stop live and says when the next
+  milestone starts, and that's all. Sessions decide everything else, with the reason in the doc it changes. Only a
+  deletion, a take-down or making something public needs the owner, as a one-line yes in chat to a rule, which the
+  coordinating session asks for. Never a list to review.
 - **The story lane doesn't stop.** It works beside every milestone, on its own machine. A milestone plays what the
   story lane has accepted, and golden stand-ins for the rest.
 - **Moving on:** on the owner's word, the coordinating session changes "Current milestone" above, in a pull request,
@@ -176,8 +179,8 @@ the three together ([#290](https://github.com/luismlorenzana/uma-platform/issues
 
 ## Done: the wipe and the foundation
 
-The wipe and the shared foundation are closed, except for three of the owner's lists, each waiting on the owner's yes to
-its exact list: the old `/next` golden-pack folders ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)), the old picture folders ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)) and the old branches
+The wipe and the shared foundation are closed, except for three clean-ups, each run by its own rule once the owner says yes to
+that rule in chat: the old `/next` golden-pack folders ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)), the old picture folders ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)) and the old branches
 ([#269](https://github.com/luismlorenzana/uma-platform/issues/269)). What was kept is each game's RPG definition (`docs/rpg/`), now its battle spec; the shared libraries; the data,
 art and server pipelines; Life's definition; the canon in uma-canon; and the story in uma-story. Each game's `harvest/`
 is empty by launch.
@@ -245,8 +248,8 @@ Each launch packet lists the whole bar.
    read guard in each folder's `.claude/` enforces both, and its refusal is final (`tools/claude-guard/`).
 8. **Stop every server you start.** Run the tests for what you changed, and the full suite before a pull request.
 9. **Write it in the doc it changes.** The owner prefers a decision with a reason over a question. A choice a packet
-   makes goes into the spec page it changes, with its reason, in the same pull request. Ask only for what needs the
-   owner's word or eye, and label that issue `owner`.
+   makes goes into the spec page it changes, with its reason, in the same pull request. No packet waits on the
+   owner: only a deletion, a take-down or making something public goes to them, as one line in chat.
 10. **New work is a new issue** in the repo it lands in, with a slice (or the integration or launch track), a track, a game
     and a size, linked from this page.
 11. **One lane each.** A code session never takes a `lane:story` packet and never writes in uma-story or uma-canon. The
@@ -275,5 +278,5 @@ still counts is folded into the packets above, each of which says what it replac
 
 On 26 December the waves gave way to the three slices. The packets that mixed the bond half with the battle half or
 the story were split along the halves, each game's openings got a packet of their own, and each book got one packet
-per party. The owner's-calls table went too: the calls wait in the issues labelled `owner`, and each one settled goes
-into the canon or the spec page it changes.
+per party. The owner's-calls table went too, and on 27 December the `owner` label followed it: sessions decide, and each
+decision goes into the canon or the spec page it changes.
