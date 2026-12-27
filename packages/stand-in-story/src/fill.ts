@@ -1,7 +1,7 @@
 // The campaign and the world, made out to somebody: one golden chapter becomes one for each party, pair, home or game it belongs
 // to, with their own people and foes in it. Who that is comes from the registers, and never from here.
 import type { Chapter, HeroineId, Piece, PieceId, Scene, Step } from './contracts.ts'
-import { CHAPTERS, CHATS, SCOPE, type ChapterBeat, type Per } from './campaign.ts'
+import { CHAPTERS, CHATS, RECORD, SCOPE, type ChapterBeat, type Per } from './campaign.ts'
 import type { Road } from './check.ts'
 import type { ParsedPiece } from './parse.ts'
 import { registerProblems, type FoeEntry, type HomeEntry, type PartyEntry, type Registers } from './registers.ts'
@@ -101,6 +101,9 @@ export function campaignPieces(road: Road, registers: Registers): Piece[] {
       }))
     }
   }
+  // The record's scenes are the whole game's, and can ask what its own chapters asked.
+  const everybody = all.find((x) => x.per === 'game')!
+  for (const { id } of RECORD) { const beat = written.get(`record/${id}`); if (beat) out.push(scene(`record/${id}`, beat, everybody, everybody.id, everybody.also)) }
   for (const at of all.filter((x) => x.per === 'party')) {
     // One opens with each chapter they finish, in order: the two-woman talks from their first supper on, the five's from the one after.
     const theirs = CHAPTERS[road.game].filter(({ id, per }) => per === 'party' && out.some((piece) => piece.id === `${at.id}/${id}`)).map(({ id }) => `${at.id}/${id}`)

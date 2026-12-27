@@ -11,9 +11,10 @@ import { compile, packPieces, roadFor } from '../src/compile.ts'
 import { GAMES, type Chapter, type Piece, type Scene } from '../src/contracts.ts'
 import { campaignPieces } from '../src/fill.ts'
 import { loadRoadFrom } from '../src/load.ts'
+import { parseFairs } from '../src/fairs.ts'
 import { registerProblems } from '../src/registers.ts'
 import { TEMPERS } from '../src/tempers.ts'
-import { invented, inventedRegisters, writeGolden } from './golden.ts'
+import { FESTIVAL, invented, inventedRegisters, writeGolden } from './golden.ts'
 
 const folder = mkdtempSync(join(tmpdir(), 'golden-'))
 afterAll(() => rmSync(folder, { recursive: true, force: true }))
@@ -112,6 +113,27 @@ describe.each(GAMES)('an invented %s', (game) => {
     // The road is there once for each temperament, not once for each of the two hundred.
     expect(new Set(pieces.filter(({ id }) => id.startsWith('heroine/')).map(({ id }) => id.split('/')[1]))).toEqual(new Set(['anyone', 'anyone-cool', 'anyone-gentle', 'anyone-grand', 'anyone-sly']))
   })
+  it('has the festival, the record’s scenes and every line a fight asks for, each where its game looks', async () => {
+    const { ref, files } = await compile(road, cast), library = openLibrary(await openLayer(ref, memoryFiles(files), game), undefined), her = 'actor-7-2'
+    await library.meet()
+    const line = async (id: string) => (await library.find(id, 'line'))?.data, told = async (id: string) => { const step = (await library.find(id, 'scene'))?.data.steps[0]; return step && 'narrate' in step ? step.narrate : undefined }
+    const fair = (await library.find(`fair/${FESTIVAL[game]}`, 'fair'))!.data
+    expect([fair.stalls.length, fair.dusk.picks.length]).toEqual([7, 3]); expect(fair.stalls[0]![1]).toMatch(/^\{her\} /); expect(fair.stalls[0]![2]).toMatch(/^\{met\} /)
+    for (const side of ['heart', 'deed']) {
+      const scene = (await library.find(`record/${side}`, 'scene'))!
+      expect(scene.heroine).toBeUndefined(); expect(scene.data).toMatchObject({ place: 'assembly', cast: ['neighbour'] })
+      expect(JSON.stringify(scene.data)).toMatch(/"when":"story\/[a-z-]+\/[a-z]+#answer"/)
+    }
+    const says = { farm: ['teach/first', 'teach/duo', 'teach/storm', 'teach/thorn'], quest: [], cyberpunk: ['first-start', 'first-wrong-side', 'first-answered', 'late', 'sign'] }[game]
+    for (const name of says) expect(await line(`heroine/${her}/battle/${name}`), name).toMatchObject({ say: 'her' })
+    if (game === 'cyberpunk') expect(await line(`heroine/${her}/battle/first-with`)).toMatchObject({ say: 'neighbour' })
+    if (game === 'farm') {
+      for (const mood of ['proud', 'shy', 'cross', 'wistful']) for (const how of ['well', 'badly']) expect(await told(`thing/${mood}/${how}/1`)).toBeTruthy()
+      for (const what of ['no-colour', 'let-it-swing', 'hit-the-same-one', 'no-pass', 'no-glass', 'lightning', 'nearly']) expect(await told(`hint/${what}/1`), what).toBeTruthy()
+      for (const { slot } of registers.foes) for (const how of ['take', 'refuse']) expect(await line(`foe/${slot}/answer/${how}/1`), slot).toMatchObject({ say: slot })
+    }
+    if (game === 'quest') for (const when of ['stopped', 'stepped-in', 'party-crown', 'collects', 'changes', 'opening', 'lost']) expect(await told(`teller/${when}/3`), when).toMatch(/^\{who\} /)
+  })
   it('carries what the battles and Life asked for', () => {
     const ids = new Set(roadFor(road).map(({ id }) => id.replace('heroine/anyone/', '')))
     for (const { id } of askedOf(game)) expect(ids).toContain(id)
@@ -166,6 +188,41 @@ describe('what the checker says about the new kinds', () => {
     expect(rules(replace('1-road.road', /(?<=# date\/1\/night \|[^\n]+\n)/, 'It is late.\n@door\n'), 'date/1/night')).toContain('door')
     expect(rules(replace('1-road.road', /(?<=# met \|[^\n]+\n)/, '@door\n'), 'met')).toContain('door')
     expect(rules(replace('1-road.road', '@earn tier/met', '@earn tier/met\n@note It went {well}.'), 'met')).toContain('token')
+  })
+  it('a festival is whole, and names only who’s there', () => {
+    const fair = 'fair/lantern-night', change = (from: string | RegExp, to: string) => replace('fairs.lines', from, to)
+    expect(rules(() => undefined, fair)).toEqual([])
+    expect(rules(change(/- .*\n/, ''), fair)).toEqual(['missing'])
+    expect(rules(change(/pick: .*\n/, ''), fair)).toEqual(['missing'])
+    expect(rules(change('{met}', 'Somebody'), fair)).toEqual(['token'])
+    expect(rules(change('{her}', '{met}'), fair)).toEqual(['token'])
+    expect(rules(change('ask: ', 'ask: Whose Spark is it? '), fair)).toEqual(['bar'])
+    expect(rules(change('then: ', 'then: He waves. '), fair)).toEqual(['lines'])
+    expect(rules((all) => { all['fairs.lines'] += `\n${all['fairs.lines']}` }, fair)).toContain('twice')
+    for (const [text, says] of [['# fair/a b', 'the first festival'], ['# feast/x\ngo: On', 'isn\'t a festival\'s'], ['# fair/x\n- A stall | With her', 'a stall needs'], ['# fair/x\ngo: On\ngo: On', 'twice'], ['# fair/x\ngo: On', 'has no "line:"'], ['# fair/x\nwhat: On', 'a festival has stalls']] as const) expect(() => parseFairs(text, 'fairs.lines'), text).toThrow(says)
+  })
+  it('the record’s scenes have nobody of yours in them, and nobody says what it is', () => {
+    const change = (to: string) => replace('campaign/record.road', /(?<=# record\/heart \|[^\n]+\n@place assembly\n)/, to)
+    expect(rules(() => undefined, 'record/heart')).toEqual([])
+    expect(rules(change('her: Hello there.\n'), 'record/heart')).toEqual(['cast'])
+    expect(rules(change('{ally1} looks up.\n'), 'record/heart')).toEqual(['cast'])
+    expect(rules(change('It is the Prism.\n'), 'record/heart')).toEqual(['lines'])
+    expect(rules(change('@battle opening\n'), 'record/heart')).toEqual(['battle'])
+    expect(rules(replace('campaign/record.road', '@place assembly\n', ''), 'record/heart')).toEqual(['place'])
+    expect(rules(replace('campaign/record.road', /@if choice\/chapter\/\S+/, '@if choice/chapter/strike/choice/answer'), 'record/heart')).toEqual(['when'])
+    expect(rules(replace('campaign/record.road', '# record/deed |', '# record/hand |'), 'record/hand')).toEqual(['unknown'])
+  })
+  it('a fight’s line is one line, short, and said by whoever says it', () => {
+    const at = (id: string) => new RegExp(`(?<=# ${id} \\|[^\\n]+\\n)`)
+    expect(rules(replace('1-road.road', at('battle/teach/first'), 'She points.\n'), 'battle/teach/first')).toContain('line')
+    expect(rules(replace('1-road.road', at('battle/teach/first'), 'her: One two three four five six seven eight nine ten eleven twelve thirteen fourteen.\n'), 'battle/teach/first')).toContain('length')
+    expect(rules(replace('1-road.road', '# battle/teach/first |', '# battle/teach/second |'), 'battle/teach/second')).toEqual(['unknown'])
+    expect(rules(replace('world/lines.road', at('thing/shy/well/1'), 'It turns round.\n'), 'thing/shy/well/1')).toContain('line')
+    expect(rules(replace('world/lines.road', at('hint/nearly/1'), '{who} '), 'hint/nearly/1')).toContain('token')
+    const crew = invented('cyberpunk'), found = (name: string, change: (text: string) => string, piece: string) => checkRoad(loadRoadFrom('cyberpunk', writeGolden(join(folder, `case-${n++}`), { ...crew, [name]: change(crew[name]!) })), OWNERS).findings.filter((finding) => finding.piece === piece).map(({ rule }) => rule)
+    expect(found('1-road.road', (text) => text.replace(/(# battle\/first-with \|[^\n]+\n)neighbour: /, '$1her: '), 'battle/first-with')).toEqual(['line'])
+    expect(found('voices/sly.road', (text) => text.replace(/(# battle\/first-with \|[^\n]+\n)neighbour: /, '$1ally1: '), 'sly/battle/first-with')).toEqual(['shape'])
+    expect(found('1-road.road', (text) => text.replace(/(# battle\/sign \|[^\n]+\n)her: /, '$1her: Much too long a name '), 'battle/sign')).toContain('length')
   })
   it('a way is one of the six', () => { expect(() => rules(replace('1-road.road', '[listen]', '[shout]'), '')).toThrow('no way called "shout"') })
 })

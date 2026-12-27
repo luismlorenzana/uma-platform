@@ -62,7 +62,7 @@ describe.each(GAMES)('%s', (game) => {
     expect(authored).toBeUndefined()
     expect((await build(read(game, homes))).standIn.ref).toEqual(standIn.ref)
     expect([...standIn.files.values()].some((bytes) => new TextDecoder().decode(bytes).includes(secret))).toBe(false)
-    expect(counts(sources)).toMatchObject({ heroines: 200, parties: 40, foes: 90, authored: 0 })
+    expect(counts(sources)).toMatchObject({ heroines: 200, parties: 40, foes: 90, authored: 0, festivals: { have: 1 } })
     expect(counts(sources).golden.filter(({ have, of }) => have < of)).toEqual([])
   })
 
@@ -129,6 +129,16 @@ describe('what stops a release', () => {
   it('words nobody in the game would say, and never a pack of cards', async () => {
     for (const name of ['Go to heroine/mara/met now', 'A TODO for later', 'The stand-in bar', 'A visitsLeft sort of day']) expect(await wrong('farm', add({ id: 'place/odd', data: { name } }))).toEqual(['words place/odd'])
     expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A pack of cards in the coin slot' } }))).toEqual([])
+  })
+  it('a fair for a festival nobody keeps', async () => {
+    const [fair] = read('farm', homes).standIn.filter(({ kind }) => kind === 'fair')
+    expect(fair?.id).toBe('fair/lantern-night')
+    expect(await wrong('farm', (sources) => { sources.standIn.push({ ...fair!, id: 'fair/no-such-day' } as Piece) })).toEqual(['fair fair/no-such-day'])
+  })
+  it('a private field, even in a kind that has one of that name', async () => {
+    const [fair] = read('farm', homes).standIn.filter(({ kind }) => kind === 'fair')
+    expect(await wrong('farm', (sources) => { sources.standIn = sources.standIn.map((piece) => (piece.id === fair!.id ? { ...piece, data: { ...(piece.data as object), board: 'x' } } as never : piece)) })).toEqual(['private fair/lantern-night'])
+    expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A place', picks: ['x'] } as never }))).toEqual(['private place/odd'])
   })
   it('a field no pack may have', async () => { expect(await wrong('farm', add({ id: 'place/odd', data: { name: 'A place', board: 'x' } as never }))).toEqual(['private place/odd']) })
   it('a reference that leads nowhere', async () => {

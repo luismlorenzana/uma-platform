@@ -2,12 +2,13 @@
 // the shares and the shapes the checker asks for, so the checker and the compiler run on all of it with no story in this repo.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { askedOf, worldOf } from '../src/asked.ts'
+import { askedOf, BESIDE, worldOf } from '../src/asked.ts'
 import { beats, type Beat } from '../src/beats.ts'
-import { CHAPTERS, CHATS, type ChapterBeat } from '../src/campaign.ts'
+import { CHAPTERS, CHATS, RECORD, type ChapterBeat } from '../src/campaign.ts'
 import { voicesOwn } from '../src/check.ts'
 import type { Game } from '../src/contracts.ts'
 import { DAY_MOODS, NEWS } from '../src/days.ts'
+import { FAIR_PICKS, FAIR_STALLS } from '../src/fairs.ts'
 import type { FoeEntry, Registers } from '../src/registers.ts'
 import { TEMPERS, VOICED } from '../src/tempers.ts'
 
@@ -38,6 +39,8 @@ function teller(game: Game, seed: number) {
   return { some, passage }
 }
 
+/** A big festival of each game, by the id Life gives it. */
+export const FESTIVAL: Record<Game, string> = { farm: 'lantern-night', quest: 'tourney-of-five', cyberpunk: 'charter-day' }
 const inside = (rows: readonly string[]) => rows.map((row) => `  ${row}`)
 type Extra = { who?: string[]; battle?: string; seed: number }
 
@@ -45,7 +48,7 @@ type Extra = { who?: string[]; battle?: string; seed: number }
 function piece(game: Game, beat: Pick<Beat, 'id' | 'words' | 'choice' | 'notYet' | 'battle' | 'earns'>, { who, battle = 'opening', seed }: Extra): string {
   const { some, passage } = teller(game, seed), [least, most] = beat.words, count = Math.round((least + most) / 2)
   const head = `# ${beat.id} | ${some(2)}`
-  if (beat.id.startsWith('perk/') || beat.id.startsWith('battle/')) return [head, `her: ${some(count)}`].join('\n')
+  if (beat.id.startsWith('perk/') || beat.id.startsWith('battle/')) return [head, `${beat.id === BESIDE ? 'neighbour' : 'her'}: ${some(count)}`].join('\n')
   const rows: string[] = [], reply = 12
   const answers = beat.id.endsWith('/invite') ? ['stay', 'not-tonight'] : beat.notYet ? ['yes', 'not-yet'] : ['one', 'other']
   // The first choice and the first fight both come early, as the pace wants.
@@ -80,9 +83,13 @@ export function invented(game: Game): Record<string, string> {
     }),
   ])
   const chats = Object.entries(CHATS[game]).flatMap(([kind, count]) => Array.from({ length: count }, (_, i) => piece(game, { id: `chat/${kind}/${i + 1}`, words: [30, 170] }, { who: kind !== 'five' ? ['a', 'b'] : ['her', 'ally1', 'ally2', 'ally3', 'ally4'], ...next() })))
+  // Told, with somebody from the book in it, and a question about what the game's own first chapter asked.
+  const first = CHAPTERS[game].find(({ per, scenes }) => per === 'game' && scenes.some(({ choice }) => choice))!, asks = first.scenes.find(({ choice }) => choice)!
+  const record = RECORD.map(({ id, words }) => piece(game, { id: `record/${id}`, words }, { who: ['neighbour'], ...next() }).replace('\n', '\n@place assembly\n') + `\n@if choice/chapter/${first.id}/${asks.id}/answer = one\n  ${some(7)}`)
+  const fair = [`# fair/${FESTIVAL[game]}`, ...Array.from({ length: FAIR_STALLS }, (_, i) => `- ${some(2).slice(0, -1)} ${i + 1} | {her} ${some(6)} | {met} ${some(7)}`), `go: ${some(3)}`, `line: ${some(20)}`, `ask: ${some(5)}`, ...Array.from({ length: FAIR_PICKS }, (_, i) => `pick: ${i ? some(4) : `{a} ${some(2)}`}`), `then: ${some(18)}`]
   const world = worldOf(game).map(({ id, words }) => {
     const { some } = teller(game, next().seed), count = Math.round((words[0] + words[1]) / 2)
-    return `# ${id} | ${some(2)}\n${id.startsWith('foe/') ? 'foe: ' : ''}${some(count)}`
+    return `# ${id} | ${some(2)}\n${id.startsWith('foe/') ? 'foe: ' : id.startsWith('teller/') ? '{who} ' : ''}${some(id.startsWith('teller/') ? count - 1 : count)}`
   })
   const days = [
     ...DAY_MOODS.map((mood) => `# tell/${mood}\n- ${some(6)}\n- ${some(7)}\nwhy: ${some(8)}\ntold: ${some(9)}`),
@@ -100,6 +107,8 @@ export function invented(game: Game): Record<string, string> {
     ...Object.fromEntries(VOICED.map((temper) => [`voices/${temper}.road`, road.filter(({ id }) => voicesOwn(game).includes(id)).map((beat) => piece(game, beat, next())).join('\n\n')])),
     'campaign/chapters.road': chapters.join('\n\n'),
     'campaign/chats.road': chats.join('\n\n'),
+    'campaign/record.road': record.join('\n\n'),
+    'fairs.lines': fair.join('\n'),
     'world/lines.road': world.join('\n\n'),
   }
 }

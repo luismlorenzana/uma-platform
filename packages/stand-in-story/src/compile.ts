@@ -82,6 +82,7 @@ export function packPieces(road: Road, cast?: Cast): Piece[] {
     ...book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id)).map(({ id, name }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name } })),
     ...book.places.map(({ id, name }) => place(id, name)),
     ...(road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data })),
+    ...(road.fairs ?? []).map(({ id, data }): Piece => ({ id, kind: 'fair', source, data })),
     ...roadFor(road), ...VOICED.flatMap((temper) => roadFor(road, temper)),
   ]
   if (!cast) return own

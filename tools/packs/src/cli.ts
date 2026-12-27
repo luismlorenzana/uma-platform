@@ -1,4 +1,5 @@
 // pnpm pack:build <game|all> [--out <folder>]        compiles and checks; with --out, writes what a game's content/packs/ serves
+//   --fairs                                          lists the year's festivals by id, and which have a fair of their own
 // pnpm pack:release <game> dev [--dry-run]           compiles, checks, and releases to the game's own private bucket
 // pnpm pack:release <game> prod --release <name>     gives production the release dev has, on the owner's yes
 //   --pictures first|all                             with approved art from the library: Parties 1 and 2's, or everybody's. The owner's yes
@@ -8,7 +9,7 @@ import { join, resolve } from 'node:path'
 import { GAMES, type Game } from '@luismlorenzana/uma-engine'
 import { writePack } from '@luismlorenzana/uma-engine/node'
 import { check } from './check.ts'
-import { build, counts, read, RELEASED } from './compile.ts'
+import { build, counts, festivalsOf, hasFair, read, RELEASED } from './compile.ts'
 import { coverage, firstRelease } from './coverage.ts'
 import { makePictures, readShelf } from './pictures.ts'
 import { bucket, CHANNELS, library, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
@@ -33,6 +34,8 @@ async function checked(game: Game) {
   console.log(`\n${game}: ${standIn.ref.release}, ${sources.standIn.length} pieces, ${size(standIn.files)}${authored ? ` · ${authored.ref.release}, ${c.authored} pieces, ${size(authored.files)}` : ' · nothing in the book is released yet, so everything plays golden'}`)
   console.log(`  ${c.heroines} Heroines in ${c.parties} parties, ${c.foes} foes · a new game can start with anybody in ${RELEASED.length === 1 ? 'party' : 'parties'} ${RELEASED.join(' and ')}`)
   console.log(`  Battle sheets: ${c.sheets.heroines} of ${c.heroines} Heroines, ${c.sheets.foes} of ${c.foes} foes. A game deals one to whoever has none`)
+  console.log(`  Festivals with stalls and a dusk of their own: ${c.festivals.have} of ${c.festivals.of}. Any other has the game's`)
+  if (rest.includes('--fairs')) for (const id of festivalsOf(sources)) console.log(`    ${hasFair(sources, id) ? '✓' : '·'} fair/${id}`)
   if (c.pictures) console.log(`  ${c.pictures} approved pictures`)
   if (c.unnamed) console.log(`  ${c.unnamed} places Life uses have no name yet, and read as their id`)
   const left = c.golden.filter(({ have, of }) => have < of)

@@ -26,9 +26,15 @@ export interface Tell { see: [string, string]; why: string; told: string }
 /** A small story about two of them, `{a}` and `{b}`: a line a day. */
 export interface News { title: string; days: string[] }
 
+/** A festival's stalls, each with a line for whoever you're with (`{her}`) and one for whoever you run into (`{met}`), and its one thing at dusk. */
+export interface Fairground {
+  stalls: readonly (readonly [name: string, together: string, alone: string])[]
+  dusk: { go: string; line: string; ask: string; picks: readonly string[]; then: string }
+}
+
 // The kinds of piece this pack adds.
 declare module '@luismlorenzana/uma-engine' {
-  interface PieceKinds { tell: Tell; news: News }
+  interface PieceKinds { tell: Tell; news: News; fair: Fairground }
   interface Option { way?: Way }
 }
 

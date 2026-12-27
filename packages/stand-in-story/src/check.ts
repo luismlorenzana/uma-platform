@@ -4,11 +4,12 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GAMES, type Game, type Step } from './contracts.ts'
-import { askedOf, worldOf } from './asked.ts'
+import { askedOf, BESIDE, worldOf } from './asked.ts'
 import { beats, PACE, TIERS, type Beat } from './beats.ts'
-import { CHAPTERS, CHATS, type ChapterBeat } from './campaign.ts'
+import { CHAPTERS, CHATS, RECORD, type ChapterBeat } from './campaign.ts'
 import type { Book } from './books.ts'
 import { DAY_MOODS, NEWS, type Days } from './days.ts'
+import { FAIR_PICKS, FAIR_STALLS, fairLines, type Fair } from './fairs.ts'
 import { before, flatRuns, longest, measure, repeats, words, type Measures } from './measure.ts'
 import { walk, type ParsedPiece } from './parse.ts'
 import { VOICED, type Voiced } from './tempers.ts'
@@ -22,6 +23,8 @@ export interface Road {
   campaign?: ParsedPiece[]
   /** Foes', towns' and tellers' lines. */
   world?: ParsedPiece[]
+  /** The festivals that have stalls and a dusk of their own. */
+  fairs?: Fair[]
 }
 export interface Finding { game: Game; piece: string; rule: string; detail: string }
 
@@ -102,6 +105,7 @@ export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwn
   }
 
   if (road.days) checkDays(road.days, foreign, add)
+  checkFairs(game, road.fairs ?? [], foreign, add)
 
   findings.push(...measured(game, book, pieces, 'the road'))
   const scenes = pieces.map((piece) => piece.scene.steps)
@@ -136,6 +140,12 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
   // The engine plays an effect with the next line, so one after the last line is never heard.
   if ('sound' in steps.at(-1)!) add(piece.id, 'sound', 'a sound after the last line is never heard')
   if (beat.battle && !all.some((step) => 'battle' in step)) add(piece.id, 'battle', 'the first fight is missing')
+  // A fight has room for one line at a time, and the game goes by who says it.
+  if (beat.asked && beat.part === 'battle') {
+    const [only] = steps
+    if (steps.length !== 1 || !only || !('say' in only)) add(piece.id, 'line', 'is one line, and somebody says it')
+    else if (beat.id === BESIDE ? only.say === 'her' : only.say !== 'her') add(piece.id, 'line', beat.id === BESIDE ? 'is said by whoever takes the second rig, and never by her' : 'is hers to say')
+  }
 
   // Choices: every option is a different thing to do, and every one is answered.
   const choices = all.filter((step) => 'choice' in step)
@@ -215,6 +225,7 @@ function checkVoices({ game, book, pieces, voices = {} }: Road, sheet: ReadonlyM
       if (!beat || !everyones) { add('', 'unknown', beat ? "the road hasn't got this piece" : "isn't on the beat sheet"); continue }
       checkPiece(piece, beat, book, theirs, add)
       if (shape(piece) !== shape(everyones)) add('', 'shape', `it goes "${shape(piece)}", and everyone else's goes "${shape(everyones)}"`)
+      if (piece.id === BESIDE && piece.scene.cast.join() !== everyones.scene.cast.join()) add('', 'shape', `${piece.scene.cast.join()} says it, and in everyone else's it's ${everyones.scene.cast.join()}`)
       if (piece.scene.place !== everyones.scene.place) add('', 'shape', `it's set in ${piece.scene.place}, and everyone else's in ${everyones.scene.place}`)
       for (const line of said(piece)) {
         const other = heard.get(line)
@@ -261,6 +272,19 @@ function checkCampaign({ game, book, campaign = [] }: Road, add: Add) {
     if (piece) for (const step of walk(piece.scene.steps)) if ('when' in step || 'battle' in step) add(id, 'chat', 'a chat asks about nothing and has no fight')
     if (kind !== 'five' && piece) for (const who of ['a', 'b']) if (!piece.scene.cast.includes(who)) add(id, 'cast', `${who} never speaks`)
   }
+  for (const beat of RECORD) {
+    const id = `record/${beat.id}`, piece = all.get(id)
+    check(id, plain(id, beat.does, beat.words))
+    if (!piece) continue
+    if (piece.scene.place === 'here') add(id, 'place', 'needs a @place: nobody’s with you, so "here" is nowhere')
+    const steps = [...walk(piece.scene.steps)], nobody = ['her', 'work', ...ALLIES, ...CAST_TOKENS] as readonly string[]
+    for (const word of new Set([...piece.scene.cast, ...steps.flatMap((step) => textsOf(step).flatMap(tokensIn))])) if (nobody.includes(word)) add(id, 'cast', `${word} isn't here`)
+    for (const step of steps) {
+      if ('battle' in step) add(id, 'battle', 'has a fight, and it’s a beat between two things')
+      if ('when' in step && !(step.when.startsWith('choice/chapter/') && whose(step.when.slice(7)) === 'game')) add(id, 'when', `"${step.when}": it only asks about choices in the game's own chapters`)
+      for (const text of textsOf(step)) if (/\bprisms?\b/i.test(text)) add(id, 'lines', 'names the record, and nobody inside a world does')
+    }
+  }
   for (const { id } of campaign) if (!known.has(id)) add(id, 'unknown', "isn't on the campaign's sheet")
   if (all.size !== campaign.length) add('the campaign', 'twice', 'a piece is written twice')
 }
@@ -284,12 +308,14 @@ function checkWorld({ game, book, world = [] }: Road, add: Add) {
     if (seen.has(piece.id)) add(piece.id, 'twice', 'the same piece is written twice')
     seen.add(piece.id)
     if (!beat) { add(piece.id, 'unknown', "isn't a line any game asked for"); continue }
-    checkPiece(piece, plain(beat.id, beat.does, beat.words), book, new Map(), add, piece.id.startsWith('foe/') ? ['foe', 'home'] : ['home'])
+    checkPiece(piece, plain(beat.id, beat.does, beat.words), book, new Map(), add, piece.id.startsWith('foe/') ? ['foe', 'home'] : piece.id.startsWith('teller/') ? ['home', 'who', 'whom'] : ['home'])
     sayNoBar(game, piece, add)
     // There's no Heroine here to say it, or to be named.
     const hers = ['her', 'work', ...ALLIES] as readonly string[]
     for (const word of new Set([...piece.scene.cast, ...[...walk(piece.scene.steps)].flatMap((step) => textsOf(step).flatMap(tokensIn))])) if (hers.includes(word)) add(piece.id, 'cast', `${word} isn't here`)
     if (piece.id.startsWith('foe/') && !(piece.scene.steps.length === 1 && 'say' in piece.scene.steps[0]! && piece.scene.steps[0].say === 'foe')) add(piece.id, 'line', 'is one line, and "foe" says it')
+    // The fight shows its first line and nothing after it.
+    if (/^(?:teller|thing|hint)\//.test(piece.id) && !(piece.scene.steps.length === 1 && 'narrate' in piece.scene.steps[0]!)) add(piece.id, 'line', 'is one line, told by nobody')
   }
 }
 
@@ -310,6 +336,7 @@ export function missing(road: Road): Missing[] {
     row('campaign chapters', road.campaign ?? [], chapters.map(({ id }) => `chapter/${id}`)),
     row('campaign scenes', road.campaign ?? [], chapters.flatMap(({ id, scenes }) => scenes.map((scene) => `chapter/${id}/${scene.id}`))),
     row('chats', road.campaign ?? [], Object.entries(CHATS[game]).flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => `chat/${kind}/${i + 1}`))),
+    row('the record’s scenes', road.campaign ?? [], RECORD.map(({ id }) => `record/${id}`)),
     row('foes’ lines', road.world ?? [], world.filter(({ id }) => id.startsWith('foe/')).map(({ id }) => id)),
     row('towns, tellers and briefs', road.world ?? [], world.filter(({ id }) => !id.startsWith('foe/')).map(({ id }) => id)),
   ]
@@ -339,6 +366,32 @@ function checkDays(days: Days, foreign: readonly string[], add: (piece: string, 
     for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(id, 'name', `"${name}" belongs to another book`)
   }
   for (const { id, data } of days.news) for (const who of ['{a}', '{b}']) if (!data.days.join(' ').includes(who)) add(id, 'token', `${who} is never in it`)
+}
+
+/** The festivals' own stalls and dusk: Life puts them on the screen as they are, so they're whole or they aren't there. */
+function checkFairs(game: Game, fairs: readonly Fair[], foreign: readonly string[], add: Add) {
+  const seen = new Set<string>()
+  for (const fair of fairs) {
+    const { id, data: { stalls, dusk } } = fair
+    if (seen.has(id)) add(id, 'twice', 'the same festival is written twice')
+    seen.add(id)
+    if (stalls.length !== FAIR_STALLS) add(id, 'missing', `${stalls.length} stalls, not ${FAIR_STALLS}`)
+    if (dusk.picks.length !== FAIR_PICKS) add(id, 'missing', `${dusk.picks.length} answers at dusk, not ${FAIR_PICKS}`)
+    if (new Set(stalls.map(([name]) => name)).size !== stalls.length) add(id, 'twice', 'two stalls have one name')
+    if (new Set(dusk.picks).size !== dusk.picks.length) add(id, 'choice', 'two answers at dusk are the same')
+    for (const [name, , alone] of stalls) if (!alone.includes('{met}')) add(id, 'token', `{met} is never at ${name}`)
+    for (const { text, most, tokens } of fairLines(fair)) {
+      if (words(text).length > most) add(id, 'length', `"${text}" is over ${most} words`)
+      for (const token of tokensIn(text)) if (!tokens.includes(token)) add(id, 'token', `{${token}} isn't filled here`)
+      if (/[{}]/.test(text.replace(/\{[^{}]*\}/g, ''))) add(id, 'token', `an open bracket in "${text}"`)
+      for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(id, 'lines', `"${hit[0]}": ${why}`) }
+      const he = HE.exec(text), claim = CLAIMS(false).exec(text) ?? CLAIMS(true).exec(text)
+      if (he) add(id, 'lines', `"${he[0]}" could point at the player`)
+      if (claim) add(id, 'claims', `"${claim[0]}" says something only her own story may say`)
+      if (BAR[game].test(text)) add(id, 'bar', 'names her romance bar: no line does')
+      for (const name of foreign) if (new RegExp(`(?<![A-Za-z])${name}s?(?![a-z])`).test(text)) add(id, 'name', `"${name}" belongs to another book`)
+    }
+  }
 }
 
 function checkWhen(piece: ParsedPiece, step: Extract<Step, { when: string }>, byId: Map<string, ParsedPiece>, add: (piece: string, rule: string, detail: string) => void) {

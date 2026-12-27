@@ -8,6 +8,7 @@ import { GAMES, type Game } from './contracts.ts'
 import { readBook } from './books.ts'
 import type { Road } from './check.ts'
 import { parseDays } from './days.ts'
+import { parseFairs } from './fairs.ts'
 import { parseRoad, type ParsedPiece } from './parse.ts'
 import { VOICED } from './tempers.ts'
 import { SPEAKERS } from './tokens.ts'
@@ -15,7 +16,7 @@ import { SPEAKERS } from './tokens.ts'
 export const ROOT = fileURLToPath(new URL('..', import.meta.url))
 /**
  * The golden folder, one subfolder a game: `book.json`, the road's `.road` files and `9-days.lines`. Beside them, each once
- * it's written: `voices/<temper>.road`, `campaign/*.road` and `world/*.road`.
+ * it's written: `fairs.lines`, `voices/<temper>.road`, `campaign/*.road` and `world/*.road`.
  */
 export const GOLDEN = resolve(process.env.UMA_GOLDEN ?? join(ROOT, '../../../uma-story/golden'))
 
@@ -41,7 +42,8 @@ export function loadRoadFrom(game: Game, folder: string): Road {
   if (stray) throw new Error(`golden/${game}/voices/${stray}: no temperament is called that. They're ${VOICED.join(', ')}.`)
   const voices = Object.fromEntries(VOICED.map((temper) => [temper, inside('voices', cast, `${temper}.road`)] as const).filter(([, pieces]) => pieces.length))
   const days = (file: string) => parseDays(readFileSync(join(folder, file), 'utf8'), `golden/${game}/${file}`)
-  return { game, book, pieces, days: days('9-days.lines'), voices, campaign: inside('campaign', wider), world: inside('world', wider) }
+  const fairs = existsSync(join(folder, 'fairs.lines')) ? parseFairs(readFileSync(join(folder, 'fairs.lines'), 'utf8'), `golden/${game}/fairs.lines`) : []
+  return { game, book, pieces, days: days('9-days.lines'), fairs, voices, campaign: inside('campaign', wider), world: inside('world', wider) }
 }
 
 export const loadRoads = (): Road[] => GAMES.map((game) => loadRoad(game))

@@ -55,6 +55,24 @@ her [shy]: A spoken line, with one of the engine's moods if it needs one.
 % he = the shopkeeper               who a "he" in this piece is, so nobody thinks it's the player
 ```
 
+### A festival
+
+In `fairs.lines`: seven stalls and what happens at dusk.
+
+```text
+# fair/a-festival
+- The name of a stall | A line with whoever you came with, {her}. | A line by yourself, with whoever you run into, {met}.
+go: The button that starts it
+line: What happens, all at once.
+ask: What do you do?
+pick: One answer
+pick: Another, with {a} and {b}
+pick: And another
+then: What comes after.
+```
+
+### The rest of a road's words
+
 Also `@show splash her <look>`, `@battle opening` and `@sound music/a-tune` (or `place/`, `effect/`, `ui/`, or `quiet`). An effect
 plays with the next line, so the checker refuses one after the last. There are three conditions: `piece/<id> = played`, `tier = <tier>` (true at
 that tier or past it), and `choice/<piece>/<choice> = <option>`.
@@ -74,6 +92,8 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 | `…/out/<n>`, `…/late-birthday` | An evening before you're dating, which ends at her door. The week after her birthday |
 | `…/tell/<mood>` | How she is today: `see` (two), `why`, `told`. Six moods |
 | `news/<n>` | Forty small stories about any two of them, `{a}` and `{b}`: `title`, and `days` (four) |
+| `fair/<festival>` | A festival's own `stalls` (seven) and `dusk`, as Life plays them |
+| `record/heart`, `record/deed` | What plays when the game's own side of the record the three share lights. Only with registers |
 | `person/<id>`, `party/<n>` | Everybody by name, with her party, her temperament and her ties, and each party with its pair, its wave and its foe. Only with registers |
 | `party/<n>/…`, `pair/<n>/…`, `home/<id>/…`, `story/…` | The campaign: chapters, their scenes, and the chats. Only with registers, since a chapter is always somebody's |
 | `foe/<slot>` and `foe/<slot>/<what>/<n>` | Each foe by name, with her rank's lines |

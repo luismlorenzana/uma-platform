@@ -4,18 +4,18 @@ import { fileURLToPath } from 'node:url'
 import { expect, it } from 'vitest'
 import { askedOf, worldOf } from '../src/asked.ts'
 import { beats } from '../src/beats.ts'
-import { CHAPTERS, CHATS, type Per } from '../src/campaign.ts'
+import { CHAPTERS, CHATS, RECORD, type Per } from '../src/campaign.ts'
 import { GAMES, type Game } from '../src/contracts.ts'
 import { DAY_MOODS } from '../src/days.ts'
 
 const page = readFileSync(fileURLToPath(new URL('../docs/pieces.md', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 const named = [...page.matchAll(/`([a-z0-9<>/-]+)`/g)].map((match) => match[1]!)
-const SLOT: Record<string, string> = { n: '\\d+', tier: '[a-z-]+', id: '[a-z-]+', mood: '[a-z-]+', rank: '[a-z]+', action: '[a-z]+', when: '[a-z]+' }
+const SLOT: Record<string, string> = { n: '\\d+', tier: '[a-z-]+', id: '[a-z-]+', mood: '[a-z-]+', rank: '[a-z]+', action: '[a-z]+', when: '[a-z-]+', idea: '[a-z]+', what: '[a-z-]+', festival: '[a-z-]+' }
 const patterns = [...new Set(named)].map((name) => ({ name, matches: new RegExp(`^${name.replace(/<([a-z]+)>/g, (_, slot: string) => SLOT[slot] ?? '\\0')}$`) }))
 
 const idsOf = (game: Game) => [
   ...beats(game).map(({ id }) => id).filter((id) => !id.startsWith('battle/')), ...askedOf(game).map(({ id }) => id), ...worldOf(game).map(({ id }) => id),
-  ...DAY_MOODS.map((mood) => `tell/${mood}`), 'news/1', ...Object.keys(CHATS[game]).map((kind) => `chat/${kind}/1`),
+  ...DAY_MOODS.map((mood) => `tell/${mood}`), 'news/1', ...Object.keys(CHATS[game]).map((kind) => `chat/${kind}/1`), ...RECORD.map(({ id }) => `record/${id}`), 'fair/a-festival',
 ]
 
 it.each(GAMES)('names every piece of %s', (game) => {

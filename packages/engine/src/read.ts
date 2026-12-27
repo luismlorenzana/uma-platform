@@ -157,8 +157,8 @@ export interface Problem { piece: PieceId; at: string; says: string }
 const SPOTS = ['left', 'center', 'right', 'away']
 const EARNED = /^(?:tier\/(?:met|friend|trusted|dating|true-love)|perk\/(?:friend|trusted|dating|true-love)|ending|fact\/[a-z0-9]+(?:[._-][a-z0-9]+)*)$/
 /** Checks a scene someone wrote or built. An empty list means the player can reach the end of it. */
-/** A road anybody can borrow may name her other four. Lending it fills them in. */
-export const lentTokens = (piece: PieceId): readonly string[] => (isAnyone(piece.split('/')[1] ?? '') ? ALLIES : [])
+/** What a line leaves for somebody else to fill in. Lending a road names her other four, and a fight tells its storyteller who did it, and to whom. */
+export const lentTokens = (piece: PieceId): readonly string[] => (piece.startsWith('teller/') ? ['who', 'whom'] : isAnyone(piece.split('/')[1] ?? '') ? ALLIES : [])
 
 export function checkScene(piece: PieceId, scene: Scene, known?: { cast?: (id: CastId) => boolean; place?: (id: PlaceId) => boolean }): Problem[] {
   const found: Problem[] = []

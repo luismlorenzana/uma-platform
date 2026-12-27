@@ -46,9 +46,17 @@ export async function build({ game, standIn, authored, pictures }: Sources, prev
   return { standIn: await make('stand-in', standIn, previous.standIn), ...((authored.length || pictures) && { authored: await make('authored', authored, previous.authored, pictures) }) }
 }
 
+/** Every festival in the game's year, big and small, by its id: the same ids a `fair/<festival>` goes by. */
+export const festivalsOf = ({ standIn, authored }: Pick<Sources, 'standIn' | 'authored'>): string[] => {
+  const year = [...authored, ...standIn].find(({ id }) => id === CALENDAR_PIECE) as Piece<'calendar'> | undefined
+  return year?.data.festivals.map(({ id }) => id) ?? []
+}
+export const hasFair = ({ standIn, authored }: Pick<Sources, 'standIn' | 'authored'>, festival: string): boolean => [...authored, ...standIn].some(({ id }) => id === `fair/${festival}`)
+
 /** What's golden, what's authored and what isn't written, by kind and count. Never by its words. */
-export interface Counts { heroines: number; parties: number; foes: number; authored: number; pictures: number; golden: Missing[]; unnamed: number; sheets: { heroines: number; foes: number } }
+export interface Counts { heroines: number; parties: number; foes: number; authored: number; pictures: number; golden: Missing[]; unnamed: number; sheets: { heroines: number; foes: number }; /** Festivals, and how many have stalls and a dusk of their own. */ festivals: { have: number; of: number } }
 export function counts({ game, road, registers, standIn, authored, pictures, sheets: { heroines, foes } }: Sources): Counts {
+  const festivals = festivalsOf({ standIn, authored })
   const have = new Set(standIn.map(({ id }) => id)), places = MAPS[game].areas.flatMap((area) => [area.id, ...area.spots.map(({ id }) => id)])
-  return { heroines: registers.people.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, pictures: Object.keys(pictures?.index.files ?? {}).length, golden: missing(road), unnamed: places.filter((id) => !have.has(`place/${id}`)).length, sheets: { heroines, foes } }
+  return { heroines: registers.people.length, parties: registers.parties.length, foes: registers.foes.length, authored: authored.length, pictures: Object.keys(pictures?.index.files ?? {}).length, golden: missing(road), unnamed: places.filter((id) => !have.has(`place/${id}`)).length, sheets: { heroines, foes }, festivals: { have: festivals.filter((id) => hasFair({ standIn, authored }, id)).length, of: festivals.length } }
 }

@@ -49,6 +49,15 @@ const closes = (last: string): ChapterBeat[] => [
   quiet('true-ending', 'game', 5, 'After the ending, once everything is lit', ['ending'], LAST),
 ]
 
+/**
+ * What a game plays when one of its two sides of the record the three share lights (the canon's `pages/soul.md`, "The six sides"):
+ * `record/heart` from its bonds and `record/deed` from its battles. No Heroine's there, and nobody names the record.
+ */
+export const RECORD: readonly { id: 'heart' | 'deed'; does: string; words: [number, number] }[] = [
+  { id: 'heart', does: 'This game’s bonds have lit their side', words: [40, 220] },
+  { id: 'deed', does: 'This game’s battles have lit theirs', words: [40, 220] },
+]
+
 export const CHAPTERS: Readonly<Record<Game, readonly ChapterBeat[]>> = {
   farm: [
     ...opens,
