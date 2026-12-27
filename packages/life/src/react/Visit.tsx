@@ -9,7 +9,7 @@ import { Hand } from './plays/Hand.js'
 import { useMoments } from './sound.js'
 
 /** One visit: what you see, how you come to her, and what it gives. */
-export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** Uma Quest: the town you're walking to together. */ to?: string | undefined; onDone: () => void }) {
+export function Visit({ it, her, to, onDone, onLeave }: { it: Life; her: HeroineId; /** Uma Quest: the town you're walking to together. */ to?: string | undefined; onDone: () => void; onLeave: () => void }) {
   const { game, name, act, play, library, trouble, story } = it, state = it.state!, moment = useMoments()
   const sky = useMemo(() => skyOf(state, game), [state, game]), { refresh } = it, met = !!bondOf(state, her).tier
   useEffect(() => { if (met) refresh(her) }, [met, refresh, her])
@@ -115,7 +115,7 @@ export function Visit({ it, her, to, onDone }: { it: Life; her: HeroineId; /** U
           </div>
         </>
       )}
-      {!done && <button type="button" className="ul-back" onClick={onDone} aria-label={words.acts.leave}>‹</button>}
+      {!done && <button type="button" className="ul-back" onClick={onLeave} aria-label={words.acts.leave}>‹</button>}
       {trouble && !story?.run && <p className="ul-trouble" role="alert">{trouble}</p>}
     </section>
   )
