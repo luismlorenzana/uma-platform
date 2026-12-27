@@ -140,8 +140,7 @@ what needs my hands or my word.
 - **The story lane** works in `uma-story/books/` and `uma-story/golden/` through its own packets and gates, on the story
   machine. It pulls before and pushes after. A code machine pulls the story and never pushes it.
 - **Nothing private goes public.** No canon or story text, names, places, plot, art or captures go into a public repo's
-  commits, issues or pull requests (the roadmap's rule 4). uma-quest is private, but the same care keeps its packets
-  portable.
+  commits, issues or pull requests (the roadmap's rule 4). All three games' repos are public.
 
 ## What only the owner does
 
