@@ -37,7 +37,7 @@ async function checked(game: Game) {
   console.log(`  Festivals with stalls and a dusk of their own: ${c.festivals.have} of ${c.festivals.of}. Any other has the game's`)
   if (rest.includes('--fairs')) for (const id of festivalsOf(sources)) console.log(`    ${hasFair(sources, id) ? '✓' : '·'} fair/${id}`)
   if (c.pictures) console.log(`  ${c.pictures} approved pictures`)
-  if (c.unnamed) console.log(`  ${c.unnamed} places Life uses have no name yet, and read as their id`)
+  if (c.unnamed) console.log(`  ${c.unnamed} places on the game's map have no name yet, and read as their id`)
   const left = c.golden.filter(({ have, of }) => have < of)
   if (left.length) console.log(`  Golden pieces not written yet: ${left.map(({ kind, have, of }) => `${of - have} ${kind}`).join(' · ')}`)
   for (const { rule, piece, says } of problems) console.error(`  ✗ ${rule} · ${piece} · ${says}`)
