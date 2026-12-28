@@ -59,14 +59,15 @@ On the owner's word, 26 December: each milestone ends live on the games' product
 the milestone's last packet closes, the coordinating session checks the result, puts each game live on its production
 site and stops every game session. The owner plays the live games and says when the next milestone starts.
 
-**Current milestone: M2, the bond half,** from the owner's word on 26 December. Every game session takes only `slice:1`
-packets ([slice 1](#slice-1-the-bond-half)), and uma-platform's session takes the gate out ([#357](https://github.com/luismlorenzana/uma-platform/issues/357)) beside them. M1 stopped
-and went live on 26 December.
+**No milestone is current.** M2, the bond half, stopped and went live on 27 December in all three games, each with its
+API and its golden story pack (`live-2026-12-27-2` in the Farm, `live-2026-12-28-2` in Quest, `live-2026-12-28-2` in Cyberpunk).
+The game sessions take nothing new until the owner's word starts M3, the battle half. uma-platform's session can take
+[#381](https://github.com/luismlorenzana/uma-platform/issues/381) meanwhile, which belongs to no milestone. M1 stopped and went live on 26 December.
 
 | Milestone | Its packets | Live at the stop, for the owner to play |
 |---|---|---|
 | **M1 · The fight on the phone** | All closed | From the title to a won fight, in all three games |
-| **M2 · The bond half** · *current* | [Slice 1](#slice-1-the-bond-half) | A new game to her wedding and after, in all three games at once |
+| **M2 · The bond half** | All closed | A new game to her wedding and after, in all three games at once |
 | **M3 · The battle half** | [Slice 2](#slice-2-the-battle-half) | After the party chat, each game's battle half: the Farm's nights and its first city's op, Quest's first road and siege, Cyberpunk's Operations and a sortie |
 | **M4 · The story** | [Slice 3](#slice-3-the-story) | Each game from its first chapter to its ending and the true ending, on the golden campaign wherever the books have none |
 | **M5 · Launch** | [The books, party by party](#the-books-party-by-party), then [launch](#launch) | Parties 1 and 2 from the books, the first release's pictures, and each game launched |
