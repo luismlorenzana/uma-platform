@@ -187,7 +187,7 @@ describe('a book’s accepted text', () => {
   })
   it('never waits quietly for a reader, and is its own layer once it has one', async () => {
     const there = accepted('reader', {})
-    expect(() => read('farm', there)).toThrow("can't read this book's format yet")
+    expect(() => authoredPieces('farm', there, {})).toThrow("can't read this book's format yet")
     const pieces = authoredPieces('farm', there, { farm: (released) => released.map(({ id }): Piece => ({ id: `party/1/${id}`, kind: 'scene', source: 'authored', data: { title: 'T', place: 'here', cast: [], steps: [{ narrate: 'Accepted.' }] } })) })
     const sources = { ...read('farm', homes), authored: pieces }, { store } = shelf()
     expect(await check(sources, OWNERS)).toEqual([])
