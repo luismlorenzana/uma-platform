@@ -13,12 +13,13 @@ import { useCast, useLife } from './life.js'
 import { Turn } from './Turn.js'
 import type { DayPlace } from './Walk.js'
 import { Wheel } from './Wheel.js'
+import type { LifeOptions } from './index.js'
 
 /**
  * The game's main screen. It has no steps of its own to lose: it looks at the save and shows what comes next, so an app
  * closed halfway through a date opens on that date.
  */
-export default function Home({ Place }: { /** The game's own place to walk, while it's the day. */ Place?: DayPlace }) {
+export default function Home({ Place, yearChangedOn }: { Place?: DayPlace | undefined; yearChangedOn?: LifeOptions['yearChangedOn'] }) {
   // The tier's screen is the one that mustn't open on a spinner, so it's fetched while there's nothing to wait for.
   useEffect(() => { const idle = setTimeout(() => { void import('./Tier.js').catch(() => undefined) }, 1200); return () => clearTimeout(idle) }, [])
   const it = useLife(), { state, story, view, save, go, path, play, act } = it
@@ -54,7 +55,10 @@ export default function Home({ Place }: { /** The game's own place to walk, whil
   const turn = () => { setTurning(state.part === 'evening' ? 'day' : state.part === 'second' ? 'evening' : undefined); if (state.part === 'first') act({ type: 'life/turn' }) }
   if (turning) return <Turn it={it} to={turning} onHalf={() => act({ type: 'life/turn' })} onDone={() => setTurning(undefined)} />
 
-  if (path.startsWith('life/') && page === 'calendar') return it.game === 'quest' ? <Wheel it={it} /> : <Calendar it={it} />
+  if (path.startsWith('life/') && page === 'calendar') {
+    const changedOn = yearChangedOn?.(save)
+    return it.game === 'quest' ? <Wheel it={it} changedOn={changedOn} /> : <Calendar it={it} changedOn={changedOn} />
+  }
   if (path.startsWith('life/') && page === 'messages') return <Messages it={it} />
   if (path.startsWith('life/') && page === 'desk' && (matterOn(it) !== undefined || state.desk?.day === state.day)) return <Desk it={it} />
   if (path.startsWith('life/') && page === 'book') return <Book it={it} />
@@ -64,9 +68,8 @@ export default function Home({ Place }: { /** The game's own place to walk, whil
   if (mayFair(state, it.game) && ordinary !== state.day && !calling) return <FairAsk it={it} onStay={() => setOrdinary(state.day)} />
   return state.part === 'evening' ? <Evening it={it} onTurn={turn} /> : <Day it={it} onTurn={turn} onFair={mayFair(state, it.game) ? () => setOrdinary(0) : undefined} calling={calling} to={town} Place={Place} />
 }
-/** The same screen with a place of the game's own to walk. */
-export function homeWith(load: () => Promise<{ default: DayPlace }>) {
-  const Place = lazy(load)
-  return function HomeWithPlace() { return <Home Place={Place} /> }
+export function homeWith({ place, yearChangedOn }: LifeOptions) {
+  const Place = place && lazy(place)
+  return function GameHome() { return <Home Place={Place} yearChangedOn={yearChangedOn} /> }
 }
 export const together = (state: Parameters<typeof bondOf>[0], her: HeroineId) => hasTier(bondOf(state, her).tier, 'dating')

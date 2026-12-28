@@ -9,7 +9,7 @@ import { useMoments } from './sound.js'
 const SKIES: Record<Weather, string> = { fair: 'M12 7a5 5 0 1 0 0 10a5 5 0 0 0 0-10M12 1v3M12 20v3M1 12h3M20 12h3M4 4l2 2M18 18l2 2M20 4l-2 2M6 18l-2 2', heat: 'M12 5a7 7 0 1 0 0 14a7 7 0 0 0 0-14M12 0v2M12 22v2M0 12h2M22 12h2', rain: 'M6 13a4 4 0 0 1 1-8a6 6 0 0 1 11 2a3 3 0 0 1 0 6zM8 16l-2 5M13 16l-2 5M18 16l-2 5', wind: 'M2 9h13a3 3 0 1 0-3-3M2 14h17a3 3 0 1 1-3 3M2 19h8', snow: 'M12 2v20M3 7l18 10M21 7L3 17' }
 
 /** The week on the kitchen wall. Drop a face on a day to plan it: never a form. */
-export function Calendar({ it }: { it: Life }) {
+export function Calendar({ it, changedOn }: { it: Life; changedOn?: number | undefined }) {
   const { game, name, act, go, trouble, words } = it, state = it.state!, moment = useMoments(), sky = skyOf(state, game)
   const { weekdays, seasons } = calendarOf(game), ahead = TUNINGS[game].bookAhead
   const [held, setHeld] = useState<HeroineId>(), [over, setOver] = useState<number>(), [ghost, setGhost] = useState<{ x: number; y: number }>(), [whole, setWhole] = useState(false)
@@ -28,7 +28,7 @@ export function Calendar({ it }: { it: Life }) {
   return (
     <section className="ul-week" ref={box} data-whole={whole || undefined} {...drag}>
       <header><button type="button" className="ul-back" onClick={() => go('home')} aria-label="Back to the day">‹</button><h2>{game === 'cyberpunk' && 'Watch bill · '}{seasons[at.season]}{!whole && `, week ${Math.ceil(at.day / weekdays.length)}`}</h2>
-        <p><span>{calendarYearLabel(game, state.day)}</span><span>{inDays === 0 ? `${festival.name} is today` : `${festival.name} is ${inDays} day${inDays > 1 ? 's' : ''} off`}</span></p>
+        <p><span>{calendarYearLabel(game, state.day, changedOn)}</span><span>{inDays === 0 ? `${festival.name} is today` : `${festival.name} is ${inDays} day${inDays > 1 ? 's' : ''} off`}</span></p>
         <button type="button" className="ul-small" onClick={() => { moment('play-tick'); setWhole(!whole) }}>{whole ? 'This week' : 'The whole season'}</button></header>
       <div className="ul-notes">{days.map((day) => {
         const d = dateOf(game, day), booked = state.plans.find((p) => p.day === day), party = festivalOn(game, day, state.days), near = day - state.day, past = near < 0, may = near >= 0 && near <= ahead && !(near === 0 && state.evening)

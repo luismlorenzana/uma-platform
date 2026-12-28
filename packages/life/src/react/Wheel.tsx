@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useMemo, useState, type CSSProperties } from 'react'
-import { birthdayOf, bondOf, calendarOf, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
+import { birthdayOf, bondOf, calendarOf, calendarYearLabel, dateOf, DAYS_A_SEASON, eveningWith, festivalOn, hasTier, isOff, nextWith, skyOf, TUNINGS, weatherOn } from '../index.js'
 import { Face } from './bits.js'
 import { say, type Life } from './life.js'
 import { useMoments } from './sound.js'
@@ -9,7 +9,7 @@ const at = (r: number, a: number): string => `${(100 + r * Math.sin((a * Math.PI
 const RIM = Array.from({ length: DAYS_A_SEASON }, (_, i) => { const a = i * 12 - 5.7, b = a + 11.4; return `M${at(64, a)}L${at(94, a)}A94 94 0 0 1 ${at(94, b)}L${at(64, b)}A64 64 0 0 0 ${at(64, a)}Z` })
 
 /** The Crownwheel: turn it to a day, and promise that day to somebody. */
-export function Wheel({ it }: { it: Life }) {
+export function Wheel({ it, changedOn }: { it: Life; changedOn?: number | undefined }) {
   const { game, name, act, go, words, trouble } = it, state = it.state!, moment = useMoments(), sky = useMemo(() => skyOf(state, game), [state, game])
   const { seasons, weekdays, rest } = calendarOf(game), [day, setDay] = useState(state.day), d = dateOf(game, day), start = day - d.day + 1, away = day - state.day
   const turn = (by: number) => { const next = Math.max(state.day, day + by); if (next !== day) { moment('play-tick'); setDay(next) } }
@@ -42,7 +42,7 @@ export function Wheel({ it }: { it: Life }) {
       <button type="button" className="ul-turner" data-back onClick={() => turn(-1)} disabled={day === state.day} aria-label="A day back">‹</button><button type="button" className="ul-turner" onClick={() => turn(1)} aria-label="A day on">›</button>
 
       <div className="ul-leaf">
-        <h2>{away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : `In ${away} days`}<small>{seasons[d.season]} {d.day}{away < 3 && ` · ${words.weather[weatherOn(sky, day)]}`}</small></h2>
+        <h2>{away === 0 ? 'Today' : away === 1 ? 'Tomorrow' : `In ${away} days`}<small>{seasons[d.season]} {d.day} · {calendarYearLabel(game, day, changedOn)}{away < 3 && ` · ${words.weather[weatherOn(sky, day)]}`}</small></h2>
         <ul>{rows.map(([title, line, who]) => <li key={title}>{who ? <Face id={who} size={2.5} /> : <i className="ul-crown" />}<span><b>{title}</b>{line}</span></li>)}{!rows.length && <li><span>{d.weekday === rest ? 'Nobody works. Everybody’s somewhere.' : 'An ordinary day, which is to say that somebody’s got a plan.'}</span></li>}</ul>
         {free.length > 0 && <p>{free.map(name).join(', ')}: nothing to do all day</p>}
       </div>

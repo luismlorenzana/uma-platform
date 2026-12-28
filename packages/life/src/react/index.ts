@@ -1,3 +1,4 @@
+import type { Save } from '@luismlorenzana/uma-engine'
 import type { Extension } from '@luismlorenzana/uma-engine/react'
 import type { DayPlace } from './Walk.js'
 
@@ -16,12 +17,17 @@ export const lifeExtension: Extension = {
 }
 export default lifeExtension
 
-/**
- * Life, with the game's own place to walk as its day: `lifeWith({ place: () => import('./city/CityDay') })`. It takes the place of the
- * street, its people and its tram. The day's page, the ribbon, the corner and the ticket stay Life's, over it.
- */
-export function lifeWith({ place }: { place?: () => Promise<{ default: DayPlace }> } = {}): Extension {
-  return place ? { ...lifeExtension, screens: lifeExtension.screens!.map((screen) => ({ ...screen, load: async () => ({ default: (await import('./Home.js')).homeWith(place) }) })) } : lifeExtension
+export interface LifeOptions {
+  /** The game’s own place to walk during the day. */
+  place?: () => Promise<{ default: DayPlace }>
+  /** The day the year count changed, if the game has recorded one in the save. */
+  yearChangedOn?: (save: Readonly<Save>) => number | undefined
+}
+
+/** Use the game’s own day view, saved year-count change, or both. */
+export function lifeWith(options: LifeOptions = {}): Extension {
+  if (!options.place && !options.yearChangedOn) return lifeExtension
+  return { ...lifeExtension, screens: lifeExtension.screens!.map((screen) => ({ ...screen, load: async () => ({ default: (await import('./Home.js')).homeWith(options) }) })) }
 }
 export type { DayPerson, DayPlace, DayPlaceProps } from './Walk.js'
 export type { Life } from './life.js'
