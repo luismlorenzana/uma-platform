@@ -45,7 +45,7 @@ export default function Light() {
               <span>{SIDES.map((side) => `${WORLDS[game][side]}: ${howFar(record.sides[game][side]).toLowerCase()}`).join(' · ')}</span></li>
           ))}</ul>
           {from === 'device' && account && !account.signedIn && !account.later && <p style={{ margin: '.9em 0 0', opacity: 0.8 }}>Sign in, and what you do in the other two games shows here too.</p>}
-          {from === 'device' && (!account || account.signedIn || account.later) && <p style={{ margin: '.9em 0 0', opacity: 0.8 }}>This is what this device knows. The other two games join in {account?.later && !account.signedIn ? 'later' : 'once you’re online'}.</p>}
+          {from === 'device' && (!account || account.signedIn || account.later) && <p style={{ margin: '.9em 0 0', opacity: 0.8 }}>All three games sync {account?.later && !account.signedIn ? 'later' : 'once you’re online'}.</p>}
           {open && there && <button type="button" className="ue-button" data-main style={{ marginTop: '1em' }} onClick={() => { void session.play(TRUE_ENDING).then((played) => { if (played.ok) go('scene') }) }}>Follow it</button>}
         </div>
       </div>

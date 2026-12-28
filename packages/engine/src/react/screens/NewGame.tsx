@@ -23,7 +23,8 @@ export default function NewGame() {
     sound.play('ui/choose'); buzz('choose')
     // The scene is found first: a game that can't open one never replaces the one there is.
     const first = await openingOf(library, config.opening, her)
-    if (first) {
+    // A missing first day must not quietly skip to the next scene and replace a save.
+    if (first && (config.sample || !config.opening || first.scene === config.opening)) {
       session.begin({ name: good, pronouns })
       const reply = await session.play(first.scene, first.heroine)
       if (reply.ok) { session.remember('home'); go('scene'); return }
@@ -33,7 +34,7 @@ export default function NewGame() {
   }
   if (asking) return (
     <section className="ue-pick" aria-busy={busy || undefined}>
-      <header><button type="button" className="ue-button" onClick={() => setAsking(false)}>Back</button><h2>{config.words.askHeroine}</h2></header>
+      <header><button type="button" className="ue-button" onClick={() => setAsking(false)}>Back</button><h2>{config.words.askHeroine ?? 'Who would you like to meet first?'}</h2></header>
       {trouble && <p role="alert">{trouble}</p>}
       <div className="ue-cards">{choice.map((id, i) => <HeroineCard key={id} id={id} name={person(id)?.name ?? ''} work={workOf(person, id)} next={i > 0 && person(id)?.party !== person(choice[i - 1]!)?.party} onPick={() => { void begin(id) }} />)}</div>
     </section>
@@ -42,7 +43,7 @@ export default function NewGame() {
     <form className="ue-new" onSubmit={(e) => { e.preventDefault(); void begin() }}>
       <Picture slot={{ kind: 'splash', subject: 'title' }} className="ue-title-art" /><div className="ue-title-shade" aria-hidden />
       <div className="ue-form">
-        <label htmlFor="ue-name">{config.words.askName}</label>
+        <label htmlFor="ue-name">{config.words.askName ?? 'What should we call you?'}</label>
         <input id="ue-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_LIMIT * 2} autoComplete="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go" autoFocus aria-invalid={name !== '' && !good} />
         <div className="ue-segments" role="group" aria-label="Your pronouns">
           {PRONOUNS.map((p) => <button key={p} type="button" aria-pressed={pronouns === p} onClick={() => { sound.play('ui/move'); setPronouns(p) }}>{{ they: 'They / them', she: 'She / her', he: 'He / him' }[p]}</button>)}

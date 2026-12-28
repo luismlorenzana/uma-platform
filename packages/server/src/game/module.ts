@@ -52,6 +52,15 @@ export class GameApiModule {
       }
     }
 
+    // Confirm the player without loading or changing a save.
+    @UseGuards(AuthGuard)
+    @Controller('access')
+    class AccessController {
+      @Get()
+      @Header('Cache-Control', 'no-store')
+      access(@CurrentUid() uid: string) { return { game: settings.game, uid } }
+    }
+
     // Not /healthz: Cloud Run's front end keeps some paths that end in "z".
     @Controller('health')
     class HealthController {
@@ -64,10 +73,10 @@ export class GameApiModule {
     return {
       module: GameApiModule,
       imports: [
-        AuthModule.forRoot({ ...settings.auth, ...(parts.verifyIdToken && { verifyIdToken: parts.verifyIdToken }) }),
+        AuthModule.forRoot({ ...settings.auth, googleOnly: true, ...(parts.verifyIdToken && { verifyIdToken: parts.verifyIdToken }) }),
         PrivatePackModule.forRoot({ route: 'content', allow: RELEASED, source: parts.content ?? contentOf(settings.content) }),
       ],
-      controllers: [HealthController, SaveController],
+      controllers: [HealthController, AccessController, SaveController],
       providers: [{ provide: SAVES, useFactory: () => parts.saves ?? ('bucket' in settings.saves ? new BucketSaves(settings.saves.bucket, settings.saves.channel) : new FolderSaves(settings.saves.dir)) }],
     }
   }

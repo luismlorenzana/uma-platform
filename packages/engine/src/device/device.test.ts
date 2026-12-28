@@ -501,6 +501,12 @@ describe('content and cloud over the network', () => {
     const bytes = files.get(path)
     return bytes ? new Response(bytes as Uint8Array<ArrayBuffer>) : new Response('', { status: 404 })
   }) as typeof fetch
+  it('refuses a missing release before making a save when no development sample was supplied', async () => {
+    await expect(openContent('farm', apiFiles({ fetch: answer(new Map(), []) }).read, undefined)).rejects.toThrow('released opening')
+    const loaded = await openContent('farm', apiFiles({ fetch: answer(standIn.files, []) }).read, undefined)
+    expect(loaded.sample).toBe(false)
+    expect(loaded.pins.standIn.sha256).toBe(standIn.ref.sha256)
+  })
   it('uses the invented pack until a stand-in is published, and keeps files for offline', async () => {
     const log: string[] = []
     const kept = new Map<string, Response>()
