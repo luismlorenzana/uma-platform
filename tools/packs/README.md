@@ -19,6 +19,9 @@ From the repo root, with the canon and the story pulled (`node tools/canon-viewe
 | `… --fairs`, on a build | Lists the year's festivals by id, and which have stalls and a dusk of their own |
 | `pnpm art:coverage <game>` or `all` | What the first release shows in approved art, and what's still a stand-in, by kind of slot. `--list` adds each slot, by soul ID |
 
+`--out` accepts a folder outside Git or one ignored by its working tree, such as a game's `content/packs/`. The output
+check follows existing directory aliases and rejects tracked destinations before writing pack files.
+
 What's printed is counts and ids. **A finding can quote a word of the story, so keep it on this machine.**
 
 ## What's in a pack

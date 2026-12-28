@@ -5,12 +5,13 @@
 //   --pictures first|all                             with approved art from the library: Parties 1 and 2's, or everybody's. The owner's yes
 // pnpm art:coverage <game|all> [--list]              what the first release shows in approved art, and what's still a stand-in
 // What's printed is kinds and counts, never the story's words. A finding can quote a word: keep it on this machine.
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 import { GAMES, type Game } from '@luismlorenzana/uma-engine'
 import { writePack } from '@luismlorenzana/uma-engine/node'
 import { check } from './check.ts'
 import { build, counts, festivalsOf, hasFair, read, RELEASED } from './compile.ts'
 import { coverage, firstRelease } from './coverage.ts'
+import { checkPackFiles, packOutput } from './output.ts'
 import { makePictures, readShelf } from './pictures.ts'
 import { bucket, CHANNELS, library, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
 
@@ -50,9 +51,20 @@ const told = (game: Game, channel: Channel, done: Outcome[]) => { for (const { s
 const game = rest[0] as Game | 'all' | undefined
 if (command === 'build') {
   if (game !== 'all' && !GAMES.includes(game as Game)) stop(`Which game? ${GAMES.join(', ')} or all`)
-  for (const one of game === 'all' ? GAMES : [game as Game]) {
-    const { standIn, authored } = await checked(one), out = option('--out')
-    if (out) { const folder = join(resolve(out), ...(game === 'all' ? [one] : [])); await writePack(folder, standIn.files); if (authored) await writePack(folder, authored.files); console.log(`  Written to ${folder}`) }
+  const out = option('--out')
+  if (rest.includes('--out') && (!out || out.startsWith('--'))) stop('--out needs a folder')
+  const root = out && packOutput(out)
+  const destinations = (game === 'all' ? GAMES : [game as Game]).map((one) => ({
+    one, folder: root && packOutput(game === 'all' ? join(root, one) : root),
+  }))
+  for (const { one, folder } of destinations) {
+    const { standIn, authored } = await checked(one)
+    if (folder) {
+      checkPackFiles(folder, [...standIn.files.keys(), ...authored?.files.keys() ?? []])
+      await writePack(folder, standIn.files)
+      if (authored) await writePack(folder, authored.files)
+      console.log(`  Written to ${folder}`)
+    }
   }
 } else if (command === 'release') {
   const channel = rest[1] as Channel
