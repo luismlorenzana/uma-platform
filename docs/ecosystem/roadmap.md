@@ -62,7 +62,7 @@ site and stops every game session. The owner plays the live games and says when 
 **No milestone is current.** M2, the bond half, stopped and went live on 27 December in all three games, each with its
 API and its golden story pack (`live-2026-12-27-2` in the Farm, `live-2026-12-28-2` in Quest, `live-2026-12-28-2` in Cyberpunk).
 The game sessions take nothing new until the owner's word starts M3, the battle half. uma-platform's session can take
-[#381](https://github.com/luismlorenzana/uma-platform/issues/381) and the books' three readers ([#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384) and [#385](https://github.com/luismlorenzana/uma-platform/issues/385)) meanwhile, which belong to no milestone. M1 stopped and went live on 26 December.
+[#381](https://github.com/luismlorenzana/uma-platform/issues/381) and the books' three readers ([#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384) and [#385](https://github.com/luismlorenzana/uma-platform/issues/385)), and the player's pronoun out of uma-engine ([#398](https://github.com/luismlorenzana/uma-platform/issues/398)), meanwhile, which belong to no milestone. M1 stopped and went live on 26 December.
 
 | Milestone | Its packets | Live at the stop, for the owner to play |
 |---|---|---|
@@ -135,6 +135,7 @@ Until slice 3 it plays without Act I's chapters around it.
 |---|---|---|---|
 | **Where the battle goes** | [Farm #280](https://github.com/luismlorenzana/uma-farm/issues/280): the night, camp, and the road to the cities | [Quest #86](https://github.com/luismlorenzana/uma-quest/issues/86): the road, its towns, dungeons and the cracks in a castle | [Cyberpunk #225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225): Operations |
 | **The bigger mode** | [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281): a city's op on two fronts | [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87): the siege, the crowning and a castle's Law | [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226): ship combat |
+| **The player, never gendered** ([#398](https://github.com/luismlorenzana/uma-platform/issues/398) first) | [Farm #326](https://github.com/luismlorenzana/uma-farm/issues/326) | [Quest #131](https://github.com/luismlorenzana/uma-quest/issues/131) | [Cyberpunk #280](https://github.com/luismlorenzana/uma-cyberpunk/issues/280) |
 | **The last foes** | | | [Cyberpunk #251](https://github.com/luismlorenzana/uma-cyberpunk/issues/251) |
 | **The story lane's part** | [Farm #293](https://github.com/luismlorenzana/uma-farm/issues/293), [Farm #298](https://github.com/luismlorenzana/uma-farm/issues/298) | [Quest #102](https://github.com/luismlorenzana/uma-quest/issues/102) | [Cyberpunk #249](https://github.com/luismlorenzana/uma-cyberpunk/issues/249) |
 
