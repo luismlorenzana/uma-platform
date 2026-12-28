@@ -50,7 +50,7 @@
 
 | Thing | Its one home | Who changes it |
 |---|---|---|
-| **The cast, tiers, parties, relationships, enemy picks** | The [neutral roster feed](../platform-app/neutral-roster.md); mirrored at `uma-platform/content/authoring/neutral-roster/v2.json` | The owner |
+| **The cast, tiers, parties, relationships, enemy picks** | The [neutral roster feed](../platform-app/neutral-roster.md); mirrored at `uma-platform/content/authoring/neutral-roster/v2.json` | The owner decides. Names are the canon's (Uma Story Canon), and `pnpm roster:build` ([#400](https://github.com/luismlorenzana/uma-platform/issues/400)) carries them into the feed. The rest stays as it stood on 23 December |
 | **The shared story canon** | `uma-canon`, kept in `gs://uma-platform-content/canon/`; its tools in [docs/canon](../canon/README.md) | The Uma Story Canon session, on the owner's word |
 | **A game's story** | `uma-story/books/<game>/book/`, kept in `gs://uma-platform-content/uma-story/` | The story lane: ChatGPT writes, Uma Story Review accepts |
 | **A game's golden roads and campaign** | `uma-story/golden/<game>/` | The canon session; every Heroine and chapter without its own released story plays them |

@@ -47,7 +47,7 @@
       { "path": "uma-art-authoring/content/uma-farm/work", "what": "Shared studies, batches and reviews (each game has one)", "owner": "ChatGPT" }
     ] },
     { "group": "Platform's private content (never in git)", "rows": [
-      { "path": "uma-platform/content/authoring/neutral-roster/v2.json", "what": "The canon roster feed, mirrored by roster:pull", "owner": "The owner" },
+      { "path": "uma-platform/content/authoring/neutral-roster/v2.json", "what": "The canon roster feed, mirrored by roster:pull", "owner": "uma-platform" },
       { "path": "uma-platform/content/authoring/sprites", "what": "Uma sprite sources and approvals", "owner": "uma-platform" },
       { "path": "uma-platform/content/release", "what": "The local master data release", "owner": "uma-platform" }
     ] }
@@ -97,7 +97,7 @@
     { "name": "gs://uma-platform-content", "project": "uma-rpg", "what": "The Platform app's data and every published look, portrait and splash", "writer": "The app, and uma-art-authoring's publish" },
     { "name": "gs://uma-platform-content/canon/", "project": "uma-rpg", "what": "The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it", "writer": "node tools/canon-viewer/sync.mjs push" },
     { "name": "gs://uma-platform-content/uma-story/", "project": "uma-rpg", "what": "The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it", "writer": "node tools/story-viewer/sync.mjs push" },
-    { "name": "gs://uma-platform-content/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "The owner's roster tool" },
+    { "name": "gs://uma-platform-content/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "Nothing yet: pnpm roster:build (uma-platform #400), from the canon's names" },
     { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's content: art bindings and the old releases, until the new packs replace them", "writer": "The content packs (tools/packs)" },
     { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's content: art keys and the old releases, until the new packs replace them", "writer": "The content packs (tools/packs)" },
     { "name": "Cloud Run platform-api", "project": "uma-rpg", "what": "The Platform app's API, one instance at most. The games' APIs were deleted on 25 December; each new game's comes with its packets", "writer": "uma-platform's deploy workflow, on a merge to main" },

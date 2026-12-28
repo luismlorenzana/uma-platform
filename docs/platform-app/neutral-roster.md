@@ -11,6 +11,10 @@ The feed is the one roster every game, book and album reads. It holds canon name
 
 - **Refresh it** with `pnpm roster:pull`. Check the roster and placement revisions before starting a packet or refreshing an art index.
 - **Who reads it:** Character Art and Uma Story in this app, Story Authoring, Art Authoring and the games' packs. Readers pin the revision they took, so a new placement changes nothing live by itself.
-- **Who writes it:** the owner's private roster tool, which lives outside this repo. `node scripts/roster/neutral-roster.mjs <roster> <placement>` validates the two source files and prints the feed.
+- **Who writes it:** nothing yet. The owner decided on 28 December:
+  - the names are the canon's (`uma-canon/registers/heroines.json`), and `pnpm roster:build` ([#400](https://github.com/luismlorenzana/uma-platform/issues/400)) carries them into the feed;
+  - the placements, parties, game casts and relationships stay as they stood at roster revision 2, on 23 December.
+
+  `node scripts/roster/neutral-roster.mjs <roster> <placement>` validates a roster file and a placement file, and prints the feed.
 - **A book's copy:** `node scripts/roster/import-canon-book.mjs --game uma-farm` checks a game's forty parties in the feed
   and writes them beside its book (`--check` writes nothing).

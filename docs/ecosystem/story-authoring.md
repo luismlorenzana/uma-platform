@@ -5,7 +5,7 @@
 
 ## The short answer
 
-- **Write the owner's original Uma characters.** Create their stories within current canon and use the neutral roster feed for names and placements. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
+- **Write the owner's original Uma characters.** Create their stories within current canon and take names from the canon and placements from the neutral roster feed. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
 - **The story has one home:** `uma-story/` beside the repos (private, never in git) and its one cloud copy,
   `gs://uma-platform-content/uma-story/`. Any session on any machine gets it with `node tools/story-viewer/sync.mjs pull`
   and sends a change with `push` (from uma-platform). It replaces uma-story-authoring's `content/` and its tgz snapshots.
