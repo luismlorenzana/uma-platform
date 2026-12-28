@@ -80,7 +80,7 @@ const cast = recipeName ? {} : JSON.parse(readFileSync(resolve(look, 'cast.json'
 mkdirSync(out, { recursive: true })
 writeFileSync(resolve(out, path), glb)
 // The slice redraws textures at 64 texels with 24 colour steps (uma-stage's PIXEL_DEFAULTS).
-const pack: KitPack = parseKitPack({ formatVersion: 2, id: recipe.id, glb: { path, bytes: glb.byteLength, sha256 }, grid: 2, storey: 3.12, pixel: { texels: 64, levels: 24 }, pieces: manifest })
+const pack: KitPack = parseKitPack({ formatVersion: 2, id: recipe.packId, glb: { path, bytes: glb.byteLength, sha256 }, grid: 2, storey: 3.12, pixel: { texels: 64, levels: 24 }, pieces: manifest })
 const packJson = `${JSON.stringify(pack)}\n`, packSha = createHash('sha256').update(packJson).digest('hex'), packPath = `kit.${packSha.slice(0, 16)}.json`
 writeFileSync(resolve(out, packPath), packJson)
 writeFileSync(resolve(out, 'index.json'), `${JSON.stringify({ version: 1, kit: { path, bytes: glb.byteLength, sha256 }, kitPack: { path: packPath, bytes: Buffer.byteLength(packJson), sha256: packSha }, cast }, null, 2)}\n`)

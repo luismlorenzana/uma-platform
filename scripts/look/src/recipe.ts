@@ -6,9 +6,9 @@ export interface KitRecipe {
 }
 
 /** Only the two vetted CC0 sources. Piece names are single basenames, never paths. */
-export function parseKitRecipe(input: unknown): KitRecipe {
+export function parseKitRecipe(input: unknown): KitRecipe & { packId: string } {
   const spec = input as KitRecipe
-  if (!spec || spec.version !== 1 || typeof spec.id !== 'string' || !/^[a-z][a-z0-9-]{0,31}$/.test(spec.id) ||
+  if (!spec || spec.version !== 1 || typeof spec.id !== 'string' || spec.id.length > 32 || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(spec.id) ||
     !spec.pieces || typeof spec.pieces !== 'object' || Array.isArray(spec.pieces)) throw new Error('Expected a v1 Look kit recipe')
   const seen = new Set<string>()
   for (const [source, pieces] of Object.entries(spec.pieces)) {
@@ -19,5 +19,6 @@ export function parseKitRecipe(input: unknown): KitRecipe {
     }
   }
   if (!seen.size || seen.size > 4096) throw new Error('Expected 1–4096 pieces')
-  return spec
+  // Recipe filenames use a short name. Format v2 requires the full prefix.
+  return { ...spec, packId: spec.id.startsWith('kit-pack-') ? spec.id : 'kit-pack-' + spec.id }
 }
