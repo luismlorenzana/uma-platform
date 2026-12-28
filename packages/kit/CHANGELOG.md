@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-kit
 
+## 1.8.0
+
+### Minor Changes
+
+- 585e360: Check the verified Google account before opening a hosted game or a device save. Upgrade the API with GET /api/access first. Only a local check can use a sample. Share the name prompt and first choice across games.
+- 0ad28e9: Check the saved opening against the supplied pack and run three fresh saves in sequence.
+
 ## 1.7.4
 
 ### Patch Changes
