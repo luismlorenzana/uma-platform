@@ -77,3 +77,18 @@ it('uses the Frequency date cut so refusal never plays the private night or morn
   expect(find(authored, id('date/1/not-tonight'), 'scene')?.data.steps).toEqual([said])
   expect(checkPieces(authored, standIn)).toEqual([])
 })
+
+it('uses the registered pair and home and resolves the game chapter prerequisite', () => {
+  const cast = [heroine]
+  const page = { title: 'Erval', act: 4, cast, scenes: [{ id: 'scene', steps: [line] }] }
+  acceptInvented(homes, 'cyberpunk', {
+    'stories/frequency/first-1-boarding.json': { ...page, id: 'first-1-boarding', kind: 'boarding', after: ['p1-lieutenant', 'p2-lieutenant'] },
+    'stories/frequency/first-capital.json': { ...page, id: 'first-capital', kind: 'capital', system: 'first', after: ['first-1-boarding'] },
+    'stories/frequency/invented-true-ending.json': { ...page, id: 'invented-true-ending', kind: 'true-ending', after: ['lark'] },
+  })
+  const { authored, standIn } = read('cyberpunk', homes)
+  expect(find(authored, 'pair/1/boarding', 'chapter')?.data.after).toEqual(['party/1/lieutenant', 'party/2/lieutenant'])
+  expect(find(authored, 'home/first/capital', 'chapter')?.data.after).toEqual(['pair/1/boarding'])
+  expect(find(authored, 'story/true-ending', 'chapter')?.data.after).toEqual(['story/ending'])
+  expect(checkPieces(authored, standIn)).toEqual([])
+})

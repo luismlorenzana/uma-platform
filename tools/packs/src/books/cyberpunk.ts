@@ -153,8 +153,9 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
             const last = scene.steps.at(-1), invitationLine = scene.steps.at(-2)
             const stay = last && 'choice' in last ? last.options.find(({ id }) => id === 'a') : undefined
             const leave = last && 'choice' in last ? last.options.find(({ id }) => id === 'b') : undefined
-            if (!last || !('choice' in last) || !invitationLine || !('line' in invitationLine) ||
-                invitationLine.line.speaker !== who || !stay || stay.then.length < 3 || !leave?.then.length) {
+            const owns = (step: FrequencyStep | undefined): step is Extract<FrequencyStep, { line: object }> => !!step && 'line' in step && step.line.speaker === who
+            if (!last || !('choice' in last) || !owns(invitationLine) || !stay || stay.then.length < 3 ||
+                !leave || !owns(stay.then.at(-1)) || !owns(leave.then[0])) {
               throw new Error(`${file.path}: Cyberpunk date has no author-marked stay and leave branches`)
             }
             const date = sceneId.replace('/together', '')
@@ -169,6 +170,7 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
             ] satisfies { id: string; steps: FrequencyStep[] }[]
             const scenes = converted(page, bits.map(({ id, steps }) => ({ id, scene: { ...scene, steps }, battle: 'opening' })))
             const night = scenes.get(`${date}/night`)!
+            night.data.time = 'night'
             night.data.steps.push({ door: true })
             out.push({
               id: date, kind: 'date', source: 'authored',
