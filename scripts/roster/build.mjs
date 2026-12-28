@@ -1,13 +1,13 @@
-// A read-only preview. Only invented data belongs in examples or test logs.
+// Preview by default. Publishing requires explicit approval. Only invented data belongs in examples or test logs.
 import { deepStrictEqual } from 'node:assert'
 import { mkdir, readFile, realpath, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import { isDeepStrictEqual, parseArgs } from 'node:util'
 import { neutralRosterExport, validateRoster } from './neutral-roster.mjs'
-import { bucketURL, cloudClient, query } from '../storage/cloud.mjs'
+import { cloudClient } from '../storage/cloud.mjs'
+import { names, publish, snapshot } from './publish.mjs'
 
-const names = ['v2.json', 'editions-v2.json']
 const root = fileURLToPath(new URL('../../', import.meta.url))
 
 function profiles(rows, revision) {
@@ -45,9 +45,22 @@ export function preview([base, editions], canon) {
   return { feeds, changed, retagged }
 }
 
-async function dryRun() {
-  const { values } = parseArgs({ options: { out: { type: 'string' } } })
-  if (!values.out) throw new Error('Provide --out with a fresh directory outside all repositories.')
+async function build() {
+  const { values } = parseArgs({ options: { out: { type: 'string' }, publish: { type: 'boolean' } } })
+  if (!values.publish && !values.out) throw new Error('Provide --out or --publish.')
+  if (values.publish && values.out) throw new Error('Choose either --out or --publish.')
+  const cloud = cloudClient()
+  const originals = await snapshot(cloud)
+  const current = originals.map(entry => JSON.parse(entry.bytes))
+  const canon = JSON.parse(await readFile(join(process.env.UMA_CANON ?? join(root, '..', 'uma-canon'), 'registers', 'heroines.json'), 'utf8'))
+  const { feeds, changed, retagged } = preview(current, canon)
+  const report = { before: current[0].rosterRevision, after: feeds[0].rosterRevision,
+    placement: feeds[0].placementRevision, members: feeds[0].souls.length, renamed: changed.length, retagged }
+  if (values.publish) {
+    await publish(cloud, originals, feeds)
+    console.log(JSON.stringify(report))
+    return
+  }
   const parent = await realpath(dirname(resolve(values.out)))
   for (let at = parent; ; at = dirname(at)) {
     const git = await stat(join(at, '.git')).catch(err => { if (err.code !== 'ENOENT') throw err })
@@ -55,30 +68,20 @@ async function dryRun() {
     if (at === dirname(at)) break
   }
   const destination = resolve(values.out)
-  const cloud = cloudClient()
-  const readFeed = async name => {
-    const data = await cloud(query(bucketURL('uma-platform-content') + '/o/' + encodeURIComponent('neutral-roster/' + name),
-      { alt: 'media' }), { binary: true })
-    return JSON.parse(Buffer.from(data))
-  }
-  const current = await Promise.all(names.map(readFeed))
-  const canon = JSON.parse(await readFile(join(process.env.UMA_CANON ?? join(root, '..', 'uma-canon'), 'registers', 'heroines.json'), 'utf8'))
-  const { feeds, changed, retagged } = preview(current, canon)
   await mkdir(destination, { mode: 0o700 })
   for (const [i, feed] of feeds.entries()) {
     const file = join(destination, names[i])
     await writeFile(file, JSON.stringify(feed, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
     deepStrictEqual(JSON.parse(await readFile(file, 'utf8')), feed)
   }
-  console.log(JSON.stringify({ before: current[0].rosterRevision, after: feeds[0].rosterRevision,
-    placement: feeds[0].placementRevision, members: feeds[0].souls.length, renamed: changed.length, retagged }))
+  console.log(JSON.stringify(report))
   for (const id of changed) console.log(id)
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
-  dryRun().catch(error => {
+  build().catch(error => {
     // An exception can contain a whole row. Only the validated difference of opaque IDs is safe to show.
-    console.error(error.message?.startsWith('Expected the same 200 IDs.') ? error.message : 'Dry run stopped. Check the inputs, access and empty output location.')
+    console.error(error.message?.startsWith('Expected the same 200 IDs.') ? error.message : 'Roster build stopped. Check the feed revisions, archive and readback before retrying.')
     process.exitCode = 1
   })
 }
