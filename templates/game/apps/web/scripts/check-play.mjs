@@ -28,7 +28,7 @@ else {
   // Nobody's settings: a real build won't start without some, and this one never signs anybody in.
   Object.assign(process.env, { VITE_FIREBASE_API_KEY: 'check', VITE_FIREBASE_AUTH_DOMAIN: 'check.invalid', VITE_FIREBASE_PROJECT_ID: 'check', VITE_FIREBASE_APP_ID: 'check' })
   await build({ root: web, logLevel: 'warn', build: { outDir: dist, emptyOutDir: true } })
-  const played = await checkPlaythrough({ dist, record, packs, tell, only, notYet: NOT_YET, ...STEPS })
+  const played = await checkPlaythrough({ dist, record, packs, tell, only, startsAt: 'opening-1', notYet: NOT_YET, ...STEPS })
   console.log(sayPlayed(played).join('\n'))
   if (played.faults.length) process.exitCode = 1
 }

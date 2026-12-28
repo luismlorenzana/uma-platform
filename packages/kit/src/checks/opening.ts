@@ -12,8 +12,11 @@ export function expectedPack(folder: string) {
   return sha
 }
 
-export function verifyOpening(opening: Opening, expected: string) {
+export function verifyOpening(opening: Opening, expected: string, startsAt: 'first-day' | 'opening-1' = 'first-day') {
+  // The generated skeleton goes straight to part one. A game always starts on day one.
+  if (startsAt === 'opening-1' && opening.day !== undefined) throw new Error('Unexpected first day in a direct opening')
   for (const part of ['save', 'day', 'first', 'second'] as const) {
+    if (part === 'day' && startsAt === 'opening-1') continue
     if (opening[part] !== expected) throw new Error(`Pack mismatch at ${part}: the supplied opening was not played`)
   }
   return expected

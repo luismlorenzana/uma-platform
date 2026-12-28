@@ -36,6 +36,8 @@ export interface PlayPage extends GamePage {
 export type Fight = (page: PlayPage, how: 'well' | 'badly') => Promise<'won' | 'lost'>
 
 export interface PlayOptions {
+  /** Only the empty game template starts directly on part one. */
+  startsAt?: 'first-day' | 'opening-1'
   /** The built game: `apps/web/dist`. */
   dist: string
   /** A folder of packs, as `content/packs` is. Without one the game plays its invented scene. */
@@ -138,7 +140,7 @@ const FIND = ['.ul-turn', '.ue-earned', '.ul-tier', '.ul-done', '.ul-door', '.ul
 /** The way on through Life's days, the first of these that's there: whatever is open is finished before the day goes on. */
 const ONWARD = ['.ul-turn', '.ue-earned', '.ul-tier', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-evening .ul-main', '.ul-ticket', '.ul-main', '.ul-visit button:not(.ul-back)', '.ul-booths button', '.ue-root button:not(.ul-back, .ue-menu-button, .ul-quiet)']
 
-export async function checkPlaythrough({ dist, packs, fight, toFight, more, notYet = {}, only, record, tell, chrome, threeD }: PlayOptions): Promise<Played> {
+export async function checkPlaythrough({ dist, packs, startsAt, fight, toFight, more, notYet = {}, only, record, tell, chrome, threeD }: PlayOptions): Promise<Played> {
   const expected = packs ? expectedPack(packs) : undefined
   let verifiedPack: string | undefined
   const game = await openGame({ dist, packs, chrome, threeD }), { page: raw } = game, began = new Date()
@@ -200,7 +202,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     thinking = true
     if (expected && !verifiedPack) {
       const save = await uncounted(() => lastSave(raw))
-      verifiedPack = verifyOpening(save.opening, expected)
+      verifiedPack = verifyOpening(save.opening, expected, startsAt)
     }
     const end = await fight(page, how).finally(() => { thinking = false })
     if (end !== (how === 'well' ? 'won' : 'lost')) faults.push(how === 'well' ? 'the first fight was lost, played well' : 'the first fight can’t be lost: it was won, played badly')

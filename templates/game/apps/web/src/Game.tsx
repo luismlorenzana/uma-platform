@@ -15,5 +15,5 @@ const sample = import('@luismlorenzana/uma-engine/sample').then(({ samplePack })
 const record = () => import('./sides')
 
 export default function Game({ registerSW }: Pick<GameShellProps, 'registerSW'>) {
-  return <GameShell game={GAME} opening="story/first-day/scene" words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} record={record} {...(registerSW && { registerSW })} />
+  return <GameShell game={GAME} words={WORDS} extensions={EXTENSIONS} firebase={FIREBASE} sample={use(sample)} record={record} {...(registerSW && { registerSW })} />
 }
