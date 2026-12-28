@@ -326,6 +326,17 @@ async function fillBody(el, path) {
   try { src = await text(path) } catch (e) { el.innerHTML = `<p class="empty">Couldn't open it: ${esc(e.message)}</p>`; return }
   el.className = `book-${game ?? 'none'}`
   el.dataset.raw = src
+  if (path.startsWith('reports/') && path.endsWith('.html')) {
+    const frame = document.createElement('iframe')
+    frame.title = path
+    frame.setAttribute('sandbox', '')
+    frame.referrerPolicy = 'no-referrer'
+    // Keep report markup out of the signed-in viewer. No scripts, forms or external resources.
+    frame.srcdoc = `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; style-src 'unsafe-inline'; img-src data:">${src}`
+    frame.style.cssText = 'width:100%;height:75vh;border:0;background:white'
+    el.replaceChildren(frame)
+    return
+  }
   if (path.endsWith('.md')) { el.innerHTML = render(src).html; fixLinks(el, path); return }
   if (path.endsWith('.road') || path.endsWith('.lines')) { el.innerHTML = road(src); return }
   if (path.endsWith('.json')) {
@@ -348,7 +359,14 @@ function nav(route) {
       link(`#/books/${b.game}/heroines`, 'Heroines', b.heroines.length), link(`#/golden/${b.game}`, 'Golden story', b.golden))
     for (const [name, n] of folders(`books/${b.game}/book`)) parts.push(link(`#/dir/books/${b.game}/book/${name}`, name, n, 'sub '))
   }
-  if (folders('').some(([n]) => n === 'reports')) parts.push('<div class="group">Reports</div>', ...filesIn('reports').map((f) => link(`#/file/${f.p}`, f.t ?? f.p, undefined)))
+  const shared = folders('').filter(([name]) => ['kit', 'packets', 'reports'].includes(name))
+  if (shared.length) {
+    parts.push('<div class="group">Story lane</div>')
+    for (const [name, count] of shared) parts.push(link(`#/dir/${name}`, name, count))
+    for (const file of filesIn('reports')) parts.push(link(`#/file/${file.p}`, file.t ?? file.p))
+  }
+  if (byPath.has('CLAUDE.md')) parts.push(link('#/file/CLAUDE.md', 'CLAUDE.md'))
+
   $('#nav').innerHTML = parts.join('')
 }
 
