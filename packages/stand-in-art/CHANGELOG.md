@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-stand-in-art
 
+## 4.0.0
+
+### Major Changes
+
+- Keep just the player name in new and existing saves. Remove the profile choice, always use they in player text and accept older saves on device and cloud.
+
 ## 3.0.0
 
 ### Major Changes

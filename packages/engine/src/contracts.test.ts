@@ -8,7 +8,7 @@ declare module './index.js' {
   interface GameEvents { 'chore/done': { minutes: number } }
 }
 
-const they = { name: 'Rook', pronouns: 'they' } as const
+const they = { name: 'Rook' } as const
 
 describe('ids', () => {
   it('takes stable ids and paths, and nothing that could leave a folder', () => {
@@ -27,16 +27,15 @@ describe('ids', () => {
 })
 
 describe('the player', () => {
-  it('keeps a plain name and one of three pronouns', () => {
+  it('keeps only a plain name', () => {
     expect(playerName('  Rook   Vale ')).toBe('Rook Vale')
     expect(['', '   ', 'x'.repeat(25), 'a\u200bb', '{name}', 4].map(playerName)).toEqual([null, null, null, null, null, null])
-    expect(parsePlayer({ name: 'Rook', pronouns: 'xe' })).toBeNull()
     expect(parsePlayer(they)).toEqual(they)
   })
   it('fills tokens, starts sentences and agrees with the verb', () => {
     const line = '{They|walk|walks} in. {name} shakes {their} coat, and {her} looks at {them}.'
     expect(fill(line, they, { her: 'Mara' })).toBe('They walk in. Rook shakes their coat, and Mara looks at them.')
-    expect(fill(line, { name: 'Rook', pronouns: 'he' }, { her: 'Mara' })).toBe('He walks in. Rook shakes his coat, and Mara looks at him.')
+    expect(fill('{Theirs}. {They} did it {themself}.', they)).toBe('Theirs. They did it themself.')
     expect(fill('{place} in {season}', they)).toBe('here in the season')
   })
   it('names the tokens nobody can fill', () => {

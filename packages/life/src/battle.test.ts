@@ -29,7 +29,7 @@ let at = 0
 const send = (save: Save, command: Command) => rules.send(save, command, ++at)
 const does = (save: Save, command: LifeCommand) => send(save, command)
 const fight = (save: Save, move: 'hit' | 'finish' = 'hit', party = [her]) => send(save, { type: 'rpg/fight', party, move } as Command)
-const begin = () => does(rules.begin({ owner: 'me', player: { name: 'Rook', pronouns: 'they' }, packs: { standIn: ref }, id: 'save-0001', seed: 7, at: 0 }), { type: 'life/cast', cast })
+const begin = () => does(rules.begin({ owner: 'me', player: { name: 'Rook' }, packs: { standIn: ref }, id: 'save-0001', seed: 7, at: 0 }), { type: 'life/cast', cast })
 /** A save with her at a tier and a bar, as time together would have left her. */
 function known(tier: Tier, bar: number): Save {
   const save = begin(), state = save.state.life as { bonds: object }

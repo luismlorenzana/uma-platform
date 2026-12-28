@@ -1,11 +1,5 @@
 // The tokens a road may use. They're the engine's (contracts.md), plus the four she gathers with, which the
 // compiler turns into names. Written here so the reading page needs nothing built.
-export const PRONOUNS = {
-  they: { they: 'they', them: 'them', their: 'their', theirs: 'theirs', themself: 'themself' },
-  she: { they: 'she', them: 'her', their: 'her', theirs: 'hers', themself: 'herself' },
-  he: { they: 'he', them: 'him', their: 'his', theirs: 'his', themself: 'himself' },
-} as const
-export type Pronouns = keyof typeof PRONOUNS
 
 export const ALLIES = ['ally1', 'ally2', 'ally3', 'ally4'] as const
 export type Ally = (typeof ALLIES)[number]

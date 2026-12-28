@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-stage
 
+## 1.0.0
+
+### Patch Changes
+
+- Updated dependencies
+  - @luismlorenzana/uma-kit@2.0.0
+
 ## 0.13.0
 
 ### Minor Changes

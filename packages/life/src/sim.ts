@@ -26,7 +26,7 @@ export interface Told { game: Game; style: Style; days: number; tierDay: Partial
 
 export function simulate(game: Game, style: Style, seed: number, days = 120, cast = madeCast(), who?: HeroineId): { told: Told; save: Save; state: LifeState } {
   const rules = createRules(game, [story, life, fights]), roll = randomFrom(`${game}${style}${seed}`)
-  let save = rules.begin({ owner: 'sim', player: { name: 'Sim', pronouns: 'they' }, packs: { standIn: REF }, id: `sim-${seed}-0000`, seed, at: 0 })
+  let save = rules.begin({ owner: 'sim', player: { name: 'Sim' }, packs: { standIn: REF }, id: `sim-${seed}-0000`, seed, at: 0 })
   const send = (command: Command) => { save = rules.send(save, command, 0) }
   const state = () => save.state.life as LifeState
   const scene = (heroine: HeroineId, name: string, earned: string[] = [], answers: Record<string, string> = {}) => {
