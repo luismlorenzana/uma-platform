@@ -62,7 +62,7 @@ site and stops every game session. The owner plays the live games and says when 
 **No milestone is current.** M2, the bond half, stopped and went live on 27 December in all three games, each with its
 API and its golden story pack (`live-2026-12-27-2` in the Farm, `live-2026-12-28-2` in Quest, `live-2026-12-28-2` in Cyberpunk).
 The game sessions take nothing new until the owner's word starts M3, the battle half. uma-platform's session can take
-[#381](https://github.com/luismlorenzana/uma-platform/issues/381) meanwhile, which belongs to no milestone. M1 stopped and went live on 26 December.
+[#381](https://github.com/luismlorenzana/uma-platform/issues/381) and the books' three readers ([#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384) and [#385](https://github.com/luismlorenzana/uma-platform/issues/385)) meanwhile, which belong to no milestone. M1 stopped and went live on 26 December.
 
 | Milestone | Its packets | Live at the stop, for the owner to play |
 |---|---|---|
@@ -146,12 +146,15 @@ campaign where it doesn't. The story lane's part is the record's two scenes ([#3
 
 ## The books, party by party
 
-- **Piece by piece, with no packet.** The pack plays a Heroine's accepted text in place of her golden stand-in as soon as
-  it's released, and a chapter's the same way ([the packs](../../tools/packs/README.md)). Every stop plays whatever the
-  story lane has accepted by then.
+- **First, the pack reads each book.** Each book has its own format, and the pack can't read any of them yet: the Farm's
+  ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)), Quest's ([#384](https://github.com/luismlorenzana/uma-platform/issues/384)) and Cyberpunk's ([#385](https://github.com/luismlorenzana/uma-platform/issues/385)). They belong to no milestone, so uma-platform's session
+  takes them whenever it can. Then Uma Story Review accepts that book's receipts.
+- **Then piece by piece, with no packet.** From there on, the pack plays a Heroine's accepted text in place of her golden
+  stand-in as soon as it's released, and a chapter's the same way ([the packs](../../tools/packs/README.md)). Every stop
+  plays whatever the story lane has accepted and released by then.
 - **Party by party, with a packet.** Once the story lane accepts a party whole and slice 3 is in, the party's packet
   checks it in the game and fixes what the book asks for that the game doesn't have: [Farm #310](https://github.com/luismlorenzana/uma-farm/issues/310) and [Farm #311](https://github.com/luismlorenzana/uma-farm/issues/311), [Quest #111](https://github.com/luismlorenzana/uma-quest/issues/111) and [Quest #112](https://github.com/luismlorenzana/uma-quest/issues/112),
-  [Cyberpunk #264](https://github.com/luismlorenzana/uma-cyberpunk/issues/264) and [Cyberpunk #265](https://github.com/luismlorenzana/uma-cyberpunk/issues/265). Party 2's packet carries the chapters the pair shares.
+  [Cyberpunk #264](https://github.com/luismlorenzana/uma-cyberpunk/issues/264) and [Cyberpunk #265](https://github.com/luismlorenzana/uma-cyberpunk/issues/265). Party 2's packet carries the chapters the pair shares, and the ones everybody shares, up to the true ending.
 - **Later parties** get the same packets as their books are written, after launch.
 
 ### The story lane, beside every slice
