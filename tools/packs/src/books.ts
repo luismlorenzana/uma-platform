@@ -7,6 +7,7 @@ import type { Chapter, Game, Piece, Scene } from '@luismlorenzana/uma-engine'
 import type { Registers } from '@uma-platform/stand-in-story/tools'
 import { readJson, type Homes } from './homes.ts'
 import { farm } from './books/farm.ts'
+import { cyberpunk } from './books/cyberpunk.ts'
 
 export interface Released { id: string; path: string; text: string }
 interface Receipt { status: string; pieces: { id: string; path: string; sha256: string }[] }
@@ -42,12 +43,27 @@ export interface BookContext {
 
 export interface Unread { kind: string; count: number }
 export type BookReader = (released: readonly Released[], context: BookContext) => Piece[]
-export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm }
+export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm, cyberpunk }
+
+const frequencyFile = /^(?:cyberpunk\/book\/)?stories\/frequency\/[^/]+\.json$/
+
+/** Refuse earlier editions from the receipt metadata before opening any referenced text. */
+function checkFrequencyReceipts(homes: Homes) {
+  const slices = join(homes.story, 'books/cyberpunk/book/kit/slices')
+  if (!existsSync(slices)) return
+  for (const name of readdirSync(slices).filter((file) => file.endsWith('.json'))) {
+    const receipt = readJson<Receipt>(join(slices, name))
+    if (receipt.status === 'accepted' && receipt.pieces.some(({ path }) => !frequencyFile.test(path))) {
+      throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
+    }
+  }
+}
 
 export function authoredPieces(
   game: Game, homes: Homes, readers = BOOK_READERS,
   options: { pieces?: readonly Piece[]; registers?: Registers; unread?: Unread[] } = {},
 ): Piece[] {
+  if (game === 'cyberpunk') checkFrequencyReceipts(homes)
   const released = releasedText(game, homes), read = readers[game]
   if (!released.length) return []
   // Never dropped quietly: accepted text that doesn't reach the game is a bug, and this is where it's found.
