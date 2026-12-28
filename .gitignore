@@ -20,6 +20,7 @@ __pycache__/
 # ORIGINAL-GAME CONTENT — never commit (docs/architecture.md §2.2)
 /content
 /content/
+/tools/*/content/
 **/.cache/
 
 # claude local-only settings
