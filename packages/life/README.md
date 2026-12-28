@@ -126,6 +126,8 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
 Use `calendarYearLabel(game, day, changedOn)` to show the pack's year count. Omit `changedOn` until the game has recorded
 the day the condition in `years.afterWhen` is met. An older pack without a year count displays plain years starting at one.
 The labels and the change of count use the save's existing 120-day year.
+For Life's date planners, supply `lifeWith({ yearChangedOn: (save) => … })` with that saved day. The circular planner labels
+the selected day, and the rectangular planner labels the current day.
 
 | Piece | For |
 |---|---|

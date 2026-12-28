@@ -11,7 +11,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension, lifeWith, type DayPlaceProps } from '../src/react/index.js'
-import { calendarOf, DAY_MOODS, life, STALLS } from '../src/index.js'
+import { calendarOf, DAY_MOODS, life, STALLS, type LifeState } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces } from './pack.js'
 
@@ -223,6 +223,20 @@ it('takes Uma Quest down the road with company, on the story’s own tells, news
   expect(document.body.textContent).toContain('A nice quiet walk')
   await read()
   expect(shown('.ul-done')).toContain('She’s the one with the sword')
+  vi.unstubAllGlobals()
+})
+
+it('labels the selected day on both sides of a saved year-count boundary', { timeout: 30_000 }, async () => {
+  const planner = lifeWith({ yearChangedOn: ({ state }) => (state.life as LifeState & { eraDay: number }).eraDay })
+  await start('quest', 'bryn', forAnyone({
+    'calendar/year': ['calendar', { ...calendarOf('quest'), years: { before: 'Velnik', after: 'Dorel' } }],
+  }), { ...planner, module: { ...life, start: (world) => ({ ...life.start(world), day: 60, eraDay: 61 }) } })
+  await tap(/^Menu$/); await tap(/^Crownwheel$/)
+  expect(shown('.ul-leaf h2 small')).toContain('Velnik · 1')
+  await tap(/^A day on$/)
+  expect(shown('.ul-leaf h2 small')).toContain('Dorel · 1')
+  await tap(/^A day back$/)
+  expect(shown('.ul-leaf h2 small')).toContain('Velnik · 1')
   vi.unstubAllGlobals()
 })
 
