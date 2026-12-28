@@ -193,6 +193,7 @@ Run in `uma-platform`.
 
 | Command | What it does |
 |---|---|
+| `pnpm roster:build --out <directory>` | Previews both feeds outside the repositories without changing the bucket |
 | `pnpm roster:pull` | Mirrors the canon roster and the albums' groups for Story and Art Authoring |
 | `node scripts/roster/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
 | `pnpm release:publish --channel candidate` | Publishes master data for a read-back; then latest |

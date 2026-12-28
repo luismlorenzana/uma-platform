@@ -11,7 +11,7 @@ The feed is the one roster every game, book and album reads. It holds canon name
 
 - **Refresh it** with `pnpm roster:pull`. Check the roster and placement revisions before starting a packet or refreshing an art index.
 - **Who reads it:** Character Art and Uma Story in this app, Story Authoring, Art Authoring and the games' packs. Readers pin the revision they took, so a new placement changes nothing live by itself.
-- **Who writes it:** nothing yet. The owner decided on 28 December:
+- **Who writes it:** the cloud feed still has no publisher. Preview changes first with `pnpm roster:build --out <fresh-directory>` outside every repository. The preview reads both live files and the local canon, verifies the matching 200 IDs and preserves all placement and edition data. Keep the preview and its change list local. The command has no cloud writes. The owner decided on 28 December:
   - the names are the canon's (`uma-canon/registers/heroines.json`), and `pnpm roster:build` ([#400](https://github.com/luismlorenzana/uma-platform/issues/400)) carries them into the feed;
   - the placements, parties, game casts and relationships stay as they stood at roster revision 2, on 23 December.
 
