@@ -46,6 +46,12 @@ export function Tile({ app }: { app: SubApp }) {
   )
 }
 
+const games = [
+  { name: 'Uma Farm', url: 'https://uma-farm.web.app/' },
+  { name: 'Uma Quest', url: 'https://uma-quest.web.app/' },
+  { name: 'Uma Cyberpunk', url: 'https://uma-cyberpunk.web.app/' },
+] as const
+
 export function Home({ apps = SUB_APPS }: { apps?: readonly SubApp[] }) {
   const auth = useAuth()
   const master = useMaster()
@@ -77,6 +83,19 @@ export function Home({ apps = SUB_APPS }: { apps?: readonly SubApp[] }) {
             <h1 className="font-display text-3xl font-bold tracking-tight">Uma Platform</h1>
             <span className="text-sm text-ink-soft">Master data · <b className="font-semibold text-ink">{masterWords(master)}</b></span>
           </header>
+          <nav aria-label="Games" className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {games.map(({ name, url }) => (
+              <a
+                key={url}
+                href={url}
+                referrerPolicy="no-referrer"
+                className="flex min-h-12 items-center justify-between gap-3 rounded-lg bg-panel px-4 py-3 font-display font-bold text-ink shadow-1 transition hover:shadow-2 focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                {name}
+                <span aria-hidden="true" className="text-accent">↗</span>
+              </a>
+            ))}
+          </nav>
           {apps.length > 0 ? (
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {apps.map((app) => <Tile key={app.id} app={app} />)}
