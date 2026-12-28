@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.0.0
+
+### Major Changes
+
+- Keep just the player name in new and existing saves. Remove the profile choice, always use they in player text and accept older saves on device and cloud.
+
 ## 4.2.0
 
 ### Minor Changes

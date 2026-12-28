@@ -152,9 +152,8 @@ where you put them. A fourth takes the first one's place.
 
 `*word*` leans on a word. A new game goes from `opening-1` straight into `opening-2`, with no menu before the first fight.
 
-**Tokens:** `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player; `{her}` for
-the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` picks the verb
-that agrees. A check refuses a line with a token nobody can fill.
+**Tokens:** The player has a name only. They always use they/them. `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player; `{her}` for
+the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` always uses the first verb. Older saves keep their name and progress when the profile is rewritten. A check refuses a line with a token nobody can fill.
 
 ## Art
 

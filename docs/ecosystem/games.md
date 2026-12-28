@@ -65,9 +65,8 @@ sample has different choices. That difference came from how the app started. The
 2. **One account.** `packages/server/src/game/module.ts` uses the same guard on access, saves and content. Verify the
    Google provider and verified address against the existing server-only allowlist. A missing allowlist admits nobody.
    Never send the address in a release, in a denial, or to a public page. Firebase's sign-in is separate from the
-   in-game name and pronouns.
-3. **Title, profile, opening.** Show New game, Settings and Continue when there's a save. Use the engine's name,
-   pronouns and first companion picker. Choices come from the released roster. The first scene and fights follow each
+   in-game name.
+3. **Title, profile, opening.** Show New game, Settings and Continue when there's a save. Use the engine's name and first companion picker. Choices come from the released roster. The first scene and fights follow each
    game's own pack and rules. `packages/engine/src/device/files.ts` requires a valid release in the hosted build.
    If it can't open, show Retry before a new save is made. Keep old saves intact and never upload a guest trial
    automatically. Local development and the phone check build alone may play an invented opening.

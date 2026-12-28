@@ -143,7 +143,7 @@ export function useGame(): RunningGame & { save: Save | undefined; send: (comman
 }
 export const useArt = (slot: ArtSlot) => useGame().art.resolve(slot)
 /** The player and their words, for {@link import('../player.js').fill}. */
-export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You', pronouns: 'they' }
+export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You' }
 
 type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings; keep: () => Promise<boolean> }
 

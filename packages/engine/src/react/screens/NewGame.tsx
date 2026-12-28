@@ -1,14 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
-import { NAME_LIMIT, playerName, PRONOUNS, type Pronouns } from '../../player.js'
+import { NAME_LIMIT, playerName } from '../../player.js'
 import { useGame } from '../context.js'
 import { Picture } from '../picture.js'
 import { openingOf, workOf } from '../road.js'
 
-/** A name, and how people speak of you. Then the first scene, with nothing in between. */
+/** A name, then the first companion when there is a choice. */
 export default function NewGame() {
   const { config, library, session, go, back, sound, buzz, person } = useGame()
   const [name, setName] = useState('')
-  const [pronouns, setPronouns] = useState<Pronouns>('they')
   const [trouble, setTrouble] = useState('')
   const [busy, setBusy] = useState(false), [asking, setAsking] = useState(false)
   // Anybody whose story's released can be the first. With only one, there's nothing to ask.
@@ -25,7 +24,7 @@ export default function NewGame() {
     const first = await openingOf(library, config.opening, her)
     // A missing first day must not quietly skip to the next scene and replace a save.
     if (first && (config.sample || !config.opening || first.scene === config.opening)) {
-      session.begin({ name: good, pronouns })
+      session.begin({ name: good })
       const reply = await session.play(first.scene, first.heroine)
       if (reply.ok) { session.remember('home'); go('scene'); return }
     }
@@ -45,9 +44,6 @@ export default function NewGame() {
       <div className="ue-form">
         <label htmlFor="ue-name">{config.words.askName ?? 'What should we call you?'}</label>
         <input id="ue-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={NAME_LIMIT * 2} autoComplete="off" autoCapitalize="words" spellCheck={false} enterKeyHint="go" autoFocus aria-invalid={name !== '' && !good} />
-        <div className="ue-segments" role="group" aria-label="Your pronouns">
-          {PRONOUNS.map((p) => <button key={p} type="button" aria-pressed={pronouns === p} onClick={() => { sound.play('ui/move'); setPronouns(p) }}>{{ they: 'They / them', she: 'She / her', he: 'He / him' }[p]}</button>)}
-        </div>
         <div className="ue-row"><button type="button" className="ue-button" onClick={() => back()}>Back</button><button className="ue-button" data-main disabled={!good || busy}>That’s me</button></div>
         {trouble && <p role="alert">{trouble}</p>}
       </div>

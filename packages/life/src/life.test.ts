@@ -8,7 +8,7 @@ import { madeCast, simulate } from './sim.js'
 
 const cast = madeCast(40)
 const REF = { release: 'test', sha256: 'a'.repeat(64) }
-const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook', pronouns: 'they' }, at: 0, seq: 1, random: () => () => 0.5, read: () => undefined, bond: (her) => viewOf(her, STRANGER) })
+const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook' }, at: 0, seq: 1, random: () => () => 0.5, read: () => undefined, bond: (her) => viewOf(her, STRANGER) })
 const bond = (over: Partial<Bond> = {}): Bond => ({ ...STRANGER, tier: 'met', steps: 1, ...over })
 const at = (over: Partial<LifeState> = {}, game: Game = 'farm'): LifeState => ({ ...life.start(world(game)), cast, ...over })
 const go = (state: LifeState, command: LifeCommand, game: Game = 'farm') => life.apply(state, command, world(game)).state
@@ -19,7 +19,7 @@ const DATING = bond({ tier: 'dating', steps: 6 })
 /** A real save, so scenes and Life talk the way they do in a game. */
 function game(which: Game, bonds: Record<string, Bond>, people = cast) {
   const rules = createRules(which, [story, life])
-  let save: Save = rules.begin({ owner: 'test', player: { name: 'Rook', pronouns: 'they' }, packs: { standIn: REF }, id: 'test-save-1', seed: 7, at: 0 })
+  let save: Save = rules.begin({ owner: 'test', player: { name: 'Rook' }, packs: { standIn: REF }, id: 'test-save-1', seed: 7, at: 0 })
   save = { ...save, state: { ...save.state, life: { ...(save.state.life as LifeState), cast: people, bonds } } }
   save = { ...save, checkpoint: { seq: 0, state: save.state } }
   const send = (command: object) => { save = rules.send(save, command as Command, 0) }
