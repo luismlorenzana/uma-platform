@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 2.0.4
+
+### Patch Changes
+
+- The games' version list, with this release's uma-life.
+
 ## 2.0.3
 
 ### Patch Changes
