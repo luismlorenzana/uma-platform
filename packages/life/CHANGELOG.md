@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 4.2.0
+
+### Minor Changes
+
+- Let games supply the saved year-count change day to both date planners. The circular planner displays the year of the selected day.
+
 ## 4.1.0
 
 ### Minor Changes

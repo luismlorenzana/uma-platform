@@ -1,6 +1,6 @@
 {
   "name": "@luismlorenzana/uma-engine",
-  "version": "2.0.3",
+  "version": "2.0.4",
   "description": "The engine the three Uma games are built on: contracts, content packs, scenes, saves and the art resolver. Private; personal use only.",
   "license": "UNLICENSED",
   "type": "module",
