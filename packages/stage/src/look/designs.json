@@ -1,0 +1,489 @@
+{
+  "square": {
+    "version": 1,
+    "title": "Town square, day",
+    "light": {
+      "key": {
+        "colour": "#ffe6c4",
+        "intensity": 4.6,
+        "from": [-26, 30, -4],
+        "to": [0, 0, -2],
+        "box": 32
+      },
+      "hemi": {
+        "sky": "#9fb8f0",
+        "ground": "#34403a",
+        "intensity": 1.05
+      },
+      "fog": {
+        "colour": "#b8c8d0",
+        "density": 0.0045
+      },
+      "sky": ["#5f88c4", "#a9c4e0", "#dfe6da"],
+      "exposure": 1,
+      "post": {},
+      "rim": {
+        "strength": 0.75,
+        "dir": [-0.62, 0.78],
+        "colour": "#ffd9a0"
+      }
+    },
+    "cameras": {
+      "front": {
+        "label": "Front",
+        "target": [0, 1.4, -2.5],
+        "elevation": 27,
+        "azimuth": 0,
+        "distance": 38,
+        "fov": 24
+      },
+      "tactics": {
+        "label": "Three-quarter",
+        "target": [0, 1, -2],
+        "elevation": 40,
+        "azimuth": 45,
+        "distance": 50,
+        "fov": 20
+      },
+      "high": {
+        "label": "High",
+        "target": [0, 2.4, -5.5],
+        "elevation": 36,
+        "azimuth": 0,
+        "distance": 49,
+        "fov": 22
+      }
+    },
+    "template": "outdoors",
+    "tiles": [
+      ["Floor_UnevenBrick", -7, -5, 8, 6, 0.02],
+      ["Floor_UnevenBrick", -1, 7, 2, 7, 0.02],
+      ["Floor_UnevenBrick", -5, -7, 6, 1, 0.02]
+    ],
+    "houses": [
+      {
+        "x": 0,
+        "z": -12.5,
+        "w": 8,
+        "d": 8,
+        "storeys": 2,
+        "ground": "UnevenBrick",
+        "upper": "UnevenBrick",
+        "chimney": true
+      },
+      {
+        "x": -11.5,
+        "z": -8,
+        "w": 6,
+        "d": 6,
+        "storeys": 2,
+        "ground": "UnevenBrick",
+        "upper": "Plaster",
+        "chimney": true
+      },
+      {
+        "x": 11.5,
+        "z": -6,
+        "w": 6,
+        "d": 8,
+        "storeys": 2,
+        "ground": "Plaster",
+        "upper": "Plaster"
+      },
+      {
+        "x": -12,
+        "z": 4,
+        "w": 4,
+        "d": 6,
+        "storeys": 1,
+        "ground": "Plaster",
+        "upper": "Plaster",
+        "turn": 1.5707963267948966
+      },
+      {
+        "x": 12.5,
+        "z": 6,
+        "w": 4,
+        "d": 4,
+        "storeys": 1,
+        "ground": "UnevenBrick",
+        "upper": "Plaster",
+        "turn": -1.5707963267948966
+      },
+      {
+        "x": -6,
+        "z": 14.5,
+        "w": 6,
+        "d": 4,
+        "storeys": 1,
+        "ground": "Plaster",
+        "upper": "Plaster",
+        "turn": 3.141592653589793
+      },
+      {
+        "x": 7,
+        "z": 15,
+        "w": 4,
+        "d": 4,
+        "storeys": 1,
+        "ground": "UnevenBrick",
+        "upper": "Plaster",
+        "turn": 3.141592653589793
+      }
+    ],
+    "pieces": [
+      ["CommonTree_1", -23, -16, 0.4, 1],
+      ["Pine_1", 21, -17, 1.2, 1.1],
+      ["Pine_2", 26, -10, 0.2, 1],
+      ["CommonTree_3", 22, 6, 2.1, 0.9],
+      ["CommonTree_2", -24, 0, 1, 1],
+      ["Pine_3", -8, -24, 0.5, 1.2],
+      ["Pine_1", 8, -25, 2.2, 1.15],
+      ["CommonTree_4", -20, 14, 0.9, 0.9],
+      ["Bush_Common_Flowers", -8.3, 6.6, 0, 0.7],
+      ["Bush_Common_Flowers", 8.4, 6.4, 1.4, 0.7],
+      ["Bush_Common_Flowers", -8.6, -1.5, 2, 0.65],
+      ["Bush_Common_Flowers", 8.7, 1.5, 0.6, 0.65],
+      ["Flower_3_Group", -2.6, 6.6, 0, 0.55],
+      ["Flower_4_Group", 2.8, 6.6, 0, 0.55],
+      ["Flower_3_Group", -5.4, -8.6, 0, 0.6],
+      ["Flower_4_Group", 5.2, -8.6, 0, 0.6],
+      ["Flower_4_Group", -8.4, 3, 1, 0.55],
+      ["Flower_3_Group", 8.5, -3.4, 2, 0.55],
+      ["Grass_Common_Tall", -9.5, 8.5, 0, 0.7],
+      ["Grass_Common_Tall", 9.6, 9.5, 0, 0.7],
+      ["Rock_Medium_1", 16, 11, 0.6, 0.45],
+      ["Bush_Common_Flowers", 9.5, -10.5, 0.3, 0.7],
+      ["Bush_Common_Flowers", -6.2, -10.4, 0.3, 0.6]
+    ],
+    "grove": {
+      "count": 26,
+      "x": -34,
+      "z": -22,
+      "stride": 2.7
+    },
+    "market": true,
+    "stalls": [
+      [-4.6, -2.2]
+    ],
+    "props": [
+      ["Prop_Wagon", 5.6, 0, 1.4, -0.5, 0.8],
+      ["Prop_Crate", -6.9, 0, -3.4, 0.3, 0.5],
+      ["Prop_Crate", -6.3, 0, -4, 0.3, 0.38],
+      ["Prop_Crate", 6.8, 0, -4.2, 0.3, 0.45],
+      ["Prop_Crate", -2.4, 0, -3.6, 0.3, 0.32]
+    ],
+    "bunting": [
+      [
+        [-7, 5.4, -7.6],
+        [7, 5.4, -7.6]
+      ],
+      [
+        [-7, 4.4, 5.6],
+        [7, 4.4, 5.6]
+      ]
+    ],
+    "banners": [
+      [-0.05, 5.95, -8.02, "#8e1f2a", "#e3b440"],
+      [2.05, 5.95, -8.02, "#8e1f2a", "#e3b440"],
+      [-3.95, 5.6, -8.12, "#1f3f8e", "#e3e0d0"],
+      [3.95, 5.6, -8.12, "#1f3f8e", "#e3e0d0"]
+    ],
+    "braziers": [
+      [-1.1, -7.5],
+      [3.1, -7.5]
+    ],
+    "shafts": [
+      [-14, 9, -21],
+      [-3, 10, -23],
+      [9, 9, -22],
+      [17, 8, -19]
+    ],
+    "clearings": [
+      [-8.2, -6.2, 8.2, 6.2],
+      [-2.2, 0, 2.2, 20],
+      [-6.4, -17, 6.4, -7.4]
+    ],
+    "petals": 220
+  },
+  "tavern": {
+    "version": 1,
+    "title": "Tavern, night",
+    "light": {
+      "key": {
+        "colour": "#9db4ff",
+        "intensity": 1.5,
+        "from": [-9, 15, -22],
+        "to": [0, 0, -1],
+        "box": 12
+      },
+      "hemi": {
+        "sky": "#2e3e6e",
+        "ground": "#24160c",
+        "intensity": 0.7
+      },
+      "fog": {
+        "colour": "#120e0c",
+        "density": 0.011
+      },
+      "sky": ["#04050a"],
+      "exposure": 1.5,
+      "post": {
+        "bloomStrength": 0.85,
+        "bloomThreshold": 0.64,
+        "bloomRadius": 0.6,
+        "vignette": 0.32,
+        "saturation": 1.12,
+        "contrast": 1.22,
+        "split": 0.18,
+        "aperture": 0.0011
+      },
+      "rim": {
+        "strength": 0.95,
+        "dir": [0.15, 0.98],
+        "colour": "#ffc480"
+      }
+    },
+    "cameras": {
+      "front": {
+        "label": "Front",
+        "target": [0, 1.1, 0.3],
+        "elevation": 33,
+        "azimuth": 0,
+        "distance": 23,
+        "fov": 26
+      },
+      "tactics": {
+        "label": "Three-quarter",
+        "target": [0.4, 1, -0.2],
+        "elevation": 42,
+        "azimuth": 38,
+        "distance": 25,
+        "fov": 25
+      },
+      "high": {
+        "label": "High",
+        "target": [0, 1.4, -1.2],
+        "elevation": 50,
+        "azimuth": 0,
+        "distance": 28,
+        "fov": 24
+      }
+    },
+    "template": "room",
+    "tiles": [
+      ["Floor_WoodDark", -6, -4, 7, 5, 0]
+    ],
+    "walls": [
+      {
+        "rows": [
+          ["Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Window_Wide_Round", "Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Window_Wide_Round", "Wall_UnevenBrick_Straight"],
+          ["Wall_Plaster_WoodGrid", "Wall_Plaster_Window_Wide_Round", "Wall_Plaster_WoodGrid", "Wall_Plaster_Straight", "Wall_Plaster_WoodGrid", "Wall_Plaster_Window_Wide_Round", "Wall_Plaster_WoodGrid"]
+        ],
+        "start": [-6, 0, -5],
+        "step": [2, 0, 0],
+        "turn": 0,
+        "facing": [0, 0, 1]
+      },
+      {
+        "rows": [
+          ["Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Window_Wide_Round", "Wall_UnevenBrick_Door_Round", "Wall_UnevenBrick_Window_Wide_Round", "Wall_UnevenBrick_Straight"],
+          ["Wall_Plaster_WoodGrid", "Wall_Plaster_Straight", "Wall_Plaster_WoodGrid", "Wall_Plaster_Straight", "Wall_Plaster_WoodGrid"]
+        ],
+        "start": [-7, 0, -4],
+        "step": [0, 0, 2],
+        "turn": 1.5707963267948966,
+        "facing": [1, 0, 0]
+      },
+      {
+        "rows": [
+          ["Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Straight", "Wall_UnevenBrick_Straight"],
+          ["Wall_Plaster_WoodGrid", "Wall_Plaster_Window_Wide_Round", "Wall_Plaster_WoodGrid", "Wall_Plaster_Window_Wide_Round", "Wall_Plaster_WoodGrid"]
+        ],
+        "start": [7, 0, 4],
+        "step": [0, 0, -2],
+        "turn": -1.5707963267948966,
+        "facing": [-1, 0, 0]
+      }
+    ],
+    "props": [
+      ["Prop_Crate", -6, 0, -3.9, 0.2, 0.55],
+      ["Prop_Crate", -5.95, 0.5775, -3.85, 0.9, 0.42]
+    ],
+    "tables": [
+      [-4.1, 1.4],
+      [-0.9, -1.4],
+      [1.7, 1.8]
+    ],
+    "lights": [
+      [-3.9, 3.5, -0.6, 15],
+      [0.3, 3.8, 0.9, 15],
+      [3.4, 3.5, -1.3, 15],
+      [-1.2, 3.3, 3.6, 12]
+    ],
+    "windows": [
+      [-4, 1.7],
+      [4, 1.7],
+      [-4, 4.8],
+      [4, 4.8]
+    ],
+    "dust": 170
+  },
+  "path": {
+    "version": 1,
+    "title": "Forest path, day",
+    "light": {
+      "key": {
+        "colour": "#ffe6c4",
+        "intensity": 4.6,
+        "from": [-18, 25, -18],
+        "to": [0, 0, -2],
+        "box": 32
+      },
+      "hemi": {
+        "sky": "#9fb8f0",
+        "ground": "#34403a",
+        "intensity": 1.05
+      },
+      "fog": {
+        "colour": "#b8c8d0",
+        "density": 0.017
+      },
+      "sky": ["#5f88c4", "#a9c4e0", "#dfe6da"],
+      "exposure": 1,
+      "post": {
+        "saturation": 1.08,
+        "contrast": 1.1
+      },
+      "rim": {
+        "strength": 0.75,
+        "dir": [-0.62, 0.78],
+        "colour": "#ffd9a0"
+      }
+    },
+    "cameras": {
+      "front": {
+        "label": "Front",
+        "target": [0, 1, -3],
+        "elevation": 21,
+        "azimuth": 0,
+        "distance": 29,
+        "fov": 29
+      },
+      "tactics": {
+        "label": "Three-quarter",
+        "target": [0, 1, -2],
+        "elevation": 40,
+        "azimuth": 45,
+        "distance": 39,
+        "fov": 20
+      },
+      "high": {
+        "label": "High",
+        "target": [0, 1, -1],
+        "elevation": 36,
+        "azimuth": 0,
+        "distance": 38,
+        "fov": 22
+      }
+    },
+    "template": "outdoors",
+    "tiles": [
+      ["Floor_UnevenBrick", -3, 8, 2, 3, 0.02],
+      ["Floor_UnevenBrick", -1, 2, 2, 3, 0.02],
+      ["Floor_UnevenBrick", 1, -4, 2, 3, 0.02],
+      ["Floor_UnevenBrick", 1, -10, 2, 3, 0.02],
+      ["Floor_UnevenBrick", -1, -16, 2, 3, 0.02],
+      ["Floor_UnevenBrick", -3, -22, 2, 3, 0.02]
+    ],
+    "houses": [],
+    "pieces": [
+      ["Pine_1", -6, 9, 0, 1],
+      ["CommonTree_1", -11, 13, 0, 1.2],
+      ["Bush_Common_Flowers", -5, 11, 0.4, 0.68],
+      ["Grass_Common_Tall", -4.8, 8, 1, 0.8],
+      ["Rock_Medium_1", -7, 14, 0, 0.32],
+      ["Pine_2", 2, 9, 0, 1],
+      ["CommonTree_1", 7, 13, 0, 1.2],
+      ["Bush_Common_Flowers", 1, 11, 0.4, 0.68],
+      ["Grass_Common_Tall", 0.8, 8, 1, 0.8],
+      ["Rock_Medium_1", 3, 14, 0, 0.32],
+      ["Pine_2", -5.2, 3, 0.72, 1.13],
+      ["CommonTree_2", -10.2, 7, 0.55, 1.2],
+      ["Bush_Common_Flowers", -4.2, 5, 0.4, 0.68],
+      ["Grass_Common_Tall", -4, 2, 1, 0.8],
+      ["Rock_Medium_1", -6.2, 8, 0.45, 0.32],
+      ["Pine_3", 5.2, 3, 0.72, 1.13],
+      ["CommonTree_2", 10.2, 7, 0.55, 1.2],
+      ["Bush_Common_Flowers", 4.2, 5, 0.4, 0.68],
+      ["Grass_Common_Tall", 4, 2, 1, 0.8],
+      ["Rock_Medium_1", 6.2, 8, 0.45, 0.32],
+      ["Pine_3", -2, -3, 1.44, 1.26],
+      ["CommonTree_3", -7, 1, 1.1, 1.2],
+      ["Bush_Common_Flowers", -1, -1, 0.4, 0.68],
+      ["Grass_Common_Tall", -0.8, -4, 1, 0.8],
+      ["Rock_Medium_1", -3, 2, 0.9, 0.32],
+      ["Pine_4", 6, -3, 1.44, 1.26],
+      ["CommonTree_3", 11, 1, 1.1, 1.2],
+      ["Bush_Common_Flowers", 5, -1, 0.4, 0.68],
+      ["Grass_Common_Tall", 4.8, -4, 1, 0.8],
+      ["Rock_Medium_1", 7, 2, 0.9, 0.32],
+      ["Pine_4", -3.2, -9, 2.16, 1],
+      ["CommonTree_4", -8.2, -5, 1.6500000000000001, 1.2],
+      ["Bush_Common_Flowers", -2.2, -7, 0.4, 0.68],
+      ["Grass_Common_Tall", -2, -10, 1, 0.8],
+      ["Rock_Medium_1", -4.2, -4, 1.35, 0.32],
+      ["Pine_5", 7.2, -9, 2.16, 1],
+      ["CommonTree_4", 12.2, -5, 1.6500000000000001, 1.2],
+      ["Bush_Common_Flowers", 6.2, -7, 0.4, 0.68],
+      ["Grass_Common_Tall", 6, -10, 1, 0.8],
+      ["Rock_Medium_1", 8.2, -4, 1.35, 0.32],
+      ["Pine_5", -4, -15, 2.88, 1.13],
+      ["CommonTree_1", -9, -11, 2.2, 1.2],
+      ["Bush_Common_Flowers", -3, -13, 0.4, 0.68],
+      ["Grass_Common_Tall", -2.8, -16, 1, 0.8],
+      ["Rock_Medium_1", -5, -10, 1.8, 0.32],
+      ["Pine_1", 4, -15, 2.88, 1.13],
+      ["CommonTree_1", 9, -11, 2.2, 1.2],
+      ["Bush_Common_Flowers", 3, -13, 0.4, 0.68],
+      ["Grass_Common_Tall", 2.8, -16, 1, 0.8],
+      ["Rock_Medium_1", 5, -10, 1.8, 0.32],
+      ["Pine_1", -7.2, -21, 3.5999999999999996, 1.26],
+      ["CommonTree_2", -12.2, -17, 2.75, 1.2],
+      ["Bush_Common_Flowers", -6.2, -19, 0.4, 0.68],
+      ["Grass_Common_Tall", -6, -22, 1, 0.8],
+      ["Rock_Medium_1", -8.2, -16, 2.25, 0.32],
+      ["Pine_2", 3.2, -21, 3.5999999999999996, 1.26],
+      ["CommonTree_2", 8.2, -17, 2.75, 1.2],
+      ["Bush_Common_Flowers", 2.2, -19, 0.4, 0.68],
+      ["Grass_Common_Tall", 2, -22, 1, 0.8],
+      ["Rock_Medium_1", 4.2, -16, 2.25, 0.32]
+    ],
+    "grove": {
+      "count": 26,
+      "x": -34,
+      "z": -22,
+      "stride": 2.7
+    },
+    "market": false,
+    "stalls": [],
+    "props": [],
+    "bunting": [],
+    "banners": [],
+    "braziers": [],
+    "shafts": [
+      [-9, 10, -16],
+      [4, 9, -17],
+      [8, 10, -12]
+    ],
+    "clearings": [
+      [-4.2, 6.8, 0.20000000000000018, 13.2],
+      [-2.2, 0.7999999999999998, 2.2, 7.2],
+      [-0.19999999999999996, -5.2, 4.2, 1.2],
+      [-0.19999999999999996, -11.2, 4.2, -4.8],
+      [-2.2, -17.2, 2.2, -10.8],
+      [-4.2, -23.2, 0.20000000000000018, -16.8]
+    ],
+    "petals": 100
+  }
+}

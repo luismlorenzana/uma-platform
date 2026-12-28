@@ -5,7 +5,7 @@
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import type { SpriteSet } from '@luismlorenzana/uma-data'
 import { measure, type LookMeasures } from '../../../../scripts/look/src/measure.js'
-import { LOOK_SCENES, LookStage, parsePackIndex, RIM, TIERS, type CameraName, type LookAssets, type LookSceneId, type TierName } from '../../src/look/index.js'
+import { FrameRecorder, LOOK_SCENES, LookStage, parsePackIndex, RIM, TIERS, type CameraName, type LookAssets, type LookSceneId, type TierName } from '../../src/look/index.js'
 
 declare const __REPO__: string
 const fsUrl = (path: string) => '/@fs' + path.split('/').map((s) => encodeURIComponent(s)).join('/')
@@ -44,7 +44,8 @@ const assets: LookAssets = {
 const stage = new LookStage({ canvas, assets, spritePixels: params.get('sprites') === 'pixel' ? 48 : null })
 const controls = new OrbitControls(stage.camera, canvas)
 controls.enabled = false
-const sceneId: LookSceneId = params.get('scene') === 'tavern' ? 'tavern' : 'square'
+const choice = params.get('scene')
+const sceneId = (choice && Object.hasOwn(LOOK_SCENES, choice) ? choice : 'square') as LookSceneId
 const firstCamera = (['front', 'tactics', 'high'] as CameraName[]).find((c) => c === params.get('camera')) ?? 'front'
 const firstTier = (Object.keys(TIERS) as TierName[]).find((t) => t === params.get('tier')) ?? 'high'
 let dialogue = false
@@ -152,6 +153,110 @@ function showMeasures(m: LookMeasures): void {
     table.insertAdjacentHTML('beforeend', `<tr><td>${name}</td><td class="${verdict}">${v}</td><td>${r.length ? `${lo}–${hi}` : '—'}</td></tr>`)
   }
 }
+// Only numbers and settings stay in the browser. No frames, cast, paths or reference files.
+// Use the last 30 seconds as a desktop spot check. Sustained phone results come from the app's tier run.
+const recent: number[] = []
+function frameSample() {
+  const recorder = new FrameRecorder()
+  let first = recent.length, elapsed = 0
+  while (first && elapsed < 30000) elapsed += recent[--first]!
+  for (const ms of recent.slice(first)) recorder.push(ms)
+  return recorder.summary()
+}
+const presetKey = 'look-presets-v1:' + sceneId
+interface SavedLook {
+  when: string
+  tier: TierName
+  camera: CameraName
+  values: ReturnType<typeof settings>
+  measures: LookMeasures
+  outside: string[]
+  compared: number
+  bytes: number
+  gpuMB: number
+  frames: ReturnType<typeof frameSample>
+}
+function settings() {
+  return {
+    key: stage.key.intensity, sky: stage.hemi.intensity, exposure: stage.renderer.toneMappingExposure,
+    rim: RIM.strength.value, view: { ...stage.view }, post: { ...stage.look }, life: { ...stage.life }, pixel: { ...stage.pixel },
+  }
+}
+function savedLooks(): SavedLook[] {
+  try {
+    const list = JSON.parse(localStorage.getItem(presetKey) ?? '[]') as SavedLook[]
+    return Array.isArray(list) ? list.filter(p => p?.values && p.measures && Array.isArray(p.outside)) : []
+  } catch { return [] }
+}
+function presets() {
+  section('Saved looks')
+  const status = document.createElement('p'), list = document.createElement('div')
+  status.role = 'status'
+  function show() {
+    list.replaceChildren()
+    for (const preset of savedLooks()) {
+      const summary = document.createElement('p')
+      const note = preset.outside.length ? 'Outside range: ' + preset.outside.join(', ') : 'Within measured ranges'
+      summary.textContent = [preset.when, preset.tier, preset.camera, preset.compared ? note : 'No reference ranges loaded'].join(' · ')
+      const budget = document.createElement('p')
+      const mb = preset.bytes / 2 ** 20, timing = preset.frames
+      const rate = timing?.seconds ? timing.fps + ' fps · ' + Math.round(timing.sustained30 * 100) + '% at 30 fps' : 'Waiting for a full second'
+      budget.textContent = [mb.toFixed(2) + ' MiB loaded', preset.gpuMB + ' MB estimated GPU', rate].join(' · ')
+      if (mb > 15 || preset.gpuMB > 400 || (timing?.seconds && timing.sustained30 < 0.95)) budget.className = 'above'
+      const restore = document.createElement('button')
+      restore.textContent = 'Apply preset'
+      restore.onclick = () => {
+        const v = preset.values
+        recent.length = 0
+        controls.enabled = false
+        stage.presetCamera = true
+        stage.useTier(preset.tier)
+        stage.useCamera(preset.camera)
+        Object.assign(stage.look, v.post)
+        Object.assign(stage.view, v.view)
+        Object.assign(stage.life, v.life)
+        Object.assign(stage.pixel, v.pixel)
+        stage.key.intensity = v.key
+        stage.hemi.intensity = v.sky
+        stage.renderer.toneMappingExposure = v.exposure
+        RIM.strength.value = v.rim
+        stage.placeCamera()
+        panel.replaceChildren()
+        buildPanel()
+        referencePanel()
+        apply()
+        showMeasures(preset.measures)
+      }
+      list.append(summary, budget, restore)
+    }
+  }
+  button('Save preset and measures', () => {
+    if (controls.enabled) { status.textContent = 'Switch off free orbit to save a repeatable view.'; return }
+    try {
+      const measures = measureFrame(), stats = stage.stats()
+      showMeasures(measures)
+      const outside: string[] = []
+      let compared = 0
+      for (const [label, get, key] of ROWS) {
+        const value = get(measures), ranges = refRanges[key]
+        if (!Number.isFinite(value)) throw new Error('Frame measurement unavailable')
+        if (!ranges?.length) continue
+        compared++
+        if (value < Math.min(...ranges) || value > Math.max(...ranges)) outside.push(label)
+      }
+      const next: SavedLook = {
+        when: new Date().toISOString(), tier: stage.tier, camera: stage.cameraName, values: settings(),
+        measures, outside, compared, frames: frameSample(), bytes: stats.loadedBytes ?? stats.kitBytes, gpuMB: stats.gpu.totalMB,
+      }
+      localStorage.setItem(presetKey, JSON.stringify([next, ...savedLooks()].slice(0, 20)))
+      status.textContent = 'Saved on this device. The latest 20 looks for this scene are kept.'
+      show()
+    } catch { status.textContent = 'Could not save. Check the frame and browser storage.' }
+  })
+  panel.append(status, list)
+  show()
+}
+
 function referencePanel(): void {
   section('Against the references')
   button('Show a reference', () => {
@@ -167,6 +272,7 @@ function referencePanel(): void {
   stats.id = 'stats'
   button('Stage numbers', () => { const s = stage.stats(); stats.textContent = `calls ${s.calls}, triangles ${s.triangles}\nGPU about ${s.gpu.totalMB} MB (${s.gpu.textures} textures)\nkit ${(s.kitBytes / 2 ** 20).toFixed(1)} MB, loaded ${((s.loadedBytes ?? 0) / 2 ** 20).toFixed(1)} MB` })
   panel.append(table, stats)
+  presets()
 }
 
 async function main(): Promise<void> {
@@ -183,7 +289,14 @@ async function main(): Promise<void> {
   referencePanel()
   apply()
   status.textContent = `${LOOK_SCENES[sceneId]}, ${TIERS[stage.tier].label}, ${params.get('sprites') === 'pixel' ? 'sprites in the pixel pass' : 'our sprites as they are'}`
-  stage.onFrame = () => { if (controls.enabled) controls.update() }
+  stage.onFrame = (ms) => {
+    if (document.hidden) recent.length = 0
+    else {
+      recent.push(ms)
+      if (recent.length > 4096) recent.splice(0, 512)
+    }
+    if (controls.enabled) controls.update()
+  }
   stage.start()
   // For captures and the look measures from the browser pane: the stage, one frame's update, and a private save.
   const capture = async (name: string) => {

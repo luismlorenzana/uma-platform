@@ -1,18 +1,14 @@
-// The hero scene by day: a town square laid out from the look bible: a hall at the back with banners and
-// braziers, houses around a paved square, a market stall, bunting, a well, trees and flowers at the edges, a foreground
-// roof to blur in front, petals and embers in the air, light shafts in the haze, and our Umas standing in it. Built from
-// the CC0 modules on a 2 m grid, with the pieces they lack made in props.ts.
 import { CylinderGeometry, DoubleSide, Group, Mesh, MeshStandardMaterial, PlaneGeometry, Vector3, type Camera, type Object3D, type PointLight } from 'three'
 import { embers, shafts, stepEmbers, WIND } from './atmos.js'
 import { batchStatic } from './batch.js'
 import { disposeTree } from './dispose.js'
 import { disposeFigure, lookFigure, stepFigure, type CastSpot, type LookSprite } from './figures.js'
 import type { LookKit } from './kit.js'
+import { placeKit, placeProps, type Outdoors } from './design.js'
 import {
   banner, box, brazier, breakTiling, bunting, cylinder, drift, pixelGround, pixelTex, PLANKS, SACK, scatter, solid, STAVES, stepDrift, stepFire, STONES, TILES,
 } from './props.js'
-import type { CameraPreset, LookScene, SceneLight } from './scene.js'
-import { CAMERA_LABELS } from './scene.js'
+import type { LookScene } from './scene.js'
 
 export const STOREY = 3.12
 /** The kit's roofs squashed to this share of their height: the references' roofs are gentler (milestone 1's review). */
@@ -125,26 +121,7 @@ function dressing(): Mesh[] {
   return out
 }
 
-const DAY: SceneLight = {
-  // The sun from the upper left, as ref-01: shadows fall to the right.
-  key: { colour: '#ffe6c4', intensity: 4.6, from: [-26, 30, -4], to: [0, 0, -2], box: 32 },
-  // A cool sky light, so shadows go cool under the warm sun (the look bible's rule 4).
-  hemi: { sky: '#9fb8f0', ground: '#34403a', intensity: 1.05 },
-  fog: { colour: '#b8c8d0', density: 0.0045 },
-  sky: ['#5f88c4', '#a9c4e0', '#dfe6da'],
-  exposure: 1,
-  post: {},
-  rim: { strength: 0.75, dir: [-0.62, 0.78], colour: '#ffd9a0' },
-}
-
-const CAMERAS: Record<'front' | 'tactics' | 'high', CameraPreset> = {
-  front: { label: CAMERA_LABELS.front, target: [0, 1.4, -2.5], elevation: 27, azimuth: 0, distance: 38, fov: 24 },
-  tactics: { label: CAMERA_LABELS.tactics, target: [0, 1, -2], elevation: 40, azimuth: 45, distance: 50, fov: 20 },
-  high: { label: CAMERA_LABELS.high, target: [0, 2.4, -5.5], elevation: 36, azimuth: 0, distance: 49, fov: 22 },
-}
-
-/** The town square by day, with its cast. */
-export function buildSquare(kit: LookKit, cast: readonly { sprite: LookSprite; spot: CastSpot }[], spritePixels: number | null): LookScene {
+export function buildOutdoors(design: Outdoors, kit: LookKit, cast: readonly { sprite: LookSprite; spot: CastSpot }[], spritePixels: number | null): LookScene {
   const root = new Group()
   const lights: PointLight[] = []
   // Olive greens from the references (ref-01, ref-04); one large texture repeating only every 48 m.
@@ -156,67 +133,43 @@ export function buildSquare(kit: LookKit, cast: readonly { sprite: LookSprite; s
   ground.rotation.x = -Math.PI / 2
   ground.receiveShadow = true
   root.add(ground)
-  for (let x = -7; x <= 7; x += 2) for (let z = -5; z <= 5; z += 2) root.add(kit.piece('Floor_UnevenBrick', x, 0.02, z))
-  for (let z = 7; z <= 19; z += 2) for (const x of [-1, 1]) root.add(kit.piece('Floor_UnevenBrick', x, 0.02, z))
-  for (let x = -5; x <= 5; x += 2) root.add(kit.piece('Floor_UnevenBrick', x, 0.02, -7))
-  // The buildings: a hall at the back, houses either side, and two in front whose roofs cross the frame's foot, blurred.
-  const houses: HouseSpec[] = [
-    { x: 0, z: -12.5, w: 8, d: 8, storeys: 2, ground: 'UnevenBrick', upper: 'UnevenBrick', chimney: true },
-    { x: -11.5, z: -8, w: 6, d: 6, storeys: 2, ground: 'UnevenBrick', upper: 'Plaster', chimney: true },
-    { x: 11.5, z: -6, w: 6, d: 8, storeys: 2, ground: 'Plaster', upper: 'Plaster' },
-    { x: -12, z: 4, w: 4, d: 6, storeys: 1, ground: 'Plaster', upper: 'Plaster', turn: Math.PI / 2 },
-    { x: 12.5, z: 6, w: 4, d: 4, storeys: 1, ground: 'UnevenBrick', upper: 'Plaster', turn: -Math.PI / 2 },
-    { x: -6, z: 14.5, w: 6, d: 4, storeys: 1, ground: 'Plaster', upper: 'Plaster', turn: Math.PI },
-    { x: 7, z: 15, w: 4, d: 4, storeys: 1, ground: 'UnevenBrick', upper: 'Plaster', turn: Math.PI },
-  ]
-  for (const h of houses) root.add(house(kit, h))
-  const nature: [string, number, number, number, number][] = [
-    ['CommonTree_1', -23, -16, 0.4, 1], ['Pine_1', 21, -17, 1.2, 1.1], ['Pine_2', 26, -10, 0.2, 1], ['CommonTree_3', 22, 6, 2.1, 0.9], ['CommonTree_2', -24, 0, 1.0, 1],
-    ['Pine_3', -8, -24, 0.5, 1.2], ['Pine_1', 8, -25, 2.2, 1.15], ['CommonTree_4', -20, 14, 0.9, 0.9],
-    ['Bush_Common_Flowers', -8.3, 6.6, 0, 0.7], ['Bush_Common_Flowers', 8.4, 6.4, 1.4, 0.7], ['Bush_Common_Flowers', -8.6, -1.5, 2, 0.65], ['Bush_Common_Flowers', 8.7, 1.5, 0.6, 0.65],
-    ['Flower_3_Group', -2.6, 6.6, 0, 0.55], ['Flower_4_Group', 2.8, 6.6, 0, 0.55], ['Flower_3_Group', -5.4, -8.6, 0, 0.6], ['Flower_4_Group', 5.2, -8.6, 0, 0.6],
-    ['Flower_4_Group', -8.4, 3, 1, 0.55], ['Flower_3_Group', 8.5, -3.4, 2, 0.55], ['Grass_Common_Tall', -9.5, 8.5, 0, 0.7], ['Grass_Common_Tall', 9.6, 9.5, 0, 0.7],
-    ['Rock_Medium_1', 16, 11, 0.6, 0.45], ['Bush_Common_Flowers', 9.5, -10.5, 0.3, 0.7], ['Bush_Common_Flowers', -6.2, -10.4, 0.3, 0.6],
-  ]
-  for (const [n, x, z, t, s] of nature) root.add(kit.piece(n, x, 0, z, t, s))
-  // The far tree line behind the square: blurred by depth, it fills the frame's top as in ref-01 and ref-04.
-  for (let i = 0; i < 26; i++) {
-    const x = -34 + i * 2.7 + Math.sin(i * 7.1) * 1.2, z = -22 - (i % 3) * 3.5 - Math.abs(Math.sin(i * 3.3)) * 3
+  placeKit(root, kit, design)
+  for (const h of design.houses) root.add(house(kit, h))
+  for (const [name, x, z, turn, scale] of design.pieces) root.add(kit.piece(name, x, 0, z, turn, scale))
+  const grove = design.grove
+  for (let i = 0; i < grove.count; i++) {
+    const x = grove.x + i * grove.stride + Math.sin(i * 7.1) * 1.2, z = grove.z - (i % 3) * 3.5 - Math.abs(Math.sin(i * 3.3)) * 3
     root.add(kit.piece(i % 4 === 0 ? 'CommonTree_2' : `Pine_${(i % 5) + 1}`, x, 0, z, i * 0.7, 1.15 + (i % 3) * 0.12))
   }
-  root.add(stall(kit, -4.6, -2.2))
-  root.add(kit.piece('Prop_Wagon', 5.6, 0, 1.4, -0.5, 0.8))
-  for (const [x, z, s] of [[-6.9, -3.4, 0.5], [-6.3, -4, 0.38], [6.8, -4.2, 0.45], [-2.4, -3.6, 0.32]] as const) root.add(kit.piece('Prop_Crate', x, 0, z, 0.3, s))
-  root.add(...dressing())
-  const lines = [bunting(new Vector3(-7, 5.4, -7.6), new Vector3(7, 5.4, -7.6)), bunting(new Vector3(-7, 4.4, 5.6), new Vector3(7, 4.4, 5.6))]
-  root.add(...lines)
-  // The hall's ornament: banners either side of its door (at x = 1) and at its corners.
-  const banners = [banner(-0.05, 5.95, -8.02, '#8e1f2a', '#e3b440'), banner(2.05, 5.95, -8.02, '#8e1f2a', '#e3b440'),
-    banner(-3.95, 5.6, -8.12, '#1f3f8e', '#e3e0d0'), banner(3.95, 5.6, -8.12, '#1f3f8e', '#e3e0d0')]
-  root.add(...banners)
-  const braziers = [brazier(-1.1, -7.5, lights), brazier(3.1, -7.5, lights)]
-  root.add(...braziers)
+  for (const [x, z] of design.stalls) root.add(stall(kit, x, z))
+  placeProps(root, kit, design)
+  if (design.market) root.add(...dressing())
+  const lines = design.bunting.map(([start, end]) => bunting(new Vector3(...start), new Vector3(...end)))
+  for (const item of lines) root.add(item)
+  const banners = design.banners.map(([x, y, z, cloth, trim]) => banner(x, y, z, cloth, trim))
+  for (const item of banners) root.add(item)
+  const braziers = design.braziers.map(([x, z]) => brazier(x, z, lights))
+  for (const item of braziers) root.add(item)
   const flames: Object3D[] = []
   for (const b of braziers) b.traverse((o) => { if (o.userData.flame) flames.push(o) })
-  const fire = embers(braziers.map((b) => new Vector3(b.position.x, 1.7, b.position.z)))
-  root.add(fire.points)
-  // Light shafts through the haze between the far trees, falling from the sun on the left (ref-03).
-  const beams = shafts(new Vector3(...DAY.key.from), [[-14, 9, -21], [-3, 10, -23], [9, 9, -22], [17, 8, -19]])
+  const fire = braziers.length ? embers(braziers.map((b) => new Vector3(b.position.x, 1.7, b.position.z))) : null
+  if (fire) root.add(fire.points)
+  const beams = shafts(new Vector3(...design.light.key.from), design.shafts)
   root.add(beams)
   const figures = cast.map(({ sprite, spot }) => lookFigure(sprite, spot, spritePixels))
-  root.add(...figures)
-  root.add(scatter({ w: 60, d: 50 }, (x, z) => (Math.abs(x) < 8.2 && Math.abs(z) < 6.2) || (Math.abs(x) < 2.2 && z > 0 && z < 20) || (Math.abs(x) < 6.4 && z < -7.4 && z > -17)))
-  const petals = drift(220, { w: 34, h: 9, d: 26 })
+  for (const item of figures) root.add(item)
+  root.add(scatter({ w: 60, d: 50 }, (x, z) => design.clearings.some(([left, back, right, front]) => x > left && x < right && z > back && z < front)))
+  const petals = drift(design.petals, { w: 34, h: 9, d: 26 })
   root.add(petals)
   batchStatic(root)
   return {
-    id: 'square', title: 'Town square, day', root, figures, light: DAY, cameras: CAMERAS,
-    layers: { petals, embers: fire.points, shafts: beams },
+    id: design.id, title: design.title, root, figures, light: design.light, cameras: design.cameras,
+    layers: { petals, ...(fire && { embers: fire.points }), shafts: beams },
     update(t, dt, camera: Camera) {
       WIND.value = t
       for (const f of figures) stepFigure(f, camera, dt)
       stepFire(lights, flames, t)
-      stepEmbers(fire, t, dt)
+      if (fire) stepEmbers(fire, t, dt)
       stepDrift(petals, t, dt)
       for (const line of lines) for (const m of line.children) m.rotation.x = 0.25 * Math.sin(t * 2.2 + (m.userData.flutter as number) * 0.9)
       for (const b of banners) { const cloth = b.children[1]!, k = cloth.userData.flutter as number; cloth.rotation.x = 0.06 * Math.sin(t * 1.3 + k); cloth.rotation.z = 0.03 * Math.sin(t * 0.9 + 1.7 * k) }

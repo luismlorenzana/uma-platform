@@ -5,7 +5,7 @@
 // writes content/authoring/look/pack/: index.json, kit.<hash>.glb and its kit format v2 manifest, kit.<hash>.json. Private, never in git; `pnpm look:upload` sends it
 // to the platform app's bucket for the phone test.
 import { createHash } from 'node:crypto'
-import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Document, getBounds, Logger, NodeIO } from '@gltf-transform/core'
@@ -14,6 +14,7 @@ import { dedup, mergeDocuments, prune, quantize, textureCompress, unpartition } 
 import sharp from 'sharp'
 import { parseKitPack, pieceRole, wallSockets, type KitPack, type KitPiece } from '../../../packages/stage/src/formats/kitPack.js'
 import { PIECES } from '../../../packages/stage/src/look/pieces.js'
+import { parseKitRecipe } from './recipe.js'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../../..')
 const licensed = resolve(root, 'content/authoring/licensed/quaternius')
@@ -22,7 +23,14 @@ const DIRS = {
   nature: resolve(licensed, 'stylized-nature-megakit-standard/glTF'),
 } as const
 const look = resolve(root, 'content/authoring/look')
-const out = resolve(look, 'pack')
+// A named recipe writes its own local pack. It must never replace the default release candidate.
+const recipeName = process.env.LOOK_RECIPE
+if (recipeName && !/^[a-z][a-z0-9-]{0,31}$/.test(recipeName)) throw new Error('Expected a local recipe id')
+const recipe = parseKitRecipe(recipeName
+  ? JSON.parse(readFileSync(resolve(look, 'recipes', recipeName + '.json'), 'utf8'))
+  : { version: 1, id: 'kit-pack-village', pieces: PIECES })
+if (recipeName && recipe.id !== recipeName) throw new Error('Recipe id and filename differ')
+const out = recipeName ? resolve(look, 'packs', recipe.id) : resolve(look, 'pack')
 // Twice the slice's 64-texel grid, so the review page's slider has room; the phone downloads less.
 const TEXELS = Number(process.env.LOOK_TEXELS ?? 128)
 
@@ -30,7 +38,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS)
 const target = new Document().setLogger(new Logger(Logger.Verbosity.ERROR))
 let pieces = 0
 const sources = new Map<string, { kit: string; file: string }>()
-for (const [kit, names] of Object.entries(PIECES) as [keyof typeof DIRS, readonly string[]][]) {
+for (const [kit, names] of Object.entries(recipe.pieces) as [keyof typeof DIRS, readonly string[]][]) {
   for (const name of names) {
     sources.set(name, { kit: kit === 'village' ? 'quaternius-medieval-village-megakit' : 'quaternius-stylized-nature-megakit', file: `${name}.gltf` })
     const doc = await io.read(resolve(DIRS[kit], `${name}.gltf`))
@@ -68,14 +76,12 @@ const glb = await io.writeBinary(target)
 const sha256 = createHash('sha256').update(glb).digest('hex')
 const path = `kit.${sha256.slice(0, 16)}.glb`
 
-const cast = JSON.parse(readFileSync(resolve(look, 'cast.json'), 'utf8')) as Record<string, unknown>
+const cast = recipeName ? {} : JSON.parse(readFileSync(resolve(look, 'cast.json'), 'utf8')) as Record<string, unknown>
 mkdirSync(out, { recursive: true })
-for (const f of readdirSync(out)) if (/^kit\.[a-f0-9]{16}\.glb$/.test(f) && f !== path) rmSync(resolve(out, f))
 writeFileSync(resolve(out, path), glb)
 // The slice redraws textures at 64 texels with 24 colour steps (uma-stage's PIXEL_DEFAULTS).
-const pack: KitPack = parseKitPack({ formatVersion: 2, id: 'kit-pack-village', glb: { path, bytes: glb.byteLength, sha256 }, grid: 2, storey: 3.12, pixel: { texels: 64, levels: 24 }, pieces: manifest })
+const pack: KitPack = parseKitPack({ formatVersion: 2, id: recipe.id, glb: { path, bytes: glb.byteLength, sha256 }, grid: 2, storey: 3.12, pixel: { texels: 64, levels: 24 }, pieces: manifest })
 const packJson = `${JSON.stringify(pack)}\n`, packSha = createHash('sha256').update(packJson).digest('hex'), packPath = `kit.${packSha.slice(0, 16)}.json`
-for (const f of readdirSync(out)) if (/^kit\.[a-f0-9]{16}\.json$/.test(f) && f !== packPath) rmSync(resolve(out, f))
 writeFileSync(resolve(out, packPath), packJson)
 writeFileSync(resolve(out, 'index.json'), `${JSON.stringify({ version: 1, kit: { path, bytes: glb.byteLength, sha256 }, kitPack: { path: packPath, bytes: Buffer.byteLength(packJson), sha256: packSha }, cast }, null, 2)}\n`)
 const root2 = target.getRoot()
