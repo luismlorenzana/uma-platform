@@ -53,7 +53,7 @@ export class AuthGuard implements CanActivate {
     }
 
     const allowed = this.options.allowedEmail.trim().toLowerCase()
-    if (allowed === '' || decoded.email?.toLowerCase() !== allowed) throw new ForbiddenException('not authorized')
+    if (allowed === '' || decoded.email?.toLowerCase() !== allowed || (this.options.googleOnly && !decoded.verifiedGoogle)) throw new ForbiddenException('not authorized')
 
     req.user = decoded.email === undefined ? { uid: decoded.uid } : { uid: decoded.uid, email: decoded.email }
     return true

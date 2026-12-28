@@ -39,7 +39,7 @@ export function GameApp({ dress, ...config }: GameAppProps) {
   const theme = config.theme ?? config.game
   return (
     <GameProvider config={config} opening={<Shell theme={theme}><Waiting /></Shell>}
-      failed={(again, what) => <Shell theme={theme}><div className="ue-center"><p>{what === 'rules' ? 'Part of the game didn’t arrive. Your save is safe, and it opens as soon as the rest is here.' : 'The game couldn’t open on this device.'}</p><button type="button" className="ue-button" data-main onClick={again}>Try again</button></div></Shell>}>
+      failed={(again, what) => <Shell theme={theme}><div className="ue-center"><p>{what === 'pack' ? 'The game’s opening couldn’t load. Check your connection and try again.' : what === 'rules' ? 'Part of the game didn’t arrive. Your save is safe, and it opens as soon as the rest is here.' : 'The game couldn’t open on this device.'}</p><button type="button" className="ue-button" data-main onClick={again}>Try again</button>{config.app?.account?.signedIn && <button type="button" className="ue-button" onClick={config.app.account.signOut}>Sign out</button>}</div></Shell>}>
       <Screens dress={dress} />
     </GameProvider>
   )

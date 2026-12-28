@@ -49,9 +49,35 @@ packet will use it. Pure rules go to `packages/rules`, and screens and wiring th
 | **A stand-in picture for every slot** | `packages/stand-in-art`, as the art library's fallback ([art](https://github.com/luismlorenzana/uma-platform/issues/280)) |
 | **Relationships and the calendar** | [Uma Life's definition](../life/definition.md), [the canon's page](http://127.0.0.1:4328/#/duality/the-shape-of-a-day) |
 | **Saves** | One save per game, on the device and in the cloud ([saves](https://github.com/luismlorenzana/uma-platform/issues/275)). A save keeps the release it started on, and takes up a new one only at an idle point |
-| **Sign-in** | One account, checked by every API but the health page |
+| **Sign-in** | [The owner signs in before play](#a-clean-install-and-the-first-save). Every game API checks the account except health |
 | **The shell and dialogue** | uma-kit and uma-stage, from this repo ([the shell](https://github.com/luismlorenzana/uma-platform/issues/278)) |
 | **Where a request goes** | One game's rules or screens: that game's packet. Anything the kit draws: "Both apps:", here ([change protocol](../change-protocol.md)) |
+
+## A clean install and the first save
+
+A phone without a session used to open an invented first scene because the private pack needs a token. Each game's
+sample has different choices. That difference came from how the app started. The shared entry is an M2 fix ([#397](https://github.com/luismlorenzana/uma-platform/issues/397)).
+
+1. **Sign in with Google.** `packages/kit/src/game/GameShell.tsx` waits for Firebase, then asks this game's
+   `GET /api/access` before mounting the game, a saved route or the shared record. An online check is required on
+   every cold start. On return from the background check again. A sign-out or a refusal locks the game. Retry a
+   connection failure or switch accounts. Health, a saved user id and a downloaded pack grant no access.
+2. **One account.** `packages/server/src/game/module.ts` uses the same guard on access, saves and content. Verify the
+   Google provider and verified address against the existing server-only allowlist. A missing allowlist admits nobody.
+   Never send the address in a release, in a denial, or to a public page. Firebase's sign-in is separate from the
+   in-game name and pronouns.
+3. **Title, profile, opening.** Show New game, Settings and Continue when there's a save. Use the engine's name,
+   pronouns and first companion picker. Choices come from the released roster. The first scene and fights follow each
+   game's own pack and rules. `packages/engine/src/device/files.ts` requires a valid release in the hosted build.
+   If it can't open, show Retry before a new save is made. Keep old saves intact and never upload a guest trial
+   automatically. Local development and the phone check build alone may play an invented opening.
+4. **One frame and menu.** Keep the shared reading defaults, profile controls, Settings, Back, and the phone turn hint.
+   A game adds its own destinations and rules through extensions. A story instruction about speaking only in choices
+   belongs to the writer. It doesn't change the speed of the text or the sign-in screen.
+
+Check an empty browser and a returning one for every game. A guest, a denied account or a stale local id must never
+reach the title. Verify the opening on a fresh pack, retry after a missing pack, and check sign-out and Back. The
+game adapters pin the platform release after the API and web checks pass.
 
 ## Which pack a timed run played
 

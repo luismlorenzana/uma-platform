@@ -3,7 +3,7 @@
 // new version may and may not do.
 import 'fake-indexeddb/auto'
 import { GAMES, type Game } from '@luismlorenzana/uma-engine'
-import { GameDatabase, GUEST } from '@luismlorenzana/uma-engine/device'
+import { GameDatabase } from '@luismlorenzana/uma-engine/device'
 import type { GameWords } from '@luismlorenzana/uma-engine/react'
 import { samplePack } from '@luismlorenzana/uma-engine/sample'
 import { playOpening } from '@luismlorenzana/uma-engine/testing'
@@ -60,6 +60,12 @@ beforeEach(() => {
     if (behind === 'no signal') throw new TypeError('offline')
     if (behind === 'nobody') return new Response('<title>Page Not Found</title>', { status: 404, headers: { 'content-type': 'text/html' } })
     if (url === '/api/health') return Response.json({ ok: true, game: opened, build: 'test' })
+    if (url === '/api/access') {
+      const who = new Headers(init.headers).get('authorization')
+      calls.push({ who, method: 'access' })
+      if (who !== 'Bearer token-u1') return new Response('', { status: 403 })
+      return Response.json({ game: opened, uid: 'u1' })
+    }
     if (url !== '/api/save') return new Response('', { status: 404 })
     const who = new Headers(init.headers).get('authorization')
     calls.push({ who, method: init.method ?? 'GET' })
@@ -96,84 +102,132 @@ const owners = async (game: Game) => (await new GameDatabase(game).saves.toArray
 
 describe.each(GAMES)('%s, on the shell', (game) => {
   it('plays from the title through a new game and its first scene, to the menu and back', async () => {
-    const played = await playOpening({ open: () => open(game), settle, act: async (work) => { await act(async () => work()) } })
+    const played = await playOpening({ open: () => open(game, { firebase: 'local', open: { cloud: false } }), settle, act: async (work) => { await act(async () => work()) } })
     expect(played).toMatchObject({ cameBackAt: played.leftAt, end: 'You two have met', menu: ['Journal', 'Settings', 'Title'] })
     expect(played.leftAt).toBeGreaterThan(0)
-    // Nobody signed in, so nothing went anywhere.
+    // The isolated phone check never writes to the cloud.
     expect(calls).toEqual([])
-    expect(await owners(game)).toEqual([[GUEST, 'Rook']])
+    expect(await owners(game)).toEqual([['local-dev', 'Rook']])
   }, 30_000)
 })
 
 it('has nothing on its way once a scene is open, so the playthrough goes on through it', async () => {
-  await open('farm'); await begin('Rook'); await settle(40)
+  await open('farm', { firebase: 'local', open: { cloud: false } }); await begin('Rook'); await settle(40)
   expect(document.querySelector('.ue-scene .ue-back[data-place]')).not.toBeNull()
   expect(document.querySelector('.ue-tap')).not.toBeNull()
   expect(document.querySelector(ARRIVING)).toBeNull()
 })
 
 describe('signing in', () => {
+  it('keeps the title and local saves locked until the server has said yes', async () => {
+    localStorage.setItem('uma-farm-owner', 'u1')
+    await open('farm')
+    expect(text()).not.toContain('New game')
+    expect(text()).toContain('Sign in with Google')
+    expect(calls).toEqual([])
+  })
   const signedIn = async (uid = 'u1') => { google.user = { uid, displayName: 'Wren' }; await act(async () => google.tell?.({ ...google.user!, email: '', getIdToken: async () => '' })); await settle(40) }
-  it('is offered, never asked for, and takes the game along', async () => {
-    await open('farm')
+  it('allows a verified game and user, then closes the game on sign-out', async () => {
+    google.user = { uid: 'u1', displayName: 'Wren' }
+    const { ref, read } = await samplePack('farm')
+    await open('farm', { packs: { standIn: ref }, open: { files: { read, picture: async () => '' } } })
+    await until('Start', () => text().includes('New game'))
+    expect(calls[0]).toEqual({ who: 'Bearer token-u1', method: 'access' })
     await begin('Rook')
-    await press('Menu'); await press('Save and go to the title')
-    await press('Sign in to save online')
-    expect(google.asked).toBe(1)
-    await signedIn()
-    await until('The online save', () => online['Bearer token-u1']?.save)
-    expect(online['Bearer token-u1']!.save!.player.name).toBe('Rook')
-    expect(await owners('farm')).toEqual([['u1', 'Rook']])
-    expect(text()).not.toContain('Sign in')
-  })
-  it('opens on the account’s game at once next time, before Google has answered', async () => {
-    google.user = { uid: 'u1', displayName: 'Wren' }
-    await open('farm'); await settle(40); await begin('Rook'); await settle(40)
-    // Google is slow, or the phone is offline: the game doesn't wait for either.
-    google.user = null
-    await open('farm')
-    await until('Continue', () => text().includes('Continue'))
-    expect(text()).toContain('Offline. Saved on this device')
-    expect(await owners('farm')).toEqual([['u1', 'Rook']])
-  })
-  it('leaves the account’s game with the account when it signs out', async () => {
-    google.user = { uid: 'u1', displayName: 'Wren' }
-    await open('farm'); await settle(40); await begin('Rook')
     await press('Menu'); await press('Save and go to the title'); await press('Settings')
-    expect(text()).toContain('Signed in as Wren')
-    await press('Sign out'); await settle(40)
-    await open('farm')
+    await press('Sign out')
+    expect(text()).toContain('Sign in with Google')
     expect(text()).not.toContain('Continue')
-    await begin('Finch')
-    expect(await owners('farm')).toEqual(expect.arrayContaining([['u1', 'Rook'], [GUEST, 'Finch']]))
-  })
-  it('isn’t offered by a game with no API yet, and is by the same build once there is one', async () => {
-    behind = 'nobody'
-    await open('quest'); await begin('Rook')
-    await press('Menu'); await press('Save and go to the title')
-    await settle(60)
-    expect(text()).toContain('Saved on this device')
-    expect(text()).not.toMatch(/sign in|online|offline/i)
-    await press('Settings'); await until('What comes later', () => text().includes('This comes later'))
-    behind = 'api'
-    await open('quest')
-    await press('Sign in to save online')
-    expect(google.asked).toBe(1)
-  })
-  it('tells somebody who signed in before there was an API that the game is on this device', async () => {
-    behind = 'nobody'; google.user = { uid: 'u1', displayName: 'Wren' }
-    await open('farm'); await settle(40); await begin('Rook')
-    await press('Menu'); await press('Save and go to the title')
-    await until('Where it’s saved', () => text().includes('Saved on this device'))
-    expect(text()).not.toMatch(/offline|saving/i)
-  })
-  it('waits to offer it while there’s no signal, and asks again when it’s back', async () => {
-    behind = 'no signal'
-    await open('farm'); await settle(60)
-    expect(text()).not.toMatch(/sign in/i)
-    behind = 'api'
+    expect(await owners('farm')).toEqual([['u1', 'Rook']])
+  }, 15_000)
+  it('rechecks a resumed game before showing an existing save or accepting input', async () => {
+    google.user = { uid: 'u1', displayName: 'Wren' }
+    const { ref, read } = await samplePack('farm')
+    await open('farm', { packs: { standIn: ref }, open: { files: { read, picture: async () => '' } } })
+    await until('Approved', () => text().includes('New game'))
+    await act(async () => { window.dispatchEvent(new Event('offline')) })
+    expect(text()).not.toContain('New game')
+    vi.stubGlobal('fetch', async () => new Response('', { status: 403 }))
     await act(async () => { window.dispatchEvent(new Event('online')) })
-    await until('The offer', () => text().includes('Sign in to save online'))
+    await until('Locked', () => text().includes('Use another account'))
+    expect(text()).not.toContain('New game')
+  })
+  it('ignores an old approval after the user changes during the request', async () => {
+    let grant: (r: Response) => void = () => {}
+    const first = new Promise<Response>((ok) => { grant = ok })
+    const check = vi.fn().mockReturnValueOnce(first).mockResolvedValue(new Response('', { status: 403 }))
+    vi.stubGlobal('fetch', check)
+    await open('farm')
+    await signedIn('u1')
+    await until('First check', () => check.mock.calls.length === 1)
+    await signedIn('u2')
+    await until('Refusal', () => text().includes('Use another account'))
+    await act(async () => { grant(Response.json({ game: 'farm', uid: 'u1' })); await first })
+    await settle(20)
+    expect(check).toHaveBeenCalledTimes(2)
+    expect(await owners('farm')).toEqual([])
+    expect(text()).not.toContain('New game')
+  })
+  it('never replaces a save with a later scene when the released first day is missing', async () => {
+    google.user = { uid: 'u1', displayName: 'Wren' }
+    const { ref, read } = await samplePack('farm')
+    await open('farm', { opening: 'story/first-day/scene', packs: { standIn: ref }, open: { files: { read, picture: async () => '' } } })
+    await press('New game')
+    await act(async () => {
+      const input = document.querySelector('input')!
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(input, 'Rook')
+      input.dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    await press('That’s me')
+    await until('Missing scene', () => text().includes('story can’t be opened'))
+    expect(document.querySelector('.ue-scene')).toBeNull()
+    expect(await owners('farm')).toEqual([])
+  })
+  it.each(['wrong game', 'wrong user', 'hosting page', 'expired'])('refuses a %s before loading anything private', async (answer) => {
+    google.user = { uid: 'u1', displayName: 'Wren' }
+    const verify = vi.fn(async () => {
+      if (answer === 'expired') return new Response(null, { status: 401 })
+      if (answer === 'hosting page') return new Response('<html></html>')
+      return Response.json({ game: answer === 'wrong game' ? 'quest' : 'farm', uid: answer === 'wrong user' ? 'u2' : 'u1' })
+    })
+    vi.stubGlobal('fetch', verify)
+    await open('farm')
+    await until('Locked', () => text().includes('Use another account'))
+    expect(text()).not.toContain('New game')
+    expect(verify).toHaveBeenCalledTimes(1)
+    expect(await owners('farm')).toEqual([])
+  })
+  it('can start a Google redirect without ever making a guest save', async () => {
+    await open('farm')
+    await press('Sign in with Google')
+    expect(google.asked).toBe(1)
+    expect(await owners('farm')).toEqual([])
+  })
+  it('keeps a signed-in but denied user out and lets them change accounts', async () => {
+    await open('farm')
+    await signedIn('u2')
+    await until('Refusal', () => text().includes('can’t open'))
+    expect(calls.map(c => c.method)).toEqual(['access'])
+    expect(text()).not.toContain('New game')
+    expect(await owners('farm')).toEqual([])
+    await press('Use another account')
+    expect(text()).toContain('Sign in with Google')
+  })
+  it('never opens a remembered account or an offline phone before approval', async () => {
+    google.user = { uid: 'u1', displayName: 'Wren' }
+    behind = 'no signal'
+    await open('farm')
+    await until('Connection', () => text().includes('Try again'))
+    expect(text()).not.toContain('New game')
+    expect(calls).toEqual([])
+    behind = 'api'
+    await press('Try again')
+    await until('The release', () => text().includes('opening couldn’t load'))
+    expect(text()).not.toContain('New game')
+    expect(calls[0]?.method).toBe('access')
+    expect(await owners('farm')).toEqual([])
+    await press('Sign out')
+    expect(text()).toContain('Sign in with Google')
   })
   it('knows this game’s API from another’s, a page and a server in trouble', async () => {
     const said = (answer: Response) => askForApi('farm', async () => answer)

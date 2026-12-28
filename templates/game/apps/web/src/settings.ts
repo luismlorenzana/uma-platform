@@ -9,8 +9,6 @@ export const WORDS: GameWords = {
   title: '__TITLE__',
   tagline: '',
   office: '',
-  askName: 'What should everybody call you?',
-  askHeroine: 'Who do you want to see?',
   begin: 'New game',
   tiers: { met: 'You two have met', friend: 'Friends', trusted: 'She trusts you', dating: 'You’re together', 'true-love': 'You promised' },
 }
