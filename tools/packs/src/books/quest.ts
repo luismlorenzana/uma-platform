@@ -165,8 +165,10 @@ export function quest(released: readonly Released[], context: BookContext): Piec
       const last = date.steps.at(-1), invitation = date.steps.at(-2)
       const stay = last && 'choice' in last ? last.options.find(({ id }) => id === 'stay') : undefined
       const leave = last && 'choice' in last ? last.options.find(({ id }) => id === 'leave') : undefined
-      if (!last || !('choice' in last) || !invitation || !('speaker' in invitation) || invitation.speaker !== who ||
-          !stay?.then || stay.then.length < 3 || !leave?.then?.length) {
+      const declined = leave?.then
+      const owns = (step: QuestStep | undefined): step is Extract<QuestStep, { speaker: string }> => !!step && 'speaker' in step && step.speaker === who
+      if (!last || !('choice' in last) || !owns(invitation) || !stay?.then || stay.then.length < 3 ||
+          !leave || !declined?.length || !owns(stay.then.at(-1)) || !owns(declined[0])) {
         throw new Error(`${who}: Quest date has no author-marked invitation and both outcomes`)
       }
       const together = make(`date/${n}/together`, date.place, date.steps.slice(0, -2))
@@ -174,9 +176,10 @@ export function quest(released: readonly Released[], context: BookContext): Piec
         { id: 'stay', label: stay.label }, { id: 'not-tonight', label: leave.label },
       ] }])
       const night = make(`date/${n}/night`, date.place, stay.then.slice(0, -2))
+      night.data.time = 'night'
       night.data.steps.push({ door: true })
       const morning = make(`date/${n}/morning`, date.place, stay.then.slice(-2))
-      const decline = make(`date/${n}/not-tonight`, date.place, leave.then)
+      const decline = make(`date/${n}/not-tonight`, date.place, declined)
       out.push({
         id: at(`date/${n}`), kind: 'date', source: 'authored',
         data: { title: road.title, place: together.data.place, ...(kind === 'any' && { anyDay: true }), ...(kind === 'work' && { work: true }) },
