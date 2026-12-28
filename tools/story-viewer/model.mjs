@@ -18,7 +18,7 @@ const TEXT = '(md|json|mjs|ts|txt|log|env|road|lines)'
 /** A story file's path: one of the home's own files (its README, the lane's plan, the agents' rules, the verdicts), a text file inside a game's book, a game's golden story, the golden
  * stories' shared pages (golden/README.md), the lane's kit and packets, or the reports. */
 export const STORY_FILE = new RegExp(`^(README\\.md|AUTHORING\\.md|AGENTS\\.md|CLAUDE\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|(kit|packets)/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.(${TEXT}|html))$`)
-/** Never moved and never shown, wherever they are (uma-story-authoring's AGENTS.md). */
+/** Never moved and never shown, wherever they are (the story home's AGENTS.md). */
 export const PRIVATE = new Set(['owner-private', 'owner-only', 'private-variants', 'private-art-outbox', 'art-private', 'ranker-handoff', 'node_modules'])
 
 export function storyAllowed(path) {

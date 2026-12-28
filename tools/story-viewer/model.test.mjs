@@ -6,7 +6,7 @@ import { cpSync, readFileSync } from 'node:fs'
 import { md5, run } from '../sync/sync.mjs'
 import { STORY } from './sync.mjs'
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { manifest, mergeReviews, parseReviews, storyAllowed, storyFiles, withVerdict } from './model.mjs'
@@ -76,12 +76,18 @@ test('a push and pull carry the shared files and an HTML report through the same
   }
   // Exercise the real sync in both directions. Only replace the cloud transport.
   const prefix = STORY.bucket.split('/').slice(3).join('/') + '/'
+  let interrupted = false
   const transport = t.mock.method(childProcess, 'spawnSync', (_, args) => {
     assert.ok(args.includes('list') || args.includes('rsync'))
     if (args.includes('list')) {
-      const list = storyFiles(remote).map(file => ({ name: prefix + file, md5_hash: md5(join(remote, file)) }))
+      assert.ok(args.includes('--raw'))
+      assert.ok(args.includes('--format=json(name,generation,timeDeleted,md5Hash)'))
+      const list = storyFiles(remote).map(file => ({ name: prefix + file, md5Hash: md5(join(remote, file)) }))
+      list.push({ name: prefix + 'AGENTS.md', timeDeleted: '2025-03-10', md5Hash: 'retired' })
+      list.push({ name: prefix + 'README.md', timeDeleted: '2025-03-11', md5Hash: 'previous' })
       return { status: 0, stdout: JSON.stringify(list) }
     }
+    if (interrupted) return { status: 0, stdout: '' }
     assert.ok(args.includes(STORY.bucket))
     const dest = args[args.indexOf(STORY.bucket) + 1].replace(/^"|"$/g, '')
     for (const file of storyFiles(remote)) {
@@ -95,6 +101,11 @@ test('a push and pull carry the shared files and an HTML report through the same
     run(STORY, ['push', '--story', source, '--to', remote])
     const files = JSON.parse(readFileSync(join(remote, 'manifest.json'), 'utf8')).files
     assert.deepEqual(files.map(file => file.p).sort(), [...examples].sort())
+    interrupted = true
+    assert.throws(() => run(STORY, ['pull', '--story', target]), /State not saved/)
+    assert.deepEqual(storyFiles(target), [])
+    assert.equal(existsSync(join(target, STORY.state)), false)
+    interrupted = false
     run(STORY, ['pull', '--story', target])
     for (const file of examples) assert.deepEqual(readFileSync(join(target, file)), readFileSync(join(source, file)))
   } finally {

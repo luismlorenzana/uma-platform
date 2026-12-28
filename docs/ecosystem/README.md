@@ -80,7 +80,7 @@
 - **Private content never goes in git.** The creative canon is the sibling uma-canon folder and its one cloud copy,
   `gs://uma-platform-content/canon/`. The books and golden stories are the sibling uma-story folder and
   `gs://uma-platform-content/uma-story/`. Drafts, art, cast data and receipts stay in the git-ignored `content/` folders.
-- **uma-platform, uma-farm, uma-cyberpunk, uma-story-authoring and uma-art-authoring are public.** They get code and paths:
+- **uma-platform, uma-farm, uma-cyberpunk and uma-art-authoring are public.** They get code and paths:
   never a story line, a character's name or a picture.
 - **Every character is an adult.** The lines are in the canon ([original authoring](http://127.0.0.1:4328/#/heroines/the-lines)).
 - **Owner-private art is off limits to every agent.** Never open, search or describe it; the rule is in both authoring

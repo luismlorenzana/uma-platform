@@ -7,7 +7,6 @@
     { "id": "uma-farm", "path": "uma-farm", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Farm: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
     { "id": "uma-quest", "path": "uma-quest", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Quest: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
     { "id": "uma-cyberpunk", "path": "uma-cyberpunk", "branch": "main", "visibility": "public", "state": "active", "role": "Uma Cyberpunk: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest", "docs": ["AGENTS.md", "docs/rpg/definition.md"] },
-    { "id": "uma-story-authoring", "path": "uma-story-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "retired", "role": "Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/)", "docs": ["AGENTS.md", "README.md"] },
     { "id": "uma-art-authoring", "path": "uma-art-authoring", "branch": "feat/initial-preview", "visibility": "public", "state": "active", "role": "The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/)", "docs": ["AGENTS.md", "docs/workflows/authoring.md"] },
     { "id": "uma-rpg", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "The first game; its Google Cloud project hosts every app here", "docs": [] },
     { "id": "uma-racer", "path": null, "branch": "main", "visibility": "private", "state": "dormant", "role": "The racing game the shared code came from", "docs": [] },
@@ -36,8 +35,7 @@
       { "path": "uma-story/books/farm/book", "what": "The Farm book", "owner": "The story lane" },
       { "path": "uma-story/books/quest/book", "what": "The Quest book", "owner": "The story lane" },
       { "path": "uma-story/books/cyberpunk/book", "what": "The Cyberpunk book", "owner": "The story lane" },
-      { "path": "uma-story/books/cyberpunk/book/stories", "what": "Cyberpunk's story text", "owner": "The story lane" },
-      { "path": "uma-story-authoring/content/ranker-handoff/current.json", "what": "The cast and party list, as the books' gates read it (linked beside the books as uma-story/books/ranker-handoff)", "owner": "uma-platform" }
+      { "path": "uma-story/books/cyberpunk/book/stories", "what": "Cyberpunk's story text", "owner": "The story lane" }
     ] },
     { "group": "The art (private, never in git)", "rows": [
       { "path": "uma-art-authoring/content/uma-farm/roster", "what": "The Farm's character albums, one folder per actor under actors/", "owner": "ChatGPT" },
@@ -56,10 +54,6 @@
     { "path": "uma-platform/content", "target": "U:/workspace/uma-platform/content", "why": "Private content sits on the U: drive" },
     { "path": "uma-art-authoring/content", "target": "U:/workspace/uma-art-authoring/content", "why": "Private art sits on the U: drive" },
     { "path": "uma-story/books/canon", "target": "uma-platform/docs/canon", "why": "Every gate, packet and pointer that names content/canon or canon/ keeps working" },
-    { "path": "uma-story/books/ranker-handoff", "target": "uma-story-authoring/content/ranker-handoff", "why": "The books' gates find their root beside it; never synced, never opened" },
-    { "path": "uma-story-authoring/content/farm", "target": "uma-story/books/farm", "why": "Old paths in a gate or a packet still land on the one copy" },
-    { "path": "uma-story-authoring/content/quest", "target": "uma-story/books/quest", "why": "Old paths in a gate or a packet still land on the one copy" },
-    { "path": "uma-story-authoring/content/cyberpunk", "target": "uma-story/books/cyberpunk", "why": "Old paths in a gate or a packet still land on the one copy" },
     { "path": "uma-farm/content/story-authoring", "target": "uma-story/books/farm", "why": "The game's session opens its book and canon from its own repo" },
     { "path": "uma-quest/content/story-authoring", "target": "uma-story/books/quest", "why": "As above, for Quest" },
     { "path": "uma-cyberpunk/content/story-authoring", "target": "uma-story/books/cyberpunk", "why": "As above, for Cyberpunk" }
@@ -130,7 +124,7 @@
       ["node docs/canon/fronts.mjs", "Refreshes every game's BOOK.json"],
       ["node docs/canon/slices.mjs", "Checks every slice receipt"],
       ["node templates/game/apply.mjs <game> <folder>", "Starts a new game's repo from the skeleton, or adds what one is missing; never writes over a file"],
-      ["pnpm run doctor", "Checks that this machine can work here: Node, pnpm, gh, gcloud, the eight folders, the canon and story, the read guard"],
+      ["pnpm run doctor", "Checks that this machine can work here: Node, pnpm, gh, gcloud, the seven folders, the canon and story, the read guard"],
       ["pnpm docs:build", "Builds these pages and the path register's page"],
       ["pnpm docs:check --local", "Checks every link, path and page, siblings included"]
     ] },
