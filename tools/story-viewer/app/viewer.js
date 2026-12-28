@@ -268,10 +268,11 @@ function heroine(game, id) {
 const filesIn = (dir) => M.files.filter((f) => f.p.startsWith(dir + '/') && !f.p.slice(dir.length + 1).includes('/'))
 /** The folders right under a folder, with how many files each holds. */
 function folders(dir) {
+  const prefix = dir ? dir + '/' : ''
   const out = new Map()
   for (const f of M.files) {
-    if (!f.p.startsWith(dir + '/')) continue
-    const rest = f.p.slice(dir.length + 1)
+    if (!f.p.startsWith(prefix)) continue
+    const rest = f.p.slice(prefix.length)
     if (rest.includes('/')) { const k = rest.split('/')[0]; out.set(k, (out.get(k) ?? 0) + 1) }
   }
   return [...out].sort((a, b) => a[0].localeCompare(b[0]))
