@@ -223,7 +223,8 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
   useEffect(() => {
     let live = true
     let mine: Opened | undefined
-    const shut = (o: Opened) => { o.session.close(); o.sound.close(); if (!config.open?.db) o.db.close() }
+    // Settings and the final device write can outlive the scene. Let the database finish them on page exit.
+    const shut = (o: Opened) => { o.session.close(); o.sound.close() }
     setError(false)
     openGame(config).then((o) => { mine = o; if (live) setOpened(o); else shut(o) }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(e instanceof RulesMissing ? 'rules' : e instanceof ReleaseMissing ? 'pack' : 'device') })
     // A phone may never bring the game back, so what's here goes online as it's put away.
