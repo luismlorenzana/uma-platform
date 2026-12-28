@@ -6,7 +6,7 @@
 //   books/<game>/           each game's book: BOOK.json, README.md, CANON.md, book/… and canon/ (the readers' exports)
 //   golden/<game>/          each game's golden default story, the one a Heroine plays until her own is written
 //   reports/                reviews of the books, such as the alignment report
-// Text only. Owner-private folders and *.private.* files never move, and never show.
+// Text and sandboxed HTML reports only. Owner-private folders and *.private.* files never move, and never show.
 import { readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { walk } from '../sync/sync.mjs'
@@ -16,15 +16,15 @@ export const TITLES = { farm: 'Uma Farm', quest: 'Uma Quest', cyberpunk: 'Uma Cy
 const SEGMENT = '[A-Za-z0-9][A-Za-z0-9._-]{0,119}'
 const TEXT = '(md|json|mjs|ts|txt|log|env|road|lines)'
 /** A story file's path: one of the home's own files (its README, the lane's plan, the agents' rules, the verdicts), a text file inside a game's book, a game's golden story, the golden
- * stories' shared pages (golden/README.md), or the reports. */
-export const STORY_FILE = new RegExp(`^(README\\.md|AUTHORING\\.md|AGENTS\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT})$`)
+ * stories' shared pages (golden/README.md), the lane's kit and packets, or the reports. */
+export const STORY_FILE = new RegExp(`^(README\\.md|AUTHORING\\.md|AGENTS\\.md|CLAUDE\\.md|reviews\\.json|golden/${SEGMENT}\\.${TEXT}|(books|golden)/(farm|quest|cyberpunk)/(${SEGMENT}/){0,12}${SEGMENT}\\.${TEXT}|(kit|packets)/(${SEGMENT}/){0,4}${SEGMENT}\\.${TEXT}|reports/(${SEGMENT}/){0,4}${SEGMENT}\\.(${TEXT}|html))$`)
 /** Never moved and never shown, wherever they are (uma-story-authoring's AGENTS.md). */
 export const PRIVATE = new Set(['owner-private', 'owner-only', 'private-variants', 'private-art-outbox', 'art-private', 'ranker-handoff', 'node_modules'])
 
 export function storyAllowed(path) {
   if (typeof path !== 'string' || path.length > 300 || !STORY_FILE.test(path)) return false
   const parts = path.split('/')
-  return !parts.some((p) => PRIVATE.has(p) || p.startsWith('.')) && !parts.at(-1).includes('.private.')
+  return !parts.some((p) => PRIVATE.has(p) || p.startsWith('.')) && !parts.some((part) => part.includes('.private.'))
 }
 export const storyFiles = (dir) => walk(dir, storyAllowed)
 

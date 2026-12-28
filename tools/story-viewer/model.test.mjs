@@ -1,5 +1,10 @@
 // What the story's sync moves and shows, and how two machines' verdicts come together. Invented files only.
 import { test } from 'node:test'
+import childProcess from 'node:child_process'
+import { syncBuiltinESMExports } from 'node:module'
+import { cpSync, readFileSync } from 'node:fs'
+import { md5, run } from '../sync/sync.mjs'
+import { STORY } from './sync.mjs'
 import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,8 +14,10 @@ import { manifest, mergeReviews, parseReviews, storyAllowed, storyFiles, withVer
 test('only the story’s own text files move, never a private one', () => {
   for (const f of ['README.md', 'AUTHORING.md', 'AGENTS.md', 'reviews.json', 'books/farm/BOOK.json', 'books/quest/book/text/heroines/soul-00000000-0000-0000-0000-000000000001.json',
     'books/cyberpunk/book/kit/ne-check.mjs', 'books/farm/book/packets/NB2/work/run.log', 'golden/farm/1-opening.road', 'golden/quest/9-days.lines', 'golden/README.md',
-    'reports/alignment.md']) assert.ok(storyAllowed(f), f)
-  for (const f of ['manifest.json', '.story-sync.json', 'notes.md', 'CLAUDE.md', 'books/other/BOOK.json', 'books/farm/owner-private/a.md',
+    'reports/alignment.md', 'kit/check.mjs', 'packets/S406-01/README.md', 'CLAUDE.md', 'reports/status/index.html',
+    'kit/a/b/c/d/file.ts', 'packets/a/b/c/d/file.json', 'reports/a/b/c/d/page.html']) assert.ok(storyAllowed(f), f)
+  for (const f of ['manifest.json', '.story-sync.json', 'notes.md', 'kit/a/b/c/d/e/file.ts', 'packets/a/b/c/d/e/file.md', 'kit/secret.html', 'reports/a/b/c/d/e/page.html',
+    'packets/.hidden/a.md', 'kit/a.private.b/file.ts', 'reports/index.private.html', 'reports/owner-only/test.html', 'books/other/BOOK.json', 'books/farm/owner-private/a.md',
     'books/farm/book/art-private/x.json', 'books/farm/a.private.json', 'books/farm/picture.png', 'books/farm/.hidden/a.md',
     'books/farm/node_modules/x/index.mjs', 'golden/farm/../x.md', 'reports/a b.md', 'books/farm/ranker-handoff/a.json']) assert.ok(!storyAllowed(f), f)
 })
@@ -56,4 +63,42 @@ test('a verdict is set, changed and cleared on a story file only', () => {
   assert.deepEqual(r.items, {})
   assert.throws(() => withVerdict(r, { item: 'manifest.json', status: 'liked' }, 't'))
   assert.throws(() => withVerdict(r, { item: 'books/farm/BOOK.json', status: 'great' }, 't'))
+})
+
+test('a push and pull carry the shared files and an HTML report through the same manifest', (t) => {
+  const home = mkdtempSync(join(tmpdir(), 'lane-transfer-'))
+  t.after(() => rmSync(home, { recursive: true, force: true }))
+  const source = join(home, 'source'), target = join(home, 'target'), remote = join(home, 'mirror')
+  const examples = ['README.md', 'kit/check.mjs', 'packets/S406-01/README.md', 'CLAUDE.md', 'reports/status/index.html']
+  for (const file of examples) {
+    mkdirSync(join(source, file, '..'), { recursive: true })
+    writeFileSync(join(source, file), file.endsWith('.html') ? '<h1>Ready</h1>' : 'Example')
+  }
+  // Exercise the real sync in both directions. Only replace the cloud transport.
+  const prefix = STORY.bucket.split('/').slice(3).join('/') + '/'
+  const transport = t.mock.method(childProcess, 'spawnSync', (_, args) => {
+    assert.ok(args.includes('list') || args.includes('rsync'))
+    if (args.includes('list')) {
+      const list = storyFiles(remote).map(file => ({ name: prefix + file, md5_hash: md5(join(remote, file)) }))
+      return { status: 0, stdout: JSON.stringify(list) }
+    }
+    assert.ok(args.includes(STORY.bucket))
+    const dest = args[args.indexOf(STORY.bucket) + 1].replace(/^"|"$/g, '')
+    for (const file of storyFiles(remote)) {
+      mkdirSync(join(dest, file, '..'), { recursive: true })
+      cpSync(join(remote, file), join(dest, file))
+    }
+    return { status: 0, stdout: '' }
+  })
+  syncBuiltinESMExports()
+  try {
+    run(STORY, ['push', '--story', source, '--to', remote])
+    const files = JSON.parse(readFileSync(join(remote, 'manifest.json'), 'utf8')).files
+    assert.deepEqual(files.map(file => file.p).sort(), [...examples].sort())
+    run(STORY, ['pull', '--story', target])
+    for (const file of examples) assert.deepEqual(readFileSync(join(target, file)), readFileSync(join(source, file)))
+  } finally {
+    transport.mock.restore()
+    syncBuiltinESMExports()
+  }
 })
