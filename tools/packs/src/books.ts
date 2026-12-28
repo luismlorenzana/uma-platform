@@ -7,6 +7,7 @@ import type { Chapter, Game, Piece, Scene } from '@luismlorenzana/uma-engine'
 import type { Registers } from '@uma-platform/stand-in-story/tools'
 import { readJson, type Homes } from './homes.ts'
 import { farm } from './books/farm.ts'
+import { quest } from './books/quest.ts'
 
 export interface Released { id: string; path: string; text: string }
 interface Receipt { status: string; pieces: { id: string; path: string; sha256: string }[] }
@@ -42,7 +43,7 @@ export interface BookContext {
 
 export interface Unread { kind: string; count: number }
 export type BookReader = (released: readonly Released[], context: BookContext) => Piece[]
-export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm }
+export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm, quest }
 
 export function authoredPieces(
   game: Game, homes: Homes, readers = BOOK_READERS,
