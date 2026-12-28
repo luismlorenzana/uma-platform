@@ -142,7 +142,7 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
           met: 'met', friend: 'friend-1', trusted: 'trusted', dating: 'courtship', aboard: 'date/1/together',
           watch: 'date/2/together', port: 'date/3/together', proposal: 'true-love', home: 'ending',
         }
-        const earns: Record<string, Earned> = { met: 'tier/met', friend: 'tier/friend', trusted: 'tier/trusted', dating: 'tier/dating', proposal: 'tier/true-love', home: 'ending' }
+        const earns: Record<string, Earned> = { met: 'tier/met', friend: 'tier/friend', trusted: 'tier/trusted', dating: 'tier/dating' }
         for (const scene of page.scenes) {
           const part = names[scene.id]
           if (!part) { context.unread('Cyberpunk married scenes'); continue }
@@ -178,9 +178,14 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
             }, ...scenes.values())
             continue
           }
+          if (scene.id === 'proposal') {
+            // A yes here sets up the wedding. The proposal alone cannot raise the marriage tier.
+            context.unread('Cyberpunk tier rewards awaiting consent mapping')
+            continue
+          }
           const played = converted(page, [{ scene, id: sceneId, battle: `${sceneId}/objective` }]).get(sceneId)!
           const earn = earns[scene.id]
-          if (earn === 'tier/dating' || earn === 'tier/true-love') {
+          if (earn === 'tier/dating') {
             const offer = played.data.steps.find((step) => 'choice' in step)
             const agreed = offer?.options.find(({ id }) => id === scene.yes)
             if (!agreed) { context.unread('Cyberpunk tier rewards awaiting consent mapping'); continue }

@@ -60,6 +60,9 @@ it('uses the Frequency date cut so refusal never plays the private night or morn
     id: 'invented-road', title: 'Orel', kind: 'road', act: 0, owner: heroine, cast: [heroine], after: [],
     scenes: [
       { id: 'met', place: 'here', steps: [line] },
+      { id: 'proposal', place: 'here', yes: 'yes', steps: [
+        line, { choice: 'vow', options: [{ id: 'yes', label: 'Frelna', then: [line] }, { id: 'later', label: 'Verin', then: [line] }] },
+      ] },
       { id: 'aboard', place: 'here', steps: [
         { narrate: 'Velpin comes.' }, line,
         { choice: 'offer', options: [
@@ -71,6 +74,7 @@ it('uses the Frequency date cut so refusal never plays the private night or morn
   } })
   const { authored, standIn } = read('cyberpunk', homes)
   expect(find(authored, id('met'), 'scene')?.data.steps).toEqual([said, { earn: 'tier/met' }])
+  expect(find(authored, id('true-love'), 'scene')).toBeUndefined()
   expect(find(authored, id('date/1/invite'), 'scene')?.data.steps[1]).toMatchObject({ options: [{ id: 'stay' }, { id: 'not-tonight' }] })
   expect(find(authored, id('date/1/night'), 'scene')?.data.steps).toEqual([{ narrate: 'Pernat closes.' }, { door: true }])
   expect(find(authored, id('date/1/morning'), 'scene')?.data.steps).toEqual([{ narrate: 'Morven rises.' }, said])
