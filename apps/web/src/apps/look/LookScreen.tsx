@@ -66,9 +66,15 @@ export default function LookScreen() {
     const stage = stageRef.current
     if (!stage || id === scene) return
     setPhase('loading')
-    await stage.load(id)
-    setScene(id)
-    setPhase('ready')
+    try {
+      await stage.load(id)
+      if (stageRef.current === stage) { setScene(id); setPhase('ready') }
+    } catch (e) {
+      if (stageRef.current === stage) {
+        setError(e instanceof Error ? e.message : String(e))
+        setPhase('failed')
+      }
+    }
   }
   const switchCamera = (name: CameraName) => { const s = stageRef.current; if (!s) return; s.useCamera(name); s.apply(); setCamera(name) }
   const switchTier = (name: TierName) => { const s = stageRef.current; if (!s) return; s.useTier(name); s.apply(); setTier(name) }
