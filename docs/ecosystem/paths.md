@@ -139,7 +139,7 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | `gs://uma-platform-content` | `uma-rpg` | The Platform app's data and every published look, portrait and splash | The app, and uma-art-authoring's publish |
 | `gs://uma-platform-content/canon/` | `uma-rpg` | The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it | node tools/canon-viewer/sync.mjs push |
 | `gs://uma-platform-content/uma-story/` | `uma-rpg` | The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it | node tools/story-viewer/sync.mjs push |
-| `gs://uma-platform-content/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | Nothing yet: pnpm roster:build (uma-platform #400), from the canon's names |
+| `gs://uma-platform-content/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | uma-platform via pnpm roster:build --publish, from the canon |
 | `gs://uma-farm-content` | `uma-rpg` | The Farm's content: art bindings and the old releases, until the new packs replace them | The content packs (tools/packs) |
 | `gs://uma-quest-content` | `uma-rpg` | Quest's content: art keys and the old releases, until the new packs replace them | The content packs (tools/packs) |
 | `Cloud Run platform-api` | `uma-rpg` | The Platform app's API, one instance at most. The games' APIs were deleted on 25 December; each new game's comes with its packets | uma-platform's deploy workflow, on a merge to main |
@@ -194,6 +194,7 @@ Run in `uma-platform`.
 | Command | What it does |
 |---|---|
 | `pnpm roster:build --out <directory>` | Previews both feeds outside the repositories without changing the bucket |
+| `pnpm roster:build --publish` | Archives both 2/1 feeds and publishes the verified 3/1 pair with generation checks |
 | `pnpm roster:pull` | Mirrors the canon roster and the albums' groups for Story and Art Authoring |
 | `node scripts/roster/neutral-roster.mjs <roster> <placement>` | Validates neutral roster files and writes the neutral export to stdout |
 | `pnpm release:publish --channel candidate` | Publishes master data for a read-back; then latest |
