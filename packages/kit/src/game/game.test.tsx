@@ -190,11 +190,19 @@ describe('signing in', () => {
       if (answer === 'hosting page') return new Response('<html></html>')
       return Response.json({ game: answer === 'wrong game' ? 'quest' : 'farm', uid: answer === 'wrong user' ? 'u2' : 'u1' })
     })
-    vi.stubGlobal('fetch', verify)
+    // Only this endpoint can answer the gate. Keep late image loads out of its count and fail on any other API call.
+    const api: string[] = []
+    vi.stubGlobal('fetch', (url: string, init: RequestInit = {}) => {
+      const path = new URL(url, 'https://test.invalid').pathname
+      if (path.startsWith('/api/')) api.push(path)
+      if (path === '/api/access' && new Headers(init.headers).get('authorization') === 'Bearer token-u1') return verify()
+      return Promise.resolve(new Response(null, { status: 404 }))
+    })
     await open('farm')
     await until('Locked', () => text().includes('Use another account'))
     expect(text()).not.toContain('New game')
     expect(verify).toHaveBeenCalledTimes(1)
+    expect(api).toEqual(['/api/access'])
     expect(await owners('farm')).toEqual([])
   })
   it('can start a Google redirect without ever making a guest save', async () => {
