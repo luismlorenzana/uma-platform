@@ -11,7 +11,6 @@
 | [uma-farm](https://github.com/luismlorenzana/uma-farm) | `main` | public | Uma Farm: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-farm/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md) |
 | [uma-quest](https://github.com/luismlorenzana/uma-quest) | `main` | public | Uma Quest: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-quest/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md) |
 | [uma-cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk) | `main` | public | Uma Cyberpunk: restarting, and live at each milestone's stop; the battle spec and its packets, and the old game until the harvest | [AGENTS.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/AGENTS.md), [docs/rpg/definition.md](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md) |
-| [uma-story-authoring](https://github.com/luismlorenzana/uma-story-authoring) | `feat/initial-preview` | public | Retired: its books moved to the story home (uma-story beside the repos, gs://uma-platform-content/uma-story/) | [AGENTS.md](https://github.com/luismlorenzana/uma-story-authoring/blob/feat/initial-preview/AGENTS.md), [README.md](https://github.com/luismlorenzana/uma-story-authoring/blob/feat/initial-preview/README.md) |
 | [uma-art-authoring](https://github.com/luismlorenzana/uma-art-authoring) | `feat/initial-preview` | public | The Art Gallery, the art workflows, the publisher, and the private art (in its git-ignored content/) | [AGENTS.md](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/AGENTS.md), [docs/workflows/authoring.md](https://github.com/luismlorenzana/uma-art-authoring/blob/feat/initial-preview/docs/workflows/authoring.md) |
 | [uma-rpg](https://github.com/luismlorenzana/uma-rpg) | `main` | private, dormant | The first game; its Google Cloud project hosts every app here | Not checked out on this machine |
 | [uma-racer](https://github.com/luismlorenzana/uma-racer) | `main` | private, dormant | The racing game the shared code came from | Not checked out on this machine |
@@ -56,7 +55,6 @@ Folders beside the repos, never in git, each kept in step with its own private b
 | `uma-story/books/quest/book` | The Quest book | The story lane |
 | `uma-story/books/cyberpunk/book` | The Cyberpunk book | The story lane |
 | `uma-story/books/cyberpunk/book/stories` | Cyberpunk's story text | The story lane |
-| `uma-story-authoring/content/ranker-handoff/current.json` | The cast and party list, as the books' gates read it (linked beside the books as uma-story/books/ranker-handoff) | uma-platform |
 
 ### The art (private, never in git)
 
@@ -85,10 +83,6 @@ Each is a folder junction. Never delete one while a reader still looks there.
 | `uma-platform/content` | `U:/workspace/uma-platform/content` | Private content sits on the U: drive |
 | `uma-art-authoring/content` | `U:/workspace/uma-art-authoring/content` | Private art sits on the U: drive |
 | `uma-story/books/canon` | `uma-platform/docs/canon` | Every gate, packet and pointer that names content/canon or canon/ keeps working |
-| `uma-story/books/ranker-handoff` | `uma-story-authoring/content/ranker-handoff` | The books' gates find their root beside it; never synced, never opened |
-| `uma-story-authoring/content/farm` | `uma-story/books/farm` | Old paths in a gate or a packet still land on the one copy |
-| `uma-story-authoring/content/quest` | `uma-story/books/quest` | Old paths in a gate or a packet still land on the one copy |
-| `uma-story-authoring/content/cyberpunk` | `uma-story/books/cyberpunk` | Old paths in a gate or a packet still land on the one copy |
 | `uma-farm/content/story-authoring` | `uma-story/books/farm` | The game's session opens its book and canon from its own repo |
 | `uma-quest/content/story-authoring` | `uma-story/books/quest` | As above, for Quest |
 | `uma-cyberpunk/content/story-authoring` | `uma-story/books/cyberpunk` | As above, for Cyberpunk |
@@ -183,7 +177,7 @@ Run in `uma-platform`.
 | `node docs/canon/fronts.mjs` | Refreshes every game's BOOK.json |
 | `node docs/canon/slices.mjs` | Checks every slice receipt |
 | `node templates/game/apply.mjs <game> <folder>` | Starts a new game's repo from the skeleton, or adds what one is missing; never writes over a file |
-| `pnpm run doctor` | Checks that this machine can work here: Node, pnpm, gh, gcloud, the eight folders, the canon and story, the read guard |
+| `pnpm run doctor` | Checks that this machine can work here: Node, pnpm, gh, gcloud, the seven folders, the canon and story, the read guard |
 | `pnpm docs:build` | Builds these pages and the path register's page |
 | `pnpm docs:check --local` | Checks every link, path and page, siblings included |
 

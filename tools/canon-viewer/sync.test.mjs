@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { gcloudCommand } from '../sync/sync.mjs'
+import { gcloudCommand, liveHashes, verifyTransfer } from '../sync/sync.mjs'
 import { canonFiles, plan } from './sync.mjs'
 
 test('each file goes the way it changed', () => {
@@ -43,4 +43,38 @@ test('only the canon’s own files move', () => {
     for (const f of ['manifest.json', 'notes.md', 'pages/Two.md', 'games/other/hub.md', '.canon-sync.json', 'registers/notes.md',
       'pages/data.json']) assert.ok(!canonFiles.allowed(f), f)
   } finally { rmSync(dir, { recursive: true, force: true }) }
+})
+
+const sample = { bucket: 'gs://demo/library', allowed: (key) => key.endsWith('.md') || key.endsWith('.json') }
+
+test('object history cannot resurrect a file or shadow a live checksum, in either order', () => {
+  const rows = [
+    { name: 'library/retired.md', generation: '1', timeDeleted: '2026-01-02', md5Hash: 'old' },
+    { name: 'library/edited.md', generation: '2', timeDeleted: '2026-01-03', md5Hash: 'first' },
+    { name: 'library/edited.md', generation: '3', md5Hash: 'current' },
+    { name: 'library/new.md', generation: '4', md5Hash: 'new' },
+    { name: 'library/manifest.json' }, { name: 'library/excluded.bin' }, { name: 'another/file.md' },
+  ]
+  for (const order of [rows, rows.toReversed()]) {
+    const remote = liveHashes(order, sample)
+    assert.deepEqual(Object.keys(remote).sort(), ['edited.md', 'new.md'])
+    const local = { 'edited.md': 'current' }
+    assert.deepEqual(plan(local, remote, local), { up: [], down: ['new.md'], both: [], same: ['edited.md'] })
+    assert.deepEqual(plan(local, remote, { ...local, 'retired.md': 'old' }).down, ['new.md'])
+  }
+})
+
+test('an invalid live listing aborts before it can imply deletion', () => {
+  const row = { name: 'library/a.md', md5Hash: 'first' }
+  assert.throws(() => liveHashes([{ name: row.name }], sample), /Missing checksum/)
+  assert.throws(() => liveHashes([row, { ...row, md5Hash: 'second' }], sample), /Duplicate live/)
+})
+
+test('verify a whole transfer before copying or recording it, including deleted paths', () => {
+  const expected = { 'new.md': 'updated' }
+  const scope = ['new.md', 'removed.md']
+  for (const staged of [{}, { 'new.md': 'stale' }, { ...expected, 'removed.md': 'still live' }]) {
+    assert.throws(() => verifyTransfer(expected, staged, scope), /State not saved/)
+  }
+  assert.doesNotThrow(() => verifyTransfer(expected, expected, scope))
 })
