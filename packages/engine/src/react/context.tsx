@@ -145,7 +145,7 @@ export const useArt = (slot: ArtSlot) => useGame().art.resolve(slot)
 /** The player and their words, for {@link import('../player.js').fill}. */
 export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You', pronouns: 'they' }
 
-type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings }
+type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings; keep: () => Promise<boolean> }
 
 const KEEP_AFTER = 3000
 
@@ -207,12 +207,10 @@ async function openGame(config: GameConfig): Promise<Opened> {
   })
   // The title doesn't wait for the server. It joins in when it answers.
   void session.open()
-  // Once the title is up, the newest story comes onto the device for the next time, and for a day with no signal.
-  if (typeof window !== 'undefined') setTimeout(() => { void content.keep().catch(() => undefined) }, KEEP_AFTER)
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const settings = { ...SETTINGS, still, ...(kept?.value as Partial<Settings> | undefined) }
   sound.volume(settings)
-  return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place, dev }
+  return { db, session, library, keep: content.keep, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place, dev }
 }
 
 export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void, what: 'device' | 'rules' | 'pack') => ReactNode }) {
@@ -223,10 +221,17 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
   useEffect(() => {
     let live = true
     let mine: Opened | undefined
+    let refresh: ReturnType<typeof setTimeout> | undefined
     // Settings and the final device write can outlive the scene. Let the database finish them on page exit.
     const shut = (o: Opened) => { o.session.close(); o.sound.close() }
     setError(false)
-    openGame(config).then((o) => { mine = o; if (live) setOpened(o); else shut(o) }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(e instanceof RulesMissing ? 'rules' : e instanceof ReleaseMissing ? 'pack' : 'device') })
+    openGame(config).then((o) => {
+      if (!live) { shut(o); return }
+      mine = o
+      setOpened(o)
+      // Only this opening may fetch the next story, and only while its account is still here.
+      refresh = setTimeout(() => { void o.keep().catch(() => undefined) }, KEEP_AFTER)
+    }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(e instanceof RulesMissing ? 'rules' : e instanceof ReleaseMissing ? 'pack' : 'device') })
     // A phone may never bring the game back, so what's here goes online as it's put away.
     const wake = () => { void (document.visibilityState === 'visible' ? mine?.session.sync() : mine?.session.leave()) }
     const away = () => { void mine?.session.leave() }
@@ -235,6 +240,7 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
     window.addEventListener('pagehide', away)
     return () => {
       live = false
+      clearTimeout(refresh)
       document.removeEventListener('visibilitychange', wake)
       window.removeEventListener('online', wake)
       window.removeEventListener('pagehide', away)
