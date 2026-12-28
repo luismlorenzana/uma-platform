@@ -53,6 +53,20 @@ packet will use it. Pure rules go to `packages/rules`, and screens and wiring th
 | **The shell and dialogue** | uma-kit and uma-stage, from this repo ([the shell](https://github.com/luismlorenzana/uma-platform/issues/278)) |
 | **Where a request goes** | One game's rules or screens: that game's packet. Anything the kit draws: "Both apps:", here ([change protocol](../change-protocol.md)) |
 
+## Which pack a timed run played
+
+A game can play its invented opening even when a timing report looks right. For [the first ten minutes](../ux.md#the-playthrough),
+build the game's golden pack outside every repo. Run `pnpm --filter web play --packs <folder> --three` in that game.
+Play three fresh saves in sequence. A local smoke test can still use the invented opening.
+
+[Uma Kit's playthrough](../../packages/kit/src/checks/playthrough.ts) checks each run before it counts. Read the expected
+SHA-256 from `stand-in.json` (`pack.sha256`). At the first fight, check the save's `packs.standIn`, the played first day
+and first opening part, and the active second opening part. All four must carry that digest. Missing evidence, a mismatch,
+a missing pack or a skipped browser fails the timed run. Test a wrong digest as well as a match.
+
+Each game's `apps/web/scripts/check-play.mjs` supplies its fight and routes. Report the verified digest and each run's
+times for the first choice, fight won, character page and calendar. Keep the text and saves local.
+
 ## The project they share
 
 Every app here runs in one Google Cloud project, named `uma-rpg` after the first game. Never delete or rename it. The
