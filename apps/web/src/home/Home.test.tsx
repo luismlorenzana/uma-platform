@@ -34,6 +34,18 @@ describe('Home', () => {
     expect(html).not.toContain('No sub-apps yet')
   })
 
+  it.each([[], sample].map(apps => ({ apps })))('links straight to each live game even when no tools are registered', ({ apps }) => {
+    const html = render(apps)
+    const nav = html.match(/<nav aria-label="Games"[^>]*>([\s\S]*?)<\/nav>/)?.[1] ?? ''
+    const links = [...nav.matchAll(/<a [^>]*href="([^"]+)"[^>]*>([^<]*)/g)]
+    expect(links.map(([, url, title]) => [url, title])).toEqual([
+      ['https://uma-farm.web.app/', 'Uma Farm'],
+      ['https://uma-quest.web.app/', 'Uma Quest'],
+      ['https://uma-cyberpunk.web.app/', 'Uma Cyberpunk'],
+    ])
+    for (const [link] of links) expect(link).toContain('referrerPolicy="no-referrer"')
+  })
+
   it('words the master data state', () => {
     expect(masterWords({ status: 'ready', version: 'abc123' })).toBe('abc123')
     expect(masterWords({ status: 'error', message: 'x' })).toBe('Unavailable')
