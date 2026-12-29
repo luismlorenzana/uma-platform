@@ -8,7 +8,7 @@ export const GAMES = ['farm', 'quest', 'cyberpunk'] as const satisfies readonly 
 
 /** The engine's own list, written out so the reading page runs without building the engine. A test holds the two together. */
 export const MOODS = ['neutral', 'happy', 'laughing', 'surprised', 'thinking', 'sad', 'angry', 'worried', 'determined',
-  'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy'] as const satisfies readonly Mood[]
+  'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy', 'relieved'] as const satisfies readonly Mood[]
 
 /** A piece as its writer wrote it. `compile.ts` turns the source's conditions and tokens into the engine's. */
 export type SourceScene = Scene
