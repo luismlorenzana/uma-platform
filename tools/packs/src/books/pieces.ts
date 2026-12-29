@@ -2,11 +2,21 @@ import { ANYONE, type Chapter, type Piece, type Scene, type Step } from '@luisml
 import type { BookContext, Released } from '../books.ts'
 
 export function manuscript<T>(file: Released): T {
+  let value: unknown
   try {
-    return JSON.parse(file.text) as T
+    value = JSON.parse(file.text)
   } catch {
     throw new Error(`${file.path}: expected UTF-8 JSON`)
   }
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw Error('Invalid book record')
+  // The release receipt hashes the complete file, including its editorial header.
+  if (!('schemaVersion' in value) && !('header' in value)) return value as T
+  if (!('schemaVersion' in value) || value.schemaVersion !== 1 || !('header' in value) || !value.header || typeof value.header !== 'object' ||
+      !('body' in value) || !value.body || typeof value.body !== 'object' || Array.isArray(value.body)) {
+    throw Error('Invalid book envelope or unsupported version')
+  }
+  if (!('id' in value.header) || value.header.id !== file.id) throw Error('Receipt and book header disagree')
+  return value.body as T
 }
 
 export const authoredScene = (id: string, data: Scene): Piece<'scene'> => ({ id, kind: 'scene', source: 'authored', data })
