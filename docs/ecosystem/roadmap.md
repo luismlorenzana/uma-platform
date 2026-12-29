@@ -28,7 +28,7 @@
 - **Two lanes.** The code lane takes every packet but the story lane's, on the code machine. The story lane writes the
   books and the golden stories on the story machine: its packets are labelled `lane:story`, and code sessions never
   take them ([dispatch](dispatch.md#two-lanes-code-and-story)). Neither waits for the other.
-- **The old games are gone.** The wipe and the shared foundation are done, and three of the owner's lists are left
+- **The old games are gone.** The wipe and the shared foundation are done. The cleanup results are recorded below
   ([done](#done-the-wipe-and-the-foundation)).
 - **The canon decides.** Every packet cites the canon pages it builds from, by path. Where a packet and the canon differ,
   the canon wins, and the owner decides what the canon says. A call the owner makes goes into the canon or the spec page
@@ -184,9 +184,11 @@ the three together ([#290](https://github.com/luismlorenzana/uma-platform/issues
 
 ## Done: the wipe and the foundation
 
-The wipe and the shared foundation are closed, except for three clean-ups, each run by its own rule once the owner says yes to
-that rule in chat: the old `/next` golden-pack folders ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)), the old picture folders ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)) and the old branches
-([#269](https://github.com/luismlorenzana/uma-platform/issues/269)). What was kept is each game's RPG definition (`docs/rpg/`), now its battle spec; the shared libraries; the data,
+The wipe and the shared foundation are closed. The legacy `/next` packs ([#267](https://github.com/luismlorenzana/uma-platform/issues/267))
+and old branches ([#269](https://github.com/luismlorenzana/uma-platform/issues/269)) have been removed and their checks passed.
+The legacy picture audit and cleanup are tracked in [#268](https://github.com/luismlorenzana/uma-platform/issues/268).
+
+What was kept is each game's RPG definition (`docs/rpg/`), now its battle spec; the shared libraries; the data,
 art and server pipelines; Life's definition; the canon in uma-canon; and the story in uma-story. Each game's `harvest/`
 is empty by launch.
 
