@@ -26,7 +26,9 @@ export function acceptInvented(
     const bytes = JSON.stringify(data), file = join(book, path)
     mkdirSync(dirname(file), { recursive: true })
     writeFileSync(file, bytes)
-    return { id: path, path, sha256: createHash('sha256').update(bytes).digest('hex') }
+    const id = data && typeof data === 'object' && 'header' in data && data.header && typeof data.header === 'object' &&
+      'id' in data.header ? data.header.id : path
+    return { id, path, sha256: createHash('sha256').update(bytes).digest('hex') }
   })
   const slices = join(book, 'kit/slices')
   mkdirSync(slices, { recursive: true })
