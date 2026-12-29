@@ -15,7 +15,7 @@ import { artKey } from '@luismlorenzana/uma-engine'
 import { closest, placeApproved } from './protected.ts'
 import { checkPackFiles, packOutput } from './output.ts'
 import { makePictures, readShelf, slotOf } from './pictures.ts'
-import { bucket, CHANNELS, library, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
+import { bucket, CHANNELS, library, promote, release, requireMapped, releaseFolder, type Channel, type Outcome } from './release.ts'
 
 const [command, ...rest] = process.argv.slice(2).filter((arg) => arg !== '--')
 const option = (name: string) => { const at = rest.indexOf(name); return at < 0 ? undefined : rest[at + 1] }
@@ -79,6 +79,7 @@ if (command === 'build') {
   const one = game as Game
   if (channel === 'dev') {
     const { sources } = await checked(one)
+    requireMapped(sources)
     if (rest.includes('--dry-run')) console.log(`  Dry run: nothing sent to ${releaseFolder(one, channel)}`)
     else told(one, channel, await release(sources, bucket(one, channel)))
   } else {

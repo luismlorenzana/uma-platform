@@ -191,6 +191,9 @@ describe('a book’s accepted text', () => {
     const pieces = authoredPieces('farm', there, { farm: (released) => released.map(({ id }): Piece => ({ id: `party/1/${id}`, kind: 'scene', source: 'authored', data: { title: 'T', place: 'here', cast: [], steps: [{ narrate: 'Accepted.' }] } })) })
     const sources = { ...read('farm', homes), authored: pieces }, { store } = shelf()
     expect(await check(sources, OWNERS)).toEqual([])
+    const held = { ...sources, unread: [{ kind: 'Unbound scene', count: 1 }] }
+    await expect(release(held, store)).rejects.toThrow('Resolve held book mappings')
+    await expect(release({ ...held, authored: [] }, store)).rejects.toThrow('Resolve held book mappings')
     expect((await release(sources, store)).map(({ source }) => source)).toEqual(['stand-in', 'authored'])
     await expect(release({ ...sources, authored: [] }, store)).rejects.toThrow('Taking a layer away')
   })

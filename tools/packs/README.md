@@ -60,6 +60,10 @@ and keep the other layer available for unwritten pieces. The build reports the k
 | Quest | `text/chapters/<id with slashes as hyphens>.json` | The interchange supplies chapter, scene and prerequisite IDs. The opening hook fills `heroine/<id>/opening-1`, and the rest fills `opening-2`. The gathering fills `party/<n>/gathering` and all five `heroine/<id>/gathering` scenes. Pair keys follow the parties register's order. |
 | Quest | `text/roads/<soul id>.json` | Tier scenes through courtship and four perk lines use the heroine's road IDs. Daily and shift dates split into a card, the outing, her invitation, the night, the morning and the declined ending. |
 
+Scratch builds print counts by category. Both a development dry run and a development upload stop on held
+mappings, including a book that produces no playable pieces. An accepted receipt cannot approve an inferred answer.
+The wedding reward belongs to the affirmative branch alone. A refusal leaves courtship open.
+
 The Farm reader reports unmatched Home events, including the book's rung progression and dates that have no explicit cut
 between the outing, invitation, night and morning. It also reports performances and controls with no shared step, including
 waits, activities, transformations, camp goods and unavailable expressions. See

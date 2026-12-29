@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { checkPieces, type Piece } from '@luismlorenzana/uma-engine'
+import { checkPieces, readScene, type Piece } from '@luismlorenzana/uma-engine'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { read } from '../src/compile.ts'
 import type { Homes } from '../src/homes.ts'
@@ -68,7 +68,10 @@ it('reads the Farm arrival, authored refusal, marriage and final move, and count
       events: [
         { id: 'arrival', steps: [spoken] },
         { id: 'confession', steps: [{ choice: [{ text: 'Avren', answer: 'yes', then: [spoken] }, { text: 'Drovel', answer: 'not-yet', then: [spoken] }] }] },
-        { id: 'proposal', steps: [{ narrate: 'Korlun listens.' }] },
+        { id: 'proposal', steps: [
+          { choice: [{ text: 'Avren', answer: 'yes', then: [spoken] }, { text: 'Drovel', answer: 'not-yet', then: [spoken] }] },
+          { narrate: 'A nod.' },
+        ] },
         { id: 'wedding', steps: [spoken] },
         { id: 'moving-in', steps: [{ narrate: 'Pelkin stays.' }] },
       ],
@@ -81,9 +84,57 @@ it('reads the Farm arrival, authored refusal, marriage and final move, and count
   expect(find(authored, at('courtship'), 'scene')?.data.steps[0]).toMatchObject({ options: [
     { id: 'yes', then: [spoken, { earn: 'tier/dating' }] }, { id: 'not-yet', then: [spoken] },
   ] })
-  expect(find(authored, at('true-love'), 'scene')?.data.steps).toEqual([{ narrate: 'Korlun listens.' }, spoken, { earn: 'tier/true-love' }])
+  const marriage = find(authored, at('true-love'), 'scene')!.data
+  const question = readScene(marriage, {}).beats.at(-1)
+  if (question?.kind !== 'choice') throw new Error('The proposal must stop before the ceremony')
+  const later = readScene(marriage, { [question.id]: 'not-yet' })
+  expect(later.earned).toEqual([])
+  expect(later.beats.at(-1)).toMatchObject({ kind: 'narrate', line: 'A nod.' })
+  const accepted = readScene(marriage, { [question.id]: 'yes' })
+  expect(accepted.earned).toEqual(['tier/true-love'])
+  expect(accepted.beats.at(-1)).toMatchObject({ kind: 'say', line: spoken.line })
   expect(find(authored, at('ending'), 'scene')?.data.steps).toContainEqual({ narrate: 'Pelkin stays.' })
   expect(find(authored, at('perk/friend'), 'line')?.data.line).toBe('Vorpen works.')
   expect(unread).toEqual([{ kind: 'Farm foe profiles', count: 1 }])
   expect(checkPieces(authored, standIn)).toEqual([])
+})
+
+it('holds unsigned ceremonies and ambiguous offers without changing the golden road', () => {
+  acceptInvented(homes, 'farm', {
+    [`text/home/${heroine}.json`]: {
+      soulId: heroine, name: 'Velnim', bible: { perks: {} },
+      events: [
+        { id: 'confession', steps: [{ choice: [{ text: 'First' }, { text: 'Second' }] }] },
+        { id: 'wedding', steps: [spoken] },
+      ],
+    },
+  })
+  const { authored, unread } = read('farm', homes)
+  expect(authored).toEqual([])
+  expect(unread).toEqual([
+    { kind: 'Farm confession without a clear agreement', count: 1 },
+    { kind: 'Farm wedding without a clear agreement', count: 1 },
+  ])
+})
+
+it('rejects a signed home belonging to another owner and duplicated native events', () => {
+  const path = `text/home/${heroine}.json`
+  const event = { id: 'arrival', steps: [spoken] }
+  const home = { soulId: soul(2), name: 'Krelkin', bible: { perks: {} }, events: [event] }
+  acceptInvented(homes, 'farm', { [path]: home })
+  expect(() => read('farm', homes)).toThrow(/owner does not match/)
+  acceptInvented(homes, 'farm', { [path]: { ...home, soulId: heroine, events: [event, event] } })
+  expect(() => read('farm', homes)).toThrow(/repeated event/)
+})
+
+it('keeps the reviewed date on hold without a boundary or a stable selection', () => {
+  acceptInvented(homes, 'farm', {
+    [`text/home/${heroine}.json`]: {
+      soulId: heroine, name: 'Kelvi', bible: { perks: {} },
+      events: Array.from({ length: 19 }, (_, i) => ({ id: `date-${19 - i}`, steps: [spoken] })),
+    },
+  })
+  const { authored, unread } = read('farm', homes)
+  expect(authored).toEqual([])
+  expect(unread).toEqual([{ kind: 'Farm dates without an invitation and morning boundary', count: 19 }])
 })
