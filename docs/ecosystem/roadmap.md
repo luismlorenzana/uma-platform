@@ -1,6 +1,8 @@
 # The roadmap
 
-> **Status: 26 December 2026.** The owner's word that day: build the three games in three slices, the bond half first,
+> **Status: 29 December 2026.** M2, the bond half, is closed ([its closeout](#done-m2-the-bond-half)), and **M3, the
+> battle half, is the current milestone**, on the owner's word that day. The plan stands as the owner set it on 26
+> December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
 > for all the repos. Every task is a GitHub issue, a *packet*, in the repo it lands in. This page gives their order, what
 > can run side by side, and the rules every session shares. [The dispatch guide](dispatch.md) says how a session on any
@@ -24,7 +26,11 @@
   a time, and her golden stand-in wherever it isn't. One packet per party checks the party whole once its book is
   ([the books, party by party](#the-books-party-by-party)).
 - **A milestone is a slice.** Each one ends live on the games' production sites, where the owner plays it, and the next
-  starts on the owner's word ([milestones](#milestones-where-every-session-stops)).
+  starts on the owner's word ([milestones](#milestones-where-every-session-stops)). M1 and M2 are closed. **M3, the
+  battle half, is current.**
+- **Every open code issue sits in one GitHub milestone,** M3, M4 or M5, in its own repo. Unplanned work goes in the
+  current one, labelled `unplanned`: a fix found playing a live stop, an improvement, or a follow-up. Nothing floats
+  between milestones ([where unplanned work goes](#where-unplanned-work-goes)).
 - **Two lanes.** The code lane takes every packet but the story lane's, on the code machine. The story lane writes the
   books and the golden stories on the story machine: its packets are labelled `lane:story`, and code sessions never
   take them ([dispatch](dispatch.md#two-lanes-code-and-story)). Neither waits for the other.
@@ -41,7 +47,7 @@
 | **The canon** | `uma-canon/`, and `gs://uma-platform-content/canon/` | `node tools/canon-viewer/sync.mjs pull`, then http://127.0.0.1:4328 |
 | **The books, golden roads, reports and verdicts** | `uma-story/`, and `gs://uma-platform-content/uma-story/` | `node tools/story-viewer/sync.mjs pull`, then http://127.0.0.1:4329 |
 | **What a game plays** | Released packs in each game's content bucket (`release/<channel>/`, from [#276](https://github.com/luismlorenzana/uma-platform/issues/276)) | `pnpm pack:release <game> <channel>` |
-| **Tasks** | GitHub issues, in each repo; the story lane's are labelled `lane:story` | `gh issue list -R luismlorenzana/<repo> --label slice:<n>` |
+| **Tasks** | GitHub issues, in each repo, each code issue in one GitHub milestone; the story lane's are labelled `lane:story` | `gh issue list -R luismlorenzana/<repo> --milestone "M3 · The battle half"` |
 | **Specs** | Each game's `docs/<system>.md`, written by its packets from the canon; shared rules in this repo's `docs/` | Code and tests cite these pages, never record ids |
 | **The order of work** | This page | Change it in the same pull request that changes the order |
 
@@ -49,8 +55,15 @@
 `track:life`, `track:battle`, `track:world`, `track:ux`, `track:story`, `track:integration`, `track:art`,
 `track:platform`, `track:launch` and `track:wipe`; `game:farm`, `game:quest`, `game:cyberpunk`, `game:all`; `size:S` (an
 hour or two), `size:M` (a day or so), `size:L` (several days);
-`parked` when the owner has set it aside; `lane:story` for the story lane's packets, which code sessions never take. The
+`parked` when the owner has set it aside; `lane:story` for the story lane's packets, which code sessions never take;
+`unplanned` for work that wasn't in the milestone's plan. The
 `wave:0` to `wave:4` labels are left on closed issues only, and `owner` is retired: no packet waits on the owner.
+
+**GitHub milestones**, in uma-platform, uma-farm, uma-quest and uma-cyberpunk, since 29 December: `M3 · The battle half`,
+`M4 · The story` and `M5 · Launch`. Every open code issue is in exactly one of them. A milestone says *when* the work
+ships, at that stop; the slice label says *which half of the game* it touches. So a fix to the bond half that ships at M3's
+stop keeps `slice:1` and sits in M3. The story lane's `lane:story` packets take no GitHub milestone, because they follow
+`uma-story/AUTHORING.md` and never stop. M1 and M2 closed before GitHub milestones were used; [M2's closeout](#done-m2-the-bond-half) lists its work.
 
 ## Milestones: where every session stops
 
@@ -59,24 +72,51 @@ On the owner's word, 26 December: each milestone ends live on the games' product
 the milestone's last packet closes, the coordinating session checks the result, puts each game live on its production
 site and stops every game session. The owner plays the live games and says when the next milestone starts.
 
-**No milestone is current.** M2, the bond half, stopped and went live on 27 December in all three games, each with its
-API and its golden story pack (`live-2026-12-27-2` in the Farm, `live-2026-12-28-2` in Quest, `live-2026-12-28-2` in Cyberpunk).
-The game sessions take nothing new until the owner's word starts M3, the battle half. uma-platform's session can take
-[#381](https://github.com/luismlorenzana/uma-platform/issues/381) and the books' three readers ([#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384) and [#385](https://github.com/luismlorenzana/uma-platform/issues/385)), and the player's pronoun out of uma-engine ([#398](https://github.com/luismlorenzana/uma-platform/issues/398)), meanwhile, which belong to no milestone. M1 stopped and went live on 26 December.
+**The current milestone is M3, the battle half** (the owner's word, 29 December). Its packets are [slice 2](#slice-2-the-battle-half)
+and the work [M3 carries](#what-m3-carries-besides-slice-2), all in the `M3 · The battle half` milestone of each repo:
+[uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/1), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/1),
+[Quest](https://github.com/luismlorenzana/uma-quest/milestone/1) and [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/1).
+M2 stopped and went live on 27 and 28 December and closed on 29 December ([closeout](#done-m2-the-bond-half)). M1 stopped
+and went live on 26 December.
 
 | Milestone | Its packets | Live at the stop, for the owner to play |
 |---|---|---|
-| **M1 · The fight on the phone** | All closed | From the title to a won fight, in all three games |
-| **M2 · The bond half** | All closed | A new game to her wedding and after, in all three games at once |
-| **M3 · The battle half** | [Slice 2](#slice-2-the-battle-half) | After the party chat, each game's battle half: the Farm's nights and its first city's op, Quest's first road and siege, Cyberpunk's Operations and a sortie |
-| **M4 · The story** | [Slice 3](#slice-3-the-story) | Each game from its first chapter to its ending and the true ending, on the golden campaign wherever the books have none |
-| **M5 · Launch** | [The books, party by party](#the-books-party-by-party), then [launch](#launch) | Parties 1 and 2 from the books, the first release's pictures, and each game launched |
+| **M1 · The fight on the phone** | Closed, 26 December | From the title to a won fight, in all three games |
+| **M2 · The bond half** | Closed, 29 December ([closeout](#done-m2-the-bond-half)) | A new game to her wedding and after, in all three games at once |
+| **M3 · The battle half** · *current* | [Slice 2](#slice-2-the-battle-half) and [what M3 carries](#what-m3-carries-besides-slice-2): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/1), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/1), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/1), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/1) | After the party chat, each game's battle half: the Farm's nights and its first city's op, Quest's first road and siege, Cyberpunk's Operations and a sortie |
+| **M4 · The story** | [Slice 3](#slice-3-the-story): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/2), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/2), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/2), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/2) | Each game from its first chapter to its ending and the true ending, on the golden campaign wherever the books have none |
+| **M5 · Launch** | [The books, party by party](#the-books-party-by-party), then [launch](#launch): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/3), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/3), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/3), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/3) | Parties 1 and 2 from the books, the first release's pictures, and each game launched |
+
+### Where unplanned work goes
+
+Decided on 29 December, after two days of fixes and improvements that M2's stop left with no home: **there is always a
+current milestone, and unplanned work goes in it.**
+
+| It's… | It goes | Ships |
+|---|---|---|
+| **A fix or improvement to anything already live**, found playing a stop or while building | A new issue in its repo, in the current GitHub milestone, labelled `unplanned`, and keeping the slice label of the half it touches | At the current milestone's stop |
+| **Something broken on a live site**: it crashes, a save is lost, sign-in fails, or a route the owner plays is blocked | The same kind of issue, and a **fix deploy** once its pull request merges (below) | Straight away, as `fix` |
+| **A follow-up a packet turns up** | A new issue that names the packet, in the same milestone | With the packet |
+| **Work that belongs to a later slice** | That slice's label and that later milestone | At that stop |
+| **A decision of the owner's that changes built work** (like [#425](https://github.com/luismlorenzana/uma-platform/issues/425)) | Into the canon or spec page first, then an `unplanned` issue in the current milestone | At the current stop |
+| **A line of story the code needs** | A `lane:story` issue naming the kind of piece, never the words; the code builds on the golden stand-in | When the story lane accepts it |
+
+- **Between a stop and the next start**, the next milestone is already open in GitHub. Unplanned work goes there, and
+  uma-platform's session can take it. The game sessions take it once the owner starts that milestone.
+- **Fix deploys.** A merge still deploys nothing. Only a fix for something broken on a live site goes live before the
+  stop: the coordinating session runs `live.yml` with `what=fix`, on the owner's standing yes of 26 December. Anything
+  else waits for the stop, so the owner always plays one coherent milestone. At a stop, `what` is the milestone that
+  stopped, such as `M3` at M3's stop.
+- **Closing a milestone:** when it stops, the coordinating session writes its closeout on this page: what went live and
+  its tags, every packet, the unplanned work, and what carries on. It then closes the GitHub milestone in each repo.
+  Issues still open move to the next milestone, named in the closeout.
 
 - **The owner tests only the live production games** (the owner, 26 December). Every other check is the sessions':
   phone sizes, the playthrough, budgets, on their own machines and in CI. No session asks the owner to try anything else,
   and what a session couldn't check goes under "Not checked" in its report.
-- **No staging and no previews** (the owner, 26 December). Production at a milestone's stop is the only deploy, and a
-  merge to `main` deploys nothing. No pull request gets a way into the cloud.
+- **No staging and no previews** (the owner, 26 December). Production at a milestone's stop is the only deploy, apart
+  from a [fix deploy](#where-unplanned-work-goes) for something broken on a live site, and a merge to `main` deploys
+  nothing. No pull request gets a way into the cloud.
 - **Every stop goes live.** When a milestone's last packet closes, the coordinating session runs each game's production
   deploy from its `main`, so the site serves the new game as far as the milestones have taken it. The owner's yes of
   26 December covers every stop. Launch is the last of these deploys.
@@ -86,17 +126,21 @@ The game sessions take nothing new until the owner's word starts M3, the battle 
 - **Finish what's claimed.** A packet a session has already claimed is finished and merged, never left on a branch.
   After that, it takes nothing outside the current milestone.
 - **Inside a milestone** are its packets, the fixes and small packets they turn up (a new issue that names one of them),
-  and must-fixes on its pull requests. A new packet that belongs to a later slice gets that slice's label.
+  must-fixes on its pull requests, and the `unplanned` work taken into it ([where unplanned work goes](#where-unplanned-work-goes)).
+  A new packet that belongs to a later slice gets that slice's label and that milestone.
 - **No packet waits on the owner** (the owner, 27 December). The owner plays each stop live and says when the next
   milestone starts, and that's all. Sessions decide everything else, with the reason in the doc it changes. Only a
   deletion, a take-down or making something public needs the owner, as a one-line yes in chat to a rule, which the
   coordinating session asks for. Never a list to review.
 - **The story lane doesn't stop.** It works beside every milestone, on its own machine. A milestone plays what the
   story lane has accepted, and golden stand-ins for the rest.
-- **Moving on:** on the owner's word, the coordinating session changes "Current milestone" above, in a pull request,
-  and starts the sessions on the next slice.
+- **Moving on:** on the owner's word, the coordinating session writes the last milestone's closeout, changes "The
+  current milestone" above in a pull request, and starts the sessions on the next slice.
 
 ## Slice 1: the bond half
+
+**Closed.** Every packet below is closed and live since M2's stop ([closeout](#done-m2-the-bond-half)). Fixes to it now go
+in M3, labelled `unplanned` and keeping `slice:1`.
 
 The calendar half of every game, whole, on golden stand-ins. From the title, with a new save: the first day; a released
 Heroine's chapter, whose first fight is the one each game has today; her party's other four, the gathering and the party
@@ -135,9 +179,30 @@ Until slice 3 it plays without Act I's chapters around it.
 |---|---|---|---|
 | **Where the battle goes** | [Farm #280](https://github.com/luismlorenzana/uma-farm/issues/280): the night, camp, and the road to the cities | [Quest #86](https://github.com/luismlorenzana/uma-quest/issues/86): the road, its towns, dungeons and the cracks in a castle | [Cyberpunk #225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225): Operations |
 | **The bigger mode** | [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281): a city's op on two fronts | [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87): the siege, the crowning and a castle's Law | [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226): ship combat |
-| **The player, never gendered** ([#398](https://github.com/luismlorenzana/uma-platform/issues/398) first) | [Farm #326](https://github.com/luismlorenzana/uma-farm/issues/326) | [Quest #131](https://github.com/luismlorenzana/uma-quest/issues/131) | [Cyberpunk #280](https://github.com/luismlorenzana/uma-cyberpunk/issues/280) |
+| **The player, never gendered** ([#398](https://github.com/luismlorenzana/uma-platform/issues/398) first) | Done before M3, live since `live-2026-12-28-4` ([Farm #326](https://github.com/luismlorenzana/uma-farm/issues/326)) | Done ([Quest #131](https://github.com/luismlorenzana/uma-quest/issues/131)) | Done ([Cyberpunk #280](https://github.com/luismlorenzana/uma-cyberpunk/issues/280)) |
 | **The last foes** | | | [Cyberpunk #251](https://github.com/luismlorenzana/uma-cyberpunk/issues/251) |
-| **The story lane's part** | [Farm #293](https://github.com/luismlorenzana/uma-farm/issues/293), [Farm #298](https://github.com/luismlorenzana/uma-farm/issues/298) | [Quest #102](https://github.com/luismlorenzana/uma-quest/issues/102) | [Cyberpunk #249](https://github.com/luismlorenzana/uma-cyberpunk/issues/249) |
+| **The story lane's part** | Done ([Farm #293](https://github.com/luismlorenzana/uma-farm/issues/293), [Farm #298](https://github.com/luismlorenzana/uma-farm/issues/298)) | Done ([Quest #102](https://github.com/luismlorenzana/uma-quest/issues/102)) | Done ([Cyberpunk #249](https://github.com/luismlorenzana/uma-cyberpunk/issues/249)) |
+
+- **In order:** in each game, where the battle goes, then the bigger mode, since the second builds on the first.
+  Cyberpunk's last foes come after Operations. The Farm takes [#425](https://github.com/luismlorenzana/uma-platform/issues/425)'s
+  Life release in [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) before its battle packets, since its
+  battles read the tiers. Quest and Cyberpunk already work this way.
+- **The spec** is each game's RPG definition (`docs/rpg/`) and its battle pages, from the canon's `pages/bonds.md` for
+  the party chat that opens it.
+- **One stop, at the end:** M3 goes live once all three games have the whole slice.
+
+### What M3 carries besides slice 2
+
+Taken in on 29 December, so the work since M2's stop has a home. Each one is in its repo's
+`M3 · The battle half` milestone, and the unplanned ones are labelled `unplanned`.
+
+| Work | Issues | Done when |
+|---|---|---|
+| **One road to Trusted in every game,** the owner's decision of 29 December (canon `pages/bonds.md`) · *unplanned* | [#425](https://github.com/luismlorenzana/uma-platform/issues/425) in Life, then [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) | As each issue says. Only the Farm changes; Quest and Cyberpunk already grant Trusted only on the trust scene |
+| **The pack reads each book.** The readers merged on 29 December ([#390](https://github.com/luismlorenzana/uma-platform/pull/390), [#391](https://github.com/luismlorenzana/uma-platform/pull/391), [#392](https://github.com/luismlorenzana/uma-platform/pull/392)) | [#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384), [#385](https://github.com/luismlorenzana/uma-platform/issues/385) | Uma Story Review accepts each book's receipts. The two canon questions raised on #384 and #385 go to the owner through Uma Overseer |
+| **The read guard names seven folders,** and leaves `uma-story/CLAUDE.md` to the canon session · *unplanned* | [#427](https://github.com/luismlorenzana/uma-platform/issues/427) | Every git repo has the seven-folder copy |
+| **The docs check passes on a second machine** · *unplanned* | [#428](https://github.com/luismlorenzana/uma-platform/issues/428) | `pnpm docs:check --local` passes on both machines |
+| **Fixes found playing M2's stop,** from here on | New `unplanned` issues in M3 | At M3's stop, or as a fix deploy if something live is broken |
 
 ## Slice 3: the story
 
@@ -147,9 +212,9 @@ campaign where it doesn't. The story lane's part is the record's two scenes ([#3
 
 ## The books, party by party
 
-- **First, the pack reads each book.** Each book has its own format, and the pack can't read any of them yet: the Farm's
-  ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)), Quest's ([#384](https://github.com/luismlorenzana/uma-platform/issues/384)) and Cyberpunk's ([#385](https://github.com/luismlorenzana/uma-platform/issues/385)). They belong to no milestone, so uma-platform's session
-  takes them whenever it can. Then Uma Story Review accepts that book's receipts.
+- **First, the pack reads each book.** Each book has its own format, and since 29 December the pack reads all three:
+  the Farm's ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)), Quest's ([#384](https://github.com/luismlorenzana/uma-platform/issues/384)) and Cyberpunk's ([#385](https://github.com/luismlorenzana/uma-platform/issues/385)).
+  They sit in M3 until Uma Story Review accepts that book's receipts.
 - **Then piece by piece, with no packet.** From there on, the pack plays a Heroine's accepted text in place of her golden
   stand-in as soon as it's released, and a chapter's the same way ([the packs](../../tools/packs/README.md)). Every stop
   plays whatever the story lane has accepted and released by then.
@@ -182,11 +247,56 @@ two party packets and the first release's pictures ([#289](https://github.com/lu
 and [#255](https://github.com/luismlorenzana/uma-platform/issues/255), carried over from the old editions and each checked against the coverage report first). Then launch day ties
 the three together ([#290](https://github.com/luismlorenzana/uma-platform/issues/290)).
 
+## Done: M2, the bond half
+
+**Stopped and live on 27 and 28 December; closed on 29 December.** Every slice 1 packet is closed in all four repos, and
+none carries on. This closeout is drawn from the issues, the pull requests and each game's `live.yml` releases. The owner
+plays the live games, so how it plays isn't checked here.
+
+### What went live at the stop
+
+| | Farm | Quest | Cyberpunk | uma-platform |
+|---|---|---|---|---|
+| **The stop's deploy** | `live-2026-12-27-2` | `live-2026-12-28-2` | `live-2026-12-28-2` | The app deploys on merge |
+| **The hub** | [Farm #275](https://github.com/luismlorenzana/uma-farm/issues/275) | [Quest #81](https://github.com/luismlorenzana/uma-quest/issues/81) | [Cyberpunk #220](https://github.com/luismlorenzana/uma-cyberpunk/issues/220) | Every Heroine's whole road ([#357](https://github.com/luismlorenzana/uma-platform/issues/357)) |
+| **Her opening** | [Farm #309](https://github.com/luismlorenzana/uma-farm/issues/309) | [Quest #110](https://github.com/luismlorenzana/uma-quest/issues/110) | [Cyberpunk #263](https://github.com/luismlorenzana/uma-cyberpunk/issues/263), with Act I | A home for the pieces the story will write ([#359](https://github.com/luismlorenzana/uma-platform/issues/359)) |
+| **The days** | [Farm #276](https://github.com/luismlorenzana/uma-farm/issues/276) | [Quest #82](https://github.com/luismlorenzana/uma-quest/issues/82) | [Cyberpunk #221](https://github.com/luismlorenzana/uma-cyberpunk/issues/221) | The playthrough's fix ([#356](https://github.com/luismlorenzana/uma-platform/issues/356)) |
+| **Her ending** | [Farm #283](https://github.com/luismlorenzana/uma-farm/issues/283) | [Quest #89](https://github.com/luismlorenzana/uma-quest/issues/89) | [Cyberpunk #228](https://github.com/luismlorenzana/uma-cyberpunk/issues/228) | |
+| **The first ten minutes** | [Farm #284](https://github.com/luismlorenzana/uma-farm/issues/284) | [Quest #90](https://github.com/luismlorenzana/uma-quest/issues/90) | [Cyberpunk #229](https://github.com/luismlorenzana/uma-cyberpunk/issues/229) | |
+| **Fixes inside M2** | [Farm #320](https://github.com/luismlorenzana/uma-farm/issues/320) | [Quest #116](https://github.com/luismlorenzana/uma-quest/issues/116), [Quest #123](https://github.com/luismlorenzana/uma-quest/issues/123) | [Cyberpunk #275](https://github.com/luismlorenzana/uma-cyberpunk/issues/275) | [#361](https://github.com/luismlorenzana/uma-platform/issues/361), [#362](https://github.com/luismlorenzana/uma-platform/issues/362), [#370](https://github.com/luismlorenzana/uma-platform/issues/370), [#371](https://github.com/luismlorenzana/uma-platform/issues/371), [#372](https://github.com/luismlorenzana/uma-platform/issues/372), [#373](https://github.com/luismlorenzana/uma-platform/issues/373); Life 4.1.0 and Engine 2.0.3 |
+| **The story lane's part** | [Farm #300](https://github.com/luismlorenzana/uma-farm/issues/300), [Farm #318](https://github.com/luismlorenzana/uma-farm/issues/318) | [Quest #118](https://github.com/luismlorenzana/uma-quest/issues/118), [Quest #122](https://github.com/luismlorenzana/uma-quest/issues/122), [Quest #124](https://github.com/luismlorenzana/uma-quest/issues/124) | [Cyberpunk #253](https://github.com/luismlorenzana/uma-cyberpunk/issues/253), [Cyberpunk #255](https://github.com/luismlorenzana/uma-cyberpunk/issues/255), [Cyberpunk #274](https://github.com/luismlorenzana/uma-cyberpunk/issues/274) | The golden texts ([#294](https://github.com/luismlorenzana/uma-platform/issues/294), [#295](https://github.com/luismlorenzana/uma-platform/issues/295), [#296](https://github.com/luismlorenzana/uma-platform/issues/296)), [#307](https://github.com/luismlorenzana/uma-platform/issues/307), [#312](https://github.com/luismlorenzana/uma-platform/issues/312), [#320](https://github.com/luismlorenzana/uma-platform/issues/320) |
+
+Each game went live with its API, saves on the server, and its golden story pack.
+
+### After the stop: the work with no home, 28 and 29 December
+
+M2's stop left no current milestone, so the next two days' work landed without one, and four deploys took it live in all
+three games. Each was released as a `fix`, and the last was titled `M3` before M3 had opened. From here on, this kind of
+work goes in the current milestone ([where unplanned work goes](#where-unplanned-work-goes)).
+
+| Deploy, all three games | What it carried | Issues |
+|---|---|---|
+| `live-2026-12-28-3` · fix | The owner's Google sign-in and the released opening are required on a clean install, and every timed run checks the played pack. Engine 2.1.0, Kit 1.8.0 and Server 1.1.0 | [#394](https://github.com/luismlorenzana/uma-platform/issues/394), [#397](https://github.com/luismlorenzana/uma-platform/issues/397); [Farm #323](https://github.com/luismlorenzana/uma-farm/issues/323), [Farm #325](https://github.com/luismlorenzana/uma-farm/issues/325); [Quest #128](https://github.com/luismlorenzana/uma-quest/issues/128), [Quest #130](https://github.com/luismlorenzana/uma-quest/issues/130); [Cyberpunk #277](https://github.com/luismlorenzana/uma-cyberpunk/issues/277), [Cyberpunk #279](https://github.com/luismlorenzana/uma-cyberpunk/issues/279) |
+| `live-2026-12-28-4` · fix | The player has no pronoun, and older saves keep working: slice 2's first row, done early | [#398](https://github.com/luismlorenzana/uma-platform/issues/398); [Farm #326](https://github.com/luismlorenzana/uma-farm/issues/326), [Quest #131](https://github.com/luismlorenzana/uma-quest/issues/131), [Cyberpunk #280](https://github.com/luismlorenzana/uma-cyberpunk/issues/280) |
+| `live-2026-12-29-5` · fix | The cross-game record counts bonds and distinct victories; one shared wardrobe, seasonal dialogue outfits, and one expression page per speaker | [#417](https://github.com/luismlorenzana/uma-platform/issues/417); [Farm #329](https://github.com/luismlorenzana/uma-farm/issues/329), [Farm #331](https://github.com/luismlorenzana/uma-farm/issues/331); [Quest #134](https://github.com/luismlorenzana/uma-quest/issues/134), [Quest #136](https://github.com/luismlorenzana/uma-quest/issues/136); [Cyberpunk #283](https://github.com/luismlorenzana/uma-cyberpunk/issues/283), [Cyberpunk #285](https://github.com/luismlorenzana/uma-cyberpunk/issues/285) |
+| `live-2026-12-29-6` · titled M3, really a fix | The shared invitation, trust and ceremony rules on each game's calendar | [#421](https://github.com/luismlorenzana/uma-platform/issues/421), [#423](https://github.com/luismlorenzana/uma-platform/issues/423); [Farm #333](https://github.com/luismlorenzana/uma-farm/issues/333), [Quest #138](https://github.com/luismlorenzana/uma-quest/issues/138), [Cyberpunk #287](https://github.com/luismlorenzana/uma-cyberpunk/issues/287) |
+| uma-platform only | The date planners' saved count, Life 4.2.0 and Engine 2.0.4; no pack inside a public repo; the cast's names from the canon, and the roster's two-feed preview and publishing; the story sync carrying the lane's standard and reports; the old services, picture folders and branches cleaned up; Home opening the three live games; the scene loader's third scene; approved art kept in protected scenes; the three book readers | [#379](https://github.com/luismlorenzana/uma-platform/issues/379), [#381](https://github.com/luismlorenzana/uma-platform/issues/381), [#400](https://github.com/luismlorenzana/uma-platform/issues/400), [#407](https://github.com/luismlorenzana/uma-platform/issues/407), [#267](https://github.com/luismlorenzana/uma-platform/issues/267), [#268](https://github.com/luismlorenzana/uma-platform/issues/268), [#269](https://github.com/luismlorenzana/uma-platform/issues/269), [#289](https://github.com/luismlorenzana/uma-platform/issues/289); parts of [#290](https://github.com/luismlorenzana/uma-platform/issues/290) and [#248](https://github.com/luismlorenzana/uma-platform/issues/248); [#383](https://github.com/luismlorenzana/uma-platform/issues/383)–[#385](https://github.com/luismlorenzana/uma-platform/issues/385) |
+| The story lane | The no-men rule in the earlier text, and words that belonged to another game | [#396](https://github.com/luismlorenzana/uma-platform/issues/396), [Farm #322](https://github.com/luismlorenzana/uma-farm/issues/322), [Quest #126](https://github.com/luismlorenzana/uma-quest/issues/126) |
+
+### What carries on
+
+| To | What |
+|---|---|
+| **M3** | The book readers until each book is accepted ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)–[#385](https://github.com/luismlorenzana/uma-platform/issues/385)), one road to Trusted ([#425](https://github.com/luismlorenzana/uma-platform/issues/425), [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335)), the read guard ([#427](https://github.com/luismlorenzana/uma-platform/issues/427)) and the docs check ([#428](https://github.com/luismlorenzana/uma-platform/issues/428)): [what M3 carries](#what-m3-carries-besides-slice-2) |
+| **M5** | What's left of the launch record ([#290](https://github.com/luismlorenzana/uma-platform/issues/290)), the scene pipeline's real kit ([#248](https://github.com/luismlorenzana/uma-platform/issues/248)) and the Farm's walking sprites ([#255](https://github.com/luismlorenzana/uma-platform/issues/255)) |
+| **The story lane** | Its standard ([#406](https://github.com/luismlorenzana/uma-platform/issues/406)) and the books. For parties 1 and 2, the Farm's and Quest's chapters are all accepted, and Cyberpunk's are mostly still draft (`uma-story/reports/status/`) |
+| **Uma Overseer, to the owner** | Two canon questions from the readers: player lines that sit outside choices, against each game's `player.md`; and the wedding's place before True Love, against `pages/bonds.md` (on [#384](https://github.com/luismlorenzana/uma-platform/issues/384) and [#385](https://github.com/luismlorenzana/uma-platform/issues/385)) |
+
 ## Done: the wipe and the foundation
 
-The wipe and the shared foundation are closed. The legacy `/next` packs ([#267](https://github.com/luismlorenzana/uma-platform/issues/267))
-and old branches ([#269](https://github.com/luismlorenzana/uma-platform/issues/269)) have been removed and their checks passed.
-The legacy picture audit and cleanup are tracked in [#268](https://github.com/luismlorenzana/uma-platform/issues/268).
+The wipe and the shared foundation are closed. The legacy `/next` packs ([#267](https://github.com/luismlorenzana/uma-platform/issues/267)),
+the old picture folders ([#268](https://github.com/luismlorenzana/uma-platform/issues/268)) and the old branches
+([#269](https://github.com/luismlorenzana/uma-platform/issues/269)) were removed on 28 December, and their checks passed.
 
 What was kept is each game's RPG definition (`docs/rpg/`), now its battle spec; the shared libraries; the data,
 art and server pipelines; Life's definition; the canon in uma-canon; and the story in uma-story. Each game's `harvest/`
@@ -243,7 +353,9 @@ Each launch packet lists the whole bar.
    passes, with `Closes luismlorenzana/<repo>#n` in its description. Keep pull requests small and whole.
 3. **Production changes only at a stop.** A merge to a game's `main` deploys nothing: there's no staging and no
    preview. Production changes only through the production deploy ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)), which the coordinating session runs at each
-   [milestone's stop](#milestones-where-every-session-stops) on the owner's standing yes; launch is the last of them. Each deploy is tagged `live-<day>-<run>`, which a rollback puts back.
+   [milestone's stop](#milestones-where-every-session-stops) on the owner's standing yes; launch is the last of them.
+   Between stops, only a [fix deploy](#where-unplanned-work-goes) goes out, for something broken on a live site. Each
+   deploy is tagged `live-<day>-<run>`, which a rollback puts back.
 4. **Private stays private.** uma-platform, uma-farm, uma-quest, uma-cyberpunk, uma-art-authoring are public
    on GitHub: no canon or story text, names, places, plot, art or captures in their commits, issues or pull requests.
    Cite the canon and the story by path, and use only the words a public spec already uses. Owner-private art is off
@@ -258,7 +370,8 @@ Each launch packet lists the whole bar.
    makes goes into the spec page it changes, with its reason, in the same pull request. No packet waits on the
    owner: only a deletion, a take-down or making something public goes to them, as one line in chat.
 10. **New work is a new issue** in the repo it lands in, with a slice (or the integration or launch track), a track, a game
-    and a size, linked from this page.
+    and a size, in a GitHub milestone (the current one, labelled `unplanned`, unless it belongs to a later slice), and
+    linked from this page ([where unplanned work goes](#where-unplanned-work-goes)).
 11. **One lane each.** A code session never takes a `lane:story` packet and never writes in uma-story or uma-canon. The
     story lane never writes the games' code; each book's own kit and gates, in uma-story, are its own.
 12. **Stay inside the current milestone** ([milestones](#milestones-where-every-session-stops)). When your part is done,

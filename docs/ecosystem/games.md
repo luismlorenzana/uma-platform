@@ -1,7 +1,9 @@
 # The three games
 
-> **Status: 26 December 2026.** All three games are restarting, on one cast and one canon. Since M1's stop on 26 December
-> each site serves the new game, from the title to a won fight, and from here on the new game as far as the [milestones](roadmap.md#milestones-where-every-session-stops) have taken it. What's being built, and in what order, is the [roadmap](roadmap.md).
+> **Status: 29 December 2026.** All three games are restarting, on one cast and one canon. Since M2's stop on 27 and 28
+> December each site serves the bond half: a new game to her wedding and after, with the game's API and its golden story
+> pack (`live-2026-12-29-6` since 29 December). M3, the battle half, is being built. From here on each site serves the new
+> game as far as the [milestones](roadmap.md#milestones-where-every-session-stops) have taken it. What's being built, and in what order, is the [roadmap](roadmap.md).
 
 ## Side by side
 
