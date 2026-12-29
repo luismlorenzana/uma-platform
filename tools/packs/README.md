@@ -60,6 +60,8 @@ and keep the other layer available for unwritten pieces. The build reports the k
 | Quest | `text/chapters/<id with slashes as hyphens>.json` | The interchange supplies chapter, scene and prerequisite IDs. The opening hook fills `heroine/<id>/opening-1`, and the rest fills `opening-2`. The gathering fills `party/<n>/gathering` and all five `heroine/<id>/gathering` scenes. Pair keys follow the parties register's order. |
 | Quest | `text/roads/<soul id>.json` | Tier scenes through courtship and four perk lines use the heroine's road IDs. All date activities wait for signed slot identities, invitation, decline, overnight and morning boundaries. |
 | Quest | `text/heroines/<soul id>.json` | Verify profile ownership and count it separately. An outline cannot replace a playable scene. |
+| Cyberpunk | `stories/frequency/<pair>-<kind>.json`, `p<n>-<kind>.json`, `<capital>-capital.json`, `<capital>-node.json` and the game-wide files | The reader uses the pair's number from the parties register and the capital's system key. Pages fill the campaign's `pair/<n>/…`, `party/<n>/…`, `home/<id>/…` and `story/…` chapters and scenes. |
+| Cyberpunk | `stories/frequency/soul-<soul id>-<road\|home\|errand\|callback>.json` | Errand and callback fill the two openings, and home keeps its personal scene ID. The road supplies tier scenes with settled reward bindings. Date slots wait for reviewed activity, answer and morning bindings. |
 
 Scratch builds print counts by category. Both a development dry run and a development upload stop on held
 mappings, including a book that produces no playable pieces. An accepted receipt cannot approve an inferred answer.
@@ -73,6 +75,12 @@ waits, activities, transformations, camp goods and unavailable expressions. See
 Quest holds the affected unit on golden for player or unknown speakers, unregistered places, ambiguous answers,
 unbound cuts, wedding and ending gates, home and defence scenes, and married dates. The options keep their order.
 See `books/quest/book/kit/CHAPTERS.md`, `books/quest/book/kit/roads.mjs` and `pages/bonds.md`.
+
+Cyberpunk checks each address before opening its text. It checks the current page id against the filename,
+keeps each prompt and follows answer ids through later branches. Unreviewed date cuts and labels stay held. The reader counts
+unregistered speakers, player-attributed lines, scene locations with no piece, consent keys without a matching answer,
+the shore-leave gate, married scenes and ending prerequisites. See `books/cyberpunk/book/kit/roads.mjs`,
+`books/cyberpunk/book/stories/bibles/frequency.md` and `pages/bonds.md`.
 
 ## Who a new game can start with
 

@@ -8,6 +8,7 @@ import type { Registers } from '@uma-platform/stand-in-story/tools'
 import { readJson, type Homes } from './homes.ts'
 import { farm } from './books/farm.ts'
 import { quest } from './books/quest.ts'
+import { cyberpunk } from './books/cyberpunk.ts'
 
 export interface Released { id: string; path: string; text: string }
 export interface CheckedFile extends Released { physical: string; sha256: string; selector?: string }
@@ -29,7 +30,7 @@ function verifiedPath(folder: string, path: string): string | undefined {
 interface Receipt { status: string; pieces: { id: string; path: string; sha256: string; selector?: string }[] }
 
 /** Every accepted piece, as it was when it was accepted. One that's changed since isn't accepted any more. */
-export function releasedText(game: Game, homes: Homes): CheckedFile[] {
+export function releasedText(game: Game, homes: Homes, checkAddress?: (path: string) => void): CheckedFile[] {
   const root = join(homes.story, 'books'), folder = join(root, game, 'book'), slices = join(folder, 'kit/slices')
   if (!existsSync(slices)) return []
   if (realpathSync(slices) !== resolve(realpathSync(root), game, 'book', 'kit/slices')) throw Error('Redirected receipts')
@@ -41,6 +42,7 @@ export function releasedText(game: Game, homes: Homes): CheckedFile[] {
     if (status === 'accepted') for (const { id, path, sha256, selector } of pieces) {
       if (selector !== undefined && (typeof selector !== 'string' || !selector.startsWith('/') || selector.length < 2))
         throw Error('Invalid field receipt')
+      checkAddress?.(path)
       // A receipt's paths are the book's, or the books folder's.
       const at = verifiedPath(folder, path) ?? (path.startsWith(game + '/book/') || path.startsWith('shared/') ? verifiedPath(root, path) : undefined)
       if (!at) throw new Error(`${game}: ${file} accepts ${id}, and its file isn't there`)
@@ -67,13 +69,18 @@ export interface BookContext {
 
 export interface Unread { kind: string; count: number }
 export type BookReader = (released: readonly Released[], context: BookContext) => Piece[]
-export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm, quest }
+export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm, quest, cyberpunk }
+
+const frequencyFile = /^(?:cyberpunk\/book\/)?stories\/frequency\/[^/]+\.json$/
 
 export function authoredPieces(
   game: Game, homes: Homes, readers = BOOK_READERS,
   options: { pieces?: readonly Piece[]; registers?: Registers; unread?: Unread[] } = {},
 ): Piece[] {
-  const released = releasedText(game, homes), read = readers[game]
+  const released = releasedText(game, homes, game === 'cyberpunk' ? (path) => {
+    if (!frequencyFile.test(path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
+  } : undefined)
+  const read = readers[game]
   if (!released.length) return []
   if (released.some(file => file.selector)) throw Error('Field approvals require a bound selector, not a whole-book reader')
   // Never dropped quietly: accepted text that doesn't reach the game is a bug, and this is where it's found.
