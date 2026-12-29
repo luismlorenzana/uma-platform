@@ -46,8 +46,26 @@ is met. See `pages/duality.md` and the game's hub page.
 **Released means a receipt says so.** `books/<game>/book/kit/slices/<id>.json`, with the status `accepted`, names each file and its
 hash. Text with no receipt plays golden. Text that changed after its receipt stops the build.
 
-**Each book's format gets its reader in `src/books.ts` once its first text is accepted.** Until then the format can still change.
-Accepted text with no reader stops the build, so it can never go missing quietly.
+## Reading the books
+
+The receipt hash gate runs before a reader gets the file. The readers project the book's own text into the shared pieces
+and keep the other layer available for unwritten pieces. The build reports the kinds and counts it cannot map.
+
+| Book | Accepted input under `book/` | Pack pieces and mapping |
+|---|---|---|
+| Farm | `text/world/opening.json` | `story/first-day` and its `scene`. The file supplies the steps and the chapter card supplies its metadata. |
+| Farm | `text/chapters/<id>.json` | `registers/plan.json` supplies the owner, prerequisites and cast. A solo's hook becomes `heroine/<id>/opening-1`, with the remaining scenes in `opening-2`. A gathering supplies `party/<n>/chat` and each cast member's `heroine/<id>/gathering`. A reckoning becomes `heroine/<id>/reckoning`. Other chapters keep their ordered scenes under `party/<n>/…`, `pair/<n>/…`, `home/<id>/…` or `story/…`. |
+| Farm | `text/home/<soul id>.json` | Arrival fills `met`, confession fills `courtship` with the tier grant on the yes branch, proposal and wedding fill `true-love`, and moving in fills `ending`. The reader also maps birthday, matching calendar festivals, married follow-ups, chat lines, gift lines and four perks to the heroine's road. |
+| Farm | `text/foes.json` | Counted as foe profiles. These entries describe identities and appearances. The shared foe line ids require dialogue. |
+
+Scratch builds print counts by category. Both a development dry run and a development upload stop on held
+mappings, including a book that produces no playable pieces. An accepted receipt cannot approve an inferred answer.
+The wedding reward belongs to the affirmative branch alone. A refusal leaves courtship open.
+
+The Farm reader reports unmatched Home events, including the book's rung progression and dates that have no explicit cut
+between the outing, invitation, night and morning. It also reports performances and controls with no shared step, including
+waits, activities, transformations, camp goods and unavailable expressions. See
+`books/farm/book/kit/SHARED-STANDARDS.md` and `books/farm/book/packets/F285-02/requirements.md`.
 
 ## Who a new game can start with
 

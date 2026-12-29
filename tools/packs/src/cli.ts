@@ -15,7 +15,7 @@ import { artKey } from '@luismlorenzana/uma-engine'
 import { closest, placeApproved } from './protected.ts'
 import { checkPackFiles, packOutput } from './output.ts'
 import { makePictures, readShelf, slotOf } from './pictures.ts'
-import { bucket, CHANNELS, library, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
+import { bucket, CHANNELS, library, promote, release, requireMapped, releaseFolder, type Channel, type Outcome } from './release.ts'
 
 const [command, ...rest] = process.argv.slice(2).filter((arg) => arg !== '--')
 const option = (name: string) => { const at = rest.indexOf(name); return at < 0 ? undefined : rest[at + 1] }
@@ -45,6 +45,7 @@ async function checked(game: Game) {
   if (rest.includes('--fairs')) for (const id of festivalsOf(sources)) console.log(`    ${hasFair(sources, id) ? '✓' : '·'} fair/${id}`)
   if (c.pictures) console.log(`  ${c.pictures} approved pictures`)
   if (c.unnamed) console.log(`  ${c.unnamed} places on the game's map have no name yet, and read as their id`)
+  if (sources.unread?.length) console.log(`  Book items without a pack mapping: ${sources.unread.map(({ kind, count }) => `${count} ${kind}`).join(' · ')}`)
   const left = c.golden.filter(({ have, of }) => have < of)
   if (left.length) console.log(`  Golden pieces not written yet: ${left.map(({ kind, have, of }) => `${of - have} ${kind}`).join(' · ')}`)
   for (const { rule, piece, says } of problems) console.error(`  ✗ ${rule} · ${piece} · ${says}`)
@@ -78,6 +79,7 @@ if (command === 'build') {
   const one = game as Game
   if (channel === 'dev') {
     const { sources } = await checked(one)
+    requireMapped(sources)
     if (rest.includes('--dry-run')) console.log(`  Dry run: nothing sent to ${releaseFolder(one, channel)}`)
     else told(one, channel, await release(sources, bucket(one, channel)))
   } else {
