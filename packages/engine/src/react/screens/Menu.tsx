@@ -25,7 +25,7 @@ const ICON: Record<MenuPlace | 'journal' | 'talks' | 'settings' | 'title', React
   settings: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2.2" /><circle cx="9" cy="17" r="2.2" /></>,
   title: <path d="M3.5 11.5 12 4l8.5 7.5M6 9.8V20h12V9.8M10 20v-5.5h4V20" />,
 }
-const ORDER: readonly MenuPlace[] = ['heroines', 'calendar', 'map', 'record', 'more']
+const ORDER: readonly MenuPlace[] = ['heroines', 'calendar', 'record', 'map', 'more']
 
 /** Everywhere the player can go from the day. A place this game hasn't got isn't shown. */
 export default function Menu() {

@@ -51,7 +51,7 @@ stand in for a story until it's accepted.
 
 | Does | Where |
 |---|---|
-| Picks the cast, tiers, parties and enemies | Their own roster tool; the result is the [neutral roster feed](../platform-app/neutral-roster.md) |
+| Decides the cast | Names go in the canon, through Uma Story Canon. The [neutral roster feed](../platform-app/neutral-roster.md) keeps the placements, parties and relationships as they stood on 23 December |
 | Leaves verdicts on the story | The story viewer, or Uma Story signed in |
 | Approves pictures, whenever they choose to; nothing waits for it | The [gallery](http://127.0.0.1:4323)'s review pages |
 | Settles the canon | The canon's own pages |

@@ -4,6 +4,7 @@
 // that everything's still there once the app has been closed.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { expectedPack, lastSave, verifyOpening } from './opening.js'
 import { openGame, sleep, type GamePage } from './chrome.js'
 
 /** What a new save has to reach, and by which minute. */
@@ -35,6 +36,8 @@ export interface PlayPage extends GamePage {
 export type Fight = (page: PlayPage, how: 'well' | 'badly') => Promise<'won' | 'lost'>
 
 export interface PlayOptions {
+  /** Only the empty game template starts directly on part one. */
+  startsAt?: 'first-day' | 'opening-1'
   /** The built game: `apps/web/dist`. */
   dist: string
   /** A folder of packs, as `content/packs` is. Without one the game plays its invented scene. */
@@ -59,7 +62,7 @@ export interface PlayOptions {
 }
 export interface PlayedRoute { id: string; minute: number; path?: string; did: boolean; /** Said the same after the app was closed. Missing when nothing looked. */ kept?: boolean; have?: number; controls: number; words: number; pictures: number; /** How much of the screen is a picture, 0 to 100. */ painted: number }
 export interface PlayedBar { id: BarId; by: number; minute?: number; notYet?: string }
-export interface Played { minutes: number; words: number; bars: PlayedBar[]; routes: PlayedRoute[]; faults: string[] }
+export interface Played { verifiedPack?: string; minutes: number; words: number; bars: PlayedBar[]; routes: PlayedRoute[]; faults: string[] }
 
 /** The words a person would read on this screen. A line that's still being typed counts whole. */
 const WORDS = `(() => {
@@ -81,15 +84,6 @@ const MEASURE = `(() => {
   let painted = 0
   for (let i = 0; i < wide * tall; i++) { const x = (i % wide + 0.5) * innerWidth / wide, y = (Math.floor(i / wide) + 0.5) * innerHeight / tall; if (boxes.some((r) => x > r.left && x < r.right && y > r.top && y < r.bottom)) painted++ }
   return { controls: [...root.querySelectorAll('button, a[href], input, select, textarea')].filter(seen).length, pictures: [...root.querySelectorAll('img, canvas')].filter(seen).length, painted: Math.round(100 * painted / (wide * tall)) }
-})()`
-/** What day it is in the save that was played last. No two screens say it the same way. */
-const DAY = `(async () => {
-  const name = (await indexedDB.databases()).map((d) => d.name).find((n) => /^uma-\\w+-v\\d+$/.test(n))
-  if (!name) return 0
-  const db = await new Promise((ok, no) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
-  const rows = await new Promise((ok, no) => { const r = db.transaction('saves').objectStore('saves').getAll(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })
-  db.close()
-  return rows.map((r) => r.save).sort((a, b) => b.savedAt - a.savedAt)[0]?.state.life?.day ?? 0
 })()`
 /** Where a thumb could press it, once it has stopped moving and nothing's on top of it. */
 const spot = (find: string) => `(async () => {
@@ -146,7 +140,9 @@ const FIND = ['.ul-turn', '.ue-earned', '.ul-tier', '.ul-done', '.ul-door', '.ul
 /** The way on through Life's days, the first of these that's there: whatever is open is finished before the day goes on. */
 const ONWARD = ['.ul-turn', '.ue-earned', '.ul-tier', '.ue-choices button', '.ue-tap', '.ul-done', '.ul-door', '.ul-after', '.ul-stay', '.ul-evening .ul-main', '.ul-ticket', '.ul-main', '.ul-visit button:not(.ul-back)', '.ul-booths button', '.ue-root button:not(.ul-back, .ue-menu-button, .ul-quiet)']
 
-export async function checkPlaythrough({ dist, packs, fight, toFight, more, notYet = {}, only, record, tell, chrome, threeD }: PlayOptions): Promise<Played> {
+export async function checkPlaythrough({ dist, packs, startsAt, fight, toFight, more, notYet = {}, only, record, tell, chrome, threeD }: PlayOptions): Promise<Played> {
+  const expected = packs ? expectedPack(packs) : undefined
+  let verifiedPack: string | undefined
   const game = await openGame({ dist, packs, chrome, threeD }), { page: raw } = game, began = new Date()
   const faults: string[] = [], routes = new Map<string, PlayedRoute>(), met = new Map<BarId, number>(), read = new Set<string>()
   let seconds = 0, words = 0, last = Date.now(), counting = true, thinking = false
@@ -204,6 +200,10 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   const fought = async (how: 'well' | 'badly') => {
     if (!fight) throw new Error('A fight opened, and nobody here knows how to play it: give the playthrough a `fight`.')
     thinking = true
+    if (expected && !verifiedPack) {
+      const save = await uncounted(() => lastSave(raw))
+      verifiedPack = verifyOpening(save.opening, expected, startsAt)
+    }
     const end = await fight(page, how).finally(() => { thinking = false })
     if (end !== (how === 'well' ? 'won' : 'lost')) faults.push(how === 'well' ? 'the first fight was lost, played well' : 'the first fight can’t be lost: it was won, played badly')
     return end
@@ -248,7 +248,7 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
   }
   const uncounted = async <T,>(work: () => Promise<T>): Promise<T> => { counting = false; try { return await work() } finally { counting = true; last = Date.now() } }
 
-  const day = () => raw.eval<number>(DAY).catch(() => 0)
+  const day = () => lastSave(raw).then(save => save.day).catch(() => 0)
   /** Presses the first of these that's there. Says false when none is, and while a place is still being built: you'd wait and walk. */
   const onward = async (ways: readonly string[]) => {
     const next = await raw.eval<string | null>(`document.querySelector(${JSON.stringify(ARRIVING)}) ? null : ${JSON.stringify(ways)}.find((s) => [...document.querySelectorAll(s)].some(${OPEN})) ?? null`)
@@ -412,13 +412,15 @@ export async function checkPlaythrough({ dist, packs, fight, toFight, more, notY
     await game.close()
   }
 
-  const judged = judge(met, notYet), played: Played = { minutes: minutes(), words, bars: judged.bars, routes: [...routes.values()], faults: [...new Set([...faults, ...judged.faults])] }
+  if (expected && !verifiedPack) faults.push('No verified opening at the first fight')
+  const judged = judge(met, notYet), played: Played = { ...(verifiedPack && { verifiedPack }), minutes: minutes(), words, bars: judged.bars, routes: [...routes.values()], faults: [...new Set([...faults, ...judged.faults])] }
   if (record) writeFileSync(join(record, 'run.json'), `${JSON.stringify({ schema: 1, at: `${began.toISOString().slice(0, 16)}Z`, ...played }, null, 1)}\n`)
   return played
 }
 
 /** One line for each bar, and one for each thing wrong. */
-export const sayPlayed = ({ bars, minutes, words, routes, faults }: Played): string[] => [
+export const sayPlayed = ({ verifiedPack, bars, minutes, words, routes, faults }: Played): string[] => [
+  ...(verifiedPack ? ['Pack: verified ' + verifiedPack] : []),
   ...bars.map((b) => `  by minute ${String(b.by).padStart(2)}  ${b.minute !== undefined ? `minute ${b.minute}` : b.notYet ? `not yet: ${b.notYet}` : 'never'}  ${BARS.find(({ id }) => id === b.id)!.what}`),
   ...faults.map((f) => `  ✗ ${f}`),
   `Play: ${routes.length} screens, ${words} words, ${minutes} minutes for a person, ${faults.length} faults`,

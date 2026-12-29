@@ -1,4 +1,4 @@
-// The read guard's two rules, on a made-up Windows machine and a made-up Linux one: read only the eight Uma folders,
+// The read guard's two rules, on a made-up Windows machine and a made-up Linux one: read only the seven Uma folders,
 // never read commit history.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
@@ -25,7 +25,8 @@ const ps = (command, cwd = farm) => windows({ tool_name: 'PowerShell', tool_inpu
 const ok = (why, label) => assert.equal(why, null, label)
 const no = (why, label) => assert.ok(typeof why === 'string' && why.length > 0, `${label} should be refused`)
 
-test('the eight Uma folders are open, and nothing else in the workspace', () => {
+test('the seven Uma folders are open, and nothing else in the workspace', () => {
+  no(read(`${WS}/uma-story-authoring/README.md`), 'the retired checkout')
   for (const name of UMA_FOLDERS) ok(read(`${WS}/${name}/README.md`), name)
   ok(read('C:\\work\\ws\\uma-story\\books\\farm\\BOOK.json'), 'backslashes')
   ok(read('c:/WORK/ws/UMA-FARM/readme.md'), 'any letter case')
@@ -49,7 +50,7 @@ test('the rest of the computer is closed, Claude Code session files stay open', 
   no(read('C:/home/me/AppData/Local/Claude-Data/x/sessions/other.json'), 'other app data')
 })
 
-test('.git, Ranker and owner-private folders stay closed inside the eight too', () => {
+test('.git, Ranker and owner-private folders stay closed inside the seven too', () => {
   no(read(`${farm}/.git/logs/HEAD`), '.git')
   no(read(`${WS}/uma-story/books/ranker-handoff/a.md`), 'the Ranker hand-off')
   ok(read(`${WS}/uma-art-authoring/src/ranker-albums.ts`), 'a file that only mentions ranker')
@@ -58,7 +59,7 @@ test('.git, Ranker and owner-private folders stay closed inside the eight too', 
   ok(read(`${WS}/uma-art-authoring/docs/private-art-variants.md`), 'the private-art workflow doc')
 })
 
-test('searches start inside the eight folders', () => {
+test('searches start inside the seven folders', () => {
   const grep = (tool_input) => windows({ tool_name: 'Grep', tool_input: { pattern: 'x', ...tool_input }, cwd: farm })
   const glob = (tool_input) => windows({ tool_name: 'Glob', tool_input, cwd: farm })
   ok(grep({}), 'the current repo')

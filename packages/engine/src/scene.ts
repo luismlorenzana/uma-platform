@@ -55,6 +55,8 @@ export interface Scene {
   steps: Step[]
   /** A short talk that waits until it's wanted. It opens once everything in `after` is done, in the menu and at a place. */
   opens?: { after: PieceId[]; at?: PlaceId }
+  /** A single world fact required by this ending only. Ordinary visits never depend on it. */
+  endingAfter?: string
 }
 
 /** One line in her voice: a perk, a greeting, a battle cry. */
@@ -126,6 +128,16 @@ export interface DateCard {
   seasons?: number[]
   /** A date at her work. */
   work?: true
+  /** Optional limits supplied by an approved card. An absent limit imposes no restriction. */
+  availability?: {
+    venue?: 'home' | 'port' | 'ship' | 'festival'
+    schedule?: 'on-duty' | 'off-duty'
+    weather?: ('fair' | 'rain' | 'wind' | 'heat' | 'snow')[]
+    job?: PlaceId
+    area?: string
+  }
+  /** Wardrobe for this particular date. Stage directions can still change it mid-scene. */
+  look?: Look
 }
 
 export const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love'] as const

@@ -40,8 +40,12 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   const here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)])
   for (const [key, file] of Object.entries(pictures?.index.files ?? {})) {
     const slot = slotOf(key), frame = ART_FRAMES[slot.kind]
-    if (!here.has(slot.subject)) add('picture', key, 'is of nobody in this game')
-    if (Math.abs(file.width / file.height - frame.width / frame.height) > 0.02) add('picture', key, `is ${file.width} × ${file.height}, and its frame is ${frame.width} × ${frame.height}`)
+    if (!here.has(slot.subject) && !(slot.kind === 'splash' && slot.subject === 'title' && !slot.look && !slot.mood)) add('picture', key, 'is of nobody in this game')
+    if (file.tile) {
+      const { version, x, y, size } = file.tile
+      if (slot.kind !== 'expression' || version !== 1 || ![x, y, size].every(Number.isSafeInteger) ||
+        size < 1 || x < 0 || y < 0 || x + size > file.width || y + size > file.height) add('picture', key, 'has an invalid expression tile')
+    } else if (Math.abs(file.width / file.height - frame.width / frame.height) > 0.02) add('picture', key, `is ${file.width} × ${file.height}, and its frame is ${frame.width} × ${frame.height}`)
     if (!file.from) add('picture', key, 'doesn’t say which approved picture it was made from')
   }
 

@@ -124,7 +124,10 @@ export async function promote(game: Game, dev: Store, prod: Store, expected: str
     const files = new Map<string, Uint8Array>(), read = async (path: string) => { const bytes = await dev.read(path); if (!bytes) throw new ContentTrouble(`${path} isn't on dev`, 'missing'); files.set(path, bytes); return bytes }
     const layer = await openLayer(ref, read, game)
     for (const { path } of Object.values(layer.pack.parts)) await read(path)
-    for (const file of Object.values((await layer.art())?.files ?? {})) { await read(file.path); if (file.small) await read(file.small.path) }
+    for (const file of Object.values((await layer.art())?.files ?? {})) {
+      if (!files.has(file.path)) await read(file.path)
+      if (file.small && !files.has(file.small.path)) await read(file.small.path)
+    }
     await read(pointerPath(source))
     packs[key] = { ref, files }
   }

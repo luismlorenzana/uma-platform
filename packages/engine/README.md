@@ -24,7 +24,7 @@ package's `GameApp`. What's on screen is the same in all three games:
 | Screen | What's there |
 |---|---|
 | **Title** | Continue (the day, the chapter, when), New game, Settings. A new version, and saving online, are offered in the corner |
-| **New game** | A name and pronouns, *they* by default. Then who comes first, when the pack's `release/parties` has more than one of them (`library.released()`). Then the first scene: the game's `opening`, running into hers, or hers alone |
+| **New game** | Only a name. The player is always they. Then who comes first, when the pack's `release/parties` has more than one of them (`library.released()`). Then the first scene: the game's `opening`, running into hers, or hers alone |
 | **Playing** | The game's main screen, the day in one corner and the menu in another. Nothing else stays on screen |
 | **Menu** | The Heroines, the calendar, the Journal, the map, the cross-game record, the game's other screens, Settings, Title. A place the game hasn't got isn't shown |
 | **Settings** | Text size and speed, lines that move on, what Skip passes, movement, buzzing, saving online, the game as a file, older saves, installing. What the phone can't do isn't shown |
@@ -54,7 +54,7 @@ A save is one envelope, the same in all three games, around the game's own state
 | `schema` | The envelope's format |
 | `game`, `family`, `owner`, `id` | Whose game it is, and which playthrough |
 | `savedAt`, `device` | When it was written, and by which of the player's devices |
-| `player`, `packs`, `where` | Name and pronouns, the content it plays, and the screen Continue opens |
+| `player`, `packs`, `where` | Name only, the content it plays, and the screen Continue opens |
 | `state` | **The game's own,** one slice for each module: `story`, `life`, `rpg` |
 | `rules` | The version of each slice in `state` |
 | `checkpoint`, `journal`, `seq`, `seed` | How `state` came to be, so it can be replayed and checked |

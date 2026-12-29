@@ -8,7 +8,7 @@ const admin = vi.hoisted(() => ({
   initializeApp: vi.fn((options?: object) => ({ options })),
   verifyIdToken: vi.fn(async (token: string) => {
     if (token !== 'good') throw new Error('Decoding Firebase ID token failed')
-    return { uid: 'u1', email: 'owner@example.test' }
+    return { uid: 'u1', email: 'owner@example.test', email_verified: true, firebase: { sign_in_provider: 'google.com' } }
   }),
   getAuth: vi.fn(),
 }))
@@ -24,7 +24,7 @@ describe('firebaseVerifier', () => {
   it('starts Firebase Admin on the first token only, with the project when given', async () => {
     const verify = firebaseVerifier('uma-test')
     expect(admin.initializeApp).not.toHaveBeenCalled()
-    expect(await verify('good')).toEqual({ uid: 'u1', email: 'owner@example.test' })
+    expect(await verify('good')).toEqual({ uid: 'u1', email: 'owner@example.test', verifiedGoogle: true })
     await expect(verify('bad')).rejects.toThrow(/Decoding/)
     expect(admin.initializeApp).toHaveBeenCalledTimes(1)
     expect(admin.initializeApp).toHaveBeenCalledWith({ projectId: 'uma-test' })
@@ -43,5 +43,13 @@ describe('firebaseVerifier', () => {
     const verify = firebaseVerifier()
     await expect(verify('good')).rejects.toBeInstanceOf(AuthSetupError)
     expect(await verify('good')).toMatchObject({ uid: 'u1' })
+  })
+
+  it('requires both the Google provider and a verified address', async () => {
+    const verify = firebaseVerifier()
+    for (const [verified, provider] of [[false, 'google.com'], [true, 'password']] as const) {
+      admin.verifyIdToken.mockResolvedValueOnce({ uid: 'u1', email: 'account@example.invalid', email_verified: verified, firebase: { sign_in_provider: provider } })
+      expect((await verify('test')).verifiedGoogle).toBe(false)
+    }
   })
 })

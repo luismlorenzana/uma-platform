@@ -25,11 +25,15 @@ vi.mock('firebase/auth', () => {
 
 /** One record for each account. `down` is a phone with no signal. */
 class Api {
+  game: Game = 'farm'
   records = new Map<string, SharedRecord>()
   asked: string[] = []
   down = false
   readonly fetch = async (url: string | URL | Request, init: RequestInit = {}): Promise<Response> => {
     const at = String(url)
+    if (at === '/api/access' && new Headers(init.headers).get('authorization') === 'Bearer token-u1') {
+      return Response.json({ game: this.game, uid: 'u1' })
+    }
     if (!at.startsWith(RECORD_URL)) return new Response('', { status: 404 })
     if (this.down) throw new TypeError('offline')
     const who = new Headers(init.headers).get('authorization'), game = at.slice(RECORD_URL.length + 1)
@@ -159,10 +163,11 @@ describe('three games and one account', () => {
     await act(async () => root?.unmount())
     document.body.innerHTML = '<div id="root"></div>'
     root = createRoot(document.getElementById('root')!)
+    api.game = game
     const place = samplePieces(game).find((p) => p.kind === 'place')!.id.slice('place/'.length)
     const scenes = Object.entries(SCENES).filter(([id]) => !without.includes(id)).map(([id, title]) => ({ id, kind: 'scene', source: 'stand-in', data: { title, place, cast: [], steps: [{ narrate: `${title}.` }] } }) as unknown as Piece)
     const { ref, files } = await buildPack({ game, source: 'stand-in', release: 'sample-1', pieces: [...samplePieces(game), ...scenes] })
-    await act(async () => { root!.render(<MemoryRouter><Routes><Route path="/*" element={<GameShell game={game} words={words} extensions={[bench]} record={load} sample={{ ref, read: memoryFiles(files) }} firebase={{ apiKey: 'k', authDomain: 'test.example', projectId: 'p' }} />} /></Routes></MemoryRouter>) })
+    await act(async () => { root!.render(<MemoryRouter><Routes><Route path="/*" element={<GameShell game={game} words={words} extensions={[bench]} record={load} packs={{ standIn: ref }} open={{ files: { read: memoryFiles(files), picture: async () => '' } }} firebase={{ apiKey: 'k', authDomain: 'test.example', projectId: 'p' }} />} /></Routes></MemoryRouter>) })
     await settle(20)
   }
   /** A new game, through its opening, to the bench. */
@@ -216,6 +221,7 @@ describe('three games and one account', () => {
   }, 120_000)
 
   it('goes on in a pack with none of its scenes, and offline', async () => {
+    // The account check is online. The record goes offline as soon as that check succeeds.
     api.down = true
     await begin('quest', { without: Object.keys(SCENES).filter((id) => id !== ENDING) })
     await press('Half the heart'); await settle(30)

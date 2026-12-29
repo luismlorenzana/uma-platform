@@ -62,10 +62,10 @@ export function checkCloud({ ok, missing, out }) {
 
 export function checkFolders(workspace, exists) {
   const missing = UMA_FOLDERS.filter((name) => !exists(join(workspace, name)))
-  if (!missing.length) return good('Folders', `all eight are side by side in ${workspace}`)
+  if (!missing.length) return good('Folders', `all ${UMA_FOLDERS.length} are side by side in ${workspace}`)
   const clone = missing.filter((n) => !PULLED[n]), pull = missing.filter((n) => PULLED[n])
   return bad('Folders', `missing beside this one: ${missing.join(', ')}`, [
-    ...clone.map((n) => `gh repo clone ${OWNER}/${n} ${n}${n === 'uma-story-authoring' ? ' -- -b feat/initial-preview' : ''}, in ${workspace}`),
+    ...clone.map((n) => `gh repo clone ${OWNER}/${n} ${n}, in ${workspace}`),
     ...pull.map((n) => `node ${PULLED[n]} pull`),
   ].join('\n'))
 }

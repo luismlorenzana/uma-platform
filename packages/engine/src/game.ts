@@ -105,6 +105,7 @@ export function createRules(game: Game, list: readonly Module<any, any>[]): Rule
   return {
     game, modules,
     begin({ owner, player, packs, id, seed, at }) {
+      player = { name: player.name }
       const state = fresh({ player, seed }, at, 0, {}, modules)
       return { schema: 1, game, family: saveFamily(game), owner, id, seed, player, packs, rules: versions(), checkpoint: { seq: 0, state }, journal: [], seq: 0, state, savedAt: at }
     },
@@ -124,7 +125,10 @@ export function createRules(game: Game, list: readonly Module<any, any>[]): Rule
       return { ...save, checkpoint, journal, seq, state, savedAt: at }
     },
     open(stored) {
-      const save = inFormat(stored as unknown as Record<string, unknown>) as unknown as Save, moved = save !== stored
+      const current = inFormat(stored as unknown as Record<string, unknown>) as unknown as Save
+      // Older profiles carried extra choices. Preserve the save and its journal, writing only the name next time.
+      const save = Object.keys(current.player).length === 1 ? current : { ...current, player: { name: current.player.name } }
+      const moved = save !== stored
       const newer = modules.some((m) => (save.rules[m.id] ?? 0) > m.version)
       if (newer) throw new SaveTrouble(NEWER, 'newer')
       const missing = modules.filter((m) => save.rules[m.id] === undefined)
@@ -144,7 +148,7 @@ export function createRules(game: Game, list: readonly Module<any, any>[]): Rule
       // Old commands belong to old rules, so the journal starts again from here.
       return { save: { ...save, rules: { ...save.rules, ...versions() }, checkpoint: { seq: save.seq, state }, journal: [], state }, changed: true }
     },
-    rename: (save, player, at) => ({ ...save, player, seq: save.seq + 1, checkpoint: { seq: save.seq + 1, state: save.state }, journal: [], savedAt: at }),
+    rename: (save, player, at) => ({ ...save, player: { name: player.name }, seq: save.seq + 1, checkpoint: { seq: save.seq + 1, state: save.state }, journal: [], savedAt: at }),
     compact: (save) => ({ ...save, checkpoint: { seq: save.seq, state: save.state }, journal: [] }),
     replay: (save) => play(save, save.checkpoint.state, save.journal),
     bond: (save, heroine) => bondIn(save.state, heroine),
@@ -172,7 +176,7 @@ export function parseSave(value: unknown, game: Game, owner: string): Save {
     !Array.isArray(row.journal) || !row.journal.every(entry) || (row.journal.at(-1)?.seq ?? row.checkpoint.seq) !== row.seq ||
     (row.device !== undefined && (typeof row.device !== 'string' || row.device.length > 64)) ||
     (row.where !== undefined && (typeof row.where !== 'string' || row.where.length > 300))) throw new SaveTrouble("This save can't be read.", 'damaged')
-  return row as Save
+  return { ...row, player: parsePlayer(row.player)! } as Save
 }
 
 export function parseCloudSave(value: unknown, game: Game, owner: string): CloudSave {

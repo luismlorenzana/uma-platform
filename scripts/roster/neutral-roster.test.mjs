@@ -4,6 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { fileURLToPath } from 'node:url'
+import { preview } from './build.mjs'
 import { GROUPS, neutralRosterExport, validateRoster } from './neutral-roster.mjs'
 
 // Synthetic IDs have the same shape as the production IDs. No legacy mapping belongs in a fixture.
@@ -81,4 +82,27 @@ test('source fields, legacy identifiers, extra souls and invalid slot coverage f
     mutate(data)
     assert.throws(() => neutralRosterExport(data.roster, data.placement))
   }
+})
+
+test('a preview keeps both editions and all placements, matching by ID instead of position', () => {
+  const { roster, placement } = fixture()
+  const first = { ...neutralRosterExport(roster, placement), parties: [{ number: 1 }], relationships: [], gameCasts: {} }
+  const second = { ...first, albums: [1], editions: [2] }
+  const canon = structuredClone(roster)
+  canon.souls.reverse()
+  canon.souls[0].displayName = 'Test Example'
+  canon.souls[1].keywords = ['steady', 'bright']
+  const result = preview([first, second], canon)
+  assert.deepEqual(result.changed, [id(199)])
+  assert.equal(result.retagged, 1)
+  for (const [i, feed] of result.feeds.entries()) {
+    assert.deepEqual(feed, { ...[first, second][i], rosterRevision: 2, souls: [...canon.souls].reverse() })
+  }
+  assert.equal(first.rosterRevision, 1)
+  assert.throws(() => preview([first, { ...second, placementRevision: 2 }], canon), /disagree/)
+  assert.throws(() => preview([first, { ...second, rosterRevision: 2 }], canon), /disagree/)
+  canon.souls[0].id = id(201)
+  assert.throws(() => preview([first, second], canon), /Missing: soul-.*Extra: soul-/)
+  canon.souls[0].id = id(198)
+  assert.throws(() => preview([first, second], canon), /Repeated/)
 })

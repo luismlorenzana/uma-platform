@@ -5,10 +5,10 @@
 
 ## The short answer
 
-- **Write the owner's original Uma characters.** Create their stories within current canon and use the neutral roster feed for names and placements. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
+- **Write the owner's original Uma characters.** Create their stories within current canon and take names from the canon and placements from the neutral roster feed. Follow the [original authoring rule](http://127.0.0.1:4328/#/heroines/original-art-and-story).
 - **The story has one home:** `uma-story/` beside the repos (private, never in git) and its one cloud copy,
   `gs://uma-platform-content/uma-story/`. Any session on any machine gets it with `node tools/story-viewer/sync.mjs pull`
-  and sends a change with `push` (from uma-platform). It replaces uma-story-authoring's `content/` and its tgz snapshots.
+  and sends a change with `push` (from uma-platform).
 - **Read it in the story viewer:** http://127.0.0.1:4329 (`node tools/story-viewer/serve.mjs`), or Uma Story signed in at
   https://uma-platform.web.app/story. Leave verdicts in either.
 - **Each game has one book** at `uma-story/books/<game>/book/`, worked by the story lane, and its **golden roads and
@@ -69,9 +69,8 @@ Every version of every file is kept by the story's bucket; there are no snapshot
 
 ### Checking the cast
 
-`pnpm canon:check-books` in uma-story-authoring checks all 200 current names and Soul IDs against each book's working
-text and registers (it reads the books through the old path, which links to the home). Set `UMA_STORY_CONTENT` to
-`uma-story/books` to point it, or any canon tool, somewhere else.
+From uma-story run `node kit/check.mjs <game>`. Each gate checks its 200 roster entries, IDs and party assignments.
+From uma-platform run `node docs/canon/names-check.mjs --deep` for cross-book names. Both read the story home directly.
 
 ## How a packet runs
 

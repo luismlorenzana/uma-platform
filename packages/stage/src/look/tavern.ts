@@ -1,7 +1,3 @@
-// The hero scene's interior at night (ref-11, ref-08): a tavern seen through its missing front wall, as
-// HD-2D shows a room. A dark base broken by warm pools (a hearth, hanging lamps, candles), a cool moon through the back
-// windows with shafts, gilded pillars, a patterned rug, a bar with barrels and bottles, tables, dust in the lamplight,
-// and our Umas at the tables and the bar. A side wall the camera stands behind is hidden, so the 3/4 view sees in.
 import {
   CanvasTexture, Group, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace, Vector3, type Camera, type Object3D, type PointLight,
 } from 'three'
@@ -9,8 +5,9 @@ import { embers, shafts, stepEmbers, WIND } from './atmos.js'
 import { batchStatic } from './batch.js'
 import { disposeFigure, lookFigure, stepFigure, type CastSpot, type LookSprite } from './figures.js'
 import type { LookKit } from './kit.js'
+import { placeKit, placeProps, type Room } from './design.js'
 import { box, BRICK, cylinder, drift, flame, hangingLamp, pixelTex, PLANKS, SACK, seeded, solid, STAVES, stepDrift, stepFire } from './props.js'
-import { CAMERA_LABELS, type CameraPreset, type LookScene, type SceneLight } from './scene.js'
+import type { LookScene } from './scene.js'
 import { disposeTree } from './dispose.js'
 import { STOREY } from './town.js'
 
@@ -73,32 +70,12 @@ function wallRun(kit: LookKit, pieces: string[][], start: Vector3, step: Vector3
   return g
 }
 
-const NIGHT: SceneLight = {
-  // The moon from behind the back wall, high on the left: pools of cool light under the windows.
-  key: { colour: '#9db4ff', intensity: 1.5, from: [-9, 15, -22], to: [0, 0, -1], box: 12 },
-  hemi: { sky: '#2e3e6e', ground: '#24160c', intensity: 0.7 },
-  fog: { colour: '#120e0c', density: 0.011 },
-  sky: ['#04050a'],
-  exposure: 1.5,
-  post: { bloomStrength: 0.85, bloomThreshold: 0.64, bloomRadius: 0.6, vignette: 0.32, saturation: 1.12, contrast: 1.22, split: 0.18, aperture: 0.0011 },
-  // The lamps hang above: the characters' rim comes from overhead and warm.
-  rim: { strength: 0.95, dir: [0.15, 0.98], colour: '#ffc480' },
-}
-
-const CAMERAS: Record<'front' | 'tactics' | 'high', CameraPreset> = {
-  front: { label: CAMERA_LABELS.front, target: [0, 1.1, 0.3], elevation: 33, azimuth: 0, distance: 23, fov: 26 },
-  tactics: { label: CAMERA_LABELS.tactics, target: [0.4, 1, -0.2], elevation: 42, azimuth: 38, distance: 25, fov: 25 },
-  high: { label: CAMERA_LABELS.high, target: [0, 1.4, -1.2], elevation: 50, azimuth: 0, distance: 28, fov: 24 },
-}
-
-/** The tavern by night, with its cast. */
-export function buildTavern(kit: LookKit, cast: readonly { sprite: LookSprite; spot: CastSpot }[], spritePixels: number | null): LookScene {
+export function buildRoom(design: Room, kit: LookKit, cast: readonly { sprite: LookSprite; spot: CastSpot }[], spritePixels: number | null): LookScene {
   const root = new Group()
   const lights: PointLight[] = []
   const flames: Object3D[] = []
   root.add(nightBackdrop())
-  // The floor: dark boards on the 2 m grid, and the rug in the middle.
-  for (let x = -W / 2 + 1; x < W / 2; x += 2) for (let z = -D / 2 + 1; z < D / 2; z += 2) root.add(kit.piece('Floor_WoodDark', x, 0, z))
+  placeKit(root, kit, design)
   // The room's floor as a slab with a thick front edge, as a cutaway shows a room: not floating in the dark.
   const slab = new MeshStandardMaterial({ map: BRICK(), roughness: 1, color: '#8a7a70' })
   slab.map!.repeat.set(7, 1)
@@ -108,22 +85,8 @@ export function buildTavern(kit: LookKit, cast: readonly { sprite: LookSprite; s
   rug.position.set(-1.2, 0.025, 0.9)
   rug.receiveShadow = true
   root.add(rug)
-  // The walls: brick below, plaster and timber above; windows round; a door on the left.
-  const B = 'Wall_UnevenBrick_', P = 'Wall_Plaster_'
-  const back = wallRun(kit, [
-    [`${B}Straight`, `${B}Window_Wide_Round`, `${B}Straight`, `${B}Straight`, `${B}Straight`, `${B}Window_Wide_Round`, `${B}Straight`],
-    [`${P}WoodGrid`, `${P}Window_Wide_Round`, `${P}WoodGrid`, `${P}Straight`, `${P}WoodGrid`, `${P}Window_Wide_Round`, `${P}WoodGrid`],
-  ], new Vector3(-W / 2 + 1, 0, -D / 2), new Vector3(2, 0, 0), 0, new Vector3(0, 0, 1))
-  const left = wallRun(kit, [
-    [`${B}Straight`, `${B}Window_Wide_Round`, `${B}Door_Round`, `${B}Window_Wide_Round`, `${B}Straight`],
-    [`${P}WoodGrid`, `${P}Straight`, `${P}WoodGrid`, `${P}Straight`, `${P}WoodGrid`],
-  ], new Vector3(-W / 2, 0, -D / 2 + 1), new Vector3(0, 0, 2), Math.PI / 2, new Vector3(1, 0, 0))
-  const right = wallRun(kit, [
-    [`${B}Straight`, `${B}Straight`, `${B}Straight`, `${B}Straight`, `${B}Straight`],
-    [`${P}WoodGrid`, `${P}Window_Wide_Round`, `${P}WoodGrid`, `${P}Window_Wide_Round`, `${P}WoodGrid`],
-  ], new Vector3(W / 2, 0, D / 2 - 1), new Vector3(0, 0, -2), -Math.PI / 2, new Vector3(-1, 0, 0))
-  const walls = [back, left, right]
-  root.add(...walls)
+  const walls = design.walls.map(w => wallRun(kit, w.rows, new Vector3(...w.start), new Vector3(...w.step), w.turn, new Vector3(...w.facing)))
+  for (const wall of walls) root.add(wall)
   // Gilded pillars along the back and at its corners, a beam across them.
   const gilt = new MeshStandardMaterial({ color: '#c8963a', roughness: 0.6, metalness: 0.45 })
   const wood = new MeshStandardMaterial({ map: PILLAR(), roughness: 0.6 })
@@ -170,7 +133,7 @@ export function buildTavern(kit: LookKit, cast: readonly { sprite: LookSprite; s
   const candleWax = new MeshStandardMaterial({ color: '#f0e6c8', emissive: '#ffd890', emissiveIntensity: 0.4 })
   const candleFlame = new MeshStandardMaterial({ color: '#ffd070', emissive: '#ffb040', emissiveIntensity: 4 })
   const mug = new MeshStandardMaterial({ map: STAVES(), roughness: 0.8 })
-  for (const [tx, tz] of [[-4.1, 1.4], [-0.9, -1.4], [1.7, 1.8]] as const) {
+  for (const [tx, tz] of design.tables) {
     root.add(solid(cylinder(0.78, 0.78, 0.08, 12), top, tx, 0.78, tz), solid(cylinder(0.08, 0.1, 0.74, 6), darkWood, tx, 0.37, tz), solid(cylinder(0.32, 0.36, 0.05, 8), darkWood, tx, 0.03, tz))
     for (let k = 0; k < 3; k++) { const a = (k / 3) * Math.PI * 2 + tx; root.add(solid(cylinder(0.22, 0.2, 0.46, 8), darkWood, tx + Math.cos(a) * 1.15, 0.23, tz + Math.sin(a) * 1.15)) }
     for (let k = 0; k < 2; k++) root.add(solid(cylinder(0.07, 0.065, 0.16, 7), mug, tx + 0.35 - k * 0.6, 0.9, tz + 0.2 - k * 0.3))
@@ -181,31 +144,29 @@ export function buildTavern(kit: LookKit, cast: readonly { sprite: LookSprite; s
     flames.push(f)
     root.add(f)
   }
-  // Crates, barrels and sacks in the back-left corner.
-  root.add(kit.piece('Prop_Crate', -6, 0, -3.9, 0.2, 0.55), kit.piece('Prop_Crate', -5.95, 0.55 * 1.05, -3.85, 0.9, 0.42))
+  placeProps(root, kit, design)
   root.add(solid(cylinder(0.32, 0.27, 0.8), staves, -6.3, 0.4, -2.6), solid(cylinder(0.22, 0.28, 0.5, 7), new MeshStandardMaterial({ map: SACK(), roughness: 1 }), -5.2, 0.25, -4.3))
-  // Hanging lamps: the room's warm pools.
-  const lamps = [hangingLamp(-3.9, 3.5, -0.6, H, lights, 15), hangingLamp(0.3, 3.8, 0.9, H, lights, 15), hangingLamp(3.4, 3.5, -1.3, H, lights, 15), hangingLamp(-1.2, 3.3, 3.6, H, lights, 12)]
-  root.add(...lamps)
+  const lamps = design.lights.map(([x, y, z, power]) => hangingLamp(x, y, z, H, lights, power))
+  for (const lamp of lamps) root.add(lamp)
   // Moonlight through the back windows, as shafts in the haze (ref-08).
   // Each runs from a window down to where its light lands on the floor, along the moon's direction.
-  const moon = new Vector3(...NIGHT.key.to).sub(new Vector3(...NIGHT.key.from)).normalize()
+  const moon = new Vector3(...design.light.key.to).sub(new Vector3(...design.light.key.from)).normalize()
   const beams = new Group()
-  for (const [x, y] of [[-4, 1.7], [4, 1.7], [-4, 4.8], [4, 4.8]] as const) {
+  for (const [x, y] of design.windows) {
     const from = new Vector3(x, y, -D / 2), to = from.clone().addScaledVector(moon, y / -moon.y), mid = from.clone().lerp(to, 0.5)
-    beams.add(shafts(new Vector3(...NIGHT.key.from), [[mid.x, mid.y, mid.z]], '#a8c0ff', y > 3 ? 0.1 : 0.14, from.distanceTo(to) * 1.15))
+    beams.add(shafts(new Vector3(...design.light.key.from), [[mid.x, mid.y, mid.z]], '#a8c0ff', y > 3 ? 0.1 : 0.14, from.distanceTo(to) * 1.15))
   }
   root.add(beams)
-  const dust = drift(170, { w: 12, h: 5, d: 9 }, '#ffd8a0', 0.06)
+  const dust = drift(design.dust, { w: 12, h: 5, d: 9 }, '#ffd8a0', 0.06)
   root.add(dust)
   const figures = cast.map(({ sprite, spot }) => lookFigure(sprite, spot, spritePixels))
-  root.add(...figures)
+  for (const figure of figures) root.add(figure)
   // Each wall merges on its own, so the cutaway can still hide it; then the rest of the room.
   for (const w of walls) { batchStatic(w); w.userData.batch = false }
   batchStatic(root)
   const toCamera = new Vector3()
   return {
-    id: 'tavern', title: 'Tavern, night', root, figures, light: NIGHT, cameras: CAMERAS,
+    id: design.id, title: design.title, root, figures, light: design.light, cameras: design.cameras,
     layers: { embers: sparks.points, shafts: beams, petals: dust },
     update(t, dt, camera: Camera) {
       WIND.value = t
@@ -223,4 +184,3 @@ export function buildTavern(kit: LookKit, cast: readonly { sprite: LookSprite; s
     dispose() { for (const f of figures) disposeFigure(f); disposeTree(root) },
   }
 }
-

@@ -53,7 +53,7 @@ export function apiFiles({ base = '/api/content/', headers = async () => ({}), f
       let url = pictures.get(path)
       if (!url) {
         url = once(path).then(async (r) => URL.createObjectURL(await r.blob()))
-        url.catch(() => pictures.delete(path))
+        url.catch(() => { if (pictures.get(path) === url) pictures.delete(path) })
       } else pictures.delete(path)
       pictures.set(path, url) // Newest last, so the oldest goes first.
       if (pictures.size > PICTURES) {
@@ -88,10 +88,9 @@ export interface PackMemory { get(): Promise<PackChoice | undefined>; put(packs:
 const same = (a?: PackRef, b?: PackRef) => a?.sha256 === b?.sha256
 
 /**
- * Opens both layers: the packs this device kept last time, else the ones the build was made with, else the newest. With no
- * stand-in published, the invented pack stands in for it.
+ * Try kept, built and published releases in order. Only local checks pass a fixture for an unpublished game.
  */
-export async function openContent(game: Game, read: ReadFile, sample: { ref: PackRef; read: ReadFile }, { memory, built }: { memory?: PackMemory; built?: PackChoice } = {}): Promise<OpenedContent> {
+export async function openContent(game: Game, read: ReadFile, sample: { ref: PackRef; read: ReadFile } | undefined, { memory, built }: { memory?: PackMemory; built?: PackChoice } = {}): Promise<OpenedContent> {
   // A pointer that can't be read says nothing. One that isn't there says there's no such layer.
   const pointer = async (source: Source) => { try { return { ref: await readPointer(read, source) } } catch { return undefined } }
   const open = async (ref: PackRef | undefined) => { try { return ref && await openLayer(ref, read, game) } catch { return undefined } } // The other layer still plays.
@@ -105,7 +104,8 @@ export async function openContent(game: Game, read: ReadFile, sample: { ref: Pac
     if (s && (a || !packs.authored)) [published, authored] = [s, a]
   }
   if (!published) [published, authored] = await both(await newest())
-  const standIn = published ?? await openLayer(sample.ref, sample.read, game)
+  const standIn = published ?? (sample && await openLayer(sample.ref, sample.read, game))
+  if (!standIn) throw new ReleaseMissing()
   const library = openLibrary(standIn, authored)
   await library.meet()
   const pins: PackPins = { standIn: standIn.ref, ...(authored && { authored: authored.ref }) }
@@ -122,4 +122,8 @@ export async function openContent(game: Game, read: ReadFile, sample: { ref: Pac
     return !same(next.standIn, pins.standIn) || !same(next.authored, pins.authored)
   }
   return { library, pins, sample: !published, keep }
+}
+
+export class ReleaseMissing extends Error {
+  constructor() { super('The released opening couldn’t load.') }
 }

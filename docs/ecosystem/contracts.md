@@ -100,7 +100,7 @@ serves them.
 | Piece | How many | Canon |
 |---|---|---|
 | `opening-1`, `opening-2`, `gathering` | Her solo chapters, then her five | [Her opening](http://127.0.0.1:4328/#/bonds) |
-| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend | [One ladder](http://127.0.0.1:4328/#/bonds) |
+| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend. Farm earns Trusted in `friend-3` | [One ladder](http://127.0.0.1:4328/#/bonds) |
 | `talk/<tier>/<n>`, `meal/<n>`, `gift/<n>` | Everyday scenes, at least 6 talks a tier | [Her road](http://127.0.0.1:4328/#/bonds) |
 | `date/<n>`, with scenes `date/<n>/together` (the evening, if it isn't in the next one), `/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | [Dates and nights](http://127.0.0.1:4328/#/bonds) |
 | `season/<n>`, `birthday`, `festival/<id>` | The calendar's moments | [Her road](http://127.0.0.1:4328/#/bonds) |
@@ -111,6 +111,17 @@ serves them.
 `chapter`, with their scenes beside them. Each says its steps, what has to be done first (`after`), its five, its foes, and what
 the journal says. A party's own replaces the golden one, and `source` says which it is. **Every piece a game reads from the
 golden stories, with its id and its reader, is in [the pieces list](../../packages/stand-in-story/docs/pieces.md).**
+
+### Shared bond rules
+
+See `pages/bonds.md` and `pages/duality.md`. Join a stable source key to its owner. A receipt only releases its own files. Add talks, outings and daily cues separately. Keep the complete choice tree, including response order, flags and ids. A gap uses the existing fallback for its exact key. Changed accepted bytes stop the build. Date numbers are permanent assignments. Never infer them by sorting a menu.
+
+- Farm earns Trusted at `friend-3`. A following `trusted` scene continues the thread. Quest and Cyberpunk grant it at `trusted`. One tier and one perk. An offer without an earned result gives nothing.
+- The menu and its command share an availability check. Keep one unrestricted offer visible. A job can host a date. Activity and invitation are separate choices. Either explicit reply counts once. Only staying schedules the matching morning.
+- Five dates open a proposal. A deferral keeps the offer. Agreement, booking and ceremony have separate effects. Only a completed ceremony earns the last rank. A host can hold the ending for one world condition. Each partner keeps her own progress.
+- Journal playback awards nothing. Battle reports preserve the day, plans and ranks. Only participants can contribute charge use or memories.
+
+The rules live in `packages/life/src`. Test with `src/invitation.test.ts` in Life and `tools/packs/test/selections.test.ts` for accepted sources.
 
 ### Scenes
 
@@ -152,9 +163,8 @@ where you put them. A fourth takes the first one's place.
 
 `*word*` leans on a word. A new game goes from `opening-1` straight into `opening-2`, with no menu before the first fight.
 
-**Tokens:** `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player; `{her}` for
-the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` picks the verb
-that agrees. A check refuses a line with a token nobody can fill.
+**Tokens:** The player has a name only. They always use they/them. `{name}`, `{they}`, `{them}`, `{their}`, `{theirs}`, `{themself}` and `{title}` for the player; `{her}` for
+the Heroine's name; `{place}`, `{season}` and `{work}`. A capital starts a sentence: `{They}`. `{they|walk|walks}` always uses the first verb. Older saves keep their name and progress when the profile is rewritten. A check refuses a line with a token nobody can fill.
 
 ## Art
 
@@ -173,6 +183,34 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 - `cutout: true` on a file says it's a figure on nothing. Without it, a painted background is melted into the place.
 - The resolver counts the stand-ins it served. That list is the art queue.
 - A layer can also be code: an extension's `art` draws what it's asked for.
+
+### Dialogue wardrobe and expression pages
+
+The shared Life extension reads the saved day when rendering. The four 30-day seasons repeat each year.
+An explicit scene or move look wins. Otherwise battle uses combat. The selected date card can specify a
+`look`, including swimwear. A date at work uses workwear, other dates and outings use the outing outfit,
+and overnight and morning visits use pajamas. Only the participants change. The same rule applies on the
+date picker and in the scene. Special looks such as wedding, pilot and awakened need explicit direction.
+Unknown or missing context uses the resolver above. Save files store the story state, never image URLs.
+
+An outfit row may include `profileCrop: { baseSha256, left, top, size }` in original pixels. The hash must
+match the selected outfit and the square must survive the delivered 3:4 crop. The speaker uses the resulting
+normalized frame. Without a measurement the outfit stays visible in the speaker frame. A whole square
+expression sits in the corner. A transparent patch on the figure would require separate registration per
+outfit. Already painted moods, missing art and stand-ins continue to use the existing portrait alone.
+
+The expressions board for each group carries the same roster and placement revisions as its base board.
+`faceEmotes: { schemaVersion: 1, sets: { [subject]: { [mood]: sha256 } } }` selects eleven approved PNGs
+per included speaker. Bind each selection to its own actor, world and group. Check the original bytes,
+dimensions and digest. An unselected legacy board supplies no page. Never assign a mood by row order.
+
+The packer puts neutral, happy, worried, pouting, tender, flustered, loving, determined, angry, relieved, thinking in row order on one
+four-column WebP per speaker. Each 256 px square has four replicated edge pixels on every side.
+Each expression slot carries its own source digest and `tile: { version: 1, x, y, size }` in page pixels,
+excluding padding. The last cell is empty. Only neutral also has a separate small copy for lists.
+Mood changes move the clipping window. Unsupported moods keep the outfit. Use the signed file cache for
+the page and both outfit sizes. Ship tile-aware readers in all three games before activating these packs.
+Check the full-roster counts in pack coverage independently of first-release coverage and the live pointer.
 
 ## Sound
 

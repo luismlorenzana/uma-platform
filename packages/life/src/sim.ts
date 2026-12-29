@@ -26,7 +26,7 @@ export interface Told { game: Game; style: Style; days: number; tierDay: Partial
 
 export function simulate(game: Game, style: Style, seed: number, days = 120, cast = madeCast(), who?: HeroineId): { told: Told; save: Save; state: LifeState } {
   const rules = createRules(game, [story, life, fights]), roll = randomFrom(`${game}${style}${seed}`)
-  let save = rules.begin({ owner: 'sim', player: { name: 'Sim', pronouns: 'they' }, packs: { standIn: REF }, id: `sim-${seed}-0000`, seed, at: 0 })
+  let save = rules.begin({ owner: 'sim', player: { name: 'Sim' }, packs: { standIn: REF }, id: `sim-${seed}-0000`, seed, at: 0 })
   const send = (command: Command) => { save = rules.send(save, command, 0) }
   const state = () => save.state.life as LifeState
   const scene = (heroine: HeroineId, name: string, earned: string[] = [], answers: Record<string, string> = {}) => {
@@ -91,8 +91,12 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     if (!bond.tier) { visit('meet'); scene(target, 'met', ['tier/met']); note('met'); return true }
     const next = nextWith(now, game, target)
     if (next?.ready) {
-      const earns = EARNS[next.step]
-      visit('road'); scene(target, next.step, earns ? [`tier/${earns}`] : []); if (earns) note(earns)
+      const earns = game === 'farm' && next.step === 'friend-3' ? 'trusted'
+        : game === 'farm' && next.step === 'trusted' ? undefined : EARNS[next.step]
+      const grants = next.step === 'ending' ? ['ending'] : earns ? [`tier/${earns}`] : []
+      visit('road')
+      scene(target, next.step, grants)
+      if (earns) note(earns)
       return true
     }
     const ids = Array.from({ length: 6 }, (_, i) => `heroine/${target}/talk/${bond.tier}/${i + 1}`), piece = choosePiece(now, ids)!

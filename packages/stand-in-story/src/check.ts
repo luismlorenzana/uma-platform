@@ -190,9 +190,9 @@ function checkPiece(piece: ParsedPiece, beat: Beat, book: Book, byId: Map<string
         if (!((TOKENS as readonly string[]).includes(plain) || more.includes(word!)) || (verbs.length && (plain !== 'they' || verbs.length !== 2))) add(piece.id, 'token', `{${token}} isn't a token`)
       }
       if (/[{}]/.test(text.replace(/\{[^{}]*\}/g, ''))) add(piece.id, 'token', `an open bracket in "${text}"`)
-      // A bare {they} takes a verb that reads the same for they, she and he. Otherwise it's {they|walk|walks}.
-      const verb = /\{they\} (are|were|have|do|don't|is|was|has|does|like|look|want|need|know|think|make|say|get|go)\b/i.exec(text) ?? /\{they\}'(re|s|ve)\b/i.exec(text)
-      if (verb) add(piece.id, 'token', `"${verb[0]}" breaks for some pronouns`)
+      // The first verb in an agreement token is always the one the player sees.
+      const verb = /\{they\} (?:is|was|has|does|doesn't|isn't|wasn't|hasn't|likes|looks|wants|needs|knows|thinks|makes|says|gets|goes|walks)\b|\{they\}['’]s\b/i.exec(text.replace(/\{they\|([^{}|]+)\|[^{}|]+\}/gi, '{they} $1'))
+      if (verb) add(piece.id, 'token', `"${verb[0]}" doesn't agree with they`)
       for (const [pattern, why] of NEVER) { const hit = pattern.exec(text); if (hit) add(piece.id, 'lines', `"${hit[0]}": ${why}`) }
       const he = HE.exec(text)
       if (he && !piece.he) add(piece.id, 'lines', `"${he[0]}" could point at the player. Say who with "% he = …"`)

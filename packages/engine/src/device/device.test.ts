@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { buildPack, createRules, memoryFiles, SaveTrouble, story, tiersEarned, type CloudSave, type Module, type Piece, type StoryState } from '../index.js'
 import { apiCloud, apiFiles, createSession, deviceId, GameDatabase, GUEST, openContent, openDatabase, openStore, type Cloud, type PackChoice, type Session, type SessionOptions } from './index.js'
 
-const player = { name: 'Rook', pronouns: 'she' } as const
+const player = { name: 'Rook' } as const
 const met = (source: Piece['source'], last: string): Piece<'scene'> => ({
   id: 'heroine/mara/met', kind: 'scene', source, heroine: 'mara', data: { title: 'The bridge', place: 'here', cast: ['mara'], steps: [
     { say: 'her', line: 'One.' }, { say: 'her', line: 'Two.' },
@@ -52,6 +52,37 @@ const day = (s: Session) => (s.view().save!.state.days as { day: number }).day
 const storyOf = (s: Session) => s.view().save!.state.story as StoryState
 
 describe('opening the device', () => {
+
+  it('keeps progress and only the name when an earlier save comes from the phone or the cloud', async () => {
+    const { session, db } = await phone()
+    session.begin(player)
+    session.send(sleep)
+    await session.settled()
+    const good = session.view().save!
+    session.close()
+    const old = { ...good, player: { ...player, pronouns: 'she' } }
+    const store = openStore(db, 'me')
+    await store.write(good, old)
+    const { session: local } = await phone({ db })
+    expect(local.view().save).toEqual(good)
+    local.send(sleep)
+    await local.settled()
+    expect((await store.load())!.save.player).toEqual(player)
+    expect(day(local)).toBe(3)
+
+    const cloud = server()
+    await cloud.put({ revision: 0, device: 'tablet', save: old })
+    const { session: restored, db: second } = await phone({ cloud })
+    await restored.sync()
+    expect(restored.view().save?.player).toEqual(player)
+    expect(day(restored)).toBe(2)
+    restored.send(sleep)
+    await restored.settled()
+    await restored.sync()
+    expect((await openStore(second, 'me').load())!.save.player).toEqual(player)
+    expect((await cloud.get()).save!.player).toEqual(player)
+    expect(day(restored)).toBe(3)
+  })
   afterEach(() => vi.unstubAllGlobals())
   it('listens and says it’s there while it opens, so a page that was frozen half-way is thrown away and never keeps the next one waiting', async () => {
     const said: string[] = []
@@ -239,7 +270,7 @@ describe('a playthrough on one device', () => {
     const { session } = await phone()
     session.begin(player); session.send(sleep)
     await session.settled()
-    session.begin({ name: 'Vale', pronouns: 'he' })
+    session.begin({ name: 'Vale' })
     await session.settled()
     const [copy] = await session.copies()
     expect(copy).toMatchObject({ why: 'new-game', save: { player } })
@@ -284,7 +315,7 @@ describe('a save that is never lost', () => {
     expect(text).not.toContain('"owner"')
     const db = new GameDatabase('farm', `test-${made++}`)
     const { session: b } = await phone({ db, store: openStore(db, 'you'), owner: 'you' })
-    b.begin({ name: 'Wren', pronouns: 'they' }); await b.settled()
+    b.begin({ name: 'Wren' }); await b.settled()
     expect(await b.fromFile(text)).toEqual({ ok: true })
     expect(b.view().save).toMatchObject({ owner: 'you', player, state: { days: { day: 3 } } })
     expect((await openStore(db, 'you').load())!.save).toEqual(b.view().save)
@@ -314,7 +345,7 @@ describe('a save that is never lost', () => {
     const cloud = server(), { session: other } = await phone({ cloud })
     other.begin(player); await other.sync()
     const db = new GameDatabase('farm', `test-${made++}`)
-    const play = async () => { const { session: guest } = await phone({ db, store: openStore(db, GUEST), owner: GUEST, guest: GUEST }); guest.begin({ name: 'Wren', pronouns: 'he' }); await guest.settled(); guest.close() }
+    const play = async () => { const { session: guest } = await phone({ db, store: openStore(db, GUEST), owner: GUEST, guest: GUEST }); guest.begin({ name: 'Wren' }); await guest.settled(); guest.close() }
     await play()
     const { session } = await phone({ db, guest: GUEST, cloud })
     expect(session.view()).toMatchObject({ cloud: 'ask', ask: { here: { player: { name: 'Wren' } }, there: { player: { name: 'Rook' } } } })
@@ -501,6 +532,12 @@ describe('content and cloud over the network', () => {
     const bytes = files.get(path)
     return bytes ? new Response(bytes as Uint8Array<ArrayBuffer>) : new Response('', { status: 404 })
   }) as typeof fetch
+  it('refuses a missing release before making a save when no development sample was supplied', async () => {
+    await expect(openContent('farm', apiFiles({ fetch: answer(new Map(), []) }).read, undefined)).rejects.toThrow('released opening')
+    const loaded = await openContent('farm', apiFiles({ fetch: answer(standIn.files, []) }).read, undefined)
+    expect(loaded.sample).toBe(false)
+    expect(loaded.pins.standIn.sha256).toBe(standIn.ref.sha256)
+  })
   it('uses the invented pack until a stand-in is published, and keeps files for offline', async () => {
     const log: string[] = []
     const kept = new Map<string, Response>()
