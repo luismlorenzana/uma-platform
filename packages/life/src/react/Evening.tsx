@@ -79,7 +79,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
           <div><b>{name(her)}</b>
             {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
             {one === 'date' ? (mine ? <p>{words.evening.herTurn}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={i === date} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
-            <button type="button" className="ul-main" onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
+            <button type="button" className="ul-main" disabled={one === 'date' && !offer} onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
         </div>
       )}
       <div className="ul-card ul-many" data-on={pick === 'many' || undefined}>
@@ -109,11 +109,15 @@ function Date_({ it, onTurn }: { it: Life; onTurn: () => void }) {
     if (story?.run || started.current === stage) return
     started.current = stage
     if (stage === 'date') void play(`${at}/together`, her).then((ok) => { if (!ok) act({ type: 'life/played' }) })
-    if (stage === 'invite') void play(`${at}/invite`, her).then((ok) => { if (!ok) act({ type: 'life/answer', answer: 'not-tonight' }) })
+    if (stage === 'invite') void play(`${at}/invite`, her).then((ok) => { if (!ok) act({ type: 'life/no-invite' }) })
     if (stage === 'goodnight') void play(`${at}/not-tonight`, her).then((ok) => { if (!ok) onTurn() })
     // The door is this screen's own. Her night plays behind it only when the pack has one, and never when you've asked it not to.
-    if (stage === 'night') void play(`${at}/night`, her).then((ok) => { if (!ok) setShut(true) })
-  }, [stage, story?.run, play, act, at, her, onTurn])
+    if (stage === 'night') {
+      // An older checkpoint can have a night marker without a recorded reply.
+      if (night.reply !== 'stay') onTurn()
+      else void play(`${at}/night`, her).then((ok) => { if (!ok) setShut(true) })
+    }
+  }, [stage, night.reply, story?.run, play, act, at, her, onTurn])
   useEffect(() => { if (shut) moment('door-close') }, [shut, moment])
   if (stage === 'play') return <Play it={it} her={her} kind={kind} onDone={() => act({ type: 'life/played' })} />
   if (shut) return <button type="button" className="ul-door" autoFocus onClick={onTurn}><i /><p>{words.evening.door}</p><span className="ue-hear">{name(her)}</span></button>

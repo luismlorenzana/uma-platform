@@ -75,7 +75,7 @@ export async function entryOf(library: Library, heroine: HeroineId): Promise<Cas
   const numbers = [...new Set(rows.flatMap((r) => { const m = /^date\/(\d+)(?:\/|$)/.exec(r.id.slice(at.length)); return m ? [Number(m[1])] : [] }))].sort((a, b) => a - b)
   const dates = await Promise.all(numbers.map(async (n): Promise<DateOffer> => {
     const card = (await library.find(`${at}date/${n}`, 'date').catch(() => undefined))?.data
-    return { n, ...(card?.look ? { look: card.look } : card?.work && { look: 'workwear' }), kind: card?.kind ?? DATE_KINDS[(n - 1) % DATE_KINDS.length]!, ...(card?.place && card.place !== 'here' && { place: card.place }), ...(card?.seasons?.length === 1 && { season: card.seasons[0]! }) }
+    return { n, ...(card?.look ? { look: card.look } : card?.work && { look: 'workwear' }), kind: card?.kind ?? DATE_KINDS[(n - 1) % DATE_KINDS.length]!, ...(card?.place && card.place !== 'here' && { place: card.place }), ...(card?.anyDay && { anyDay: true }), ...(card?.work && { work: true }), ...(card?.seasons?.length && { seasons: card.seasons }) }
   }))
   return { unwritten: has.size > 0 && !has.has('met'), missing: STEPS.filter((s) => !TIERS_BY_STEP[s] && !has.has(s)), ...(upTo && { upTo }), ...(hasTier(upTo ?? null, 'dating') && { dates }) }
 }

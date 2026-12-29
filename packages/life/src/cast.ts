@@ -1,7 +1,7 @@
 import { isId, LOOKS, type Look, refuse, TIERS, type HeroineId, type PlaceId, type Tier } from '@luismlorenzana/uma-engine'
 import { DATE_KINDS, STEPS, type DateKind, type RoadStep } from './tuning.js'
 
-export interface DateOffer { n: number; kind: DateKind; look?: Look; place?: PlaceId; season?: number }
+export interface DateOffer { n: number; kind: DateKind; look?: Look; place?: PlaceId; season?: number; seasons?: number[]; anyDay?: true; work?: true }
 /** What the rules know about a Heroine: ids only. It comes from the pack, so a new release brings it up to date. */
 export interface CastEntry {
   /** The one of 40 she's in, and the women she's closest to outside it. */
