@@ -18,6 +18,9 @@ export interface Coverage { rows: Row[]; left: string[]; /** Still waiting for a
 
 export function coverage(game: Game, roster: Roster, shelf: Shelf): Coverage {
   const have = shelf.approved.map(({ slot }) => artKey(slot)), done = new Set(have), rows = new Map<string, Row>()
+  // An approved expression page belongs to the speaker across all looks.
+  const supplied = (slot: ArtSlot) => done.has(artKey(slot)) || (slot.kind === 'expression' &&
+    done.has(artKey({ kind: 'expression', subject: slot.subject, ...(slot.mood && { mood: slot.mood }) })))
   // Places, icons and effects are drawn in code, so they aren't a gap in the library.
   const mine: { slot: ArtSlot; artist: Row['artist'] }[] = [
     ...needs(game, roster), { slot: { kind: 'splash' as const, subject: 'title' }, artist: 'character' as const },
@@ -26,10 +29,10 @@ export function coverage(game: Game, roster: Roster, shelf: Shelf): Coverage {
   for (const { slot, artist } of mine) {
     const row = rows.get(slot.kind) ?? { kind: slotKind(slot.kind).label, artist, need: 0, approved: 0, key: 0 }
     row.need++
-    if (done.has(artKey(slot))) row.approved++
+    if (supplied(slot)) row.approved++
     else if (isKeyArt(slot)) row.key++
     rows.set(slot.kind, row)
   }
-  const left = mine.filter(({ slot }) => !done.has(artKey(slot))), keys = (list: typeof mine) => [...new Set(list.map(({ slot }) => artKey(slot)))]
+  const left = mine.filter(({ slot }) => !supplied(slot)), keys = (list: typeof mine) => [...new Set(list.map(({ slot }) => artKey(slot)))]
   return { rows: [...rows.values()], left: keys(left), held: keys(left.filter(({ slot }) => isKeyArt(slot))), unnamed: shelf.unnamed }
 }
