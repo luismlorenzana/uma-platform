@@ -137,15 +137,20 @@ export function choosePiece(state: LifeState, ids: readonly PieceId[]): PieceId 
 /** The dates she's got in mind: different kinds, the longest ago first, one for any day always among them. */
 export function datesWith(state: LifeState, game: Game, heroine: HeroineId, count = 3): DateOffer[] {
   if (!mayTake(state, heroine, 'date')) return []
+  if (state.plans.some(p => p.day === state.day && p.heroine !== heroine)) return []
   const { season } = dateOf(game, state.day)
-  const all = (state.cast[heroine]!.dates ?? []).filter((d) => d.season === undefined || d.season === season)
+  const all = (state.cast[heroine]!.dates ?? []).filter((d) =>
+    d.anyDay || (d.seasons?.length ? d.seasons.includes(season) : d.season === undefined || d.season === season))
   const times = (d: DateOffer) => state.habits[habitOf(heroine, d.kind, 'date')] ?? 0
   // A port has a night market in it.
   const here = (d: DateOffer) => Number(!!portOn(game, state.day) && d.kind === 'night-out')
   const sorted = [...all].sort((a, b) => here(b) - here(a) || times(a) - times(b) || roll(state.seed, state.day, heroine, a.n) - roll(state.seed, state.day, heroine, b.n))
   const kinds = new Set<string>()
   const varied = sorted.filter((d) => !kinds.has(d.kind) && kinds.add(d.kind))
-  return [...varied, ...sorted.filter((d) => !varied.includes(d))].slice(0, count)
+  const offers = [...varied, ...sorted.filter((d) => !varied.includes(d))].slice(0, count)
+  const daily = all.find(d => d.anyDay)
+  if (daily && offers.length && !offers.some(d => d.anyDay)) offers[offers.length - 1] = daily
+  return offers
 }
 /** She plans every other one, and you find out when you get there. */
 export const herTurn = (state: LifeState, heroine: HeroineId): boolean => bondOf(state, heroine).dates % 2 === 1

@@ -401,7 +401,21 @@ describe('her road', () => {
     for (const her of Object.keys(all)) {
       const g = game(which, { [her]: bond({ tier: null, steps: 0, aboard: true }) }, all)
       const earned: Partial<Record<string, string[]>> = { met: ['tier/met'], 'friend-1': ['tier/friend'], trusted: ['tier/trusted'], courtship: ['tier/dating'], 'true-love': ['tier/true-love'], ending: ['ending'] }
-      for (const step of STEPS) { expect(nextWith(g.state(), which, her)?.step, her).toBe(step); g.scene(her, step, earned[step]) }
+      for (const step of STEPS) {
+        expect(nextWith(g.state(), which, her)?.step, her).toBe(step)
+        if (step === 'true-love') {
+          for (let n = 0; n < 5; n++) {
+            g.evening()
+            g.send({ type: 'life/evening', as: 'date', with: [her], date: 1 })
+            g.send({ type: 'life/played' })
+            g.send({ type: 'life/played' })
+            g.scene(her, 'date/1/invite', [], { hand: 'not-tonight' })
+            g.send({ type: 'life/turn' })
+          }
+          expect(nextWith(g.state(), which, her)?.ready).toBe(true)
+        }
+        g.scene(her, step, earned[step])
+      }
       expect(bondOf(g.state(), her)).toMatchObject({ tier: 'true-love', steps: STEPS.length })
       expect(Object.values(bondView(g.state(), her).perks), her).toHaveLength(4)
       expect(mayTake(g.state(), her, 'date')).toBe(true)
@@ -542,7 +556,7 @@ describe('what Life hears', () => {
   })
   it('keeps the latest moments, and lets one go once she has brought it up', () => {
     const moments = Array.from({ length: MOMENTS_KEPT + 3 }, (_, i) => ({ kind: `m${i}`, by: i === MOMENTS_KEPT + 2 ? 'actor-0' : 'actor-1' }))
-    const told = life.hear!(at({ bonds: { 'actor-0': bond() } }), { type: 'battle/done', report: report({ moments }) }, world())
+    const told = life.hear!(at({ bonds: { 'actor-0': bond() } }), { type: 'battle/done', report: report({ fought: ['actor-0', 'actor-1'], moments }) }, world())
     expect([told.toTalkAbout.length, told.toTalkAbout[0]!.kind]).toEqual([MOMENTS_KEPT, 'm3'])
     expect(go(told, { type: 'life/visit', with: ['actor-0'], as: 'talk' }).toTalkAbout.some((m) => m.by === 'actor-0')).toBe(false)
   })

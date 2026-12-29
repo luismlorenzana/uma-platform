@@ -30,7 +30,7 @@ it('allows an ignored game pack folder, the tools content folder, and an output 
   const ignored = join(game, 'content/packs')
   const outside = join(work, 'exports')
   expect(packOutput(ignored)).toBe(ignored)
-  expect(packOutput(join(platform, 'tools/packs/content/packs'))).toBe(realpathSync(platform) + '/tools/packs/content/packs')
+  expect(packOutput(join(platform, 'tools/packs/content/packs'))).toBe(join(realpathSync(platform), 'tools/packs/content/packs'))
   expect(packOutput(outside)).toBe(outside)
   expect(() => checkPackFiles(ignored, ['files/example.json', 'stand-in.json'])).not.toThrow()
 })

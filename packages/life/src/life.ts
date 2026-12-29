@@ -6,7 +6,7 @@ import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
 import { CHANNEL, MAPS, PORT } from './places.js'
 import { roll, shuffled } from './dice.js'
-import { placeOf } from './today.js'
+import { datesWith, placeOf } from './today.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
 
 export type VisitKind = 'meet' | 'road' | 'talk' | 'eat' | 'hand' | 'outing' | 'introduce' | 'birthday'
@@ -16,6 +16,8 @@ export type EveningKind = 'meet' | 'date' | 'out' | 'supper' | 'festival' | 'ear
 export interface Plan { day: number; heroine: HeroineId; as: 'date' | 'out' | 'supper'; early?: true }
 /** Tonight, once it's begun. A date keeps its place, so it goes on where it was if the app closes. */
 export interface Evening {
+  /** The decision belongs to this evening, not to a previous visit or an activity option. */
+  reply?: Answer
   as: EveningKind
   with: HeroineId[]
   /** Someone at supper you hadn't met. */
@@ -105,6 +107,7 @@ export type LifeCommand =
   | { type: 'life/played' }
   /** Your answer, when no scene asked for it. */
   | { type: 'life/answer'; answer: Answer }
+  | { type: 'life/no-invite' }
   | { type: 'life/morning-done' }
   | { type: 'life/plan'; plan: Plan }
   | { type: 'life/unplan'; day: number }
@@ -179,9 +182,9 @@ export function mayTake(state: Pick<LifeState, 'bonds' | 'cast'>, heroine: Heroi
 }
 
 const fresh = (state: LifeState, game: World['game']): LifeState => {
-  const { evening, at: _, last: __, beside: ___, fair: ____, ...rest } = state
+  const { evening, at: _, last: __, beside: ___, fair: ____, morning: _____, ...rest } = state
   const day = state.day + 1
-  const woke = evening?.as === 'date' && state.bonds[evening.with[0]!]?.night === state.day
+  const woke = evening?.as === 'date' && evening.reply === 'stay' && (evening.stage === 'night' || evening.stage === 'done') && state.bonds[evening.with[0]!]?.night === state.day
   return {
     ...rest, day, part: PARTS[0], visitsLeft: TUNINGS[game].visits, visited: [], read: [], plans: state.plans.filter((p) => p.day >= day),
     ...(woke && { morning: { heroine: evening.with[0]!, date: evening.date! } }),
@@ -286,6 +289,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
   if (new Set(who).size !== who.length || who.some((id) => !state.cast[id])) return refuse('You can’t do that with them.')
   if (as === 'meet') return who.length === 1 && !bondOf(state, who[0]!).tier ? { ...state, evening: { as, with: [...who], stage: 'done' }, visited: [...state.visited, ...who] } : refuse('You’ve met.')
   if (who.some((id) => !bondOf(state, id).tier)) return refuse('You haven’t met yet.')
+  if (as === 'date' && state.plans.some(p => p.day === state.day && !who.includes(p.heroine))) return refuse('You’ve promised her tonight. Put it off first.')
   const base = { ...toEvening(state), plans: state.plans.filter((p) => p.day !== state.day) }
   const taken = (more: Partial<Evening>, s = base): LifeState => ({ ...s, evening: { as, with: [...who], stage: 'done', ...more } })
   if (as === 'early') return who.length ? refuse('An early night is just you.') : taken({})
@@ -294,7 +298,7 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
     if (!her || who.length !== 1) return refuse('An evening like that is for two.')
     if (!mayTake(state, her, as)) return refuse(as === 'date' ? 'You two aren’t together. Not yet.' : 'Get to know her a little first.')
     if (as === 'out') return taken({}, settled(found(habit(together(base, [her], tuning.bar.out, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), game, habitOf(her, 'out', 'evening')), game, 'out', game === 'cyberpunk' && !bondOf(state, her).aboard ? 0 : 0.3), [her]))
-    if (!state.cast[her]!.dates!.some((d) => d.n === date)) return refuse('She hasn’t got that evening in mind.')
+    if (!datesWith(state, game, her, state.cast[her]!.dates!.length).some((d) => d.n === date)) return refuse('She hasn’t got that evening in mind.')
     return taken({ date: date!, stage: 'date', ...(early && { early }) })
   }
   const festival = as === 'festival'
@@ -360,10 +364,11 @@ function keepDay(state: LifeState, festival: Festival, game: World['game']): Lif
 function answered(state: LifeState, answer: Answer, world: World): LifeState {
   const night = state.evening
   if (night?.as !== 'date' || night.stage === 'done' || night.stage === 'night' || night.stage === 'goodnight') return refuse('Nobody asked.')
+  if (answer !== 'stay' && answer !== 'not-tonight') return refuse('No such reply.')
   const her = night.with[0]!, stay = answer === 'stay', { bar } = TUNINGS[world.game]
   const kind = state.cast[her]!.dates!.find((d) => d.n === night.date)?.kind ?? 'date'
   const next = together(state, [her], stay ? 'night' : bar.notTonight, (b) => ({ ...b, dates: b.dates + 1, evenings: b.evenings + 1, together: b.together + 2, ...(stay && { night: state.day }) }), { as: 'date' })
-  return { ...settled(habit(next, world.game, habitOf(her, kind, 'date')), [her]), evening: { ...night, stage: stay ? 'night' : 'goodnight' } }
+  return { ...settled(habit(next, world.game, habitOf(her, kind, 'date')), [her]), evening: { ...night, reply: answer, stage: stay ? 'night' : 'goodnight' } }
 }
 
 function plan(state: LifeState, wanted: Plan, world: World): LifeState {
@@ -406,6 +411,11 @@ export const life: Module<LifeState, LifeCommand> = {
       case 'life/played': {
         const beat = state.evening?.stage === 'date' ? 'play' : state.evening?.stage === 'play' ? 'invite' : undefined
         return beat ? { state: { ...state, evening: { ...state.evening!, stage: beat } } } : refuse('There’s nothing to finish.')
+      }
+      case 'life/no-invite': {
+        const night = state.evening
+        if (night?.as !== 'date' || night.stage !== 'invite') return refuse('No pending invitation.')
+        return { state: { ...state, evening: { ...night, stage: 'done' } } }
       }
       case 'life/answer': return { state: answered(state, command.answer, world) }
       case 'life/turn': {
@@ -451,7 +461,8 @@ export const life: Module<LifeState, LifeCommand> = {
   hear(state, event, world) {
     if (event.type === 'story/done') return heard(state, event, world)
     if (event.type === 'battle/done') {
-      const { moments } = event.report
+      const { fought } = event.report
+      const moments = event.report.moments.filter(m => fought.includes(m.by) && (m.whom === undefined || fought.includes(m.whom)))
       const bonds = { ...state.bonds }
       // Only from whoever was in it. A woman you don't take into battle keeps her bar.
       for (const [heroine, used] of Object.entries(barsUsed(event.report))) if (bonds[heroine]) bonds[heroine] = spend(bonds[heroine], used)
@@ -487,18 +498,27 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
   if (night?.as === 'date' && night.with[0] === heroine && name.startsWith(`date/${night.date}`)) {
     const beat = name.slice(`date/${night.date}`.length)
     if (beat === '/together' && night.stage === 'date') next = { ...next, evening: { ...night, stage: 'play' } }
-    else if (beat === '/invite' && (night.stage === 'invite' || night.stage === 'play')) {
-      const answers = world.read<StoryState>('story')?.played.at(-1)?.answers ?? {}
-      next = answered(next, Object.values(answers).includes('not-tonight') ? 'not-tonight' : 'stay', world)
+    else if (beat === '/invite' && night.stage === 'invite') {
+      // A saved activity can have choices of its own. Only this invitation may answer for this pair.
+      const last = world.read<StoryState>('story')?.played.at(-1)
+      const replies = last?.scene === scene && last.heroine === heroine ? Object.values(last.answers ?? {}) : []
+      const reply = replies.length === 1 ? replies[0] : undefined
+      if (reply !== 'stay' && reply !== 'not-tonight') return { ...next, evening: { ...night, stage: 'done' } }
+      next = answered(next, reply, world)
     } else if ((beat === '/night' && night.stage === 'night') || (beat === '/not-tonight' && night.stage === 'goodnight')) next = { ...next, evening: { ...night, stage: 'done' } }
   }
-  if (event.again) return next
+  // Finishing a date can count the evening, but never grants a road tier, even on a stale invitation.
+  if (event.again || name.startsWith('date/')) return next
   if (name === 'opening-1' && !next.first) next = { ...next, first: heroine }
   // Uma Cyberpunk opens at night: she calls back to find out who you were.
   if (name.startsWith('opening-') && world.game === 'cyberpunk' && next.day === 1 && next.part === PARTS[0] && !Object.values(next.bonds).some((b) => b.tier)) next = toEvening(next)
   const bond = bondOf(next, heroine)
   let after = bond
   for (const e of earned) {
+    if (e === 'tier/true-love') {
+      const pending = nextWith(next, world.game, heroine)
+      if (name !== 'true-love' || pending?.step !== name || !pending.ready) continue
+    }
     if (e.startsWith('tier/') && isTier(e.slice(5))) after = raise(after, e.slice(5) as Tier)
   }
   // A road scene counts when it gave what it's for. "Not yet" leaves everything as it was, and she can be asked again.
