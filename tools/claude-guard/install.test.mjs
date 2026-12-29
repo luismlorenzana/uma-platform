@@ -1,8 +1,11 @@
 // Installing the guard keeps each folder's own settings and notes, and puts the rules in exactly once.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
-import { mergeSettings, placeRules } from './install.mjs'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { install, mergeSettings, placeRules } from './install.mjs'
 
 const template = JSON.parse(readFileSync(new URL('./settings.json', import.meta.url), 'utf8'))
 const rules = readFileSync(new URL('./rules.md', import.meta.url), 'utf8')
@@ -41,4 +44,26 @@ test('notes: the rules section is replaced where it stands, or added at the end,
   assert.ok(added.startsWith('# Notes\n\nIntro.\n\n## Where a session may read\n'))
   assert.ok(added.endsWith('.\n'))
   assert.equal(placeRules(added, rules), added)
+})
+
+test("install: uma-story's CLAUDE.md travels in the story sync, so an existing one is reported and never written", () => {
+  const workspace = mkdtempSync(join(tmpdir(), 'guard-install-'))
+  try {
+    const stale = '# Story notes\n\n## Where a session may read\n\n- an older rule\n'
+    for (const name of ['uma-story', 'uma-canon']) {
+      mkdirSync(join(workspace, name), { recursive: true })
+      writeFileSync(join(workspace, name, 'CLAUDE.md'), stale)
+    }
+    const lines = []
+    const source = dirname(fileURLToPath(import.meta.url))
+    install({ workspace, source, check: false, log: (l) => lines.push(l) })
+    assert.equal(readFileSync(join(workspace, 'uma-story', 'CLAUDE.md'), 'utf8'), stale, 'the story home is left as it is')
+    assert.ok(lines.some((l) => l.startsWith('left for Uma Story Canon: uma-story/CLAUDE.md')))
+    assert.ok(!readFileSync(join(workspace, 'uma-canon', 'CLAUDE.md'), 'utf8').includes('an older rule'), 'the canon folder, not synced, is updated')
+    assert.match(readFileSync(join(workspace, 'uma-story', '.claude', 'hooks', 'guard.mjs'), 'utf8'), /UMA_FOLDERS/, 'the guard itself goes in')
+    const again = []
+    assert.equal(install({ workspace, source, check: true, log: (l) => again.push(l) }), 0, 'nothing left for a code session to do')
+  } finally {
+    rmSync(workspace, { recursive: true, force: true })
+  }
 })
