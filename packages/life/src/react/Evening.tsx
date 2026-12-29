@@ -1,3 +1,4 @@
+import { dateLook } from '../wardrobe.js'
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -74,7 +75,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
       <h2>{festival ? `${festival.name}, at dusk` : planned ? say(words.evening.planned, { her: name(planned.heroine) }) : words.evening.ask}</h2>
       {her && one && (
         <div className="ul-card" data-on={pick === 'one' || undefined} onClickCapture={() => setPick('one')}>
-          <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: 'outing' }} className="ul-card-art" />
+          <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: dateLook(offer, state.cast[her]?.work) }} className="ul-card-art" />
           <div><b>{name(her)}</b>
             {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
             {one === 'date' ? (mine ? <p>{words.evening.herTurn}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={i === date} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}

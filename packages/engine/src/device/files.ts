@@ -53,7 +53,7 @@ export function apiFiles({ base = '/api/content/', headers = async () => ({}), f
       let url = pictures.get(path)
       if (!url) {
         url = once(path).then(async (r) => URL.createObjectURL(await r.blob()))
-        url.catch(() => pictures.delete(path))
+        url.catch(() => { if (pictures.get(path) === url) pictures.delete(path) })
       } else pictures.delete(path)
       pictures.set(path, url) // Newest last, so the oldest goes first.
       if (pictures.size > PICTURES) {

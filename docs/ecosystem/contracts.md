@@ -173,6 +173,34 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 - The resolver counts the stand-ins it served. That list is the art queue.
 - A layer can also be code: an extension's `art` draws what it's asked for.
 
+### Dialogue wardrobe and expression pages
+
+The shared Life extension reads the saved day when rendering. The four 30-day seasons repeat each year.
+An explicit scene or move look wins. Otherwise battle uses combat. The selected date card can specify a
+`look`, including swimwear. A date at work uses workwear, other dates and outings use the outing outfit,
+and overnight and morning visits use pajamas. Only the participants change. The same rule applies on the
+date picker and in the scene. Special looks such as wedding, pilot and awakened need explicit direction.
+Unknown or missing context uses the resolver above. Save files store the story state, never image URLs.
+
+An outfit row may include `profileCrop: { baseSha256, left, top, size }` in original pixels. The hash must
+match the selected outfit and the square must survive the delivered 3:4 crop. The speaker uses the resulting
+normalized frame. Without a measurement the outfit stays visible in the speaker frame. A whole square
+expression sits in the corner. A transparent patch on the figure would require separate registration per
+outfit. Already painted moods, missing art and stand-ins continue to use the existing portrait alone.
+
+The expressions board for each group carries the same roster and placement revisions as its base board.
+`faceEmotes: { schemaVersion: 1, sets: { [subject]: { [mood]: sha256 } } }` selects eleven approved PNGs
+per included speaker. Bind each selection to its own actor, world and group. Check the original bytes,
+dimensions and digest. An unselected legacy board supplies no page. Never assign a mood by row order.
+
+The packer puts neutral, happy, worried, pouting, tender, flustered, loving, determined, angry, relieved, thinking in row order on one
+four-column WebP per speaker. Each 256 px square has four replicated edge pixels on every side.
+Each expression slot carries its own source digest and `tile: { version: 1, x, y, size }` in page pixels,
+excluding padding. The last cell is empty. Only neutral also has a separate small copy for lists.
+Mood changes move the clipping window. Unsupported moods keep the outfit. Use the signed file cache for
+the page and both outfit sizes. Ship tile-aware readers in all three games before activating these packs.
+Check the full-roster counts in pack coverage independently of first-release coverage and the live pointer.
+
 ## Sound
 
 **Switched off for now.** `SOUND_ON` in `packages/engine/src/react/audio.ts` is false, so nothing plays, no sound is

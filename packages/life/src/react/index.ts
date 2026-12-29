@@ -1,10 +1,12 @@
 import type { Save } from '@luismlorenzana/uma-engine'
 import type { Extension } from '@luismlorenzana/uma-engine/react'
+import { today } from '../wardrobe.js'
 import type { DayPlace } from './Walk.js'
 
 /** Everything the Life track adds to a game: its rules, and the main screen. The engine session mounts it (contracts). */
 export const lifeExtension: Extension = {
   id: 'life',
+  wardrobe: today,
   // The rules and the calendar come as the game opens, so they aren't in its first load.
   module: () => import('../index.js').then((m) => m.life),
   ready: async (library) => { const game = library.layers[0]?.pack.game; if (game) await (await import('../index.js')).readCalendar(game, library) },

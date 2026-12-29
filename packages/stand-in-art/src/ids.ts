@@ -3,7 +3,7 @@
 export const GAMES = ['farm', 'quest', 'cyberpunk'] as const
 export type Game = (typeof GAMES)[number]
 export const MOODS = ['neutral', 'happy', 'laughing', 'surprised', 'thinking', 'sad', 'angry', 'worried', 'determined',
-  'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy'] as const
+  'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy', 'relieved'] as const
 export type Mood = (typeof MOODS)[number]
 export const LOOKS = ['spring', 'summer', 'fall', 'winter', 'pajamas', 'swimwear', 'workwear', 'outing', 'combat', 'awakened', 'wedding', 'pilot'] as const
 export type Look = (typeof LOOKS)[number]

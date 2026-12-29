@@ -248,3 +248,15 @@
 @keyframes ue-hint { 0% { opacity: 0; } 8%, 86% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes ue-hint-turn { from { rotate: 90deg; } }
 :root[data-still] .ue-turn-hint i { animation: none; }
+/* A complete emote belongs on the profile, never over an unmeasured face on the stage.
+   Inside the crop the page is a single decoded image. Only the visible rectangle moves. */
+.ue-face-cell { display: block; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ue-picture .ue-face-cell > img { max-width: none; max-height: none; pointer-events: none; }
+.ue-name .ue-chat-profile { width: 2.65em; aspect-ratio: 1; display: inline-block; vertical-align: middle;
+  margin: -.44em .54em -.44em -.94em; border-radius: calc(var(--ue-round) * .7); isolation: isolate; overflow: hidden; }
+.ue-name .ue-chat-profile:empty { display: none; }
+.ue-chat-profile > img { animation: none; }
+.ue-emote { position: absolute; width: 54%; aspect-ratio: 1; bottom: 0; right: 0; overflow: hidden;
+  border-radius: 22%; box-shadow: 0 0 0 .075em var(--ue-accent); pointer-events: none; }
+.ue-emote .ue-face-cell { border-radius: inherit; }
+@media (prefers-reduced-motion: reduce) { .ue-face-cell img { animation: none; } }

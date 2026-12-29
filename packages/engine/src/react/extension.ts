@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { ArtLayer } from '../art.js'
+import type { ArtLayer, Look } from '../art.js'
 import type { BattleReport } from '../battle.js'
 import type { CastId, Game, HeroineId, PlaceId } from '../ids.js'
 import type { Library } from '../content.js'
@@ -72,6 +72,8 @@ export interface Extension {
   /** Shows a new tier, in place of the shell's own card. */
   earned?: { load: Load<EarnedProps> }
   /** Pictures drawn in code, asked before the shell's plain card. */
+  /** The look a person wears without a scene direction. The track owns its calendar and date rules. */
+  wardrobe?: (state: unknown, subject: string) => Look | undefined
   art?: ArtLayer[]
   /**
    * The same, and sounds, from code that's only loaded when the game opens:
