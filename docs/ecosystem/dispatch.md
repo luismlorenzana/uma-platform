@@ -1,6 +1,6 @@
 # The dispatch guide
 
-> **Status: 27 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
+> **Status: 29 December 2026.** How a session on any machine sets up, takes a packet from [the roadmap](roadmap.md), and
 > works beside the other sessions without stepping on them.
 
 ## The short answer
@@ -66,8 +66,10 @@
 
 1. **Find one:** take only packets in the roadmap's
    [current milestone](roadmap.md#milestones-where-every-session-stops); when it has none left for your repo, say so and
-   stop. `gh issue list -R luismlorenzana/<repo> --label slice:<n> --state open` lists the current slice's; inside the
-   milestone, keep the roadmap's order. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
+   stop. Every open code issue is in a GitHub milestone, so
+   `gh issue list -R luismlorenzana/<repo> --milestone "M3 · The battle half" --state open` lists the current one's
+   (M3 since 29 December). Inside the milestone, keep the roadmap's order, slice 2's packets first and then what M3
+   carries. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
    leaves those out. No packet waits on the owner.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
@@ -84,6 +86,10 @@
 8. **Blocked?** Comment on the packet with exactly what's missing. Decide what you can, with the reason in the spec page.
    A clash with the canon goes to the canon session. A deletion, a take-down or making something public goes to the
    coordinating session, which asks the owner in one line. Then move to another packet. Never wait in a loop.
+
+**Work nobody planned,** like a fix you notice or a follow-up, goes in a new issue, in the current milestone, labelled
+`unplanned` ([where unplanned work goes](roadmap.md#where-unplanned-work-goes)). Never leave it as a pull request
+with no issue, or an issue with no milestone.
 
 A packet that turns out too big for one pull request becomes several: open an issue for each part, link them from the
 packet, and keep the packet open until the last one lands.

@@ -1,14 +1,14 @@
 # The Uma ecosystem
 
-> **Status: 25 December 2026.** How the three Uma games, their shared canon, their stories and their art fit together:
+> **Status: 29 December 2026.** How the three Uma games, their shared canon, their stories and their art fit together:
 > every repo, folder, session and release route. The dated facts here are a snapshot; each page names the file that
 > stays current. Read it as pages at http://127.0.0.1:4401/ecosystem/site/ (the launch configuration `docs`), or open
 > [site/index.html](site/index.html).
 
 <div class="pillars">
-<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">A city's year</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>uma-story/books/farm</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Live: the title to a won fight, since M1’s stop</div></div>
-<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">The road</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>uma-story/books/quest</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Live: the title to a won fight, since M1’s stop</div></div>
-<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The ship</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>uma-story/books/cyberpunk</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Live: the title to a won fight, since M1’s stop</div></div>
+<div class="pillar farm"><div class="kicker">Uma Farm</div><div class="big">A city's year</div><div class="line">Life sim and romance, magical girls by night</div><ul><li>Repo <b>uma-farm</b> · uma-farm.web.app</li><li>Book <b>uma-story/books/farm</b></li><li>Story session <b>Uma Farm Story</b></li><li>Art universe <b>farm-life</b></li></ul><div class="state">Live: the bond half, since M2’s stop · building M3</div></div>
+<div class="pillar quest"><div class="kicker">Uma Quest</div><div class="big">The road</div><div class="line">A sword-and-sorcery road through five kingdoms</div><ul><li>Repo <b>uma-quest</b> · uma-quest.web.app</li><li>Book <b>uma-story/books/quest</b></li><li>Story session <b>Uma Quest Story</b></li><li>Art universe <b>high-fantasy</b></li></ul><div class="state">Live: the bond half, since M2’s stop · building M3</div></div>
+<div class="pillar cyber"><div class="kicker">Uma Cyberpunk</div><div class="big">The ship</div><div class="line">Ship life and tactical battles in five systems</div><ul><li>Repo <b>uma-cyberpunk</b> · uma-cyberpunk.web.app</li><li>Book <b>uma-story/books/cyberpunk</b></li><li>Story session <b>Uma Cyberpunk Story</b></li><li>Art universe <b>cyberpunk</b></li></ul><div class="state">Live: the bond half, since M2’s stop · building M3</div></div>
 </div>
 
 ## The short answer
@@ -23,7 +23,8 @@
   pack, and its pictures only with a separate art approval ([releases](delivery.md)).
 - **The new release.** On 25 December the owner wiped the live games, to build all three anew on the shared libraries,
   with Parties 1 and 2 first. The [roadmap](roadmap.md) gives the three slices, and [dispatch](dispatch.md) how a session
-  takes a packet. Each game is live as far as the milestones have taken it
+  takes a packet. M1 and M2 are closed, and **M3, the battle half, is current**: every open code issue sits in a GitHub
+  milestone, and unplanned work goes in the current one. Each game is live as far as the milestones have taken it
   ([games](games.md)).
 
 ## How it flows
