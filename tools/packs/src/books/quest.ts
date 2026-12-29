@@ -1,4 +1,4 @@
-import { type Chapter, type Earned, type Piece, type Step } from '@luismlorenzana/uma-engine'
+import type { Chapter, Earned, Piece, Step } from '@luismlorenzana/uma-engine'
 import { join } from 'node:path'
 import type { BookContext, Released } from '../books.ts'
 import { readJson } from '../homes.ts'
@@ -32,7 +32,9 @@ interface QuestRoad {
 
 interface Answer { scene: string; choice: string }
 function answers(rows: readonly QuestStep[], scene: string, out: Map<string, Answer>): void {
-  for (const step of rows) if ('choice' in step) {
+  for (const step of rows) {
+    if ('when' in step) answers(step.then, scene, out)
+    if (!('choice' in step)) continue
     for (const option of step.options) {
       if (out.has(option.id)) throw new Error(`${scene}: duplicate Quest answer ${option.id}`)
       out.set(option.id, { scene, choice: step.choice })
@@ -41,22 +43,30 @@ function answers(rows: readonly QuestStep[], scene: string, out: Map<string, Ans
   }
 }
 
+/** One unbound voice anywhere in a branch holds the whole unit. Keep speaker turns out of narration. */
+function voicesReady(rows: readonly QuestStep[], context: BookContext, speaker: (id: string) => string): boolean {
+  let ready = true
+  for (const step of rows) {
+    if ('speaker' in step) {
+      const id = speaker(step.speaker)
+      if (id === 'player' || (id !== 'her' && !context.byId.has(`person/${id}`))) {
+        context.unread(id === 'player' ? 'Quest player attribution' : 'Quest speakers without a person register entry')
+        ready = false
+      }
+    } else if ('choice' in step) {
+      for (const option of step.options) if (!voicesReady(option.then ?? [], context, speaker)) ready = false
+    } else if ('when' in step && !voicesReady(step.then, context, speaker)) ready = false
+  }
+  return ready
+}
+
 function putSteps(rows: readonly QuestStep[], scene: string, options: {
-  marks: ReadonlyMap<string, Answer>; battle: (slot: string) => string; speaker: (id: string) => string; context: BookContext;
+  marks: ReadonlyMap<string, Answer>; battle: (slot: string) => string; speaker: (id: string) => string;
 }): Step[] {
-  const { marks, battle, speaker, context } = options
+  const { marks, battle, speaker } = options
   return rows.map((step): Step => {
     if ('narrate' in step) return step
-    if ('speaker' in step) {
-      // The scene contract gives the player no voice or portrait. Keep their words on the page.
-      const say = speaker(step.speaker)
-      if (say === 'player') { context.unread('Quest player attribution'); return { narrate: step.text } }
-      if (say !== 'her' && !context.byId.has(`person/${say}`)) {
-        context.unread('Quest speakers without a person register entry')
-        return { narrate: step.text }
-      }
-      return { say, line: step.text }
-    }
+    if ('speaker' in step) return { say: speaker(step.speaker), line: step.text }
     if ('choice' in step) return { choice: step.choice, options: step.options.map(({ id, label, then }) => ({
       id, label, ...(then && { then: putSteps(then, scene, options) }),
     })) }
@@ -109,13 +119,14 @@ export function quest(released: readonly Released[], context: BookContext): Piec
     const base = context.chapter(id)
     const roles = new Map(foes.map((role, i) => [role, base?.foes[i] ?? role]))
     const speaker = (who: string) => roles.get(who) ?? who
+    if (!voicesReady(steps.flatMap((row) => row.steps), context, speaker)) continue
     const packed = steps.map(({ kind, scene }) => heroine ? `${id}-${kind === 'hook' ? 1 : 2}` : `${id}/${scene.slice(chapter.id.length + 1)}`)
     const marks = new Map<string, Answer>()
     steps.forEach(({ steps }, index) => answers(steps, packed[index]!, marks))
     const scenes = new Map<string, Piece<'scene'>>()
     steps.forEach(({ steps: list }, index) => {
       const scene = packed[index]!, prior = scenes.get(scene)
-      const played = putSteps(list, scene, { marks, context, speaker, battle: (slot) => heroine ? 'opening' : `${id}/${slot}` })
+      const played = putSteps(list, scene, { marks, speaker, battle: (slot) => heroine ? 'opening' : `${id}/${slot}` })
       if (prior) { prior.data.steps.push(...played); prior.data.cast = sceneCast(prior.data.cast, played) }
       else scenes.set(scene, authoredScene(scene, { title, cast: sceneCast(cast, played), place: scenePlace(context, scene), steps: played }))
     })
@@ -138,43 +149,58 @@ export function quest(released: readonly Released[], context: BookContext): Piec
   const perks: Record<string, string> = { early: 'friend', middle: 'trusted', romance: 'dating', top: 'true-love' }
   for (const road of roads) {
     const who = road.key, at = (part: string) => roadId(who, part)
-    function make(part: string, place: string, list: QuestStep[], earn?: Earned): Piece<'scene'> {
+    function ready(place: string, list: QuestStep[]): boolean {
+      const known = place === 'here' || context.byId.has(`place/${place}`)
+      if (!known) context.unread('Quest road location')
+      return voicesReady(list, context, (id) => id) && known
+    }
+    function make(part: string, place: string, list: QuestStep[]): Piece<'scene'> {
       const id = at(part), marks = new Map<string, Answer>()
       answers(list, id, marks)
-      const played = putSteps(list, id, { marks, context, speaker: (id) => id, battle: (slot) => `${id}/${slot}` })
-      if (earn === 'tier/dating') {
-        const offer = played.find((step) => 'choice' in step)
-        const agreed = offer?.options.find((option) => option.id === 'yes' || option.id === 'accept')
-        if (agreed) agreed.then = [...agreed.then ?? [], { earn }]
-        else context.unread('Quest tier reward awaiting consent mapping')
-      } else if (earn) played.push({ earn })
+      const played = putSteps(list, id, { marks, speaker: (id) => id, battle: (slot) => `${id}/${slot}` })
       const where = context.byId.has(`place/${place}`) ? place : scenePlace(context, id)
-      if (place !== 'here' && where !== place) context.unread('Quest road location')
       return authoredScene(id, { title: road.title, place: where, cast: sceneCast([who], played), steps: played })
     }
     for (const [rank, list] of Object.entries(road.road)) {
       const tier = tiers[rank]
-      if (tier) out.push(make(tier[0], road.town, list, tier[1]))
-      else context.unread(rank === 'love' ? 'Quest wedding tier prerequisites' : 'Quest road tier')
+      if (tier) {
+        if (!ready(road.town, list)) continue
+        const scene = make(tier[0], road.town, list)
+        const earn = tier[1], played = scene.data.steps
+        if (earn === 'tier/dating') {
+          const offers = played.filter((step) => 'choice' in step)
+          const options = offers[0]?.options ?? []
+          const yes = options.filter((option) => option.id === 'yes' || option.id === 'accept')
+          if (offers.length !== 1 || options.length !== 2 || yes.length !== 1) {
+            context.unread('Quest tier reward awaiting consent mapping')
+            continue
+          }
+          const agreed = yes[0]!
+          agreed.then = [...agreed.then ?? [], { earn }]
+        } else played.push({ earn })
+        out.push(scene)
+      } else context.unread(rank === 'love' ? 'Quest wedding tier prerequisites' : 'Quest road tier')
     }
     const slots = [['any', 1], ['work', 2], ['married', 3]] as const
     for (const [kind, n] of slots) {
       const date = road.dates[kind]
       if (!date) continue
       if (kind === 'married') { context.unread('Quest married-date gate'); continue }
+      if (!ready(date.place, date.steps)) continue
       const last = date.steps.at(-1), invitation = date.steps.at(-2)
       const stay = last && 'choice' in last ? last.options.find(({ id }) => id === 'stay') : undefined
       const leave = last && 'choice' in last ? last.options.find(({ id }) => id === 'leave') : undefined
       const declined = leave?.then
       const owns = (step: QuestStep | undefined): step is Extract<QuestStep, { speaker: string }> => !!step && 'speaker' in step && step.speaker === who
-      if (!last || !('choice' in last) || !owns(invitation) || !stay?.then || stay.then.length < 3 ||
+      if (!last || !('choice' in last) || last.options.length !== 2 || date.steps.length < 3 || !owns(invitation) || !stay?.then || stay.then.length < 3 ||
           !leave || !declined?.length || !owns(stay.then.at(-1)) || !owns(declined[0])) {
-        throw new Error(`${who}: Quest date has no author-marked invitation and both outcomes`)
+        context.unread('Quest date invitation or outcomes')
+        continue
       }
       const together = make(`date/${n}/together`, date.place, date.steps.slice(0, -2))
-      const ask = make(`date/${n}/invite`, date.place, [invitation, { choice: last.choice, options: [
-        { id: 'stay', label: stay.label }, { id: 'not-tonight', label: leave.label },
-      ] }])
+      const ask = make(`date/${n}/invite`, date.place, [invitation, { choice: last.choice, options: last.options.map(({ id, label }) => ({
+        id: id === 'leave' ? 'not-tonight' : id, label,
+      })) }])
       const night = make(`date/${n}/night`, date.place, stay.then.slice(0, -2))
       night.data.time = 'night'
       night.data.steps.push({ door: true })

@@ -65,8 +65,8 @@ between the outing, invitation, night and morning. It also reports performances 
 waits, activities, transformations, camp goods and unavailable expressions. See
 `books/farm/book/kit/SHARED-STANDARDS.md` and `books/farm/book/packets/F285-02/requirements.md`.
 
-Quest counts unregistered speakers and preserves the words as narration in scratch builds. The reader also counts road
-places missing from the shared layer, the wedding and ending gates, the home and defence scenes, and the married date.
+Quest holds the affected unit on golden for player or unknown speakers, unregistered places, ambiguous answers,
+unbound cuts, wedding and ending gates, home and defence scenes, and married dates. The options keep their order.
 See `books/quest/book/kit/CHAPTERS.md`, `books/quest/book/kit/roads.mjs` and `pages/bonds.md`.
 
 ## Who a new game can start with
