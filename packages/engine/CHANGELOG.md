@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-engine
 
+## 3.2.0
+
+### Minor Changes
+
+- Use one trust grant, check card availability on display and activation, and keep calendar commitments separate from wedding rewards.
+
 ## 3.1.0
 
 ### Minor Changes

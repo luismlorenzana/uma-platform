@@ -51,7 +51,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const [pick, setPick] = useState<'one' | 'many'>(her && planned?.as !== 'supper' && !festival ? 'one' : 'many')
   const one = her && (mayTake(state, her, 'date') ? 'date' : mayTake(state, her, 'out') ? 'out' : undefined)
   const dates = useMemo(() => (her && one === 'date' ? datesWith(state, game, her) : []), [her, one, state, game]), [date, setDate] = useState(0)
-  const mine = !!her && herTurn(state, her), offer = dates[mine ? 0 : date]
+  const mine = !!her && herTurn(state, her), offer = dates[mine ? 0 : Math.min(date, dates.length - 1)]
   useEffect(() => setDate(0), [her])
   const begin = (as: EveningKind, more: object) => { if (!act({ type: 'life/evening', as, with: [], ...more })) return false; moment(as === 'date' ? 'hush' : as === 'early' ? 'door-close' : 'supper-sit'); return true }
   /** An evening with someone you're not with yet has scenes of its own, the longest unheard first. */
@@ -78,7 +78,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
           <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: dateLook(offer, state.cast[her]?.work) }} className="ul-card-art" />
           <div><b>{name(her)}</b>
             {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
-            {one === 'date' ? (mine ? <p>{words.evening.herTurn}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={i === date} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
+            {one === 'date' ? (mine && offer ? <p>{words.evening.herTurn} · {words.kinds[offer.kind].name}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
             <button type="button" className="ul-main" disabled={one === 'date' && !offer} onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
         </div>
       )}

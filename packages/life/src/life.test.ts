@@ -217,7 +217,11 @@ describe('an evening', () => {
     const supper = go(at({ part: 'evening', bonds }), { type: 'life/evening', as: 'supper', with: ids })
     expect(ids.map((id) => lightsOf(supper.bonds[id]!.bar))).toEqual([1, 1, 1, 1])
     const g = game('farm', bonds)
-    g.evening(); g.send({ type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 }); g.send({ type: 'life/answer', answer: 'stay' })
+    g.evening()
+    g.send({ type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 })
+    g.send({ type: 'life/played' })
+    g.send({ type: 'life/played' })
+    g.send({ type: 'life/answer', answer: 'stay' })
     expect(lightsOf(g.state().bonds['actor-0']!.bar)).toBe(4)
   })
   it('goes from the date to her move to the morning, and keeps its place', () => {
@@ -526,7 +530,10 @@ describe('her road', () => {
 describe('plans and gifts', () => {
   it('books a week ahead, one a day, and lets go for nothing', () => {
     const state = at({ bonds: { 'actor-0': DATING, 'actor-1': DATING } })
-    const booked = go(go(state, { type: 'life/plan', plan: { day: 4, heroine: 'actor-0', as: 'date' } }), { type: 'life/plan', plan: { day: 4, heroine: 'actor-1', as: 'date' } })
+    const pending = go(state, { type: 'life/plan', plan: { day: 4, heroine: 'actor-0', as: 'date' } })
+    const replacement = { type: 'life/plan', plan: { day: 4, heroine: 'actor-1', as: 'date' } } as const
+    expect(() => go(pending, replacement)).toThrow()
+    const booked = go(go(pending, { type: 'life/unplan', day: 4 }), replacement)
     expect(booked.plans).toEqual([{ day: 4, heroine: 'actor-1', as: 'date' }])
     expect(go(booked, { type: 'life/unplan', day: 4 })).toEqual(state)
     expect(() => go(state, { type: 'life/plan', plan: { day: 9, heroine: 'actor-0', as: 'date' } })).toThrow(/far/)
