@@ -185,6 +185,11 @@ describe('a book’s accepted text', () => {
     expect(() => releasedText('farm', accepted('gone', { pieces: [{ id: 'x', path: 'text/none.json', sha256 }] }))).toThrow("isn't there")
     expect(() => releasedText('farm', accepted('outside', { pieces: [{ id: 'x', path: '../../../../canon/registers/heroines.json', sha256 }] }))).toThrow("isn't there")
   })
+  it('cannot widen a field receipt to the rest of the file', () => {
+    const there = accepted('field', { pieces: [{ id: 'one', path: 'text/one.json', sha256, selector: '/words' }] })
+    expect(releasedText('farm', there)[0]).toMatchObject({ selector: '/words' })
+    expect(() => authoredPieces('farm', there, { farm: () => [] })).toThrow('Field approvals')
+  })
   it('never waits quietly for a reader, and is its own layer once it has one', async () => {
     const there = accepted('reader', {})
     expect(() => authoredPieces('farm', there, {})).toThrow("can't read this book's format yet")

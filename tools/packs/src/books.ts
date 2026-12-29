@@ -7,9 +7,10 @@ import type { Chapter, Game, Piece, Scene } from '@luismlorenzana/uma-engine'
 import type { Registers } from '@uma-platform/stand-in-story/tools'
 import { readJson, type Homes } from './homes.ts'
 import { farm } from './books/farm.ts'
+import { quest } from './books/quest.ts'
 
 export interface Released { id: string; path: string; text: string }
-export interface CheckedFile extends Released { physical: string; sha256: string }
+export interface CheckedFile extends Released { physical: string; sha256: string; selector?: string }
 
 export const cleanAddress = (path: string) => !isAbsolute(path) && !path.includes('\\') &&
   path.split('/').every(part => /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(part) && !/private|owner-only|handoff/i.test(part))
@@ -25,7 +26,7 @@ function verifiedPath(folder: string, path: string): string | undefined {
   return file
 }
 
-interface Receipt { status: string; pieces: { id: string; path: string; sha256: string }[] }
+interface Receipt { status: string; pieces: { id: string; path: string; sha256: string; selector?: string }[] }
 
 /** Every accepted piece, as it was when it was accepted. One that's changed since isn't accepted any more. */
 export function releasedText(game: Game, homes: Homes): CheckedFile[] {
@@ -37,7 +38,9 @@ export function releasedText(game: Game, homes: Homes): CheckedFile[] {
     const receipt = verifiedPath(slices, file)
     if (!receipt) throw Error('Invalid receipt address')
     const { status, pieces } = readJson<Receipt>(receipt)
-    if (status === 'accepted') for (const { id, path, sha256 } of pieces) {
+    if (status === 'accepted') for (const { id, path, sha256, selector } of pieces) {
+      if (selector !== undefined && (typeof selector !== 'string' || !selector.startsWith('/') || selector.length < 2))
+        throw Error('Invalid field receipt')
       // A receipt's paths are the book's, or the books folder's.
       const at = verifiedPath(folder, path) ?? (path.startsWith(game + '/book/') || path.startsWith('shared/') ? verifiedPath(root, path) : undefined)
       if (!at) throw new Error(`${game}: ${file} accepts ${id}, and its file isn't there`)
@@ -45,8 +48,8 @@ export function releasedText(game: Game, homes: Homes): CheckedFile[] {
       if (createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`${game}: ${id} has changed since ${file} accepted it`)
       const physical = relative(realpathSync(root), at).split(sep).join('/')
       const prior = out.get(id)
-      if (prior && (prior.physical !== physical || prior.sha256 !== sha256)) throw Error('Ambiguous accepted piece')
-      out.set(id, { id, path, physical, sha256, text: bytes.toString('utf8') })
+      if (prior && (prior.physical !== physical || prior.sha256 !== sha256 || prior.selector !== selector)) throw Error('Ambiguous accepted piece')
+      out.set(id, { id, path, physical, sha256, ...(selector && { selector }), text: bytes.toString('utf8') })
     }
   }
   return [...out.values()]
@@ -64,7 +67,7 @@ export interface BookContext {
 
 export interface Unread { kind: string; count: number }
 export type BookReader = (released: readonly Released[], context: BookContext) => Piece[]
-export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm }
+export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm, quest }
 
 export function authoredPieces(
   game: Game, homes: Homes, readers = BOOK_READERS,
@@ -72,6 +75,7 @@ export function authoredPieces(
 ): Piece[] {
   const released = releasedText(game, homes), read = readers[game]
   if (!released.length) return []
+  if (released.some(file => file.selector)) throw Error('Field approvals require a bound selector, not a whole-book reader')
   // Never dropped quietly: accepted text that doesn't reach the game is a bug, and this is where it's found.
   if (!read) throw new Error(`${game}: ${released.length} accepted pieces, and tools/packs can't read this book's format yet. Add its reader to src/books.ts.`)
   const byId = new Map(options.pieces?.map((piece) => [piece.id, piece]))

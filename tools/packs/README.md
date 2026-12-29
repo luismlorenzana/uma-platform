@@ -57,6 +57,9 @@ and keep the other layer available for unwritten pieces. The build reports the k
 | Farm | `text/chapters/<id>.json` | `registers/plan.json` supplies the owner, prerequisites and cast. A solo's hook becomes `heroine/<id>/opening-1`, with the remaining scenes in `opening-2`. A gathering supplies `party/<n>/chat` and each cast member's `heroine/<id>/gathering`. A reckoning becomes `heroine/<id>/reckoning`. Other chapters keep their ordered scenes under `party/<n>/…`, `pair/<n>/…`, `home/<id>/…` or `story/…`. |
 | Farm | `text/home/<soul id>.json` | Arrival fills `met`, confession fills `courtship` with the tier grant on the yes branch, proposal and wedding fill `true-love`, and moving in fills `ending`. The reader also maps birthday, matching calendar festivals, married follow-ups, chat lines, gift lines and four perks to the heroine's road. |
 | Farm | `text/foes.json` | Counted as foe profiles. These entries describe identities and appearances. The shared foe line ids require dialogue. |
+| Quest | `text/chapters/<id with slashes as hyphens>.json` | The interchange supplies chapter, scene and prerequisite IDs. The opening hook fills `heroine/<id>/opening-1`, and the rest fills `opening-2`. The gathering fills `party/<n>/gathering` and all five `heroine/<id>/gathering` scenes. Pair keys follow the parties register's order. |
+| Quest | `text/roads/<soul id>.json` | Tier scenes through courtship and four perk lines use the heroine's road IDs. All date activities wait for signed slot identities, invitation, decline, overnight and morning boundaries. |
+| Quest | `text/heroines/<soul id>.json` | Verify profile ownership and count it separately. An outline cannot replace a playable scene. |
 
 Scratch builds print counts by category. Both a development dry run and a development upload stop on held
 mappings, including a book that produces no playable pieces. An accepted receipt cannot approve an inferred answer.
@@ -66,6 +69,10 @@ The Farm reader reports unmatched Home events, including the book's rung progres
 between the outing, invitation, night and morning. It also reports performances and controls with no shared step, including
 waits, activities, transformations, camp goods and unavailable expressions. See
 `books/farm/book/kit/SHARED-STANDARDS.md` and `books/farm/book/packets/F285-02/requirements.md`.
+
+Quest holds the affected unit on golden for player or unknown speakers, unregistered places, ambiguous answers,
+unbound cuts, wedding and ending gates, home and defence scenes, and married dates. The options keep their order.
+See `books/quest/book/kit/CHAPTERS.md`, `books/quest/book/kit/roads.mjs` and `pages/bonds.md`.
 
 ## Who a new game can start with
 
