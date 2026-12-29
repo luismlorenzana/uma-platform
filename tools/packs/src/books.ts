@@ -29,7 +29,7 @@ function verifiedPath(folder: string, path: string): string | undefined {
 interface Receipt { status: string; pieces: { id: string; path: string; sha256: string }[] }
 
 /** Every accepted piece, as it was when it was accepted. One that's changed since isn't accepted any more. */
-export function releasedText(game: Game, homes: Homes): CheckedFile[] {
+export function releasedText(game: Game, homes: Homes, checkAddress?: (path: string) => void): CheckedFile[] {
   const root = join(homes.story, 'books'), folder = join(root, game, 'book'), slices = join(folder, 'kit/slices')
   if (!existsSync(slices)) return []
   if (realpathSync(slices) !== resolve(realpathSync(root), game, 'book', 'kit/slices')) throw Error('Redirected receipts')
@@ -39,6 +39,7 @@ export function releasedText(game: Game, homes: Homes): CheckedFile[] {
     if (!receipt) throw Error('Invalid receipt address')
     const { status, pieces } = readJson<Receipt>(receipt)
     if (status === 'accepted') for (const { id, path, sha256 } of pieces) {
+      checkAddress?.(path)
       // A receipt's paths are the book's, or the books folder's.
       const at = verifiedPath(folder, path) ?? (path.startsWith(game + '/book/') || path.startsWith('shared/') ? verifiedPath(root, path) : undefined)
       if (!at) throw new Error(`${game}: ${file} accepts ${id}, and its file isn't there`)
@@ -69,24 +70,14 @@ export const BOOK_READERS: Partial<Record<Game, BookReader>> = { farm, cyberpunk
 
 const frequencyFile = /^(?:cyberpunk\/book\/)?stories\/frequency\/[^/]+\.json$/
 
-/** Refuse earlier editions from the receipt metadata before opening any referenced text. */
-function checkFrequencyReceipts(homes: Homes) {
-  const slices = join(homes.story, 'books/cyberpunk/book/kit/slices')
-  if (!existsSync(slices)) return
-  for (const name of readdirSync(slices).filter((file) => file.endsWith('.json'))) {
-    const receipt = readJson<Receipt>(join(slices, name))
-    if (receipt.status === 'accepted' && receipt.pieces.some(({ path }) => !frequencyFile.test(path))) {
-      throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
-    }
-  }
-}
-
 export function authoredPieces(
   game: Game, homes: Homes, readers = BOOK_READERS,
   options: { pieces?: readonly Piece[]; registers?: Registers; unread?: Unread[] } = {},
 ): Piece[] {
-  if (game === 'cyberpunk') checkFrequencyReceipts(homes)
-  const released = releasedText(game, homes), read = readers[game]
+  const released = releasedText(game, homes, game === 'cyberpunk' ? (path) => {
+    if (!frequencyFile.test(path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
+  } : undefined)
+  const read = readers[game]
   if (!released.length) return []
   // Never dropped quietly: accepted text that doesn't reach the game is a bug, and this is where it's found.
   if (!read) throw new Error(`${game}: ${released.length} accepted pieces, and tools/packs can't read this book's format yet. Add its reader to src/books.ts.`)

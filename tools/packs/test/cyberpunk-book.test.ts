@@ -55,7 +55,7 @@ it('maps party chapters and both personal opening scenes to the playable slots',
   expect(checkPieces(authored, standIn)).toEqual([])
 })
 
-it('uses the Frequency date cut so refusal never plays the private night or morning', () => {
+it('holds dates without approved cuts and never grants marriage for the proposal', () => {
   acceptInvented(homes, 'cyberpunk', { 'stories/frequency/invented-road.json': {
     id: 'invented-road', title: 'Orel', kind: 'road', act: 0, owner: heroine, cast: [heroine], after: [],
     scenes: [
@@ -75,10 +75,40 @@ it('uses the Frequency date cut so refusal never plays the private night or morn
   const { authored, standIn } = read('cyberpunk', homes)
   expect(find(authored, id('met'), 'scene')?.data.steps).toEqual([said, { earn: 'tier/met' }])
   expect(find(authored, id('true-love'), 'scene')).toBeUndefined()
-  expect(find(authored, id('date/1/invite'), 'scene')?.data.steps[1]).toMatchObject({ options: [{ id: 'stay' }, { id: 'not-tonight' }] })
-  expect(find(authored, id('date/1/night'), 'scene')?.data.steps).toEqual([{ narrate: 'Pernat closes.' }, { door: true }])
-  expect(find(authored, id('date/1/morning'), 'scene')?.data.steps).toEqual([{ narrate: 'Morven rises.' }, said])
-  expect(find(authored, id('date/1/not-tonight'), 'scene')?.data.steps).toEqual([said])
+  expect(authored.some(piece => piece.id.startsWith(id('date/')))).toBe(false)
+  expect(checkPieces(authored, standIn)).toEqual([])
+})
+
+it('holds an unresolved voice or place without turning speech into narration or publishing half a scene', () => {
+  const missing = { line: { speaker: 'unlisted', text: 'Piro.' } }
+  const captain = { line: { speaker: 'captain', text: 'Maven.' } }
+  acceptInvented(homes, 'cyberpunk', { 'stories/frequency/invented-road.json': {
+    id: 'invented-road', title: 'Vori', kind: 'road', act: 0, owner: heroine, cast: [heroine], after: [],
+    scenes: [
+      { id: 'met', steps: [line, { choice: 'ask', options: [
+        { id: 'a', label: 'Veral', then: [captain] }, { id: 'b', label: 'Nolis', then: [missing] },
+      ] }] },
+      { id: 'friend', place: 'unregistered', steps: [line] },
+      { id: 'trusted', steps: [line] },
+    ],
+  } })
+  const { authored, unread } = read('cyberpunk', homes)
+  expect(authored.map(p => p.id)).toEqual([id('trusted')])
+  expect(unread).toHaveLength(3)
+})
+
+it('awards dating only on the marked choice even when an earlier prompt has different answers', () => {
+  const first = { choice: 'first', options: [{ id: 'up', label: 'A', then: [line] }, { id: 'down', label: 'B', then: [line] }] }
+  const offer = { choice: 'later', options: [{ id: 'no', label: 'C', then: [line] }, { id: 'yes', label: 'D', then: [line] }] }
+  acceptInvented(homes, 'cyberpunk', { 'stories/frequency/invented-road.json': {
+    id: 'invented-road', title: 'Vori', kind: 'road', act: 0, owner: heroine, cast: [heroine], after: [],
+    scenes: [{ id: 'dating', yes: 'yes', steps: [first, offer, { when: 'up', then: [line] }] }],
+  } })
+  const { authored, standIn } = read('cyberpunk', homes)
+  const steps = find(authored, id('courtship'), 'scene')!.data.steps
+  expect(steps[0]).toMatchObject({ options: [{ then: [said] }, { then: [said] }] })
+  expect(steps[1]).toMatchObject({ options: [{ then: [said] }, { then: [said, { earn: 'tier/dating' }] }] })
+  expect(steps[2]).toEqual({ when: 'first', is: 'up', then: [said] })
   expect(checkPieces(authored, standIn)).toEqual([])
 })
 

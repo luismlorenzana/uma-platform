@@ -58,14 +58,14 @@ and keep the other layer available for unwritten pieces. The build reports the k
 | Farm | `text/home/<soul id>.json` | Arrival fills `met`, confession fills `courtship` with the tier grant on the yes branch, proposal and wedding fill `true-love`, and moving in fills `ending`. The reader also maps birthday, matching calendar festivals, married follow-ups, chat lines, gift lines and four perks to the heroine's road. |
 | Farm | `text/foes.json` | Counted as foe profiles. These entries describe identities and appearances. The shared foe line ids require dialogue. |
 | Cyberpunk | `stories/frequency/<pair>-<kind>.json`, `p<n>-<kind>.json`, `<capital>-capital.json`, `<capital>-node.json` and the game-wide files | The reader uses the pair's number from the parties register and the capital's system key. Pages fill the campaign's `pair/<n>/…`, `party/<n>/…`, `home/<id>/…` and `story/…` chapters and scenes. |
-| Cyberpunk | `stories/frequency/soul-<soul id>-<road\|home\|errand\|callback>.json` | Errand and callback fill the two openings, and home keeps its personal scene ID. The road supplies tier scenes with settled reward bindings plus the daily and shift dates, whose marked branches split into the invitation, night, morning and declined ending. |
+| Cyberpunk | `stories/frequency/soul-<soul id>-<road\|home\|errand\|callback>.json` | Errand and callback fill the two openings, and home keeps its personal scene ID. The road supplies tier scenes with settled reward bindings. Date slots wait for reviewed activity, answer and morning bindings. |
 
 The Farm reader reports unmatched Home events, including the book's rung progression and dates that have no explicit cut
 between the outing, invitation, night and morning. It also reports performances and controls with no shared step, including
 waits, activities, transformations, camp goods and unavailable expressions. See
 `books/farm/book/kit/SHARED-STANDARDS.md` and `books/farm/book/packets/F285-02/requirements.md`.
 
-Cyberpunk's receipt preflight rejects earlier editions before opening any referenced text. The reader counts
+Cyberpunk checks the edition of each path before opening its text. The reader counts
 unregistered speakers, player-attributed lines, scene locations with no piece, consent keys without a matching answer,
 the shore-leave gate, married scenes and ending prerequisites. See `books/cyberpunk/book/kit/roads.mjs`,
 `books/cyberpunk/book/stories/bibles/frequency.md` and `pages/bonds.md`.

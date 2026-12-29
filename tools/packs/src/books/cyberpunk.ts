@@ -50,7 +50,7 @@ function pairRegister(context: BookContext) {
 
 export function cyberpunk(released: readonly Released[], context: BookContext): Piece[] {
   const pages = released.map((file) => {
-    if (!/(?:^|\/)stories\/frequency\/[^/]+\.json$/.test(file.path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
+    if (!/^(?:cyberpunk\/book\/)?stories\/frequency\/[^/]+\.json$/.test(file.path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
     return { page: manuscript<FrequencyPage>(file), file }
   })
   const pairKeys = pages.some(({ page }) => !page.owner) ? pairRegister(context) : new Map<string, number>()
@@ -72,13 +72,16 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
 
   const out: Piece[] = [], registered = new Map(pages.map(({ page }) => [page.id, key(page.id, page)]))
   function converted(page: FrequencyPage, blocks: readonly { scene: FrequencyScene; id: string; battle: string }[], base?: Chapter) {
+    // Keep the entire playable unit golden if a speaker or place cannot be represented.
+    let held = false
+    const hold = (kind: string) => { held = true; context.unread(kind) }
     const marks = new Map<string, { choice: string; scene: string }>()
     const scan = (list: readonly FrequencyStep[], scene: string): void => {
       for (const step of list) if ('choice' in step) for (const option of step.options) {
         if (marks.has(option.id)) throw new Error(`${page.id}: duplicate Frequency response ${option.id}`)
         marks.set(option.id, { choice: step.choice, scene })
         scan(option.then, scene)
-      }
+      } else if ('when' in step) scan(step.then, scene)
     }
     for (const { scene, id } of blocks) scan(scene.steps, id)
     function emit(list: readonly FrequencyStep[], at: string, battle: string): Step[] {
@@ -86,11 +89,11 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
         if ('narrate' in step) return step
         if ('line' in step) {
           const { speaker, text } = step.line
-          if (speaker === 'captain') { context.unread('Cyberpunk player attribution'); return { narrate: text } }
+          if (speaker === 'captain') { hold('Cyberpunk player attribution'); return { narrate: text } }
           const enemy = (page.operation?.foes ?? []).indexOf(speaker)
           const say = context.byId.has(`person/${speaker}`) || enemy < 0 ? speaker : base?.foes[enemy] ?? speaker
           if (say !== 'her' && !context.byId.has(`person/${say}`)) {
-            context.unread('Cyberpunk speakers without a person register entry')
+            hold('Cyberpunk speakers without a person register entry')
             return { narrate: text }
           }
           return { say, line: text }
@@ -110,11 +113,11 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
       const played = emit(scene.steps, id, battle), prior = scenes.get(id)
       const place = scene.place ?? page.place
       const where = place && context.byId.has(`place/${place}`) ? place : scenePlace(context, id)
-      if (place && place !== 'here' && place !== where) context.unread('Cyberpunk scene location')
+      if (place && place !== 'here' && place !== where) hold('Cyberpunk scene location')
       if (prior) { prior.data.steps.push(...played); prior.data.cast = sceneCast(prior.data.cast, played) }
       else scenes.set(id, authoredScene(id, { title: page.title, place: where, cast: sceneCast(page.cast.filter((who) => context.byId.has(`person/${who}`)), played), steps: played }))
     }
-    return scenes
+    return held ? undefined : scenes
   }
 
   const chapters = new Set(registered.values())
@@ -149,45 +152,19 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
           const sceneId = at(part)
           if (scene.id === 'port') { context.unread('Cyberpunk shore leave date gate'); continue }
           if (scene.id === 'home') { context.unread('Cyberpunk ending prerequisites'); continue }
-          if (part.startsWith('date/')) {
-            const last = scene.steps.at(-1), invitationLine = scene.steps.at(-2)
-            const stay = last && 'choice' in last ? last.options.find(({ id }) => id === 'a') : undefined
-            const leave = last && 'choice' in last ? last.options.find(({ id }) => id === 'b') : undefined
-            const owns = (step: FrequencyStep | undefined): step is Extract<FrequencyStep, { line: object }> => !!step && 'line' in step && step.line.speaker === who
-            if (!last || !('choice' in last) || !owns(invitationLine) || !stay || stay.then.length < 3 ||
-                !leave || !owns(stay.then.at(-1)) || !owns(leave.then[0])) {
-              throw new Error(`${file.path}: Cyberpunk date has no author-marked stay and leave branches`)
-            }
-            const date = sceneId.replace('/together', '')
-            const bits = [
-              { id: sceneId, steps: scene.steps.slice(0, -2) },
-              { id: `${date}/invite`, steps: [invitationLine, { choice: last.choice, options: [
-                { id: 'stay', label: stay.label, then: [] }, { id: 'not-tonight', label: leave.label, then: [] },
-              ] }] },
-              { id: `${date}/night`, steps: stay.then.slice(0, 1) },
-              { id: `${date}/morning`, steps: stay.then.slice(1) },
-              { id: `${date}/not-tonight`, steps: leave.then },
-            ] satisfies { id: string; steps: FrequencyStep[] }[]
-            const scenes = converted(page, bits.map(({ id, steps }) => ({ id, scene: { ...scene, steps }, battle: 'opening' })))
-            const night = scenes.get(`${date}/night`)!
-            night.data.time = 'night'
-            night.data.steps.push({ door: true })
-            out.push({
-              id: date, kind: 'date', source: 'authored',
-              data: { title: page.title, place: scenes.get(sceneId)!.data.place, ...(scene.id === 'aboard' && { anyDay: true }), ...(scene.id === 'watch' && { work: true }) },
-            }, ...scenes.values())
-            continue
-          }
+          // The order of answers and the length of a branch are not consent or a morning boundary.
+          if (part.startsWith('date/')) { context.unread('Cyberpunk dates awaiting reviewed cuts and answer keys'); continue }
           if (scene.id === 'proposal') {
             // A yes here sets up the wedding. The proposal alone cannot raise the marriage tier.
             context.unread('Cyberpunk tier rewards awaiting consent mapping')
             continue
           }
-          const played = converted(page, [{ scene, id: sceneId, battle: `${sceneId}/objective` }]).get(sceneId)!
+          const played = converted(page, [{ scene, id: sceneId, battle: `${sceneId}/objective` }])?.get(sceneId)
+          if (!played) continue
           const earn = earns[scene.id]
           if (earn === 'tier/dating') {
-            const offer = played.data.steps.find((step) => 'choice' in step)
-            const agreed = offer?.options.find(({ id }) => id === scene.yes)
+            const answers = played.data.steps.flatMap((step) => 'choice' in step ? step.options : [])
+            const agreed = scene.yes && answers.find(({ id }) => id === scene.yes)
             if (!agreed) { context.unread('Cyberpunk tier rewards awaiting consent mapping'); continue }
             agreed.then = [...agreed.then ?? [], { earn }]
           } else if (earn) played.data.steps.push({ earn })
@@ -195,7 +172,8 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
         }
       } else {
         const slot = page.kind === 'errand' ? at('opening-1') : page.kind === 'callback' ? at('opening-2') : id
-        out.push(...converted(page, page.scenes.map((scene) => ({ scene, id: slot, battle: 'opening' }))).values())
+        const scenes = converted(page, page.scenes.map((scene) => ({ scene, id: slot, battle: 'opening' })))
+        if (scenes) out.push(...scenes.values())
       }
       continue
     }
@@ -211,6 +189,7 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
     })
     const unique = new Map(parts.map(({ kind, id }) => [id, { kind, scene: id }]))
     const scenes = converted(page, parts, base)
+    if (!scenes) continue
     const last = [...scenes.values()].at(-1)!
     if (base?.journal) last.data.steps.push(note(base.journal, base.thread))
     out.push(authoredChapter(id, {
