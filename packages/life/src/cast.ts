@@ -1,7 +1,7 @@
-import { isId, refuse, TIERS, type HeroineId, type PlaceId, type Tier } from '@luismlorenzana/uma-engine'
+import { isId, LOOKS, type Look, refuse, TIERS, type HeroineId, type PlaceId, type Tier } from '@luismlorenzana/uma-engine'
 import { DATE_KINDS, STEPS, type DateKind, type RoadStep } from './tuning.js'
 
-export interface DateOffer { n: number; kind: DateKind; place?: PlaceId; season?: number }
+export interface DateOffer { n: number; kind: DateKind; look?: Look; place?: PlaceId; season?: number }
 /** What the rules know about a Heroine: ids only. It comes from the pack, so a new release brings it up to date. */
 export interface CastEntry {
   /** The one of 40 she's in, and the women she's closest to outside it. */
@@ -30,7 +30,7 @@ export function checkCast(cast: unknown): Cast {
   if (!cast || typeof cast !== 'object') return refuse('The list of Heroines can’t be read.', 'cast')
   for (const [id, row] of Object.entries(cast as Cast)) {
     const fine = isId(id) && row && typeof row === 'object' && (row.upTo === undefined || TIERS.includes(row.upTo)) && (row.ties ?? []).every(isId) && (row.missing ?? []).every((m) => STEPS.includes(m))
-      && (row.dates ?? []).every((d) => Number.isInteger(d.n) && d.n > 0 && DATE_KINDS.includes(d.kind))
+      && (row.dates ?? []).every((d) => Number.isInteger(d.n) && d.n > 0 && DATE_KINDS.includes(d.kind) && (d.look === undefined || LOOKS.includes(d.look)))
     if (!fine) return refuse('The list of Heroines can’t be read.', 'cast')
   }
   return cast as Cast

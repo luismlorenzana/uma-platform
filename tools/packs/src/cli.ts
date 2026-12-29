@@ -84,6 +84,12 @@ if (command === 'build') {
   for (const one of game === 'all' ? GAMES : [game as Game]) {
     const { registers } = read(one), shelf = await readShelf(one, library), first = firstRelease(registers), { rows, left, held, unnamed } = coverage(one, first, shelf)
     console.log(`\n${one}: ${first.heroines.length} Heroines and ${first.foes.length} foes in the first release`)
+    const outfits = shelf.approved.filter(p => p.slot.kind === 'portrait')
+    const moods = shelf.approved.filter(p => p.slot.kind === 'expression')
+    const count = (rows: typeof outfits) => new Set(rows.map(p => p.slot.subject)).size
+    console.log('  Full roster:', count(outfits), 'with labeled outfits,', outfits.length, 'distinct outfits,',
+      outfits.filter(p => p.profile).length, 'profile frames,', shelf.spare, 'spares,',
+      count(moods), 'expression sets,', moods.length, 'selected squares')
     console.log('  Slot                 Need   Approved   Stand-in   Held back')
     for (const { kind, need, approved: done, key } of rows) console.log(`  ${kind.padEnd(18)} ${String(need).padStart(6)} ${String(done).padStart(10)} ${String(need - done - key).padStart(10)} ${String(key).padStart(11)}`)
     console.log(`  Held back: ${held.length} on a title, an opening, a promise, an ending or a wedding. Nothing is drawn there until it's approved.`)

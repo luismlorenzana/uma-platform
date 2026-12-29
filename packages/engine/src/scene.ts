@@ -126,6 +126,8 @@ export interface DateCard {
   seasons?: number[]
   /** A date at her work. */
   work?: true
+  /** Wardrobe for this particular date. Stage directions can still change it mid-scene. */
+  look?: Look
 }
 
 export const TIERS = ['met', 'friend', 'trusted', 'dating', 'true-love'] as const
