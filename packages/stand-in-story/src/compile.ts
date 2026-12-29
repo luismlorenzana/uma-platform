@@ -63,13 +63,6 @@ export function roadFor(road: Road, temper?: Voiced): Piece[] {
     } else if (id.endsWith('/night')) {
       // Every night ends at the threshold. The morning is a scene of its own.
       out.push(piece(id, 'scene', { ...scene(id, byId.get(id)!.steps.some((step) => 'door' in step) ? [] : [{ door: true }]), time: 'night' }))
-    } else if (game === 'farm' && (id === 'friend-3' || id === 'trusted')) {
-      // Bind the existing result to the first telling. Keep the later conversation and its other effects.
-      const part = scene(id)
-      const trust = 'tier/trusted'
-      const plain = part.steps.filter(step => !('earn' in step && step.earn === trust))
-      if (id === 'friend-3') plain.push({ earn: trust })
-      out.push(piece(id, 'scene', { ...part, steps: plain }))
     } else out.push(piece(id, 'scene', scene(id, id === 'ending' ? [{ earn: 'ending' }] : [])))
   }
   if (!temper) for (const { id, data } of road.days?.tells ?? []) out.push(piece(id, 'tell', data))

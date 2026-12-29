@@ -100,7 +100,7 @@ serves them.
 | Piece | How many | Canon |
 |---|---|---|
 | `opening-1`, `opening-2`, `gathering` | Her solo chapters, then her five | [Her opening](http://127.0.0.1:4328/#/bonds) |
-| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend. Farm earns Trusted in `friend-3` | [One ladder](http://127.0.0.1:4328/#/bonds) |
+| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend, and `trusted` earns Trusted, in every game | [One ladder](http://127.0.0.1:4328/#/bonds) |
 | `talk/<tier>/<n>`, `meal/<n>`, `gift/<n>` | Everyday scenes, at least 6 talks a tier | [Her road](http://127.0.0.1:4328/#/bonds) |
 | `date/<n>`, with scenes `date/<n>/together` (the evening, if it isn't in the next one), `/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | [Dates and nights](http://127.0.0.1:4328/#/bonds) |
 | `season/<n>`, `birthday`, `festival/<id>` | The calendar's moments | [Her road](http://127.0.0.1:4328/#/bonds) |
@@ -116,7 +116,8 @@ golden stories, with its id and its reader, is in [the pieces list](../../packag
 
 See `pages/bonds.md` and `pages/duality.md`. Join a stable source key to its owner. A receipt only releases its own files. Add talks, outings and daily cues separately. Keep the complete choice tree, including response order, flags and ids. A gap uses the existing fallback for its exact key. Changed accepted bytes stop the build. Date numbers are permanent assignments. Never infer them by sorting a menu.
 
-- Farm earns Trusted at `friend-3`. A following `trusted` scene continues the thread. Quest and Cyberpunk grant it at `trusted`. One tier and one perk. An offer without an earned result gives nothing.
+- One road to Trusted in every game: only `trusted` grants it, and `friend-2` and `friend-3` give no tier. A save from before 29 December can hold a Farm Heroine Trusted at `friend-3`; she keeps it, and her `trusted` scene still counts as her step. One tier and one perk. An offer without an earned result gives nothing.
+- She proposes, in every game. Before she asks, the engagement command refuses with "She hasn't asked yet." The answer is yes or "not yet".
 - The menu and its command share an availability check. Keep one unrestricted offer visible. A job can host a date. Activity and invitation are separate choices. Either explicit reply counts once. Only staying schedules the matching morning.
 - Five dates open a proposal. A deferral keeps the offer. Agreement, booking and ceremony have separate effects. Only a completed ceremony earns the last rank. A host can hold the ending for one world condition. Each partner keeps her own progress.
 - Journal playback awards nothing. Battle reports preserve the day, plans and ranks. Only participants can contribute charge use or memories.

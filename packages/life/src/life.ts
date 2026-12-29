@@ -386,7 +386,8 @@ function engagement(state: LifeState, heroine: HeroineId, day: number | undefine
   if (state.bonds[heroine]?.tier !== 'dating' || pending?.step !== 'true-love')
     return refuse('The proposal is not available.')
   const promised = state.promises?.[heroine]
-  if (!promised && (!pending.ready || day !== undefined)) return refuse('Ask her first.')
+  // She proposes, in every game, and the answer is yes or "not yet" (canon pages/bonds.md).
+  if (!promised && (!pending.ready || day !== undefined)) return refuse("She hasn't asked yet.")
   if (day === undefined) {
     if (promised) return state
     return { ...state, promises: { ...state.promises, [heroine]: { agreed: state.day } } }
@@ -552,10 +553,8 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
   const bond = bondOf(next, heroine)
   let after = bond
   for (const e of earned) {
-    if (e === 'tier/trusted') {
-      const earlyTrust = world.game === 'farm' && name === 'friend-3'
-      if ((!earlyTrust && name !== 'trusted') || !hasTier(bond.tier, 'friend') || hasTier(bond.tier, 'trusted')) continue
-    }
+    // One road to Trusted in every game: only her trust scene grants it (canon pages/bonds.md, the tiers).
+    if (e === 'tier/trusted' && (name !== 'trusted' || !hasTier(bond.tier, 'friend') || hasTier(bond.tier, 'trusted'))) continue
     if (e === 'tier/true-love') {
       const pending = nextWith(next, world.game, heroine)
       if (name !== 'true-love' || pending?.step !== name || !pending.ready) continue

@@ -134,12 +134,11 @@ describe.each(games)('%s: seven stable plans', (which) => {
   it('only promotes on the authored trust scene, once across the join', () => {
     const base = bond({ tier: 'friend', steps: 3, together: 3, aboard: true })
     const g = game(which, { [her]: base })
-    const farm = which === 'farm'
     const trusted = ['tier/trusted']
     g.scene(her, 'friend-3', trusted)
-    expect(g.state().bonds[her]?.tier).toBe(farm ? 'trusted' : 'friend')
+    expect(g.state().bonds[her]).toMatchObject({ tier: 'friend', steps: 4 })
     const loaded = game(which, {}, cast, g.resume())
-    loaded.scene(her, 'trusted', farm ? [] : trusted)
+    loaded.scene(her, 'trusted', trusted)
     expect(loaded.state().bonds[her]).toMatchObject({ steps: 5, tier: 'trusted' })
     const before = loaded.resume()
     loaded.scene(her, 'trusted', trusted)
@@ -159,6 +158,19 @@ describe.each(games)('%s: seven stable plans', (which) => {
     reply()
     expect(g.state().bonds[her]?.dates).toBe(1)
     expect(reply).toThrow()
+  })
+  it('keeps a save from before one road: already Trusted after her third friendship scene, her trust scene still counts', () => {
+    // Before 29 December the Farm made her Trusted in friend-3, so a save can hold Trusted at four steps.
+    for (const grants of [[], ['tier/trusted']]) {
+      const g = game(which, { [her]: bond({ tier: 'trusted', steps: 4, together: 4, aboard: true }) })
+      const loaded = game(which, {}, cast, g.resume())
+      expect(loaded.state().bonds[her]).toMatchObject({ tier: 'trusted', steps: 4 })
+      expect(nextWith(loaded.state(), which, her)).toMatchObject({ step: 'trusted', ready: true })
+      loaded.scene(her, 'trusted', grants)
+      expect(loaded.state().bonds[her]).toMatchObject({ tier: 'trusted', steps: 5 })
+      expect(nextWith(loaded.state(), which, her)?.step).toBe('courtship')
+      expect(loaded.replays()).toBe(true)
+    }
   })
   it('does not award trust on an offer and does not stack the same grant', () => {
     const g = game(which, { [her]: bond({ tier: 'friend', steps: 3, together: 10, aboard: true }) })
