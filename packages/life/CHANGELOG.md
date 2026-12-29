@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.1.0
+
+### Minor Changes
+
+- e8aa9de: Use the calendar, date wardrobe and battle context for dialogue outfits. Support measured profile crops and reuse one signed expression page per speaker across dialogue lines.
+
 ## 5.0.0
 
 ### Major Changes
