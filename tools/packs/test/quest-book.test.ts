@@ -54,7 +54,7 @@ it('binds the two opening scenes and a party gathering without losing a branch',
   expect(checkPieces(authored, standIn)).toEqual([])
 })
 
-it('keeps an authored invitation separate from the night and morning and rewards only yes', () => {
+it('keeps unbound native dates on golden and rewards only yes', () => {
   const outing = { place: 'here', steps: [
     { narrate: 'Terlo gleams.' }, say,
     { choice: 'visit', options: [
@@ -68,18 +68,12 @@ it('keeps an authored invitation separate from the night and morning and rewards
     road: { dating: [say, { choice: 'vow', options: [{ id: 'yes', label: 'Vekro', then: [say] }, { id: 'later', label: 'Alrem', then: [say] }] }] },
     dates: { work: outing, married: outing, any: outing },
   } })
-  const { authored, standIn } = read('quest', homes)
+  const { authored, standIn, unread } = read('quest', homes)
   expect(find(authored, id('courtship'), 'scene')?.data.steps[1]).toMatchObject({ options: [
     { id: 'yes', then: [said, { earn: 'tier/dating' }] }, { id: 'later', then: [said] },
   ] })
-  expect(find(authored, id('date/1'), 'date')?.data.anyDay).toBe(true)
-  // Binding follows native keys even when the source order changes. Reserved slots keep their fallback.
-  expect(find(authored, id('date/2'), 'date')?.data.work).toBe(true)
-  expect(authored.filter((piece) => piece.kind === 'date').map(p => p.id)).toEqual([id('date/1'), id('date/2')])
-  expect(find(authored, id('date/1/invite'), 'scene')?.data.steps[1]).toMatchObject({ options: [{ id: 'not-tonight', label: 'Verno' }, { id: 'stay', label: 'Aldren' }] })
-  expect(find(authored, id('date/1/night'), 'scene')?.data.steps).toEqual([{ narrate: 'Ermel closes.' }, { door: true }])
-  expect(find(authored, id('date/1/morning'), 'scene')?.data.steps).toEqual([{ narrate: 'Drelvo rises.' }, said])
-  expect(find(authored, id('date/1/not-tonight'), 'scene')?.data.steps).toEqual([said])
+  expect(authored.some((piece) => piece.id.startsWith(id('date/')))).toBe(false)
+  expect(unread).toContainEqual({ kind: 'Quest date awaiting binding and boundaries', count: 3 })
   expect(find(authored, id('perk/true-love'), 'line')?.data.line).toBe('Grelvon greets.')
   expect(checkPieces(authored, standIn)).toEqual([])
 })
@@ -94,7 +88,7 @@ it('keeps unresolved speakers, locations and ambiguous consent on the fallback l
       trusted: [{ ...say, speaker: 'unknown-voice' }],
       dating: [say, choice, { ...choice, choice: 'other', options: [{ id: 'accept', label: 'A' }, { id: 'defer', label: 'B' }] }],
     },
-    dates: { any: { place: 'missing-place', steps: [say] } },
+    dates: {},
   } })
   const { authored, unread } = read('quest', homes)
   expect(authored.map(p => p.id)).toEqual([id('met')])
@@ -102,11 +96,10 @@ it('keeps unresolved speakers, locations and ambiguous consent on the fallback l
     { kind: 'Quest player attribution', count: 1 },
     { kind: 'Quest speakers without a person register entry', count: 1 },
     { kind: 'Quest tier reward awaiting consent mapping', count: 1 },
-    { kind: 'Quest road location', count: 1 },
   ]))
 })
 
-it('holds the entire date if a third answer would be lost by the split', () => {
+it('holds every component when one native activity lacks review bindings', () => {
   acceptInvented(homes, 'quest', { 'text/roads/invented.json': {
     key: heroine, title: 'Vernol', town: 'here', perks: [], road: {},
     dates: { work: { place: 'here', steps: [
@@ -119,5 +112,55 @@ it('holds the entire date if a third answer would be lost by the split', () => {
   } })
   const { authored, unread } = read('quest', homes)
   expect(authored).toEqual([])
-  expect(unread).toContainEqual({ kind: 'Quest date invitation or outcomes', count: 1 })
+  expect(unread).toContainEqual({ kind: 'Quest date awaiting binding and boundaries', count: 1 })
+})
+
+it('checks profile ownership and keeps planning fields out of the playable road', () => {
+  const key = `text/heroines/${heroine}.json`
+  const record = { schemaVersion: 1, header: { id: key, owner: heroine }, body: { dates: {}, perks: [] } }
+  acceptInvented(homes, 'quest', { [key]: record })
+  expect(read('quest', homes)).toMatchObject({
+    authored: [], unread: [{ kind: 'Quest profile awaiting field bindings', count: 1 }],
+  })
+  acceptInvented(homes, 'quest', { [key]: { ...record, header: { id: key, owner: soul(2) } } })
+  expect(() => read('quest', homes)).toThrow(/disagree/)
+})
+
+it('reads native chapter instructions and retains answer order, flags, prompt and later conditions', () => {
+  const chapterId = 'party/1/chat', file = 'text/chapters/invented.json'
+  const chapter = { title: 'Eltovo', act: 0, journal: 'Alvem glows.', thread: 'Kelvo follows.', foes: [] }
+  const options: { id: string; label: string; then: typeof say[]; flag: string | null }[] = [
+    { id: 'decline', label: 'A', then: [say], flag: null },
+    { id: 'agree', label: 'B', then: [say], flag: null },
+  ]
+  const record = {
+    schemaVersion: 1, header: { id: file },
+    body: { ...chapter, id: chapterId, cast: [heroine], after: [], steps: [
+      { kind: 'scene', scene: chapterId + '/first', steps: [
+        { op: 'narrate', text: 'A lantern glows.' },
+        { op: 'speak', ...say },
+        { op: 'choice', form: { key: 'ask' }, prompt: 'Which track?', options },
+      ] },
+      { kind: 'road', scene: chapterId + '/road', steps: [
+        { op: 'branch', condition: 'agree', then: [say] }, { op: 'action', command: 'battle' },
+      ] },
+      { kind: 'fight', scene: chapterId + '/fight', steps: [{ op: 'action', command: 'battle' }] },
+    ] },
+  }
+  acceptInvented(homes, 'quest', { [file]: record })
+  const { authored } = read('quest', homes)
+  const scene = (part: string) => find(authored, chapterId + '/' + part, 'scene')?.data.steps
+  expect(scene('first')).toEqual([{ narrate: 'A lantern glows.' }, said, {
+    choice: 'ask', prompt: 'Which track?', options: [
+      { id: 'decline', label: 'A', then: [said] }, { id: 'agree', label: 'B', then: [said] },
+    ],
+  }])
+  expect(scene('road')).toEqual([
+    { when: chapterId + '/first#ask', is: 'agree', then: [said] }, { battle: chapterId + '/road' },
+  ])
+  expect(scene('fight')?.[0]).toEqual({ battle: chapterId + '/objective' })
+
+  options[1]!.flag = 'invented'
+  acceptInvented(homes, 'quest', { [file]: record })
+  expect(read('quest', homes).authored).toEqual([])
 })

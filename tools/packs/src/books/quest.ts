@@ -4,17 +4,41 @@ import type { BookContext, Released } from '../books.ts'
 import { readJson } from '../homes.ts'
 import { authoredChapter, authoredScene, manuscript, note, roadId, sceneCast, scenePlace } from './pieces.ts'
 
-interface QuestOption { id: string; label: string; then?: QuestStep[] }
+interface QuestOption { id: string; label: string; then?: QuestStep[]; flag?: string | null }
 type QuestStep =
   | { narrate: string }
   | { speaker: string; text: string }
-  | { choice: string; options: QuestOption[] }
+  | { choice: string; prompt?: string; options: QuestOption[] }
   | { when: string; then: QuestStep[] }
   | { battle: 'road' | 'objective' }
 
+type ChapterStep = QuestStep
+  | { op: 'narrate'; text: string }
+  | { op: 'speak'; speaker: string; text: string }
+  | { op: 'choice'; form: { key: string }; prompt: string; options: QuestOption[] }
+  | { op: 'branch'; condition: string; then: QuestStep[] }
+  | { op: 'action'; command: string }
+
+/** Register the book's native instructions before resolving answer references across packed scenes.
+ * The book has a generic battle action; a chapter's road and fight slots have distinct encounters. */
+function instructions(list: ChapterStep[], kind: string): QuestStep[] | undefined {
+  const out: QuestStep[] = []
+  for (const row of list) {
+    if (!('op' in row)) out.push(row)
+    else if (row.op === 'narrate') out.push({ narrate: row.text })
+    else if (row.op === 'speak') out.push({ speaker: row.speaker, text: row.text })
+    else if (row.op === 'choice' && row.form?.key) out.push({ choice: row.form.key, prompt: row.prompt, options: row.options })
+    else if (row.op === 'branch') out.push({ when: row.condition, then: row.then })
+    else if (row.op === 'action' && row.command === 'battle' && (kind === 'road' || kind === 'fight'))
+      out.push({ battle: kind === 'road' ? 'road' : 'objective' })
+    else return undefined
+  }
+  return out
+}
+
 interface QuestChapter extends Pick<Chapter, 'title' | 'act' | 'after' | 'cast' | 'foes' | 'journal' | 'thread'> {
   id: string
-  steps: { kind: Chapter['steps'][number]['kind']; scene: string; steps: QuestStep[] }[]
+  steps: { kind: Chapter['steps'][number]['kind']; scene: string; steps: ChapterStep[] }[]
 }
 interface RoadScene { place: string; steps: QuestStep[] }
 interface QuestRoad {
@@ -54,8 +78,16 @@ function voicesReady(rows: readonly QuestStep[], context: BookContext, speaker: 
         ready = false
       }
     } else if ('choice' in step) {
-      for (const option of step.options) if (!voicesReady(option.then ?? [], context, speaker)) ready = false
-    } else if ('when' in step && !voicesReady(step.then, context, speaker)) ready = false
+      for (const option of step.options) {
+        if (option.flag != null) { context.unread('Quest option flag awaiting binding'); ready = false }
+        if (!voicesReady(option.then ?? [], context, speaker)) ready = false
+      }
+    } else if ('when' in step) {
+      if (!voicesReady(step.then, context, speaker)) ready = false
+    } else if (!('narrate' in step) && !('battle' in step)) {
+      context.unread('Quest native step awaiting mapping')
+      ready = false
+    }
   }
   return ready
 }
@@ -65,9 +97,9 @@ function putSteps(rows: readonly QuestStep[], scene: string, options: {
 }): Step[] {
   const { marks, battle, speaker } = options
   return rows.map((step): Step => {
-    if ('narrate' in step) return step
+    if ('narrate' in step) return { narrate: step.narrate }
     if ('speaker' in step) return { say: speaker(step.speaker), line: step.text }
-    if ('choice' in step) return { choice: step.choice, options: step.options.map(({ id, label, then }) => ({
+    if ('choice' in step) return { choice: step.choice, ...(step.prompt !== undefined && { prompt: step.prompt }), options: step.options.map(({ id, label, then }) => ({
       id, label, ...(then && { then: putSteps(then, scene, options) }),
     })) }
     if ('when' in step) {
@@ -90,9 +122,26 @@ function chapterKeys(context: BookContext, chapters: readonly QuestChapter[]): M
 export function quest(released: readonly Released[], context: BookContext): Piece[] {
   const chapters: QuestChapter[] = [], roads: QuestRoad[] = []
   for (const file of released) {
-    if (/(?:^|\/)text\/chapters\/[^/]+\.json$/.test(file.path)) chapters.push(manuscript<QuestChapter>(file))
-    else if (/(?:^|\/)text\/roads\/[^/]+\.json$/.test(file.path)) roads.push(manuscript<QuestRoad>(file))
-    else throw new Error(`Quest receipt uses an unknown file pattern: ${file.path}`)
+    const body = manuscript<QuestRoad | QuestChapter>(file)
+    const { header } = JSON.parse(file.text) as { header?: { owner: string; id: string } }
+    if (header && header.id !== file.id) throw new Error('Quest receipt and envelope disagree')
+    if (/(?:^|\/)text\/chapters\/[^/]+\.json$/.test(file.path)) {
+      if (!('steps' in body) || !Array.isArray(body.steps)) throw new Error('Invalid Quest chapter')
+      chapters.push(body)
+    } else if (/(?:^|\/)text\/(roads|heroines)\/[^/]+\.json$/.test(file.path)) {
+      const profile = file.path.includes('/heroines/')
+      if (!('dates' in body)) throw new Error('Invalid Quest personal record')
+      if (header && (!header.owner || !file.path.endsWith('/' + header.owner + '.json') || !context.byId.has(`person/${header.owner}`)))
+        throw new Error('Quest receipt and personal file disagree')
+      if (profile) {
+        // A profile outlines the road. Its date notes and perk names are not scenes or playable lines.
+        if (!header || !body.dates || !Array.isArray(body.perks)) throw new Error('Invalid Quest profile')
+        context.unread('Quest profile awaiting field bindings')
+      } else {
+        if (header && header.owner !== body.key) throw new Error('Quest road belongs to a different owner')
+        roads.push(body)
+      }
+    } else throw new Error('Quest receipt uses an unknown file pattern')
   }
   const pairKeys = chapterKeys(context, chapters)
   const idOf = (id: string): string => {
@@ -112,8 +161,20 @@ export function quest(released: readonly Released[], context: BookContext): Piec
   }
   const out: Piece[] = []
   for (const chapter of chapters) {
-    const { title, act, journal, thread, steps, foes } = chapter
-    const cast = chapter.cast.filter((who) => context.byId.has(`person/${who}`))
+    const { title, act, journal, thread, foes } = chapter
+    const steps = chapter.steps.flatMap((row) => {
+      const list = instructions(row.steps, row.kind)
+      return list ? [{ ...row, steps: list }] : []
+    })
+    if (steps.length !== chapter.steps.length) {
+      context.unread('Quest chapter instructions awaiting mapping')
+      continue
+    }
+    if (chapter.cast.some(who => !context.byId.has(`person/${who}`))) {
+      context.unread('Quest unregistered cast')
+      continue
+    }
+    const cast = chapter.cast
     const id = idOf(chapter.id)
     const [, heroine] = /^heroine\/([^/]+)\/opening$/.exec(id) ?? []
     const base = context.chapter(id)
@@ -148,6 +209,7 @@ export function quest(released: readonly Released[], context: BookContext): Piec
   }
   const perks: Record<string, string> = { early: 'friend', middle: 'trusted', romance: 'dating', top: 'true-love' }
   for (const road of roads) {
+    if (!context.byId.has(`person/${road.key}`)) throw new Error('Quest road has no registered owner')
     const who = road.key, at = (part: string) => roadId(who, part)
     function ready(place: string, list: QuestStep[]): boolean {
       const known = place === 'here' || context.byId.has(`place/${place}`)
@@ -181,36 +243,9 @@ export function quest(released: readonly Released[], context: BookContext): Piec
         out.push(scene)
       } else context.unread(rank === 'love' ? 'Quest wedding tier prerequisites' : 'Quest road tier')
     }
-    const slots = [['any', 1], ['work', 2], ['married', 3]] as const
-    for (const [kind, n] of slots) {
-      const date = road.dates[kind]
-      if (!date) continue
-      if (kind === 'married') { context.unread('Quest married-date gate'); continue }
-      if (!ready(date.place, date.steps)) continue
-      const last = date.steps.at(-1), invitation = date.steps.at(-2)
-      const stay = last && 'choice' in last ? last.options.find(({ id }) => id === 'stay') : undefined
-      const leave = last && 'choice' in last ? last.options.find(({ id }) => id === 'leave') : undefined
-      const declined = leave?.then
-      const owns = (step: QuestStep | undefined): step is Extract<QuestStep, { speaker: string }> => !!step && 'speaker' in step && step.speaker === who
-      if (!last || !('choice' in last) || last.options.length !== 2 || date.steps.length < 3 || !owns(invitation) || !stay?.then || stay.then.length < 3 ||
-          !leave || !declined?.length || !owns(stay.then.at(-1)) || !owns(declined[0])) {
-        context.unread('Quest date invitation or outcomes')
-        continue
-      }
-      const together = make(`date/${n}/together`, date.place, date.steps.slice(0, -2))
-      const ask = make(`date/${n}/invite`, date.place, [invitation, { choice: last.choice, options: last.options.map(({ id, label }) => ({
-        id: id === 'leave' ? 'not-tonight' : id, label,
-      })) }])
-      const night = make(`date/${n}/night`, date.place, stay.then.slice(0, -2))
-      night.data.time = 'night'
-      night.data.steps.push({ door: true })
-      const morning = make(`date/${n}/morning`, date.place, stay.then.slice(-2))
-      const decline = make(`date/${n}/not-tonight`, date.place, declined)
-      out.push({
-        id: at(`date/${n}`), kind: 'date', source: 'authored',
-        data: { title: road.title, place: together.data.place, ...(kind === 'any' && { anyDay: true }), ...(kind === 'work' && { work: true }) },
-      }, together, ask, night, morning, decline)
-    }
+    // The road's date list lacks approved card keys and an explicit cut for the next morning.
+    // A plausible final pair of steps cannot establish either. Keep every existing complete card.
+    context.unread('Quest date awaiting binding and boundaries', Object.keys(road.dates).length)
     if (road.ending) context.unread('Quest ending prerequisites')
     for (const side of ['wedding', 'home', 'defence'] as const) if (road[side]) context.unread(`Quest ${side}`)
     for (const { rank, line } of road.perks) {

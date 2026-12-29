@@ -58,7 +58,8 @@ and keep the other layer available for unwritten pieces. The build reports the k
 | Farm | `text/home/<soul id>.json` | Arrival fills `met`, confession fills `courtship` with the tier grant on the yes branch, proposal and wedding fill `true-love`, and moving in fills `ending`. The reader also maps birthday, matching calendar festivals, married follow-ups, chat lines, gift lines and four perks to the heroine's road. |
 | Farm | `text/foes.json` | Counted as foe profiles. These entries describe identities and appearances. The shared foe line ids require dialogue. |
 | Quest | `text/chapters/<id with slashes as hyphens>.json` | The interchange supplies chapter, scene and prerequisite IDs. The opening hook fills `heroine/<id>/opening-1`, and the rest fills `opening-2`. The gathering fills `party/<n>/gathering` and all five `heroine/<id>/gathering` scenes. Pair keys follow the parties register's order. |
-| Quest | `text/roads/<soul id>.json` | Tier scenes through courtship and four perk lines use the heroine's road IDs. Daily and shift dates split into a card, the outing, her invitation, the night, the morning and the declined ending. |
+| Quest | `text/roads/<soul id>.json` | Tier scenes through courtship and four perk lines use the heroine's road IDs. All date activities wait for signed slot identities, invitation, decline, overnight and morning boundaries. |
+| Quest | `text/heroines/<soul id>.json` | Verify profile ownership and count it separately. An outline cannot replace a playable scene. |
 
 Scratch builds print counts by category. Both a development dry run and a development upload stop on held
 mappings, including a book that produces no playable pieces. An accepted receipt cannot approve an inferred answer.

@@ -36,7 +36,7 @@ export function selections(homes: Homes, game: Game, party: readonly string[], s
     const golden = (reason: 'no-accepted-receipt' | 'unapproved-file' | 'selector-missing') =>
       ({ origin: 'golden' as const, reason, trace: slot })
     if (!file) return golden('no-accepted-receipt')
-    if (file.path !== path) return golden('unapproved-file')
+    if (file.path !== path || (file.selector !== undefined && file.selector !== selector)) return golden('unapproved-file')
     if (file.sha256 !== sha256) throw Error('Selected bytes changed')
     if (!path.endsWith('.json')) throw Error('Expected a keyed JSON source')
     const document: unknown = JSON.parse(file.text)
