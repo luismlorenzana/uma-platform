@@ -3,7 +3,9 @@
 //   - .claude/hooks/guard.mjs, a copy of ./guard.mjs;
 //   - .claude/settings.json, merged with ./settings.json (the hook, the history denies), keeping everything else;
 //   - the "Where a session may read" section of CLAUDE.md, replaced in place with ./rules.md, or added. The two folders
-//     outside git (uma-canon, uma-story) get a whole CLAUDE.md when they have none.
+//     outside git (uma-canon, uma-story) get a whole CLAUDE.md when they have none. uma-story's CLAUDE.md travels in the
+//     story sync and Uma Story Canon keeps it, so once it exists the install only reports a rules section that differs:
+//     a local edit there would be an unpushed change in the story home, and the next pull would refuse it.
 //
 //   node tools/claude-guard/install.mjs          write what's missing or out of date
 //   node tools/claude-guard/install.mjs --check  only report it (exit code 1 when anything is)
@@ -37,6 +39,9 @@ https://uma-platform.web.app/story. \`books/ranker-handoff/\` stays closed. Ever
 \`AGENTS.md\` and \`CLAUDE.md\`.
 `,
 }
+
+// Folders whose CLAUDE.md travels in a sync that code sessions never push: written only when missing.
+export const SYNCED_NOTES = new Set(['uma-story'])
 
 const usesGuard = (entry) => entry?.hooks?.some((h) => String(h.command || '').includes('guard.mjs'))
 
@@ -73,7 +78,7 @@ export function placeRules(text, rules) {
 
 const same = (a, b) => a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n')
 
-function install({ workspace, source, check, log }) {
+export function install({ workspace, source, check, log }) {
   const guard = readFileSync(join(source, 'guard.mjs'), 'utf8')
   const template = JSON.parse(readFileSync(join(source, 'settings.json'), 'utf8'))
   const rules = readFileSync(join(source, 'rules.md'), 'utf8')
@@ -102,7 +107,10 @@ function install({ workspace, source, check, log }) {
     const notes = existsSync(notesFile) ? readFileSync(notesFile, 'utf8') : OUTSIDE_GIT[name]
     if (notes !== undefined) {
       const placed = placeRules(notes, rules)
-      if (!existsSync(notesFile) || !same(placed, notes)) write(notesFile, placed, `${name}/CLAUDE.md`)
+      if (!existsSync(notesFile)) write(notesFile, placed, `${name}/CLAUDE.md`)
+      else if (same(placed, notes)) { /* current */ }
+      else if (SYNCED_NOTES.has(name)) log(`left for Uma Story Canon: ${name}/CLAUDE.md's rules section differs; it travels in the sync`)
+      else write(notesFile, placed, `${name}/CLAUDE.md`)
     } else {
       log(`no CLAUDE.md: ${name} (add one with the rules section)`)
       pending++

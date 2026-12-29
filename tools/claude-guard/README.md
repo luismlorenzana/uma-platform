@@ -21,8 +21,10 @@ node --test tools/claude-guard/*.test.mjs     # the tests (also in pnpm test)
 ```
 
 Change the guard here, run the tests, then run the install and land each git repo's copy through its own pull request.
-uma-canon and uma-story are not git and their syncs don't carry `.claude/` or `CLAUDE.md`, so on a new computer run
-the install after the first pull.
+uma-canon and uma-story are not git and their syncs don't carry `.claude/`, so on a new computer run the install after
+the first pull. uma-canon's `CLAUDE.md` stays on each computer, and the install keeps its rules section current.
+uma-story's `CLAUDE.md` travels in the story sync and Uma Story Canon keeps it: the install writes one only when it's
+missing, and otherwise just reports a rules section that differs, because a code session never pushes the story.
 
 ## What it checks
 
