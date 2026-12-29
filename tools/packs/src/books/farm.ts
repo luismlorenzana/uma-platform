@@ -5,8 +5,17 @@ import type { BookContext, Released } from '../books.ts'
 import { readIfThere, readJson } from '../homes.ts'
 import { authoredChapter, authoredScene, manuscript, note, roadId, sceneCast, scenePlace } from './pieces.ts'
 
+interface FarmNativeOption { id: string | null; label: string; flag: string | null; then: FarmStep[] }
 interface FarmOption { text: string; flag?: string; answer?: string; then?: FarmStep[] }
 interface FarmStep {
+  op?: 'narrate' | 'speak' | 'action' | 'branch' | 'choice'
+  text?: string
+  speaker?: string
+  command?: 'place' | 'battle' | 'thought' | 'wait' | 'bloom' | 'charm' | 'play'
+  args?: FarmStep
+  condition?: string
+  prompt?: string | null
+  options?: FarmNativeOption[]
   narrate?: string
   thought?: string
   say?: string
@@ -22,7 +31,7 @@ interface FarmStep {
   wait?: number
   bloom?: unknown
   charm?: unknown
-  play?: string
+  play?: unknown
 }
 interface FarmPlanRow {
   id: string
@@ -97,12 +106,12 @@ const flag = (value: string): Earned => `fact/farm.${Buffer.from(value, 'utf8').
 const playerToken = (text: string) => text.replaceAll('{farmer}', '{name}')
 const mood = (emote: string | undefined): Mood | undefined => MOODS.find((value) => value === emote)
 
-// Farm books the day at the first question and resumes the same piece for the ceremony.
-// Only an explicit answer can make that ceremony reachable.
 function asks(rows: readonly Step[]): boolean {
   return rows.some((row) => 'choice' in row || ('when' in row && (asks(row.then) || asks(row.else ?? []))))
 }
 
+// Farm books the day at the first question and resumes the same piece for the ceremony.
+// Only an explicit answer can make that ceremony reachable.
 function agreement(played: Step[], tier: 'dating' | 'true-love', ceremony: Step[] = []): boolean {
   const questions = played.filter((step) => 'choice' in step)
   const question = questions[0]
@@ -124,6 +133,18 @@ export function farm(released: readonly Released[], context: BookContext): Piece
 
   function steps(rows: readonly FarmStep[], id: string, encounter: string): Step[] {
     return rows.flatMap((row, index): Step[] => {
+      if (row.op === 'narrate' && row.text !== undefined) row = { narrate: row.text }
+      if (row.op === 'speak' && row.speaker && row.text !== undefined) row = { say: row.speaker, line: row.text }
+      if (row.op === 'action') {
+        if (!row.command || !row.args || !['place', 'battle', 'thought', 'wait', 'bloom', 'charm', 'play'].includes(row.command) || !Object.hasOwn(row.args, row.command)) throw new Error('Unrecognized Farm action')
+        row = { [row.command]: row.args[row.command] }
+      }
+      if (row.op === 'branch' && row.condition) row = { when: row.condition, ...(row.then && { then: row.then }), ...(row.else && { else: row.else }) }
+      if (row.op === 'choice' && row.options) {
+        row = { prompt: row.prompt ?? null, choice: row.options.map(({ label, id, flag, then }) => ({
+          text: label, ...(id && { answer: id }), ...(flag && { flag }), then,
+        })) }
+      }
       if (row.narrate !== undefined) return [{ narrate: playerToken(row.narrate) }]
       if (row.thought !== undefined) return [{ narrate: playerToken(row.thought) }]
       if (row.say !== undefined && row.line !== undefined) {
@@ -136,7 +157,7 @@ export function farm(released: readonly Released[], context: BookContext): Piece
       if (row.when && row.then) return [{ when: flag(row.when), then: steps(row.then, id, encounter), ...(row.else && { else: steps(row.else, id, encounter) }) }]
       if (row.choice) {
         const choice = `${id.replaceAll('/', '-')}-${index + 1}`
-        return [{ choice, options: row.choice.map(({ text, flag: answer, answer: consent, then }, i) => ({
+        return [{ choice, ...(row.prompt && { prompt: playerToken(row.prompt) }), options: row.choice.map(({ text, flag: answer, answer: consent, then }, i) => ({
           id: consent ?? `answer-${i + 1}`, label: playerToken(text), then: [...steps(then ?? [], `${choice}-${i + 1}`, encounter), ...(answer ? [{ earn: flag(answer) }] : [])],
         })) }]
       }
@@ -248,8 +269,13 @@ export function farm(released: readonly Released[], context: BookContext): Piece
       }
       continue
     }
+    if (/(?:^|\/)text\/world\/[^/]+\.json$/.test(file.path) && Array.isArray(manuscript<{ steps?: unknown }>(file).steps)) {
+      context.unread('Farm world scene awaiting a destination')
+      continue
+    }
     if (!/(?:^|\/)text\/chapters\/[^/]+\.json$/.test(file.path)) throw new Error(`Farm receipt uses an unknown file pattern: ${file.path}`)
     const chapter = manuscript<FarmChapter>(file), row = rows.get(chapter.id), id = ids.get(chapter.id)
+    if (!file.path.endsWith(`/chapters/${chapter.id}.json`)) throw new Error('Farm chapter does not match its accepted path')
     if (!row || !id) throw new Error(`${file.path}: no row in registers/plan.json`)
     const { scenes: pages, title, journal, threadHome } = chapter
     if (!pages.length) throw new Error(`${file.path}: the chapter has no scenes`)

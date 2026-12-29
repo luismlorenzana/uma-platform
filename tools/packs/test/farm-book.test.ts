@@ -49,7 +49,9 @@ it('uses the Farm plan to split a solo and put a gathering onto all five roads',
       scene('hook', [spoken, { choice: [{ text: 'Trolven', flag: 'green:way' }, { text: 'Zerkin' }] }]),
       scene('objective', [{ when: 'green:way', then: [spoken] }, { battle: { kind: 'objective', place: 'here' } }]),
     ]),
-    [`text/chapters/${gathering}.json`]: chapter(gathering, [scene('scene', [spoken])]),
+    [`text/chapters/${gathering}.json`]: {
+      schemaVersion: 1, header: { id: gathering }, body: chapter(gathering, [scene('scene', [spoken])]),
+    },
   })
   const { authored, standIn } = read('farm', homes)
   const opening = `heroine/${heroine}/opening`
@@ -58,6 +60,10 @@ it('uses the Farm plan to split a solo and put a gathering onto all five roads',
   expect(find(authored, 'party/1/chat', 'chapter')?.data.after).toEqual([`${opening}-2`])
   for (const who of cast) expect(find(authored, `heroine/${who}/gathering`, 'scene')?.data.steps[0]).toEqual(spoken)
   expect(checkPieces(authored, standIn)).toEqual([])
+  acceptInvented(homes, 'farm', {
+    [`text/chapters/${bloom}.json`]: { schemaVersion: 1, header: { id: bloom }, body: chapter(gathering, [scene('scene', [spoken])]) },
+  })
+  expect(() => read('farm', homes)).toThrow(/chapter does not match/)
 })
 
 it('reads the Farm arrival, authored refusal, marriage and final move, and counts foe profiles', () => {
@@ -137,4 +143,35 @@ it('keeps the reviewed date on hold without a boundary or a stable selection', (
   const { authored, unread } = read('farm', homes)
   expect(authored).toEqual([])
   expect(unread).toEqual([{ kind: 'Farm dates without an invitation and morning boundary', count: 19 }])
+})
+
+it('reads native operations, keeps anonymous branches distinct and holds a world scene until it has a destination', () => {
+  const files = {
+    [first]: { schemaVersion: 1, header: { id: 'trip-one' }, body: { steps: [
+      { op: 'action', command: 'place', args: { place: 'here' } },
+      { op: 'speak', speaker: heroine, text: spoken.line },
+      { op: 'choice', prompt: null, options: [
+        { id: null, label: 'Avren', flag: 'way-1', then: [spoken] },
+        { id: null, label: 'Drovel', flag: null, then: [{ narrate: 'Sproki.' }] },
+      ] },
+      { op: 'branch', condition: 'way-1', then: [{ op: 'narrate', text: 'Krolena.' }], else: [spoken] },
+    ] } },
+    'text/world/little-test.json': { schemaVersion: 1, header: { id: 'trip-two' }, body: { steps: [spoken] } },
+  }
+  acceptInvented(homes, 'farm', files)
+  const { authored, standIn, unread } = read('farm', homes)
+  const opening = find(authored, 'story/first-day/scene', 'scene')!.data
+  expect(opening.cast).toContain(heroine)
+  const choice = readScene(opening, {}).beats.at(-1)
+  if (choice?.kind !== 'choice') throw Error('Missing question')
+  expect(choice.options.map(o => o.id)).toEqual(['answer-1', 'answer-2'])
+  const firstAnswer = readScene(opening, { [choice.id]: 'answer-1' })
+  const otherAnswer = readScene(opening, { [choice.id]: 'answer-2' })
+  expect(firstAnswer.earned).toHaveLength(1)
+  expect(otherAnswer.earned).toEqual([])
+  const known = readScene(opening, { [choice.id]: 'answer-1' }, heroine, key => firstAnswer.earned.some(award => award === key) ? 'yes' : undefined)
+  expect(known.beats.some(beat => beat.kind === 'narrate' && beat.line === 'Krolena.')).toBe(true)
+  expect(otherAnswer.beats.filter(beat => beat.kind === 'say')).toHaveLength(2)
+  expect(unread).toEqual([{ kind: 'Farm world scene awaiting a destination', count: 1 }])
+  expect(checkPieces(authored, standIn)).toEqual([])
 })
