@@ -8,10 +8,11 @@ viewer, the same app locally and inside Uma Platform, and the sync. No story tex
 |---|---|
 | Every book | `books/<farm\|quest\|cyberpunk>/`: `BOOK.json`, `README.md`, `CANON.md`, `book/…`, `canon/` |
 | The golden default stories | `golden/<game>/` |
-| Reviews of the books | `reports/` |
+| Shared gate and lane packets | `kit/`, `packets/` (up to four subfolders), and root `CLAUDE.md` |
+| Reviews of the books | `reports/`, including `.html` reports displayed in a sandboxed frame without scripts or network resources |
 | The owner's verdicts | `reviews.json` |
 
-What counts as a story file is in [model.mjs](model.mjs): text only (`.md .json .mjs .ts .txt .log .env .road .lines`),
+What counts as a story file is in [model.mjs](model.mjs): HTML only under `reports/`, otherwise text (`.md .json .mjs .ts .txt .log .env .road .lines`),
 never an owner-private folder or a `*.private.*` file.
 
 ## Read it

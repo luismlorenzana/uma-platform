@@ -56,9 +56,11 @@ describe('the checker', () => {
     expect(rulesOf('# met | T\n? a\n- x | Go.\n- y | Stay.\n  her: Good.', 'met')).toContain('choice')
     expect(rulesOf('# met | T\n? a\n- x | Go.\n  her: Good.\n- y | Stay.\n  her: Good.', 'met')).toContain('choice')
   })
-  it('finds a token nobody fills, and a pronoun whose verb would break', () => {
+  it('finds a token nobody fills, and a verb that disagrees with they', () => {
     expect(rulesOf('# met | T\nHello, {mayor}.', 'met')).toContain('token')
-    expect(rulesOf('# met | T\nher: {they} are late.', 'met')).toContain('token')
+    expect(rulesOf('# met | T\nher: {they} are late.', 'met')).not.toContain('token')
+    expect(rulesOf('# met | T\nher: {they} is late.', 'met')).toContain('token')
+    expect(rulesOf('# met | T\nher: {They|is|are} late.', 'met')).toContain('token')
     expect(rulesOf('# met | T\nher: {They|are|is} late.', 'met')).not.toContain('token')
     expect(rulesOf('# met | T\nher: {they} said so.', 'met')).not.toContain('token')
   })

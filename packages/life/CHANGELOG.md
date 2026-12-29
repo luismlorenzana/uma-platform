@@ -1,5 +1,30 @@
 # @luismlorenzana/uma-life
 
+## 5.2.0
+
+### Minor Changes
+
+- b23a4e9: Keep date offers within their seasons and keep an unrestricted offer visible. Require an explicit reply to the current invitation before awarding a date or scheduling a private morning. Limit battle memories to participants.
+- Use one trust grant, check card availability on display and activation, and keep calendar commitments separate from wedding rewards.
+
+## 5.1.0
+
+### Minor Changes
+
+- e8aa9de: Use the calendar, date wardrobe and battle context for dialogue outfits. Support measured profile crops and reuse one signed expression page per speaker across dialogue lines.
+
+## 5.0.0
+
+### Major Changes
+
+- Keep just the player name in new and existing saves. Remove the profile choice, always use they in player text and accept older saves on device and cloud.
+
+## 4.2.0
+
+### Minor Changes
+
+- Let games supply the saved year-count change day to both date planners. The circular planner displays the year of the selected day.
+
 ## 4.1.0
 
 ### Minor Changes

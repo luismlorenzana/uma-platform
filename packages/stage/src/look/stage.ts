@@ -1,19 +1,25 @@
-// The look stage: the look slice's two scenes, the town square by day and the tavern at night (town.ts, tavern.ts), on the
-// core every look scene runs on (sceneStage.ts), with the packed kit on one pixel grid and our sprite sets.
-import type { LookAssets, LookPackIndex } from './assets.js'
+// The kit and cast stay resident when a different layout is mounted.
+import { pinnedKit, type KitPin, type LookAssets, type LookPackIndex } from './assets.js'
 import type { GpuEstimate } from './bench.js'
 import type { CastSpot, LookSprite } from './figures.js'
 import { LookKit, PIXEL_DEFAULTS, type PixelSettings } from './kit.js'
 import { SceneStage, type LookMountProfile, type SceneStageOptions } from './sceneStage.js'
 import type { LookScene, SceneLight } from './scene.js'
-import { buildTavern } from './tavern.js'
-import { buildSquare } from './town.js'
+import { buildRoom } from './tavern.js'
+import { buildOutdoors } from './town.js'
+import { DESIGNS, type LookDesign } from './design.js'
 
-export type LookSceneId = 'square' | 'tavern'
-export const LOOK_SCENES: Record<LookSceneId, string> = { square: 'Town square, day', tavern: 'Tavern, night' }
+export type LookSceneId = keyof typeof DESIGNS
+export const LOOK_SCENES = Object.fromEntries(Object.entries(DESIGNS).map(([id, design]) => [id, design.title])) as Record<LookSceneId, string>
+
+export function buildDesign(design: LookDesign, kit: LookKit, cast: readonly { sprite: LookSprite; spot: CastSpot }[], pixels: number | null): LookScene {
+  return design.template === 'room' ? buildRoom(design, kit, cast, pixels) : buildOutdoors(design, kit, cast, pixels)
+}
 
 export interface LookStageOptions extends SceneStageOptions {
   readonly assets: LookAssets
+  /** Both content digests from a reviewed release. Omitted in the local designer. */
+  readonly pin?: KitPin
   /** Our sets as they are (null, the default) or through the pixel pass at this many texels tall. */
   readonly spritePixels?: number | null
 }
@@ -30,11 +36,13 @@ export class LookStage extends SceneStage {
 
   /** Loads a scene (the kit and cast once) and shows it. */
   async load(id: LookSceneId): Promise<void> {
+    if (!Object.hasOwn(DESIGNS, id)) throw new Error('Unknown look scene: ' + id)
     const request = ++this.loadRequest
     const { assets } = this.options
     this.index ??= await assets.index()
     if (this.disposed || request !== this.loadRequest) return
-    const kit = this.kit ?? await LookKit.parse(await assets.kit(this.index.kit.path))
+    const { pin } = this.options
+    const kit = this.kit ?? await LookKit.parse(await (pin ? pinnedKit(assets, this.index, pin) : assets.kit(this.index.kit.path)))
     if (this.disposed || request !== this.loadRequest) { if (kit !== this.kit) kit.dispose(); return }
     this.kit = kit
     const spots: CastSpot[] = (this.index.cast[id] ?? []).map(([outfitId, x, z, action]) => (action ? { outfitId, x, z, action } : { outfitId, x, z }))
@@ -42,7 +50,7 @@ export class LookStage extends SceneStage {
     const cast = loaded.filter((c): c is { spot: CastSpot; sprite: LookSprite } => !!c.sprite)
     if (this.disposed || request !== this.loadRequest) return
     const spritePixels = this.options.spritePixels ?? null
-    const next = id === 'tavern' ? buildTavern(this.kit, cast, spritePixels) : buildSquare(this.kit, cast, spritePixels)
+    const next = buildDesign(DESIGNS[id], kit, cast, spritePixels)
     this.sceneId = id
     this.mount(next)
   }

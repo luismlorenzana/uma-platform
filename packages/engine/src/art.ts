@@ -2,7 +2,7 @@ import type { Game, Source } from './ids.js'
 
 /** Faces a line or a card can ask for. A picture in any other mood falls back to neutral. */
 export const MOODS = ['neutral', 'happy', 'laughing', 'surprised', 'thinking', 'sad', 'angry', 'worried', 'determined',
-  'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy'] as const
+  'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy', 'relieved'] as const
 export type Mood = (typeof MOODS)[number]
 
 /** The outfit slots every game shares, in the art team's order. Each game's own outfit fills the slot. */
@@ -42,7 +42,15 @@ export const ART_FRAMES: Record<ArtKind, { width: number; height: number }> = {
 /** A grid of frames in one picture: `rows` by name, each `frames` long. */
 export interface Sheet { columns: number; rows: string[]; frames: number; fps: number }
 
+/** An emote on a versioned, padded expression page. Coordinates exclude the guard pixels. */
+export interface FaceTile { version: 1; x: number; y: number; size: number }
+/** An approved square in the original outfit. Its position is normalized to the delivered 3:4 portrait. */
+export interface ProfileFrame { x: number; y: number; size: number }
 export interface Art {
+  /** Complete square in a dialogue profile. Never paint it over a full-body face without a registered fit. */
+  emote?: Art
+  tile?: FaceTile
+  profile?: ProfileFrame
   url: string
   source: Source
   width: number
@@ -74,6 +82,8 @@ export interface ArtIndex {
   files: Record<string, ArtFile>
 }
 export interface ArtFile {
+  tile?: FaceTile
+  profile?: ProfileFrame
   path: string; sha256: string; bytes: number; width: number; height: number; focus?: readonly [number, number]; sheet?: Sheet; cutout?: true
   small?: { path: string; sha256: string; bytes: number; width: number; height: number }
   /** The approved picture in the art library this was made from, by its hash. */

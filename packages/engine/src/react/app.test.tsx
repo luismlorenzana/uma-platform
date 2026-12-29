@@ -58,7 +58,7 @@ const line = () => document.querySelector('.ue-hear')?.textContent ?? ''
 /** Through lines nobody's read yet, to the choice. */
 const toChoice = async () => { for (let i = 0; i < 20 && !document.querySelector('.ue-choices'); i++) await press('Next') }
 const begin = async (_game: Game) => {
-  await press('New game'); await type('Rook'); await press('She / her'); await press('That’s me')
+  await press('New game'); await type('Rook'); expect(document.querySelector('[aria-pressed]')).toBeNull(); await press('That’s me')
 }
 
 describe('the invented packs', () => {
@@ -99,7 +99,7 @@ describe.each(GAMES)('%s', (game) => {
     // Which story it is isn't the player's to wonder about.
     expect(text()).not.toContain('Stand-in story')
     const save = (await openStore(db, 'me').load())!.save
-    expect(save).toMatchObject({ game, family: `${game}-v1`, player: { name: 'Rook', pronouns: 'she' } })
+    expect(save).toMatchObject({ game, family: `${game}-v1`, player: { name: 'Rook' } })
     expect((save.state.story as StoryState).played).toHaveLength(1)
 
     // The Journal plays it back with the same answer, and changes nothing.
@@ -535,7 +535,7 @@ describe('two games that went different ways', () => {
     const db = new GameDatabase('farm', `app-${n++}`)
     await open('farm', { db }); await begin('farm')
     const mine = (await openStore(db, 'me').load())!.save
-    let online: CloudSave = { revision: 7, device: 'tablet', save: { ...mine, id: 'save-tablet', device: 'tablet', player: { name: 'Wren', pronouns: 'they' } } }
+    let online: CloudSave = { revision: 7, device: 'tablet', save: { ...mine, id: 'save-tablet', device: 'tablet', player: { name: 'Wren' } } }
     vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit = {}) => {
       if (init.method === 'PUT') {
         const next = JSON.parse(String(init.body)) as CloudSave

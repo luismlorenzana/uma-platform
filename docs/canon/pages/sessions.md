@@ -45,7 +45,8 @@ and links every issue.
 
 | What | Where | Who changes it |
 |---|---|---|
-| The cast, the parties, the relationships, the tiers | The roster; its handoff, read by the books' gates beside the books (`books/ranker-handoff/`) | The owner, in the roster. A change reaches every book that has taken it (a re-cut) |
+| The cast's names | The canon's `registers/heroines.json`, which the roster feed copies (`pnpm roster:build`, [#400](https://github.com/luismlorenzana/uma-platform/issues/400)) | Uma Story Canon, on the owner's word. A book's registers follow through a story packet |
+| The tiers, parties, game casts and relationships | The roster feed; its handoff, read by the books' gates beside the books (`books/ranker-handoff/`) | Nobody: they stay as roster revision 2 has them. A change is the owner's decision |
 | The books and the golden stories | The story home: `uma-story/` and `gs://uma-platform-content/uma-story/`, read in the story viewer (http://127.0.0.1:4329) or Uma Story (https://uma-platform.web.app/story) | The story lane: ChatGPT writes, Uma Story Review accepts |
 | The creative canon | The private uma-canon workspace: `pages/` and `games/<game>/`, kept in `gs://uma-platform-content/canon/` and read in the canon viewer (http://127.0.0.1:4328) or Uma Canon (https://uma-platform.web.app/canon) | The canon session, on the owner's word |
 | The enemy roster | `uma-canon/registers/roster.json`, built by `roster.mjs` from Cyberpunk's accepted register | The canon session; each book fills the slots by id |

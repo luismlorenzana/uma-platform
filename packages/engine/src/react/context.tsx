@@ -13,6 +13,7 @@ import type { Command, Module } from '../rules.js'
 import type { Save } from '../save.js'
 import type { Person, Place } from '../scene.js'
 import { story } from '../story.js'
+import { ReleaseMissing } from '../device/files.js'
 import { apiCloud, apiFiles, createSession, databaseName, deviceCache, deviceId, GameDatabase, openDatabase, GUEST, openContent, openStore, type Files, type FileCache, type PackChoice, type PackMemory, type Reply, type Session, type View } from '../device/index.js'
 import { createSound, SILENT, SOUND_ON, type Sound, type SoundLayer, type Volume } from './audio.js'
 import type { About, Extension } from './extension.js'
@@ -41,8 +42,8 @@ export interface GameWords {
   /** What the player is called there: the Mayor, the Crownbearer, the Captain. */
   office: string
   /** Asks for the player's name, in the game's voice. */
-  askName: string
-  askHeroine: string
+  askName?: string
+  askHeroine?: string
   begin: string
   /** Shown when a tier is earned. */
   tiers: Record<'met' | 'friend' | 'trusted' | 'dating' | 'true-love', string>
@@ -79,7 +80,8 @@ export interface GameConfig {
   /** The signed-in account, or `GUEST` while nobody has: then the game is on this device only, until they sign in. */
   owner: string
   headers: () => Promise<Record<string, string>>
-  sample: { ref: PackRef; read: ReadFile }
+  /** A local fixture only. Omit to require a release and leave guest saves untouched. */
+  sample?: { ref: PackRef; read: ReadFile }
   /**
    * The packs this build was made with, by hash. A new device opens on them, and takes a newer story from its second launch on.
    * Left out, it opens on the newest.
@@ -141,9 +143,9 @@ export function useGame(): RunningGame & { save: Save | undefined; send: (comman
 }
 export const useArt = (slot: ArtSlot) => useGame().art.resolve(slot)
 /** The player and their words, for {@link import('../player.js').fill}. */
-export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You', pronouns: 'they' }
+export const usePlayer = (): Player => useGame().save?.player ?? { name: 'You' }
 
-type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings }
+type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'> & { db: GameDatabase; settings: Settings; keep: () => Promise<boolean> }
 
 const KEEP_AFTER = 3000
 
@@ -164,14 +166,17 @@ async function openGame(config: GameConfig): Promise<Opened> {
   const db = open.db ?? new GameDatabase(game)
   await openDatabase(db)
   const files = open.files ?? apiFiles({ headers, cache: open.cache ?? deviceCache(game) })
-  // The invented pack's own pictures and words are in the build, so they're tried when the API has no such file.
+  // A hosted opening must load before the session can touch a save.
   const memory: PackMemory = {
     get: async () => (await db.notes.get('packs'))?.value as PackChoice | undefined,
     put: async (packs) => { await db.notes.put({ key: 'packs', value: packs }) },
   }
-  const [content, device, kept] = await Promise.all([openContent(game, files.read, sample, { memory, ...(config.packs && { built: config.packs }) }), deviceId(db), db.notes.get('settings')])
+  const [content, device, kept] = await Promise.all([openContent(game, files.read, sample, { memory, ...(config.packs && { built: config.packs }) }), deviceId(db), db.notes.get('settings')]).catch((error: unknown) => {
+    if (!open.db) db.close()
+    throw error
+  })
   const { library } = content
-  const read: ReadFile = content.sample ? sample.read : files.read
+  const read: ReadFile = content.sample && sample ? sample.read : files.read
   const people = new Map<string, Person>(), places = new Map<string, Place>()
   const about: About = { game, hasSound, person: (id) => people.get(id), place: (id) => places.get(id) }
   // `?dev=1` keeps the developer's marks on this device, and `?dev=0` takes them off. A player never sees one.
@@ -196,31 +201,37 @@ async function openGame(config: GameConfig): Promise<Opened> {
   await Promise.all(extensions.map((e) => e.ready?.(library).catch((error: unknown) => { console.error(`Reading the pack for ${e.id}:`, error) })))
   const session = createSession({
     rules: createRules(game, [story, ...modules]),
-    store: openStore(db, owner), owner, guest: GUEST, device, library, pins: content.pins,
+    store: openStore(db, owner), owner, ...(sample && { guest: GUEST }), device, library, pins: content.pins,
     ...(open.cloud !== false && owner !== GUEST && { cloud: apiCloud({ game, owner, headers }) }),
     ...(typeof BroadcastChannel !== 'undefined' && { channel: new BroadcastChannel(`${databaseName(game)}:${owner}`) as NonNullable<Parameters<typeof createSession>[0]['channel']> }),
   })
   // The title doesn't wait for the server. It joins in when it answers.
   void session.open()
-  // Once the title is up, the newest story comes onto the device for the next time, and for a day with no signal.
-  if (typeof window !== 'undefined') setTimeout(() => { void content.keep().catch(() => undefined) }, KEEP_AFTER)
   const still = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
   const settings = { ...SETTINGS, still, ...(kept?.value as Partial<Settings> | undefined) }
   sound.volume(settings)
-  return { db, session, library, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place, dev }
+  return { db, session, library, keep: content.keep, sample: content.sample, art, files, sound, hasSound, settings, person: about.person, place: about.place, dev }
 }
 
-export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void, what: 'device' | 'rules') => ReactNode }) {
+export function GameProvider({ config, children, opening, failed }: { config: GameConfig; children: ReactNode; opening: ReactNode; failed: (again: () => void, what: 'device' | 'rules' | 'pack') => ReactNode }) {
   const [opened, setOpened] = useState<Opened>()
-  const [error, setError] = useState<'device' | 'rules' | false>(false)
+  const [error, setError] = useState<'device' | 'rules' | 'pack' | false>(false)
   const [attempt, setAttempt] = useState(0)
   const { game, owner } = config
   useEffect(() => {
     let live = true
     let mine: Opened | undefined
+    let refresh: ReturnType<typeof setTimeout> | undefined
+    // Settings and the final device write can outlive the scene. Let the database finish them on page exit.
     const shut = (o: Opened) => { o.session.close(); o.sound.close() }
     setError(false)
-    openGame(config).then((o) => { mine = o; if (live) setOpened(o); else shut(o) }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(e instanceof RulesMissing ? 'rules' : 'device') })
+    openGame(config).then((o) => {
+      if (!live) { shut(o); return }
+      mine = o
+      setOpened(o)
+      // Only this opening may fetch the next story, and only while its account is still here.
+      refresh = setTimeout(() => { void o.keep().catch(() => undefined) }, KEEP_AFTER)
+    }, (e: unknown) => { console.error('Opening the game:', e); if (live) setError(e instanceof RulesMissing ? 'rules' : e instanceof ReleaseMissing ? 'pack' : 'device') })
     // A phone may never bring the game back, so what's here goes online as it's put away.
     const wake = () => { void (document.visibilityState === 'visible' ? mine?.session.sync() : mine?.session.leave()) }
     const away = () => { void mine?.session.leave() }
@@ -229,6 +240,7 @@ export function GameProvider({ config, children, opening, failed }: { config: Ga
     window.addEventListener('pagehide', away)
     return () => {
       live = false
+      clearTimeout(refresh)
       document.removeEventListener('visibilitychange', wake)
       window.removeEventListener('online', wake)
       window.removeEventListener('pagehide', away)

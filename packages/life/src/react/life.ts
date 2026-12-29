@@ -56,28 +56,29 @@ export function useLife() {
     if (asked.current.has(id)) return
     asked.current.add(id)
     void tellsOf(running.library, id).then((found) => setTells((old) => ({ ...old, [id]: found })))
-    void entryOf(running.library, id).then((entry) => {
+    void entryOf(running.library, id, game).then((entry) => {
       const was = cast.current?.[id], now = { ...was, ...entry }
       if (JSON.stringify(was) !== JSON.stringify(now)) act({ type: 'life/know', heroine: id, entry })
     }, () => asked.current.delete(id))
-  }, [running.library, act])
+  }, [running.library, act, game])
   return { ...running, tell, refresh, news: papers ?? own, setPapers, game, words, air, away, wordsFor, state, story, name, placeName, act, play, trouble, say }
 }
 export type Life = ReturnType<typeof useLife>
 
 /** What her part of the pack holds: how far her road goes, and the evenings she has in mind. */
-export async function entryOf(library: Library, heroine: HeroineId): Promise<CastEntry> {
+export async function entryOf(library: Library, heroine: HeroineId, game?: import('@luismlorenzana/uma-engine').Game): Promise<CastEntry> {
   const at = `heroine/${heroine}/`, rows = await library.list(`heroine/${heroine}`), has = new Set(rows.map((r) => r.id.slice(at.length)))
   const upTo = STEPS.reduce<{ tier?: CastEntry['upTo']; open: boolean }>((far, step) => {
-    const tier = TIERS_BY_STEP[step]
+    const tier = game === 'farm' && step === 'friend-3' ? 'trusted' : TIERS_BY_STEP[step]
     return !far.open || !tier ? far : has.has(step) ? { tier, open: true } : { ...far, open: false }
   }, { open: true }).tier
   const numbers = [...new Set(rows.flatMap((r) => { const m = /^date\/(\d+)(?:\/|$)/.exec(r.id.slice(at.length)); return m ? [Number(m[1])] : [] }))].sort((a, b) => a - b)
+  const gate = has.has('ending') ? (await library.find(`${at}ending`, 'scene'))?.data.endingAfter : undefined
   const dates = await Promise.all(numbers.map(async (n): Promise<DateOffer> => {
     const card = (await library.find(`${at}date/${n}`, 'date').catch(() => undefined))?.data
-    return { n, kind: card?.kind ?? DATE_KINDS[(n - 1) % DATE_KINDS.length]!, ...(card?.place && card.place !== 'here' && { place: card.place }), ...(card?.seasons?.length === 1 && { season: card.seasons[0]! }) }
+    return { n, ...(card?.look ? { look: card.look } : card?.work && { look: 'workwear' }), kind: card?.kind ?? DATE_KINDS[(n - 1) % DATE_KINDS.length]!, ...(card?.place && card.place !== 'here' && { place: card.place }), ...(card?.availability && { availability: card.availability }), ...(card?.anyDay && { anyDay: true }), ...(card?.work && { work: true }), ...(card?.seasons?.length && { seasons: card.seasons }) }
   }))
-  return { unwritten: has.size > 0 && !has.has('met'), missing: STEPS.filter((s) => !TIERS_BY_STEP[s] && !has.has(s)), ...(upTo && { upTo }), ...(hasTier(upTo ?? null, 'dating') && { dates }) }
+  return { unwritten: has.size > 0 && !has.has('met'), missing: STEPS.filter((s) => (!TIERS_BY_STEP[s] || (game === 'farm' && s === 'trusted')) && !has.has(s)), ...(gate && { endingAfter: gate }), ...(upTo && { upTo }), ...(hasTier(upTo ?? null, 'dating') && { dates }) }
 }
 
 /** A small story and its four days. The stand-in story's have a title, so a line makes sense on its third day too. */

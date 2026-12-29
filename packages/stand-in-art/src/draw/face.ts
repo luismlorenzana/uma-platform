@@ -29,6 +29,7 @@ export const FEELINGS: Readonly<Record<Mood, Feeling>> = {
   loving: { eyes: 'soft', brow: 3, lift: 2, mouth: 'smile', blush: 0.85, tilt: 8, ears: 16, tail: 0.7, hands: 'heart', mark: 'heart' },
   'tearful-joy': { eyes: 'smile', brow: 6, lift: 3, mouth: 'grin', blush: 0.6, tilt: 5, ears: 30, tail: 0.9, hands: 'heart', mark: 'joy', tear: true },
   sleepy: { eyes: 'shut', brow: 3, lift: 2, mouth: 'tiny', blush: 0.25, tilt: 10, ears: 54, tail: -0.6, hands: 'rest', mark: 'zzz' },
+  relieved: { eyes: 'shut', brow: 1, lift: 2, mouth: 'smile', blush: 0.2, tilt: 3, ears: 18, tail: 0.2, hands: 'rest', mark: 'none' },
 }
 
 /** The face on a head whose chin is at (262, 254), in ink over skin. */

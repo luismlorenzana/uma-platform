@@ -66,6 +66,27 @@ export function gcloudCommand(args, platform = process.platform) {
   return { file: 'gcloud', args: args.map((a) => (/[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a)), shell: true }
 }
 
+/** rsync sees only live objects. A deleted name may have many archived generations, even just one. */
+export function liveHashes(objects, set) {
+  const prefix = set.bucket.replace(/^gs:\/\/[^/]+\//, '') + '/'
+  const hashes = Object.create(null)
+  for (const obj of objects) {
+    if (obj.timeDeleted || !obj.name.startsWith(prefix)) continue
+    const file = obj.name.slice(prefix.length)
+    if (file === 'manifest.json' || !set.allowed(file)) continue
+    if (!obj.md5Hash) throw new Error('Missing checksum in the live listing: ' + file)
+    if (Object.hasOwn(hashes, file)) throw new Error('Duplicate live object in the listing: ' + file)
+    hashes[file] = obj.md5Hash
+  }
+  return hashes
+}
+
+export function verifyTransfer(expected, actual, paths) {
+  for (const f of paths) {
+    if (expected[f] !== actual[f]) throw new Error('Transfer differs at ' + f + '. State not saved. Run status again.')
+  }
+}
+
 /**
  * Runs one set's command line. A set is:
  *   name, bucket ('gs://…/prefix'), state ('.x-sync.json'), folder (the default folder), flag ('--canon'), env ('UMA_CANON'),
@@ -102,9 +123,9 @@ export function run(set, argv = process.argv.slice(2)) {
 
   /** The bucket's files and their MD5s, leaving out manifest.json, which push writes. */
   function remoteHashes() {
-    const listed = JSON.parse(gcloud(['storage', 'objects', 'list', `${set.bucket}/**`, '--format=json(name,md5_hash)'], { quiet: true }) || '[]')
-    const prefix = set.bucket.replace(/^gs:\/\/[^/]+\//, '') + '/'
-    return Object.fromEntries(listed.map((o) => [o.name.slice(prefix.length), o.md5_hash ?? o.md5Hash]).filter(([f]) => set.allowed(f)))
+    const fields = '--format=json(name,generation,timeDeleted,md5Hash)'
+    const listed = JSON.parse(gcloud(['storage', 'objects', 'list', `${set.bucket}/**`, '--raw', fields], { quiet: true }))
+    return liveHashes(listed, set)
   }
 
   /** This folder's files and its manifest, laid out as the bucket keeps them. */
@@ -166,6 +187,8 @@ export function run(set, argv = process.argv.slice(2)) {
       stage(dir)
       gcloud(['storage', 'rsync', dir, set.bucket, '--recursive', '--checksums-only', '--delete-unmatched-destination-objects'])
     } finally { rmSync(dir, { recursive: true, force: true }) }
+    const live = remoteHashes()
+    verifyTransfer(local, live, new Set([...Object.keys(local), ...Object.keys(live)]))
     writeState(local, 'push', basesOf(root))
     console.log(`\nPushed. ${set.reads} reads it now.`)
     return
@@ -185,6 +208,7 @@ export function run(set, argv = process.argv.slice(2)) {
   if (take.length || merging.length) {
     const dir = fetchRemote(remote, local)
     try {
+      verifyTransfer(remote, hashes(dir), [...take, ...merging])
       for (const f of take) {
         if (remote[f] === undefined) rmSync(join(root, f), { force: true })
         else copyKeepingTime(join(dir, f), join(root, f))

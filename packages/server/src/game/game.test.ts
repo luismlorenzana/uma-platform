@@ -1,7 +1,7 @@
 // A game's API end to end, on a stand-in for Cloud Storage: who gets in, what a save may replace, and what's served.
 import { mkdtemp, readdir } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { join, resolve } from 'node:path'
 import type { INestApplication } from '@nestjs/common'
 import { afterEach, describe, expect, it } from 'vitest'
 import { BucketSaves, FolderSaves, GAMES, gameApiSettings, NO_SAVE, readUpload, SAVE_LIMIT, serveGame, type Game, type SaveBucket, type Saves } from './index.js'
@@ -107,7 +107,7 @@ describe('the settings', () => {
   const online = { K_SERVICE: 'farm-api', GAME: 'farm', ALLOWED_EMAIL: 'owner@example.test', CONTENT_BUCKET: 'c', SAVE_BUCKET: 's', CHANNEL: 'dev', PORT: '8080', BUILD_ID: 'abc' }
   it('come from the environment, with folders when there are no buckets', () => {
     expect(gameApiSettings(online, '/repo')).toEqual({ game: 'farm', port: 8080, build: 'abc', auth: { mode: 'enabled', allowedEmail: 'owner@example.test' }, content: { bucket: 'c', channel: 'dev' }, saves: { bucket: 's', channel: 'dev' } })
-    expect(gameApiSettings({ GAME: 'quest', AUTH_MODE: 'disabled', CONTENT_DIR: 'packs', SAVE_DIR: 'saves' }, '/repo')).toMatchObject({ game: 'quest', port: 8091, auth: { mode: 'disabled' }, content: { dir: join('/repo', 'packs') }, saves: { dir: join('/repo', 'saves') } })
+    expect(gameApiSettings({ GAME: 'quest', AUTH_MODE: 'disabled', CONTENT_DIR: 'packs', SAVE_DIR: 'saves' }, '/repo')).toMatchObject({ game: 'quest', port: 8091, auth: { mode: 'disabled' }, content: { dir: resolve('/repo', 'packs') }, saves: { dir: resolve('/repo', 'saves') } })
   })
   it('stop a deploy that would be open, homeless or nameless', () => {
     for (const [change, words] of [
@@ -127,7 +127,7 @@ describe.each(GAMES)('the %s API', (game: Game) => {
     const { bucket } = cloud()
     app = await serveGame({ GAME: game, ALLOWED_EMAIL: 'owner@example.test', PORT: '0', BUILD_ID: 'abc' }, {
       quiet: true, saves: new BucketSaves('b', 'dev', async () => bucket), content: { read: async (p) => (p in files ? new TextEncoder().encode(files[p]) : null) },
-      verifyIdToken: async (token) => { if (token === 'forged') throw new Error('no'); return { uid: 'u1', email: token } },
+      verifyIdToken: async (token) => { if (token === 'forged') throw new Error('no'); return { uid: 'u1', email: token.replace(/^unverified:/, ''), verifiedGoogle: !token.startsWith('unverified:') } },
     })
     const base = (await app.getUrl()).replace('[::1]', '127.0.0.1').replace('0.0.0.0', '127.0.0.1')
     return (path: string, init: RequestInit = {}, token: string | null = 'owner@example.test') =>
@@ -140,11 +140,19 @@ describe.each(GAMES)('the %s API', (game: Game) => {
     expect(await answer.json()).toEqual({ ok: true, game, build: 'abc' })
     expect(answer.headers.get('x-powered-by')).toBeNull()
   })
+  it('checks the account before opening the game without reading a save', async () => {
+    const go = await serve()
+    const access = await go('/access')
+    expect(access.status).toBe(200)
+    expect(access.headers.get('cache-control')).toBe('no-store')
+    expect(await access.json()).toEqual({ game, uid: 'u1' })
+  })
   it('lets nobody but the owner read or write', async () => {
     const go = await serve()
-    for (const path of ['/save', '/content/stand-in.json', `/content/packs/s1.${hash}.json`]) {
+    for (const path of ['/access', '/save', '/content/stand-in.json', `/content/packs/s1.${hash}.json`]) {
       expect((await go(path, {}, null)).status, path).toBe(401)
       expect((await go(path, {}, 'forged')).status, path).toBe(401)
+      expect((await go(path, {}, 'unverified:' + 'owner@example.test')).status, path).toBe(403)
       expect((await go(path, {}, 'stranger@example.test')).status, path).toBe(403)
       expect((await go(path)).status, path).toBe(200)
     }
