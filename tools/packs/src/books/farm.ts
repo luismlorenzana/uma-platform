@@ -97,6 +97,27 @@ const flag = (value: string): Earned => `fact/farm.${Buffer.from(value, 'utf8').
 const playerToken = (text: string) => text.replaceAll('{farmer}', '{name}')
 const mood = (emote: string | undefined): Mood | undefined => MOODS.find((value) => value === emote)
 
+// Farm books the day at the first question and resumes the same piece for the ceremony.
+// Only an explicit answer can make that ceremony reachable.
+function asks(rows: readonly Step[]): boolean {
+  return rows.some((row) => 'choice' in row || ('when' in row && (asks(row.then) || asks(row.else ?? []))))
+}
+
+function agreement(played: Step[], tier: 'dating' | 'true-love', ceremony: Step[] = []): boolean {
+  const questions = played.filter((step) => 'choice' in step)
+  const question = questions[0]
+  if (questions.length !== 1 || !question || question.options.length !== 2) return false
+  const yes = question.options.find((option) => option.id === 'yes')
+  const later = question.options.find((option) => option.id === 'not-yet')
+  if (!yes || !later || asks(yes.then ?? []) || asks(later.then ?? []) || asks(ceremony)) return false
+  if (asks(played.filter((step) => step !== question))) return false
+  // Keep any common closing lines after both replies, before the wedding.
+  const closing = played.splice(played.indexOf(question) + 1)
+  yes.then = [...yes.then ?? [], ...closing, ...ceremony, { earn: `tier/${tier}` }]
+  later.then = [...later.then ?? [], ...closing]
+  return true
+}
+
 export function farm(released: readonly Released[], context: BookContext): Piece[] {
   const out: Piece[] = []
   const bindings = farmBindings(context, out)
@@ -156,9 +177,9 @@ export function farm(released: readonly Released[], context: BookContext): Piece
       if (!chapter) throw new Error('Farm opening needs the first-day chapter card')
       const opening = manuscript<{ steps: FarmStep[] }>(file)
       out.push(authoredChapter(id, { ...chapter, steps: [{ kind: 'scene', scene }] }))
+      const played = [...steps(opening.steps, scene, id), note(chapter.journal, chapter.thread)]
       out.push(authoredScene(scene, {
-        title: chapter.title, place: scenePlace(context, scene), cast: [],
-        steps: [...steps(opening.steps, scene, id), note(chapter.journal, chapter.thread)],
+        title: chapter.title, place: scenePlace(context, scene), cast: sceneCast([], played), steps: played,
       }))
       continue
     }
@@ -168,6 +189,9 @@ export function farm(released: readonly Released[], context: BookContext): Piece
     }
     if (/(?:^|\/)text\/home\/[^/]+\.json$/.test(file.path)) {
       const home = manuscript<FarmHome>(file)
+      if (!file.path.endsWith(`/home/${home.soulId}.json`)) throw new Error('Farm home owner does not match its accepted path')
+      const events = new Map(home.events.map((event) => [event.id, event]))
+      if (events.size !== home.events.length) throw new Error('Farm home has a repeated event id')
       const id = (part: string) => roadId(home.soulId, part)
       const perks = { early: 'friend', middle: 'trusted', romance: 'dating', top: 'true-love' }
       for (const [key, part] of Object.entries(perks)) {
@@ -185,7 +209,8 @@ export function farm(released: readonly Released[], context: BookContext): Piece
       }
       const year = context.byId.get(CALENDAR_PIECE)?.data as Calendar | undefined
       const festivals = new Set(year?.festivals.map(({ id }) => id))
-      const proposal = home.events.find(({ id }) => id === 'proposal')
+      const proposal = events.get('proposal')
+      const wedding = events.get('wedding')
       for (const event of home.events) {
         const part = event.id === 'arrival' ? 'met'
           : event.id === 'birthday' ? 'birthday'
@@ -195,7 +220,10 @@ export function farm(released: readonly Released[], context: BookContext): Piece
           : festivals.has(event.id) ? `festival/${event.id}`
           : /^[s][1-5]$/.test(event.id) ? `after/${event.id.slice(1)}` : undefined
         if (!part) {
-          if (event === proposal) continue // Its words lead into the wedding.
+          if (event.id === 'proposal') {
+            if (!wedding) context.unread('Farm proposal without a wedding')
+            continue
+          }
           const kind = /^(?:date-|a-night-in$|dinner-in-town$)/.test(event.id) ? 'dates without an invitation and morning boundary'
             : /^[fr]\d+$/.test(event.id) ? 'bond rungs without a shared tier mapping'
             : 'other home events'
@@ -203,16 +231,17 @@ export function farm(released: readonly Released[], context: BookContext): Piece
           continue
         }
         const scene = id(part)
-        const played = steps(event.steps, scene, scene)
+        const played = part === 'true-love'
+          ? proposal ? steps(proposal.steps, id('proposal'), scene) : []
+          : steps(event.steps, scene, scene)
         if (part === 'met') played.push({ earn: 'tier/met' })
-        if (part === 'courtship') {
-          const agreement = played.filter((step) => 'choice' in step).at(-1)?.options.find(({ id }) => id === 'yes')
-          if (!agreement) throw new Error(`${file.path}: Farm confession has no explicit yes branch`)
-          agreement.then = [...agreement.then ?? [], { earn: 'tier/dating' }]
+        if (part === 'courtship' && !agreement(played, 'dating')) {
+          context.unread('Farm confession without a clear agreement')
+          continue
         }
-        if (part === 'true-love') {
-          if (proposal) played.unshift(...steps(proposal.steps, id('proposal'), scene))
-          played.push({ earn: 'tier/true-love' })
+        if (part === 'true-love' && !agreement(played, 'true-love', steps(event.steps, scene, scene))) {
+          context.unread('Farm wedding without a clear agreement')
+          continue
         }
         if (part === 'ending') played.push({ earn: 'ending' })
         out.push(authoredScene(scene, { title: home.name, cast: sceneCast([home.soulId], played), place: scenePlace(context, scene), steps: played }))

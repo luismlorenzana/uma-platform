@@ -60,6 +60,10 @@ and keep the other layer available for unwritten pieces. The build reports the k
 | Cyberpunk | `stories/frequency/<pair>-<kind>.json`, `p<n>-<kind>.json`, `<capital>-capital.json`, `<capital>-node.json` and the game-wide files | The reader uses the pair's number from the parties register and the capital's system key. Pages fill the campaign's `pair/<n>/…`, `party/<n>/…`, `home/<id>/…` and `story/…` chapters and scenes. |
 | Cyberpunk | `stories/frequency/soul-<soul id>-<road\|home\|errand\|callback>.json` | Errand and callback fill the two openings, and home keeps its personal scene ID. The road supplies tier scenes with settled reward bindings. Date slots wait for reviewed activity, answer and morning bindings. |
 
+Scratch builds print counts by category. Both a development dry run and a development upload stop on held
+mappings, including a book that produces no playable pieces. An accepted receipt cannot approve an inferred answer.
+The wedding reward belongs to the affirmative branch alone. A refusal leaves courtship open.
+
 The Farm reader reports unmatched Home events, including the book's rung progression and dates that have no explicit cut
 between the outing, invitation, night and morning. It also reports performances and controls with no shared step, including
 waits, activities, transformations, camp goods and unavailable expressions. See

@@ -98,7 +98,13 @@ async function send(store: Store, game: Game, packs: Partial<Record<'standIn' | 
   return out
 }
 
+/** Scratch builds can count held mappings. Never publish a partial accepted book. */
+export function requireMapped(sources: Sources) {
+  if (sources.unread?.some(item => item.count > 0)) throw new Error('Resolve held book mappings before release')
+}
+
 export async function release(sources: Sources, store: Store): Promise<Outcome[]> {
+  requireMapped(sources)
   const now = await live(store)
   return send(store, sources.game, await build({ ...sources, ...(!sources.pictures && await carried(sources, store, now)) }, now), now)
 }
