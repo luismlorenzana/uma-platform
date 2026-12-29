@@ -78,6 +78,8 @@ describe('Life and a battle, through the contract', () => {
     expect([(given.state.life as { keepsakes: unknown[] }).keepsakes.length, bar(given)]).toEqual([1, 0])
     let night = does(does(empty, { type: 'life/turn' }), { type: 'life/turn' })
     night = does(night, { type: 'life/evening', as: 'date', with: [her], date: 1 })
+    night = send(night, { type: 'life/played' } as Command)
+    night = send(night, { type: 'life/played' } as Command)
     night = send(night, { type: 'life/answer', answer: 'stay' } as Command)
     expect(bar(night)).toBe(100)
   })

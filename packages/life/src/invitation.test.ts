@@ -1,6 +1,6 @@
 import { createRules, story, type Command, type Game, type Save, type BattleReport, type World } from '@luismlorenzana/uma-engine'
 import { expect, it, describe } from 'vitest'
-import { life, STRANGER, datesWith, nextWith, perksOf, PARTS, PORT, portOn, placeOf, birthdayOf, sinceBirthday, festivalOn, mayMeet, moodOf, skyOf, messages, type Bond, viewOf, type LifeState } from './index.js'
+import { life, STRANGER, datesWith, companyToday, nextWith, perksOf, PARTS, PORT, portOn, isOff, weatherOn, placeOf, birthdayOf, sinceBirthday, festivalOn, mayMeet, moodOf, skyOf, messages, type Bond, viewOf, type LifeState } from './index.js'
 import { madeCast } from './sim.js'
 
 const report = (over: Partial<BattleReport>): BattleReport => ({ encounter: 'e', won: true, fought: [], barSpent: {}, moments: [], ...over })
@@ -8,7 +8,7 @@ const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook' },
 const cast = Object.fromEntries(Object.entries(madeCast(40)).slice(0, 5))
 const REF = { release: 'test', sha256: 'a'.repeat(64) }
 const bond = (over: Partial<Bond> = {}): Bond => ({ ...STRANGER, tier: 'met', steps: 1, ...over })
-const DATING = bond({ tier: 'dating', steps: 6 })
+const DATING = bond({ tier: 'dating', steps: 6, aboard: true })
 
 function game(which: Game, bonds: Record<string, Bond>, people = cast, restore?: Save) {
   const rules = createRules(which, [story, life])
@@ -70,7 +70,7 @@ describe.each(games)('%s: invitation boundaries', (which) => {
 })
 
 describe.each(games)('%s: seven stable plans', (which) => {
-  for (const rank of [DATING, bond({ tier: 'true-love', steps: 7 })]) {
+  for (const rank of [DATING, bond({ tier: 'true-love', steps: 7, aboard: true })]) {
     it.each([false, true])(`keeps seven offers across ${rank.tier}, skip=%s`, skip => {
       const menu = game(which, { [her]: rank }).state()
       expect(datesWith(menu, which, her, 7).map(d => d.n).sort()).toEqual([1, 2, 3, 4, 5, 6, 7])
@@ -131,6 +131,35 @@ describe.each(games)('%s: seven stable plans', (which) => {
     g.scene(her, 'date/1/invite', ['tier/true-love'], { hand: 'not-tonight' })
     expect(g.state().bonds[her]).toMatchObject({ dates: 1, tier: 'dating' })
   })
+  it('only promotes on the authored trust scene, once across the join', () => {
+    const base = bond({ tier: 'friend', steps: 3, together: 3, aboard: true })
+    const g = game(which, { [her]: base })
+    const farm = which === 'farm'
+    const trusted = ['tier/trusted']
+    g.scene(her, 'friend-3', trusted)
+    expect(g.state().bonds[her]?.tier).toBe(farm ? 'trusted' : 'friend')
+    const loaded = game(which, {}, cast, g.resume())
+    loaded.scene(her, 'trusted', farm ? [] : trusted)
+    expect(loaded.state().bonds[her]).toMatchObject({ steps: 5, tier: 'trusted' })
+    const before = loaded.resume()
+    loaded.scene(her, 'trusted', trusted)
+    expect(loaded.state().bonds).toEqual((before.state.life as LifeState).bonds)
+    expect(loaded.replays()).toBe(true)
+  })
+  it('requires the invitation stage for a direct answer', () => {
+    const g = game(which, { [her]: DATING })
+    g.evening()
+    g.send({ type: 'life/evening', as: 'date', with: [her], date: 1 })
+    const reply = () => g.send({ type: 'life/answer', answer: 'stay' })
+    expect(reply).toThrow()
+    g.send({ type: 'life/played' })
+    expect(reply).toThrow()
+    expect(g.state().bonds[her]?.dates).toBe(0)
+    g.send({ type: 'life/played' })
+    reply()
+    expect(g.state().bonds[her]?.dates).toBe(1)
+    expect(reply).toThrow()
+  })
   it('does not award trust on an offer and does not stack the same grant', () => {
     const g = game(which, { [her]: bond({ tier: 'friend', steps: 3, together: 10, aboard: true }) })
     g.scene(her, 'friend-3')
@@ -161,9 +190,56 @@ describe.each(games)('%s: continuing a life', (which) => {
     expect(spent.bonds[her]).toMatchObject({ tier: 'dating', bar: 39 })
     expect(spent.bonds[other]).toEqual(before.bonds[other])
     expect(spent.toTalkAbout).toEqual([{ by: her, kind: 'test' }])
+    const cue = companyToday(spent, which, her), absent = companyToday(spent, which, other)
+    expect(cue.plans).toEqual([plan])
+    expect(cue.memories).toEqual(spent.toTalkAbout)
+    expect(absent.memories).toHaveLength(0)
+    expect(absent.plans).toHaveLength(0)
+    expect(cue.shifts).toHaveLength(3)
+    expect(cue.part).toBe(before.part)
     expect(before.toTalkAbout).toHaveLength(0)
   })
 
+  it.each([false, true])('keeps each wedding and world gate independent, world first=%s', first => {
+    const eligible = { ...DATING, dates: 5 }
+    const g = game(which, { [her]: eligible, [other]: eligible })
+    const ceremony = (id: string) => g.scene(id, 'true-love', ['tier/true-love'])
+    const book = (id: string, day: number) => g.send({ type: 'life/schedule', heroine: id, day })
+    const worldBeat = () => g.scene(other, 'world', ['fact/return'])
+    g.send({ type: 'life/know', heroine: her, entry: { endingAfter: 'return' } })
+    expect(() => g.send({ type: 'life/know', heroine: her, entry: { endingAfter: ['return', 'extra'] } })).toThrow()
+    if (first) worldBeat()
+    expect(() => book(her, 2)).toThrow()
+    g.send({ type: 'life/agree', heroine: her })
+    g.send({ type: 'life/agree', heroine: other })
+    expect(g.state().bonds[her]!.tier).toBe('dating')
+    expect(g.state().promises![her]).toEqual({ agreed: 1 })
+    expect(g.state().promises![other]).toEqual({ agreed: 1 })
+    const days = Array.from({ length: 10 }, (_, i) => i + 2).filter(day => !festivalOn(which, day))
+    book(her, days[0]!)
+    expect(() => book(other, days[0]!)).toThrow()
+    book(her, days[1]!)
+    book(other, days[0]!)
+    expect(() => g.send({ type: 'life/plan', plan: { day: days[0], heroine: her, as: 'date' } })).toThrow()
+    const later = game(which, {}, cast, g.resume())
+    expect(later.state().promises).toEqual(g.state().promises)
+    expect(nextWith(later.state(), which, her)).toBeUndefined()
+    while (g.state().day < days[0]!) g.send({ type: 'life/quiet-day' })
+    ceremony(other)
+    expect(g.state().bonds[other]!.tier).toBe('true-love')
+    expect(g.state().bonds[her]!.tier).toBe('dating')
+    while (g.state().day < days[1]!) g.send({ type: 'life/quiet-day' })
+    ceremony(her)
+    expect(g.state().promises![her]?.married).toBe(days[1])
+    expect(!!nextWith(g.state(), which, her)).toBe(first)
+    if (!first) worldBeat()
+    const back = game(which, {}, cast, g.resume())
+    expect(nextWith(back.state(), which, her)?.step).toBe('ending')
+    back.scene(her, 'ending', ['ending'])
+    expect(back.state().bonds[her]!).toMatchObject({ tier: 'true-love', steps: 8 })
+    expect(back.state().bonds[other]!).toMatchObject({ tier: 'true-love', steps: 7 })
+    expect(back.replays()).toBe(true)
+  })
   it('keeps a held ending unearned, records a single ending, and permits three ordinary returns', () => {
     const g = game(which, { [her]: { ...DATING, aboard: true, dates: 5 }, [other]: { ...DATING, aboard: true } })
     expect(nextWith(g.state(), which, her)?.step).toBe('true-love')
@@ -182,6 +258,23 @@ describe.each(games)('%s: continuing a life', (which) => {
       expect(g.replays()).toBe(true)
     }
   })
+  it('leaves an unmarked ending open while another marriage waits for its own event', () => {
+    const spouse = bond({ tier: 'true-love', steps: 7, aboard: true })
+    const g = game(which, { [her]: spouse, [other]: spouse })
+    g.send({ type: 'life/know', heroine: her, entry: { endingAfter: 'world/one' } })
+    expect(nextWith(g.state(), which, her)).toBeUndefined()
+    expect(nextWith(g.state(), which, other)?.step).toBe('ending')
+    g.scene(other, 'ending', ['ending'])
+    expect(g.state().bonds[other]?.steps).toBe(8)
+    g.scene(other, 'world', ['fact/world/other'])
+    expect(nextWith(g.state(), which, her)).toBeUndefined()
+    expect(datesWith(g.state(), which, her).length).toBeGreaterThan(0)
+    g.scene(other, 'world', ['fact/world/one'])
+    const after = game(which, {}, cast, g.resume())
+    expect(nextWith(after.state(), which, her)?.step).toBe('ending')
+    expect(after.replays()).toBe(true)
+  })
+
   it('keeps the fifth date ready on either answer and does not marry on a request', () => {
     const start = game(which, { [her]: bond({ tier: 'dating', steps: 6, dates: 4, aboard: true }) })
     start.evening()
@@ -208,6 +301,53 @@ describe.each(games)('%s: continuing a life', (which) => {
     }
   })
 
+  it('shares one legal menu between the host, the calendar and the command', () => {
+    const state = game(which, { [her]: { ...DATING, aboard: true } }).state()
+    const dates = cast[her]!.dates!.map((d) => {
+      switch (d.n) {
+        case 1: return { ...d, anyDay: true as const }
+        case 2: return { ...d, work: true as const, place: 'workplace', availability: { job: 'workplace', schedule: 'on-duty' as const } }
+        case 3: return { ...d, availability: { venue: 'festival' as const } }
+        case 4: return { ...d, availability: { venue: 'port' as const } }
+        case 5: return { ...d, availability: { venue: 'ship' as const } }
+        case 6: return { ...d, availability: { venue: 'home' as const } }
+        default: return { ...d, availability: { weather: ['rain' as const] } }
+      }
+    })
+    const local = { ...state, cast: { ...cast, [her]: { ...cast[her]!, work: 'workplace', area: 'nowhere', dates } } }
+    for (let day = 1; day <= 120; day++) {
+      const now = { ...local, day, part: 'second' as const }
+      const visible = datesWith(now, which, her, 7).map(d => d.n)
+      expect(visible).toContain(1)
+      expect(visible.includes(2)).toBe(!isOff(skyOf(now, which), her, day))
+      expect(visible.includes(3)).toBe(!!festivalOn(which, day))
+      expect(visible.includes(4)).toBe(!!portOn(which, day))
+      expect(visible.includes(5)).toBe(which === 'cyberpunk')
+      expect(visible.includes(6)).toBe(false)
+      expect(visible.includes(7)).toBe(weatherOn(skyOf(now, which), day) === 'rain')
+    }
+    const at = { ...local, part: 'evening' as const }
+    const pick = (date: number) => life.apply(at, { type: 'life/evening', as: 'date', with: [her], date }, world(which)).state
+    expect(() => pick(4)).toThrow()
+    expect(() => pick(6)).toThrow()
+    expect(pick(1).evening?.date).toBe(1)
+    expect(datesWith({ ...local, bonds: { [her]: bond({ tier: 'dating', steps: 6 }) } }, which, her).length > 0).toBe(which !== 'cyberpunk')
+  })
+  it('rejects an offer with the wrong role, a blocked area or a reserved evening', () => {
+    const s = game(which, { [her]: DATING, [other]: DATING }).state()
+    const dates = cast[her]!.dates!.map(d => ({ ...d, anyDay: true as const, availability: { job: 'other-work' } }))
+    const local = { ...s, cast: { ...cast, [her]: { ...cast[her]!, work: 'workplace', dates } } }
+    expect(datesWith(local, which, her)).toEqual([])
+    expect(datesWith({ ...s, plans: [{ day: s.day, as: 'supper', heroine: other }] }, which, her)).toEqual([])
+    const g = game(which, { [her]: DATING, [other]: DATING })
+    const plan = (heroine: string) => g.send({ type: 'life/plan', plan: { heroine, day: 2, as: 'date' } })
+    plan(her)
+    expect(() => plan(other)).toThrow()
+    expect(g.state().plans[0]?.heroine).toBe(her)
+    g.send({ type: 'life/unplan', day: 2 })
+    plan(other)
+    expect(g.replays()).toBe(true)
+  })
   it('retains a daily offer and a working venue, without leaking a second season into the first', () => {
     const state = game(which, { [her]: DATING }).state()
     const dates = cast[her]!.dates!.map(d => {
@@ -258,7 +398,7 @@ describe.each(games)('%s: continuing a life', (which) => {
     expect(group.replays()).toBe(true)
   })
   it('keeps mood and inbox inputs stable on reload and observes the reunion gate', () => {
-    const first = game(which, { [her]: DATING, [other]: DATING })
+    const first = game(which, { [her]: bond({ tier: 'dating', steps: 6 }), [other]: bond({ tier: 'dating', steps: 6 }) })
     const after = game(which, {}, cast, first.resume())
     const read = (s: LifeState) => ({ mood: moodOf(skyOf(s, which), her, s.day), notes: messages(s, which) })
     expect(read(after.state())).toEqual(read(first.state()))
@@ -267,7 +407,7 @@ describe.each(games)('%s: continuing a life', (which) => {
   })
 
   it('holds a fifth date off ship and preserves a pending booking for the other partner', () => {
-    const state = game(which, { [her]: { ...DATING, dates: 5 }, [other]: DATING }).state()
+    const state = game(which, { [her]: bond({ tier: 'dating', steps: 6, dates: 5 }), [other]: DATING }).state()
     expect(nextWith(state, which, her)?.ready).toBe(which !== 'cyberpunk')
     const promised = { ...state, part: 'evening' as const, plans: [{ day: state.day, heroine: other, as: 'date' as const }] }
     expect(datesWith(promised, which, her)).toHaveLength(0)

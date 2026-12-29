@@ -100,7 +100,7 @@ serves them.
 | Piece | How many | Canon |
 |---|---|---|
 | `opening-1`, `opening-2`, `gathering` | Her solo chapters, then her five | [Her opening](http://127.0.0.1:4328/#/bonds) |
-| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend | [One ladder](http://127.0.0.1:4328/#/bonds) |
+| `met`, `friend-1..3`, `trusted`, `courtship`, `true-love` | The scenes that earn each tier. `friend-1` earns Friend. Farm earns Trusted in `friend-3` | [One ladder](http://127.0.0.1:4328/#/bonds) |
 | `talk/<tier>/<n>`, `meal/<n>`, `gift/<n>` | Everyday scenes, at least 6 talks a tier | [Her road](http://127.0.0.1:4328/#/bonds) |
 | `date/<n>`, with scenes `date/<n>/together` (the evening, if it isn't in the next one), `/invite`, `/night`, `/morning`, `/not-tonight` | 7 at least, one with `anyDay` | [Dates and nights](http://127.0.0.1:4328/#/bonds) |
 | `season/<n>`, `birthday`, `festival/<id>` | The calendar's moments | [Her road](http://127.0.0.1:4328/#/bonds) |
@@ -111,6 +111,17 @@ serves them.
 `chapter`, with their scenes beside them. Each says its steps, what has to be done first (`after`), its five, its foes, and what
 the journal says. A party's own replaces the golden one, and `source` says which it is. **Every piece a game reads from the
 golden stories, with its id and its reader, is in [the pieces list](../../packages/stand-in-story/docs/pieces.md).**
+
+### Shared bond rules
+
+See `pages/bonds.md` and `pages/duality.md`. Join a stable source key to its owner. A receipt only releases its own files. Add talks, outings and daily cues separately. Keep the complete choice tree, including response order, flags and ids. A gap uses the existing fallback for its exact key. Changed accepted bytes stop the build. Date numbers are permanent assignments. Never infer them by sorting a menu.
+
+- Farm earns Trusted at `friend-3`. A following `trusted` scene continues the thread. Quest and Cyberpunk grant it at `trusted`. One tier and one perk. An offer without an earned result gives nothing.
+- The menu and its command share an availability check. Keep one unrestricted offer visible. A job can host a date. Activity and invitation are separate choices. Either explicit reply counts once. Only staying schedules the matching morning.
+- Five dates open a proposal. A deferral keeps the offer. Agreement, booking and ceremony have separate effects. Only a completed ceremony earns the last rank. A host can hold the ending for one world condition. Each partner keeps her own progress.
+- Journal playback awards nothing. Battle reports preserve the day, plans and ranks. Only participants can contribute charge use or memories.
+
+The rules live in `packages/life/src`. Test with `src/invitation.test.ts` in Life and `tools/packs/test/selections.test.ts` for accepted sources.
 
 ### Scenes
 

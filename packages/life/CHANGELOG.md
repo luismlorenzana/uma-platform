@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-life
 
+## 5.2.0
+
+### Minor Changes
+
+- b23a4e9: Keep date offers within their seasons and keep an unrestricted offer visible. Require an explicit reply to the current invitation before awarding a date or scheduling a private morning. Limit battle memories to participants.
+- Use one trust grant, check card availability on display and activation, and keep calendar commitments separate from wedding rewards.
+
 ## 5.1.0
 
 ### Minor Changes

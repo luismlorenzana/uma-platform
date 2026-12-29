@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { soul, writeHomes } from './homes.ts'
 import type { Homes } from '../src/homes.ts'
-import { selections, type SourceSlot } from '../src/selections.ts'
+import { menuLabels, dateSelections, selections, type SourceSlot } from '../src/selections.ts'
 
 function acceptInvented(
   homes: Homes, game: typeof games[number], files: Readonly<Record<string, unknown>>, status = 'accepted',
@@ -112,7 +112,7 @@ describe.each(games)('%s: native binding audit', game => {
     const temp = mkdtempSync(join(tmpdir(), 'reader-cards-'))
     try {
       const homes = writeHomes(temp)
-      const activity = { choice: 'start', options: [{ id: 'blue', way: 'b' }, { id: 'red', way: 'a' }] }
+      const activity = { choice: 'start', options: [{ id: 'blue', label: 'One two three four five six seven eight nine', shortLabel: 'Blue', way: 'b' }, { id: 'red', label: 'Red', way: 'a' }] }
       const consent = { choice: 'ask', options: [{ id: 'not-tonight' }, { id: 'stay' }] }
       const outputs = { card: '', together: '/together', invite: '/invite', goodnight: '/not-tonight', night: '/night', morning: '/morning' }
       const records = Object.fromEntries(Array.from({ length: 19 }, (_, mark) => ['slot-' + mark,
@@ -126,6 +126,35 @@ describe.each(games)('%s: native binding audit', game => {
         owner, game, path: physical, piece: physical, part: 'date', sha256,
         key: `heroine/${owner}/date/${i + 1}${suffix}`, selector: `/records/slot-${n}/${part}`,
       })))
+      const proof = 'supplement/approved.json'
+      const cards = Object.fromEntries(approved.map((n, i) => [i + 1, {
+        native: 'slot-' + n, path: physical, piece: physical, sha256,
+        selectors: Object.fromEntries(Object.entries(outputs).map(([key, suffix]) =>
+          [suffix || 'card', `/records/slot-${n}/${key}`])),
+      }]))
+      const run = (chosen: typeof cards, who = owner, phase = 'accepted') => {
+        const document = { bindings: { owner, game, cards: chosen } }
+        acceptInvented(homes, game, { [physical]: input, [proof]: document }, phase)
+        const hash = createHash('sha256').update(JSON.stringify(document)).digest('hex')
+        return dateSelections(homes, game, party, who, { piece: proof, path: proof, sha256: hash })
+      }
+      expect(() => run(cards, owner, 'draft')).toThrow()
+      expect(() => run(cards, party[0]!)).toThrow()
+      expect(() => run({ ...cards, 2: cards[1]! })).toThrow()
+      const first = cards[1]!
+      expect(() => run({ ...cards, 1: { ...first, selectors: { ...first.selectors, '/invite': cards[2]!.selectors['/invite']! } } })).toThrow()
+      const held = run({ ...cards, 1: { ...first, selectors: { ...first.selectors, '/invite': '/records/' + first.native + '/missing' } } })
+      expect(held[0]).toMatchObject({ origin: 'golden', missing: `heroine/${owner}/date/1/invite` })
+      expect(held.filter(h => h.origin === 'accepted')).toHaveLength(6)
+      const approvedRows = run(cards)
+      if (game === 'farm') {
+        expect(approvedRows[0]).toMatchObject({ native: first.native, menu: { blue: 'Blue', red: 'Red' } })
+        const heldActivity = { ...activity, options: activity.options.map(({ shortLabel: _, ...rest }) => rest) }
+        expect(menuLabels(heldActivity)).toBeUndefined()
+        expect(menuLabels({ options: [{ id: 'blue', label: 'same' }, { id: 'red', label: 'Same' }] })).toBeUndefined()
+        expect(Object.keys(menuLabels(activity)!)).toEqual(['blue', 'red'])
+      }
+      expect(approvedRows.map(c => c.origin === 'accepted' && c.pieces[0]!.value)).toEqual(approved.map(n => ({ mark: n })))
       const rows = selections(homes, game, party, map)
       expect(rows).toHaveLength(42)
       for (const [i, mark] of approved.entries()) {

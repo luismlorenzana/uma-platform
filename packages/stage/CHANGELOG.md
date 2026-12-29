@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-stage
 
+## 1.1.0
+
+### Minor Changes
+
+- 1e355ac: Load Look scenes from versioned JSON, including the forest path. Support verified GLB and manifest pins for reviewed releases.
+
 ## 1.0.0
 
 ### Patch Changes
