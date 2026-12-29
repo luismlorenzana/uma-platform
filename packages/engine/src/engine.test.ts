@@ -4,7 +4,7 @@ import { inFormat, progressOf, ANYONE, artResolver, askStory, buildPack, checkPi
   type ArtIndex, type CloudSave, type Module, type Piece, type Save, type Scene, type StoryState } from './index.js'
 
 const REF = { release: 'r1', sha256: 'a'.repeat(64) }
-const player = { name: 'Rook', pronouns: 'they' } as const
+const player = { name: 'Rook' } as const
 
 const bridge: Scene = {
   title: 'The bridge', place: 'bridge', cast: ['mara', 'odo'], look: 'summer', steps: [

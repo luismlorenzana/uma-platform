@@ -7,7 +7,7 @@
 
 - **A packet is a GitHub issue** with a goal, what to build, a "done when" and what it needs. The roadmap gives the order
   and the lanes that run side by side.
-- **Set a machine up once:** the eight Uma folders side by side, Node 22 (22.18 or later), pnpm, `gh` and gcloud signed in as the
+- **Set a machine up once:** the seven Uma folders side by side, Node 22 (22.18 or later), pnpm, `gh` and gcloud signed in as the
   owner, the canon and story pulled, and the read guard installed.
 - **Take a packet** in the roadmap's [current milestone](roadmap.md#milestones-where-every-session-stops) whose needs are
   closed, say so on the issue before starting, work on a branch named for it, and close it with your pull request. When
@@ -20,13 +20,12 @@
 
 ## Setting up a machine
 
-1. **The workspace:** one folder (`~/workspace`) holding the eight Uma folders side by side, and nothing else that a
+1. **The workspace:** one folder (`~/workspace`) holding the seven Uma folders side by side, and nothing else that a
    session reads.
 
    ```sh
    cd ~/workspace
    for r in uma-platform uma-farm uma-quest uma-cyberpunk uma-art-authoring; do gh repo clone luismlorenzana/$r; done
-   gh repo clone luismlorenzana/uma-story-authoring -- -b feat/initial-preview   # archived, read only
    mkdir uma-canon uma-story                                                     # not git: pulled from the cloud below
    ```
 
@@ -57,8 +56,8 @@
 
    They land in `../uma-canon` and `../uma-story`. `status` says whether either side has changed since.
 
-5. **The read guard,** into all eight folders: `node tools/claude-guard/install.mjs`, then `--check` to confirm. Start
-   every session inside one of the eight folders, so its guard runs.
+5. **The read guard,** into all seven folders: `node tools/claude-guard/install.mjs`, then `--check` to confirm. Start
+   every session inside one of the seven folders, so its guard runs.
 
 6. **Check:** `pnpm run doctor` in uma-platform checks all of the above and says how to fix whatever is missing. (`pnpm
    doctor` alone is pnpm's own command.) Then `pnpm test` in uma-platform and in the game repo you'll work in must pass.

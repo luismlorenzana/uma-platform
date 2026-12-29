@@ -1,3 +1,4 @@
+import { dateLook } from '../wardrobe.js'
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -50,7 +51,7 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const [pick, setPick] = useState<'one' | 'many'>(her && planned?.as !== 'supper' && !festival ? 'one' : 'many')
   const one = her && (mayTake(state, her, 'date') ? 'date' : mayTake(state, her, 'out') ? 'out' : undefined)
   const dates = useMemo(() => (her && one === 'date' ? datesWith(state, game, her) : []), [her, one, state, game]), [date, setDate] = useState(0)
-  const mine = !!her && herTurn(state, her), offer = dates[mine ? 0 : date]
+  const mine = !!her && herTurn(state, her), offer = dates[mine ? 0 : Math.min(date, dates.length - 1)]
   useEffect(() => setDate(0), [her])
   const begin = (as: EveningKind, more: object) => { if (!act({ type: 'life/evening', as, with: [], ...more })) return false; moment(as === 'date' ? 'hush' : as === 'early' ? 'door-close' : 'supper-sit'); return true }
   /** An evening with someone you're not with yet has scenes of its own, the longest unheard first. */
@@ -74,11 +75,11 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
       <h2>{festival ? `${festival.name}, at dusk` : planned ? say(words.evening.planned, { her: name(planned.heroine) }) : words.evening.ask}</h2>
       {her && one && (
         <div className="ul-card" data-on={pick === 'one' || undefined} onClickCapture={() => setPick('one')}>
-          <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: 'outing' }} className="ul-card-art" />
+          <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: dateLook(offer, state.cast[her]?.work) }} className="ul-card-art" />
           <div><b>{name(her)}</b>
             {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
-            {one === 'date' ? (mine ? <p>{words.evening.herTurn}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={i === date} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
-            <button type="button" className="ul-main" onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
+            {one === 'date' ? (mine && offer ? <p>{words.evening.herTurn} · {words.kinds[offer.kind].name}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
+            <button type="button" className="ul-main" disabled={one === 'date' && !offer} onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
         </div>
       )}
       <div className="ul-card ul-many" data-on={pick === 'many' || undefined}>
@@ -108,11 +109,15 @@ function Date_({ it, onTurn }: { it: Life; onTurn: () => void }) {
     if (story?.run || started.current === stage) return
     started.current = stage
     if (stage === 'date') void play(`${at}/together`, her).then((ok) => { if (!ok) act({ type: 'life/played' }) })
-    if (stage === 'invite') void play(`${at}/invite`, her).then((ok) => { if (!ok) act({ type: 'life/answer', answer: 'not-tonight' }) })
+    if (stage === 'invite') void play(`${at}/invite`, her).then((ok) => { if (!ok) act({ type: 'life/no-invite' }) })
     if (stage === 'goodnight') void play(`${at}/not-tonight`, her).then((ok) => { if (!ok) onTurn() })
     // The door is this screen's own. Her night plays behind it only when the pack has one, and never when you've asked it not to.
-    if (stage === 'night') void play(`${at}/night`, her).then((ok) => { if (!ok) setShut(true) })
-  }, [stage, story?.run, play, act, at, her, onTurn])
+    if (stage === 'night') {
+      // An older checkpoint can have a night marker without a recorded reply.
+      if (night.reply !== 'stay') onTurn()
+      else void play(`${at}/night`, her).then((ok) => { if (!ok) setShut(true) })
+    }
+  }, [stage, night.reply, story?.run, play, act, at, her, onTurn])
   useEffect(() => { if (shut) moment('door-close') }, [shut, moment])
   if (stage === 'play') return <Play it={it} her={her} kind={kind} onDone={() => act({ type: 'life/played' })} />
   if (shut) return <button type="button" className="ul-door" autoFocus onClick={onTurn}><i /><p>{words.evening.door}</p><span className="ue-hear">{name(her)}</span></button>

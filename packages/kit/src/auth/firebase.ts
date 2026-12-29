@@ -49,7 +49,9 @@ export async function idToken(config: FirebaseConfig | null | undefined): Promis
 export async function signIn(config: FirebaseConfig | null | undefined): Promise<void> {
   if (!firebaseEnabled(config)) return
   const [auth, { GoogleAuthProvider, signInWithRedirect }] = await Promise.all([loadAuth(config), import('firebase/auth')])
-  await signInWithRedirect(auth, new GoogleAuthProvider())
+  const provider = new GoogleAuthProvider()
+  provider.setCustomParameters({ prompt: 'select_account' })
+  await signInWithRedirect(auth, provider)
 }
 
 export async function signOut(config: FirebaseConfig | null | undefined): Promise<void> {

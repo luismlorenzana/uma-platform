@@ -1,5 +1,35 @@
 # @luismlorenzana/uma-engine
 
+## 3.2.0
+
+### Minor Changes
+
+- Use one trust grant, check card availability on display and activation, and keep calendar commitments separate from wedding rewards.
+
+## 3.1.0
+
+### Minor Changes
+
+- e8aa9de: Use the calendar, date wardrobe and battle context for dialogue outfits. Support measured profile crops and reuse one signed expression page per speaker across dialogue lines.
+
+## 3.0.0
+
+### Major Changes
+
+- Keep just the player name in new and existing saves. Remove the profile choice, always use they in player text and accept older saves on device and cloud.
+
+## 2.1.0
+
+### Minor Changes
+
+- 585e360: Check the verified Google account before opening a hosted game or a device save. Upgrade the API with GET /api/access first. Only a local check can use a sample. Share the name prompt and first choice across games.
+
+## 2.0.4
+
+### Patch Changes
+
+- The games' version list, with this release's uma-life.
+
 ## 2.0.3
 
 ### Patch Changes

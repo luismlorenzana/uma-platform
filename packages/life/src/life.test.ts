@@ -8,7 +8,7 @@ import { madeCast, simulate } from './sim.js'
 
 const cast = madeCast(40)
 const REF = { release: 'test', sha256: 'a'.repeat(64) }
-const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook', pronouns: 'they' }, at: 0, seq: 1, random: () => () => 0.5, read: () => undefined, bond: (her) => viewOf(her, STRANGER) })
+const world = (game: Game = 'farm'): World => ({ game, player: { name: 'Rook' }, at: 0, seq: 1, random: () => () => 0.5, read: () => undefined, bond: (her) => viewOf(her, STRANGER) })
 const bond = (over: Partial<Bond> = {}): Bond => ({ ...STRANGER, tier: 'met', steps: 1, ...over })
 const at = (over: Partial<LifeState> = {}, game: Game = 'farm'): LifeState => ({ ...life.start(world(game)), cast, ...over })
 const go = (state: LifeState, command: LifeCommand, game: Game = 'farm') => life.apply(state, command, world(game)).state
@@ -19,7 +19,7 @@ const DATING = bond({ tier: 'dating', steps: 6 })
 /** A real save, so scenes and Life talk the way they do in a game. */
 function game(which: Game, bonds: Record<string, Bond>, people = cast) {
   const rules = createRules(which, [story, life])
-  let save: Save = rules.begin({ owner: 'test', player: { name: 'Rook', pronouns: 'they' }, packs: { standIn: REF }, id: 'test-save-1', seed: 7, at: 0 })
+  let save: Save = rules.begin({ owner: 'test', player: { name: 'Rook' }, packs: { standIn: REF }, id: 'test-save-1', seed: 7, at: 0 })
   save = { ...save, state: { ...save.state, life: { ...(save.state.life as LifeState), cast: people, bonds } } }
   save = { ...save, checkpoint: { seq: 0, state: save.state } }
   const send = (command: object) => { save = rules.send(save, command as Command, 0) }
@@ -217,7 +217,11 @@ describe('an evening', () => {
     const supper = go(at({ part: 'evening', bonds }), { type: 'life/evening', as: 'supper', with: ids })
     expect(ids.map((id) => lightsOf(supper.bonds[id]!.bar))).toEqual([1, 1, 1, 1])
     const g = game('farm', bonds)
-    g.evening(); g.send({ type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 }); g.send({ type: 'life/answer', answer: 'stay' })
+    g.evening()
+    g.send({ type: 'life/evening', as: 'date', with: ['actor-0'], date: 1 })
+    g.send({ type: 'life/played' })
+    g.send({ type: 'life/played' })
+    g.send({ type: 'life/answer', answer: 'stay' })
     expect(lightsOf(g.state().bonds['actor-0']!.bar)).toBe(4)
   })
   it('goes from the date to her move to the morning, and keeps its place', () => {
@@ -401,7 +405,21 @@ describe('her road', () => {
     for (const her of Object.keys(all)) {
       const g = game(which, { [her]: bond({ tier: null, steps: 0, aboard: true }) }, all)
       const earned: Partial<Record<string, string[]>> = { met: ['tier/met'], 'friend-1': ['tier/friend'], trusted: ['tier/trusted'], courtship: ['tier/dating'], 'true-love': ['tier/true-love'], ending: ['ending'] }
-      for (const step of STEPS) { expect(nextWith(g.state(), which, her)?.step, her).toBe(step); g.scene(her, step, earned[step]) }
+      for (const step of STEPS) {
+        expect(nextWith(g.state(), which, her)?.step, her).toBe(step)
+        if (step === 'true-love') {
+          for (let n = 0; n < 5; n++) {
+            g.evening()
+            g.send({ type: 'life/evening', as: 'date', with: [her], date: 1 })
+            g.send({ type: 'life/played' })
+            g.send({ type: 'life/played' })
+            g.scene(her, 'date/1/invite', [], { hand: 'not-tonight' })
+            g.send({ type: 'life/turn' })
+          }
+          expect(nextWith(g.state(), which, her)?.ready).toBe(true)
+        }
+        g.scene(her, step, earned[step])
+      }
       expect(bondOf(g.state(), her)).toMatchObject({ tier: 'true-love', steps: STEPS.length })
       expect(Object.values(bondView(g.state(), her).perks), her).toHaveLength(4)
       expect(mayTake(g.state(), her, 'date')).toBe(true)
@@ -512,7 +530,10 @@ describe('her road', () => {
 describe('plans and gifts', () => {
   it('books a week ahead, one a day, and lets go for nothing', () => {
     const state = at({ bonds: { 'actor-0': DATING, 'actor-1': DATING } })
-    const booked = go(go(state, { type: 'life/plan', plan: { day: 4, heroine: 'actor-0', as: 'date' } }), { type: 'life/plan', plan: { day: 4, heroine: 'actor-1', as: 'date' } })
+    const pending = go(state, { type: 'life/plan', plan: { day: 4, heroine: 'actor-0', as: 'date' } })
+    const replacement = { type: 'life/plan', plan: { day: 4, heroine: 'actor-1', as: 'date' } } as const
+    expect(() => go(pending, replacement)).toThrow()
+    const booked = go(go(pending, { type: 'life/unplan', day: 4 }), replacement)
     expect(booked.plans).toEqual([{ day: 4, heroine: 'actor-1', as: 'date' }])
     expect(go(booked, { type: 'life/unplan', day: 4 })).toEqual(state)
     expect(() => go(state, { type: 'life/plan', plan: { day: 9, heroine: 'actor-0', as: 'date' } })).toThrow(/far/)
@@ -542,7 +563,7 @@ describe('what Life hears', () => {
   })
   it('keeps the latest moments, and lets one go once she has brought it up', () => {
     const moments = Array.from({ length: MOMENTS_KEPT + 3 }, (_, i) => ({ kind: `m${i}`, by: i === MOMENTS_KEPT + 2 ? 'actor-0' : 'actor-1' }))
-    const told = life.hear!(at({ bonds: { 'actor-0': bond() } }), { type: 'battle/done', report: report({ moments }) }, world())
+    const told = life.hear!(at({ bonds: { 'actor-0': bond() } }), { type: 'battle/done', report: report({ fought: ['actor-0', 'actor-1'], moments }) }, world())
     expect([told.toTalkAbout.length, told.toTalkAbout[0]!.kind]).toEqual([MOMENTS_KEPT, 'm3'])
     expect(go(told, { type: 'life/visit', with: ['actor-0'], as: 'talk' }).toTalkAbout.some((m) => m.by === 'actor-0')).toBe(false)
   })

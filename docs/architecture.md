@@ -12,10 +12,9 @@ owns its own design docs for everything else. The order of work is in the [roadm
 | `uma-farm` | Game | Uma Farm: a city life sim with magical-girl battles ([its battle spec](https://github.com/luismlorenzana/uma-farm/blob/main/docs/rpg/definition.md)) |
 | `uma-quest` | Game | Uma Quest: a sword-and-sorcery party RPG ([its battle spec](https://github.com/luismlorenzana/uma-quest/blob/main/docs/rpg/definition.md)) |
 | `uma-cyberpunk` | Game | Uma Cyberpunk: ship life and tactical battles ([its battle spec](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/rpg/definition.md)) |
-| `uma-story-authoring` | Retired | Its books moved to the story home, `uma-story` beside the repos and `gs://uma-platform-content/uma-story/` ([guide](ecosystem/story-authoring.md)) |
 | `uma-art-authoring` | Authoring | The Art Gallery and publisher, and the private art in its git-ignored `content/` ([guide](ecosystem/art-authoring.md)) |
 
-All are under `github.com/luismlorenzana`. uma-platform, uma-farm, uma-cyberpunk, uma-story-authoring and
+All are under `github.com/luismlorenzana`. uma-platform, uma-farm, uma-cyberpunk and
 uma-art-authoring are public, with no original-game content, canon, story text or character art in git. uma-quest is
 private. Everything is personal and never distributed.
 

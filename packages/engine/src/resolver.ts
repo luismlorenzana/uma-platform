@@ -19,7 +19,7 @@ export function indexLayer(index: ArtIndex, url: (path: string) => string, signe
     source: index.source,
     find: (key) => {
       const file = Object.hasOwn(index.files, key) ? index.files[key] : undefined
-      return file && { url: url(file.path), width: file.width, height: file.height, ...(file.focus && { focus: file.focus }), ...(file.sheet && { sheet: file.sheet }), ...(file.cutout && { cutout: true }),
+      return file && { url: url(file.path), width: file.width, height: file.height, ...(file.focus && { focus: file.focus }), ...(file.sheet && { sheet: file.sheet }), ...(file.tile && { tile: file.tile }), ...(file.profile && { profile: file.profile }), ...(file.cutout && { cutout: true }),
         ...(file.small && { small: { url: url(file.small.path), width: file.small.width, height: file.small.height } }), signed }
     },
   }

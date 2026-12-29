@@ -11,7 +11,12 @@ export class AuthSetupError extends Error {
 }
 
 interface FirebaseAuth {
-  verifyIdToken(token: string): Promise<{ readonly uid: string; readonly email?: string }>
+  verifyIdToken(token: string): Promise<{
+    readonly uid: string
+    readonly email?: string
+    readonly email_verified?: boolean
+    readonly firebase?: { readonly sign_in_provider?: string }
+  }>
 }
 
 export function firebaseVerifier(projectId?: string): VerifyIdToken {
@@ -29,6 +34,7 @@ export function firebaseVerifier(projectId?: string): VerifyIdToken {
   return async (token: string): Promise<VerifiedToken> => {
     auth ??= load()
     const decoded = await (await auth).verifyIdToken(token)
-    return decoded.email === undefined ? { uid: decoded.uid } : { uid: decoded.uid, email: decoded.email }
+    const verifiedGoogle = decoded.email_verified === true && decoded.firebase?.sign_in_provider === 'google.com'
+    return { uid: decoded.uid, ...(decoded.email !== undefined && { email: decoded.email }), verifiedGoogle }
   }
 }

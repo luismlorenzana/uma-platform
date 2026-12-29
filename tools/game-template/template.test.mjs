@@ -46,7 +46,7 @@ test('nothing in a game’s repo is left to fill in, and only its own name is th
     assert.match(text('apps/api/game.env'), new RegExp(`^GAME=${game}$`, 'm'))
     assert.equal(JSON.parse(text('packages/rules/package.json')).name, `@${scope}/rules`)
     assert.match(text('README.md'), new RegExp(`^# ${title}$`, 'm'))
-    assert.match(text('CLAUDE.md'), /Read only the eight Uma folders/)
+    assert.match(text('CLAUDE.md'), /Read only the seven Uma folders/)
     assert.equal(JSON.parse(text('.claude/settings.json')).includeGitInstructions, false)
     for (const file of ['.gitignore', '.gitattributes', '.npmrc', '.nvmrc', '.github/workflows/check.yml', '.claude/hooks/guard.mjs', 'apps/web/public/icons/icon-512.png']) assert.ok(files.has(file), file)
     const others = Object.entries(GAMES).filter(([g]) => g !== game).map(([, g]) => g.title)
@@ -104,6 +104,7 @@ for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['farm']) 
       // Cyberpunk's short lines the same words take twice the presses, and its own opening has fewer of them.
       if (game === 'farm') {
         const long = await run(folder, 'pnpm', ['--filter', 'web', 'play', '--minutes', '--packs', await inventedPacks(game, join(folder, 'node_modules/.cache/invented'))])
+        assert.match(long, /Pack: verified [a-f0-9]{64}/)
         assert.match(long, /by minute  5 +minute [2-4][\d.]* [\s\S]*by minute  8 +minute [5-7][\d.]* [\s\S]*, 0 faults/)
         for (const line of long.split('\n')) if (/by minute|Play:/.test(line)) t.diagnostic(line.trim())
       }

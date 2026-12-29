@@ -5,6 +5,7 @@
 export interface VerifiedToken {
   readonly uid: string
   readonly email?: string
+  readonly verifiedGoogle?: boolean
 }
 
 /** Verifies a Firebase ID token, or rejects when it isn't valid. */
@@ -15,6 +16,8 @@ export interface AuthOptions {
   readonly mode: 'enabled' | 'disabled'
   /** The one email allowed in (the owner's), compared without case. Empty lets nobody in. */
   readonly allowedEmail: string
+  /** Only verified Google sign-ins may use a hosted game. */
+  readonly googleOnly?: boolean
   /** The Firebase project, where the runtime doesn't name it (Cloud Run does). */
   readonly projectId?: string
   /** Replaces the Firebase check, for tests. */

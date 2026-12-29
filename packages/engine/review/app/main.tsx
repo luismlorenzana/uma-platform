@@ -25,7 +25,7 @@ const words: Record<Game, GameWords> = {
 const two = new URLSearchParams(location.search).get('saves') === 'two'
 if (two) {
   const mine = (await new GameDatabase(game).saves.get('review'))?.save, real = window.fetch.bind(window)
-  let online: CloudSave = { revision: mine ? 1 : 0, device: 'tablet', save: mine ? { ...mine, id: 'another-game', device: 'tablet', player: { name: 'Wren', pronouns: 'they' }, savedAt: mine.savedAt - 7_200_000 } : null }
+  let online: CloudSave = { revision: mine ? 1 : 0, device: 'tablet', save: mine ? { ...mine, id: 'another-game', device: 'tablet', player: { name: 'Wren' }, savedAt: mine.savedAt - 7_200_000 } : null }
   window.fetch = async (url, init) => {
     if (url !== '/api/save') return real(url, init)
     if (init?.method === 'PUT') online = { ...(JSON.parse(String(init.body)) as CloudSave), revision: online.revision + 1 }

@@ -68,7 +68,13 @@ export function AuthProvider({ config, children }: { config: FirebaseConfig | nu
     error,
     signIn: () => signIn(config),
     signOut: () => signOut(config),
-    idToken: () => idToken(config),
+    idToken: async () => {
+      if (!enabled || !user) return null
+      const auth = await loadAuth(config)
+      if (auth.currentUser?.uid !== user.uid) return null
+      const token = await idToken(config)
+      return auth.currentUser?.uid === user.uid ? token : null
+    },
   }), [ready, enabled, user, error, config?.apiKey, config?.authDomain, config?.projectId])
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

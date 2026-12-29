@@ -18,9 +18,11 @@ async function folder(files: Record<string, string>) {
 describe('the story reader', () => {
   it('answers only the story’s own text files, never a private one (the same cases as model.test.mjs)', () => {
     for (const ok of ['README.md', 'reviews.json', 'books/farm/BOOK.json', 'books/quest/book/text/heroines/soul-00000000-0000-0000-0000-000000000001.json',
-      'books/cyberpunk/book/kit/ne-check.mjs', 'books/farm/book/packets/NB2/work/run.log', 'golden/farm/1-opening.road', 'golden/quest/9-days.lines', 'golden/README.md', 'reports/alignment.md'])
+      'books/cyberpunk/book/kit/ne-check.mjs', 'books/farm/book/packets/NB2/work/run.log', 'golden/farm/1-opening.road', 'golden/quest/9-days.lines', 'golden/README.md', 'reports/alignment.md', 'kit/check.mjs', 'packets/S406-01/README.md', 'CLAUDE.md', 'reports/status/index.html',
+    'kit/a/b/c/d/file.ts', 'packets/a/b/c/d/file.json', 'reports/a/b/c/d/page.html'])
       expect(isStoryFile(ok), ok).toBe(true)
-    for (const no of ['manifest.json', '.story-sync.json', 'notes.md', 'books/other/BOOK.json', 'books/farm/owner-private/a.md', 'books/farm/book/art-private/x.json',
+    for (const no of ['manifest.json', '.story-sync.json', 'notes.md', 'kit/a/b/c/d/e/file.ts', 'packets/a/b/c/d/e/file.md', 'kit/secret.html', 'reports/a/b/c/d/e/page.html',
+    'packets/.hidden/a.md', 'kit/a.private.b/file.ts', 'reports/index.private.html', 'reports/owner-only/test.html', 'books/other/BOOK.json', 'books/farm/owner-private/a.md', 'books/farm/book/art-private/x.json',
       'books/farm/a.private.json', 'books/farm/picture.png', 'books/farm/.hidden/a.md', 'books/farm/node_modules/x/index.mjs', 'golden/farm/../x.md', 'reports/a b.md',
       'books/farm/ranker-handoff/a.json', ['README.md']])
       expect(isStoryFile(no), String(no)).toBe(false)

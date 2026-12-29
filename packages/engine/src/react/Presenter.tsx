@@ -52,7 +52,12 @@ export function Presenter({ reading, at, title, heroine, words, mode, maySkip, o
   usePreload(useMemo(() => comingArt(reading, at), [reading, at]))
 
   // Sound follows the stage. A fight brings its own, and hands back when it's over.
-  const { stage } = beat
+  const stage = useMemo(() => {
+    // Explicit directions stay with one actor. A cut to an encounter uses that party's battle wardrobe.
+    const battle = beat.kind === 'battle'
+    if (!battle) return beat.stage
+    return { ...beat.stage, cast: beat.stage.cast.map(p => p.look ? p : { ...p, look: 'combat' as const }) }
+  }, [beat])
   useEffect(() => { if (!fighting) { sound.music(stage.music); sound.air(stage.air) } }, [sound, stage.music, stage.air, fighting])
   useEffect(() => () => { sound.music(undefined); sound.air(undefined) }, [sound])
   useEffect(() => { for (const s of beat.sounds ?? []) sound.play(s) }, [sound, beat])
@@ -94,6 +99,7 @@ export function Presenter({ reading, at, title, heroine, words, mode, maySkip, o
   const speaker = beat.kind === 'say' ? beat.who : before?.kind === 'say' ? before.who : undefined
   // A picture that isn't approved yet isn't shown, so everybody stays where they are.
   const full = stage.show && !running.art.resolve(stage.show).hold ? stage.show : undefined
+  const actor = stage.cast.find(p => p.id === speaker)
   const where = stage.place === 'here' ? words.place : place(stage.place)?.name
   return (
     <section className="ue-scene" aria-label={title} data-mode={mode} data-waiting={waiting || undefined} data-fighting={fighting || undefined} data-door={door || undefined}>
@@ -110,7 +116,9 @@ export function Presenter({ reading, at, title, heroine, words, mode, maySkip, o
       {asking && <Choices key={at} beat={beat} say={say} still={settings.still} onPick={(id) => { sound.play('ui/choose'); buzz('choose'); onAnswer(id) }} />}
       {!fighting && !door && (
         <div className="ue-box" data-kind={shown.kind} data-side={speaker ? sideOf(stage, speaker) : undefined} style={plate(person(speaker ?? '')?.colour)}>
-          {shown.who && <div className="ue-name">{shown.who}{shown.kind === 'thought' && <small> · thinking</small>}</div>}
+          {shown.who && <div className="ue-name">
+            {actor && !full && <Picture profile slot={{ kind: 'portrait', subject: actor.id, mood: actor.mood, ...(actor.look && { look: actor.look }) }} className="ue-chat-profile" />}
+            {shown.who}{shown.kind === 'thought' && <small> · thinking</small>}</div>}
           <p className="ue-line" aria-hidden><Typed line={shown.text} count={typing.count} /></p>
           <p className="ue-hear" aria-live="polite">{shown.who ? `${shown.who}: ` : ''}{words_}</p>
           {!waiting && <span className="ue-more" data-on={typing.done || undefined} aria-hidden />}

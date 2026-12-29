@@ -1,8 +1,8 @@
 // The books' accepted text. A book says what's released with its receipts, `kit/slices/<id>.json`: each names its files and their
 // hashes. Text no receipt names plays golden, however finished it looks.
 import { createHash } from 'node:crypto'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
+import { existsSync, realpathSync, readdirSync, readFileSync } from 'node:fs'
+import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import type { Chapter, Game, Piece, Scene } from '@luismlorenzana/uma-engine'
 import type { Registers } from '@uma-platform/stand-in-story/tools'
 import { readJson, type Homes } from './homes.ts'
@@ -10,22 +10,44 @@ import { farm } from './books/farm.ts'
 import { cyberpunk } from './books/cyberpunk.ts'
 
 export interface Released { id: string; path: string; text: string }
+export interface CheckedFile extends Released { physical: string; sha256: string }
+
+export const cleanAddress = (path: string) => !isAbsolute(path) && !path.includes('\\') &&
+  path.split('/').every(part => /^[a-zA-Z0-9][a-zA-Z0-9_.-]*$/.test(part) && !/private|owner-only|handoff/i.test(part))
+
+function verifiedPath(folder: string, path: string): string | undefined {
+  if (!cleanAddress(path)) return undefined
+  const book = realpathSync(folder)
+  const file = resolve(book, path)
+  const rel = relative(book, file)
+  if (rel.startsWith('..' + sep) || isAbsolute(rel) || !existsSync(file))
+    return undefined
+  if (realpathSync(file) !== file) throw Error('Redirected source')
+  return file
+}
+
 interface Receipt { status: string; pieces: { id: string; path: string; sha256: string }[] }
 
 /** Every accepted piece, as it was when it was accepted. One that's changed since isn't accepted any more. */
-export function releasedText(game: Game, homes: Homes): Released[] {
+export function releasedText(game: Game, homes: Homes): CheckedFile[] {
   const root = join(homes.story, 'books'), folder = join(root, game, 'book'), slices = join(folder, 'kit/slices')
   if (!existsSync(slices)) return []
-  const out = new Map<string, Released>()
+  if (realpathSync(slices) !== resolve(realpathSync(root), game, 'book', 'kit/slices')) throw Error('Redirected receipts')
+  const out = new Map<string, CheckedFile>()
   for (const file of readdirSync(slices).filter((name) => name.endsWith('.json')).sort()) {
-    const { status, pieces } = readJson<Receipt>(join(slices, file))
+    const receipt = verifiedPath(slices, file)
+    if (!receipt) throw Error('Invalid receipt address')
+    const { status, pieces } = readJson<Receipt>(receipt)
     if (status === 'accepted') for (const { id, path, sha256 } of pieces) {
       // A receipt's paths are the book's, or the books folder's.
-      const at = [resolve(folder, path), resolve(root, path)].find((full) => full.startsWith(root + sep) && existsSync(full))
+      const at = verifiedPath(folder, path) ?? (path.startsWith(game + '/book/') || path.startsWith('shared/') ? verifiedPath(root, path) : undefined)
       if (!at) throw new Error(`${game}: ${file} accepts ${id}, and its file isn't there`)
       const bytes = readFileSync(at)
       if (createHash('sha256').update(bytes).digest('hex') !== sha256) throw new Error(`${game}: ${id} has changed since ${file} accepted it`)
-      out.set(id, { id, path, text: bytes.toString('utf8') })
+      const physical = relative(realpathSync(root), at).split(sep).join('/')
+      const prior = out.get(id)
+      if (prior && (prior.physical !== physical || prior.sha256 !== sha256)) throw Error('Ambiguous accepted piece')
+      out.set(id, { id, path, physical, sha256, text: bytes.toString('utf8') })
     }
   }
   return [...out.values()]
