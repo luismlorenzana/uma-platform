@@ -8,8 +8,35 @@ type FrequencyStep =
   | { narrate: string }
   | { line: { speaker: string; text: string } }
   | { battle: string }
-  | { choice: string; options: { id: string; label: string; then: FrequencyStep[] }[] }
+  | { choice: string; prompt?: string; options: { id: string; label: string; then: FrequencyStep[] }[] }
   | { when: string; then: FrequencyStep[] }
+
+// The current edition carries commands, whereas older synthetic cases used engine-shaped steps.
+type Command =
+  | { op: 'narrate'; text: string }
+  | { op: 'speak'; speaker: string; text: string }
+  | { op: 'action'; command: string }
+  | { op: 'branch'; condition: string; then: FrequencyStep[] }
+  | { op: 'choice'; prompt: string; options: { id: string; label: string; then: FrequencyStep[] }[] }
+
+function adapt(list: readonly (FrequencyStep | Command)[], scene: string): FrequencyStep[] {
+  return list.map((step, index): FrequencyStep => {
+    if (!('op' in step)) return step
+    switch (step.op) {
+      case 'narrate': return { narrate: step.text }
+      case 'speak': return { line: { speaker: step.speaker, text: step.text } }
+      case 'action':
+        if (step.command === 'battle') return { battle: step.command }
+        throw Error('Unsupported book action')
+      case 'branch': return { when: step.condition, then: adapt(step.then, scene) }
+      case 'choice': return {
+        choice: `${scene.replaceAll('/', '-')}-prompt-${index + 1}`, prompt: step.prompt,
+        options: step.options.map(({ id, label, then }) => ({ id, label, then: adapt(then, scene) })),
+      }
+      default: throw Error('Unrecognized book command')
+    }
+  })
+}
 
 interface FrequencyScene {
   id: string
@@ -51,7 +78,10 @@ function pairRegister(context: BookContext) {
 export function cyberpunk(released: readonly Released[], context: BookContext): Piece[] {
   const pages = released.map((file) => {
     if (!/^(?:cyberpunk\/book\/)?stories\/frequency\/[^/]+\.json$/.test(file.path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
-    return { page: manuscript<FrequencyPage>(file), file }
+    const page = manuscript<FrequencyPage>(file)
+    if (!file.path.endsWith('/' + page.id + '.json')) throw Error('Frequency page does not match the accepted path')
+    for (const scene of page.scenes) scene.steps = adapt(scene.steps, scene.id)
+    return { page, file }
   })
   const pairKeys = pages.some(({ page }) => !page.owner) ? pairRegister(context) : new Map<string, number>()
   function key(raw: string, page?: FrequencyPage): string | undefined {
@@ -103,7 +133,7 @@ export function cyberpunk(released: readonly Released[], context: BookContext): 
           if (!asked) throw new Error(`${page.id}: no Frequency answer ${step.when}`)
           return { when: asked.scene === at ? asked.choice : `${asked.scene}#${asked.choice}`, is: step.when, then: emit(step.then, at, battle) }
         }
-        if ('choice' in step) return { choice: step.choice, options: step.options.map(({ id, label, then }) => ({ id, label, then: emit(then, at, battle) })) }
+        if ('choice' in step) return { choice: step.choice, ...(step.prompt && { prompt: step.prompt }), options: step.options.map(({ id, label, then }) => ({ id, label, then: emit(then, at, battle) })) }
         if ('battle' in step) return { battle }
         throw new Error(`${page.id}: unrecognized Frequency step`)
       })

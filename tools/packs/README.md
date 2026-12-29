@@ -69,7 +69,8 @@ between the outing, invitation, night and morning. It also reports performances 
 waits, activities, transformations, camp goods and unavailable expressions. See
 `books/farm/book/kit/SHARED-STANDARDS.md` and `books/farm/book/packets/F285-02/requirements.md`.
 
-Cyberpunk checks the edition of each path before opening its text. The reader counts
+Cyberpunk checks each address before opening its text. It checks the current page id against the filename,
+keeps each prompt and follows answer ids through later branches. Unreviewed date cuts and labels stay held. The reader counts
 unregistered speakers, player-attributed lines, scene locations with no piece, consent keys without a matching answer,
 the shore-leave gate, married scenes and ending prerequisites. See `books/cyberpunk/book/kit/roads.mjs`,
 `books/cyberpunk/book/stories/bibles/frequency.md` and `pages/bonds.md`.

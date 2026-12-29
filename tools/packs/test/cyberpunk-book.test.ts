@@ -126,3 +126,28 @@ it('uses the registered pair and home and resolves the game chapter prerequisite
   expect(find(authored, 'story/true-ending', 'chapter')?.data.after).toEqual(['story/ending'])
   expect(checkPieces(authored, standIn)).toEqual([])
 })
+
+it('reads wrapped commands, keeps the prompt, and binds a branch to the selected option', () => {
+  const page = {
+    id: 'invented-errand', title: 'Inlet', act: 0, owner: heroine, kind: 'errand', after: [], cast: [heroine],
+    scenes: [{ id: 'start', steps: [
+      { op: 'narrate', text: 'The path bends.' },
+      { op: 'speak', speaker: heroine, text: line.line.text },
+      { op: 'choice', prompt: 'Which side?', options: [
+        { id: 'left', label: 'Left', then: [line] }, { id: 'right', label: 'Right', then: [line] },
+      ] },
+      { op: 'branch', condition: 'right', then: [line] },
+      { op: 'action', command: 'battle' },
+    ] }],
+  }
+  const file = 'stories/frequency/invented-errand.json'
+  acceptInvented(homes, 'cyberpunk', { [file]: { schemaVersion: 1, header: { id: page.id }, body: page } })
+  const steps = find(read('cyberpunk', homes).authored, id('opening-1'), 'scene')!.data.steps
+  expect(steps).toEqual([
+    { narrate: 'The path bends.' }, said,
+    expect.objectContaining({ prompt: 'Which side?' }),
+    { when: 'start-prompt-3', is: 'right', then: [said] }, { battle: 'opening' },
+  ])
+  acceptInvented(homes, 'cyberpunk', { [file]: { schemaVersion: 2, header: { id: page.id }, body: page } })
+  expect(() => read('cyberpunk', homes)).toThrow('unsupported version')
+})
