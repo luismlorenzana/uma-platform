@@ -11,8 +11,10 @@ import { writePack } from '@luismlorenzana/uma-engine/node'
 import { check } from './check.ts'
 import { build, counts, festivalsOf, hasFair, read, RELEASED } from './compile.ts'
 import { coverage, firstRelease } from './coverage.ts'
+import { artKey } from '@luismlorenzana/uma-engine'
+import { closest, placeApproved } from './protected.ts'
 import { checkPackFiles, packOutput } from './output.ts'
-import { makePictures, readShelf } from './pictures.ts'
+import { makePictures, readShelf, slotOf } from './pictures.ts'
 import { bucket, CHANNELS, library, promote, release, releaseFolder, type Channel, type Outcome } from './release.ts'
 
 const [command, ...rest] = process.argv.slice(2).filter((arg) => arg !== '--')
@@ -24,10 +26,14 @@ async function withPictures(game: Game) {
   const sources = read(game), who = option('--pictures')
   if (!who) return sources
   if (who !== 'first' && who !== 'all') stop('--pictures takes first or all')
-  const shelf = await readShelf(game, library), ten = new Set(firstRelease(sources.registers).heroines)
-  const wanted = shelf.approved.filter(({ slot }) => who === 'all' || ten.has(slot.subject))
+  const shelf = await readShelf(game, library), opening = firstRelease(sources.registers), ten = new Set(opening.heroines)
+  const wanted = shelf.approved.filter(({ slot }) => who === 'all' || ten.has(slot.subject) || slot.subject === 'title')
   console.log(`  Making ${wanted.length} pictures from the library`)
-  return { ...sources, pictures: await makePictures(game, wanted, library) }
+  const pictures = await makePictures(game, wanted, library)
+  const { held } = coverage(game, opening, shelf)
+  const reused = await placeApproved(pictures, held, opening.heroines[0]!)
+  if (reused) console.log(`  Used approved portraits in ${reused} protected slots`)
+  return { ...sources, pictures }
 }
 async function checked(game: Game) {
   const sources = await withPictures(game), problems = await check(sources), { standIn, authored } = await build(sources), c = counts(sources)
@@ -92,7 +98,9 @@ if (command === 'build') {
       count(moods), 'expression sets,', moods.length, 'selected squares')
     console.log('  Slot                 Need   Approved   Stand-in   Held back')
     for (const { kind, need, approved: done, key } of rows) console.log(`  ${kind.padEnd(18)} ${String(need).padStart(6)} ${String(done).padStart(10)} ${String(need - done - key).padStart(10)} ${String(key).padStart(11)}`)
-    console.log(`  Held back: ${held.length} on a title, an opening, a promise, an ending or a wedding. Nothing is drawn there until it's approved.`)
+    const available = new Set(shelf.approved.map(item => artKey(item.slot)))
+    const heldBack = held.filter(key => !closest(slotOf(key), first.heroines[0]!, candidate => available.has(candidate)))
+    console.log(`  Protected placements: ${held.length - heldBack.length} reusing approved portraits, ${heldBack.length} held back.`)
     if (unnamed) console.log(`  ${unnamed} published pictures don't say which outfit they are, so none of them is used.`)
     if (rest.includes('--list')) for (const key of left) console.log(`    ${key}`)
   }
