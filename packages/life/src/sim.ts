@@ -91,8 +91,7 @@ export function simulate(game: Game, style: Style, seed: number, days = 120, cas
     if (!bond.tier) { visit('meet'); scene(target, 'met', ['tier/met']); note('met'); return true }
     const next = nextWith(now, game, target)
     if (next?.ready) {
-      const earns = game === 'farm' && next.step === 'friend-3' ? 'trusted'
-        : game === 'farm' && next.step === 'trusted' ? undefined : EARNS[next.step]
+      const earns = EARNS[next.step]
       const grants = next.step === 'ending' ? ['ending'] : earns ? [`tier/${earns}`] : []
       visit('road')
       scene(target, next.step, grants)

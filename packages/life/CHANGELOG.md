@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.3.0
+
+### Minor Changes
+
+- One road to Trusted in every game (canon `pages/bonds.md`, the tiers). Only her trust scene grants Trusted, and the Farm no longer grants it in her third friendship scene. No saved state changes: a Farm Heroine who is already Trusted stays Trusted, and her trust scene still plays and counts as her step. The engagement command's refusal before she asks now reads "She hasn't asked yet.", because she proposes in every game.
+
 ## 5.2.0
 
 ### Minor Changes

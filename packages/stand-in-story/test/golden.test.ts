@@ -134,6 +134,10 @@ describe.each(GAMES)('an invented %s', (game) => {
     }
     if (game === 'quest') for (const when of ['stopped', 'stepped-in', 'party-crown', 'collects', 'changes', 'opening', 'lost']) expect(await told(`teller/${when}/3`), when).toMatch(/^\{who\} /)
   })
+  it('grants Trusted in her trust scene and nowhere else, in every game (one road, canon pages/bonds.md)', () => {
+    const granting = roadFor(road).filter((piece) => JSON.stringify(piece.data).includes('"earn":"tier/trusted"')).map(({ id }) => id)
+    expect(granting).toEqual(['heroine/anyone/trusted'])
+  })
   it('carries what the battles and Life asked for', () => {
     const ids = new Set(roadFor(road).map(({ id }) => id.replace('heroine/anyone/', '')))
     for (const { id } of askedOf(game)) expect(ids).toContain(id)
