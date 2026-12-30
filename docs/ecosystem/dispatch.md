@@ -67,9 +67,9 @@
 1. **Find one:** take only packets in the roadmap's
    [current milestone](roadmap.md#milestones-where-every-session-stops); when it has none left for your repo, say so and
    stop. Every open code issue is in a GitHub milestone, so
-   `gh issue list -R luismlorenzana/<repo> --milestone "M3 · The battle half" --state open` lists the current one's
-   (M3 since 29 December). Inside the milestone, keep the roadmap's order, slice 2's packets first and then what M3
-   carries. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
+   `gh issue list -R luismlorenzana/<repo> --milestone "M4 · The story" --state open` lists the next one's. M3 stopped
+   and went live on 30 December, and M4 starts on the owner's word: until then only uma-platform's session takes its
+   packets. Inside the milestone, keep the roadmap's order. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
    leaves those out. No packet waits on the owner.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
