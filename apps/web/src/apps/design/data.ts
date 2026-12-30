@@ -47,6 +47,36 @@ export interface Shelf {
   readonly loops: { readonly games: Partial<Record<GameId, string>>; readonly rows: readonly { readonly aspect: string; readonly games: Partial<Record<GameId, string>> }[] }
   readonly shared: readonly { readonly name: string; readonly what: string }[]
 }
+/** One chart, as a game's `pnpm design:export` or Life's simulator gives it; `spec.url` links the page its numbers come from. */
+export interface Chart {
+  readonly id: string
+  readonly pillar: PillarId
+  readonly title: string
+  readonly kind: 'bar' | 'line'
+  readonly spec: { readonly path: string; readonly label: string; readonly url: string }
+  readonly x: { readonly label: string; readonly values: readonly (string | number)[] }
+  readonly y: { readonly label: string; readonly unit?: string }
+  readonly series: readonly { readonly id: string; readonly label: string; readonly values: readonly (number | null)[] }[]
+  readonly facet?: boolean
+  readonly note?: string
+  /** The game whose export it comes from; none for Life's charts, whose series are the games. */
+  readonly game?: GameId
+}
+export interface GameMechanics {
+  readonly id: GameId
+  readonly export: {
+    readonly builtAt: string | null
+    readonly from: { readonly branch: string | null } | null
+    readonly charts: readonly Chart[]
+    readonly stores: unknown
+  } | null
+  /** Whether Life plays the shared table for it (null: Life's simulator wasn't run). */
+  readonly lifeShared: boolean | null
+}
+export interface Mechanics {
+  readonly games: readonly GameMechanics[]
+  readonly life: { readonly days: number; readonly runs: number; readonly charts: readonly Chart[] } | null
+}
 export interface DesignBundle {
   readonly schema: 1
   readonly builtAt: string
@@ -55,6 +85,8 @@ export interface DesignBundle {
   readonly games: readonly Game[]
   readonly shared: readonly Packet[]
   readonly shelf: Shelf | null
+  /** Each game's mechanics as charts (#473); absent from a bundle built before them. */
+  readonly mechanics?: Mechanics | null
 }
 
 export const loadBundle = (): Promise<DesignBundle> => request<DesignBundle>('/api/design/bundle')
@@ -107,4 +139,13 @@ export function parseCellKey(key: string | null, bundle: DesignBundle): { game: 
   const [gameId, pillarId] = (key ?? '').split('.')
   const game = bundle.games.find((g) => g.id === gameId), pillar = bundle.pillars.find((p) => p.id === pillarId)
   return game && pillar ? { game, pillar: pillar.id } : null
+}
+
+/** A Life chart with only one game's series: how the bond half plays for that game alone. */
+export const onlyGame = (chart: Chart, game: GameId): Chart => ({ ...chart, series: chart.series.filter((s) => s.id === game) })
+/** Charts that more than one game exports under the same id: the ones to set side by side. */
+export function sharedIds(mechanics: Mechanics): string[] {
+  const count = new Map<string, number>()
+  for (const g of mechanics.games) for (const c of g.export?.charts ?? []) count.set(c.id, (count.get(c.id) ?? 0) + 1)
+  return [...count].filter(([, n]) => n > 1).map(([id]) => id).sort()
 }

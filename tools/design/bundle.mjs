@@ -264,6 +264,90 @@ export function readShelf(markdown, { path = 'docs/ecosystem/place.md', ref = 'm
   }
 }
 
+// ── The mechanics ────────────────────────────────────────────────────────────────────────────────────────────────
+// Each game's `pnpm design:export` writes its charts (the shape below), and Life's simulator (packages/life/scripts/
+// design-series.ts) plays each game's bond half on its own tuning. Every number on the mechanics page comes from one or the other.
+
+const CHART_KINDS = new Set(['bar', 'line'])
+const PILLAR_IDS = new Set(PILLARS.map((p) => p.id))
+
+/** One chart from a game's export, checked: a stable id, a pillar, a spec page, and one number (or null) for every x. */
+export function checkChart(chart, where) {
+  const fail = (why) => { throw new Error(`${where}: chart ${chart?.id ?? '(no id)'} ${why}`) }
+  if (!chart || typeof chart.id !== 'string' || !/^[a-z]+(\.[a-z0-9-]+)+$/.test(chart.id)) fail('needs an id like "fight.winrate"')
+  if (!PILLAR_IDS.has(chart.pillar)) fail(`has no pillar it belongs to (${PILLARS.map((p) => p.id).join(', ')})`)
+  if (!CHART_KINDS.has(chart.kind)) fail('is neither a bar nor a line chart')
+  if (typeof chart.title !== 'string' || !chart.title) fail('has no title')
+  if (typeof chart.spec?.path !== 'string' || !/^docs\/[\w./-]+\.md$/.test(chart.spec.path)) fail('names no spec page under docs/')
+  if (!Array.isArray(chart.x?.values) || !chart.x.values.length) fail('has no x values')
+  if (!Array.isArray(chart.series) || !chart.series.length) fail('has no series')
+  for (const series of chart.series) {
+    if (!Array.isArray(series.values) || series.values.length !== chart.x.values.length) fail(`series ${series.id} doesn't have one value for every x`)
+    if (series.values.some((v) => v !== null && !Number.isFinite(v))) fail(`series ${series.id} has a value that isn't a number`)
+  }
+  return chart
+}
+
+/** A game's export as the bundle keeps it: its charts checked, each spec page a link to the game's docs on GitHub. */
+export function readExport(exported, game, { ref = 'main', from = null } = {}) {
+  if (!exported) return null
+  if (exported.schema !== 1) throw new Error(`${game.repo}'s design export is schema ${exported.schema}; this builder reads 1`)
+  if (exported.game !== game.id) throw new Error(`${game.repo}'s design export says it's ${exported.game}'s`)
+  const ids = new Set()
+  const charts = (exported.charts ?? []).map((chart) => {
+    checkChart(chart, `${game.repo} design export`)
+    if (ids.has(chart.id)) throw new Error(`${game.repo} design export: chart ${chart.id} twice`)
+    ids.add(chart.id)
+    return { ...chart, game: game.id, spec: { ...chart.spec, url: blobUrl(game.repo, chart.spec.path, ref) } }
+  })
+  return { builtAt: exported.builtAt ?? null, from, charts, stores: exported.stores ?? null,
+    life: { tuning: exported.life?.tuning ?? null, spec: exported.life?.spec ? { ...exported.life.spec, url: blobUrl(game.repo, exported.life.spec.path, ref) } : null } }
+}
+
+const LIFE_SPEC = { path: 'docs/life/definition.md', url: blobUrl(PLATFORM_REPO, 'docs/life/definition.md') }
+const BAR_WORDS = {
+  talk: 'A talk', hand: 'A hand', eat: 'A meal', outing: 'An outing', introduce: 'An introduction', road: 'On the road', lands: 'A way that lands',
+  supper: 'Supper', out: 'A night out', festival: 'A festival', birthday: 'Her birthday', notTonight: 'Not tonight',
+}
+const STEP_WORDS = { 'friend-1': 'Friend', 'friend-2': 'Friend 2', 'friend-3': 'Friend 3', trusted: 'Trusted', courtship: 'Courtship', 'true-love': 'True Love' }
+const TIER_WORDS = { friend: 'Friend', trusted: 'Trusted', dating: 'Dating', 'true-love': 'True Love' }
+const STYLE_WORDS = { devoted: 'a devoted player', social: 'a social player', quiet: 'a quiet player' }
+
+/**
+ * Life's charts, the three games side by side (series by game): what time together fills, her road's pace, the day each tier
+ * comes for a devoted and a social player, and her five's bar before each big outing. From Life's simulator's series.
+ */
+export function lifeCharts(series) {
+  if (!series?.games) return []
+  const games = GAMES.filter((g) => series.games[g.id])
+  const of = (g) => series.games[g.id]
+  const bars = Object.keys(BAR_WORDS).filter((k) => games.some((g) => of(g).tuning?.bar?.[k] !== undefined))
+  const steps = Object.keys(STEP_WORDS)
+  const outings = Math.max(0, ...games.map((g) => of(g).bars?.length ?? 0))
+  const by = (pick) => games.map((g) => ({ id: g.id, label: g.title, values: pick(of(g)) }))
+  const chart = (id, title, kind, label, x, y, values, note) => ({ id, pillar: 'bonds', title, kind, spec: { ...LIFE_SPEC, label }, x, y, series: by(values), ...(note && { note }) })
+  return [
+    chart('life.fill', 'What time together fills her bar with', 'bar', 'The numbers in one place', { label: 'Time together', values: bars.map((k) => BAR_WORDS[k]) }, { label: 'Points' },
+      (s) => bars.map((k) => s.tuning?.bar?.[k] ?? null)),
+    chart('life.pace', 'Her road: time together before each step', 'bar', 'Her road', { label: 'Step', values: steps.map((k) => STEP_WORDS[k]) }, { label: 'Times together, or dates for True Love' },
+      (s) => steps.map((k) => { const p = s.tuning?.pace?.[k]; return p ? (p.together || p.dates || 0) : null })),
+    ...['devoted', 'social'].map((style) => chart(`life.tiers.${style}`, `The day each tier comes, for ${STYLE_WORDS[style]}`, 'bar', 'Her road',
+      { label: 'Tier', values: Object.values(TIER_WORDS) }, { label: 'Day' }, (s) => Object.keys(TIER_WORDS).map((t) => s.tiers?.[style]?.[t] ?? null),
+      `The median of ${series.runs} simulated players over ${series.days} days.`)),
+    chart('life.bars', 'Her five’s bar before each big outing', 'line', 'Four lights', { label: 'Outing (every third day)', values: Array.from({ length: outings }, (_, i) => i + 1) }, { label: 'Bar' },
+      (s) => Array.from({ length: outings }, (_, i) => s.bars?.[i] ?? null), `A devoted player, the median of ${series.runs} simulated players; each outing spends what that game's big outing costs.`),
+  ]
+}
+
+/** The mechanics page: each game's own charts from its export, and Life's charts across the three. */
+export function readMechanics({ exports = {}, lifeSeries = null, ref = 'main', from = {} } = {}) {
+  return {
+    games: GAMES.map((g) => ({ id: g.id, export: readExport(exports[g.id] ?? null, g, { ref, from: from[g.id] ?? null }),
+      lifeShared: lifeSeries?.games?.[g.id]?.shared ?? null })),
+    life: lifeSeries ? { days: lifeSeries.days, runs: lifeSeries.runs, charts: lifeCharts(lifeSeries) } : null,
+  }
+}
+
 // ── The bundle ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -271,8 +355,10 @@ export function readShelf(markdown, { path = 'docs/ecosystem/place.md', ref = 'm
  *   reviews: { [gameId]: markdown of its docs/pillars.md, or null when it has none }
  *   roadmap, place: this repo's docs/ecosystem/roadmap.md and place.md
  *   issues: { [repo]: the milestone's issues, as `gh issue list --json number,title,state,body,closedAt,url` gives them }
+ *   exports: { [gameId]: its `pnpm design:export` JSON, or null }; lifeSeries: Life's simulator's series; from: { [gameId]: where
+ *   each export was read (its folder's branch) }
  */
-export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {}, milestone, builtAt = new Date().toISOString(), ref = 'main' }) {
+export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {}, milestone, builtAt = new Date().toISOString(), ref = 'main', exports, lifeSeries, from }) {
   const games = GAMES.map((game) => {
     const review = reviews[game.id]
       ? readReview(reviews[game.id], { repo: game.repo, ref })
@@ -284,7 +370,8 @@ export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {
   })
   const shared = (issues[PLATFORM_REPO] ?? []).map((issue) => packet(issue, PLATFORM_REPO, {}, { byTitle: true })).sort((a, b) => a.number - b.number)
   const shelf = place ? readShelf(place, { ref }) : null
-  return { schema: SCHEMA, builtAt, milestone: milestone ?? null, pillars: PILLARS, games, shared, shelf }
+  const mechanics = exports || lifeSeries ? readMechanics({ exports, lifeSeries, ref, from }) : null
+  return { schema: SCHEMA, builtAt, milestone: milestone ?? null, pillars: PILLARS, games, shared, shelf, mechanics }
 }
 
 /** Packets done and in all, across the three games and the shared packages: the tile's numbers. */

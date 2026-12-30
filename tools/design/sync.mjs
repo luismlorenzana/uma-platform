@@ -3,7 +3,11 @@
 //   node tools/design/sync.mjs build [--to <folder>]   build the bundle into content/design (or <folder>), where the local API reads it
 //   node tools/design/sync.mjs push [--dry-run]        build it, then send it to the bucket and read it back
 //   node tools/design/sync.mjs status                  what the bucket holds now
-// Options: --milestone "<title>" (default: the current milestone, below), --ref <branch> (the games' docs, default main).
+// Options: --milestone "<title>" (default: the current milestone, below), --ref <branch> (the games' docs, default main),
+//   --workspace <folder> (where the game repos sit, default the folder beside this repo), --farm|--quest|--cyberpunk <folder>
+//   (one game's repo folder), --export (run each game's `pnpm design:export` first), --no-life (leave Life's simulator out).
+// The mechanics come from each game's own export, `.cache/design/design.json` in its repo folder, and from Life's simulator
+// (packages/life/scripts/design-series.ts), played on each game's tuning.
 //
 // It reads each game's docs from GitHub at --ref (never the checkouts beside this repo, which other sessions have on their
 // own branches), this repo's docs/ecosystem pages from this checkout, and the milestone's packets with `gh`. The bundle is
@@ -15,6 +19,8 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gcloudCommand, md5 } from '../sync/sync.mjs'
 import { buildBundle, GAMES, PLATFORM_REPO, tally } from './bundle.mjs'
+
+const EXPORT = join('.cache', 'design', 'design.json')
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '..', '..')
@@ -51,12 +57,46 @@ export function milestoneIssues(repo, milestone) {
   return JSON.parse(r.stdout)
 }
 
+/** Each game's own export, from its repo folder (run there first with `run`), and the branch that folder is on. */
+export function gameExports(folders, { run = false } = {}) {
+  const exports = {}, from = {}
+  for (const g of GAMES) {
+    const folder = folders[g.id]
+    if (!folder || !existsSync(join(folder, 'package.json'))) { console.log(`  ${g.title}: no repo folder at ${folder}; its mechanics wait.`); exports[g.id] = null; continue }
+    if (run) {
+      const r = spawnSync('pnpm', ['-s', 'design:export'], { cwd: folder, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 64 * 1024 * 1024 })
+      if (r.status !== 0) { console.error(r.stdout, r.stderr); console.error(`${g.title}'s design:export failed in ${folder}.`); process.exit(1) }
+    }
+    const file = join(folder, EXPORT)
+    const branch = spawnSync('git', ['branch', '--show-current'], { cwd: folder, encoding: 'utf8' }).stdout.trim() || null
+    exports[g.id] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
+    from[g.id] = { branch }
+    console.log(`  ${g.title}: ${exports[g.id] ? `export of ${exports[g.id].builtAt}, from ${branch ?? 'a detached checkout'}` : `no export at ${file} (pnpm design:export there)`}`)
+  }
+  return { exports, from }
+}
+
+/** Life's simulator, each game on the tuning its export says it plays (null: the shared table). */
+export function lifeSeries(exports, { days = 120, runs = 8 } = {}) {
+  const work = join(repoRoot, 'content', 'design-work')
+  mkdirSync(work, { recursive: true })
+  const tunings = join(work, 'tunings.json'), out = join(work, 'series.json')
+  writeFileSync(tunings, JSON.stringify(Object.fromEntries(GAMES.map((g) => [g.id, exports[g.id]?.life?.tuning ?? null]))))
+  const r = spawnSync('pnpm', ['--filter', '@luismlorenzana/uma-life', 'exec', 'tsx', 'scripts/design-series.ts', tunings, out, String(days), String(runs)],
+    { cwd: repoRoot, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 64 * 1024 * 1024 })
+  if (r.status !== 0) { console.error(r.stdout, r.stderr); console.error("Life's simulator failed. Is this repo installed (pnpm install)?"); process.exit(1) }
+  return JSON.parse(readFileSync(out, 'utf8'))
+}
+
 /** Reads everything the bundle draws on, and builds it. */
-export function gather({ milestone = MILESTONE, ref = 'main' } = {}) {
+export function gather({ milestone = MILESTONE, ref = 'main', folders = {}, run = false, life = true } = {}) {
   const reviews = Object.fromEntries(GAMES.map((g) => [g.id, githubFile(g.repo, 'docs/pillars.md', ref)]))
   const read = (path) => readFileSync(join(repoRoot, path), 'utf8')
   const issues = Object.fromEntries([...GAMES.map((g) => g.repo), PLATFORM_REPO].map((repo) => [repo, milestoneIssues(repo, milestone)]))
-  return buildBundle({ reviews, roadmap: read('docs/ecosystem/roadmap.md'), place: read('docs/ecosystem/place.md'), issues, milestone, ref })
+  console.log('The mechanics:')
+  const { exports, from } = gameExports(folders, { run })
+  const series = life ? lifeSeries(exports) : null
+  return buildBundle({ reviews, roadmap: read('docs/ecosystem/roadmap.md'), place: read('docs/ecosystem/place.md'), issues, milestone, ref, exports, lifeSeries: series, from })
 }
 
 /** Writes the bundle into a folder as the bucket keeps it. */
@@ -72,12 +112,14 @@ function describe(bundle) {
   console.log(`${bundle.milestone}: ${done} of ${total} packets done.`)
   for (const g of bundle.games) console.log(`  ${g.title}: ${g.review ? g.review.url : 'no review yet'}; ${g.packets.length} packets`)
   if (bundle.shelf) console.log(`  The shelf: ${bundle.shelf.patterns.length} patterns, ${bundle.shelf.pitfalls.length} pitfalls, ${bundle.shelf.rules.length} rules`)
+  for (const g of bundle.mechanics?.games ?? []) console.log(`  ${g.id}'s mechanics: ${g.export ? `${g.export.charts.length} charts` : 'not exported'}`)
+  if (bundle.mechanics?.life) console.log(`  Life: ${bundle.mechanics.life.charts.length} charts, ${bundle.mechanics.life.runs} players a kind over ${bundle.mechanics.life.days} days`)
 }
 
 function main(argv) {
   const arg = (key) => { const i = argv.indexOf(key); return i >= 0 ? argv[i + 1] : undefined }
   const what = argv[0]
-  const usage = 'Usage: node tools/design/sync.mjs <build|push|status> [--to <folder>] [--dry-run] [--milestone "<title>"] [--ref <branch>]'
+  const usage = 'Usage: node tools/design/sync.mjs <build|push|status> [--to <folder>] [--dry-run] [--milestone "<title>"] [--ref <branch>] [--workspace <folder>] [--farm|--quest|--cyberpunk <folder>] [--export] [--no-life]'
   if (!['build', 'push', 'status'].includes(what)) { console.error(usage); process.exit(2) }
 
   if (what === 'status') {
@@ -89,7 +131,9 @@ function main(argv) {
     return
   }
 
-  const bundle = gather({ milestone: arg('--milestone') ?? MILESTONE, ref: arg('--ref') ?? 'main' })
+  const workspace = resolve(arg('--workspace') ?? join(repoRoot, '..'))
+  const folders = Object.fromEntries(GAMES.map((g) => [g.id, resolve(arg(`--${g.id}`) ?? join(workspace, g.repo.split('/')[1]))]))
+  const bundle = gather({ milestone: arg('--milestone') ?? MILESTONE, ref: arg('--ref') ?? 'main', folders, run: argv.includes('--export'), life: !argv.includes('--no-life') })
   describe(bundle)
   const folder = resolve(arg('--to') ?? join(repoRoot, 'content', 'design'))
   const file = writeBundle(bundle, folder)
