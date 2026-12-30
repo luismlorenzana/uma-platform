@@ -1,7 +1,7 @@
 // Small pieces the design pages share: a bar of done out of all, the lens's legend, a packet's line and a game's mark.
 import type { CSSProperties } from 'react'
 import { GAME_COLOURS, RAMP, SERIES } from './colour'
-import { LENS_STEPS, LENS_WORDS, type GameId, type Lens, type Packet } from './data'
+import { LENS_STEPS, LENS_WORDS, type GameId, type Lens, type Origin, type Packet } from './data'
 
 /** The chart colours for the mode in effect, as CSS variables the pages read: --design-step-0…3, --design-farm…, --design-series-0…4. */
 export function designVars(mode: 'light' | 'dark'): CSSProperties {
@@ -59,5 +59,16 @@ export function PacketLine({ packet }: { packet: Packet }) {
         <span className="text-xs font-semibold text-ink-soft">{done ? 'done' : 'open'}</span>
       </span>
     </li>
+  )
+}
+
+/** Where a game's export or playthrough came from, as words after its noun: ` from main at #412 (abc1234)`, linked to the merge. */
+export function OriginText({ from }: { from: Origin | null | undefined }) {
+  if (!from?.branch) return <> from a checkout it didn’t record</>
+  const short = from.commit?.slice(0, 7)
+  return (
+    <> from {from.branch}{from.merge
+      ? <> at <a href={from.merge.url} target="_blank" rel="noreferrer" title={from.merge.title} className="underline decoration-hairline-strong underline-offset-2 hover:decoration-accent">#{from.merge.number}</a>{short && <> (<code>{short}</code>)</>}</>
+      : short ? <> at <code>{short}</code></> : null}</>
   )
 }

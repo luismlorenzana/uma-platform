@@ -339,12 +339,36 @@ export function lifeCharts(series) {
   ]
 }
 
-/** The mechanics page: each game's own charts from its export, and Life's charts across the three. */
-export function readMechanics({ exports = {}, lifeSeries = null, ref = 'main', from = {} } = {}) {
+// ── Keeping what the page had ────────────────────────────────────────────────────────────────────────────────────
+// A refresh never loses what the live page shows. A game's export or screens that this run doesn't have, or has only older,
+// are kept from the bundle already in the bucket (`previous`), with the commit they came from; Life's charts likewise.
+
+const stamp = (at) => (at ? Date.parse(at) : -Infinity)
+/** Whether the earlier page's copy wins: it's there, and the fresh one is missing or older (by `at`). */
+export const keeps = (fresh, old, at) => !!old && (!fresh || stamp(at(old)) > stamp(at(fresh)))
+
+/**
+ * Each game's export that Life's simulator should play: the fresh one, or the earlier page's where it keeps that (both carry
+ * `life.tuning`). The same choice readMechanics makes, so Life plays the tuning the page shows.
+ */
+export function exportsToPlay(exports = {}, previous = null) {
+  return Object.fromEntries(GAMES.map((g) => {
+    const old = previous?.mechanics?.games?.find((x) => x.id === g.id)?.export ?? null, fresh = exports[g.id] ?? null
+    return [g.id, keeps(fresh, old, (e) => e.builtAt) ? old : fresh]
+  }))
+}
+
+/** The mechanics page: each game's own charts from its export, and Life's charts across the three; what's missing is kept. */
+export function readMechanics({ exports = {}, lifeSeries = null, ref = 'main', from = {}, previous = null } = {}) {
   return {
-    games: GAMES.map((g) => ({ id: g.id, export: readExport(exports[g.id] ?? null, g, { ref, from: from[g.id] ?? null }),
-      lifeShared: lifeSeries?.games?.[g.id]?.shared ?? null })),
-    life: lifeSeries ? { days: lifeSeries.days, runs: lifeSeries.runs, charts: lifeCharts(lifeSeries) } : null,
+    games: GAMES.map((g) => {
+      const fresh = readExport(exports[g.id] ?? null, g, { ref, from: from[g.id] ?? null })
+      const old = previous?.games?.find((x) => x.id === g.id) ?? null
+      const kept = keeps(fresh, old?.export, (e) => e.builtAt)
+      return { id: g.id, export: kept ? { ...old.export, carried: true } : fresh,
+        lifeShared: lifeSeries ? lifeSeries.games?.[g.id]?.shared ?? null : old?.lifeShared ?? null }
+    }),
+    life: lifeSeries ? { days: lifeSeries.days, runs: lifeSeries.runs, charts: lifeCharts(lifeSeries) } : previous?.life ? { ...previous.life, carried: true } : null,
   }
 }
 
@@ -359,15 +383,18 @@ export const SCREEN_FILE = /^[a-z0-9-]+\.[0-9a-f]{16}\.webp$/
 
 /**
  * The screens page: the atlas's routes with their definitions, and each game's pictures by route.
- *   atlas: docs/atlas/routes.json; runs: { [gameId]: { run: run.json, files: { [routeId]: '<route>.<16 hex>.webp' } } | null }
+ *   atlas: docs/atlas/routes.json; runs: { [gameId]: { run: run.json, files: { [routeId]: '<route>.<16 hex>.webp' }, from } | null }
+ *   previous: the screens of the page already in the bucket, whose pictures stay there: a game this run didn't record, or
+ *   recorded earlier than that page did, keeps the page's.
  */
-export function readScreens({ atlas, runs = {} }) {
+export function readScreens({ atlas, runs = {}, previous = null }) {
   if (!atlas?.routes) return null
   const routes = atlas.routes.map((r) => ({ id: r.id, area: r.area, name: r.name, should: r.should, pillar: r.id === 'siege' ? 'bigger' : AREA_PILLAR[r.area] ?? null }))
   const ids = new Set(routes.map((r) => r.id))
   const games = GAMES.map((g) => {
-    const got = runs[g.id]
-    if (!got?.run) return { id: g.id, at: null, routes: {} }
+    const got = runs[g.id], old = previous?.games?.find((x) => x.id === g.id && x.at) ?? null
+    if (keeps(got?.run ? got.run : null, old, (r) => r.at)) return { ...old, carried: true }
+    if (!got?.run) return { id: g.id, at: null, from: null, routes: {} }
     const played = Object.fromEntries((got.run.routes ?? []).map((r) => [r.id, r]))
     const byRoute = {}, files = Object.entries(got.files ?? {}).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
     for (const [name, file] of files) if (!SCREEN_FILE.test(file)) throw new Error(`${g.title}'s screen ${name} isn't a hash-named picture: ${file}`)
@@ -378,9 +405,28 @@ export function readScreens({ atlas, runs = {} }) {
       const extras = files.filter(([name]) => name.startsWith(`${route}-`)).map(([name, f]) => ({ file: f, label: name.slice(route.length + 1).replace(/-/g, ' ') }))
       byRoute[route] = { file, minute: typeof p.minute === 'number' ? p.minute : null, did: p.did === true, kept: p.kept ?? null, extras }
     }
-    return { id: g.id, at: got.run.at ?? null, routes: byRoute }
+    return { id: g.id, at: got.run.at ?? null, from: got.from ?? null, routes: byRoute }
   })
   return { areas: atlas.areas ?? {}, routes, games }
+}
+
+// ── Where each part came from ────────────────────────────────────────────────────────────────────────────────────
+// A game's merged pull requests (`gh pr list --state merged --base main --json number,title,url,mergedAt,mergeCommit`) say
+// its latest merge, and which one a checkout's commit is: the page names both, so a stale page reads as stale.
+
+/** A merged pull request as the bundle keeps it. */
+const mergeOf = (pr) => ({ number: pr.number, title: pr.title, url: pr.url, mergedAt: pr.mergedAt, commit: pr.mergeCommit?.oid ?? null })
+
+/** A game's latest merge into main, from its merged pull requests; null when there's none. */
+export function latestMerge(prs = []) {
+  const merged = prs.filter((pr) => pr.mergedAt).sort((a, b) => stamp(b.mergedAt) - stamp(a.mergedAt))
+  return merged.length ? mergeOf(merged[0]) : null
+}
+
+/** Where a game's export or playthrough came from: main at a commit, and the merge that made that commit, when it's one. */
+export function origin(commit, prs = [], branch = 'main') {
+  const pr = commit ? prs.find((p) => p.mergeCommit?.oid === commit) : null
+  return { branch, commit: commit ?? null, merge: pr ? mergeOf(pr) : null }
 }
 
 // ── The bundle ───────────────────────────────────────────────────────────────────────────────────────────────────
@@ -391,10 +437,14 @@ export function readScreens({ atlas, runs = {} }) {
  *   roadmap, place: this repo's docs/ecosystem/roadmap.md and place.md
  *   issues: { [repo]: the milestone's issues, as `gh issue list --json number,title,state,body,closedAt,url` gives them }
  *   exports: { [gameId]: its `pnpm design:export` JSON, or null }; lifeSeries: Life's simulator's series; from: { [gameId]: where
- *   each export was read (its folder's branch) }
- *   atlas: docs/atlas/routes.json; runs: each game's recorded playthrough and its pictures' hash names (readScreens)
+ *   each export came from (origin) }
+ *   atlas: docs/atlas/routes.json; runs: each game's recorded playthrough, its pictures' hash names and origin (readScreens)
+ *   merges: { [gameId]: its merged pull requests } (latestMerge); previous: the bundle already in the bucket, whose mechanics
+ *   and screens are kept where this build has none newer, so a refresh never drops what the page had
  */
-export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {}, milestone, builtAt = new Date().toISOString(), ref = 'main', exports, lifeSeries, from, atlas, runs }) {
+export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {}, milestone, builtAt = new Date().toISOString(), ref = 'main', exports, lifeSeries, from, atlas, runs,
+  merges = {}, previous = null }) {
+  const before = previous?.schema === SCHEMA ? previous : null
   const games = GAMES.map((game) => {
     const review = reviews[game.id]
       ? readReview(reviews[game.id], { repo: game.repo, ref })
@@ -402,12 +452,12 @@ export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {
     const cellsByPillar = Object.fromEntries(PILLARS.map((p) => [p.id, review?.cells[p.id] ?? emptyCell()]))
     const packets = (issues[game.repo] ?? []).map((issue) => packet(issue, game.repo, review?.placed)).sort((a, b) => a.number - b.number)
     for (const p of packets) for (const pillar of p.pillars) cellsByPillar[pillar].packets.push(p.number)
-    return { id: game.id, title: game.title, repo: game.repo, review: review?.source ?? null, cells: cellsByPillar, packets }
+    return { id: game.id, title: game.title, repo: game.repo, review: review?.source ?? null, cells: cellsByPillar, packets, main: latestMerge(merges[game.id] ?? []) }
   })
   const shared = (issues[PLATFORM_REPO] ?? []).map((issue) => packet(issue, PLATFORM_REPO, {}, { byTitle: true })).sort((a, b) => a.number - b.number)
   const shelf = place ? readShelf(place, { ref }) : null
-  const mechanics = exports || lifeSeries ? readMechanics({ exports, lifeSeries, ref, from }) : null
-  const screens = atlas ? readScreens({ atlas, runs }) : null
+  const mechanics = exports || lifeSeries || before?.mechanics ? readMechanics({ exports, lifeSeries, ref, from, previous: before?.mechanics }) : null
+  const screens = atlas ? readScreens({ atlas, runs, previous: before?.screens }) : null
   return { schema: SCHEMA, builtAt, milestone: milestone ?? null, pillars: PILLARS, games, shared, shelf, mechanics, screens }
 }
 

@@ -252,6 +252,12 @@ and on the signed-in page only, never in git.
   more the run kept of that route (each turn of a fight, how it ended). The pictures show Uma art, so they're served to the
   signed-in owner only (`GET /api/design/screens/<game>/<route>.<hash>.webp`, fetched with the owner's token and kept on the
   device), and live in the bucket's `design/<game>/screens/`, never in git.
+- **How old it is** (on every page, above the view): when the page was built, and for each game its latest merge into main,
+  how many merged after the page was built, and which merge (and commit) its charts and its screens came from, with how many
+  merges each is behind. A page built before a game's latest work reads **Out of date** with a mark and words, never colour
+  alone. The latest merges come straight from GitHub's public API in the owner's browser (the games' repos are public; up
+  to the last 30 pull requests each), so the strip is true even when nobody has refreshed the page; when GitHub can't be
+  read, it shows the latest merge the bundle saw when it was built.
 - **The shelf** (`/design/shelf`): [the place research](../ecosystem/place.md) as cards: its short answer, each game's
   loop side by side (stores, upkeep, gathering, and what they give bonds, the fight and the bigger mode), the patterns
   by kind, the pitfalls, the ten rules and what the shared packages give. Every other game is only its name and a link
@@ -266,10 +272,24 @@ and on the signed-in page only, never in git.
 **The bundle** is one file, `gs://uma-platform-content/design/bundle.json`, built on this machine and pushed:
 
 ```sh
+node tools/design/sync.mjs push --export --screens   # the refresh: each game's main, exported and played, then sent
 node tools/design/sync.mjs build    # build it into content/design, where the local API reads it (DESIGN_DIR)
 node tools/design/sync.mjs push     # build it, send it to the bucket and read its checksum back
 node tools/design/sync.mjs status   # what the bucket holds now
 ```
+
+- **Each game's main, never a session's checkout:** `--export` and `--screens` make a clean worktree of each game at
+  `origin/main`, `.claude/worktrees/design-main` inside its repo folder (which git ignores there), or fetch and reset the one
+  already there, install it, and run the export and the playthrough in it. The game's own checkout, which another session
+  has on its own branch, is never touched. Each part records the commit it came from (`.cache/design/from.json` in the
+  worktree), and the bundle names it and the merge that made it beside each game's latest merge (`gh pr list --state
+  merged`). The repo folders are found beside this repo's main checkout, even from one of its worktrees (`--workspace`, or
+  `--farm`/`--quest`/`--cyberpunk <folder>`).
+- **A refresh never loses what the page has:** every build reads the bundle in the bucket first (a push stops if it can't;
+  a build falls back on its folder's own copy), and keeps any game's export, any game's screens and Life's charts that this
+  run has none newer of, by their dates, with the commit they came from. A plain `push` from any checkout, with no game
+  worktree at all, rebuilds the reviews, the packets and the shelf and keeps every chart and screen; kept pictures are in the
+  bucket already, so only new ones are sent. `tools/design/bundle.test.mjs` shows it.
 
 - **What it reads:** each game's `docs/pillars.md` from GitHub at `main` (never the checkouts beside this repo, which other
   sessions have on their own branches), or for a game whose review is in the roadmap, the roadmap's "What <Game>'s review
@@ -277,15 +297,15 @@ node tools/design/sync.mjs status   # what the bucket holds now
   repos, read with `gh` (`--milestone` picks another, `--ref` another branch of the games' docs).
 - **Where each packet goes:** under the pillars its own `**Pillar:**` line names, else where the game's review files it.
 - **Each game's numbers:** `pnpm design:export` in the game writes `.cache/design/design.json` (ignored by git), and the sync
-  reads it from the game's repo folder (`--workspace`, or `--farm`/`--quest`/`--cyberpunk <folder>`; `--export` runs the
-  export there first). The export is schema 1: `{ schema, game, builtAt, charts, life: { tuning, spec }, stores }`, each chart
+  reads it from the game's clean worktree (`--export` runs the export there first). The export is schema 1: `{ schema, game, builtAt, charts, life: { tuning, spec }, stores }`, each chart
   `{ id, pillar, title, kind: bar | line, spec: { path, label }, x: { label, values }, y: { label, unit? }, series: [{ id, label,
   values }], facet?, note? }`, with one number or null for every x. The builder refuses a chart without a stable id, a pillar,
   a spec page under `docs/` or its numbers in shape. Charts more than one game exports under one id (`fight.winrate`,
   `fight.costs`, `bonds.spend`) are set side by side. Numbers and the rules' words only: no story text and no names.
 - **The screens:** each game's own phone playthrough (`apps/web/scripts/check-play.mjs`, the one its CI runs, from the title
   with a new save) keeps `run.json` and a picture of every route it reaches with `--record`; `--screens` runs it in each game's
-  folder into `.cache/design/screens` (ignored there), and every sync reads what's there. The sync names each picture by its
+  clean worktree into a fresh `.cache/design/screens` (ignored there), and every sync reads what's there. A run that keeps
+  its record and then fails a later check (the Farm's week) still gives the screens it reached. The sync names each picture by its
   route and the first 16 hex of its SHA-256 in this repo's ignored `content/design/<game>/screens/`, and a push sends them to
   `design/<game>/screens/` (never deleting) before the bundle, which says by route which picture, when the run was, and what
   it did. The definitions are `docs/atlas/routes.json`'s.
@@ -298,9 +318,10 @@ node tools/design/sync.mjs status   # what the bucket holds now
 - **The API:** `GET /api/design/bundle` (the bundle, schema 1; `mechanics` and `screens` are added beside the pillars and the
   shelf), `GET /api/design/screens/<game>/<file>` (a hash-named picture, refused unless it is one) and `GET /api/design/summary` (the tile: packets done of all,
   and the build date). No new cloud resource: the bucket, Hosting and the API are the app's own.
-- **Refresh it** after a review lands, packets close or a game's numbers or screens change: `push` again (`--export --screens`
-  runs the games' exports and playthroughs first, about ten minutes for the three). The page shows when the bundle was built,
-  each game's export when and from which branch, and each game's run when.
+- **Refresh it** with `push --export --screens` from this repo's `main` after each game's review round lands (the coordinating
+  session runs it), after packets close, and after a game's numbers or screens change: about ten minutes for the three
+  (longer the first time, while each worktree installs). The page then shows when it was built, each game's export and run
+  with the merge it came from, and how far each is behind that game's main now.
 
 ## Storage Report
 
