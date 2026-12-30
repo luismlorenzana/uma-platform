@@ -84,6 +84,10 @@ const AROUND: Readonly<Record<Game, WorldBeat[]>> = {
       ...Object.entries(TALKER_TAKES).map(([how, what]): Row => [`road/talker/${how}`, 2, `How the talker takes it: ${what}`])], [4, 24]),
     ...MANNERS.flatMap((manner) => world([[`road/idea/${manner}`, 2, `The five vote on the road’s bad idea: one of them who’s ${manner}`],
       [`road/fire/${manner}`, 2, `Round the campfire before the town: one of them who’s ${manner}`, [3, 20]], [`road/arrive/${manner}`, 3, `As the five come into a place on the road: one of them who’s ${manner}`]], [2, 18])),
+    // The castle (uma-quest#149, #151 and #152): its two bosses, and a crowned castle's defence and home, each told in one line.
+    ...world([['road/castle/drawbridge', 3, 'At the castle’s gate, while somebody holds the drawbridge', [4, 24]], ['road/castle/throne', 3, 'Coming into the throne room, before the five’s Lieutenant'],
+      ['road/castle/defended', 3, 'A crowned castle, the next time the five are there: the power’s come back for it'], ['road/castle/lost', 3, 'The wall lost and the gate let go, before the short fight to win it back', [4, 24]],
+      ['road/castle/home', 3, 'The crowned castle’s home, at its inn']], [6, 30]),
     ...world([['teller/break', 3, 'The storyteller: a guard goes'], ['teller/weakness', 3, 'The storyteller: a weakness found'], ['teller/miss', 3, 'The storyteller: a miss'], ['teller/kneel', 3, 'The storyteller: one of yours sits down'], ['teller/focus', 3, 'The storyteller: everything in one blow'], ['teller/road', 3, 'The storyteller, between two fights'], ['hint', 4, 'What the storyteller lets slip, after a loss']], [4, 24]),
     ...world(MOMENTS.map((when) => [`teller/${when}`, 3, `The storyteller: ${when}. {who} did it, and {whom} had it done to them`] as Row), [3, 24]),
   ],
