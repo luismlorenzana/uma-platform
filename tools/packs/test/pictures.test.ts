@@ -96,6 +96,18 @@ describe('in a release', () => {
     await promote('farm', dev.store, prod.store, (await live(dev.store)).standIn!.release)
     expect([...prod.files.keys()].filter((path) => path.endsWith('.webp'))).toHaveLength(10)
   })
+  it('already in production aren’t read from dev again when the next stand-in goes', async () => {
+    const dev = shelf(), prod = shelf(), sources = read('farm', homes)
+    await release(await withPictures(), dev.store)
+    await promote('farm', dev.store, prod.store, (await live(dev.store)).standIn!.release)
+    sources.standIn.push({ id: 'place/new', kind: 'place', source: 'stand-in', data: { name: 'Somewhere new' } })
+    await release(sources, dev.store)
+    const asked: string[] = [], counted: Store = { ...dev.store, read: async (path) => { asked.push(path); return dev.store.read(path) } }
+    const done = await promote('farm', counted, prod.store, (await live(dev.store)).standIn!.release)
+    expect(done.map(({ source, done: how }) => `${source} ${how}`)).toEqual(['stand-in released', 'authored already there'])
+    expect(asked.filter((path) => path.endsWith('.webp'))).toEqual([])
+    expect((await live(prod.store))).toEqual(await live(dev.store))
+  })
   it('don’t go live when one is lost on the way', async () => {
     const { store, files } = shelf()
     await expect(release(await withPictures(), { ...store, add: async (more) => { const [lost] = [...more.keys()].filter((path) => path.endsWith('.webp')); await store.add(new Map([...more].filter(([path]) => path !== lost))) } })).rejects.toThrow("didn't arrive")
