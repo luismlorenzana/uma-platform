@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.9.0
+
+### Minor Changes
+
+- f2703df: A game can keep someone somewhere: `life/home` puts a married woman at home on her side of the day, at a spot of the game's map, and her work moves round it; `life/stayed` puts one of tonight's supper table at a spot the next morning (luismlorenzana/uma-platform#477).
+
 ## 5.8.0
 
 ### Minor Changes
