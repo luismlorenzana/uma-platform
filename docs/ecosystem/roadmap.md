@@ -297,6 +297,11 @@ makes each one deep, so it plays as that game's own and never as the other two's
   export, and the games' own screens beside their definitions. Screens show Uma art, so they stay in the private bucket.
 - **Each game starts with its own review:** each pillar against its docs and its code, the missing mechanics written into
   its docs, then its packets filed in M4, in order. Cyberpunk's was done on 30 December, so its packets are filed.
+- **Reviews come in rounds** (30 December, after the owner found Uma Design thin in places): when a round's packets
+  close, the game reviews again against main as built, rewrites its `docs/pillars.md` (each pillar's depth word, what
+  plays, the ranked gaps), files the next packets, each with its own `**Pillar:**` line, and grows its design export
+  until every pillar has charts. Uma Design is rebuilt from the three games' main after each round lands, so the page
+  never shows an old snapshot. A game reaches M4's stop when a round finds every pillar deep, built and its own.
 - **The place you run gets upkeep and gathering in every game** (the owner, 30 December): Quest's kingdom on food rations
   and materials for gear and weapons, the Farm's city on energy, fuel and the like, and Cyberpunk's ship on its
   maintenance; then what feeds them, gathered each game's own way: planetary gathering for Cyberpunk, farming and mining
@@ -311,6 +316,7 @@ makes each one deep, so it plays as that game's own and never as the other two's
 | 3 | Uma Design, the owner's visual page for these definitions: [#472](https://github.com/luismlorenzana/uma-platform/issues/472) the pillars side by side · [#473](https://github.com/luismlorenzana/uma-platform/issues/473) the mechanics as charts · [#474](https://github.com/luismlorenzana/uma-platform/issues/474) the games' screens | [Farm #385](https://github.com/luismlorenzana/uma-farm/issues/385): its numbers for Uma Design | [Quest #185](https://github.com/luismlorenzana/uma-quest/issues/185): its numbers for Uma Design | [#322](https://github.com/luismlorenzana/uma-cyberpunk/issues/322): stakes inside an Operation · [#323](https://github.com/luismlorenzana/uma-cyberpunk/issues/323): the last boards play · [#324](https://github.com/luismlorenzana/uma-cyberpunk/issues/324): story boards with twists |
 | 4 | | | | [#325](https://github.com/luismlorenzana/uma-cyberpunk/issues/325): its own Morale economy · [#326](https://github.com/luismlorenzana/uma-cyberpunk/issues/326): the bridge and the bonds · [#327](https://github.com/luismlorenzana/uma-cyberpunk/issues/327): ship combat that changes |
 | 5 | | | | [#328](https://github.com/luismlorenzana/uma-cyberpunk/issues/328): one ship-room model · [#329](https://github.com/luismlorenzana/uma-cyberpunk/issues/329): the ship's upkeep and economy · [#330](https://github.com/luismlorenzana/uma-cyberpunk/issues/330): watches and ports drive crew life · [#331](https://github.com/luismlorenzana/uma-cyberpunk/issues/331): the Crew Book, the people aboard, the cutters · [#332](https://github.com/luismlorenzana/uma-cyberpunk/issues/332): planetary gathering · [#337](https://github.com/luismlorenzana/uma-cyberpunk/issues/337): its numbers for Uma Design |
+| 6: round 2 | [#481](https://github.com/luismlorenzana/uma-platform/issues/481): Uma Design refreshes from each game's main | [Farm #401](https://github.com/luismlorenzana/uma-farm/issues/401): its four pillars, reviewed again | [Quest #196](https://github.com/luismlorenzana/uma-quest/issues/196): its four pillars, reviewed again | [Cyberpunk #352](https://github.com/luismlorenzana/uma-cyberpunk/issues/352): its four pillars, reviewed again, in its own `docs/pillars.md` |
 
 **What Cyberpunk's review found** (30 December), each pillar against its docs and its code:
 
