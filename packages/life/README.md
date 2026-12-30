@@ -70,6 +70,19 @@ export default function CityDay({ area, onArea, people, onVisit, busy }: DayPlac
 
 [The demo's](demo/CityDay.tsx) is uma-stage's sample place: `?place=1`.
 
+**A game can keep someone somewhere** with two commands, passed when its own rules say so. Neither touches bonds, bars or tiers, and a
+game that sends neither plays as before:
+
+```ts
+send({ type: 'life/home', heroine, home: { part: 'second', area, spot } })   // a married woman, at home that side of the day
+send({ type: 'life/home', heroine })                                          // her own day again
+send({ type: 'life/stayed', heroine, area, spot })                            // after supper: there next morning, in the first part
+```
+
+- **At home,** a visit there is an ordinary visit. If she'd have worked that side of the day, she works the other side instead. Only a
+  woman you've married is at home, at a spot of the game's own map.
+- **Stayed** is for one of tonight's supper table. The next morning she's at the spot, then has her day as usual.
+
 ## Festivals
 
 A festival takes the whole day, and Life plays all of it: who you go with, seven stalls, and dusk

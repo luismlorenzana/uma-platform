@@ -48,10 +48,26 @@ export function newFace(state: LifeState, game: Game): { heroine: HeroineId; thr
  * come to where you are: the road's full of people looking for you.
  */
 export function placeOf(state: LifeState, game: Game, heroine: HeroineId, part: DayPart = state.part): Whereabouts {
+  const kept = keptBy(state, game, heroine, part)
+  if (kept) return kept
   const at = whereIs(skyOf(state, game), heroine, state.day, part)
   if (game !== 'quest' || !state.at || part !== PARTS[1] || at.area === state.at || newFace(state, game)?.heroine !== heroine) return at
   const spots = MAPS.quest.areas.find((a) => a.id === state.at)!.spots
   return { heroine, area: state.at, spot: spots[Math.floor(roll(state.seed, state.day, heroine, 'comes') * spots.length)]!.id, doing: 'free' }
+}
+
+/**
+ * Where her game keeps her this part, if it does: the morning after she stayed for supper, she's where the game said; a married woman
+ * is at home on her side of the day, and if she'd have worked then, she works the other side instead. Otherwise undefined.
+ */
+export function keptBy(state: LifeState, game: Game, heroine: HeroineId, part: DayPart): Whereabouts | undefined {
+  const stayed = state.stayed
+  if (stayed?.heroine === heroine && stayed.day === state.day && part === PARTS[0]) return { heroine, area: stayed.area, spot: stayed.spot, doing: 'free' }
+  const home = state.homes?.[heroine]
+  if (!home || part === 'evening') return undefined
+  if (part === home.part) return { heroine, area: home.area, spot: home.spot, doing: 'free' }
+  const usual = whereIs(skyOf(state, game), heroine, state.day, home.part)
+  return usual.doing === 'work' ? usual : undefined
 }
 
 /** Up to four things worth doing. The first day has one. */
@@ -96,7 +112,7 @@ export interface Seen extends Whereabouts { met: boolean; known: boolean }
 /** Everyone in a place now, the ones you know and the ones you're looking for first. */
 export function whoIsAt(state: LifeState, game: Game, area: string, part: DayPart = state.part): Seen[] {
   const wanted = newFace(state, game)?.heroine
-  return Object.keys(state.cast).sort().map((id) => (id === wanted ? placeOf(state, game, id, part) : whereIs(skyOf(state, game), id, state.day, part))).filter((w) => w.area === area)
+  return Object.keys(state.cast).sort().map((id) => keptBy(state, game, id, part) ?? (id === wanted ? placeOf(state, game, id, part) : whereIs(skyOf(state, game), id, state.day, part))).filter((w) => w.area === area)
     .map((w) => ({ ...w, met: !!bondOf(state, w.heroine).tier, known: !!bondOf(state, w.heroine).tier || w.heroine === wanted }))
     .sort((a, b) => Number(b.known) - Number(a.known) || (bondOf(state, b.heroine).tier ? bondOf(state, b.heroine).steps : 0) - (bondOf(state, a.heroine).tier ? bondOf(state, a.heroine).steps : 0) || (a.heroine < b.heroine ? -1 : 1))
 }
