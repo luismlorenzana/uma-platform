@@ -1,6 +1,7 @@
-import { createRules, story, type Command, type Game, type Save, type BattleReport, type World } from '@luismlorenzana/uma-engine'
+import { createRules, DATE_LOOKS, story, type Command, type Game, type Save, type BattleReport, type World } from '@luismlorenzana/uma-engine'
 import { expect, it, describe } from 'vitest'
 import { life, STRANGER, datesWith, companyToday, nextWith, perksOf, PARTS, PORT, portOn, isOff, weatherOn, placeOf, birthdayOf, sinceBirthday, festivalOn, mayMeet, moodOf, skyOf, messages, type Bond, viewOf, type LifeState } from './index.js'
+import { today } from './wardrobe.js'
 import { madeCast } from './sim.js'
 
 const report = (over: Partial<BattleReport>): BattleReport => ({ encounter: 'e', won: true, fought: [], barSpent: {}, moments: [], ...over })
@@ -41,6 +42,36 @@ function fromInvite(which: Game, date = 1) {
 }
 
 describe.each(games)('%s: invitation boundaries', (which) => {
+  it('keeps the five choices distinct through a fresh save, both replies and tomorrow', () => {
+    const activities = [...DATE_LOOKS].reverse().map((dateLook, i) => ({ n: i + 1, dateLook, kind: 'walk' as const }))
+    const people = { ...cast, [her]: { ...cast[her]!, dates: activities } }
+    for (const { n, dateLook } of activities) {
+      const start = game(which, { [her]: DATING }, people)
+      start.evening()
+      const preview = start.resume()
+      const offers = datesWith(start.state(), which, her, activities.length)
+      expect(new Set(offers.map(d => d.dateLook)).size).toBe(5)
+      expect(start.resume()).toEqual(preview)
+      start.send({ type: 'life/evening', as: 'date', with: [her], date: n })
+      const active = game(which, {}, people, start.resume())
+      expect(active.state().evening).toMatchObject({ date: n, dateLook, stage: 'date', with: [her] })
+      expect(today(active.state(), her)).toBe(today(start.state(), her))
+      active.send({ type: 'life/played' })
+      active.send({ type: 'life/played' })
+      expect(active.state().evening?.stage).toBe('invite')
+      expect(active.state().bonds[her]!.dates).toBe(0)
+      for (const answer of ['stay', 'not-tonight']) {
+        const exact = game(which, {}, people, active.resume())
+        exact.scene(her, 'date/' + n + '/invite', [], { together: answer })
+        expect(exact.state().bonds[her]!.dates).toBe(1)
+        exact.scene(her, 'date/' + n + (answer === 'stay' ? '/night' : '/not-tonight'))
+        exact.send({ type: 'life/turn' })
+        expect(exact.state().morning).toEqual(answer === 'stay' ? { heroine: her, date: n } : undefined)
+        expect(exact.replays()).toBe(true)
+      }
+    }
+  })
+
   it.each<Record<string, string>>([{}, { other: 'next' }, { ask: 'stay', other: 'not-tonight' }])('takes an unresolved reply to ordinary dawn without credit (%#)', replies => {
     const g = game(which, {}, cast, fromInvite(which))
     g.scene(her, 'date/1/invite', [], replies)

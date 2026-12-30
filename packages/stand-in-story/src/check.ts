@@ -15,7 +15,10 @@ import { walk, type ParsedPiece } from './parse.ts'
 import { VOICED, type Voiced } from './tempers.ts'
 import { ALLIES, CAST_TOKENS, TOKENS, tokensIn } from './tokens.ts'
 
+import type { AlbumCard } from './album.ts'
+
 export interface Road {
+  dateAlbum?: ReadonlyMap<string, AlbumCard>
   game: Game; book: Book; pieces: ParsedPiece[]; days?: Days
   /** Another temperament's version of some of the pieces. */
   voices?: Partial<Record<Voiced, ParsedPiece[]>>

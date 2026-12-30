@@ -55,7 +55,11 @@ export function roadFor(road: Road, temper?: Voiced): Piece[] {
       // The card the calendar offers, and beside it the evening itself. Her asking is a scene of its own.
       const n = Number(day[1])
       const { title, place } = byId.get(id)!
-      out.push(piece(id, 'date', { title, place, ...(n === 1 && { anyDay: true }), ...(n === 2 && { work: true }), kind: book.dates[n - 1] } as DateCard))
+      const activity = road.dateAlbum?.get(id)
+      if (road.dateAlbum && !activity) throw Error('Missing date declaration')
+      const card: DateCard & { kind: (typeof book)['dates'][number] } = activity ? { title, place, ...activity }
+        : { title, place, ...(n === 1 && { anyDay: true }), ...(n === 2 && { work: true }), kind: book.dates[n - 1]! }
+      out.push(piece(id, 'date', card))
       out.push(piece(`${id}/together`, 'scene', scene(id)))
     } else if (id.startsWith('perk/') || id.startsWith('battle/')) {
       const [line] = scene(id).steps

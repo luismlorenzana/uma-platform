@@ -118,7 +118,7 @@ export async function makePictures(game: Game, wanted: readonly Approved[], read
   return { index: { schema: 1, game, source: 'authored', files: Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : 1))) }, files }
 }
 
-const wardrobe: Record<string, Look> = {
+export const wardrobe: Record<string, Look> = {
   'pajama': 'pajamas', 'swimsuit': 'swimwear', 'work': 'workwear', 'day-out': 'day-out', 'night-out': 'night-out',
   'spring': 'spring', 'summer': 'summer', 'fall': 'fall', 'winter': 'winter',
   'combat': 'combat', 'combat-awakened': 'awakened', 'pilot': 'pilot',
