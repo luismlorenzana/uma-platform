@@ -1,7 +1,7 @@
 // Uma Design's bundle builder, on invented pages and issues only: no game's docs, canon or story enter this repo.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { absolutize, buildBundle, cells, checkChart, depthOf, lifeCharts, listItems, packet, pillarsIn, pillarsOfIssue, readExport, readMechanics, readReview, readRoadmapReview, readShelf, sections, seenIn, tables, tally } from './bundle.mjs'
+import { absolutize, buildBundle, cells, checkChart, depthOf, lifeCharts, listItems, packet, pillarsIn, pillarsOfIssue, readExport, readMechanics, readReview, readRoadmapReview, readScreens, readShelf, sections, seenIn, tables, tally } from './bundle.mjs'
 
 const REVIEW = `# The four pillars, reviewed
 
@@ -271,4 +271,32 @@ test('the mechanics in the bundle: every game, exported or waiting, and Life acr
   assert.equal(m.life.charts.length, 5)
   assert.equal(buildBundle({}).mechanics, null)
   assert.equal(buildBundle({ exports: {} }).mechanics.games.length, 3)
+})
+
+// ── The screens, on an invented atlas and invented runs ──
+
+const ATLAS = { areas: { start: 'Starting', battle: 'Battle', world: 'World' }, routes: [
+  { id: 'title', area: 'start', name: 'The title', should: 'Opens on its scene' }, { id: 'fight', area: 'battle', name: 'A fight', should: 'Won with its trick' },
+  { id: 'siege', area: 'battle', name: 'The big one', should: 'The big fight' }, { id: 'hub', area: 'world', name: 'The hub', should: 'A home you walk' }] }
+
+test('the screens: every atlas route with its definition and pillar, and each game’s pictures by route', () => {
+  const s = readScreens({ atlas: ATLAS, runs: {
+    quest: { run: { at: '2027-01-01T10:00Z', routes: [{ id: 'fight', minute: 1.1, did: true, kept: true }, { id: 'title', minute: 0, did: true }] },
+      files: { fight: 'fight.0123456789abcdef.webp', 'fight-turn-10': 'fight-turn-10.0123456789abcdef.webp', 'fight-turn-2': 'fight-turn-2.0123456789abcdef.webp', 'fight-won': 'fight-won.0123456789abcdef.webp',
+        title: 'title.fedcba9876543210.webp', 'not-a-route': 'not-a-route.0123456789abcdef.webp' } },
+    farm: null,
+  } })
+  assert.deepEqual(s.routes.map((r) => [r.id, r.pillar]), [['title', null], ['fight', 'fight'], ['siege', 'bigger'], ['hub', 'place']])
+  assert.equal(s.routes[1].should, 'Won with its trick')
+  const quest = s.games.find((g) => g.id === 'quest')
+  assert.equal(quest.at, '2027-01-01T10:00Z')
+  assert.deepEqual(quest.routes.fight, { file: 'fight.0123456789abcdef.webp', minute: 1.1, did: true, kept: true,
+    extras: [{ file: 'fight-turn-2.0123456789abcdef.webp', label: 'turn 2' }, { file: 'fight-turn-10.0123456789abcdef.webp', label: 'turn 10' }, { file: 'fight-won.0123456789abcdef.webp', label: 'won' }] })
+  assert.deepEqual(quest.routes.title, { file: 'title.fedcba9876543210.webp', minute: 0, did: true, kept: null, extras: [] })
+  assert.equal(quest.routes['not-a-route'], undefined)
+  assert.deepEqual(s.games.find((g) => g.id === 'farm'), { id: 'farm', at: null, routes: {} })
+  assert.throws(() => readScreens({ atlas: ATLAS, runs: { quest: { run: { routes: [] }, files: { fight: 'fight.webp' } } } }), /hash-named/)
+  assert.equal(readScreens({ atlas: null }), null)
+  assert.equal(buildBundle({}).screens, null)
+  assert.equal(buildBundle({ atlas: ATLAS }).screens.games.length, 3)
 })

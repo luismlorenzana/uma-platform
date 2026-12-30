@@ -131,7 +131,7 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | `gs://uma-platform-content` | `uma-rpg` | The Platform app's data and every published look, portrait and splash | The app, and uma-art-authoring's publish |
 | `gs://uma-platform-content/canon/` | `uma-rpg` | The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it | node tools/canon-viewer/sync.mjs push |
 | `gs://uma-platform-content/uma-story/` | `uma-rpg` | The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it | node tools/story-viewer/sync.mjs push |
-| `gs://uma-platform-content/design/` | `uma-rpg` | Uma Design's bundle: the games' pillars, their packets and the reference shelf, built from the docs and the issues. Uma Design reads it | node tools/design/sync.mjs push |
+| `gs://uma-platform-content/design/` | `uma-rpg` | Uma Design's bundle (the games' pillars, packets, mechanics and the reference shelf) and each game's screens by route, private. Uma Design reads it | node tools/design/sync.mjs push |
 | `gs://uma-platform-content/neutral-roster/` | `uma-rpg` | Versioned neutral roster feeds for game, story and art readers | uma-platform via pnpm roster:build --publish, from the canon |
 | `gs://uma-farm-content` | `uma-rpg` | The Farm's content: art bindings and the old releases, until the new packs replace them | The content packs (tools/packs) |
 | `gs://uma-quest-content` | `uma-rpg` | Quest's content: art keys and the old releases, until the new packs replace them | The content packs (tools/packs) |
@@ -168,7 +168,7 @@ Run in `uma-platform`.
 | `node tools/story-viewer/sync.mjs pull` | Brings the story from its bucket into ../uma-story, made if missing; keeps unpushed edits, merges verdicts |
 | `node tools/story-viewer/sync.mjs push` | Sends uma-story's changes to its bucket, where Uma Story reads them |
 | `node tools/story-viewer/serve.mjs` | The story viewer on 4329, reading ../uma-story in place |
-| `node tools/design/sync.mjs push --export` | Builds Uma Design's bundle from the games' docs, packets and exported numbers and Life's simulator, and sends it to its bucket, where Uma Design reads it |
+| `node tools/design/sync.mjs push --export --screens` | Builds Uma Design's bundle from the games' docs, packets, exported numbers, Life's simulator and recorded playthroughs, and sends it and the screens to its bucket, where Uma Design reads them |
 | `pnpm pack:build <game>` | Compiles and checks a game's content pack from the canon, the golden stories and accepted text; --out writes it to a folder |
 | `pnpm pack:release <game> dev` | The same, then releases it to the game's private bucket (tools/packs/README.md) |
 | `pnpm art:coverage <game>` | What the first release shows in approved art, and what's still a stand-in, by count |

@@ -5,22 +5,27 @@
 //   node tools/design/sync.mjs status                  what the bucket holds now
 // Options: --milestone "<title>" (default: the current milestone, below), --ref <branch> (the games' docs, default main),
 //   --workspace <folder> (where the game repos sit, default the folder beside this repo), --farm|--quest|--cyberpunk <folder>
-//   (one game's repo folder), --export (run each game's `pnpm design:export` first), --no-life (leave Life's simulator out).
+//   (one game's repo folder), --export (run each game's `pnpm design:export` first), --no-life (leave Life's simulator out),
+//   --screens (run each game's own phone playthrough first, recording a picture of every route it reaches).
 // The mechanics come from each game's own export, `.cache/design/design.json` in its repo folder, and from Life's simulator
-// (packages/life/scripts/design-series.ts), played on each game's tuning.
+// (packages/life/scripts/design-series.ts), played on each game's tuning. The screens come from each game's own playthrough
+// (`pnpm --filter web play --record`), kept in `.cache/design/screens` in its folder; they show Uma art, so they're staged in
+// this repo's ignored content/design and sent to the bucket, never to git. A push sends the pictures first, the bundle last.
 //
 // It reads each game's docs from GitHub at --ref (never the checkouts beside this repo, which other sessions have on their
 // own branches), this repo's docs/ecosystem pages from this checkout, and the milestone's packets with `gh`. The bundle is
 // built, never edited: a push sends a whole new copy, and the bucket's versioning keeps every earlier one. Nothing is
 // ever deleted. gcloud is scoped with environment variables and never changes the active account or project.
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, realpathSync, writeFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gcloudCommand, md5 } from '../sync/sync.mjs'
 import { buildBundle, GAMES, PLATFORM_REPO, tally } from './bundle.mjs'
 
 const EXPORT = join('.cache', 'design', 'design.json')
+const SCREENS = join('.cache', 'design', 'screens')
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '..', '..')
@@ -68,7 +73,9 @@ export function gameExports(folders, { run = false } = {}) {
       if (r.status !== 0) { console.error(r.stdout, r.stderr); console.error(`${g.title}'s design:export failed in ${folder}.`); process.exit(1) }
     }
     const file = join(folder, EXPORT)
-    const branch = spawnSync('git', ['branch', '--show-current'], { cwd: folder, encoding: 'utf8' }).stdout.trim() || null
+    const git = (...args) => spawnSync('git', args, { cwd: folder, encoding: 'utf8' }).stdout.trim()
+    // A checkout sitting exactly on origin/main reads as main; any other detached one as unnamed.
+    const branch = git('branch', '--show-current') || (git('rev-parse', 'HEAD') === git('rev-parse', 'origin/main') ? 'main' : null)
     exports[g.id] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
     from[g.id] = { branch }
     console.log(`  ${g.title}: ${exports[g.id] ? `export of ${exports[g.id].builtAt}, from ${branch ?? 'a detached checkout'}` : `no export at ${file} (pnpm design:export there)`}`)
@@ -88,15 +95,50 @@ export function lifeSeries(exports, { days = 120, runs = 8 } = {}) {
   return JSON.parse(readFileSync(out, 'utf8'))
 }
 
+/** A game's own commands in its own folder, with nothing of this repo's run left in the way (as tools/atlas/run.mjs does). */
+function inGame(folder, args) {
+  const env = Object.fromEntries(Object.entries({ NODE_AUTH_TOKEN: 'none', ...process.env }).filter(([k]) => !/^(?:npm_|pnpm_|INIT_CWD)/i.test(k)))
+  return spawnSync('pnpm', args, { cwd: folder, env, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 1 << 27 })
+}
+
+/** Each game's recorded playthrough: run there first with `play`, then its pictures hash-named into the staging folder. */
+export function gameScreens(folders, stage, { play = false } = {}) {
+  const runs = {}
+  for (const g of GAMES) {
+    const folder = folders[g.id], record = folder && join(folder, SCREENS)
+    if (!folder || !existsSync(join(folder, 'package.json'))) { runs[g.id] = null; continue }
+    if (play) {
+      const r = inGame(folder, ['--filter', 'web', 'play', '--record', record])
+      if (!existsSync(join(record, 'run.json'))) { console.error(r.stdout?.slice(-3000), r.stderr?.slice(-2000)); console.error(`${g.title}'s playthrough kept no record in ${record}.`); process.exit(1) }
+    }
+    const runFile = join(record, 'run.json')
+    if (!existsSync(runFile)) { runs[g.id] = null; console.log(`  ${g.title}: no screens at ${record} (--screens records them)`); continue }
+    const out = join(stage, g.id, 'screens'), files = {}
+    rmSync(out, { recursive: true, force: true })
+    mkdirSync(out, { recursive: true })
+    for (const name of readdirSync(record).filter((f) => /^[a-z0-9-]+\.webp$/.test(f))) {
+      const hash = createHash('sha256').update(readFileSync(join(record, name))).digest('hex').slice(0, 16), file = `${name.slice(0, -5)}.${hash}.webp`
+      copyFileSync(join(record, name), join(out, file))
+      files[name.slice(0, -5)] = file
+    }
+    runs[g.id] = { run: JSON.parse(readFileSync(runFile, 'utf8')), files }
+    console.log(`  ${g.title}: ${Object.keys(files).length} screens from the run of ${runs[g.id].run.at ?? 'an unknown time'}`)
+  }
+  return runs
+}
+
 /** Reads everything the bundle draws on, and builds it. */
-export function gather({ milestone = MILESTONE, ref = 'main', folders = {}, run = false, life = true } = {}) {
+export function gather({ milestone = MILESTONE, ref = 'main', folders = {}, run = false, life = true, stage, play = false } = {}) {
   const reviews = Object.fromEntries(GAMES.map((g) => [g.id, githubFile(g.repo, 'docs/pillars.md', ref)]))
   const read = (path) => readFileSync(join(repoRoot, path), 'utf8')
   const issues = Object.fromEntries([...GAMES.map((g) => g.repo), PLATFORM_REPO].map((repo) => [repo, milestoneIssues(repo, milestone)]))
   console.log('The mechanics:')
   const { exports, from } = gameExports(folders, { run })
   const series = life ? lifeSeries(exports) : null
-  return buildBundle({ reviews, roadmap: read('docs/ecosystem/roadmap.md'), place: read('docs/ecosystem/place.md'), issues, milestone, ref, exports, lifeSeries: series, from })
+  console.log('The screens:')
+  const runs = gameScreens(folders, stage, { play })
+  return buildBundle({ reviews, roadmap: read('docs/ecosystem/roadmap.md'), place: read('docs/ecosystem/place.md'), issues, milestone, ref, exports, lifeSeries: series, from,
+    atlas: JSON.parse(read('docs/atlas/routes.json')), runs })
 }
 
 /** Writes the bundle into a folder as the bucket keeps it. */
@@ -113,13 +155,14 @@ function describe(bundle) {
   for (const g of bundle.games) console.log(`  ${g.title}: ${g.review ? g.review.url : 'no review yet'}; ${g.packets.length} packets`)
   if (bundle.shelf) console.log(`  The shelf: ${bundle.shelf.patterns.length} patterns, ${bundle.shelf.pitfalls.length} pitfalls, ${bundle.shelf.rules.length} rules`)
   for (const g of bundle.mechanics?.games ?? []) console.log(`  ${g.id}'s mechanics: ${g.export ? `${g.export.charts.length} charts` : 'not exported'}`)
+  for (const g of bundle.screens?.games ?? []) console.log(`  ${g.id}'s screens: ${Object.keys(g.routes).length}${g.at ? `, from the run of ${g.at}` : ''}`)
   if (bundle.mechanics?.life) console.log(`  Life: ${bundle.mechanics.life.charts.length} charts, ${bundle.mechanics.life.runs} players a kind over ${bundle.mechanics.life.days} days`)
 }
 
 function main(argv) {
   const arg = (key) => { const i = argv.indexOf(key); return i >= 0 ? argv[i + 1] : undefined }
   const what = argv[0]
-  const usage = 'Usage: node tools/design/sync.mjs <build|push|status> [--to <folder>] [--dry-run] [--milestone "<title>"] [--ref <branch>] [--workspace <folder>] [--farm|--quest|--cyberpunk <folder>] [--export] [--no-life]'
+  const usage = 'Usage: node tools/design/sync.mjs <build|push|status> [--to <folder>] [--dry-run] [--milestone "<title>"] [--ref <branch>] [--workspace <folder>] [--farm|--quest|--cyberpunk <folder>] [--export] [--no-life] [--screens]'
   if (!['build', 'push', 'status'].includes(what)) { console.error(usage); process.exit(2) }
 
   if (what === 'status') {
@@ -133,14 +176,20 @@ function main(argv) {
 
   const workspace = resolve(arg('--workspace') ?? join(repoRoot, '..'))
   const folders = Object.fromEntries(GAMES.map((g) => [g.id, resolve(arg(`--${g.id}`) ?? join(workspace, g.repo.split('/')[1]))]))
-  const bundle = gather({ milestone: arg('--milestone') ?? MILESTONE, ref: arg('--ref') ?? 'main', folders, run: argv.includes('--export'), life: !argv.includes('--no-life') })
-  describe(bundle)
   const folder = resolve(arg('--to') ?? join(repoRoot, 'content', 'design'))
+  const bundle = gather({ milestone: arg('--milestone') ?? MILESTONE, ref: arg('--ref') ?? 'main', folders, run: argv.includes('--export'), life: !argv.includes('--no-life'),
+    stage: folder, play: argv.includes('--screens') })
+  describe(bundle)
   const file = writeBundle(bundle, folder)
   console.log(`Wrote ${file}`)
   if (what === 'build') return
   if (argv.includes('--dry-run')) { console.log('Dry run: nothing sent.'); return }
 
+  // The pictures first, so the bundle never names one that isn't there; nothing in the bucket is deleted.
+  for (const g of bundle.screens?.games ?? []) {
+    const screens = join(folder, g.id, 'screens')
+    if (Object.keys(g.routes).length && existsSync(screens)) command('gcloud', ['storage', 'rsync', screens, `${BUCKET}/${g.id}/screens`, '--checksums-only'])
+  }
   command('gcloud', ['storage', 'cp', file, `${BUCKET}/bundle.json`, '--content-type=application/json', '--cache-control=private, no-store'])
   const live = JSON.parse(command('gcloud', ['storage', 'objects', 'describe', `${BUCKET}/bundle.json`, '--format=json(md5_hash)']).stdout)
   if (live.md5_hash !== md5(file)) { console.error(`The bucket's copy differs from ${file}. Run push again.`); process.exit(1) }

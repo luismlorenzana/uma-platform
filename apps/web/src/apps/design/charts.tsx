@@ -84,7 +84,7 @@ function StandingBars({ chart, colours }: { chart: Chart; colours: string[] }) {
   const y = (v: number) => H - M.bottom - (v / top) * (H - M.top - M.bottom)
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${chart.title}: bars by ${chart.x.label.toLowerCase()}`}>
-      {axis.map((t) => <g key={t}><line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="var(--color-hairline)" /><text x={M.left - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--color-ink-faint)">{fmt(t, chart.y.unit)}</text></g>)}
+      {axis.map((t) => <g key={t}><line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="var(--color-hairline)" /><text x={M.left - 6} y={y(t) + 3} textAnchor="end" fontSize="12" fill="var(--color-ink-faint)">{fmt(t, chart.y.unit)}</text></g>)}
       {chart.x.values.map((x, i) => {
         const left = M.left + i * band + (band - (inner * chart.series.length + gap * (chart.series.length - 1))) / 2
         return (
@@ -96,12 +96,12 @@ function StandingBars({ chart, colours }: { chart: Chart; colours: string[] }) {
               const bx = left + k * (inner + gap), by = y(v)
               return <path key={s.id} d={`M${bx},${y(0)} V${by + r} Q${bx},${by} ${bx + r},${by} H${bx + inner - r} Q${bx + inner},${by} ${bx + inner},${by + r} V${y(0)} Z`} fill={colours[k]}><title>{`${x} · ${s.label}: ${fmt(v, chart.y.unit)}`}</title></path>
             })}
-            <text x={M.left + i * band + band / 2} y={H - M.bottom + 14} textAnchor="middle" fontSize="10" fill="var(--color-ink-soft)">{x}</text>
+            <text x={M.left + i * band + band / 2} y={H - M.bottom + 14} textAnchor="middle" fontSize="12" fill="var(--color-ink-soft)">{x}</text>
           </g>
         )
       })}
       <line x1={M.left} x2={W - M.right} y1={y(0)} y2={y(0)} stroke="var(--color-hairline-strong)" />
-      <text x={(W + M.left) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="var(--color-ink-faint)">{chart.x.label}</text>
+      <text x={(W + M.left) / 2} y={H - 4} textAnchor="middle" fontSize="12" fill="var(--color-ink-faint)">{chart.x.label}</text>
     </svg>
   )
 }
@@ -132,20 +132,20 @@ function Lines({ chart, colours }: { chart: Chart; colours: string[] }) {
       <svg viewBox={`0 0 ${W + (ends ? 80 : 0)} ${H}`} className="w-full touch-none" role="img" aria-label={`${chart.title}: lines over ${chart.x.label.toLowerCase()}`}
         onPointerMove={move} onPointerDown={move} onPointerLeave={() => setAt(null)}>
         <clipPath id={clip}><rect x={M.left} y={0} width={W - M.left - M.right + 4} height={H} /></clipPath>
-        {axis.map((t) => <g key={t}><line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="var(--color-hairline)" /><text x={M.left - 6} y={y(t) + 3} textAnchor="end" fontSize="10" fill="var(--color-ink-faint)">{fmt(t, chart.y.unit)}</text></g>)}
+        {axis.map((t) => <g key={t}><line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="var(--color-hairline)" /><text x={M.left - 6} y={y(t) + 3} textAnchor="end" fontSize="12" fill="var(--color-ink-faint)">{fmt(t, chart.y.unit)}</text></g>)}
         {xTicks.map((t) => {
           const i = numeric ? values.findIndex((v) => v === t) : t
           const px = numeric ? M.left + ((t - lo) / Math.max(1e-9, hi - lo)) * (W - M.left - M.right) : x(i)
-          return <text key={t} x={px} y={H - M.bottom + 14} textAnchor="middle" fontSize="10" fill="var(--color-ink-soft)">{numeric ? t : values[i]}</text>
+          return <text key={t} x={px} y={H - M.bottom + 14} textAnchor="middle" fontSize="12" fill="var(--color-ink-soft)">{numeric ? t : values[i]}</text>
         })}
         <line x1={M.left} x2={W - M.right} y1={y(0)} y2={y(0)} stroke="var(--color-hairline-strong)" />
-        <text x={(W + M.left) / 2} y={H - 4} textAnchor="middle" fontSize="10" fill="var(--color-ink-faint)">{chart.x.label}</text>
+        <text x={(W + M.left) / 2} y={H - 4} textAnchor="middle" fontSize="12" fill="var(--color-ink-faint)">{chart.x.label}</text>
         <g clipPath={`url(#${clip})`}>
           {chart.series.map((s, k) => <path key={s.id} d={path(s.values)} fill="none" stroke={colours[k]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
         </g>
         {ends && chart.series.map((s, k) => {
           const last = s.values.map((v, i) => [v, i] as const).filter(([v]) => v !== null).at(-1)
-          return last ? <text key={s.id} x={x(last[1]) + 6} y={y(last[0]!) + 3} fontSize="10" fill="var(--color-ink)">{s.label}</text> : null
+          return last ? <text key={s.id} x={x(last[1]) + 6} y={y(last[0]!) + 3} fontSize="12" fill="var(--color-ink)">{s.label}</text> : null
         })}
         {at !== null && (
           <g>
@@ -197,7 +197,7 @@ function FacetBars({ chart }: { chart: Chart }) {
               const v = s.values[i] ?? null
               return (
                 <td key={s.id} title={`${x} · ${s.label}: ${fmt(v, unit(k))}`}>
-                  <span className="flex items-center gap-1.5 border-l border-hairline-strong">
+                  <span className="flex min-w-28 items-center gap-1.5 border-l border-hairline-strong">
                     <span className="h-2.5 shrink-0 rounded-r-[4px]" style={{ width: v ? `calc((100% - 3rem) * ${v / tops[k]!})` : 0, minWidth: v ? 2 : 0, background: colour }} />
                     <span className="tabular-nums text-ink-soft">{fmt(v, unit(k))}</span>
                   </span>

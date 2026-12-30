@@ -57,7 +57,7 @@ uma-platform.web.app   (Google sign-in, owner only)
    portraits/                (index.json, bases/ and faces/<piece>.<hash>.png)
  enemy-art/<game>/           (index.json, images/<look>.<hash>.png)
  canon/                      (the creative canon and its page list)
- design/                     (Uma Design's bundle.json, built by tools/design/sync.mjs)
+ design/                     (Uma Design's bundle.json, and <game>/screens/<route>.<hash>.webp, from tools/design/sync.mjs)
  uma-story/                  (the books, the golden stories, the reports, the verdicts, manifest.json)
 ```
 
@@ -245,6 +245,13 @@ and on the signed-in page only, never in git.
   that brings them). **Side by side** (`?game=all`) sets Life's charts with the three games as series, and each chart more than
   one game exports (win rates, costs, what the fight spends of the bond) in a row. Every chart names and links the spec page
   its numbers come from, has a tooltip on every mark, and opens into its numbers as a table.
+- **The screens** (`/design/screens`): each game's own screens at a phone's size, beside what each is for. Every route of
+  [the atlas](../atlas/README.md) (the same 26 for all three games, each with what it should do and the pillar it serves) sits
+  beside the picture each game's playthrough took of it, with the minute it got there, whether it did what it's for and was
+  still there after the app was closed, and a link to that game's pillar cell. Filter by area; a picture opens large, with any
+  more the run kept of that route (each turn of a fight, how it ended). The pictures show Uma art, so they're served to the
+  signed-in owner only (`GET /api/design/screens/<game>/<route>.<hash>.webp`, fetched with the owner's token and kept on the
+  device), and live in the bucket's `design/<game>/screens/`, never in git.
 - **The shelf** (`/design/shelf`): [the place research](../ecosystem/place.md) as cards: its short answer, each game's
   loop side by side (stores, upkeep, gathering, and what they give bonds, the fight and the bigger mode), the patterns
   by kind, the pitfalls, the ten rules and what the shared packages give. Every other game is only its name and a link
@@ -276,16 +283,24 @@ node tools/design/sync.mjs status   # what the bucket holds now
   values }], facet?, note? }`, with one number or null for every x. The builder refuses a chart without a stable id, a pillar,
   a spec page under `docs/` or its numbers in shape. Charts more than one game exports under one id (`fight.winrate`,
   `fight.costs`, `bonds.spend`) are set side by side. Numbers and the rules' words only: no story text and no names.
+- **The screens:** each game's own phone playthrough (`apps/web/scripts/check-play.mjs`, the one its CI runs, from the title
+  with a new save) keeps `run.json` and a picture of every route it reaches with `--record`; `--screens` runs it in each game's
+  folder into `.cache/design/screens` (ignored there), and every sync reads what's there. The sync names each picture by its
+  route and the first 16 hex of its SHA-256 in this repo's ignored `content/design/<game>/screens/`, and a push sends them to
+  `design/<game>/screens/` (never deleting) before the bundle, which says by route which picture, when the run was, and what
+  it did. The definitions are `docs/atlas/routes.json`'s.
 - **Life's charts:** `packages/life/scripts/design-series.ts` plays each game's bond half on the tuning its export gives
   (`life.tuning`, or the shared table when null): the median day each tier comes for each kind of player, and her five's bar
   before each big outing. The bundle draws what time together fills, her road's pace, the tier days for a devoted and a
   social player, and the bar before each outing, the three games as series. `--no-life` leaves it out.
 - **Never edited by hand:** a push sends a whole new copy, and the bucket's versioning keeps every earlier one. Nothing is
   deleted. gcloud is scoped with `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and `CLOUDSDK_CORE_PROJECT=uma-rpg`.
-- **The API:** `GET /api/design/bundle` (the bundle, schema 1; `mechanics` is added beside the pillars and the shelf) and `GET /api/design/summary` (the tile: packets done of all,
+- **The API:** `GET /api/design/bundle` (the bundle, schema 1; `mechanics` and `screens` are added beside the pillars and the
+  shelf), `GET /api/design/screens/<game>/<file>` (a hash-named picture, refused unless it is one) and `GET /api/design/summary` (the tile: packets done of all,
   and the build date). No new cloud resource: the bucket, Hosting and the API are the app's own.
-- **Refresh it** after a review lands, packets close or a game's numbers change: `push` again (with `--export` to run the
-  games' exports first). The page shows when the bundle was built, and each game's export when and from which branch.
+- **Refresh it** after a review lands, packets close or a game's numbers or screens change: `push` again (`--export --screens`
+  runs the games' exports and playthroughs first, about ten minutes for the three). The page shows when the bundle was built,
+  each game's export when and from which branch, and each game's run when.
 
 ## Storage Report
 

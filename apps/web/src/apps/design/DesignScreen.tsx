@@ -1,5 +1,6 @@
 // Uma Design: the owner's place to check the games' big definitions side by side. /design is the four pillars as a matrix,
-// /design/mechanics each game's mechanics as charts (?game=quest, or all side by side), /design/shelf the reference shelf; a
+// /design/mechanics each game's mechanics as charts (?game=quest, or all side by side), /design/screens the games' screens
+// beside each route's definition, /design/shelf the reference shelf; a
 // cell's details ride in the address (/design?cell=farm.bonds), so a review can link straight to one. The bundle comes from /api/design/bundle (docs/platform-app/README.md, "Uma Design").
 import { AppFrame, PlaceHeader } from '@luismlorenzana/uma-kit/shell'
 import { resolvedAppearance, Sheet, Tabs, useAppearance } from '@luismlorenzana/uma-kit/ui'
@@ -10,15 +11,17 @@ import { cellKey, loadBundle, parseCellKey, type DesignBundle, type Lens } from 
 import { designVars } from './parts'
 import { MechanicsView, type Pick } from './MechanicsView'
 import { CellDetail, PillarsView } from './PillarsView'
+import { ScreensView } from './ScreensView'
 import { ShelfView } from './ShelfView'
 
-export type View = 'pillars' | 'mechanics' | 'shelf'
+export type View = 'pillars' | 'mechanics' | 'screens' | 'shelf'
 export const VIEWS: readonly { value: View; label: string; path: string }[] = [
   { value: 'pillars', label: 'The pillars', path: '/design' },
   { value: 'mechanics', label: 'Mechanics', path: '/design/mechanics' },
+  { value: 'screens', label: 'Screens', path: '/design/screens' },
   { value: 'shelf', label: 'The shelf', path: '/design/shelf' },
 ]
-/** The page an address shows: /design/mechanics and /design/shelf, and anything else under /design the pillars. */
+/** The page an address shows: /design/mechanics, /design/screens and /design/shelf, and anything else under /design the pillars. */
 export const viewOf = (pathname: string): View => VIEWS.find((v) => v.value !== 'pillars' && pathname.replace(/\/+$/, '') === v.path)?.value ?? 'pillars'
 
 /** The game the mechanics page shows, from ?game=: one of the three, or all side by side (the default). */
@@ -72,7 +75,7 @@ export default function DesignScreen() {
     >
       <main className="h-full overflow-y-auto bg-page pb-safe" data-testid="design" style={designVars(mode)}>
         <div className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-4">
-          <Tabs label="Uma Design pages" className="max-w-xl" options={VIEWS} value={view} onChange={(v) => void navigate(VIEWS.find((x) => x.value === v)!.path)} />
+          <Tabs label="Uma Design pages" className="max-w-2xl" options={VIEWS} value={view} onChange={(v) => void navigate(VIEWS.find((x) => x.value === v)!.path)} />
           {status === 'loading' && <p className="text-ink-soft">Loading the design bundle…</p>}
           {status === 'empty' && <p className="text-ink-soft">Uma Design hasn’t been synced yet: the bundle arrives with the first <code>node tools/design/sync.mjs push</code>.</p>}
           {status === 'error' && <p role="status" className="text-ink-soft">The design bundle couldn’t be loaded. Check you’re signed in and online.</p>}
@@ -84,6 +87,7 @@ export default function DesignScreen() {
             <MechanicsView bundle={bundle} pick={pickOf(params.get('game'))}
               onPick={(pick) => { const next = new URLSearchParams(params); next.set('game', pick); setParams(next, { replace: true }) }} />
           )}
+          {bundle && view === 'screens' && <ScreensView bundle={bundle} />}
           {bundle && view === 'shelf' && <ShelfView bundle={bundle} />}
         </div>
       </main>
