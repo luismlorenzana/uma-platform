@@ -4,8 +4,9 @@
 > battle half, is the current milestone**, on the owner's word of 29 December. That evening each game merged its first battle slice, and
 > an audit found the rest of the battle half planned nowhere, so **M3 grew to the whole battle half**, on the owner's
 > word ([the battle half, whole](#the-battle-half-whole)). By the morning of 30 December every planned packet of it was merged
-> in all three games, and the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) after them. Next is
-> M3's stop: once its last packets close, each game goes live and the owner plays it there, as at every stop. The plan stands as the owner set it on 26
+> in all three games, and the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) after them. Nothing in
+> M3 waits on the story ([the owner, 30 December](#where-unplanned-work-goes)), so it has no open issue left and
+> **is ready for its stop**: each game goes live and the owner plays it there, as at every stop. The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
 > for all the repos. Every task is a GitHub issue, a *packet*, in the repo it lands in. This page gives their order, what
@@ -139,6 +140,10 @@ current milestone, and unplanned work goes in it.**
   coordinating session asks for. Never a list to review.
 - **The story lane doesn't stop.** It works beside every milestone, on its own machine. A milestone plays what the
   story lane has accepted, and golden stand-ins for the rest.
+- **No milestone waits on the story** (the owner, 30 December). That's what the golden stand-ins are for, and a later
+  slice is never a gate on an earlier one. A `lane:story` packet takes no milestone. A code issue that can only close
+  once the story lane accepts something sits in M5, with [the books](#the-books-party-by-party), and the stops before it
+  play the golden stand-ins.
 - **Moving on:** on the owner's word, the coordinating session writes the last milestone's closeout, changes "The
   current milestone" above in a pull request, and starts the sessions on the next slice.
 
@@ -194,8 +199,9 @@ Until slice 3 it plays without Act I's chapters around it.
   Life release in [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) before its battle packets, since its
   battles read the tiers. Quest and Cyberpunk already work this way.
 - **Where it stands (30 December):** the whole battle half is merged in all three games, the Farm's unplanned
-  [#356](https://github.com/luismlorenzana/uma-farm/issues/356) included, and no game has an open M3 issue but the story
-  lane's. None of it is live. All three pin uma-life 5.4.1 and uma-engine 3.3.1, ready for the stop
+  [#356](https://github.com/luismlorenzana/uma-farm/issues/356) included, and no repo has an open M3 issue. The books'
+  readers moved to M5 and Quest's story packet left the milestone, since no milestone waits on the story. None of it is
+  live. All three pin uma-life 5.4.1 and uma-engine 3.3.1, ready for the stop
   ([Farm #362](https://github.com/luismlorenzana/uma-farm/pull/362), [Quest #164](https://github.com/luismlorenzana/uma-quest/pull/164),
   [Cyberpunk #318](https://github.com/luismlorenzana/uma-cyberpunk/pull/318)). The packets are
   [below](#the-battle-half-whole).
@@ -259,7 +265,7 @@ Taken in on 29 December, so the work since M2's stop has a home. Each one is in 
 | Work | Issues | Done when |
 |---|---|---|
 | **One road to Trusted in every game,** the owner's decision of 29 December (canon `pages/bonds.md`) · *unplanned* | Done: [#425](https://github.com/luismlorenzana/uma-platform/issues/425) in Life ([#430](https://github.com/luismlorenzana/uma-platform/pull/430): uma-life 5.3.0, uma-engine 3.2.1), then [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) ([Farm #342](https://github.com/luismlorenzana/uma-farm/pull/342)) | Merged. The Farm's rebuilt golden pack is on its dev channel; its production pack moves with the Farm at M3's stop. Quest and Cyberpunk already granted Trusted only on the trust scene |
-| **The pack reads each book.** The readers merged on 29 December ([#390](https://github.com/luismlorenzana/uma-platform/pull/390), [#391](https://github.com/luismlorenzana/uma-platform/pull/391), [#392](https://github.com/luismlorenzana/uma-platform/pull/392)) | [#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384), [#385](https://github.com/luismlorenzana/uma-platform/issues/385) | Uma Story Review accepts each book's receipts. The two canon questions raised on #384 and #385 go to the owner through Uma Overseer |
+| **The pack reads each book.** The readers merged on 29 December ([#390](https://github.com/luismlorenzana/uma-platform/pull/390), [#391](https://github.com/luismlorenzana/uma-platform/pull/391), [#392](https://github.com/luismlorenzana/uma-platform/pull/392)) | [#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384), [#385](https://github.com/luismlorenzana/uma-platform/issues/385) | Merged. Moved to M5 on 30 December: what's left is Uma Story Review accepting each book's receipts, and [no milestone waits on the story](#where-unplanned-work-goes). The two canon questions raised on #384 and #385 go to the owner through Uma Overseer |
 | **The read guard names seven folders,** and leaves `uma-story/CLAUDE.md` to the canon session · *unplanned* | Done: [#427](https://github.com/luismlorenzana/uma-platform/issues/427) | Every git repo has the seven-folder copy. It still refuses text in a command that looks like a path outside the seven folders, heredocs included, so sessions edit files with the Edit and Write tools, and leave notes on the packet's issue |
 | **The night's extras** in the Farm · *unplanned* | Done: [Farm #340](https://github.com/luismlorenzana/uma-farm/issues/340) ([Farm #345](https://github.com/luismlorenzana/uma-farm/pull/345)) | Merged: lamps mended by day, supper, side doors, changing your five at a lamp, and keepsakes |
 | **The docs check passes on a second machine** · *unplanned* | [#428](https://github.com/luismlorenzana/uma-platform/issues/428) | `pnpm docs:check --local` passes on both machines |
@@ -275,7 +281,8 @@ campaign where it doesn't. The story lane's part is the record's two scenes ([#3
 
 - **First, the pack reads each book.** Each book has its own format, and since 29 December the pack reads all three:
   the Farm's ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)), Quest's ([#384](https://github.com/luismlorenzana/uma-platform/issues/384)) and Cyberpunk's ([#385](https://github.com/luismlorenzana/uma-platform/issues/385)).
-  They sit in M3 until Uma Story Review accepts that book's receipts.
+  Each closes once Uma Story Review accepts that book's receipts, so they sit in M5 (moved from M3 on 30 December: no
+  milestone waits on the story).
 - **Then piece by piece, with no packet.** From there on, the pack plays a Heroine's accepted text in place of her golden
   stand-in as soon as it's released, and a chapter's the same way ([the packs](../../tools/packs/README.md)). Every stop
   plays whatever the story lane has accepted and released by then.
