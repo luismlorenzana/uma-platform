@@ -1,7 +1,8 @@
 # Paths, ports and commands
 
-> **Built from [paths.json](paths.json); edit that file, then run `pnpm docs:build`.** Updated 2026-12-26. Local paths
-> are relative to the workspace folder, `~/workspace`. `pnpm docs:check --local` checks that each one exists.
+> **Built from [paths.json](paths.json); edit that file, then run `pnpm docs:build`.** Updated 2026-12-30. Local paths
+> are relative to the workspace folder, `~/workspace`. `pnpm docs:check --local` checks that each one exists. One
+> kept on some machines only says so; where it's missing, the check prints a note, not a failure.
 
 ## Repos
 
@@ -63,7 +64,7 @@ Folders beside the repos, never in git, each kept in step with its own private b
 | `uma-art-authoring/content/uma-farm/roster` | The Farm's character albums, one folder per actor under actors/ | ChatGPT |
 | `uma-art-authoring/content/uma-cyberpunk/roster` | Cyberpunk's character albums | ChatGPT |
 | `uma-art-authoring/content/uma-quest/roster` | Quest's character albums | ChatGPT |
-| `uma-art-authoring/content/uma-cyberpunk/enemies` | Cyberpunk's ranked enemy board | ChatGPT |
+| `uma-art-authoring/content/uma-cyberpunk/enemies` | Cyberpunk's ranked enemy board. *Not on every machine.* | ChatGPT |
 | `uma-art-authoring/content/uma-farm/work` | Shared studies, batches and reviews (each game has one) | ChatGPT |
 
 ### Platform's private content (never in git)
@@ -71,8 +72,8 @@ Folders beside the repos, never in git, each kept in step with its own private b
 | Path | What it holds | Who writes it |
 |---|---|---|
 | `uma-platform/content/authoring/neutral-roster/v2.json` | The canon roster feed, mirrored by roster:pull | uma-platform |
-| `uma-platform/content/authoring/sprites` | Uma sprite sources and approvals | uma-platform |
-| `uma-platform/content/release` | The local master data release | uma-platform |
+| `uma-platform/content/authoring/sprites` | Uma sprite sources and approvals. *Not on every machine.* | uma-platform |
+| `uma-platform/content/release` | The local master data release. *Not on every machine.* | uma-platform |
 
 ## Links on this machine
 
@@ -80,12 +81,8 @@ Each is a folder junction. Never delete one while a reader still looks there.
 
 | Link | Points to | Why |
 |---|---|---|
-| `uma-platform/content` | `U:/workspace/uma-platform/content` | Private content sits on the U: drive |
-| `uma-art-authoring/content` | `U:/workspace/uma-art-authoring/content` | Private art sits on the U: drive |
-| `uma-story/books/canon` | `uma-platform/docs/canon` | Every gate, packet and pointer that names content/canon or canon/ keeps working |
-| `uma-farm/content/story-authoring` | `uma-story/books/farm` | The game's session opens its book and canon from its own repo |
-| `uma-quest/content/story-authoring` | `uma-story/books/quest` | As above, for Quest |
-| `uma-cyberpunk/content/story-authoring` | `uma-story/books/cyberpunk` | As above, for Cyberpunk |
+| `uma-platform/content` | `U:/workspace/uma-platform/content` | Private content sits on the U: drive. *Not on every machine.* |
+| `uma-art-authoring/content` | `U:/workspace/uma-art-authoring/content` | Private art sits on the U: drive. *Not on every machine.* |
 
 ## Live sites
 
@@ -120,9 +117,9 @@ Each name is a launch configuration in that repo's `.claude/launch.json`.
 | http://127.0.0.1:4318 | `studio` | uma-platform | Uma Studio: the sprite tools |
 | http://127.0.0.1:4410 | `look` | uma-platform | uma-stage's look bench |
 | http://127.0.0.1:5204 | `platform-web` | uma-platform | The Platform app; its API is platform-api on 8111 |
-| http://127.0.0.1:5194 | `farm-web` | uma-farm | The old Uma Farm, until the harvest; its API is farm-api on 8101 |
-| http://127.0.0.1:5184 | `quest-web` | uma-quest | The old Uma Quest, until the harvest; its API is quest-api on 8091 |
-| http://127.0.0.1:5214 | `cyber-web` | uma-cyberpunk | The old Uma Cyberpunk, until the harvest; its API is cyber-api on 8121 |
+| http://127.0.0.1:5194 | `web` | uma-farm | Uma Farm, the game; its API is api on 8101 |
+| http://127.0.0.1:5184 | `web` | uma-quest | Uma Quest, the game; its API is api on 8091 |
+| http://127.0.0.1:5214 | `web` | uma-cyberpunk | Uma Cyberpunk, the game; its API is api on 8121 |
 
 ## Cloud
 

@@ -88,17 +88,30 @@ export function registerProblems(reg) {
   return bad
 }
 
-/** This machine: the workspace beside this checkout (or UMA_WORKSPACE). */
-export function localProblems(reg, workspace) {
-  const bad = []
-  const git = (repo, ...args) => execFileSync('git', ['-C', join(workspace, repo), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, MSYS_NO_PATHCONV: '1' } })
+/**
+ * The register's folders and links on this machine. One marked `everyMachine: false` is kept on some machines only:
+ * where it's missing, or its link's target is on another machine's drive, that's a note, not a problem.
+ */
+export function placeProblems(reg, workspace) {
+  const bad = [], notes = []
   const real = (p) => realpathSync(p).replace(/\\/g, '/').replace(/^([a-z]):/, (m) => m.toUpperCase())
-  for (const { path } of reg.folders.flatMap((g) => g.rows)) if (!existsSync(join(workspace, path))) bad.push(`missing: ${path}`)
+  for (const r of reg.folders.flatMap((g) => g.rows)) {
+    if (!existsSync(join(workspace, r.path))) (r.everyMachine === false ? notes : bad).push(`missing: ${r.path}`)
+  }
   for (const l of reg.links) {
+    const some = l.everyMachine === false
     const at = join(workspace, l.path), to = /^[A-Z]:/.test(l.target) ? l.target : join(workspace, l.target)
-    if (!existsSync(at)) bad.push(`missing link: ${l.path}`)
+    if (!existsSync(at)) (some ? notes : bad).push(`missing link: ${l.path}`)
+    else if (some && !existsSync(to)) notes.push(`${l.path} is a folder here: ${l.target} is on another machine`)
     else if (!existsSync(to) || real(at) !== real(to)) bad.push(`link ${l.path} leads to ${real(at)}, not ${l.target}`)
   }
+  return { bad, notes }
+}
+
+/** This machine: the workspace beside this checkout (or UMA_WORKSPACE). */
+export function localProblems(reg, workspace) {
+  const { bad, notes } = placeProblems(reg, workspace)
+  const git = (repo, ...args) => execFileSync('git', ['-C', join(workspace, repo), ...args], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], env: { ...process.env, MSYS_NO_PATHCONV: '1' } })
   const files = new Map()
   const has = (repo, branch, path) => {
     const key = `${repo}@${branch}`
@@ -127,22 +140,25 @@ export function localProblems(reg, workspace) {
     const launch = JSON.parse(git(r.id, 'show', `origin/${r.branch}:.claude/launch.json`)).configurations
     if (!launch.some((c) => c.name === l.name && c.port === l.port)) bad.push(`${l.in}: ${l.name} on ${l.port} is not in its launch.json`)
   }
-  return bad
+  return { bad, notes }
 }
 
 export const register = () => JSON.parse(read(join(docs, 'ecosystem', 'paths.json')))
 
 if (process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))) {
   const reg = register()
-  const bad = [...stale(), ...brokenLinks(), ...registerProblems(reg)]
+  const bad = [...stale(), ...brokenLinks(), ...registerProblems(reg)], notes = []
   if (process.argv.includes('--local')) {
     const workspace = process.env.UMA_WORKSPACE ?? dirname(root)
     if (!existsSync(join(workspace, 'uma-farm')) || !statSync(workspace).isDirectory()) {
       console.error(`No sibling checkouts in ${workspace}. Set UMA_WORKSPACE to the workspace folder.`)
       process.exit(2)
     }
-    bad.push(...localProblems(reg, resolve(workspace)))
+    const local = localProblems(reg, resolve(workspace))
+    bad.push(...local.bad)
+    notes.push(...local.notes)
   }
+  for (const n of notes) console.log('· ' + n + ' (not on every machine)')
   for (const b of bad) console.log('✗ ' + b)
   console.log(bad.length ? `${bad.length} to fix` : `docs ok: ${sources().length} files, ${reg.repos.length} repos, ${reg.folders.flatMap((g) => g.rows).length} folders, ${reg.links.length} links`)
   process.exit(bad.length ? 1 : 0)

@@ -6,7 +6,7 @@ import { once } from 'node:events'
 import { request } from 'node:http'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { brokenLinks, register, registerProblems, stale } from './check.mjs'
+import { brokenLinks, placeProblems, register, registerProblems, stale } from './check.mjs'
 import { pathsPage, root } from './build.mjs'
 import { page, render } from './render.mjs'
 import { docsServer } from './serve.mjs'
@@ -26,6 +26,32 @@ test('the register catches a double port and an unknown repo', () => {
   const bad = registerProblems(reg).join('\n')
   assert.match(bad, /port \d+ appears twice/)
   assert.match(bad, /nowhere\/content starts with no known repo/)
+})
+
+test('a folder or link kept on some machines only is a note where it is missing, not a failure', t => {
+  const workspace = mkdtempSync(join(tmpdir(), 'uma-places-'))
+  t.after(() => rmSync(workspace, { recursive: true }))
+  for (const dir of ['repo/here', 'repo/content']) mkdirSync(join(workspace, dir), { recursive: true })
+  const reg = {
+    folders: [{ group: 'G', rows: [
+      { path: 'repo/here' }, { path: 'repo/gone' }, { path: 'repo/elsewhere', everyMachine: false },
+    ] }],
+    links: [
+      { path: 'repo/content', target: 'Z:/workspace/repo/content', everyMachine: false },
+      { path: 'repo/away', target: 'Z:/workspace/repo/away', everyMachine: false },
+      { path: 'repo/needed', target: 'repo/here' },
+      { path: 'repo/content', target: 'repo/here' },
+    ],
+  }
+  const { bad, notes } = placeProblems(reg, workspace)
+  assert.deepEqual(notes, [
+    'missing: repo/elsewhere',
+    'repo/content is a folder here: Z:/workspace/repo/content is on another machine',
+    'missing link: repo/away',
+  ])
+  assert.deepEqual(bad.map((b) => b.replace(/ leads to .*, not /, ' leads to …, not ')), [
+    'missing: repo/gone', 'missing link: repo/needed', 'link repo/content leads to …, not repo/here',
+  ])
 })
 
 test('a command with a pipe stays in one cell', () => {
