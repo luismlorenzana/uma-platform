@@ -130,6 +130,9 @@ export async function promote(game: Game, dev: Store, prod: Store, expected: str
   for (const [key, source] of SOURCES) {
     const ref = from[key]
     if (!ref) continue
+    // Production has this very release already, so send() leaves it alone: reading its files from dev would only be thrown away,
+    // and a layer of pictures is thousands of reads.
+    if (now[key]?.release === ref.release) { packs[key] = { ref, files: new Map() }; continue }
     const files = new Map<string, Uint8Array>(), read = async (path: string) => { const bytes = await dev.read(path); if (!bytes) throw new ContentTrouble(`${path} isn't on dev`, 'missing'); files.set(path, bytes); return bytes }
     const layer = await openLayer(ref, read, game)
     for (const { path } of Object.values(layer.pack.parts)) await read(path)
