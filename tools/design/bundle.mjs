@@ -348,6 +348,41 @@ export function readMechanics({ exports = {}, lifeSeries = null, ref = 'main', f
   }
 }
 
+// ── The screens ──────────────────────────────────────────────────────────────────────────────────────────────────
+// Each game's own phone playthrough (apps/web/scripts/check-play.mjs, the one its CI runs) keeps a picture of every route it
+// reaches with `--record`, and run.json says when and how far. The atlas's routes (docs/atlas/routes.json) say what each one
+// is for: the definition each screen sits beside. The pictures show Uma art, so they live in the app's bucket only.
+
+/** Which pillar an atlas area serves; the big one is the bigger mode, every other battle route the fight. */
+const AREA_PILLAR = { story: 'bonds', her: 'bonds', days: 'bonds', world: 'place', battle: 'fight' }
+export const SCREEN_FILE = /^[a-z0-9-]+\.[0-9a-f]{16}\.webp$/
+
+/**
+ * The screens page: the atlas's routes with their definitions, and each game's pictures by route.
+ *   atlas: docs/atlas/routes.json; runs: { [gameId]: { run: run.json, files: { [routeId]: '<route>.<16 hex>.webp' } } | null }
+ */
+export function readScreens({ atlas, runs = {} }) {
+  if (!atlas?.routes) return null
+  const routes = atlas.routes.map((r) => ({ id: r.id, area: r.area, name: r.name, should: r.should, pillar: r.id === 'siege' ? 'bigger' : AREA_PILLAR[r.area] ?? null }))
+  const ids = new Set(routes.map((r) => r.id))
+  const games = GAMES.map((g) => {
+    const got = runs[g.id]
+    if (!got?.run) return { id: g.id, at: null, routes: {} }
+    const played = Object.fromEntries((got.run.routes ?? []).map((r) => [r.id, r]))
+    const byRoute = {}, files = Object.entries(got.files ?? {}).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
+    for (const [name, file] of files) if (!SCREEN_FILE.test(file)) throw new Error(`${g.title}'s screen ${name} isn't a hash-named picture: ${file}`)
+    for (const [route, file] of files) {
+      if (!ids.has(route)) continue
+      const p = played[route] ?? {}
+      // More pictures of the same route, as a game's playthrough keeps them: `fight-turn-2`, `fight-won`, `fight-lost`.
+      const extras = files.filter(([name]) => name.startsWith(`${route}-`)).map(([name, f]) => ({ file: f, label: name.slice(route.length + 1).replace(/-/g, ' ') }))
+      byRoute[route] = { file, minute: typeof p.minute === 'number' ? p.minute : null, did: p.did === true, kept: p.kept ?? null, extras }
+    }
+    return { id: g.id, at: got.run.at ?? null, routes: byRoute }
+  })
+  return { areas: atlas.areas ?? {}, routes, games }
+}
+
 // ── The bundle ───────────────────────────────────────────────────────────────────────────────────────────────────
 
 /**
@@ -357,8 +392,9 @@ export function readMechanics({ exports = {}, lifeSeries = null, ref = 'main', f
  *   issues: { [repo]: the milestone's issues, as `gh issue list --json number,title,state,body,closedAt,url` gives them }
  *   exports: { [gameId]: its `pnpm design:export` JSON, or null }; lifeSeries: Life's simulator's series; from: { [gameId]: where
  *   each export was read (its folder's branch) }
+ *   atlas: docs/atlas/routes.json; runs: each game's recorded playthrough and its pictures' hash names (readScreens)
  */
-export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {}, milestone, builtAt = new Date().toISOString(), ref = 'main', exports, lifeSeries, from }) {
+export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {}, milestone, builtAt = new Date().toISOString(), ref = 'main', exports, lifeSeries, from, atlas, runs }) {
   const games = GAMES.map((game) => {
     const review = reviews[game.id]
       ? readReview(reviews[game.id], { repo: game.repo, ref })
@@ -371,7 +407,8 @@ export function buildBundle({ reviews = {}, roadmap = '', place = '', issues = {
   const shared = (issues[PLATFORM_REPO] ?? []).map((issue) => packet(issue, PLATFORM_REPO, {}, { byTitle: true })).sort((a, b) => a.number - b.number)
   const shelf = place ? readShelf(place, { ref }) : null
   const mechanics = exports || lifeSeries ? readMechanics({ exports, lifeSeries, ref, from }) : null
-  return { schema: SCHEMA, builtAt, milestone: milestone ?? null, pillars: PILLARS, games, shared, shelf, mechanics }
+  const screens = atlas ? readScreens({ atlas, runs }) : null
+  return { schema: SCHEMA, builtAt, milestone: milestone ?? null, pillars: PILLARS, games, shared, shelf, mechanics, screens }
 }
 
 /** Packets done and in all, across the three games and the shared packages: the tile's numbers. */

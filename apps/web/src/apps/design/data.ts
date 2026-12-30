@@ -77,6 +77,17 @@ export interface Mechanics {
   readonly games: readonly GameMechanics[]
   readonly life: { readonly days: number; readonly runs: number; readonly charts: readonly Chart[] } | null
 }
+/** An atlas route (docs/atlas/routes.json): what a player goes to and does, and what it's for. */
+export interface ScreenRoute { readonly id: string; readonly area: string; readonly name: string; readonly should: string; readonly pillar: PillarId | null }
+export interface Shot { readonly file: string; readonly minute: number | null; readonly did: boolean; readonly kept: boolean | null
+  /** More pictures of the same route the run kept: each turn of a fight, how it ended. */
+  readonly extras?: readonly { readonly file: string; readonly label: string }[] }
+/** One game's recorded playthrough: when it ran, and a picture for each route it reached. */
+export interface GameScreens { readonly id: GameId; readonly at: string | null; readonly routes: Readonly<Record<string, Shot>> }
+export interface Screens { readonly areas: Readonly<Record<string, string>>; readonly routes: readonly ScreenRoute[]; readonly games: readonly GameScreens[] }
+/** Where a screen is served, owner only. */
+export const screenUrl = (game: GameId, file: string): string => `/api/design/screens/${game}/${file}`
+
 export interface DesignBundle {
   readonly schema: 1
   readonly builtAt: string
@@ -87,6 +98,8 @@ export interface DesignBundle {
   readonly shelf: Shelf | null
   /** Each game's mechanics as charts (#473); absent from a bundle built before them. */
   readonly mechanics?: Mechanics | null
+  /** The games' screens by route (#474); absent from a bundle built before them. */
+  readonly screens?: Screens | null
 }
 
 export const loadBundle = (): Promise<DesignBundle> => request<DesignBundle>('/api/design/bundle')
