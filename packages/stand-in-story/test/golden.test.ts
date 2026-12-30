@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { checkPieces, memoryFiles, openLayer, openLibrary, readScene, type Answers } from '@luismlorenzana/uma-engine'
 import { afterAll, describe, expect, it } from 'vitest'
-import { askedOf, FOE_LINES, worldOf } from '../src/asked.ts'
+import { askedOf, FOE_LINES, KINDS, worldOf } from '../src/asked.ts'
 import { CHAPTERS, CHATS } from '../src/campaign.ts'
 import { checkRoad, missing, type Road } from '../src/check.ts'
 import { compile, packPieces, roadFor } from '../src/compile.ts'
@@ -130,6 +130,8 @@ describe.each(GAMES)('an invented %s', (game) => {
     if (game === 'farm') {
       for (const mood of ['proud', 'shy', 'cross', 'wistful']) for (const how of ['well', 'badly']) expect(await told(`thing/${mood}/${how}/1`)).toBeTruthy()
       for (const what of ['no-colour', 'let-it-swing', 'hit-the-same-one', 'no-pass', 'no-glass', 'lightning', 'nearly']) expect(await told(`hint/${what}/1`), what).toBeTruthy()
+      // Each kind's own: its name told in one line, and what it says.
+      for (const kind of KINDS) for (const id of [`thing/${kind}/name`, `thing/${kind}/ask/3`, `thing/${kind}/badly/2`]) expect(await told(id), id).toBeTruthy()
       for (const { slot } of registers.foes) for (const how of ['take', 'refuse']) expect(await line(`foe/${slot}/answer/${how}/1`), slot).toMatchObject({ say: slot })
     }
     if (game === 'quest') {
@@ -239,6 +241,13 @@ describe('what the checker says about the new kinds', () => {
     expect(found('1-road.road', (text) => text.replace(/(# battle\/first-with \|[^\n]+\n)neighbour: /, '$1her: '), 'battle/first-with')).toEqual(['line'])
     expect(found('voices/sly.road', (text) => text.replace(/(# battle\/first-with \|[^\n]+\n)neighbour: /, '$1ally1: '), 'sly/battle/first-with')).toEqual(['shape'])
     expect(found('1-road.road', (text) => text.replace(/(# battle\/sign \|[^\n]+\n)her: /, '$1her: Much too long a name '), 'battle/sign')).toContain('length')
+  })
+  it('a kind of lost thing’s name is one short line, told by nobody (uma-farm#354)', () => {
+    const at = (id: string) => new RegExp(`(?<=# ${id} \\|[^\\n]+\\n)`)
+    expect(rules(() => undefined, 'thing/tempo/name')).toEqual([])
+    expect(rules(replace('world/lines.road', at('thing/tempo/name'), 'foe: '), 'thing/tempo/name')).toContain('line')
+    expect(rules(replace('world/lines.road', at('thing/tempo/name'), 'Far too long a name '), 'thing/tempo/name')).toContain('length')
+    expect(rules(replace('world/lines.road', '# thing/tempo/name |', '# thing/tempi/name |'), 'thing/tempi/name')).toEqual(['unknown'])
   })
   it('the road’s talker is told, and one of the five says each bark, naming nobody (uma-quest#141)', () => {
     const quest = invented('quest'), file = 'world/lines.road'
