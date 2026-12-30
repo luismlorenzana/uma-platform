@@ -64,10 +64,11 @@ export function DatePicker({ it, her, early, onBegin }: {
   useEffect(() => setDate(undefined), [her])
   if (!state) return null
   const dates = datesWith(state, game, her, state.cast[her]?.dates?.length ?? 0)
-  const mine = !!her && herTurn(state, her)
+  const mine = herTurn(state, her)
   const offer = mine || date === undefined ? dates[0] : dates.find(d => d.n === date)
   const work = state.cast[her]?.work
   const selected = dateGroup(offer, work)
+  const preview = datePicture(art, her, selected, dateLook(offer, work))
   const activities = dates.filter(d => dateGroup(d, work) === selected)
   const start = () => {
     if (offer && act({ type: 'life/evening', as: 'date', with: [her], date: offer.n, ...(early && { early: true }) })) {
@@ -76,7 +77,7 @@ export function DatePicker({ it, her, early, onBegin }: {
     }
   }
   return <>
-    <Picture key={her + ':' + offer?.n} slot={datePicture(art, her, selected, dateLook(offer, work))} className="ul-card-art" alt={name(her)} />
+    <Picture key={her + ':' + offer?.n} slot={preview} className={preview.kind === 'splash' ? 'ul-card-art date-splash' : 'ul-card-art'} alt={name(her)} />
     <div>
       <b>{name(her)}</b>
       {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
@@ -92,7 +93,7 @@ export function DatePicker({ it, her, early, onBegin }: {
                 onClick={() => setDate(dates.find(d => !dateGroup(d, work))!.n)}>{words.evening.date}</button>}
               {activities.length === 1 && offer ? <p>{titles[her + ':' + offer.n] || words.kinds[offer.kind].name}</p> :
                 <div className="ul-kinds">{activities.map(d => <button key={d.n} type="button"
-                  aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(d.n) }}>{words.kinds[d.kind].name}</button>)}</div>}
+                  aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(d.n) }}>{titles[her + ':' + d.n] || words.kinds[d.kind].name + ' · ' + d.n}</button>)}</div>}
             </>)}
       <button type="button" className="ul-main" disabled={!offer || !!(early && (state.part !== 'second' || state.visitsLeft !== TUNINGS[game].visits))} onClick={start}>{words.evening.date}</button>
     </div>

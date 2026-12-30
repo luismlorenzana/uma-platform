@@ -271,7 +271,7 @@ function ObjectBrowser({ world }: { world: World }) {
       {result.extra.length > 0 && <details className="mb-5"><summary>Unselected objects</summary>{result.extra.map(key => <code key={key} className="block break-all">{key}</code>)}</details>}
       <p aria-live="polite">{notice}</p>
       {!visible.length && <p>{result.images.length ? 'No matches for these filters.' : 'No approved selection has been published for this game yet.'}</p>}
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="grid gap-5 xl:grid-cols-2">
         {visible.slice(0, limit).map(([id, rows]) => <section key={id} className="min-w-0 rounded-xl border border-line bg-surface p-4">
           <h2 className="mb-3 break-words font-display text-xl font-bold">{label(rows[0]!.address.slot)} · {rows[0]!.address.subject}</h2>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">

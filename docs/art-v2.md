@@ -28,3 +28,9 @@ node dist/apps/character-art/migrate-art.js audit <game>
 The browser reads the active selection and lists storage again on refresh. Unselected or missing keys have no preview. A lower-level download also checks membership and hash. The signed pack uses the v2 index as a complete replacement. A damaged index must fail the release. Review the release diff before promotion. Reload one old save and one new date on each game after publication.
 
 Retire obsolete keys only after all references, cache lifetimes, authoring refresh, on-device readers and current and rollback releases have been checked. A surplus key alone never establishes deletion eligibility. This operator has no delete operation.
+
+## Approved activity selectors
+
+Send --date-art and --date-art-sha256 with --pictures all during a candidate build. Supply the actual private file and the independently reviewed full lowercase digest. The manifest has version 1, the pack game, accepted true, and rows with id (the exact card piece key), source, cardSha256 (SHA-256 of the UTF-8 JSON.stringify of the compiled card before this overlay), and dateLook from DATE_LOOKS. Story owns the selectors and availability. Obtain the opaque approved export through the existing review lane. Keep all maps outside code and public logs. This overlay is applied to released pieces only. It grants no approval. No mapping may be inferred from selector position. With no approved map the old cards continue to play.
+
+For new selections use the Life React DatePicker with the current Life context, participant and optional early flag. The component owns the action. Use onBegin only for post-success navigation. The numeric selector remains stable across the save. A fallback key or a generated stand-in never counts toward splash coverage.

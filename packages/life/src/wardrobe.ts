@@ -31,6 +31,7 @@ const wardrobe: Record<DateLook, Look> = {
 /** A venue can choose a specific outfit. Ordinary dates use the reusable outing outfit. */
 export function dateLook(card: DateOffer | undefined, work?: string): Look {
   if (card?.dateLook) return wardrobe[card.dateLook]
+  if (card?.look === 'wedding') return 'outing'
   if (card?.look) return card.look
   if (card?.place && card.place === work) return 'workwear'
   return 'outing'
