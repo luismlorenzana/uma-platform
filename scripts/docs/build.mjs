@@ -26,11 +26,13 @@ const code = (s) => '`' + s.replace(/\|/g, '\\|') + '`'
 /** paths.md, from the register. */
 export function pathsPage(reg) {
   const gh = (r, p) => (r.id === 'uma-platform' ? `[${p}](../../${p})` : `[${p}](https://github.com/luismlorenzana/${r.id}/blob/${r.branch}/${p})`)
+  const some = (x) => (x.everyMachine === false ? '. *Not on every machine.*' : '')
   const table = (head, rows) => [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...rows.map((r) => `| ${r.join(' | ')} |`)].join('\n')
   return `# Paths, ports and commands
 
 > **Built from [paths.json](paths.json); edit that file, then run \`pnpm docs:build\`.** Updated ${reg.updated}. Local paths
-> are relative to the workspace folder, \`~/workspace\`. \`pnpm docs:check --local\` checks that each one exists.
+> are relative to the workspace folder, \`~/workspace\`. \`pnpm docs:check --local\` checks that each one exists. One
+> kept on some machines only says so; where it's missing, the check prints a note, not a failure.
 
 ## Repos
 
@@ -46,13 +48,13 @@ ${table(['Folder', 'In the cloud', 'What it is', 'Keep it in step'], (reg.worksp
 
 ## Folders
 
-${reg.folders.map((g) => `### ${g.group}\n\n${table(['Path', 'What it holds', 'Who writes it'], g.rows.map((r) => [code(r.path), cell(r.what), cell(r.owner)]))}`).join('\n\n')}
+${reg.folders.map((g) => `### ${g.group}\n\n${table(['Path', 'What it holds', 'Who writes it'], g.rows.map((r) => [code(r.path), cell(r.what) + some(r), cell(r.owner)]))}`).join('\n\n')}
 
 ## Links on this machine
 
 Each is a folder junction. Never delete one while a reader still looks there.
 
-${table(['Link', 'Points to', 'Why'], reg.links.map((l) => [code(l.path), code(l.target), cell(l.why)]))}
+${table(['Link', 'Points to', 'Why'], reg.links.map((l) => [code(l.path), code(l.target), cell(l.why) + some(l)]))}
 
 ## Live sites
 
