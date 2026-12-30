@@ -1,9 +1,11 @@
 # The roadmap
 
-> **Status: 29 December 2026.** M2, the bond half, is closed ([its closeout](#done-m2-the-bond-half)), and **M3, the
-> battle half, is the current milestone**, on the owner's word that day. That evening each game merged its first battle slice, and
+> **Status: 30 December 2026.** M2, the bond half, is closed ([its closeout](#done-m2-the-bond-half)), and **M3, the
+> battle half, is the current milestone**, on the owner's word of 29 December. That evening each game merged its first battle slice, and
 > an audit found the rest of the battle half planned nowhere, so **M3 grew to the whole battle half**, on the owner's
-> word ([the battle half, whole](#the-battle-half-whole)). It still ships once, at its stop. The plan stands as the owner set it on 26
+> word ([the battle half, whole](#the-battle-half-whole)). By the morning of 30 December every planned packet of it was merged
+> in all three games, and the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) after them. Next the
+> owner plays each game on a phone ([#439](https://github.com/luismlorenzana/uma-platform/issues/439)). It still ships once, at its stop. The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
 > for all the repos. Every task is a GitHub issue, a *packet*, in the repo it lands in. This page gives their order, what
@@ -183,17 +185,19 @@ Until slice 3 it plays without Act I's chapters around it.
 | **Where the battle goes** | Done: [Farm #280](https://github.com/luismlorenzana/uma-farm/issues/280), the night, camp, and the road to the cities ([Farm #341](https://github.com/luismlorenzana/uma-farm/pull/341), [Farm #343](https://github.com/luismlorenzana/uma-farm/pull/343)) | Done: [Quest #86](https://github.com/luismlorenzana/uma-quest/issues/86), the first road, its town, dungeon and the cracks in a castle ([Quest #142](https://github.com/luismlorenzana/uma-quest/pull/142)) | Done: [Cyberpunk #225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225), Operations ([Cyberpunk #292](https://github.com/luismlorenzana/uma-cyberpunk/pull/292), [Cyberpunk #293](https://github.com/luismlorenzana/uma-cyberpunk/pull/293)) |
 | **The bigger mode** | Done: [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281), a city's op on two fronts ([Farm #344](https://github.com/luismlorenzana/uma-farm/pull/344)) | Done: [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87), the siege, the crowning and a castle's Law ([Quest #143](https://github.com/luismlorenzana/uma-quest/pull/143)) | Done: [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226), ship combat ([Cyberpunk #296](https://github.com/luismlorenzana/uma-cyberpunk/pull/296)) |
 | **The player, never gendered** ([#398](https://github.com/luismlorenzana/uma-platform/issues/398) first) | Done before M3, live since `live-2026-12-28-4` ([Farm #326](https://github.com/luismlorenzana/uma-farm/issues/326)) | Done ([Quest #131](https://github.com/luismlorenzana/uma-quest/issues/131)) | Done ([Cyberpunk #280](https://github.com/luismlorenzana/uma-cyberpunk/issues/280)) |
-| **The last foes** | | | [Cyberpunk #251](https://github.com/luismlorenzana/uma-cyberpunk/issues/251), in [Cyberpunk #298](https://github.com/luismlorenzana/uma-cyberpunk/pull/298) |
-| **The rest of the battle half** | [The battle half, whole](#the-battle-half-whole): five packets | Seven packets | Seven packets |
+| **The last foes** | | | Done ([Cyberpunk #251](https://github.com/luismlorenzana/uma-cyberpunk/issues/251), [Cyberpunk #298](https://github.com/luismlorenzana/uma-cyberpunk/pull/298)) |
+| **The rest of the battle half** | [The battle half, whole](#the-battle-half-whole): five packets, done, and [#356](https://github.com/luismlorenzana/uma-farm/issues/356) ([Farm #360](https://github.com/luismlorenzana/uma-farm/pull/360)) | Seven packets, done | Seven packets, done, and [Cyberpunk #309](https://github.com/luismlorenzana/uma-cyberpunk/issues/309) |
 | **The story lane's part** | Done ([Farm #293](https://github.com/luismlorenzana/uma-farm/issues/293), [Farm #298](https://github.com/luismlorenzana/uma-farm/issues/298)) | Done ([Quest #102](https://github.com/luismlorenzana/uma-quest/issues/102)) | Done ([Cyberpunk #249](https://github.com/luismlorenzana/uma-cyberpunk/issues/249)) |
 
 - **In order:** in each game, where the battle goes, then the bigger mode, since the second builds on the first.
   Cyberpunk's last foes come after Operations. The Farm takes [#425](https://github.com/luismlorenzana/uma-platform/issues/425)'s
   Life release in [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) before its battle packets, since its
   battles read the tiers. Quest and Cyberpunk already work this way.
-- **Where it stands (29 December):** every game's first battle slice is merged and not yet live: the Farm's (with
-  [Farm #340](https://github.com/luismlorenzana/uma-farm/issues/340)), Quest's, and Cyberpunk's but for its last foes. All three are on
-  uma-life 5.3.0 and uma-engine 3.2.1. The rest of the battle half is [the packets below](#the-battle-half-whole).
+- **Where it stands (30 December):** the whole battle half is merged in all three games, the Farm's unplanned
+  [#356](https://github.com/luismlorenzana/uma-farm/issues/356) included, and no game has an open M3 issue but the story
+  lane's. None of it is live. All three are on uma-life 5.3.0 and uma-engine 3.2.1, and pin uma-life 5.4.1 and uma-engine
+  3.3.1 ([#445](https://github.com/luismlorenzana/uma-platform/pull/445)) before the owner plays. The packets are
+  [below](#the-battle-half-whole).
 - **The spec** is each game's RPG definition (`docs/rpg/`) and its battle pages, from the canon's `pages/bonds.md` for
   the party chat that opens it.
 - **One stop, at the end:** M3 goes live once all three games have the whole battle half and the owner has played each
@@ -215,7 +219,8 @@ evening, M3 grew to the whole battle half, and it still ships once.
 | **Kit** | Keepsakes, built | No armoury | The Hangar, built; no Workshop |
 | **Played on a phone** | No | No | No |
 
-The packets, in order in each game. Each game's session takes its own one after another, beside the other games'.
+The packets, in order in each game. Each game's session takes its own one after another, beside the other games'. All
+twenty were merged by the morning of 30 December, each on a green check, with the unplanned work they turned up below them.
 
 | Order | Farm | Quest | Cyberpunk |
 |---|---|---|---|
@@ -227,11 +232,19 @@ The packets, in order in each game. Each game's session takes its own one after 
 | 6 | | [Quest #151](https://github.com/luismlorenzana/uma-quest/issues/151): ten side by side, a castle defended | [Cyberpunk #305](https://github.com/luismlorenzana/uma-cyberpunk/issues/305): capital sorties, keel ships, the repair stop |
 | 7 | | [Quest #152](https://github.com/luismlorenzana/uma-quest/issues/152): the party crown, guests, a castle's home | [Cyberpunk #306](https://github.com/luismlorenzana/uma-cyberpunk/issues/306): the six sortie cues |
 | 8 | | | [Cyberpunk #307](https://github.com/luismlorenzana/uma-cyberpunk/issues/307): contracts, and every rule on a board |
+| *Unplanned* | [Farm #356](https://github.com/luismlorenzana/uma-farm/issues/356): each coven's rule in its half of the streets | | [Cyberpunk #309](https://github.com/luismlorenzana/uma-cyberpunk/issues/309): a deck's first frame waited for on a slow CI machine |
 
 - **Then the owner plays** each game's battle half on a phone, from this Mac's dev servers on home Wi-Fi, with no deploy
   ([#439](https://github.com/luismlorenzana/uma-platform/issues/439)). Each thing found becomes a fix packet in M3.
-- **uma-platform** builds what these ask of the shared libraries and the pack, such as names for the new places and the
-  foes' art, as each game's session asks with "Both apps:".
+- **uma-platform** built what these asked of the shared libraries and the pack, as each game's session asked with "Both
+  apps:": the Hollow's place names ([#441](https://github.com/luismlorenzana/uma-platform/pull/441)), each kind of lost thing's
+  lines ([#442](https://github.com/luismlorenzana/uma-platform/pull/442)), Quest's road and castle pieces
+  ([#433](https://github.com/luismlorenzana/uma-platform/pull/433), [#443](https://github.com/luismlorenzana/uma-platform/pull/443)),
+  and the foes' published pictures in the pack ([#444](https://github.com/luismlorenzana/uma-platform/pull/444)). It also fixed
+  her page being missed after the scene that opens it ([#445](https://github.com/luismlorenzana/uma-platform/pull/445)).
+- **The Farm's foes have no art yet:** it never had an Enemy Art board. ChatGPT's packet
+  [uma-art-authoring#69](https://github.com/luismlorenzana/uma-art-authoring/issues/69) makes one; until it's published, every foe
+  plays its stand-in.
 - **Work found on the way** goes in M3 as `unplanned`, as before.
 
 ### What M3 carries besides slice 2
