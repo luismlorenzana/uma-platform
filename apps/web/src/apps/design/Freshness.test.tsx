@@ -61,5 +61,12 @@ describe('Uma Design: how old the page is', () => {
     expect(out).toContain(', the latest')
     expect(out).toContain('None since this page')
     expect(renderToStaticMarkup(<Freshness bundle={bundle} live={{}} now={NOW} />)).toContain('asking GitHub…')
+    // A merge that landed before the page was finished, but after its charts were made: none since, yet behind.
+    const early = mergesOf([pull(8, '2027-01-02T11:00:00Z'), pull(7, '2027-01-02T10:00:00Z')])
+    const out2 = renderToStaticMarkup(<Freshness bundle={bundle} live={{ farm: early, quest: mergesOf([]) }} now={NOW} />)
+    expect(out2).toContain('None since this page')
+    expect(out2).toContain(', 1 behind')
+    expect(out2).toContain('Behind: some charts or screens miss a game’s latest merge')
+    expect(out2).not.toContain('Up to date')
   })
 })

@@ -22,6 +22,8 @@ export function Freshness({ bundle, live, now = Date.now() }: { bundle: DesignBu
   })
   const since = rows.reduce((n, r) => n + (r.stand.since ?? 0), 0), more = rows.some((r) => r.stand.more)
   const allRead = rows.every((r) => r.stand.live)
+  // A merge can land after a part was made but before the page was finished: that part is behind though none came since.
+  const partsBehind = rows.some((r) => [r.charts?.from, r.screens?.from].some((from) => (behind(from, r.merges) ?? 0) > 0))
   return (
     <section aria-label="How old this page is" className="rounded-lg bg-panel px-4 py-3 shadow-1">
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -31,7 +33,8 @@ export function Freshness({ bundle, live, now = Date.now() }: { bundle: DesignBu
         </p>
         <p role="status" className="text-sm font-semibold text-ink">
           {since > 0 ? <><span aria-hidden>⚠ </span>Out of date: {since}{more ? '+' : ''} merge{since === 1 && !more ? '' : 's'} since it was built</>
-            : allRead ? <><span aria-hidden>✓ </span>Up to date with each game’s main</> : null}
+            : partsBehind ? <><span aria-hidden>⚠ </span>Behind: some charts or screens miss a game’s latest merge</>
+              : allRead ? <><span aria-hidden>✓ </span>Up to date with each game’s main</> : null}
         </p>
       </div>
       <ul className="mt-2 grid gap-x-6 gap-y-2 text-xs text-ink-soft md:grid-cols-3">
