@@ -3,14 +3,14 @@ import type { Bond } from './bond.js'
 import { calendarOf, dateOf, DAYS_A_YEAR, PARTS, portOn, type DayPart } from './calendar.js'
 import { closeTo, type Cast } from './cast.js'
 import { hash, pick, roll, shuffled } from './dice.js'
-import { areaOf, CHANNEL, MAPS, PORT, SHIP, spotOf, type Spot } from './places.js'
+import { areaOf, CHANNEL, isOpen, MAPS, PORT, SHIP, spotOf, type Area, type Spot } from './places.js'
 import { LANDS, TUNINGS, WAYS, type DayMood, type Way } from './tuning.js'
 
 /**
  * What everyone's day is worked out from. Nothing here is stored: the same save on the same day gives the same city,
  * however often you look.
  */
-export interface Sky { game: Game; seed: number; cast: Cast; bonds: Readonly<Record<HeroineId, Bond>> }
+export interface Sky { game: Game; seed: number; cast: Cast; bonds: Readonly<Record<HeroineId, Bond>>; /** The places this save has opened (`life/open`). */ opened?: readonly string[] }
 
 export type Weather = 'fair' | 'rain' | 'wind' | 'heat' | 'snow'
 /** Weather by season, the likeliest first. A ship has none. */
@@ -37,7 +37,22 @@ const works = (sky: Sky, heroine: HeroineId, day: number, part: DayPart): boolea
   return part === (sky.game === 'cyberpunk' || hash(heroine, 'shift') % 2 === 0 ? PARTS[0] : PARTS[1])
 }
 
-const homeOf = ({ game, cast }: Sky, heroine: HeroineId) => areaOf(game, cast[heroine]?.area ?? '') ?? pick(MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT), heroine, 'home')
+/** The areas anyone may call home or wander to: the shared ones, not the channel or a port, and none of a game's own. */
+const everyday = (game: Game) => MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT && !a.own)
+const homeOf = ({ game, cast }: Sky, heroine: HeroineId) => areaOf(game, cast[heroine]?.area ?? '') ?? pick(everyday(game), heroine, 'home')
+const isOpenHere = (sky: Sky) => (spot: Spot) => isOpen(sky.game, spot.id, sky.opened)
+
+/** The open area of a game's own she lives in and is at today, if it's one of her days there and not her day off. */
+function residentOf(sky: Sky, heroine: HeroineId, day: number): Area | undefined {
+  const { game, cast } = sky, entry = cast[heroine]
+  if (!entry || isOff(sky, heroine, day)) return undefined
+  // Her days there are drawn from the weekdays she works, so a resident is always there some days of the week.
+  const { weekday } = dateOf(game, day), length = calendarOf(game).weekdays.length
+  const dayOf = (w: number) => { const near = day + w - weekday; return near < 1 ? near + length : near }
+  const working = Array.from({ length }, (_, w) => w).filter((w) => !isOff(sky, heroine, dayOf(w))).map(String)
+  return MAPS[game].areas.find((a) => a.residents && isOpen(game, a.id, sky.opened) && a.residents({ id: heroine, party: entry.party })
+    && shuffled(working, heroine, a.id, 'resident').slice(0, a.days).includes(String(weekday)))
+}
 /** Aboard, or still a voice on the channel. */
 const isAway = ({ game, bonds }: Sky, heroine: HeroineId) => game === 'cyberpunk' && !bonds[heroine]?.aboard
 
@@ -46,18 +61,23 @@ function alone(sky: Sky, heroine: HeroineId, day: number, part: DayPart): Wherea
   if (isAway(sky, heroine)) return { heroine, area: CHANNEL, spot: areaOf(game, CHANNEL)!.spots[0]!.id, doing: 'free' }
   // Off watch, in port: most of them have gone ashore.
   if (part === PARTS[1] && portOn(game, day) && roll(seed, heroine, day, 'ashore') < 0.6) return { heroine, area: PORT, spot: pick(areaOf(game, PORT)!.spots, seed, heroine, day, 'ashore at').id, doing: 'free' }
+  const living = part === 'evening' ? undefined : residentOf(sky, heroine, day)
+  if (living) {
+    const spots = living.spots.filter(isOpenHere(sky)), at = works(sky, heroine, day, part) && spots.find((s) => s.work)
+    if (at) return { heroine, area: living.id, spot: at.id, doing: 'work' }
+    if (spots.length) return { heroine, area: living.id, spot: pick(spots, seed, heroine, day, part, 'resident').id, doing: 'free' }
+  }
   const home = game === 'cyberpunk' ? areaOf(game, SHIP)! : homeOf(sky, heroine)
-  if (works(sky, heroine, day, part)) {
-    const spots = home.spots.filter((s) => s.work)
+  const posts = home.spots.filter((s) => s.work && isOpenHere(sky)(s))
+  if (works(sky, heroine, day, part) && posts.length) {
     const job = cast[heroine]?.work
-    return { heroine, area: home.id, spot: home.spots.find((s) => s.id === job)?.id ?? pick(spots, heroine, 'job').id, doing: 'work' }
+    return { heroine, area: home.id, spot: posts.find((s) => s.id === job)?.id ?? pick(posts, heroine, 'job').id, doing: 'work' }
   }
   // Two places she's fond of: one near home, one that isn't. Bad weather sends her indoors.
-  const areas = MAPS[game].areas.filter((a) => a.id !== CHANNEL && a.id !== PORT)
-  const other = pick(areas, heroine, 'other')
+  const other = pick(everyday(game), heroine, 'other')
   const area = roll(seed, heroine, day, part, 'near') < 0.65 ? home : other
   const wet = weatherOn(sky, day) !== 'fair' && weatherOn(sky, day) !== 'heat'
-  const open = wet ? area.spots.filter((s) => s.indoors) : area.spots
+  const open = (wet ? area.spots.filter((s) => s.indoors) : area.spots).filter(isOpenHere(sky))
   const fond: Spot[] = shuffled(open.map((s) => s.id), heroine, 'fond').slice(0, 2).map((id) => spotOf(game, id)!)
   return { heroine, area: area.id, spot: pick(fond, seed, heroine, day, part).id, doing: 'free' }
 }
@@ -70,6 +90,8 @@ export function whereIs(sky: Sky, heroine: HeroineId, day: number, part: DayPart
   if (!friends.length) return own
   const friend = pick(friends, sky.seed, heroine, day, part, 'who')
   const hers = alone(sky, friend, day, part)
+  // A game's own area is its residents' on their days: nobody follows a friend there, and nobody leaves it for one.
+  if (areaOf(sky.game, own.area)?.own || areaOf(sky.game, hers.area)?.own) return own
   return { ...own, area: hers.area, spot: hers.spot, doing: 'with', with: friend }
 }
 

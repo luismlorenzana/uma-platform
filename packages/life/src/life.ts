@@ -5,7 +5,7 @@ import { DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival }
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
-import { areaOf, CHANNEL, MAPS, PORT } from './places.js'
+import { areaOf, CHANNEL, isOpen, MAPS, mayOpen, PORT } from './places.js'
 import { roll, shuffled } from './dice.js'
 import { datesWith, placeOf } from './today.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
@@ -88,6 +88,8 @@ export interface LifeState {
   homes?: Record<HeroineId, Home>
   /** One of the supper table who stayed: where she is the next morning, in the first part (`life/stayed`). */
   stayed?: { heroine: HeroineId; day: number; area: string; spot: PlaceId }
+  /** The places of the game's own that started shut and this save has opened (`life/open`). */
+  opened?: string[]
   last?: Outcome
 }
 
@@ -134,6 +136,8 @@ export type LifeCommand =
   | { type: 'life/home'; heroine: HeroineId; home?: Home }
   /** After supper, one of the table stayed: she's at the spot the game names the next morning, in the first part, then her day as usual. */
   | { type: 'life/stayed'; heroine: HeroineId; area: string; spot: PlaceId }
+  /** One of the game's shut places, an area or a spot, is open from now on. Opening it again changes nothing. */
+  | { type: 'life/open'; place: string }
 
 export type Answer = 'stay' | 'not-tonight'
 /** Where a married woman is at home, and for which part of the day: a spot of the game's own map. */
@@ -153,7 +157,7 @@ export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
 export const bondOf = (state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond => state.bonds[heroine] ?? STRANGER
-export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds })
+export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds' | 'opened'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds, ...(state.opened?.length && { opened: state.opened }) })
 /** Her bond, as a battle may see it. */
 export const bondView = (state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId): BondView => viewOf(heroine, bondOf(state, heroine), closeTo(state.cast, heroine))
 export const pairOf = (a: HeroineId, b: HeroineId): string => [a, b].sort().join('+')
@@ -241,7 +245,7 @@ function habit(state: LifeState, game: World['game'], key: string): LifeState {
 
 /** Uma Quest goes to one town a day. */
 function mayGo(state: LifeState, game: World['game'], to: string): void {
-  if (MAPS[game].moves !== 'day' || !MAPS[game].areas.some((a) => a.id === to)) refuse('There’s no road there.')
+  if (MAPS[game].moves !== 'day' || !MAPS[game].areas.some((a) => a.id === to) || !isOpen(game, to, state.opened)) refuse('There’s no road there.')
   if (state.at || state.fair) refuse('You’ve already set out today.')
   if (state.part === 'evening') refuse('It’s dark. There’s still tonight.')
 }
@@ -434,8 +438,9 @@ const without = (list: readonly string[], one: string): string[] => { const at =
 /** The bond half's slice of a save. A battle never costs a day, and a day never costs a bond. */
 
 /** A game-named spot must be on the game's map, in the area it says. */
-function spotIn(game: Game, area: string, spot: PlaceId): void {
+function spotIn(state: LifeState, game: Game, area: string, spot: PlaceId): void {
   if (!areaOf(game, area)?.spots.some((x) => x.id === spot)) refuse(`There's no ${spot} in ${area}.`)
+  if (!isOpen(game, spot, state.opened)) refuse(`${spot} isn’t open yet.`)
 }
 
 function atHome(state: LifeState, heroine: HeroineId, home: Home | undefined, game: Game): LifeState {
@@ -443,14 +448,14 @@ function atHome(state: LifeState, heroine: HeroineId, home: Home | undefined, ga
   if (!state.cast[heroine]) refuse('She isn’t here.')
   if (!state.promises?.[heroine]?.married) refuse('Only a woman you’ve married is at home with you.')
   if (home.part !== 'first' && home.part !== 'second') refuse('She’s at home in the first part of the day or the second.')
-  spotIn(game, home.area, home.spot)
+  spotIn(state, game, home.area, home.spot)
   return { ...state, homes: { ...state.homes, [heroine]: { part: home.part, area: home.area, spot: home.spot } } }
 }
 
 function stayedOn(state: LifeState, heroine: HeroineId, area: string, spot: PlaceId, game: Game): LifeState {
   const night = state.evening
   if (night?.as !== 'supper' || !(night.with.includes(heroine) || night.guest === heroine)) refuse('She wasn’t at supper tonight.')
-  spotIn(game, area, spot)
+  spotIn(state, game, area, spot)
   return { ...state, stayed: { heroine, day: state.day + 1, area, spot } }
 }
 
@@ -506,6 +511,9 @@ export const life: Module<LifeState, LifeCommand> = {
       case 'life/unplan': return { state: { ...state, plans: state.plans.filter((p) => p.day !== command.day) } }
       case 'life/home': return { state: atHome(state, command.heroine, command.home, world.game) }
       case 'life/stayed': return { state: stayedOn(state, command.heroine, command.area, command.spot, world.game) }
+      case 'life/open':
+        if (!mayOpen(world.game, command.place)) return refuse(`There’s nothing shut called ${command.place}.`)
+        return { state: state.opened?.includes(command.place) ? state : { ...state, opened: [...(state.opened ?? []), command.place].sort() } }
       case 'life/ask':
         if (state.cast[command.heroine]?.unwritten) return refuse('Her story isn’t here yet.')
         return state.cast[command.heroine] && !bondOf(state, command.heroine).tier ? { state: { ...state, asked: command.heroine } } : refuse('You know where to find her.')

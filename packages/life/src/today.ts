@@ -4,7 +4,7 @@ import { dateOf, DAYS_A_YEAR, festivalOn, PARTS, portOn, type DayPart, type Fest
 import { closeTo, type DateOffer } from './cast.js'
 import { roll, shuffled } from './dice.js'
 import { bondOf, habitOf, mayMeet, mayTake, nextWith, skyOf, type LifeState, type Plan } from './life.js'
-import { CHANNEL, MAPS, PORT, SHIP } from './places.js'
+import { CHANNEL, isOpen, MAPS, PORT, SHIP, spotOf } from './places.js'
 import { TUNINGS, type DayMood } from './tuning.js'
 import { isOff, weatherOn, moodOf, sinceBirthday, whereIs, type Whereabouts } from './world.js'
 
@@ -111,6 +111,7 @@ export const knowsHer = (state: LifeState, heroine: HeroineId): boolean => !!bon
 export interface Seen extends Whereabouts { met: boolean; known: boolean }
 /** Everyone in a place now, the ones you know and the ones you're looking for first. */
 export function whoIsAt(state: LifeState, game: Game, area: string, part: DayPart = state.part): Seen[] {
+  if (!isOpen(game, area, state.opened)) return []
   const wanted = newFace(state, game)?.heroine
   return Object.keys(state.cast).sort().map((id) => keptBy(state, game, id, part) ?? (id === wanted ? placeOf(state, game, id, part) : whereIs(skyOf(state, game), id, state.day, part))).filter((w) => w.area === area)
     .map((w) => ({ ...w, met: !!bondOf(state, w.heroine).tier, known: !!bondOf(state, w.heroine).tier || w.heroine === wanted }))
@@ -121,7 +122,7 @@ export function openAreas(state: LifeState, game: Game) {
   const { areas, moves } = MAPS[game]
   const channel = game === 'cyberpunk' && Object.keys(state.cast).some((id) => !bondOf(state, id).aboard)
   const ashore = state.part === PARTS[1] && !!portOn(game, state.day) && Object.values(state.bonds).some((b) => b.aboard)
-  return areas.filter((a) => (a.id === CHANNEL ? channel : a.id === PORT ? ashore : true)).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
+  return areas.filter((a) => (a.id === CHANNEL ? channel : a.id === PORT ? ashore : isOpen(game, a.id, state.opened))).map((area) => ({ area, open: moves === 'free' || !state.at || state.at === area.id }))
 }
 
 /**
@@ -180,6 +181,7 @@ export function datesWith(state: LifeState, game: Game, heroine: HeroineId, coun
   const all = (entry.dates ?? []).filter(d => {
     const rule = d.availability
     if (d.work && entry.work && d.place && d.place !== entry.work) return false
+    if (d.place && d.place !== 'here' && spotOf(game, d.place) && !isOpen(game, d.place, state.opened)) return false
     if (d.work && entry.area && game === 'quest' && state.at && state.at !== entry.area) return false
     if (rule?.job && rule.job !== entry.work) return false
     if (rule?.schedule && (rule.schedule === 'off-duty') !== isOff(sky, heroine, state.day)) return false
