@@ -2,7 +2,7 @@
 
 > **Status: 30 December 2026.** All three games are restarting, on one cast and one canon. Since M3's stop on 30 December
 > each site serves the bond half and the whole battle half, with the game's API and its golden story pack
-> (`live-2026-12-30-7`, [M3's closeout](roadmap.md#done-m3-the-battle-half)). M4, the story, is next. From here on each site serves the new
+> (`live-2026-12-30-7`, [M3's closeout](roadmap.md#done-m3-the-battle-half)). M4, the pillars, is being built. From here on each site serves the new
 > game as far as the [milestones](roadmap.md#milestones-where-every-session-stops) have taken it. What's being built, and in what order, is the [roadmap](roadmap.md).
 
 ## Side by side

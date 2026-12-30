@@ -23,8 +23,8 @@
   pack, and its pictures only with a separate art approval ([releases](delivery.md)).
 - **The new release.** On 25 December the owner wiped the live games, to build all three anew on the shared libraries,
   with Parties 1 and 2 first. The [roadmap](roadmap.md) gives the three slices, and [dispatch](dispatch.md) how a session
-  takes a packet. M1, M2 and M3 are closed, and M3, the battle half, went live on 30 December. **M4, the story, is next,** on
-  the owner's word: every open code issue sits in a GitHub milestone, and unplanned work goes in the next one until it starts. Each game is live as far as the milestones have taken it
+  takes a packet. M1, M2 and M3 are closed, and M3, the battle half, went live on 30 December. **M4, the pillars, is
+  current**: every open code issue sits in a GitHub milestone, and unplanned work goes in the current one. Each game is live as far as the milestones have taken it
   ([games](games.md)).
 
 ## How it flows
