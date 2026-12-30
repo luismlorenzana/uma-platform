@@ -4,8 +4,8 @@
 > battle half, is the current milestone**, on the owner's word of 29 December. That evening each game merged its first battle slice, and
 > an audit found the rest of the battle half planned nowhere, so **M3 grew to the whole battle half**, on the owner's
 > word ([the battle half, whole](#the-battle-half-whole)). By the morning of 30 December every planned packet of it was merged
-> in all three games, and the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) after them. Next the
-> owner plays each game on a phone ([#439](https://github.com/luismlorenzana/uma-platform/issues/439)). It still ships once, at its stop. The plan stands as the owner set it on 26
+> in all three games, and the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) after them. Next is
+> M3's stop: once its last packets close, each game goes live and the owner plays it there, as at every stop. The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
 > for all the repos. Every task is a GitHub issue, a *packet*, in the repo it lands in. This page gives their order, what
@@ -195,14 +195,16 @@ Until slice 3 it plays without Act I's chapters around it.
   battles read the tiers. Quest and Cyberpunk already work this way.
 - **Where it stands (30 December):** the whole battle half is merged in all three games, the Farm's unplanned
   [#356](https://github.com/luismlorenzana/uma-farm/issues/356) included, and no game has an open M3 issue but the story
-  lane's. None of it is live. All three pin uma-life 5.4.1 and uma-engine 3.3.1, ready for the owner's play
+  lane's. None of it is live. All three pin uma-life 5.4.1 and uma-engine 3.3.1, ready for the stop
   ([Farm #362](https://github.com/luismlorenzana/uma-farm/pull/362), [Quest #164](https://github.com/luismlorenzana/uma-quest/pull/164),
   [Cyberpunk #318](https://github.com/luismlorenzana/uma-cyberpunk/pull/318)). The packets are
   [below](#the-battle-half-whole).
 - **The spec** is each game's RPG definition (`docs/rpg/`) and its battle pages, from the canon's `pages/bonds.md` for
   the party chat that opens it.
-- **One stop, at the end:** M3 goes live once all three games have the whole battle half and the owner has played each
-  on a phone ([#439](https://github.com/luismlorenzana/uma-platform/issues/439)).
+- **One stop, at the end:** M3 goes live once all three games have the whole battle half and its last packet closes. The
+  owner plays it there, live, as at every stop: there's no play from a dev server before it (the owner, 30 December,
+  standing by [the rule of 26 December](#milestones-where-every-session-stops)).
+  [#439](https://github.com/luismlorenzana/uma-platform/issues/439), which asked for one, is closed.
 
 ### The battle half, whole
 
@@ -235,8 +237,8 @@ twenty were merged by the morning of 30 December, each on a green check, with th
 | 8 | | | [Cyberpunk #307](https://github.com/luismlorenzana/uma-cyberpunk/issues/307): contracts, and every rule on a board |
 | *Unplanned* | [Farm #356](https://github.com/luismlorenzana/uma-farm/issues/356): each coven's rule in its half of the streets | | [Cyberpunk #309](https://github.com/luismlorenzana/uma-cyberpunk/issues/309): a deck's first frame waited for on a slow CI machine |
 
-- **Then the owner plays** each game's battle half on a phone, from this Mac's dev servers on home Wi-Fi, with no deploy
-  ([#439](https://github.com/luismlorenzana/uma-platform/issues/439)). Each thing found becomes a fix packet in M3.
+- **Then M3's stop.** The owner plays each game's battle half live, on a phone, once it's deployed at the stop. What's
+  found there becomes `unplanned` work in the current milestone, like every stop's.
 - **uma-platform** built what these asked of the shared libraries and the pack, as each game's session asked with "Both
   apps:": the Hollow's place names ([#441](https://github.com/luismlorenzana/uma-platform/pull/441)), each kind of lost thing's
   lines ([#442](https://github.com/luismlorenzana/uma-platform/pull/442)), Quest's road and castle pieces
