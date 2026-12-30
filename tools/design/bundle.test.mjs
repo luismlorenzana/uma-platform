@@ -1,7 +1,7 @@
 // Uma Design's bundle builder, on invented pages and issues only: no game's docs, canon or story enter this repo.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { absolutize, buildBundle, cells, depthOf, listItems, packet, pillarsIn, pillarsOfIssue, readReview, readRoadmapReview, readShelf, sections, seenIn, tables, tally } from './bundle.mjs'
+import { absolutize, buildBundle, cells, checkChart, depthOf, lifeCharts, listItems, packet, pillarsIn, pillarsOfIssue, readExport, readMechanics, readReview, readRoadmapReview, readShelf, sections, seenIn, tables, tally } from './bundle.mjs'
 
 const REVIEW = `# The four pillars, reviewed
 
@@ -209,4 +209,66 @@ test('the bundle: every game has four cells and its packets, the review or the r
   assert.deepEqual(tally(bundle), { done: 3, total: 5 })
   assert.equal(bundle.shelf.rules.length, 2)
   assert.equal(buildBundle({}).shelf, null)
+})
+
+// ── The mechanics, on invented exports and an invented Life series ──
+
+const chart = (over = {}) => ({ id: 'fight.winrate', pillar: 'fight', title: 'Invented', kind: 'bar', spec: { path: 'docs/spec.md', label: 'A part' },
+  x: { label: 'Style', values: ['a', 'b'] }, y: { label: 'Won', unit: '%' }, series: [{ id: 'won', label: 'Won', values: [10, null] }], ...over })
+const FARM = { id: 'farm', title: 'Uma Farm', repo: 'luismlorenzana/uma-farm' }
+const tuning = (talk) => ({ bar: { talk, hand: 15 }, pace: { met: { together: 0 }, 'friend-1': { together: 2 }, 'true-love': { together: 0, dates: 5 }, ending: { together: 0 } } })
+const LIFE = {
+  days: 30, runs: 2,
+  games: {
+    farm: { shared: true, tuning: tuning(10), tiers: { devoted: { friend: 2, trusted: 9, dating: 11, 'true-love': 16 }, social: { friend: 3, trusted: null, dating: null, 'true-love': null } }, bars: [30, 60, 55] },
+    quest: { shared: true, tuning: tuning(10), tiers: { devoted: { friend: 2, trusted: 8, dating: 11, 'true-love': 17 }, social: {} }, bars: [40, 65] },
+    cyberpunk: { shared: false, tuning: tuning(5), tiers: { devoted: { friend: 3, trusted: 10, dating: 12, 'true-love': 17 }, social: {} }, bars: [40, 100, 100] },
+  },
+}
+
+test('an exported chart is checked: an id, a pillar, a kind, a spec page and one number or null for every x', () => {
+  assert.doesNotThrow(() => checkChart(chart(), 'x'))
+  for (const [bad, why] of [[{ id: 'winrate' }, /id like/], [{ pillar: 'nope' }, /pillar/], [{ kind: 'pie' }, /bar nor a line/], [{ spec: { path: 'README.md' } }, /spec page/],
+    [{ series: [{ id: 's', label: 'S', values: [1] }] }, /one value for every x/], [{ series: [{ id: 's', label: 'S', values: [1, 'two'] }] }, /isn't a number/], [{ series: [] }, /no series/]])
+    assert.throws(() => checkChart(chart(bad), 'x'), why)
+})
+
+test('a game’s export: its schema and game checked, each chart linked to its spec page on GitHub, no chart twice', () => {
+  const read = readExport({ schema: 1, game: 'farm', builtAt: '2027-01-01T00:00:00Z', charts: [chart()], life: { tuning: null, spec: { path: 'docs/life.md', label: 'Pace' } }, stores: null }, FARM, { from: { branch: 'main' } })
+  assert.equal(read.charts[0].game, 'farm')
+  assert.equal(read.charts[0].spec.url, 'https://github.com/luismlorenzana/uma-farm/blob/main/docs/spec.md')
+  assert.deepEqual(read.from, { branch: 'main' })
+  assert.equal(read.life.spec.url, 'https://github.com/luismlorenzana/uma-farm/blob/main/docs/life.md')
+  assert.equal(readExport(null, FARM), null)
+  assert.throws(() => readExport({ schema: 2, game: 'farm', charts: [] }, FARM), /schema 2/)
+  assert.throws(() => readExport({ schema: 1, game: 'quest', charts: [] }, FARM), /says it's quest's/)
+  assert.throws(() => readExport({ schema: 1, game: 'farm', charts: [chart(), chart()] }, FARM), /twice/)
+})
+
+test('Life’s charts set the three games side by side, from the series, never typed', () => {
+  const charts = lifeCharts(LIFE)
+  assert.deepEqual(charts.map((c) => c.id), ['life.fill', 'life.pace', 'life.tiers.devoted', 'life.tiers.social', 'life.bars'])
+  for (const c of charts) {
+    assert.deepEqual(c.series.map((s) => s.id), ['farm', 'quest', 'cyberpunk'])
+    for (const s of c.series) assert.equal(s.values.length, c.x.values.length)
+    assert.match(c.spec.url, /uma-platform\/blob\/main\/docs\/life\/definition\.md$/)
+  }
+  const [fill, pace, devoted, social, bars] = charts
+  assert.deepEqual(fill.x.values, ['A talk', 'A hand'])
+  assert.deepEqual(fill.series[2].values, [5, 15])
+  assert.equal(pace.series[0].values[pace.x.values.indexOf('True Love')], 5)
+  assert.equal(pace.series[0].values[pace.x.values.indexOf('Trusted')], null)
+  assert.deepEqual(devoted.series[1].values, [2, 8, 11, 17])
+  assert.deepEqual(social.series[1].values, [null, null, null, null])
+  assert.deepEqual(bars.x.values, [1, 2, 3])
+  assert.deepEqual(bars.series[1].values, [40, 65, null])
+  assert.deepEqual(lifeCharts(null), [])
+})
+
+test('the mechanics in the bundle: every game, exported or waiting, and Life across the three', () => {
+  const m = readMechanics({ exports: { farm: { schema: 1, game: 'farm', charts: [chart()], stores: null } }, lifeSeries: LIFE, from: { farm: { branch: 'main' } } })
+  assert.deepEqual(m.games.map((g) => [g.id, !!g.export, g.lifeShared]), [['farm', true, true], ['quest', false, true], ['cyberpunk', false, false]])
+  assert.equal(m.life.charts.length, 5)
+  assert.equal(buildBundle({}).mechanics, null)
+  assert.equal(buildBundle({ exports: {} }).mechanics.games.length, 3)
 })

@@ -238,13 +238,23 @@ and on the signed-in page only, never in git.
   its packets with links, and the same pillar in the other two games; its address (`/design?cell=farm.bonds`) links
   straight to it. Under the matrix: each game's packets filed under no pillar, and the shared packages' packets. On a
   phone the pillars stack, each with the three games under it.
+- **The mechanics** (`/design/mechanics`): each game's mechanics as charts, from numbers it exports and from Life's simulator,
+  never typed by hand. Pick a game (`?game=farm`) for its loop between the place, bonds and the fight, drawn from the place
+  research (each box opens into its full words), then its charts by pillar: the fight and growing, the bigger mode, bonds
+  (its own costs, and Life's charts for it alone), and the place (its stores' season once it has them; until then the packet
+  that brings them). **Side by side** (`?game=all`) sets Life's charts with the three games as series, and each chart more than
+  one game exports (win rates, costs, what the fight spends of the bond) in a row. Every chart names and links the spec page
+  its numbers come from, has a tooltip on every mark, and opens into its numbers as a table.
 - **The shelf** (`/design/shelf`): [the place research](../ecosystem/place.md) as cards: its short answer, each game's
   loop side by side (stores, upkeep, gathering, and what they give bonds, the fight and the bigger mode), the patterns
   by kind, the pitfalls, the ten rules and what the shared packages give. Every other game is only its name and a link
   to look it up on Wikipedia; nothing of theirs is hosted.
-- **The colours are computed, not judged:** `apps/web/src/apps/design/colour.ts` holds the ramp and each game's colour for
-  light and dark, and its test checks every neighbour stays apart (OKLab distance, for normal vision and the three
-  colour-vision deficiencies) and stands out from the surface (3:1). The words always say what the colour says.
+- **The colours are computed, not judged:** `apps/web/src/apps/design/colour.ts` holds the ramp, each game's colour and five
+  series slots (for a chart with several series inside one game) for light and dark, and its test checks every neighbour on
+  the ramp, and every pair of game colours and of slots, stays apart (OKLab distance, for normal vision and the three
+  colour-vision deficiencies) and stands out from the surface (3:1). The words always say what the colour says. Colour follows
+  the entity: a game's own colour wherever the series are games; slots in a fixed order otherwise; more than five series, or
+  series measured in different things, become small multiples.
 
 **The bundle** is one file, `gs://uma-platform-content/design/bundle.json`, built on this machine and pushed:
 
@@ -259,11 +269,23 @@ node tools/design/sync.mjs status   # what the bucket holds now
   found" table; this checkout's `docs/ecosystem/roadmap.md` and `place.md`; and the current milestone's issues in the four
   repos, read with `gh` (`--milestone` picks another, `--ref` another branch of the games' docs).
 - **Where each packet goes:** under the pillars its own `**Pillar:**` line names, else where the game's review files it.
+- **Each game's numbers:** `pnpm design:export` in the game writes `.cache/design/design.json` (ignored by git), and the sync
+  reads it from the game's repo folder (`--workspace`, or `--farm`/`--quest`/`--cyberpunk <folder>`; `--export` runs the
+  export there first). The export is schema 1: `{ schema, game, builtAt, charts, life: { tuning, spec }, stores }`, each chart
+  `{ id, pillar, title, kind: bar | line, spec: { path, label }, x: { label, values }, y: { label, unit? }, series: [{ id, label,
+  values }], facet?, note? }`, with one number or null for every x. The builder refuses a chart without a stable id, a pillar,
+  a spec page under `docs/` or its numbers in shape. Charts more than one game exports under one id (`fight.winrate`,
+  `fight.costs`, `bonds.spend`) are set side by side. Numbers and the rules' words only: no story text and no names.
+- **Life's charts:** `packages/life/scripts/design-series.ts` plays each game's bond half on the tuning its export gives
+  (`life.tuning`, or the shared table when null): the median day each tier comes for each kind of player, and her five's bar
+  before each big outing. The bundle draws what time together fills, her road's pace, the tier days for a devoted and a
+  social player, and the bar before each outing, the three games as series. `--no-life` leaves it out.
 - **Never edited by hand:** a push sends a whole new copy, and the bucket's versioning keeps every earlier one. Nothing is
   deleted. gcloud is scoped with `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and `CLOUDSDK_CORE_PROJECT=uma-rpg`.
-- **The API:** `GET /api/design/bundle` (the bundle, schema 1) and `GET /api/design/summary` (the tile: packets done of all,
+- **The API:** `GET /api/design/bundle` (the bundle, schema 1; `mechanics` is added beside the pillars and the shelf) and `GET /api/design/summary` (the tile: packets done of all,
   and the build date). No new cloud resource: the bucket, Hosting and the API are the app's own.
-- **Refresh it** after a review lands or packets close: `push` again. The page shows when the bundle was built.
+- **Refresh it** after a review lands, packets close or a game's numbers change: `push` again (with `--export` to run the
+  games' exports first). The page shows when the bundle was built, and each game's export when and from which branch.
 
 ## Storage Report
 

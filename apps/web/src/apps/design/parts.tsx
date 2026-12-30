@@ -1,13 +1,14 @@
 // Small pieces the design pages share: a bar of done out of all, the lens's legend, a packet's line and a game's mark.
 import type { CSSProperties } from 'react'
-import { GAME_COLOURS, RAMP } from './colour'
+import { GAME_COLOURS, RAMP, SERIES } from './colour'
 import { LENS_STEPS, LENS_WORDS, type GameId, type Lens, type Packet } from './data'
 
-/** The chart colours for the mode in effect, as CSS variables the pages read: --design-step-0…3, --design-farm…. */
+/** The chart colours for the mode in effect, as CSS variables the pages read: --design-step-0…3, --design-farm…, --design-series-0…4. */
 export function designVars(mode: 'light' | 'dark'): CSSProperties {
   const vars: Record<string, string> = {}
   RAMP[mode].forEach((colour, i) => { vars[`--design-step-${i}`] = colour })
   for (const [game, colour] of Object.entries(GAME_COLOURS[mode])) vars[`--design-${game}`] = colour
+  SERIES[mode].forEach((colour, i) => { vars[`--design-series-${i}`] = colour })
   return vars as CSSProperties
 }
 export const stepColour = (step: number) => `var(--design-step-${step})`

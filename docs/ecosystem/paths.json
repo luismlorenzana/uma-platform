@@ -114,7 +114,7 @@
       ["node tools/story-viewer/sync.mjs pull", "Brings the story from its bucket into ../uma-story, made if missing; keeps unpushed edits, merges verdicts"],
       ["node tools/story-viewer/sync.mjs push", "Sends uma-story's changes to its bucket, where Uma Story reads them"],
       ["node tools/story-viewer/serve.mjs", "The story viewer on 4329, reading ../uma-story in place"],
-      ["node tools/design/sync.mjs push", "Builds Uma Design's bundle from the games' docs and packets, and sends it to its bucket, where Uma Design reads it"],
+      ["node tools/design/sync.mjs push --export", "Builds Uma Design's bundle from the games' docs, packets and exported numbers and Life's simulator, and sends it to its bucket, where Uma Design reads it"],
       ["pnpm pack:build <game>", "Compiles and checks a game's content pack from the canon, the golden stories and accepted text; --out writes it to a folder"],
       ["pnpm pack:release <game> dev", "The same, then releases it to the game's private bucket (tools/packs/README.md)"],
       ["pnpm art:coverage <game>", "What the first release shows in approved art, and what's still a stand-in, by count"],

@@ -21,6 +21,16 @@ export const GAME_COLOURS = {
   dark: { farm: '#51c1a7', quest: '#fa9d68', cyberpunk: '#c188ea' },
 } as const
 
+/**
+ * Series inside one game's chart (her five Ways, the siege's five posts), in a fixed order and never cycled: five slots, every
+ * pair apart for every vision, not only neighbours, since a line chart sets any two side by side. A chart with more series than
+ * this is drawn as small multiples instead.
+ */
+export const SERIES = {
+  light: ['#547dd1', '#a9578d', '#928b45', '#3f4797', '#793443'],
+  dark: ['#58ecdf', '#f46a90', '#88ae24', '#ba77ee', '#f4b98c'],
+} as const
+
 type Rgb = readonly [number, number, number]
 
 export function hexToRgb(hex: string): Rgb {
