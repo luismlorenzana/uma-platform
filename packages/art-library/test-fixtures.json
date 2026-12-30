@@ -1,0 +1,238 @@
+{
+  "synthetic": true,
+  "dates": [
+    "pajama",
+    "swimsuit",
+    "work",
+    "day-out",
+    "night-out"
+  ],
+  "rows": [
+    {
+      "label": "Spring",
+      "base": "uma-farm_seasonal_spring_demo-1_base",
+      "splash": "uma-farm_seasonal_spring_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/seasonal/spring/demo-1/uma-farm_seasonal_spring_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Summer",
+      "base": "uma-farm_seasonal_summer_demo-1_base",
+      "splash": "uma-farm_seasonal_summer_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/seasonal/summer/demo-1/uma-farm_seasonal_summer_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Fall",
+      "base": "uma-farm_seasonal_fall_demo-1_base",
+      "splash": "uma-farm_seasonal_fall_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/seasonal/fall/demo-1/uma-farm_seasonal_fall_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Winter",
+      "base": "uma-farm_seasonal_winter_demo-1_base",
+      "splash": "uma-farm_seasonal_winter_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/seasonal/winter/demo-1/uma-farm_seasonal_winter_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Pajama",
+      "base": "uma-farm_date_pajama_demo-1_base",
+      "splash": "uma-farm_date_pajama_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/date/pajama/demo-1/uma-farm_date_pajama_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Swimsuit",
+      "base": "uma-farm_date_swimsuit_demo-1_base",
+      "splash": "uma-farm_date_swimsuit_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/date/swimsuit/demo-1/uma-farm_date_swimsuit_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Work",
+      "base": "uma-farm_date_work_demo-1_base",
+      "splash": "uma-farm_date_work_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/date/work/demo-1/uma-farm_date_work_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Day Out",
+      "base": "uma-farm_date_day-out_demo-1_base",
+      "splash": "uma-farm_date_day-out_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/date/day-out/demo-1/uma-farm_date_day-out_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Night Out",
+      "base": "uma-farm_date_night-out_demo-1_base",
+      "splash": "uma-farm_date_night-out_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/date/night-out/demo-1/uma-farm_date_night-out_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Combat",
+      "base": "uma-farm_combat_combat_demo-1_base",
+      "splash": "uma-farm_combat_combat_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/combat/combat/demo-1/uma-farm_combat_combat_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Combat Awakened",
+      "base": "uma-farm_combat_combat-awakened_demo-1_base",
+      "splash": "uma-farm_combat_combat-awakened_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-farm/combat/combat-awakened/demo-1/uma-farm_combat_combat-awakened_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "id": "uma-farm_expression_happy_demo-1_face",
+      "exampleKey": "character-art/v2/uma-farm/expression/happy/demo-1/uma-farm_expression_happy_demo-1_face.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    },
+    {
+      "id": "uma-farm_sprite_combat-walk_demo-1_sheet",
+      "exampleKey": "character-art/v2/uma-farm/sprite/combat-walk/demo-1/uma-farm_sprite_combat-walk_demo-1_sheet.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    },
+    {
+      "label": "Spring",
+      "base": "uma-cyberpunk_seasonal_spring_demo-1_base",
+      "splash": "uma-cyberpunk_seasonal_spring_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/seasonal/spring/demo-1/uma-cyberpunk_seasonal_spring_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Summer",
+      "base": "uma-cyberpunk_seasonal_summer_demo-1_base",
+      "splash": "uma-cyberpunk_seasonal_summer_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/seasonal/summer/demo-1/uma-cyberpunk_seasonal_summer_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Fall",
+      "base": "uma-cyberpunk_seasonal_fall_demo-1_base",
+      "splash": "uma-cyberpunk_seasonal_fall_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/seasonal/fall/demo-1/uma-cyberpunk_seasonal_fall_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Winter",
+      "base": "uma-cyberpunk_seasonal_winter_demo-1_base",
+      "splash": "uma-cyberpunk_seasonal_winter_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/seasonal/winter/demo-1/uma-cyberpunk_seasonal_winter_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Pajama",
+      "base": "uma-cyberpunk_date_pajama_demo-1_base",
+      "splash": "uma-cyberpunk_date_pajama_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/date/pajama/demo-1/uma-cyberpunk_date_pajama_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Swimsuit",
+      "base": "uma-cyberpunk_date_swimsuit_demo-1_base",
+      "splash": "uma-cyberpunk_date_swimsuit_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/date/swimsuit/demo-1/uma-cyberpunk_date_swimsuit_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Work",
+      "base": "uma-cyberpunk_date_work_demo-1_base",
+      "splash": "uma-cyberpunk_date_work_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/date/work/demo-1/uma-cyberpunk_date_work_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Day Out",
+      "base": "uma-cyberpunk_date_day-out_demo-1_base",
+      "splash": "uma-cyberpunk_date_day-out_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/date/day-out/demo-1/uma-cyberpunk_date_day-out_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Night Out",
+      "base": "uma-cyberpunk_date_night-out_demo-1_base",
+      "splash": "uma-cyberpunk_date_night-out_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/date/night-out/demo-1/uma-cyberpunk_date_night-out_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Combat",
+      "base": "uma-cyberpunk_combat_combat_demo-1_base",
+      "splash": "uma-cyberpunk_combat_combat_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/combat/combat/demo-1/uma-cyberpunk_combat_combat_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Combat Awakened",
+      "base": "uma-cyberpunk_combat_combat-awakened_demo-1_base",
+      "splash": "uma-cyberpunk_combat_combat-awakened_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-cyberpunk/combat/combat-awakened/demo-1/uma-cyberpunk_combat_combat-awakened_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "id": "uma-cyberpunk_expression_happy_demo-1_face",
+      "exampleKey": "character-art/v2/uma-cyberpunk/expression/happy/demo-1/uma-cyberpunk_expression_happy_demo-1_face.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    },
+    {
+      "id": "uma-cyberpunk_sprite_combat-walk_demo-1_sheet",
+      "exampleKey": "character-art/v2/uma-cyberpunk/sprite/combat-walk/demo-1/uma-cyberpunk_sprite_combat-walk_demo-1_sheet.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    },
+    {
+      "id": "uma-cyberpunk_other_pilot_demo-1_base",
+      "exampleKey": "character-art/v2/uma-cyberpunk/other/pilot/demo-1/uma-cyberpunk_other_pilot_demo-1_base.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    },
+    {
+      "label": "Spring",
+      "base": "uma-quest_seasonal_spring_demo-1_base",
+      "splash": "uma-quest_seasonal_spring_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/seasonal/spring/demo-1/uma-quest_seasonal_spring_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Summer",
+      "base": "uma-quest_seasonal_summer_demo-1_base",
+      "splash": "uma-quest_seasonal_summer_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/seasonal/summer/demo-1/uma-quest_seasonal_summer_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Fall",
+      "base": "uma-quest_seasonal_fall_demo-1_base",
+      "splash": "uma-quest_seasonal_fall_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/seasonal/fall/demo-1/uma-quest_seasonal_fall_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Winter",
+      "base": "uma-quest_seasonal_winter_demo-1_base",
+      "splash": "uma-quest_seasonal_winter_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/seasonal/winter/demo-1/uma-quest_seasonal_winter_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Pajama",
+      "base": "uma-quest_date_pajama_demo-1_base",
+      "splash": "uma-quest_date_pajama_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/date/pajama/demo-1/uma-quest_date_pajama_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Swimsuit",
+      "base": "uma-quest_date_swimsuit_demo-1_base",
+      "splash": "uma-quest_date_swimsuit_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/date/swimsuit/demo-1/uma-quest_date_swimsuit_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Work",
+      "base": "uma-quest_date_work_demo-1_base",
+      "splash": "uma-quest_date_work_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/date/work/demo-1/uma-quest_date_work_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Day Out",
+      "base": "uma-quest_date_day-out_demo-1_base",
+      "splash": "uma-quest_date_day-out_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/date/day-out/demo-1/uma-quest_date_day-out_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Night Out",
+      "base": "uma-quest_date_night-out_demo-1_base",
+      "splash": "uma-quest_date_night-out_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/date/night-out/demo-1/uma-quest_date_night-out_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Combat",
+      "base": "uma-quest_combat_combat_demo-1_base",
+      "splash": "uma-quest_combat_combat_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/combat/combat/demo-1/uma-quest_combat_combat_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "label": "Combat Awakened",
+      "base": "uma-quest_combat_combat-awakened_demo-1_base",
+      "splash": "uma-quest_combat_combat-awakened_demo-1_splash",
+      "exampleKey": "character-art/v2/uma-quest/combat/combat-awakened/demo-1/uma-quest_combat_combat-awakened_demo-1_splash.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.png"
+    },
+    {
+      "id": "uma-quest_expression_happy_demo-1_face",
+      "exampleKey": "character-art/v2/uma-quest/expression/happy/demo-1/uma-quest_expression_happy_demo-1_face.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    },
+    {
+      "id": "uma-quest_sprite_combat-walk_demo-1_sheet",
+      "exampleKey": "character-art/v2/uma-quest/sprite/combat-walk/demo-1/uma-quest_sprite_combat-walk_demo-1_sheet.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.png"
+    }
+  ]
+}

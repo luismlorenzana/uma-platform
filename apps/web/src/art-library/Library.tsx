@@ -192,10 +192,10 @@ interface StoredPicture {
 
 interface Audit { images: StoredPicture[]; extra: string[]; invalid: number }
 
-function ObjectBrowser({ world }: { world: World }) {
+export function ObjectBrowser({ world, initial }: { world: World; initial?: Audit }) {
   const location = useLocation()
   const params = new URLSearchParams(location.search)
-  const [result, setResult] = useState<Audit>()
+  const [result, setResult] = useState<Audit | undefined>(initial)
   const [failed, setFailed] = useState(false)
   const [revision, refresh] = useState(0)
   const [limit, setLimit] = useState(12)

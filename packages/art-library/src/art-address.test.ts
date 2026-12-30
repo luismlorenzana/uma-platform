@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { ART_UNIVERSES, ART_LABELS, DATE_LOOKS, artId, artObjectKey, parseArtId, parseArtObjectKey, verifyArtPair, type ArtAddress } from './index.js'
 
@@ -53,4 +54,21 @@ describe('shared art addresses', () => {
       expect(() => parseArtObjectKey(bad)).toThrow()
     }
   })
+})
+
+it('ships reproducible synthetic pairs to each reader', () => {
+  const fixture = JSON.parse(readFileSync(new URL('../test-fixtures.json', import.meta.url), 'utf8'))
+  expect(fixture.synthetic).toBe(true)
+  expect(fixture.rows).toHaveLength(40)
+  const seen = new Set<string>()
+  for (const row of fixture.rows) {
+    const { address } = parseArtObjectKey(row.exampleKey)
+    expect(artId(address)).toBe(row.splash ?? row.id)
+    if (row.base) verifyArtPair(parseArtId(row.base), address)
+    for (const id of [row.base, row.splash, row.id].filter(Boolean)) {
+      expect(seen.has(id)).toBe(false)
+      seen.add(id)
+    }
+  }
+  expect(seen.size).toBe(73)
 })
