@@ -6,7 +6,7 @@ import { useState, type ReactNode } from 'react'
 import { ChartCard } from './charts'
 import { Inline } from './Inline'
 import { onlyGame, plainText, sharedIds, type DesignBundle, type GameId, type PillarId } from './data'
-import { gameColour, GameMark } from './parts'
+import { gameColour, GameMark, OriginText } from './parts'
 
 export type Pick = GameId | 'all'
 
@@ -82,7 +82,7 @@ function OneGame({ bundle, game }: { bundle: DesignBundle; game: GameId }) {
     <div className="flex flex-col gap-6">
       <p className="text-sm text-ink-soft">
         {mine.export
-          ? <>{title}’s numbers, exported {mine.export.builtAt ? new Date(mine.export.builtAt).toLocaleString() : ''}{mine.export.from?.branch ? ` from ${mine.export.from.branch}` : ''} by <code>pnpm design:export</code>.</>
+          ? <>{title}’s numbers, exported {mine.export.builtAt ? new Date(mine.export.builtAt).toLocaleString() : ''}<OriginText from={mine.export.from} /> by <code>pnpm design:export</code>.</>
           : <>{title} hasn’t exported its numbers yet (<code>pnpm design:export</code> in its repo, then a design sync).</>}
       </p>
       <LoopDiagram bundle={bundle} game={game} />

@@ -1,7 +1,7 @@
 // Uma Design's bundle builder, on invented pages and issues only: no game's docs, canon or story enter this repo.
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { absolutize, buildBundle, cells, checkChart, depthOf, lifeCharts, listItems, packet, pillarsIn, pillarsOfIssue, readExport, readMechanics, readReview, readRoadmapReview, readScreens, readShelf, sections, seenIn, tables, tally } from './bundle.mjs'
+import { absolutize, buildBundle, cells, checkChart, depthOf, exportsToPlay, keeps, latestMerge, lifeCharts, listItems, origin, packet, pillarsIn, pillarsOfIssue, readExport, readMechanics, readReview, readRoadmapReview, readScreens, readShelf, sections, seenIn, tables, tally } from './bundle.mjs'
 
 const REVIEW = `# The four pillars, reviewed
 
@@ -294,9 +294,72 @@ test('the screens: every atlas route with its definition and pillar, and each ga
     extras: [{ file: 'fight-turn-2.0123456789abcdef.webp', label: 'turn 2' }, { file: 'fight-turn-10.0123456789abcdef.webp', label: 'turn 10' }, { file: 'fight-won.0123456789abcdef.webp', label: 'won' }] })
   assert.deepEqual(quest.routes.title, { file: 'title.fedcba9876543210.webp', minute: 0, did: true, kept: null, extras: [] })
   assert.equal(quest.routes['not-a-route'], undefined)
-  assert.deepEqual(s.games.find((g) => g.id === 'farm'), { id: 'farm', at: null, routes: {} })
+  assert.deepEqual(s.games.find((g) => g.id === 'farm'), { id: 'farm', at: null, from: null, routes: {} })
   assert.throws(() => readScreens({ atlas: ATLAS, runs: { quest: { run: { routes: [] }, files: { fight: 'fight.webp' } } } }), /hash-named/)
   assert.equal(readScreens({ atlas: null }), null)
   assert.equal(buildBundle({}).screens, null)
   assert.equal(buildBundle({ atlas: ATLAS }).screens.games.length, 3)
+})
+
+// ── Where each part came from, and keeping what the page had ──
+
+const PULLS = [
+  { number: 6, title: 'Six', url: 'https://github.com/x/pull/6', mergedAt: '2027-01-01T08:00:00Z', mergeCommit: { oid: 'c6' } },
+  { number: 8, title: 'Eight', url: 'https://github.com/x/pull/8', mergedAt: '2027-01-03T08:00:00Z', mergeCommit: { oid: 'c8' } },
+  { number: 7, title: 'Seven', url: 'https://github.com/x/pull/7', mergedAt: '2027-01-02T08:00:00Z', mergeCommit: { oid: 'c7' } },
+]
+
+test('each game’s latest merge, and the merge a worktree’s commit is', () => {
+  assert.deepEqual(latestMerge(PULLS), { number: 8, title: 'Eight', url: 'https://github.com/x/pull/8', mergedAt: '2027-01-03T08:00:00Z', commit: 'c8' })
+  assert.equal(latestMerge([]), null)
+  assert.deepEqual(origin('c7', PULLS), { branch: 'main', commit: 'c7', merge: { number: 7, title: 'Seven', url: 'https://github.com/x/pull/7', mergedAt: '2027-01-02T08:00:00Z', commit: 'c7' } })
+  assert.deepEqual(origin('c9', PULLS), { branch: 'main', commit: 'c9', merge: null })
+  assert.deepEqual(origin(null, PULLS), { branch: 'main', commit: null, merge: null })
+  const bundle = buildBundle({ merges: { farm: PULLS } })
+  assert.deepEqual(bundle.games.map((g) => g.main?.number ?? null), [8, null, null])
+})
+
+test('a refresh never drops what the page had: what this run lacks, or has only older, is kept from the bucket’s bundle', () => {
+  const exported = (game, builtAt, tuning = null) => ({ schema: 1, game, builtAt, charts: [chart({ id: `fight.${builtAt.slice(8, 10)}` })], life: { tuning, spec: null }, stores: null })
+  const run = (at) => ({ run: { at, routes: [{ id: 'fight', minute: 1, did: true }] }, files: { fight: `fight.${at.slice(8, 10).padStart(16, '0')}.webp` } })
+  // The page in the bucket: Farm and Quest exported, Farm's screens, Life's charts.
+  const page = buildBundle({ exports: { farm: exported('farm', '2027-01-02T00:00:00Z', { bar: { talk: 9 } }), quest: exported('quest', '2027-01-02T00:00:00Z') },
+    from: { farm: origin('c7', PULLS) }, lifeSeries: LIFE, atlas: ATLAS, runs: { farm: { ...run('2027-01-02T00:00:00Z'), from: origin('c7', PULLS) } }, merges: { farm: PULLS } })
+
+  // A plain build from a checkout that has no export, no screens and no Life: everything the page had is still there.
+  const bare = buildBundle({ atlas: ATLAS, previous: page })
+  for (const id of ['farm', 'quest']) {
+    const was = page.mechanics.games.find((g) => g.id === id), is = bare.mechanics.games.find((g) => g.id === id)
+    assert.deepEqual(is.export, { ...was.export, carried: true })
+  }
+  assert.equal(bare.mechanics.games.find((g) => g.id === 'farm').export.from.merge.number, 7)
+  assert.equal(bare.mechanics.games.find((g) => g.id === 'cyberpunk').export, null)
+  assert.deepEqual(bare.mechanics.life, { ...page.mechanics.life, carried: true })
+  assert.deepEqual(bare.screens.games.find((g) => g.id === 'farm'), { ...page.screens.games.find((g) => g.id === 'farm'), carried: true })
+  assert.equal(buildBundle({ previous: page }).mechanics.games.length, 3)
+
+  // An older export or run than the page's doesn't replace it; a newer one does, and Life plays the tuning the page shows.
+  const older = buildBundle({ exports: { farm: exported('farm', '2027-01-01T00:00:00Z') }, atlas: ATLAS, runs: { farm: run('2027-01-01T00:00:00Z') }, previous: page })
+  assert.equal(older.mechanics.games[0].export.builtAt, '2027-01-02T00:00:00Z')
+  assert.equal(older.screens.games[0].at, '2027-01-02T00:00:00Z')
+  const newer = buildBundle({ exports: { farm: exported('farm', '2027-01-03T00:00:00Z') }, from: { farm: origin('c8', PULLS) }, atlas: ATLAS,
+    runs: { farm: { ...run('2027-01-03T00:00:00Z'), from: origin('c8', PULLS) } }, previous: page })
+  assert.equal(newer.mechanics.games[0].export.builtAt, '2027-01-03T00:00:00Z')
+  assert.equal(newer.mechanics.games[0].export.carried, undefined)
+  assert.equal(newer.mechanics.games[0].export.from.merge.number, 8)
+  assert.equal(newer.mechanics.games[1].export.carried, true)
+  assert.deepEqual(newer.screens.games[0].from, origin('c8', PULLS))
+  assert.equal(newer.screens.games[0].carried, undefined)
+  const play = exportsToPlay({ quest: exported('quest', '2027-01-03T00:00:00Z') }, page)
+  assert.deepEqual(play.farm.life.tuning, { bar: { talk: 9 } })
+  assert.equal(play.quest.builtAt, '2027-01-03T00:00:00Z')
+  assert.equal(play.cyberpunk, null)
+
+  // A page of another schema keeps nothing, and the rule itself: missing or older loses, newer or alone wins.
+  assert.equal(buildBundle({ atlas: ATLAS, previous: { ...page, schema: 2 } }).mechanics, null)
+  const at = (x) => x.at
+  assert.equal(keeps(null, { at: '2027-01-01' }, at), true)
+  assert.equal(keeps({ at: '2027-01-02' }, { at: '2027-01-01' }, at), false)
+  assert.equal(keeps({ at: null }, { at: '2027-01-01' }, at), true)
+  assert.equal(keeps({ at: '2027-01-01' }, null, at), false)
 })

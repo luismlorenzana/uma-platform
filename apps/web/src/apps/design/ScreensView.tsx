@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
 import { authHeaders } from '../../api/client'
 import { cellKey, screenUrl, type DesignBundle, type GameId, type ScreenRoute, type Shot } from './data'
-import { GameMark } from './parts'
+import { GameMark, OriginText } from './parts'
 
 const pictures = new Map<string, Promise<string>>()
 /** A screen's picture as an address this page can show: fetched once with the owner's token, kept for the visit. */
@@ -72,7 +72,7 @@ export function ScreensView({ bundle }: { bundle: DesignBundle }) {
         <h2 className="font-display text-xl font-bold">The games’ screens, beside what each is for</h2>
         <p className="max-w-3xl text-sm text-ink-soft">Each game’s own phone playthrough, from the title with a new save, keeps a picture of every route it reaches. Each route’s definition is the atlas’s, the same for all three games.</p>
         <ul className="flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-soft">
-          {screens.games.map((g) => <li key={g.id}><GameMark game={g.id} title={titleOf(g.id)} />: {g.at ? `the run of ${new Date(g.at).toLocaleString()}, ${Object.keys(g.routes).length} screens` : 'not recorded yet'}</li>)}
+          {screens.games.map((g) => <li key={g.id}><GameMark game={g.id} title={titleOf(g.id)} />: {g.at ? <>the run of {new Date(g.at).toLocaleString()}<OriginText from={g.from} />, {Object.keys(g.routes).length} screens</> : 'not recorded yet'}</li>)}
         </ul>
         <div role="group" aria-label="Which routes" className="flex flex-wrap gap-2">
           {[['all', 'Every route'], ...Object.entries(screens.areas)].map(([id, label]) => <Chip key={id} selected={area === id} onClick={() => setArea(id!)}>{label}</Chip>)}

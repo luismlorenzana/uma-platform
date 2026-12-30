@@ -7,7 +7,8 @@ import { resolvedAppearance, Sheet, Tabs, useAppearance } from '@luismlorenzana/
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router'
 import { ApiError } from '../../api/client'
-import { cellKey, loadBundle, parseCellKey, type DesignBundle, type Lens } from './data'
+import { cellKey, loadBundle, loadMerges, parseCellKey, type DesignBundle, type Lens } from './data'
+import { Freshness, type LiveState } from './Freshness'
 import { designVars } from './parts'
 import { MechanicsView, type Pick } from './MechanicsView'
 import { CellDetail, PillarsView } from './PillarsView'
@@ -49,6 +50,7 @@ export default function DesignScreen() {
   const [bundle, setBundle] = useState<DesignBundle | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'empty' | 'error'>('loading')
   const [lens, setLens] = useState<Lens>('depth')
+  const [live, setLive] = useState<LiveState>({})
   const view = viewOf(location.pathname)
 
   useEffect(() => { document.title = 'Uma Design' }, [])
@@ -58,6 +60,16 @@ export default function DesignScreen() {
       (error: unknown) => { if (live) setStatus(error instanceof ApiError && error.status === 404 ? 'empty' : 'error') })
     return () => { live = false }
   }, [])
+  // Each game's latest merges, straight from GitHub, so the page says how old it is beside them.
+  useEffect(() => {
+    if (!bundle) return
+    let on = true
+    for (const game of bundle.games) {
+      loadMerges(game.repo).then((merges) => { if (on) setLive((was) => ({ ...was, [game.id]: merges })) },
+        () => { if (on) setLive((was) => ({ ...was, [game.id]: 'error' })) })
+    }
+    return () => { on = false }
+  }, [bundle])
 
   const open = bundle ? parseCellKey(params.get('cell'), bundle) : null
   const close = () => { const next = new URLSearchParams(params); next.delete('cell'); setParams(next, { replace: true }) }
@@ -79,6 +91,7 @@ export default function DesignScreen() {
           {status === 'loading' && <p className="text-ink-soft">Loading the design bundle…</p>}
           {status === 'empty' && <p className="text-ink-soft">Uma Design hasn’t been synced yet: the bundle arrives with the first <code>node tools/design/sync.mjs push</code>.</p>}
           {status === 'error' && <p role="status" className="text-ink-soft">The design bundle couldn’t be loaded. Check you’re signed in and online.</p>}
+          {bundle && <Freshness bundle={bundle} live={live} />}
           {bundle && view === 'pillars' && (
             <PillarsView bundle={bundle} lens={lens} onLens={setLens}
               onOpen={(game, pillar) => { const next = new URLSearchParams(params); next.set('cell', cellKey(game.id, pillar)); setParams(next) }} />

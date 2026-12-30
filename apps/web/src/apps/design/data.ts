@@ -34,7 +34,13 @@ export interface Game {
   readonly review: { readonly title: string; readonly url: string; readonly date: string | null } | null
   readonly cells: Readonly<Record<PillarId, Cell>>
   readonly packets: readonly Packet[]
+  /** Its latest merge into main when the page was built (#481); absent from a bundle built before. */
+  readonly main?: Merge | null
 }
+/** A merged pull request: a game's latest merge, or the one a commit is. */
+export interface Merge { readonly number: number; readonly title: string; readonly url: string; readonly mergedAt: string; readonly commit: string | null }
+/** Where a game's export or playthrough came from: main at a commit, and the merge that made it (older bundles name a branch only). */
+export interface Origin { readonly branch: string | null; readonly commit?: string | null; readonly merge?: Merge | null }
 export interface Seen { readonly name: string; readonly url: string }
 export interface ShelfEntry { readonly name: string; readonly what: string; readonly seenIn: readonly Seen[] }
 export type PatternGroup = 'upkeep' | 'gathering' | 'crosslink'
@@ -66,16 +72,18 @@ export interface GameMechanics {
   readonly id: GameId
   readonly export: {
     readonly builtAt: string | null
-    readonly from: { readonly branch: string | null } | null
+    readonly from: Origin | null
     readonly charts: readonly Chart[]
     readonly stores: unknown
+    /** Kept from the page already in the bucket: the refresh that built this bundle had none newer. */
+    readonly carried?: boolean
   } | null
   /** Whether Life plays the shared table for it (null: Life's simulator wasn't run). */
   readonly lifeShared: boolean | null
 }
 export interface Mechanics {
   readonly games: readonly GameMechanics[]
-  readonly life: { readonly days: number; readonly runs: number; readonly charts: readonly Chart[] } | null
+  readonly life: { readonly days: number; readonly runs: number; readonly charts: readonly Chart[]; readonly carried?: boolean } | null
 }
 /** An atlas route (docs/atlas/routes.json): what a player goes to and does, and what it's for. */
 export interface ScreenRoute { readonly id: string; readonly area: string; readonly name: string; readonly should: string; readonly pillar: PillarId | null }
@@ -83,7 +91,10 @@ export interface Shot { readonly file: string; readonly minute: number | null; r
   /** More pictures of the same route the run kept: each turn of a fight, how it ended. */
   readonly extras?: readonly { readonly file: string; readonly label: string }[] }
 /** One game's recorded playthrough: when it ran, and a picture for each route it reached. */
-export interface GameScreens { readonly id: GameId; readonly at: string | null; readonly routes: Readonly<Record<string, Shot>> }
+export interface GameScreens { readonly id: GameId; readonly at: string | null; readonly routes: Readonly<Record<string, Shot>>
+  readonly from?: Origin | null
+  /** Kept from the page already in the bucket, whose pictures stay there. */
+  readonly carried?: boolean }
 export interface Screens { readonly areas: Readonly<Record<string, string>>; readonly routes: readonly ScreenRoute[]; readonly games: readonly GameScreens[] }
 /** Where a screen is served, owner only. */
 export const screenUrl = (game: GameId, file: string): string => `/api/design/screens/${game}/${file}`
@@ -103,6 +114,55 @@ export interface DesignBundle {
 }
 
 export const loadBundle = (): Promise<DesignBundle> => request<DesignBundle>('/api/design/bundle')
+
+// ── How old the page is ──────────────────────────────────────────────────────────────────────────────────────────
+// The games' repos are public, so the owner's browser asks GitHub itself which pull requests each has merged into main: the
+// page then says how many came after it was built, and how far behind each part is, even when nobody has refreshed it.
+
+/** A game's merges into main as GitHub says now, the latest first; `full` when GitHub's page of pulls was full, so there may be more. */
+export interface LiveMerges { readonly merges: readonly Merge[]; readonly full: boolean }
+/** A pull request as GitHub's REST API lists it. */
+export interface GitHubPull { readonly number: number; readonly title: string; readonly html_url: string; readonly merged_at: string | null; readonly merge_commit_sha: string | null }
+export const PULLS_PAGE = 30
+
+export function mergesOf(pulls: readonly GitHubPull[]): LiveMerges {
+  const merges = pulls.filter((p) => p.merged_at).map((p) => ({ number: p.number, title: p.title, url: p.html_url, mergedAt: p.merged_at!, commit: p.merge_commit_sha }))
+    .sort((a, b) => Date.parse(b.mergedAt) - Date.parse(a.mergedAt))
+  return { merges, full: pulls.length >= PULLS_PAGE }
+}
+
+/** The pull requests GitHub updated last in a game's repo (merging updates one), so its latest merges are among them. */
+export async function loadMerges(repo: string, fetcher: typeof fetch = fetch): Promise<LiveMerges> {
+  const response = await fetcher(`https://api.github.com/repos/${repo}/pulls?state=closed&base=main&sort=updated&direction=desc&per_page=${PULLS_PAGE}`,
+    { headers: { Accept: 'application/vnd.github+json' } })
+  if (!response.ok) throw new Error(`GitHub answered ${response.status}`)
+  return mergesOf(await response.json() as GitHubPull[])
+}
+
+/** How a game stands beside the page: its latest merge (GitHub's now, or the bundle's), and how many merged after the page was built. */
+export interface Standing { readonly latest: Merge | null; readonly since: number | null; readonly more: boolean; readonly live: boolean }
+export function standing(builtAt: string, live: LiveMerges | null, atBuild: Merge | null | undefined): Standing {
+  if (!live) return { latest: atBuild ?? null, since: null, more: false, live: false }
+  const since = live.merges.filter((m) => Date.parse(m.mergedAt) > Date.parse(builtAt)).length
+  return { latest: live.merges[0] ?? atBuild ?? null, since, more: live.full && since > 0 && since === live.merges.length, live: true }
+}
+
+/** How many merges a part (its origin's commit) is behind main: 0 when it's the latest, null when that can't be told. */
+export function behind(from: Origin | null | undefined, live: LiveMerges | null): number | null {
+  if (!from?.commit || !live) return null
+  const i = live.merges.findIndex((m) => m.commit === from.commit)
+  return i >= 0 ? i : null
+}
+
+/** A time as how long ago, in words. */
+export function ago(at: string, now: number = Date.now()): string {
+  const minutes = Math.round((now - Date.parse(at)) / 60000)
+  if (minutes < 1) return 'just now'
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`
+  const hours = Math.round(minutes / 60)
+  if (hours < 48) return `${hours} hour${hours === 1 ? '' : 's'} ago`
+  return `${Math.round(hours / 24)} days ago`
+}
 
 /** What the matrix is coloured by: how deep each pillar's docs go, or how many of its packets are done. */
 export type Lens = 'depth' | 'progress'

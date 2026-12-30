@@ -7,25 +7,34 @@
 //   --workspace <folder> (where the game repos sit, default the folder beside this repo), --farm|--quest|--cyberpunk <folder>
 //   (one game's repo folder), --export (run each game's `pnpm design:export` first), --no-life (leave Life's simulator out),
 //   --screens (run each game's own phone playthrough first, recording a picture of every route it reaches).
-// The mechanics come from each game's own export, `.cache/design/design.json` in its repo folder, and from Life's simulator
-// (packages/life/scripts/design-series.ts), played on each game's tuning. The screens come from each game's own playthrough
-// (`pnpm --filter web play --record`), kept in `.cache/design/screens` in its folder; they show Uma art, so they're staged in
-// this repo's ignored content/design and sent to the bucket, never to git. A push sends the pictures first, the bundle last.
+// The mechanics come from each game's own export and from Life's simulator (packages/life/scripts/design-series.ts), played
+// on each game's tuning. The screens come from each game's own playthrough (`pnpm --filter web play --record`); they show Uma
+// art, so they're staged in this repo's ignored content/design and sent to the bucket, never to git. A push sends the
+// pictures first, the bundle last.
 //
-// It reads each game's docs from GitHub at --ref (never the checkouts beside this repo, which other sessions have on their
-// own branches), this repo's docs/ecosystem pages from this checkout, and the milestone's packets with `gh`. The bundle is
-// built, never edited: a push sends a whole new copy, and the bucket's versioning keeps every earlier one. Nothing is
-// ever deleted. gcloud is scoped with environment variables and never changes the active account or project.
+// Both run in a clean worktree of each game at origin/main, `.claude/worktrees/design-main` in its repo folder, made or reset
+// and installed by --export or --screens: never in the game's own checkout, which another session has on its own branch.
+// Each records the commit it came from, and the page names it beside the game's latest merge.
+//
+// A refresh never loses what the page has: it reads the bundle already in the bucket first, and keeps any game's export,
+// screens or Life's charts that this run has none newer of (bundle.mjs, keeps). It reads each game's docs from GitHub at
+// --ref, this repo's docs/ecosystem pages from this checkout, and the milestone's packets and merges with `gh`. The bundle is
+// built, never edited: a push sends a whole new copy, and the bucket's versioning keeps every earlier one. Nothing is ever
+// deleted. gcloud is scoped with environment variables and never changes the active account or project.
 import { spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gcloudCommand, md5 } from '../sync/sync.mjs'
-import { buildBundle, GAMES, PLATFORM_REPO, tally } from './bundle.mjs'
+import { buildBundle, exportsToPlay, GAMES, origin, PLATFORM_REPO, tally } from './bundle.mjs'
 
 const EXPORT = join('.cache', 'design', 'design.json')
 const SCREENS = join('.cache', 'design', 'screens')
+/** The commit each of the worktree's export and screens came from, written when they're made. */
+const FROM = join('.cache', 'design', 'from.json')
+/** Each game's clean worktree at origin/main, inside its own repo folder (which ignores .claude/worktrees/). */
+export const WORKTREE = join('.claude', 'worktrees', 'design-main')
 
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '..', '..')
@@ -62,23 +71,77 @@ export function milestoneIssues(repo, milestone) {
   return JSON.parse(r.stdout)
 }
 
-/** Each game's own export, from its repo folder (run there first with `run`), and the branch that folder is on. */
-export function gameExports(folders, { run = false } = {}) {
+/** A game's merged pull requests into main, the latest first: its latest merge, and which merge a commit is. */
+export function mergedPulls(repo) {
+  const r = command('gh', ['pr', 'list', '-R', repo, '--state', 'merged', '--base', 'main', '--limit', '100', '--json', 'number,title,url,mergedAt,mergeCommit'])
+  return JSON.parse(r.stdout)
+}
+
+function git(cwd, args) {
+  const r = spawnSync('git', args, { cwd, encoding: 'utf8' })
+  if (r.status !== 0) { console.error(r.stderr); console.error(`git ${args[0]} failed in ${cwd}.`); process.exit(1) }
+  return r.stdout.trim()
+}
+
+/** What the worktree's export and screens came from (FROM), and a way to record a new one. */
+const fromOf = (dir) => (existsSync(join(dir, FROM)) ? JSON.parse(readFileSync(join(dir, FROM), 'utf8')) : {})
+function recordFrom(dir, part, commit) {
+  mkdirSync(dirname(join(dir, FROM)), { recursive: true })
+  writeFileSync(join(dir, FROM), JSON.stringify({ ...fromOf(dir), [part]: commit }) + '\n')
+}
+
+/**
+ * A clean worktree of a game at origin/main, in its own repo folder, installed: made the first time, then reset to the new
+ * origin/main each time. Untracked files go; ignored ones (node_modules, the caches) stay, so the install is quick.
+ */
+export function mainCheckout(folder, title) {
+  const dir = join(folder, WORKTREE)
+  git(folder, ['fetch', '--quiet', 'origin', 'main'])
+  if (!existsSync(join(dir, '.git'))) {
+    rmSync(dir, { recursive: true, force: true })
+    git(folder, ['worktree', 'prune'])
+    git(folder, ['worktree', 'add', '--quiet', '--detach', dir, 'origin/main'])
+  } else {
+    git(dir, ['checkout', '--quiet', '--detach', '--force', 'origin/main'])
+    git(dir, ['clean', '-fdq'])
+  }
+  const commit = git(dir, ['rev-parse', 'HEAD'])
+  const r = inGame(dir, ['install', '--frozen-lockfile'], { NODE_AUTH_TOKEN: command('gh', ['auth', 'token']).stdout.trim() })
+  if (r.status !== 0) { console.error(r.stdout?.slice(-3000), r.stderr?.slice(-2000)); console.error(`${title}'s install failed in ${dir}.`); process.exit(1) }
+  console.log(`  ${title}: origin/main at ${commit.slice(0, 12)}, in ${dir}`)
+  return { dir, commit }
+}
+
+/** Each game's clean worktree: made or reset with `refresh`, otherwise the one already there (or none). */
+export function checkoutsOf(folders, { refresh = false } = {}) {
+  return Object.fromEntries(GAMES.map((g) => {
+    const folder = folders[g.id], dir = folder && join(folder, WORKTREE)
+    if (refresh) {
+      if (folder && existsSync(join(folder, '.git'))) return [g.id, mainCheckout(folder, g.title)]
+      console.log(`  ${g.title}: no repo at ${folder}; the page keeps what it has.`)
+      return [g.id, null]
+    }
+    return [g.id, dir && existsSync(join(dir, 'package.json')) ? { dir, commit: null } : null]
+  }))
+}
+
+/** Each game's own export, from its clean worktree (made there first with `run`), and the commit it came from. */
+export function gameExports(checkouts, merges = {}, { run = false } = {}) {
   const exports = {}, from = {}
   for (const g of GAMES) {
-    const folder = folders[g.id]
-    if (!folder || !existsSync(join(folder, 'package.json'))) { console.log(`  ${g.title}: no repo folder at ${folder}; its mechanics wait.`); exports[g.id] = null; continue }
+    const c = checkouts[g.id]
+    if (!c) { console.log(`  ${g.title}: no clean worktree (--export makes it); the page keeps the export it has.`); exports[g.id] = null; continue }
+    const file = join(c.dir, EXPORT)
     if (run) {
-      const r = spawnSync('pnpm', ['-s', 'design:export'], { cwd: folder, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 64 * 1024 * 1024 })
-      if (r.status !== 0) { console.error(r.stdout, r.stderr); console.error(`${g.title}'s design:export failed in ${folder}.`); process.exit(1) }
+      rmSync(file, { force: true })
+      const r = inGame(c.dir, ['-s', 'design:export'])
+      if (r.status !== 0 || !existsSync(file)) { console.error(r.stdout?.slice(-3000), r.stderr?.slice(-2000)); console.error(`${g.title}'s design:export failed in ${c.dir}.`); process.exit(1) }
+      recordFrom(c.dir, 'export', c.commit)
     }
-    const file = join(folder, EXPORT)
-    const git = (...args) => spawnSync('git', args, { cwd: folder, encoding: 'utf8' }).stdout.trim()
-    // A checkout sitting exactly on origin/main reads as main; any other detached one as unnamed.
-    const branch = git('branch', '--show-current') || (git('rev-parse', 'HEAD') === git('rev-parse', 'origin/main') ? 'main' : null)
     exports[g.id] = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null
-    from[g.id] = { branch }
-    console.log(`  ${g.title}: ${exports[g.id] ? `export of ${exports[g.id].builtAt}, from ${branch ?? 'a detached checkout'}` : `no export at ${file} (pnpm design:export there)`}`)
+    from[g.id] = origin(fromOf(c.dir).export ?? null, merges[g.id])
+    const pr = from[g.id].merge ? ` (#${from[g.id].merge.number})` : ''
+    console.log(`  ${g.title}: ${exports[g.id] ? `export of ${exports[g.id].builtAt}, from main at ${from[g.id].commit?.slice(0, 12) ?? 'an unknown commit'}${pr}` : `no export in ${c.dir}`}`)
   }
   return { exports, from }
 }
@@ -96,23 +159,27 @@ export function lifeSeries(exports, { days = 120, runs = 8 } = {}) {
 }
 
 /** A game's own commands in its own folder, with nothing of this repo's run left in the way (as tools/atlas/run.mjs does). */
-function inGame(folder, args) {
-  const env = Object.fromEntries(Object.entries({ NODE_AUTH_TOKEN: 'none', ...process.env }).filter(([k]) => !/^(?:npm_|pnpm_|INIT_CWD)/i.test(k)))
+function inGame(folder, args, extra = {}) {
+  const env = Object.fromEntries(Object.entries({ NODE_AUTH_TOKEN: 'none', ...process.env, ...extra }).filter(([k]) => !/^(?:npm_|pnpm_|INIT_CWD)/i.test(k)))
   return spawnSync('pnpm', args, { cwd: folder, env, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 1 << 27 })
 }
 
-/** Each game's recorded playthrough: run there first with `play`, then its pictures hash-named into the staging folder. */
-export function gameScreens(folders, stage, { play = false } = {}) {
+/** Each game's recorded playthrough in its clean worktree (run there first with `play`), its pictures hash-named into the staging folder. */
+export function gameScreens(checkouts, stage, merges = {}, { play = false } = {}) {
   const runs = {}
   for (const g of GAMES) {
-    const folder = folders[g.id], record = folder && join(folder, SCREENS)
-    if (!folder || !existsSync(join(folder, 'package.json'))) { runs[g.id] = null; continue }
+    const c = checkouts[g.id], record = c && join(c.dir, SCREENS)
+    if (!c) { runs[g.id] = null; console.log(`  ${g.title}: no clean worktree (--screens makes it); the page keeps the screens it has.`); continue }
     if (play) {
-      const r = inGame(folder, ['--filter', 'web', 'play', '--record', record])
+      // A fresh folder, so no picture from an earlier run is taken for this one's.
+      rmSync(record, { recursive: true, force: true })
+      const r = inGame(c.dir, ['--filter', 'web', 'play', '--record', record])
       if (!existsSync(join(record, 'run.json'))) { console.error(r.stdout?.slice(-3000), r.stderr?.slice(-2000)); console.error(`${g.title}'s playthrough kept no record in ${record}.`); process.exit(1) }
+      if (r.status !== 0) console.log(`  ${g.title}: the playthrough kept its record, then a later check failed (exit ${r.status}); the screens it reached are used.`)
+      recordFrom(c.dir, 'screens', c.commit)
     }
     const runFile = join(record, 'run.json')
-    if (!existsSync(runFile)) { runs[g.id] = null; console.log(`  ${g.title}: no screens at ${record} (--screens records them)`); continue }
+    if (!existsSync(runFile)) { runs[g.id] = null; console.log(`  ${g.title}: no screens in ${record} (--screens records them)`); continue }
     const out = join(stage, g.id, 'screens'), files = {}
     rmSync(out, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })
@@ -121,24 +188,41 @@ export function gameScreens(folders, stage, { play = false } = {}) {
       copyFileSync(join(record, name), join(out, file))
       files[name.slice(0, -5)] = file
     }
-    runs[g.id] = { run: JSON.parse(readFileSync(runFile, 'utf8')), files }
-    console.log(`  ${g.title}: ${Object.keys(files).length} screens from the run of ${runs[g.id].run.at ?? 'an unknown time'}`)
+    runs[g.id] = { run: JSON.parse(readFileSync(runFile, 'utf8')), files, from: origin(fromOf(c.dir).screens ?? null, merges[g.id]) }
+    console.log(`  ${g.title}: ${Object.keys(files).length} screens from the run of ${runs[g.id].run.at ?? 'an unknown time'}, main at ${runs[g.id].from.commit?.slice(0, 12) ?? 'an unknown commit'}`)
   }
   return runs
 }
 
-/** Reads everything the bundle draws on, and builds it. */
-export function gather({ milestone = MILESTONE, ref = 'main', folders = {}, run = false, life = true, stage, play = false } = {}) {
+/**
+ * The page already in the bucket, whose mechanics and screens a refresh keeps where it has none newer. A push must read it
+ * (`strict`), or it could drop what the page has; a build can fall back to the folder's own copy.
+ */
+export function previousBundle(folder, { strict = false } = {}) {
+  const r = command('gcloud', ['storage', 'cat', `${BUCKET}/bundle.json`], { allowFail: true })
+  if (r.status === 0) { console.log(`Keeping what ${BUCKET}/bundle.json has where this run has nothing newer.`); return JSON.parse(r.stdout) }
+  if (/matched no objects|No URLs matched|NotFound|404/i.test(r.stderr)) { console.log(`${BUCKET}/bundle.json isn't there yet: nothing to keep.`); return null }
+  if (strict) { console.error(r.stderr); console.error(`Couldn't read ${BUCKET}/bundle.json, so a push can't keep what the page has. Signed in? See ${README}.`); process.exit(1) }
+  const local = join(folder, 'bundle.json')
+  console.log(`Couldn't read ${BUCKET}/bundle.json; keeping what ${existsSync(local) ? local : 'nothing'} has.`)
+  return existsSync(local) ? JSON.parse(readFileSync(local, 'utf8')) : null
+}
+
+/** Reads everything the bundle draws on, and builds it, keeping from `previous` what this run has none newer of. */
+export function gather({ milestone = MILESTONE, ref = 'main', folders = {}, run = false, life = true, stage, play = false, previous = null } = {}) {
   const reviews = Object.fromEntries(GAMES.map((g) => [g.id, githubFile(g.repo, 'docs/pillars.md', ref)]))
   const read = (path) => readFileSync(join(repoRoot, path), 'utf8')
   const issues = Object.fromEntries([...GAMES.map((g) => g.repo), PLATFORM_REPO].map((repo) => [repo, milestoneIssues(repo, milestone)]))
+  const merges = Object.fromEntries(GAMES.map((g) => [g.id, mergedPulls(g.repo)]))
+  if (run || play) console.log('Each game at origin/main:')
+  const checkouts = checkoutsOf(folders, { refresh: run || play })
   console.log('The mechanics:')
-  const { exports, from } = gameExports(folders, { run })
-  const series = life ? lifeSeries(exports) : null
+  const { exports, from } = gameExports(checkouts, merges, { run })
+  const series = life ? lifeSeries(exportsToPlay(exports, previous?.schema === 1 ? previous : null)) : null
   console.log('The screens:')
-  const runs = gameScreens(folders, stage, { play })
+  const runs = gameScreens(checkouts, stage, merges, { play })
   return buildBundle({ reviews, roadmap: read('docs/ecosystem/roadmap.md'), place: read('docs/ecosystem/place.md'), issues, milestone, ref, exports, lifeSeries: series, from,
-    atlas: JSON.parse(read('docs/atlas/routes.json')), runs })
+    atlas: JSON.parse(read('docs/atlas/routes.json')), runs, merges, previous })
 }
 
 /** Writes the bundle into a folder as the bucket keeps it. */
@@ -152,11 +236,18 @@ export function writeBundle(bundle, folder) {
 function describe(bundle) {
   const { done, total } = tally(bundle)
   console.log(`${bundle.milestone}: ${done} of ${total} packets done.`)
-  for (const g of bundle.games) console.log(`  ${g.title}: ${g.review ? g.review.url : 'no review yet'}; ${g.packets.length} packets`)
+  const at = (from) => (from?.commit ? ` from main at ${from.commit.slice(0, 12)}${from.merge ? ` (#${from.merge.number})` : ''}` : '')
+  for (const g of bundle.games) console.log(`  ${g.title}: ${g.review ? g.review.url : 'no review yet'}; ${g.packets.length} packets; latest merge ${g.main ? `#${g.main.number} at ${g.main.mergedAt}` : 'none'}`)
   if (bundle.shelf) console.log(`  The shelf: ${bundle.shelf.patterns.length} patterns, ${bundle.shelf.pitfalls.length} pitfalls, ${bundle.shelf.rules.length} rules`)
-  for (const g of bundle.mechanics?.games ?? []) console.log(`  ${g.id}'s mechanics: ${g.export ? `${g.export.charts.length} charts` : 'not exported'}`)
-  for (const g of bundle.screens?.games ?? []) console.log(`  ${g.id}'s screens: ${Object.keys(g.routes).length}${g.at ? `, from the run of ${g.at}` : ''}`)
-  if (bundle.mechanics?.life) console.log(`  Life: ${bundle.mechanics.life.charts.length} charts, ${bundle.mechanics.life.runs} players a kind over ${bundle.mechanics.life.days} days`)
+  for (const g of bundle.mechanics?.games ?? []) console.log(`  ${g.id}'s mechanics: ${g.export ? `${g.export.charts.length} charts${at(g.export.from)}${g.export.carried ? ', kept from the page' : ''}` : 'not exported'}`)
+  for (const g of bundle.screens?.games ?? []) console.log(`  ${g.id}'s screens: ${Object.keys(g.routes).length}${g.at ? `, from the run of ${g.at}` : ''}${at(g.from)}${g.carried ? ', kept from the page' : ''}`)
+  if (bundle.mechanics?.life) console.log(`  Life: ${bundle.mechanics.life.charts.length} charts, ${bundle.mechanics.life.runs} players a kind over ${bundle.mechanics.life.days} days${bundle.mechanics.life.carried ? ', kept from the page' : ''}`)
+}
+
+/** The folder the game repos sit in: beside this repo's main checkout, even when this is one of its worktrees. */
+function defaultWorkspace() {
+  const r = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: repoRoot, encoding: 'utf8' })
+  return r.status === 0 && r.stdout.trim() ? resolve(dirname(r.stdout.trim()), '..') : resolve(repoRoot, '..')
 }
 
 function main(argv) {
@@ -174,21 +265,22 @@ function main(argv) {
     return
   }
 
-  const workspace = resolve(arg('--workspace') ?? join(repoRoot, '..'))
+  const workspace = resolve(arg('--workspace') ?? defaultWorkspace())
   const folders = Object.fromEntries(GAMES.map((g) => [g.id, resolve(arg(`--${g.id}`) ?? join(workspace, g.repo.split('/')[1]))]))
   const folder = resolve(arg('--to') ?? join(repoRoot, 'content', 'design'))
+  const previous = previousBundle(folder, { strict: what === 'push' })
   const bundle = gather({ milestone: arg('--milestone') ?? MILESTONE, ref: arg('--ref') ?? 'main', folders, run: argv.includes('--export'), life: !argv.includes('--no-life'),
-    stage: folder, play: argv.includes('--screens') })
+    stage: folder, play: argv.includes('--screens'), previous })
   describe(bundle)
   const file = writeBundle(bundle, folder)
   console.log(`Wrote ${file}`)
   if (what === 'build') return
   if (argv.includes('--dry-run')) { console.log('Dry run: nothing sent.'); return }
 
-  // The pictures first, so the bundle never names one that isn't there; nothing in the bucket is deleted.
+  // The pictures first, so the bundle never names one that isn't there; kept ones are there already. Nothing is deleted.
   for (const g of bundle.screens?.games ?? []) {
     const screens = join(folder, g.id, 'screens')
-    if (Object.keys(g.routes).length && existsSync(screens)) command('gcloud', ['storage', 'rsync', screens, `${BUCKET}/${g.id}/screens`, '--checksums-only'])
+    if (!g.carried && Object.keys(g.routes).length && existsSync(screens)) command('gcloud', ['storage', 'rsync', screens, `${BUCKET}/${g.id}/screens`, '--checksums-only'])
   }
   command('gcloud', ['storage', 'cp', file, `${BUCKET}/bundle.json`, '--content-type=application/json', '--cache-control=private, no-store'])
   const live = JSON.parse(command('gcloud', ['storage', 'objects', 'describe', `${BUCKET}/bundle.json`, '--format=json(md5_hash)']).stdout)
