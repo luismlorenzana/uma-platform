@@ -1,5 +1,12 @@
 # @luismlorenzana/uma-life
 
+## 5.4.1
+
+### Patch Changes
+
+- 92bc208: Her page opening by itself can't be missed any more. While it's about to open, Home shows its wait, not the day: on a slow phone the day
+  showed for a moment, and a tap in that moment walked off to a visit and left her page for later.
+
 ## 5.4.0
 
 ### Minor Changes
