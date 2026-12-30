@@ -56,6 +56,13 @@ export const WENT_WRONG = ['no-colour', 'let-it-swing', 'hit-the-same-one', 'no-
 export const MOMENTS = ['stopped', 'many', 'back', 'beaten', 'stand', 'stepped-in', 'flourish', 'strike', 'party-crown', 'heal', 'might', 'guard', 'dares', 'bright', 'gives', 'kept', 'knocked', 'raised', 'hammer',
   'dared', 'offered', 'collects', 'claim', 'propose', 'taken', 'objected', 'traded', 'song', 'lunch', 'spotted', 'gone', 'unmasked', 'changes', 'opening', 'won', 'lost'] as const
 
+/** A Quest Heroine's Manner, uma-quest's `MANNERS`: on the road one of the five says her bark, and whose Manner it is picks which. */
+export const MANNERS = ['bold', 'sweet', 'sly', 'proud', 'earnest', 'deadpan'] as const
+/** The five's barks on the road: one of them says each, and the game picks her by Manner. */
+export const BARK = /^road\/(?:idea|fire|arrive)\//
+/** How the road's talker takes each answer to her offer. */
+const TALKER_TAKES = { paid: 'paid', charmed: 'charmed', cross: 'a charm gone wrong', beaten: 'beaten in a fight' } as const
+
 /** Lines that belong to a place, a passer-by or whoever is telling it. */
 const AROUND: Readonly<Record<Game, WorldBeat[]>> = {
   farm: [
@@ -66,6 +73,11 @@ const AROUND: Readonly<Record<Game, WorldBeat[]>> = {
   quest: [
     ...['challenge', 'relieve', 'read', 'invite', 'tend'].flatMap((action) => world([[`town/${action}/proper`, 2, 'Somebody in town, asked the proper way'], [`town/${action}/cheeky`, 2, 'Somebody in town, asked the cheeky way'], [`town/${action}/refused`, 2, 'When it doesn’t work']], [6, 60])),
     ...world([['law', 6, 'A law to choose when a castle is crowned']], [6, 40]),
+    // The road (uma-quest#86 and #141): the talker who'd rather make an offer, and the five along the way.
+    ...world([['road/talker/offer', 3, 'The road’s talker makes her offer: pay her, charm her, or fight her', [6, 30]],
+      ...Object.entries(TALKER_TAKES).map(([how, what]): Row => [`road/talker/${how}`, 2, `How the talker takes it: ${what}`])], [4, 24]),
+    ...MANNERS.flatMap((manner) => world([[`road/idea/${manner}`, 2, `The five vote on the road’s bad idea: one of them who’s ${manner}`],
+      [`road/fire/${manner}`, 2, `Round the campfire before the town: one of them who’s ${manner}`, [3, 20]], [`road/arrive/${manner}`, 3, `As the five come into a place on the road: one of them who’s ${manner}`]], [2, 18])),
     ...world([['teller/break', 3, 'The storyteller: a guard goes'], ['teller/weakness', 3, 'The storyteller: a weakness found'], ['teller/miss', 3, 'The storyteller: a miss'], ['teller/kneel', 3, 'The storyteller: one of yours sits down'], ['teller/focus', 3, 'The storyteller: everything in one blow'], ['teller/road', 3, 'The storyteller, between two fights'], ['hint', 4, 'What the storyteller lets slip, after a loss']], [4, 24]),
     ...world(MOMENTS.map((when) => [`teller/${when}`, 3, `The storyteller: ${when}. {who} did it, and {whom} had it done to them`] as Row), [3, 24]),
   ],

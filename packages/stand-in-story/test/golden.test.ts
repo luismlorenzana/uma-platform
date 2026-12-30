@@ -132,7 +132,12 @@ describe.each(GAMES)('an invented %s', (game) => {
       for (const what of ['no-colour', 'let-it-swing', 'hit-the-same-one', 'no-pass', 'no-glass', 'lightning', 'nearly']) expect(await told(`hint/${what}/1`), what).toBeTruthy()
       for (const { slot } of registers.foes) for (const how of ['take', 'refuse']) expect(await line(`foe/${slot}/answer/${how}/1`), slot).toMatchObject({ say: slot })
     }
-    if (game === 'quest') for (const when of ['stopped', 'stepped-in', 'party-crown', 'collects', 'changes', 'opening', 'lost']) expect(await told(`teller/${when}/3`), when).toMatch(/^\{who\} /)
+    if (game === 'quest') {
+      for (const when of ['stopped', 'stepped-in', 'party-crown', 'collects', 'changes', 'opening', 'lost']) expect(await told(`teller/${when}/3`), when).toMatch(/^\{who\} /)
+      // The road: its talker told, and every bark said by her, whoever of the five the game picks by Manner.
+      for (const how of ['offer/3', 'paid/1', 'charmed/2', 'cross/1', 'beaten/2']) expect(await told(`road/talker/${how}`), how).toBeTruthy()
+      for (const id of ['road/idea/bold/1', 'road/fire/deadpan/2', 'road/arrive/earnest/3']) expect((await library.find(id, 'scene'))?.data.steps[0], id).toMatchObject({ say: 'her' })
+    }
   })
   it('grants Trusted in her trust scene and nowhere else, in every game (one road, canon pages/bonds.md)', () => {
     const granting = roadFor(road).filter((piece) => JSON.stringify(piece.data).includes('"earn":"tier/trusted"')).map(({ id }) => id)
@@ -234,6 +239,17 @@ describe('what the checker says about the new kinds', () => {
     expect(found('1-road.road', (text) => text.replace(/(# battle\/first-with \|[^\n]+\n)neighbour: /, '$1her: '), 'battle/first-with')).toEqual(['line'])
     expect(found('voices/sly.road', (text) => text.replace(/(# battle\/first-with \|[^\n]+\n)neighbour: /, '$1ally1: '), 'sly/battle/first-with')).toEqual(['shape'])
     expect(found('1-road.road', (text) => text.replace(/(# battle\/sign \|[^\n]+\n)her: /, '$1her: Much too long a name '), 'battle/sign')).toContain('length')
+  })
+  it('the road’s talker is told, and one of the five says each bark, naming nobody (uma-quest#141)', () => {
+    const quest = invented('quest'), file = 'world/lines.road'
+    const found = (change: (text: string) => string, piece: string) => checkRoad(loadRoadFrom('quest', writeGolden(join(folder, `case-${n++}`), { ...quest, [file]: change(quest[file]!) })), OWNERS).findings.filter((finding) => finding.piece === piece).map(({ rule }) => rule)
+    const same = (text: string) => text
+    for (const piece of ['road/talker/offer/1', 'road/talker/beaten/2', 'road/idea/sly/2', 'road/fire/proud/1', 'road/arrive/deadpan/3']) expect(found(same, piece), piece).toEqual([])
+    expect(found((text) => text.replace(/(# road\/talker\/paid\/1 \|[^\n]+\n)/, '$1foe: '), 'road/talker/paid/1')).toEqual(['line'])
+    expect(found((text) => text.replace(/(# road\/idea\/sly\/1 \|[^\n]+\n)her: /, '$1'), 'road/idea/sly/1')).toEqual(['line'])
+    expect(found((text) => text.replace(/(# road\/fire\/proud\/2 \|[^\n]+\n)her: /, '$1ally1: '), 'road/fire/proud/2')).toEqual(['line'])
+    expect(found((text) => text.replace(/(# road\/arrive\/bold\/1 \|[^\n]+\n)her: /, '$1her: {her} '), 'road/arrive/bold/1')).toEqual(['cast'])
+    expect(found((text) => text.replace('# road/idea/bold/1 |', '# road/idea/brave/1 |'), 'road/idea/brave/1')).toEqual(['unknown'])
   })
   it('a way is one of the six', () => { expect(() => rules(replace('1-road.road', '[listen]', '[shout]'), '')).toThrow('no way called "shout"') })
 })

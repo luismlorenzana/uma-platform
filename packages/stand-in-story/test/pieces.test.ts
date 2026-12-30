@@ -10,7 +10,7 @@ import { DAY_MOODS } from '../src/days.ts'
 
 const page = readFileSync(fileURLToPath(new URL('../docs/pieces.md', import.meta.url)), 'utf8').replace(/\r\n/g, '\n')
 const named = [...page.matchAll(/`([a-z0-9<>/-]+)`/g)].map((match) => match[1]!)
-const SLOT: Record<string, string> = { n: '\\d+', tier: '[a-z-]+', id: '[a-z-]+', mood: '[a-z-]+', rank: '[a-z]+', action: '[a-z]+', when: '[a-z-]+', idea: '[a-z]+', what: '[a-z-]+', festival: '[a-z-]+' }
+const SLOT: Record<string, string> = { n: '\\d+', tier: '[a-z-]+', id: '[a-z-]+', mood: '[a-z-]+', rank: '[a-z]+', action: '[a-z]+', when: '[a-z-]+', idea: '[a-z]+', what: '[a-z-]+', festival: '[a-z-]+', manner: '[a-z]+' }
 const patterns = [...new Set(named)].map((name) => ({ name, matches: new RegExp(`^${name.replace(/<([a-z]+)>/g, (_, slot: string) => SLOT[slot] ?? '\\0')}$`) }))
 
 const idsOf = (game: Game) => [
@@ -24,7 +24,7 @@ it.each(GAMES)('names every piece of %s', (game) => {
 
 it('names no piece the checker doesn’t know', () => {
   const ids = GAMES.flatMap(idsOf)
-  const kinds = /^(talk|meal|gift|out|date|season|festival|tell|after|battle|chat|foe|news|thing|street|hint|town|teller|law|brief|board)\/.*<n>$/
+  const kinds = /^(talk|meal|gift|out|date|season|festival|tell|after|battle|chat|foe|news|thing|street|hint|town|teller|law|brief|board|road)\/.*<n>$/
   // The ids a pack gives them, rather than the ones they're written under.
   const packed = new Set(['foe/<slot>/<what>/<n>', 'foe/<rank>/<what>/<n>'])
   expect(patterns.filter(({ name, matches }) => kinds.test(name) && !packed.has(name) && !ids.some((id) => matches.test(id))).map(({ name }) => name)).toEqual([])

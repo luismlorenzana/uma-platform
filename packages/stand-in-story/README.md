@@ -99,7 +99,7 @@ start a sentence and `{they|walk|walks}` to pick the verb. `{work}` comes with i
 | `person/<id>`, `party/<n>` | Everybody by name, with her party, her temperament and her ties, and each party with its pair, its wave and its foe. Only with registers |
 | `party/<n>/…`, `pair/<n>/…`, `home/<id>/…`, `story/…` | The campaign: chapters, their scenes, and the chats. Only with registers, since a chapter is always somebody's |
 | `foe/<slot>` and `foe/<slot>/<what>/<n>` | Each foe by name, with her rank's lines |
-| `town/…`, `thing/…`, `teller/…` and the rest | What the towns, the tellers and the briefs say |
+| `town/…`, `road/…`, `thing/…`, `teller/…` and the rest | What the towns, the roads, the tellers and the briefs say |
 
 **One road, lent.** The road is in the pack once for each temperament, never once for each Heroine. The engine makes it out to
 her as it's read: her name, her own four from her party, and her temperament's telling where it's written.
