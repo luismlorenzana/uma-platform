@@ -4,7 +4,7 @@
 > battle half, is the current milestone**, on the owner's word of 29 December. That evening each game merged its first battle slice, and
 > an audit found the rest of the battle half planned nowhere, so **M3 grew to the whole battle half**, on the owner's
 > word ([the battle half, whole](#the-battle-half-whole)). By the morning of 30 December every planned packet of it was merged
-> in all three games; the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) is the last, and then the
+> in all three games, and the Farm's unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356) after them. Next the
 > owner plays each game on a phone ([#439](https://github.com/luismlorenzana/uma-platform/issues/439)). It still ships once, at its stop. The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
@@ -186,17 +186,18 @@ Until slice 3 it plays without Act I's chapters around it.
 | **The bigger mode** | Done: [Farm #281](https://github.com/luismlorenzana/uma-farm/issues/281), a city's op on two fronts ([Farm #344](https://github.com/luismlorenzana/uma-farm/pull/344)) | Done: [Quest #87](https://github.com/luismlorenzana/uma-quest/issues/87), the siege, the crowning and a castle's Law ([Quest #143](https://github.com/luismlorenzana/uma-quest/pull/143)) | Done: [Cyberpunk #226](https://github.com/luismlorenzana/uma-cyberpunk/issues/226), ship combat ([Cyberpunk #296](https://github.com/luismlorenzana/uma-cyberpunk/pull/296)) |
 | **The player, never gendered** ([#398](https://github.com/luismlorenzana/uma-platform/issues/398) first) | Done before M3, live since `live-2026-12-28-4` ([Farm #326](https://github.com/luismlorenzana/uma-farm/issues/326)) | Done ([Quest #131](https://github.com/luismlorenzana/uma-quest/issues/131)) | Done ([Cyberpunk #280](https://github.com/luismlorenzana/uma-cyberpunk/issues/280)) |
 | **The last foes** | | | Done ([Cyberpunk #251](https://github.com/luismlorenzana/uma-cyberpunk/issues/251), [Cyberpunk #298](https://github.com/luismlorenzana/uma-cyberpunk/pull/298)) |
-| **The rest of the battle half** | [The battle half, whole](#the-battle-half-whole): five packets, done; [#356](https://github.com/luismlorenzana/uma-farm/issues/356) in [Farm #360](https://github.com/luismlorenzana/uma-farm/pull/360) | Seven packets, done | Seven packets, done, and [Cyberpunk #309](https://github.com/luismlorenzana/uma-cyberpunk/issues/309) |
+| **The rest of the battle half** | [The battle half, whole](#the-battle-half-whole): five packets, done, and [#356](https://github.com/luismlorenzana/uma-farm/issues/356) ([Farm #360](https://github.com/luismlorenzana/uma-farm/pull/360)) | Seven packets, done | Seven packets, done, and [Cyberpunk #309](https://github.com/luismlorenzana/uma-cyberpunk/issues/309) |
 | **The story lane's part** | Done ([Farm #293](https://github.com/luismlorenzana/uma-farm/issues/293), [Farm #298](https://github.com/luismlorenzana/uma-farm/issues/298)) | Done ([Quest #102](https://github.com/luismlorenzana/uma-quest/issues/102)) | Done ([Cyberpunk #249](https://github.com/luismlorenzana/uma-cyberpunk/issues/249)) |
 
 - **In order:** in each game, where the battle goes, then the bigger mode, since the second builds on the first.
   Cyberpunk's last foes come after Operations. The Farm takes [#425](https://github.com/luismlorenzana/uma-platform/issues/425)'s
   Life release in [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) before its battle packets, since its
   battles read the tiers. Quest and Cyberpunk already work this way.
-- **Where it stands (30 December):** the whole battle half is merged in Quest and Cyberpunk, and in the Farm but for its
-  unplanned [#356](https://github.com/luismlorenzana/uma-farm/issues/356). None of it is live. All three are on uma-life 5.3.0
-  and uma-engine 3.2.1, and pin the next uma-life patch ([#445](https://github.com/luismlorenzana/uma-platform/pull/445)) before
-  the owner plays. The packets are [below](#the-battle-half-whole).
+- **Where it stands (30 December):** the whole battle half is merged in all three games, the Farm's unplanned
+  [#356](https://github.com/luismlorenzana/uma-farm/issues/356) included, and no game has an open M3 issue but the story
+  lane's. None of it is live. All three are on uma-life 5.3.0 and uma-engine 3.2.1, and pin uma-life 5.4.1 and uma-engine
+  3.3.1 ([#445](https://github.com/luismlorenzana/uma-platform/pull/445)) before the owner plays. The packets are
+  [below](#the-battle-half-whole).
 - **The spec** is each game's RPG definition (`docs/rpg/`) and its battle pages, from the canon's `pages/bonds.md` for
   the party chat that opens it.
 - **One stop, at the end:** M3 goes live once all three games have the whole battle half and the owner has played each
