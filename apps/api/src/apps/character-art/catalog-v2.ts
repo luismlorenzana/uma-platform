@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { DATE_LOOKS, ART_CATEGORIES, artId, parseArtObjectKey, verifyArtPair, type ArtAddress } from '@uma-platform/art-library'
+import { DATE_LOOKS, ART_CATEGORIES, artId, parseArtObjectKey, verifyArtPair, verifyProfileCrop, type ArtAddress, type ProfileCrop } from '@uma-platform/art-library'
 import { ABSENT, type BlobStore } from '../../store/blob-store'
 
 const digest = (data: Uint8Array) => createHash('sha256').update(data).digest('hex')
@@ -15,6 +15,7 @@ interface Entry {
   width: number
   height: number
   baseSha256?: string
+  profileCrop?: ProfileCrop
 }
 
 export interface Move extends Entry {
@@ -25,13 +26,14 @@ export interface Move extends Entry {
 function validate(game: string, entries: Entry[]) {
   const ids = new Map<string, string>()
   if (!entries.length) throw new Error('Empty selection')
-  const assets = entries.map(({ objectKey, bytes, width, height, baseSha256 }) => {
+  const assets = entries.map(({ objectKey, bytes, width, height, baseSha256, profileCrop }) => {
     const { address, sha256 } = parseArtObjectKey(objectKey)
     const id = artId(address)
     if (address.game !== game || ids.has(id) || objectKey.length > 300 ||
         ![bytes, width, height].every(n => Number.isSafeInteger(n) && n > 0)) throw new Error('Invalid or duplicate selection')
+    if (profileCrop !== undefined) verifyProfileCrop(profileCrop, address.form, sha256, width, height)
     ids.set(id, sha256)
-    return { objectKey, bytes, width, height, baseSha256, id, address, sha256 }
+    return { objectKey, bytes, width, height, baseSha256, profileCrop, id, address, sha256 }
   })
   for (const { address, baseSha256 } of assets) {
     if (address.form !== 'splash') continue

@@ -62,6 +62,22 @@ export function parseArtObjectKey(key: string) {
   return { address, sha256, format }
 }
 
+/** A profile frame belongs to a measured outfit revision in original pixels. */
+export interface ProfileCrop {
+  baseSha256: string
+  left: number
+  top: number
+  size: number
+}
+
+export function verifyProfileCrop(crop: ProfileCrop, form: ArtAddress['form'], sha256: string, width: number, height: number): void {
+  if (!crop || form !== 'base' || crop.baseSha256 !== sha256 ||
+      ![crop.left, crop.top, crop.size].every(Number.isSafeInteger) ||
+      crop.left < 0 || crop.top < 0 || crop.size <= 0 || crop.left + crop.size > width || crop.top + crop.size > height) {
+    throw new Error('Invalid profile frame for this outfit')
+  }
+}
+
 /** Reject a splash from a different album, even if the same image was reused. */
 export function verifyArtPair(base: ArtAddress, splash: ArtAddress): void {
   if (base.form !== 'base' || splash.form !== 'splash' || artId({ ...base, form: 'splash' }) !== artId(splash)) {

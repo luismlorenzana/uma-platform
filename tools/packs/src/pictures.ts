@@ -5,7 +5,7 @@
 // the pictures they name.
 import { createHash } from 'node:crypto'
 import { artKey, isId, type ArtFile, type ArtIndex, type ArtSlot, type Game, type Look } from '@luismlorenzana/uma-engine'
-import { artId, parseArtObjectKey, verifyArtPair, type ArtAddress } from '@uma-platform/art-library'
+import { artId, parseArtObjectKey, verifyArtPair, verifyProfileCrop, type ArtAddress, type ProfileCrop } from '@uma-platform/art-library'
 import sharp from 'sharp'
 import { EMOTES, checkedPicture, emotes, expressionPages } from './expressions.ts'
 
@@ -42,10 +42,8 @@ export function readCatalog(value: unknown, game: Game, group: string, category:
     if (seen.has(key)) { shelf.spare++; continue }
     seen.add(key)
     // Only measured, hash-bound frames may put a face on that outfit.
-    const profile = asset.profileCrop as { left: number; top: number; size: number; baseSha256: string } | undefined
-    if (profile !== undefined && (!profile || profile.baseSha256 !== sha256 || ![profile.left, profile.top, profile.size].every(Number.isSafeInteger) ||
-      profile.left < 0 || profile.top < 0 || profile.size < 1 || profile.left + profile.size > Number(width) ||
-      profile.top + profile.size > Number(height))) throw Error('Invalid profile frame for this outfit')
+    const profile = asset.profileCrop as ProfileCrop | undefined
+    if (profile !== undefined) verifyProfileCrop(profile, 'base', sha256, Number(width), Number(height))
     shelf.approved.push({ slot, path, sha256, ...(profile && { profile }), bytes: bytes as number, width: width as number, height: height as number })
   }
   return shelf
@@ -129,7 +127,7 @@ const wardrobe: Record<string, Look> = {
 /** A selected catalog replaces the legacy boards atomically. Empty or malformed selections fail closed. */
 export function selectedShelf(game: Game, value: unknown): Shelf {
   const index = value as { version: number; game: string; entries: {
-    objectKey: string; bytes: number; width: number; height: number; baseSha256?: string
+    objectKey: string; bytes: number; width: number; height: number; baseSha256?: string; profileCrop?: ProfileCrop
   }[] }
   if (index?.version !== 2 || index.game !== WORLD[game] || !Array.isArray(index.entries) || !index.entries.length) {
     throw Error('Invalid published art selection')
@@ -137,12 +135,13 @@ export function selectedShelf(game: Game, value: unknown): Shelf {
   const slots = new Set<string>(), ids = new Map<string, string>()
   const shelf: Shelf = { approved: [], unnamed: 0, spare: 0 }
   const pairs: [ArtAddress, string | undefined][] = []
-  for (const { objectKey, width, height, bytes, baseSha256 } of index.entries) {
+  for (const { objectKey, width, height, bytes, baseSha256, profileCrop } of index.entries) {
     const { address, sha256 } = parseArtObjectKey(objectKey)
     const { subject, section, slot, form } = address
     const id = artId(address)
     if (address.game !== WORLD[game] || !isId(subject) || ids.has(id) ||
         ![bytes, width, height].every(n => Number.isSafeInteger(n) && n > 0)) throw Error('Invalid selected asset')
+    if (profileCrop !== undefined) verifyProfileCrop(profileCrop, form, sha256, width, height)
     ids.set(id, sha256)
     let target: ArtSlot
     if (form === 'splash') {
@@ -161,7 +160,7 @@ export function selectedShelf(game: Game, value: unknown): Shelf {
     const key = artKey(target)
     if (slots.has(key)) throw Error('Duplicate runtime selection')
     slots.add(key)
-    shelf.approved.push({ slot: target, path: objectKey.slice('character-art/'.length), sha256, bytes, width, height })
+    shelf.approved.push({ slot: target, path: objectKey.slice('character-art/'.length), sha256, bytes, width, height, ...(profileCrop && { profile: profileCrop }) })
   }
   for (const [address, digest] of pairs) {
     if (address.form !== 'splash') throw Error('Invalid selection')
