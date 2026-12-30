@@ -18,7 +18,8 @@ test('rehearses, resumes and activates verified content without exposing unselec
   try {
     const store = new DirectoryBlobStore(folder)
     const generation = (await store.write(source, data, ABSENT))!
-    const row: Move = { source, generation, objectKey, width: 4, height: 3, bytes: data.length }
+    const profileCrop = { baseSha256: sha, left: 1, top: 0, size: 2 }
+    const row: Move = { profileCrop, source, generation, objectKey, width: 4, height: 3, bytes: data.length }
     const path = objectKey.slice('character-art/'.length)
     const run = (mode: 'stage' | 'activate' | 'plan', entries = [row]) => migrate(store, game, entries, mode, ABSENT)
     expect((await run('plan')).missing).toBe(1)
@@ -28,12 +29,15 @@ test('rehearses, resumes and activates verified content without exposing unselec
     await expect(run('stage', [{ ...row, generation: 'stale' }])).rejects.toThrow()
     await expect(run('stage', [{ ...row, source: '../other' }])).rejects.toThrow()
     await expect(run('stage', [{ ...row, objectKey: objectKey.replaceAll('_base.', '_splash.') }])).rejects.toThrow()
+    await expect(run('stage', [{ ...row, profileCrop: { ...profileCrop, baseSha256: '0'.repeat(64) } }])).rejects.toThrow(/profile/)
+    await expect(run('stage', [{ ...row, profileCrop: { ...profileCrop, top: 2 } }])).rejects.toThrow(/profile/)
     await run('stage')
     expect((await run('stage')).missing).toBe(0)
     expect(await selectedMedia(store, path)).toBeNull()
     expect((await reconcile(store, game)).extra).toHaveLength(1)
     await expect(run('activate', [{ ...row, objectKey: objectKey.replaceAll('seasonal', 'date').replaceAll('spring', 'day-out') }])).rejects.toThrow()
     await run('activate')
+    expect((await reconcile(store, game)).images[0]?.profileCrop).toEqual(profileCrop)
     expect((await run('activate')).unchanged).toBe(true)
     expect(Buffer.from((await selectedMedia(store, path))!)).toEqual(data)
     expect((await reconcile(store, game)).extra).toHaveLength(0)
