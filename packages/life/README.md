@@ -113,7 +113,14 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
 
 ## Changing how it plays
 
-- **The numbers** are one table a game, in `src/tuning.ts`: visits, supper seats, moods, the pace, what each thing gives.
+- **The numbers** start as one shared table, `DEFAULT_TUNING` in `src/tuning.ts`: visits, supper seats, moods, the pace, what
+  each thing gives. **A game passes its own** once, as it starts, before the first day: anything it leaves out keeps the shared
+  value, and no other game changes. Each call starts from the shared table again, and nothing goes in a save.
+
+  ```ts
+  import { tuneLife } from '@luismlorenzana/uma-life'
+  tuneLife('cyberpunk', { bar: { eat: 25, out: 30 }, pace: { trusted: { together: 5 } } })
+  ```
 - **The words** are in `src/words/`, one file a game. **Names are the pack's:** `src/places.ts` has ids and what each place is
   like, and `src/calendar.ts` has the lengths and the festivals' ids. A `place/<id>` piece says what a place is called, and
   `calendar/year` says what the seasons, the days and the festivals are and how the years are counted. Without them a place
