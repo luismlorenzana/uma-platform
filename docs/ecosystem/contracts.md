@@ -185,7 +185,59 @@ Every screen asks for a slot, never for a file: `resolve({ kind: 'portrait', sub
 - The resolver counts the stand-ins it served. That list is the art queue.
 - A layer can also be code: an extension's `art` draws what it's asked for.
 
-### Dialogue wardrobe and expression pages
+### Shared art addresses (v2 rollout)
+
+The authoritative keys are in `packages/art-library/src/art-address.ts`. Authoring, the publisher, the storage
+browser and the packer share that code or consume its generated fixtures. A screen still asks for a slot.
+The adapter translates it once. Keep the current pack reader until all three clients can consume the new release.
+
+| Section | Slots in display order | Forms |
+|---|---|---|
+| Seasonal | Spring, Summer, Fall, Winter | base, splash |
+| Date | Pajama, Swimsuit, Work, Day Out, Night Out | base, splash |
+| Combat | Combat, Combat Awakened | base, splash |
+| Other | Registered specials such as Pilot | base, splash |
+| Expression | Registered mood, with an explicit variant when required | face, sheet |
+| Sprite | Registered motion and its applicable look, loadout and direction | frame, sheet |
+
+Use the universe key, section, slot, opaque stable subject and form in that order. Join fields with
+underscores. Inside each field use lowercase ASCII words separated by hyphens. Keep group, tier, display
+name, rank, review status and content digest out of the ID. Route enemies, pairs and shared collections
+through stable subject keys of their own. Register special slots before use. Keep unrelated collections
+in their own namespaces. A sheet lists the source IDs and coordinates of its children.
+
+Example pair for a synthetic album:
+
+```text
+uma-farm_date_day-out_demo-1_base
+uma-farm_date_day-out_demo-1_splash
+```
+
+The approved local tree and published object share the relative path
+`character-art/v2/<game>/<section>/<slot>/<subject>/<id>.<sha256>.<format>`.
+Use the full digest of the actual file. A selection pins one revision per ID and carries the approved
+source digest, crop or frame metadata, and approval reference. A splash pins its exact base ID and digest.
+A changed base requires a new pairing check. Keep separately approved uses even if they share bytes.
+
+**Migration.** Match source approval, subject, game and role before assigning a key. The two outing
+positions can be reversed. Never infer from an ordinal, label alone or roster order. Reject ambiguous
+matches and duplicate active IDs before writing. Check the full inventory and every inbound reference
+before retiring an object. A gallery refresh must respect the retirement list even during mixed deployment.
+Remove the wedding outfit and its dependents. Preserve ceremony, progress and save facts.
+
+**Dates.** Use the five date labels as the first choice in the relationship pane. Each eligible activity
+has one reviewed visual slot. Keep its story selector and activity kind. Selecting a type previews its
+matching splash and shows eligible activities within that type. Preserve a partner's own invitation.
+Do not start an activity or award progress on preview. Persist the chosen slot with the participant and
+activity on confirmation. Render the same splash when resuming the date. An unanswered invitation grants
+nothing. Only mutual stay schedules the matching morning. Keep ordinary seasonal bystanders and the existing
+night and morning wardrobe. Read legacy saves by the reviewed card mapping. If ambiguous, use the ordinary
+portrait and flag the gap. Never show the opposite outing. Gate new packs on all five approved pairs per
+eligible subject and game. Verify the browser against the approved bucket listing and run the same five
+selection and resume cases in all three clients.
+
+
+### Dialogue wardrobe and expression pages (current reader)
 
 The shared Life extension reads the saved day when rendering. The four 30-day seasons repeat each year.
 An explicit scene or move look wins. Otherwise battle uses combat. The selected date card can specify a
