@@ -115,6 +115,28 @@ it('gives a new player someone to meet, her page, an evening and a second mornin
   vi.unstubAllGlobals()
 })
 
+it('opens her page by itself with nothing to press on the way: the day never shows between the scene and her page', { timeout: 30_000 }, async () => {
+  await start('farm', 'hanne')
+  await tap(/^Hanne, /); await tap(/Say hello/)
+  // A tap on the day in that moment would walk off to a visit and leave her page for later. On a slow phone there's time for one.
+  let day = false
+  const watch = new MutationObserver((records) => {
+    for (const r of records) for (const n of r.addedNodes) if (n instanceof Element && (n.matches('.ul-day') || n.querySelector('.ul-day'))) day = true
+  })
+  watch.observe(document.body, { childList: true, subtree: true })
+  try {
+    for (let i = 0; i < 40 && !document.querySelector('.ue-scene'); i++) await nap()
+    for (let i = 0; i < 1500 && !document.querySelector('.ul-page'); i++) {
+      const next = document.querySelector<HTMLButtonElement>('.ue-choices button, .ue-tap, .ue-earned, .ul-tier')
+      if (next) await act(async () => { next.click() })
+      await nap(document.querySelector('.ue-choices') ? 360 : 5)
+    }
+  } finally { watch.disconnect() }
+  expect(shown('.ul-page')).toContain('2 more times together')
+  expect(day).toBe(false)
+  vi.unstubAllGlobals()
+})
+
 it('has everybody in the album by party, and says on her page how far you’ve come and what each perk is', { timeout: 30_000 }, async () => {
   await start('farm', 'hanne', [...forAnyone(), { id: 'party/1', kind: 'party', source: 'stand-in', data: { number: 1, name: 'The Early Shift', members: ['odile', 'hanne', 'bryn', 'maren', 'sunniva'] } } as Piece])
   // You meet her, and her page opens by itself.

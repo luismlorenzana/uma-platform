@@ -6,6 +6,9 @@
 
 - 92bc208: Her page opening by itself can't be missed any more. While it's about to open, Home shows its wait, not the day: on a slow phone the day
   showed for a moment, and a tap in that moment walked off to a visit and left her page for later.
+- Her page is taught once it's open, not on the way to it, so the wait holds until it's there. Taught first, the day still
+  showed for the render or more before the way to her page landed (#450). This went out with 5.4.1, which hadn't been
+  published yet.
 
 ## 5.4.0
 
