@@ -5,7 +5,8 @@ export type Game = (typeof GAMES)[number]
 export const MOODS = ['neutral', 'happy', 'laughing', 'surprised', 'thinking', 'sad', 'angry', 'worried', 'determined',
   'pouting', 'shy', 'tender', 'flustered', 'loving', 'tearful-joy', 'sleepy', 'relieved'] as const
 export type Mood = (typeof MOODS)[number]
-export const LOOKS = ['spring', 'summer', 'fall', 'winter', 'pajamas', 'swimwear', 'workwear', 'outing', 'combat', 'awakened', 'wedding', 'pilot'] as const
+export const LOOKS = ['spring', 'summer', 'fall', 'winter', 'pajamas', 'swimwear', 'workwear', 'outing', 'day-out', 'night-out', 'combat',
+  'awakened', 'wedding', 'pilot'] as const
 export type Look = (typeof LOOKS)[number]
 export const ART_KINDS = ['portrait', 'expression', 'splash', 'place', 'map', 'sprite', 'battle', 'foe', 'icon', 'fx'] as const
 export type ArtKind = (typeof ART_KINDS)[number]

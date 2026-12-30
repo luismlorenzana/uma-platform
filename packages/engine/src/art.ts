@@ -6,7 +6,10 @@ export const MOODS = ['neutral', 'happy', 'laughing', 'surprised', 'thinking', '
 export type Mood = (typeof MOODS)[number]
 
 /** The outfit slots every game shares, in the art team's order. Each game's own outfit fills the slot. */
-export const LOOKS = ['spring', 'summer', 'fall', 'winter', 'pajamas', 'swimwear', 'workwear', 'outing', 'combat',
+export const DATE_LOOKS = ['pajama', 'swimsuit', 'work', 'day-out', 'night-out'] as const
+export type DateLook = typeof DATE_LOOKS[number]
+
+export const LOOKS = ['spring', 'summer', 'fall', 'winter', 'pajamas', 'swimwear', 'workwear', 'outing', 'day-out', 'night-out', 'combat',
   'awakened', 'wedding', 'pilot'] as const
 export type Look = (typeof LOOKS)[number]
 /** Her base outfit, and the one any missing look falls back to. */

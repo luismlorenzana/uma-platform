@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.4.0
+
+### Minor Changes
+
+- 9d7e923: Add an optional reviewed dateLook to activity cards. Show exact date splashes in the shared picker and play view, restore the chosen look on resume, and retain legacy activity selectors and invitation rules.
+
 ## 5.3.0
 
 ### Minor Changes

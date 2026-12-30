@@ -1,4 +1,6 @@
-import { Controller, Get, Header, Module, NotFoundException, Param, Query } from '@nestjs/common'
+import { reconcile, selectedMedia } from './catalog-v2'
+import { AuthGuard } from '@luismlorenzana/uma-server/auth'
+import { UseGuards, Controller, Get, Header, Module, NotFoundException, Param, Query } from '@nestjs/common'
 import { PrivatePackModule } from '@luismlorenzana/uma-server/content'
 import { resolve } from 'node:path'
 import { ART_CATEGORIES, ART_UNIVERSES } from '@uma-platform/art-library'
@@ -174,6 +176,17 @@ const canonMedia = {
   },
 }
 
+@UseGuards(AuthGuard)
+@Controller('character-art/v2-index')
+class SelectionController {
+  @Get(':world')
+  @Header('Cache-Control', 'private, no-store')
+  async objects(@Param('world') world: string) {
+    if (!universeIds.has(world)) throw new NotFoundException()
+    return reconcile(characters, world)
+  }
+}
+
 @Controller('character-art')
 class CharacterArtController {
   @Get('canon-roster')
@@ -212,11 +225,13 @@ class RankedEnemyArtController {
 
 @Module({
   imports: [
+    PrivatePackModule.forRoot({ route: 'character-art/v2-media', source: { read: (key: string) => selectedMedia(characters, key) },
+      allow: [new RegExp(`v2/(?:${universePattern})/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9-]+/[a-z0-9_-]+\\.[a-f0-9]{64}\\.(?:png|webp|avif)`)] }),
     PrivatePackModule.forRoot({ route: 'character-art/canon-media', source: canonMedia,
       allow: [new RegExp(`(?:${universePattern})/group-[1-5]/(?:${categoryPattern})/soul-[a-f0-9-]{36}/[a-f0-9]{64}\\.(?:png|webp)`)] }),
     PrivatePackModule.forRoot({ route: 'enemy-art/media', source: imageRoute(enemies),
       allow: [new RegExp(`(?:uma-cyberpunk|uma-quest)/(?:${categoryPattern})/images/${filePattern}`)] }),
   ],
-  controllers: [CharacterArtController, RankedEnemyArtController],
+  controllers: [SelectionController, CharacterArtController, RankedEnemyArtController],
 })
 export class CharacterArtModule {}

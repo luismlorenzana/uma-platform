@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 // pnpm pack:build <game|all> [--out <folder>]        compiles and checks; with --out, writes what a game's content/packs/ serves
 //   --fairs                                          lists the year's festivals by id, and which have a fair of their own
 // pnpm pack:release <game> dev [--dry-run]           compiles, checks, and releases to the game's own private bucket
@@ -5,6 +6,7 @@
 //   --pictures first|all                             with approved art from the library: Parties 1 and 2's, or everybody's. The owner's yes
 // pnpm art:coverage <game|all> [--list]              what the first release shows in approved art, and what's still a stand-in
 // What's printed is kinds and counts, never the story's words. A finding can quote a word: keep it on this machine.
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { GAMES, type Game } from '@luismlorenzana/uma-engine'
 import { writePack } from '@luismlorenzana/uma-engine/node'
@@ -24,6 +26,15 @@ const stop = (says: string): never => { console.error(says); process.exit(1) }
 /** Approved art for the first release's ten, or for everybody, when it's asked for. */
 async function withPictures(game: Game) {
   const sources = read(game), who = option('--pictures')
+  const bindings = option('--date-art')
+  if (rest.includes('--date-art')) {
+    if (!bindings || !who || !/^[a-f0-9]{64}$/.test(option('--date-art-sha256') ?? '')) stop('Date art needs approved pictures and an approved manifest digest')
+    const bytes = readFileSync(bindings!)
+    if (createHash('sha256').update(bytes).digest('hex') !== option('--date-art-sha256')) stop('Date binding manifest changed')
+    const sheet = JSON.parse(bytes.toString('utf8'))
+    if (sheet?.version !== 1 || sheet.game !== game || sheet.accepted !== true || !Array.isArray(sheet.rows) || !sheet.rows.length) stop('Unapproved or mismatched date map')
+    sources.reviewedDateArt = sheet.rows
+  }
   if (!who) return sources
   if (who !== 'first' && who !== 'all') stop('--pictures takes first or all')
   const shelf = await readShelf(game, library), opening = firstRelease(sources.registers), ten = new Set(opening.heroines)

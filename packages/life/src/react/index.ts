@@ -32,4 +32,6 @@ export function lifeWith(options: LifeOptions = {}): Extension {
   return { ...lifeExtension, screens: lifeExtension.screens!.map((screen) => ({ ...screen, load: async () => ({ default: (await import('./Home.js')).homeWith(options) }) })) }
 }
 export type { DayPerson, DayPlace, DayPlaceProps } from './Walk.js'
-export type { Life } from './life.js'
+export { useLife, type Life } from './life.js'
+
+export { DatePicker } from './Evening.js'
