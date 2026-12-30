@@ -1,11 +1,11 @@
 import { dateGroup } from './wardrobe.js'
-import { barsUsed, refuse, TIERS, type DateLook, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
+import { barsUsed, refuse, TIERS, type DateLook, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type Game, type PieceId, type PlaceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
 import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
 import { DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
-import { CHANNEL, MAPS, PORT } from './places.js'
+import { areaOf, CHANNEL, MAPS, PORT } from './places.js'
 import { roll, shuffled } from './dice.js'
 import { datesWith, placeOf } from './today.js'
 import { STEPS, TUNINGS, type DateKind, type RoadStep, type Way } from './tuning.js'
@@ -84,6 +84,10 @@ export interface LifeState {
   mail?: number
   /** Words somebody has already explained. */
   taught: string[]
+  /** A married woman's side of the day at home, as her game passes it (`life/home`). Life only places her there. */
+  homes?: Record<HeroineId, Home>
+  /** One of the supper table who stayed: where she is the next morning, in the first part (`life/stayed`). */
+  stayed?: { heroine: HeroineId; day: number; area: string; spot: PlaceId }
   last?: Outcome
 }
 
@@ -126,8 +130,14 @@ export type LifeCommand =
   /** One small matter a day, for the Mayor. Neither answer is wrong, and the city talks about it tomorrow. */
   | { type: 'life/desk'; matter: number; choice: 0 | 1 }
   | { type: 'life/read' }
+  /** A married woman is at home for one part of the day, at a spot her game names, and works round it. Without `home`, she isn't any more. */
+  | { type: 'life/home'; heroine: HeroineId; home?: Home }
+  /** After supper, one of the table stayed: she's at the spot the game names the next morning, in the first part, then her day as usual. */
+  | { type: 'life/stayed'; heroine: HeroineId; area: string; spot: PlaceId }
 
 export type Answer = 'stay' | 'not-tonight'
+/** Where a married woman is at home, and for which part of the day: a spot of the game's own map. */
+export interface Home { part: 'first' | 'second'; area: string; spot: PlaceId }
 
 declare module '@luismlorenzana/uma-engine' {
   interface GameEvents {
@@ -422,6 +432,28 @@ const isTier = (word: string): word is Tier => (TIERS as readonly string[]).incl
 const without = (list: readonly string[], one: string): string[] => { const at = list.indexOf(one); return at < 0 ? [...list] : list.filter((_, i) => i !== at) }
 
 /** The bond half's slice of a save. A battle never costs a day, and a day never costs a bond. */
+
+/** A game-named spot must be on the game's map, in the area it says. */
+function spotIn(game: Game, area: string, spot: PlaceId): void {
+  if (!areaOf(game, area)?.spots.some((x) => x.id === spot)) refuse(`There's no ${spot} in ${area}.`)
+}
+
+function atHome(state: LifeState, heroine: HeroineId, home: Home | undefined, game: Game): LifeState {
+  if (!home) { const { [heroine]: _gone, ...rest } = state.homes ?? {}; return { ...state, homes: rest } }
+  if (!state.cast[heroine]) refuse('She isn’t here.')
+  if (!state.promises?.[heroine]?.married) refuse('Only a woman you’ve married is at home with you.')
+  if (home.part !== 'first' && home.part !== 'second') refuse('She’s at home in the first part of the day or the second.')
+  spotIn(game, home.area, home.spot)
+  return { ...state, homes: { ...state.homes, [heroine]: { part: home.part, area: home.area, spot: home.spot } } }
+}
+
+function stayedOn(state: LifeState, heroine: HeroineId, area: string, spot: PlaceId, game: Game): LifeState {
+  const night = state.evening
+  if (night?.as !== 'supper' || !(night.with.includes(heroine) || night.guest === heroine)) refuse('She wasn’t at supper tonight.')
+  spotIn(game, area, spot)
+  return { ...state, stayed: { heroine, day: state.day + 1, area, spot } }
+}
+
 export const life: Module<LifeState, LifeCommand> = {
   id: 'life',
   version: 4,
@@ -472,6 +504,8 @@ export const life: Module<LifeState, LifeCommand> = {
       case 'life/schedule': return { state: engagement(state, command.heroine, command.day, world.game) }
       case 'life/plan': return { state: plan(state, command.plan, world) }
       case 'life/unplan': return { state: { ...state, plans: state.plans.filter((p) => p.day !== command.day) } }
+      case 'life/home': return { state: atHome(state, command.heroine, command.home, world.game) }
+      case 'life/stayed': return { state: stayedOn(state, command.heroine, command.area, command.spot, world.game) }
       case 'life/ask':
         if (state.cast[command.heroine]?.unwritten) return refuse('Her story isn’t here yet.')
         return state.cast[command.heroine] && !bondOf(state, command.heroine).tier ? { state: { ...state, asked: command.heroine } } : refuse('You know where to find her.')
