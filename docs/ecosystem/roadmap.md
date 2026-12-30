@@ -195,8 +195,9 @@ Until slice 3 it plays without Act I's chapters around it.
   battles read the tiers. Quest and Cyberpunk already work this way.
 - **Where it stands (30 December):** the whole battle half is merged in all three games, the Farm's unplanned
   [#356](https://github.com/luismlorenzana/uma-farm/issues/356) included, and no game has an open M3 issue but the story
-  lane's. None of it is live. All three are on uma-life 5.3.0 and uma-engine 3.2.1, and pin uma-life 5.4.1 and uma-engine
-  3.3.1 ([#445](https://github.com/luismlorenzana/uma-platform/pull/445)) before the owner plays. The packets are
+  lane's. None of it is live. All three pin uma-life 5.4.1 and uma-engine 3.3.1, ready for the owner's play
+  ([Farm #362](https://github.com/luismlorenzana/uma-farm/pull/362), [Quest #164](https://github.com/luismlorenzana/uma-quest/pull/164),
+  [Cyberpunk #318](https://github.com/luismlorenzana/uma-cyberpunk/pull/318)). The packets are
   [below](#the-battle-half-whole).
 - **The spec** is each game's RPG definition (`docs/rpg/`) and its battle pages, from the canon's `pages/bonds.md` for
   the party chat that opens it.
@@ -241,7 +242,8 @@ twenty were merged by the morning of 30 December, each on a green check, with th
   lines ([#442](https://github.com/luismlorenzana/uma-platform/pull/442)), Quest's road and castle pieces
   ([#433](https://github.com/luismlorenzana/uma-platform/pull/433), [#443](https://github.com/luismlorenzana/uma-platform/pull/443)),
   and the foes' published pictures in the pack ([#444](https://github.com/luismlorenzana/uma-platform/pull/444)). It also fixed
-  her page being missed after the scene that opens it ([#445](https://github.com/luismlorenzana/uma-platform/pull/445)).
+  her page being missed after the scene that opens it ([#445](https://github.com/luismlorenzana/uma-platform/pull/445),
+  [#451](https://github.com/luismlorenzana/uma-platform/pull/451)), released in uma-life 5.4.1 and uma-engine 3.3.1.
 - **The Farm's foes have no art yet:** it never had an Enemy Art board. ChatGPT's packet
   [uma-art-authoring#69](https://github.com/luismlorenzana/uma-art-authoring/issues/69) makes one; until it's published, every foe
   plays its stand-in.
