@@ -39,6 +39,14 @@ Each game's `books/<game>/book/registers/places.json` supplies display names for
 Farm also reads names for the farm beyond each quarter and the four city destinations used by its walk. The pack puts
 these names in `place/<id>` pieces. The compiler uses the same set of IDs for the unnamed-place count.
 
+**The Farm's Hollow** names its places from the canon's own table, `games/farm/battle.md`, "The regions"
+([uma-farm#348](https://github.com/luismlorenzana/uma-farm/issues/348)): 42 pieces, `place/hollow-<region>/<part>`. The regions go by the
+Farm's rules ids: `well` (the home crossing's, the table's first row), each city's mirror by its two covens (`storm-steel`,
+`tide-dream`, `flame-radiance`, `shade-frost`, `gale-thorn`, from the coven its row says holds it), and `deep` (the last row).
+The parts come from the row's six places: `way` is the first in bold, `camp` the last, and `street-1`, `street-2`,
+`street-3` and `heart` are the four between, in order. A book's register that names one of these ids wins. A table that
+changes shape stops the build (`src/hollow.ts`).
+
 The row labeled **The years** in each `games/<game>/hub.md` supplies the year count in `calendar/year`. The compiler stops if it
 cannot read the row. For a count that starts during play, the pack carries the condition and the game records the day it
 is met. See `pages/duality.md` and the game's hub page.
