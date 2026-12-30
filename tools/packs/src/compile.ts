@@ -6,6 +6,7 @@ import { CALENDAR_PIECE, MAPS } from '@luismlorenzana/uma-life'
 import { loadRoadFrom, missing, packPieces, releaseName, type Missing, type Registers, type Road } from '@uma-platform/stand-in-story/tools'
 import { authoredPieces, type Unread } from './books.ts'
 import { readCanonCalendar } from './calendar.ts'
+import { hollowPlaceIds, readHollowPlaces } from './hollow.ts'
 import { homes as ours, readIfThere, type Homes } from './homes.ts'
 import type { Pictures } from './pictures.ts'
 import { readRegisters } from './registers.ts'
@@ -16,11 +17,11 @@ export const RELEASED: readonly number[] = [1, 2]
 export type Built = Awaited<ReturnType<typeof buildPack>>
 export interface Sources { game: Game; road: Road; registers: Registers; standIn: Piece[]; authored: Piece[]; unread?: Unread[]; /** How everybody fights. Its pieces are in `standIn`. */ sheets: Omit<Sheets, 'pieces'>; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
 
-/** The IDs a book's place register can name. Farm's walking map adds a farm per quarter and four city destinations. */
+/** The IDs a book's place register can name. Farm's walking map adds a farm per quarter and four city destinations, and its Hollow the regions' places. */
 function mapPlaceIds(game: Game): string[] {
   const areas = MAPS[game].areas
   const ids = areas.flatMap(({ id, spots }) => [id, ...spots.map((spot) => spot.id)])
-  if (game === 'farm') ids.push(...areas.map(({ id }) => `${id}-farm`), 'city-house', 'city-upstairs', 'city-yard', 'city-radio')
+  if (game === 'farm') ids.push(...areas.map(({ id }) => `${id}-farm`), 'city-house', 'city-upstairs', 'city-yard', 'city-radio', ...hollowPlaceIds())
   return [...new Set(ids)]
 }
 
@@ -31,7 +32,9 @@ function placesFor(game: Game, homes: Homes, have: ReadonlySet<string>): Piece[]
   const folder = join(homes.story, 'books', game, 'book/registers')
   const places = readIfThere<{ places: PlaceRow[] }>(join(folder, 'places.json'))?.places ?? []
   const quarters = game === 'farm' ? readIfThere<{ quarters: PlaceRow[] }>(join(folder, 'world.json'))?.quarters ?? [] : []
-  const named = new Map([...places, ...quarters].map(({ id, name }) => [id, name]))
+  // The Hollow's places are named in the canon's own table. A book that names one says it its own way.
+  const hollow = game === 'farm' ? readHollowPlaces(homes) : []
+  const named = new Map([...hollow, ...places, ...quarters].map(({ id, name }) => [id, name]))
   return mapPlaceIds(game).filter((id) => named.has(id) && !have.has(placePiece(id)))
     .map((id): Piece => ({ id: placePiece(id), kind: 'place', source: 'stand-in', data: { name: named.get(id)! } }))
 }

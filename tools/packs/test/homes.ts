@@ -16,6 +16,16 @@ const HUB = {
   quest: '| **The seasons** | **Bud**, **Leaf**, **Seed** and **Frost**, thirty days each |\n| **The day** | Three bells: **Early**, **Midday** and **Late** |\n| **The big festivals** | Somebody’s Hat Day (Bud 2), the Race of Five (Leaf 9), the Big Lunch (Seed 11) and Sockmas, the longest night (Frost 30) |\n| **The Hat Days** | One for each of them: Somebody’s (Bud 2), Nobody’s (Leaf 6) and the Middle’s (Frost 12) |',
   cyberpunk: '| **The seasons** | **One**, **Two**, **Three** and **Four**, thirty days each |\n| **The day** | Three watches: Duty, Free and Night |\n| **The big festivals** | The First Table (One 1), Loud Day (Two 16), the Slow Watch (Three 15) and Lights On (Four 29) |',
 }
+/** The Farm's Hollow in the canon's shape: seven regions of six places, the way in first in bold and the camp last. Invented. */
+export const REGIONS = [
+  '| **The home one** | Mild | Labels | **Pebble Step**, Odd Drawer, Gutter Walk, Sixth Landing, Still Arcade, and **Under Camp** | Nobody. Claims are staked here |',
+  '| **The first city\'s** | Vaults | Stubs | **Empty Vault**, Stub Walk, Bell Ring, Pledge Gallery, Pillion Slope, and **Rust Cage** for camp | The Steel coven\'s Herald |',
+  '| **The second city\'s** | Piers | Tunes | **Sunk Stage**, Tide Pier, Spare Quay, Wet Booth, Lee Wall, and **Ebb Camp** | The Dream coven\'s Herald |',
+  '| **The third city\'s** | Ash | Hours | **Heat Hall**, Ash Row, Late Lift, Dry Basin, Bare Marquee, and **Flue Camp** | The Radiance coven\'s Herald |',
+  '| **The fourth city\'s** | Ice | Rolls | **Shelter Stair**, Plough Gap, Trunk Way, Sunk Hall, Lamp Cut, and **Stove Camp** | The Frost coven\'s Herald |',
+  '| **The fifth city\'s** | Weeds | Seasons | **Season Dome**, Root Gates, Old Relay, Tin Grove, Moss Kiosk, and **Rain Camp** | The Thorn coven\'s Herald |',
+  '| **The deep** | A bell | All of it | Common Seat, Open Desk, Post Bridge, **the Last Stair**, Witness Ledge, and **Shut Door** | The court at the bottom |',
+]
 const YEAR_ROW = {
   farm: '| **The years** | Plain count from the Nuv: "three years since the Nuv" |',
   quest: '| **The years** | Elapsed from the Blen: "the fifth year of the Wex". When two lamps meet, and both stay lit, the count begins again as the first year of the Hurn |',
@@ -41,6 +51,7 @@ export function writeHomes(folder: string): Homes {
   put(join(homes.canon, 'registers/heroines.json'), { schemaVersion: 1, souls: people })
   put(join(homes.canon, 'registers/roster.json'), { courts: SYSTEMS.map((system) => ({ system, home: { cyber: `Port ${system}`, quest: 'Q', farm: 'F' } })), slots })
   for (const game of GAMES) { put(join(homes.canon, 'games', game, 'hub.md'), `# Hub\n\n| | What it holds |\n|---|---|\n${HUB[game]}\n${YEAR_ROW[game]}\n`); writeGolden(join(homes.story, 'golden', game), invented(game)) }
+  put(join(homes.canon, 'games/farm/battle.md'), `# The Hollow\n\n## The regions\n\n| Region | Like | Keeps | Its places | Who holds it |\n|---|---|---|---|---|\n${REGIONS.join('\n')}\n\nAfter the table.\n\n## Next\n\n| **Not a region** | x | y | z | w |\n`)
 
   const farm = (file: string, value: unknown) => put(join(homes.story, 'books/farm/book/registers', file), value), quest = (file: string, value: unknown) => put(join(homes.story, 'books/quest/book/registers', file), value), cyber = (file: string, value: unknown) => put(join(homes.story, 'books/cyberpunk/book/registers', file), value)
   const number = (pair: string) => { const [system, wave] = pair.split('-') as [(typeof SYSTEMS)[number], string]; return (Number(wave) - 1) * 5 + SYSTEMS.indexOf(system) + 1 }
