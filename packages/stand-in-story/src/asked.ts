@@ -56,6 +56,8 @@ export const WENT_WRONG = ['no-colour', 'let-it-swing', 'hit-the-same-one', 'no-
 export const MOMENTS = ['stopped', 'many', 'back', 'beaten', 'stand', 'stepped-in', 'flourish', 'strike', 'party-crown', 'heal', 'might', 'guard', 'dares', 'bright', 'gives', 'kept', 'knocked', 'raised', 'hammer',
   'dared', 'offered', 'collects', 'claim', 'propose', 'taken', 'objected', 'traded', 'song', 'lunch', 'spotted', 'gone', 'unmasked', 'changes', 'opening', 'won', 'lost'] as const
 
+/** The canon's sixteen kinds of lost thing (`games/farm/battle.md`), by the Farm's rules ids: uma-farm's `KIND_IDS`, in order. */
+export const KINDS = ['blocker', 'relay', 'tempo', 'flanker', 'sapper', 'drainer', 'mender', 'slower', 'swinger', 'pair', 'marker', 'breaker', 'sweeper', 'dimmer', 'stalker', 'leech'] as const
 /** A Quest Heroine's Manner, uma-quest's `MANNERS`: on the road one of the five says her bark, and whose Manner it is picks which. */
 export const MANNERS = ['bold', 'sweet', 'sly', 'proud', 'earnest', 'deadpan'] as const
 /** The five's barks on the road: one of them says each, and the game picks her by Manner. */
@@ -67,6 +69,10 @@ const TALKER_TAKES = { paid: 'paid', charmed: 'charmed', cross: 'a charm gone wr
 const AROUND: Readonly<Record<Game, WorldBeat[]>> = {
   farm: [
     ...['proud', 'shy', 'cross', 'wistful'].flatMap((mood) => [...world([[`thing/${mood}/ask`, 3, 'What a lost thing says when you talk to it']], [4, 24]), ...world([['kind', 1, 'Your kind answer'], ['cheeky', 1, 'Your cheeky one'], ['practical', 1, 'Your practical one'], ['well', 2, 'How it takes the right answer'], ['badly', 2, 'How it takes the wrong one']].map(([a, n, d]) => [`thing/${mood}/${a}`, n, d] as Row), [2, 14])]),
+    // Each kind's own (uma-farm#349 and #354), heard before its mood's: what it's called, what it says, your answers and how it takes them.
+    ...KINDS.flatMap((kind): WorldBeat[] => [{ id: `thing/${kind}/name`, does: 'What this kind of lost thing is called, when you hold a finger on one', words: [1, 4] },
+      ...world([[`thing/${kind}/ask`, 3, 'What one of this kind says when you talk to it, in its own mood']], [4, 24]),
+      ...world([['kind', 1, 'Your kind answer'], ['cheeky', 1, 'Your cheeky one'], ['practical', 1, 'Your practical one'], ['well', 2, 'How it takes the right answer'], ['badly', 2, 'How it takes the wrong one']].map(([a, n, d]) => [`thing/${kind}/${a}`, n, d] as Row), [2, 14])]),
     ...world([['street', 10, 'What the Mayor hears by day about the street you’ll walk by night'], ['hint', 4, 'What she noticed, after a loss']], [6, 30]),
     ...world(WENT_WRONG.map((what) => [`hint/${what}`, 2, `After a loss, by somebody who saw it: ${what}. *A word* it leans on is the one that matters`] as Row), [3, 14]),
   ],
