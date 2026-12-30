@@ -652,6 +652,10 @@ importers:
         version: link:../packs
 
   tools/packs:
+    dependencies:
+      '@uma-platform/art-library':
+        specifier: workspace:*
+        version: link:../../packages/art-library
     devDependencies:
       '@luismlorenzana/uma-engine':
         specifier: workspace:*

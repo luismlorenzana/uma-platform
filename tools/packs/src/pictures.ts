@@ -5,8 +5,9 @@
 // the pictures they name.
 import { createHash } from 'node:crypto'
 import { artKey, isId, type ArtFile, type ArtIndex, type ArtSlot, type Game, type Look } from '@luismlorenzana/uma-engine'
+import { artId, parseArtObjectKey, verifyArtPair, type ArtAddress } from '@uma-platform/art-library'
 import sharp from 'sharp'
-import { checkedPicture, emotes, expressionPages } from './expressions.ts'
+import { EMOTES, checkedPicture, emotes, expressionPages } from './expressions.ts'
 
 /** Reads a published file by its path under the library's `character-art/`, or nothing when it isn't there. */
 export type ReadLibrary = (path: string) => Promise<Uint8Array | undefined>
@@ -19,7 +20,7 @@ const OUTFITS: Readonly<Record<string, Look>> = {
   spring: 'spring', summer: 'summer', fall: 'fall', winter: 'winter', pajamas: 'pajamas', swimsuit: 'swimwear', swimwear: 'swimwear', 'farm work': 'workwear', 'mechanic work': 'workwear', 'mining work': 'workwear',
   'garden party': 'outing', biker: 'outing', 'night ball': 'outing', 'magical girl': 'combat', 'body armor': 'combat', 'knight armor': 'combat', 'magical girl awakened': 'awakened', 'armored awakened': 'awakened', 'knight awakened': 'awakened',
   autumn: 'fall', 'swim suit': 'swimwear', workwear: 'workwear', outing: 'outing', combat: 'combat', awakened: 'awakened',
-  wedding: 'wedding', 'pilot suit': 'pilot',
+  'pilot suit': 'pilot',
 }
 
 export interface Approved { profile?: { left: number; top: number; size: number }; slot: ArtSlot; path: string; sha256: string; bytes: number; width: number; height: number }
@@ -52,6 +53,8 @@ export function readCatalog(value: unknown, game: Game, group: string, category:
 
 /** Every full-length picture the library has published for a game. */
 export async function readShelf(game: Game, read: ReadLibrary): Promise<Shelf> {
+  const current = await read('v2/' + WORLD[game] + '/index.json')
+  if (current) return selectedShelf(game, JSON.parse(new TextDecoder().decode(current)))
   const shelves = await Promise.all(GROUPS.map(async (group) => {
     const world = WORLD[game], folder = world + '/' + group
     const [base, faces] = await Promise.all(['base-art', 'expressions'].map(async (category) => {
@@ -96,6 +99,13 @@ export async function makePictures(game: Game, wanted: readonly Approved[], read
     if (item.slot.kind === 'expression') continue
     const { slot, sha256, width, height, profile } = item
     const bytes = await checkedPicture(item, read)
+    if (slot.kind === 'splash' || slot.kind === 'sprite') {
+      // Keep the approved composition intact. A wide scene must never be portrait-cropped.
+      const path = 'files/' + slot.kind + '.' + sha256 + '.' + item.path.split('.').pop()
+      files.set(path, bytes)
+      entries.push([key, { path, width, height, bytes: bytes.length, sha256, from: sha256 }])
+      continue
+    }
     const { isOpaque } = await sharp(bytes).stats()
     // The full and miniature copies share a centred horizontal crop and a top-aligned vertical crop.
     const visibleWidth = Math.min(width, height * FULL.width / FULL.height)
@@ -108,4 +118,56 @@ export async function makePictures(game: Game, wanted: readonly Approved[], read
   }
   entries.push(...await expressionPages(wanted, read, files))
   return { index: { schema: 1, game, source: 'authored', files: Object.fromEntries(entries.sort(([a], [b]) => (a < b ? -1 : 1))) }, files }
+}
+
+const wardrobe: Record<string, Look> = {
+  'pajama': 'pajamas', 'swimsuit': 'swimwear', 'work': 'workwear', 'day-out': 'day-out', 'night-out': 'night-out',
+  'spring': 'spring', 'summer': 'summer', 'fall': 'fall', 'winter': 'winter',
+  'combat': 'combat', 'combat-awakened': 'awakened', 'pilot': 'pilot',
+}
+
+/** A selected catalog replaces the legacy boards atomically. Empty or malformed selections fail closed. */
+export function selectedShelf(game: Game, value: unknown): Shelf {
+  const index = value as { version: number; game: string; entries: {
+    objectKey: string; bytes: number; width: number; height: number; baseSha256?: string
+  }[] }
+  if (index?.version !== 2 || index.game !== WORLD[game] || !Array.isArray(index.entries) || !index.entries.length) {
+    throw Error('Invalid published art selection')
+  }
+  const slots = new Set<string>(), ids = new Map<string, string>()
+  const shelf: Shelf = { approved: [], unnamed: 0, spare: 0 }
+  const pairs: [ArtAddress, string | undefined][] = []
+  for (const { objectKey, width, height, bytes, baseSha256 } of index.entries) {
+    const { address, sha256 } = parseArtObjectKey(objectKey)
+    const { subject, section, slot, form } = address
+    const id = artId(address)
+    if (address.game !== WORLD[game] || !isId(subject) || ids.has(id) ||
+        ![bytes, width, height].every(n => Number.isSafeInteger(n) && n > 0)) throw Error('Invalid selected asset')
+    ids.set(id, sha256)
+    let target: ArtSlot
+    if (form === 'splash') {
+      pairs.push([address, baseSha256])
+      target = { kind: 'splash', subject, look: slot }
+    } else if (form === 'base' && Object.hasOwn(wardrobe, slot)) {
+      target = { kind: 'portrait', subject, look: wardrobe[slot]! }
+    } else if (section === 'expression' && form === 'face' && EMOTES.includes(slot as typeof EMOTES[number])) {
+      target = { kind: 'expression', subject, mood: slot as typeof EMOTES[number] }
+    } else if (section === 'sprite') {
+      target = { kind: 'sprite', subject, look: slot }
+    } else {
+      shelf.unnamed++
+      continue
+    }
+    const key = artKey(target)
+    if (slots.has(key)) throw Error('Duplicate runtime selection')
+    slots.add(key)
+    shelf.approved.push({ slot: target, path: objectKey.slice('character-art/'.length), sha256, bytes, width, height })
+  }
+  for (const [address, digest] of pairs) {
+    if (address.form !== 'splash') throw Error('Invalid selection')
+    const base = { ...address, form: 'base' } as const
+    verifyArtPair(base, address)
+    if (!digest || ids.get(artId(base)) !== digest) throw Error('Stale splash selection')
+  }
+  return shelf
 }
