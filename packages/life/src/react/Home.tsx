@@ -52,6 +52,9 @@ export default function Home({ Place, yearChangedOn }: { Place?: DayPlace | unde
   useEffect(() => { if (late && ready && !run) go('home') }, [late, ready, run, go])
 
   if (!state || !save || !ready || run) return <div className="ue-wait" role="status" aria-label="Opening"><i /></div>
+  // Her page is about to open by itself, so nothing's there to press on the way: on a slow phone the day would show for a moment,
+  // and a tap in that moment walks off to a visit and leaves her page for later.
+  if (opens && !path.startsWith('life/her/')) return <div className="ue-wait" role="status" aria-label="Opening"><i /></div>
   const turn = () => { setTurning(state.part === 'evening' ? 'day' : state.part === 'second' ? 'evening' : undefined); if (state.part === 'first') act({ type: 'life/turn' }) }
   if (turning) return <Turn it={it} to={turning} onHalf={() => act({ type: 'life/turn' })} onDone={() => setTurning(undefined)} />
 
