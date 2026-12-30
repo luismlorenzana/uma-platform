@@ -63,6 +63,11 @@ export const SUB_APPS: readonly SubApp[] = checkRegistry([
     summary: () => request<SummaryLine[]>('/api/canon/summary'),
   },
   {
+    id: 'design', title: 'Uma Design', blurb: 'The three games’ big definitions side by side: the four pillars, their packets and the reference shelf.',
+    load: () => import('./design'),
+    summary: () => request<SummaryLine[]>('/api/design/summary'),
+  },
+  {
     id: 'storage', title: 'Storage Report', blurb: 'Cloud storage by universe and purpose, with retained history and daily growth.',
     load: () => import('./storage'),
     summary: () => request<SummaryLine[]>('/api/storage/summary'),

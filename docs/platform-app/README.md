@@ -4,6 +4,9 @@
 >
 > Its cast comes from the [neutral roster feed](neutral-roster.md).
 >
+> **Uma Design** at https://uma-platform.web.app/design: the three games' big definitions side by side, the four pillars
+> from each game's review with their packets, and the reference shelf ([below](#uma-design)).
+>
 > **Uma Story** at https://uma-platform.web.app/story: the story viewer over the story's home, every book of the
 > three games and their golden default stories, with the owner's verdicts. The same viewer runs locally at 4329
 > ([story.md](story.md), [the viewer](../../tools/story-viewer/README.md)).
@@ -26,6 +29,7 @@
   | **Uma Enemy Art** | The 90 ranked enemies' albums, game by game, apart from Character Art; never a Heroine |
   | **Uma Story** | The three books and the golden default stories, read in the story viewer from the story's bucket folder, with verdicts ([story.md](story.md)) |
   | **Uma Canon** | The creative canon for all three games, read in the canon viewer, from the canon's bucket folder ([the viewer](../../tools/canon-viewer/README.md#the-hosted-page-uma-canon)) |
+  | **Uma Design** | The three games' big definitions side by side: the four pillars as a matrix, their packets, the reference shelf ([below](#uma-design)) |
   | **Look** | The HD-2D look slice on this device, and its phone test ([the look](../look/hd2d-quality.md)) |
   | **Storage Report** | What each bucket holds, day by day ([storage](storage.md)) |
 
@@ -53,6 +57,7 @@ uma-platform.web.app   (Google sign-in, owner only)
    portraits/                (index.json, bases/ and faces/<piece>.<hash>.png)
  enemy-art/<game>/           (index.json, images/<look>.<hash>.png)
  canon/                      (the creative canon and its page list)
+ design/                     (Uma Design's bundle.json, built by tools/design/sync.mjs)
  uma-story/                  (the books, the golden stories, the reports, the verdicts, manifest.json)
 ```
 
@@ -88,7 +93,7 @@ All in project `uma-rpg`, every piece named and labelled `platform`.
   `infra/bootstrap.sh` creates them, every command scoped with
   `CLOUDSDK_ACTIVE_CONFIG_NAME=default CLOUDSDK_CORE_PROJECT=uma-rpg`.
 - **One private bucket, `gs://uma-platform-content`** (us-central1, uniform access, public access prevented, versioned):
-  `neutral-roster/`, `character-art/`, `enemy-art/`, `art/`, `canon/` and `uma-story/`. The runtime account is object admin
+  `neutral-roster/`, `character-art/`, `enemy-art/`, `art/`, `canon/`, `uma-story/` and `design/`. The runtime account is object admin
   on it, and nothing else is.
 - **No Firestore database.** A record is about 10 KB; a write uses the object's generation as its precondition
   (`ifGenerationMatch`), which refuses a stale save, and versioning keeps every older copy. A named database would cost a
@@ -218,6 +223,47 @@ Farm's additional art collections are Pajama Outfits, Wedding Anniversary Outfit
 Character Art identity: a published look on the older album is matched to an outfit by its master data name. Looks filed under a soul ID show in the canon albums at `/character-art`. A name master data doesn't know stays unassigned. Existing published files need no republishing.
 
 Character card counts: individual cards show separate `uma-farm`, `uma-cyberpunk` and `master-data` badges wherever that identity has images. Each world counts unique published image paths across looks, splashes, category art, dialogue pieces and profiles. Shared duo art counts once for each character participant; composed portrait states and animation frames add no images. `master-data` counts the full-body render and the other master-data reference pictures on that identity's page, excluding support-card art. The badges sit below the character's name, with a responsive grid that keeps their labels readable. The landing summary also drops the retired adult-set count.
+
+## Uma Design
+
+At https://uma-platform.web.app/design: the owner's place to check the three games' big definitions, how they line up and
+their mechanics, very visually. Owner only, like every route. It shows the games' own words, so it lives in the bucket
+and on the signed-in page only, never in git.
+
+- **The pillars** (`/design`): the games across, the canon's four pillars down (bonds, the place you run, the fight, the
+  bigger mode). Each cell gives how deep the game's docs go (the review's own word: thin, precise or deep), what plays,
+  the biggest gap, and the milestone's packets filed under it with how many are done. **Colour by** switches the cells
+  between docs depth and packets done, on one blue ramp with a key; a cell the review doesn't rate, or with no packets,
+  is grey and dashed. A cell opens into the review's full words, its ranked gaps, whether it plays like another game's,
+  its packets with links, and the same pillar in the other two games; its address (`/design?cell=farm.bonds`) links
+  straight to it. Under the matrix: each game's packets filed under no pillar, and the shared packages' packets. On a
+  phone the pillars stack, each with the three games under it.
+- **The shelf** (`/design/shelf`): [the place research](../ecosystem/place.md) as cards: its short answer, each game's
+  loop side by side (stores, upkeep, gathering, and what they give bonds, the fight and the bigger mode), the patterns
+  by kind, the pitfalls, the ten rules and what the shared packages give. Every other game is only its name and a link
+  to look it up on Wikipedia; nothing of theirs is hosted.
+- **The colours are computed, not judged:** `apps/web/src/apps/design/colour.ts` holds the ramp and each game's colour for
+  light and dark, and its test checks every neighbour stays apart (OKLab distance, for normal vision and the three
+  colour-vision deficiencies) and stands out from the surface (3:1). The words always say what the colour says.
+
+**The bundle** is one file, `gs://uma-platform-content/design/bundle.json`, built on this machine and pushed:
+
+```sh
+node tools/design/sync.mjs build    # build it into content/design, where the local API reads it (DESIGN_DIR)
+node tools/design/sync.mjs push     # build it, send it to the bucket and read its checksum back
+node tools/design/sync.mjs status   # what the bucket holds now
+```
+
+- **What it reads:** each game's `docs/pillars.md` from GitHub at `main` (never the checkouts beside this repo, which other
+  sessions have on their own branches), or for a game whose review is in the roadmap, the roadmap's "What <Game>'s review
+  found" table; this checkout's `docs/ecosystem/roadmap.md` and `place.md`; and the current milestone's issues in the four
+  repos, read with `gh` (`--milestone` picks another, `--ref` another branch of the games' docs).
+- **Where each packet goes:** under the pillars its own `**Pillar:**` line names, else where the game's review files it.
+- **Never edited by hand:** a push sends a whole new copy, and the bucket's versioning keeps every earlier one. Nothing is
+  deleted. gcloud is scoped with `CLOUDSDK_ACTIVE_CONFIG_NAME=default` and `CLOUDSDK_CORE_PROJECT=uma-rpg`.
+- **The API:** `GET /api/design/bundle` (the bundle, schema 1) and `GET /api/design/summary` (the tile: packets done of all,
+  and the build date). No new cloud resource: the bucket, Hosting and the API are the app's own.
+- **Refresh it** after a review lands or packets close: `push` again. The page shows when the bundle was built.
 
 ## Storage Report
 
