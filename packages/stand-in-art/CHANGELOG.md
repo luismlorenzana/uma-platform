@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-stand-in-art
 
+## 4.1.0
+
+### Minor Changes
+
+- dc49404: Accept distinct day and night outing costumes with the same art slot contract as the engine.
+
 ## 4.0.1
 
 ### Patch Changes
