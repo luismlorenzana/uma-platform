@@ -44,7 +44,14 @@ export default function Home({ Place, yearChangedOn }: { Place?: DayPlace | unde
   // you've met, it has something for the two of you to do.
   const last = story?.played.at(-1), scene = last?.scene ?? '', word = /\/opening-[12]$/.test(scene) ? 'opening-page' : /\/met$/.test(scene) ? 'page' : undefined
   const first = !!state && Object.values(state.bonds).filter((b) => b.tier).length <= 1, opens = word && first && !state.taught.includes(word) ? last?.heroine : undefined
-  useEffect(() => { if (opens && word && !run && ready) { act({ type: 'life/taught', word }); go(`life/her/${opens}`) } }, [opens, word, run, ready, act, go])
+  // It's taught once her page is there, not on the way. The way there lands a render or more after the save changes (and can wait
+  // for a closed layer's step back), so taught first would show the day in between. Until it's taught, Home waits (below).
+  const sent = useRef('')
+  useEffect(() => {
+    if (!opens || !word || run || !ready) return
+    if (path.startsWith(`life/her/${opens}`)) { act({ type: 'life/taught', word }); return }
+    if (sent.current !== `${opens}/${word}`) { sent.current = `${opens}/${word}`; go(`life/her/${opens}`) }
+  }, [opens, word, run, ready, path, act, go])
 
   // Nobody calls on anybody at night, or in the middle of a festival.
   const [, page, one, town] = path.split('/'), calling = path.startsWith('life/') && page === 'visit' && one && state?.cast[one] ? one as HeroineId : undefined
