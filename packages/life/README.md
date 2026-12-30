@@ -142,6 +142,18 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
   import { placeLife } from '@luismlorenzana/uma-life'
   placeLife('cyberpunk', { ship: [{ id: 'hangar', indoors: true, work: true }] })
   ```
+
+  **Areas of its own** come after the shared ones. One can start shut (`closed`), and so can a spot: a shut place is no stop on a
+  road, nobody's there and no date is set there until the save opens it with `{ type: 'life/open', place }`, which is kept in the
+  save. An area's `residents` are there on `days` of the weekdays they work, each her own, at its open spots: at its work spot when
+  she'd be working, and in her usual places the rest of the week. Nobody else lives there or wanders in, nobody follows a friend
+  there or out of it, and `life/home` and `life/stayed` keep a woman there only once her spot is open.
+
+  ```ts
+  placeLife('quest', {}, { areas: [{ id: 'capital-north', closed: true, residents: ({ party }) => party === 1, days: 2,
+    spots: [{ id: 'academy-yard-north', work: true }, { id: 'castle-home-north', indoors: true, table: true, closed: true }] }] })
+  send({ type: 'life/open', place: 'capital-north' })
+  ```
 - **The words** are in `src/words/`, one file a game. **Names are the pack's:** `src/places.ts` has ids and what each place is
   like, and `src/calendar.ts` has the lengths and the festivals' ids. A `place/<id>` piece says what a place is called, and
   `calendar/year` says what the seasons, the days and the festivals are and how the years are counted. Without them a place
