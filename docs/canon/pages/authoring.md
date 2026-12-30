@@ -28,7 +28,6 @@ uma-story/                the story's home (not git), kept in gs://uma-platform-
 ├─ golden/<game>/         each game's golden default story
 ├─ reports/               reviews of the books
 └─ books/
-   ├─ canon               LINK to uma-platform/docs/canon/: the roster, names and book tools (never synced)
    ├─ ranker-handoff      LINK: the roster's cast, parties and web, read by the gates (never synced, never opened)
    └─ <game>/             farm · quest · cyberpunk
       ├─ README.md        the game's front page
@@ -110,16 +109,14 @@ ChatGPT writes book/text/  →  the gate: <id>-check.mjs --all
 
 | Layer | Where | What it holds |
 |---|---|---|
-| **The tools** | `uma-platform/docs/canon/` | The roster, the names register and the book tools |
-| **The link** | `uma-story/books/canon` → `uma-platform/docs/canon/` | Every gate, packet and pointer that says `content/canon/…` or `canon/…` keeps working |
-| **The authoring side** | `uma-story/books/<game>/` | `canon/`, `BOOK.json`, `README.md`, and `CANON.md` with the book's sync list and **what the game's code carries** |
-| **The local link** | `<game repo>/content/story-authoring/` → `../uma-story/books/<game>/` | The game's sessions open the canon, the sync lists and the book from inside their own repo; git-ignored there |
+| **The tools** | `uma-platform/docs/canon/` | The roster, the names register and the book tools, read in place |
+| **The authoring side** | `uma-story/books/<game>/` | `canon/`, `BOOK.json`, `README.md`, and `CANON.md` with the book's sync list and **what the game's code carries**. The game's sessions read it in place, as `../uma-story/books/<game>/` |
 | **The committed pointers** | Each game's `CLAUDE.md` (a "Story canon" section) and `AGENTS.md` (a read-first line) | Paths only; uma-farm and uma-cyberpunk are public |
 
-If a link is missing (a fresh clone), pull the home (`node tools/story-viewer/sync.mjs pull` in uma-platform); the folder
-is `../uma-story/books/<game>/`, and `node -e "require('fs').symlinkSync('../../uma-story/books/<game>', '<repo>/content/story-authoring', 'junction')"`
-remakes the link. The links beside the books (`canon`, `ranker-handoff`) are remade the same way; the sync never moves
-them.
+The `books/canon` link beside the books and each game repo's `content/story-authoring/` link were retired with the old
+authoring checkout. Sessions read `uma-platform/docs/canon/` and `../uma-story/books/<game>/` in place. If the home is
+missing (a fresh machine), `node tools/story-viewer/sync.mjs pull` in uma-platform brings it and makes the folder. The
+sync never moves the link that stays beside the books.
 
 ## Slice receipts
 

@@ -13,7 +13,7 @@
   https://uma-platform.web.app/story. Leave verdicts in either.
 - **Each game has one book** at `uma-story/books/<game>/book/`, worked by the story lane, and its **golden roads and
   campaign** at `uma-story/golden/<game>/`, which every Heroine and chapter without its own released story plays. The creative canon
-  lives in the private sibling uma-canon workspace; Platform's book tools are linked beside the books at `books/canon/`.
+  lives in the private sibling uma-canon workspace; Platform's book tools are in `uma-platform/docs/canon/`, read in place (the `books/canon/` link beside the books is retired).
 - **ChatGPT plans and writes; Uma Story Review reviews and accepts.** One big run with its own gate, then one review.
   The story lane's order and prompts are in `uma-story/AUTHORING.md`; no code session writes here.
 - **Nothing ships on trust.** A story reaches a game only behind a gate that passes and a receipt that pins every file.
@@ -27,7 +27,6 @@ uma-story/
 ├─ golden/farm/ quest/ cyberpunk/   the golden default stories
 ├─ reports/               reviews of the books (the alignment report)
 └─ books/
-   ├─ canon               LINK to uma-platform/docs/canon (never synced)
    ├─ ranker-handoff      LINK to the cast and parties the books pinned (never synced, never opened)
    └─ farm/  quest/  cyberpunk/
       ├─ README.md        the game's front page
@@ -132,12 +131,13 @@ Every game takes its story the same way, as a checked pack ([packs](https://gith
 
 ## How a game reads the canon
 
-Each game repo has a git-ignored link, `content/story-authoring/`, to its book's folder in the home, `../uma-story/books/<game>/`.
+Each game's session reads its book in place, in the home: `../uma-story/books/<game>/`, one of the seven folders a session may read.
+The git-ignored `content/story-authoring/` link each game repo once had is retired.
 
 | Open | To find |
 |---|---|
-| `content/story-authoring/CANON.md` | The sync list: what the book and the game's code still carry, by call |
-| `content/story-authoring/BOOK.json` | Where everything is |
+| `../uma-story/books/<game>/CANON.md` | The sync list: what the book and the game's code still carry, by call |
+| `../uma-story/books/<game>/BOOK.json` | Where everything is |
 | [The canon viewer](http://127.0.0.1:4328/) | The creative canon, as pages |
 
 Code and commits cite canon pages by path, never their words. uma-farm and uma-cyberpunk are public.
