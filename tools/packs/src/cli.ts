@@ -16,8 +16,9 @@ import { coverage, firstRelease } from './coverage.ts'
 import { artKey } from '@luismlorenzana/uma-engine'
 import { closest, placeApproved } from './protected.ts'
 import { checkPackFiles, packOutput } from './output.ts'
+import { addFoePictures, readFoeShelf } from './foes.ts'
 import { makePictures, readShelf, slotOf } from './pictures.ts'
-import { bucket, CHANNELS, library, promote, release, requireMapped, releaseFolder, type Channel, type Outcome } from './release.ts'
+import { bucket, CHANNELS, enemies, library, promote, release, requireMapped, releaseFolder, type Channel, type Outcome } from './release.ts'
 
 const [command, ...rest] = process.argv.slice(2).filter((arg) => arg !== '--')
 const option = (name: string) => { const at = rest.indexOf(name); return at < 0 ? undefined : rest[at + 1] }
@@ -41,6 +42,9 @@ async function withPictures(game: Game) {
   const wanted = shelf.approved.filter(({ slot }) => who === 'all' || ten.has(slot.subject) || slot.subject === 'title')
   console.log(`  Making ${wanted.length} pictures from the library`)
   const pictures = await makePictures(game, wanted, library)
+  // Every foe the Enemy Art board has published: foes aren't Heroines, so there's no first ten to choose from.
+  const foes = await readFoeShelf(game, enemies, sources.registers.foes.map(({ slot }) => slot))
+  if (foes.approved.length) { console.log(`  Making ${foes.approved.length} foe pictures from Enemy Art`); await addFoePictures(pictures, foes.approved, enemies) }
   const { held } = coverage(game, opening, shelf)
   const reused = await placeApproved(pictures, held, opening.heroines[0]!)
   if (reused) console.log(`  Used approved portraits in ${reused} protected slots`)

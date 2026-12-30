@@ -125,6 +125,13 @@ is dealt one by the game, so a pack can ship before they're all written.
 - **They stay.** A release with no `--pictures` keeps the ones the game has, except any she may not be shown in any more.
 - **No stand-in on a title, an opening, a promise, an ending or a wedding.** The engine holds those back until they're approved, and
   the scene goes on over its place. They're still in the art queue.
+- **Foes, from the Enemy Art board** (`src/foes.ts`, [uma-farm#352](https://github.com/luismlorenzana/uma-farm/issues/352)), with
+  any `--pictures`: every one published in `enemy-art/<game>/base-art/index.json`, as `foe/<subject>`. Each picture in that
+  catalog says its `subject` apart from its `actorId`, because a slot has dots in it. A subject is a foe's slot, or on the Farm
+  one of its plain foes: `hollowborn-<kind>` for the sixteen kinds, `hollowborn-umbrella|suitcase|clock`, and
+  `<coven>-coven-lieutenant|herald|queen` for the ten covens. Anything else, a Heroine above all, is counted and never used.
+  Each is the whole of her on nothing, fitted into the battler's frame (two wide to three high) with her feet on its floor, never
+  cropped or made larger. One on a wall stops the build. Until the board publishes some, every foe is the game's stand-in.
 
 ## What's checked
 

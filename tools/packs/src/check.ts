@@ -4,6 +4,7 @@ import { ALLIES, ANYONE, ART_FRAMES, checkPieces, memoryFiles, openLayer, openLi
 import { wordProblems } from '@luismlorenzana/uma-kit/checks'
 import { registerProblems, checkRoad, nameOwners, OWNER } from '@uma-platform/stand-in-story/tools'
 import { build, festivalsOf, type Sources } from './compile.ts'
+import { plainFoes } from './foes.ts'
 import { slotOf } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
@@ -37,10 +38,11 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   const festivals = new Set(festivalsOf(sources))
   for (const { id, kind } of [...standIn, ...authored]) if (kind === 'fair' && !festivals.has(id.slice('fair/'.length))) add('fair', id, 'is for no festival in this game’s calendar')
 
-  const here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)])
+  const here = new Set([...registers.people.map(({ id }) => id), ...registers.foes.map(({ slot }) => slot)]), heroines = new Set(registers.people.map(({ id }) => id)), plain = new Set(plainFoes(game))
   for (const [key, file] of Object.entries(pictures?.index.files ?? {})) {
     const slot = slotOf(key), frame = ART_FRAMES[slot.kind]
-    if (!here.has(slot.subject) && !(slot.kind === 'splash' && slot.subject === 'title' && !slot.look && !slot.mood)) add('picture', key, 'is of nobody in this game')
+    if (!here.has(slot.subject) && !(slot.kind === 'foe' && plain.has(slot.subject)) && !(slot.kind === 'splash' && slot.subject === 'title' && !slot.look && !slot.mood)) add('picture', key, 'is of nobody in this game')
+    if (slot.kind === 'foe' && heroines.has(slot.subject)) add('picture', key, 'is a Heroine, and a Heroine is never a foe')
     if (file.tile) {
       const { version, x, y, size } = file.tile
       if (slot.kind !== 'expression' || version !== 1 || ![x, y, size].every(Number.isSafeInteger) ||

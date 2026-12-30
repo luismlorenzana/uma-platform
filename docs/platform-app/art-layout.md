@@ -17,6 +17,12 @@ their copies are deleted. The move to groups is finished, and the copies are del
 Enemy Art uses `enemy-art/<game>/<category>/` for Uma Cyberpunk and Uma Quest. Its membership is
 the 90 ranked enemies. It never holds a Heroine.
 
+Uma Farm's board opens with [uma-art-authoring#69](https://github.com/luismlorenzana/uma-art-authoring/issues/69), in the same
+catalog at `enemy-art/uma-farm/base-art/index.json`. Each picture there also says its `subject`, the foe a fight asks for:
+a coven woman's slot, `<coven>-coven-<rank>` for one with no name yet, or `hollowborn-<kind>` for a lost thing. The Farm's pack
+carries each one as `foe/<subject>` ([the packs](../../tools/packs/README.md#pictures)): full length, facing the player, on a
+transparent background.
+
 ## Local and hosted rollout
 
 - Local galleries add the canonical world and group routes. Existing review links and native authoring workspaces
