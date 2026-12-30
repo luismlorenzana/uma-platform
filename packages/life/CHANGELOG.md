@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.7.0
+
+### Minor Changes
+
+- 9adcc8c: Offer the five date types in a fixed order. Keep the chosen person's available activities together, preview the selected scene, and confirm its exact activity only on Start.
+
 ## 5.6.0
 
 ### Minor Changes
