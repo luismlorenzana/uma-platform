@@ -317,8 +317,9 @@ function checkWorld({ game, book, world = [] }: Road, add: Add) {
     const one = piece.scene.steps.length === 1
     if (piece.id.startsWith('foe/') && !(one && 'say' in only! && only.say === 'foe')) add(piece.id, 'line', 'is one line, and "foe" says it')
     if (bark && !(one && 'say' in only! && only.say === 'her')) add(piece.id, 'line', 'is one line, and "her" says it: whichever of the five has that Manner')
-    // The fight shows its first line and nothing after it. The road's talker is told the same way, with what she says in quotes.
-    if (/^(?:teller|thing|hint|road\/talker)\//.test(piece.id) && !(one && 'narrate' in only!)) add(piece.id, 'line', 'is one line, told by nobody')
+    // The fight shows its first line and nothing after it. The road's talker is told the same way, with what she says in quotes,
+    // and so are the castle's moments.
+    if (/^(?:teller|thing|hint|road\/(?:talker|castle))\//.test(piece.id) && !(one && 'narrate' in only!)) add(piece.id, 'line', 'is one line, told by nobody')
   }
 }
 

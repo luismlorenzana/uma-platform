@@ -139,6 +139,8 @@ describe.each(GAMES)('an invented %s', (game) => {
       // The road: its talker told, and every bark said by her, whoever of the five the game picks by Manner.
       for (const how of ['offer/3', 'paid/1', 'charmed/2', 'cross/1', 'beaten/2']) expect(await told(`road/talker/${how}`), how).toBeTruthy()
       for (const id of ['road/idea/bold/1', 'road/fire/deadpan/2', 'road/arrive/earnest/3']) expect((await library.find(id, 'scene'))?.data.steps[0], id).toMatchObject({ say: 'her' })
+      // The castle's moments, each told in one line (uma-quest#161).
+      for (const moment of ['drawbridge', 'throne', 'defended', 'lost', 'home']) expect(await told(`road/castle/${moment}/3`), moment).toBeTruthy()
     }
   })
   it('grants Trusted in her trust scene and nowhere else, in every game (one road, canon pages/bonds.md)', () => {
@@ -249,7 +251,7 @@ describe('what the checker says about the new kinds', () => {
     expect(rules(replace('world/lines.road', at('thing/tempo/name'), 'Far too long a name '), 'thing/tempo/name')).toContain('length')
     expect(rules(replace('world/lines.road', '# thing/tempo/name |', '# thing/tempi/name |'), 'thing/tempi/name')).toEqual(['unknown'])
   })
-  it('the road’s talker is told, and one of the five says each bark, naming nobody (uma-quest#141)', () => {
+  it('the road’s talker and the castle are told, and one of the five says each bark, naming nobody (uma-quest#141, #161)', () => {
     const quest = invented('quest'), file = 'world/lines.road'
     const found = (change: (text: string) => string, piece: string) => checkRoad(loadRoadFrom('quest', writeGolden(join(folder, `case-${n++}`), { ...quest, [file]: change(quest[file]!) })), OWNERS).findings.filter((finding) => finding.piece === piece).map(({ rule }) => rule)
     const same = (text: string) => text
@@ -259,6 +261,11 @@ describe('what the checker says about the new kinds', () => {
     expect(found((text) => text.replace(/(# road\/fire\/proud\/2 \|[^\n]+\n)her: /, '$1ally1: '), 'road/fire/proud/2')).toEqual(['line'])
     expect(found((text) => text.replace(/(# road\/arrive\/bold\/1 \|[^\n]+\n)her: /, '$1her: {her} '), 'road/arrive/bold/1')).toEqual(['cast'])
     expect(found((text) => text.replace('# road/idea/bold/1 |', '# road/idea/brave/1 |'), 'road/idea/brave/1')).toEqual(['unknown'])
+    // The castle's moments are told the same way as the talker (uma-quest#161).
+    for (const piece of ['road/castle/drawbridge/1', 'road/castle/throne/2', 'road/castle/defended/3', 'road/castle/lost/1', 'road/castle/home/2']) expect(found(same, piece), piece).toEqual([])
+    expect(found((text) => text.replace(/(# road\/castle\/throne\/1 \|[^\n]+\n)/, '$1foe: '), 'road/castle/throne/1')).toEqual(['line'])
+    expect(found((text) => text.replace(/(# road\/castle\/home\/1 \|[^\n]+\n)/, '$1her: '), 'road/castle/home/1')).toContain('line')
+    expect(found((text) => text.replace('# road/castle/home/1 |', '# road/castle/inn/1 |'), 'road/castle/inn/1')).toEqual(['unknown'])
   })
   it('a way is one of the six', () => { expect(() => rules(replace('1-road.road', '[listen]', '[shout]'), '')).toThrow('no way called "shout"') })
 })
