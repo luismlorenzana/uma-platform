@@ -81,11 +81,11 @@ function main(argv) {
   if (!['build', 'push', 'status'].includes(what)) { console.error(usage); process.exit(2) }
 
   if (what === 'status') {
-    const r = command('gcloud', ['storage', 'objects', 'list', `${BUCKET}/**`, '--format=json(name,size,updated)'], { allowFail: true })
+    const r = command('gcloud', ['storage', 'objects', 'list', `${BUCKET}/**`, '--format=json(name,size,update_time)'], { allowFail: true })
     if (r.status !== 0) { console.error(r.stderr); console.error(`Couldn't list ${BUCKET}. Signed in? See ${README}.`); process.exit(1) }
     const rows = JSON.parse(r.stdout || '[]')
     if (!rows.length) { console.log(`${BUCKET}/ is empty: push builds and sends the first bundle.`); return }
-    for (const row of rows) console.log(`  ${row.name}  ${row.size} bytes  ${row.updated}`)
+    for (const row of rows) console.log(`  ${row.name}  ${row.size} bytes  ${row.update_time}`)
     return
   }
 
