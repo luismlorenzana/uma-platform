@@ -38,7 +38,8 @@ export interface Tuning {
   lateBirthday: number
 }
 
-const TUNING: Tuning = {
+/** The shared table: what every game plays unless it passes its own numbers with `tuneLife`. */
+export const DEFAULT_TUNING: Tuning = {
   visits: 2,
   supperSeats: 4,
   moods: DAY_MOODS,
@@ -57,5 +58,30 @@ const TUNING: Tuning = {
   giftEvery: 7,
   lateBirthday: 7,
 }
-/** One table a game, so tuning is an edit. They start the same. */
-export const TUNINGS: Readonly<Record<Game, Tuning>> = { farm: { ...TUNING }, quest: { ...TUNING }, cyberpunk: { ...TUNING } }
+/** A game's own numbers, over the shared table: anything left out keeps the shared value. */
+export type TuningOverrides = Partial<Omit<Tuning, 'bar' | 'pace'>> & { bar?: Partial<Tuning['bar']>; pace?: Partial<Record<RoadStep, Pace>> }
+
+const tunings: Record<Game, Tuning> = { farm: DEFAULT_TUNING, quest: DEFAULT_TUNING, cyberpunk: DEFAULT_TUNING }
+/** What each game plays: the shared table, with whatever the game passed to `tuneLife` over it. */
+export const TUNINGS: Readonly<Record<Game, Tuning>> = tunings
+
+const count = (where: string, n: unknown) => { if (typeof n !== 'number' || !Number.isInteger(n) || n < 0) throw new Error(`Life's tuning: ${where} has to be a whole number, 0 or more`) }
+/**
+ * A game passes its own numbers once, as it starts, before the first day is played: its bar, its pace, its visits. Each call starts
+ * from the shared table again, so `tuneLife(game)` puts it back. Nothing is saved: a save keeps its bars, and plays on under whatever
+ * the game passes now.
+ */
+export function tuneLife(game: Game, overrides: TuningOverrides = {}): Tuning {
+  const { bar = {}, pace = {}, ...rest } = overrides
+  for (const [key, n] of Object.entries(bar)) count(`bar.${key}`, n)
+  for (const [step, p] of Object.entries(pace)) for (const [key, n] of Object.entries(p ?? {})) count(`pace.${step}.${key}`, n)
+  for (const [key, n] of Object.entries(rest)) if (key !== 'moods') count(key, n)
+  if (rest.moods && !rest.moods.length) throw new Error("Life's tuning: moods can't be empty")
+  const tuned: Tuning = {
+    ...DEFAULT_TUNING, ...rest,
+    bar: { ...DEFAULT_TUNING.bar, ...bar },
+    pace: Object.fromEntries(STEPS.map((step) => [step, { ...DEFAULT_TUNING.pace[step], ...pace[step] }])) as Tuning['pace'],
+  }
+  tunings[game] = tuned
+  return tuned
+}
