@@ -47,7 +47,7 @@ export function DatePicker({ it, her, early, onBegin }: {
 }) {
   const { art } = useGame()
   const { state, game, act, name, words } = it, moment = useMoments()
-  const [date, setDate] = useState<number>()
+  const [selection, choose] = useState<{ subject: HeroineId; n: number }>()
   const [titles, setTitles] = useState<Record<string, string>>({})
   const { library } = it
   const selectors = state?.cast[her]?.dates?.map(d => d.n).join(',') ?? ''
@@ -61,15 +61,20 @@ export function DatePicker({ it, her, early, onBegin }: {
     })).then(rows => { if (active) setTitles(Object.fromEntries(rows)) })
     return () => { active = false }
   }, [library, her, selectors])
-  useEffect(() => setDate(undefined), [her])
   if (!state) return null
   const dates = datesWith(state, game, her, state.cast[her]?.dates?.length ?? 0)
   const mine = herTurn(state, her)
-  const offer = mine || date === undefined ? dates[0] : dates.find(d => d.n === date)
   const work = state.cast[her]?.work
+  const choices = DATE_LOOKS.map(group => ({ group, offers: dates.filter(d => dateGroup(d, work) === group) }))
+  const visible = choices.flatMap(choice => choice.offers)
+  const offer = mine ? dates[0] : selection?.subject === her ? visible.find(d => d.n === selection.n) : visible[0]
   const selected = dateGroup(offer, work)
   const preview = datePicture(art, her, selected, dateLook(offer, work))
-  const activities = dates.filter(d => dateGroup(d, work) === selected)
+  const activities = choices.find(c => c.group === selected)?.offers ?? []
+  const pickDate = (n: number) => {
+    moment('play-tick')
+    choose({ subject: her, n })
+  }
   const start = () => {
     if (offer && act({ type: 'life/evening', as: 'date', with: [her], date: offer.n, ...(early && { early: true }) })) {
       moment('hush')
@@ -82,18 +87,16 @@ export function DatePicker({ it, her, early, onBegin }: {
       <b>{name(her)}</b>
       {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
       {(mine && offer ? <p>{words.evening.herTurn} · {words.kinds[offer.kind].name}</p> : <>
-              <div className="ul-kinds ul-looks" role="group" aria-label="Date">
-                {DATE_LOOKS.map(group => {
-                  const index = dates.findIndex(d => dateGroup(d, work) === group)
-                  return <button key={group} type="button" disabled={index < 0} aria-pressed={selected === group}
-                    onClick={() => { moment('play-tick'); setDate(dates[index]!.n) }}>{dateLabels[group]}</button>
+              <div className="ul-kinds ul-looks" role="group" aria-label={words.evening.date}>
+                {choices.map(({ group, offers }) => {
+                  const first = offers[0]
+                  return <button key={group} type="button" disabled={!first} aria-pressed={selected === group}
+                    onClick={() => first && selected !== group && pickDate(first.n)}>{dateLabels[group]}</button>
                 })}
               </div>
-              {dates.some(d => !dateGroup(d, work)) && <button type="button" className="ul-legacy" aria-pressed={!selected}
-                onClick={() => setDate(dates.find(d => !dateGroup(d, work))!.n)}>{words.evening.date}</button>}
-              {activities.length === 1 && offer ? <p>{titles[her + ':' + offer.n] || words.kinds[offer.kind].name}</p> :
-                <div className="ul-kinds">{activities.map(d => <button key={d.n} type="button"
-                  aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(d.n) }}>{titles[her + ':' + d.n] || words.kinds[d.kind].name + ' · ' + d.n}</button>)}</div>}
+              {activities.length === 1 && offer ? <p aria-live="polite">{titles[her + ':' + offer.n] || words.kinds[offer.kind].name}</p> :
+                <div className="ul-kinds ul-activities" role="group" aria-label={selected && dateLabels[selected]}>{activities.map(d => <button key={d.n} type="button"
+                  aria-pressed={offer?.n === d.n} onClick={() => pickDate(d.n)}>{titles[her + ':' + d.n] || words.kinds[d.kind].name + ' · ' + d.n}</button>)}</div>}
             </>)}
       <button type="button" className="ul-main" disabled={!offer || !!(early && (state.part !== 'second' || state.visitsLeft !== TUNINGS[game].visits))} onClick={start}>{words.evening.date}</button>
     </div>

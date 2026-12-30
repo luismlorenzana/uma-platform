@@ -1,11 +1,11 @@
 // What a pack has to hold before it's released: everything resolves, every name belongs to this game, the golden text keeps the
 // voice page's numbers and the lines, and every one of the 200 has a road to play.
-import { ALLIES, ANYONE, ART_FRAMES, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
+import { ALLIES, ANYONE, ART_FRAMES, DATE_LOOKS, artKey, checkPieces, memoryFiles, openLayer, openLibrary, type Piece } from '@luismlorenzana/uma-engine'
 import { wordProblems } from '@luismlorenzana/uma-kit/checks'
 import { registerProblems, checkRoad, nameOwners, OWNER } from '@uma-platform/stand-in-story/tools'
 import { build, festivalsOf, type Sources } from './compile.ts'
 import { plainFoes } from './foes.ts'
-import { slotOf } from './pictures.ts'
+import { slotOf, wardrobe } from './pictures.ts'
 
 /** A finding says which piece and what's wrong with it. It's for the person at this machine: never paste one anywhere public. */
 export interface Problem { rule: 'register' | 'reference' | 'name' | 'golden' | 'road' | 'private' | 'picture' | 'sheet' | 'words' | 'fair'; piece: string; says: string }
@@ -75,6 +75,33 @@ export async function check(sources: Sources, owners = nameOwners()): Promise<Pr
   const met = new Set(library.heroines())
   for (const { id } of registers.people) {
     if (!met.has(id)) { add('road', id, 'can’t be met'); continue }
+    if (road.dateAlbum) {
+      // Ask the real layered reader. A later authored card may shadow a single golden activity.
+      const groups = new Set<string>()
+      for (const key of road.dateAlbum.keys()) {
+        const activity = await library.find(`heroine/${id}/${key}`, 'date').catch(() => undefined)
+        const group = activity?.data.dateLook
+        if (!group || !DATE_LOOKS.includes(group)) {
+          add('road', key, 'the effective date card has no explicit visual pairing')
+          continue
+        }
+        groups.add(group)
+        for (const suffix of ['together', 'invite', 'night', 'morning', 'not-tonight']) {
+          const scene = await library.find(`heroine/${id}/${key}/${suffix}`, 'scene').catch(() => undefined)
+          if (!scene) add('road', key, 'missing date branch')
+        }
+      }
+      for (const look of DATE_LOOKS) {
+        if (!groups.has(look)) add('road', id, 'missing date group')
+        if (!pictures) continue
+        for (const slot of [
+          { kind: 'splash', subject: id, look },
+          { kind: 'portrait', subject: id, look: wardrobe[look]! },
+        ] as const) {
+          if (!pictures.index.files[artKey(slot)]?.from) add('picture', id, 'missing approved date pair')
+        }
+      }
+    }
     for (const name of ROAD) {
       const scene = (await library.find(`heroine/${id}/${name}`, 'scene').catch(() => undefined))?.data
       if (!scene) add('road', id, `has no ${name}`)

@@ -29,6 +29,16 @@ The browser reads the active selection and lists storage again on refresh. Unsel
 
 Retire obsolete keys only after all references, cache lifetimes, authoring refresh, on-device readers and current and rollback releases have been checked. A surplus key alone never establishes deletion eligibility. This operator has no delete operation.
 
+## Golden defaults
+
+The optional golden date album supplies complete default activities. Put it in the private game's golden dates directory. Keep all five files out of Git. Supply album.road and one invitation file per alternate voice. The reader checks every numbered scene and invitation before replacing the default set. A partial set is an error.
+
+Begin each card with a single comment of the form `% activity date/1 <dateLook> <kind> <gate>`. Use the canonical outfit key and the actual activity mechanic. The gate is any, work, open, festival, ship or port. Work uses the partner's job. The festival activity belongs to Farm, and the two travel venues belong to Cyberpunk. Include a normal activity for each of the five groups. Extra activities remain inside their group.
+
+Use the usual scene headers for each card, invitation, night, morning and refusal. Keep the explicit invitation answers and the closed door. The four voice files carry every alternate invitation and no other scene. The checker resolves the final layered cards and all five branches for every participant, including later book replacements. When a picture selection is supplied it also checks all five approved outfit and splash pairs.
+
+Golden activity bindings are part of the source. They do not accept manuscript text. Keep the approval gate below for any separately supplied overlay.
+
 ## Approved activity selectors
 
 Send --date-art and --date-art-sha256 with --pictures all during a candidate build. Supply the actual private file and the independently reviewed full lowercase digest. The manifest has version 1, the pack game, accepted true, and rows with id (the exact card piece key), source, cardSha256 (SHA-256 of the UTF-8 JSON.stringify of the compiled card before this overlay), and dateLook from DATE_LOOKS. Story owns the selectors and availability. Obtain the opaque approved export through the existing review lane. Keep all maps outside code and public logs. This overlay is applied to released pieces only. It grants no approval. No mapping may be inferred from selector position. With no approved map the old cards continue to play.

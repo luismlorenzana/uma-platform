@@ -171,7 +171,11 @@
 .ue-frame:is([data-size='large'], [data-size='largest']) .ul-day[data-walked] .ul-ribbon span { display: none; }
 
 .ul-card > div:last-child { min-height: 0; overflow-y: auto; align-content: safe end; }
-.ul-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ul-card .ul-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ul-card .ul-looks button { min-height: 44px; text-align: center; padding-inline: .3em; overflow-wrap: anywhere; }
+.ul-card .ul-looks button:last-child { grid-column: 1 / -1; }
+.ul-card .ul-activities { grid-template-columns: 1fr; border-top: 1px solid #dcc79c; padding-top: .5em; }
+.ul-card .ul-activities button { min-height: 44px; text-wrap: pretty; }
 .ul-looks button:disabled { opacity: .48; }
 .ul-card .ul-card-art { min-width: 0; }
 .ul-card .ul-kinds button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }

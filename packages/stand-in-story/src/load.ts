@@ -5,6 +5,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GAMES, type Game } from './contracts.ts'
+import { readAlbum } from './album.ts'
 import { readBook } from './books.ts'
 import type { Road } from './check.ts'
 import { parseDays } from './days.ts'
@@ -41,9 +42,36 @@ export function loadRoadFrom(game: Game, folder: string): Road {
   const stray = (existsSync(join(folder, 'voices')) ? readdirSync(join(folder, 'voices')) : []).find((file) => file.endsWith('.road') && !VOICED.some((temper) => file === `${temper}.road`))
   if (stray) throw new Error(`golden/${game}/voices/${stray}: no temperament is called that. They're ${VOICED.join(', ')}.`)
   const voices = Object.fromEntries(VOICED.map((temper) => [temper, inside('voices', cast, `${temper}.road`)] as const).filter(([, pieces]) => pieces.length))
+  const album = join(folder, 'dates', 'album.road')
+  let dateAlbum: Road['dateAlbum']
+  if (existsSync(join(folder, 'dates'))) {
+    if (!existsSync(album)) throw Error('Missing golden date album')
+    const text = readFileSync(album, 'utf8')
+    const dates = parseRoad(text, 'golden/' + game + '/dates/album.road', cast)
+    dateAlbum = readAlbum(text, dates, game)
+    const byId = new Map(dates.map(piece => [piece.id, piece]))
+    for (const [i, piece] of pieces.entries()) {
+      if (byId.has(piece.id)) pieces[i] = byId.get(piece.id)!
+    }
+    const bindings = pieces.filter(piece => piece.id.startsWith('date/'))
+    if (bindings.length !== byId.size || bindings.some(piece => byId.get(piece.id) !== piece)) {
+      throw Error('Unmatched golden date selector')
+    }
+    // Invitations vary with temperament. Never mix an invitation about a different outing into the album.
+    for (const temper of VOICED) {
+      const prior = voices[temper]
+      if (!prior) throw Error('An album needs all four alternate voices')
+      const replacements = inside('dates', cast, temper + '.road')
+      const found = new Map(replacements.map(piece => [piece.id, piece]))
+      const ids = prior.filter(piece => piece.id.startsWith('date/')).map(piece => piece.id)
+      if (found.size !== dateAlbum.size || found.size !== replacements.length || ids.length !== found.size ||
+          ids.some(id => !found.has(id) || !id.endsWith('/invite'))) throw Error('Incomplete golden date invitations')
+      voices[temper] = prior.map(piece => found.get(piece.id) ?? piece)
+    }
+  }
   const days = (file: string) => parseDays(readFileSync(join(folder, file), 'utf8'), `golden/${game}/${file}`)
   const fairs = existsSync(join(folder, 'fairs.lines')) ? parseFairs(readFileSync(join(folder, 'fairs.lines'), 'utf8'), `golden/${game}/fairs.lines`) : []
-  return { game, book, pieces, days: days('9-days.lines'), fairs, voices, campaign: inside('campaign', wider), world: inside('world', wider) }
+  return { game, book, pieces, ...(dateAlbum && { dateAlbum }), days: days('9-days.lines'), fairs, voices, campaign: inside('campaign', wider), world: inside('world', wider) }
 }
 
 export const loadRoads = (): Road[] => GAMES.map((game) => loadRoad(game))
