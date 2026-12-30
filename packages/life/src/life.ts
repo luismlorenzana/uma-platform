@@ -1,4 +1,5 @@
-import { barsUsed, refuse, TIERS, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
+import { dateGroup } from './wardrobe.js'
+import { barsUsed, refuse, TIERS, type DateLook, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type PieceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
 import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
 import { DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
 import { findOn } from './gifts.js'
@@ -23,6 +24,7 @@ export interface Evening {
   /** Someone at supper you hadn't met. */
   guest?: HeroineId
   date?: number
+  dateLook?: DateLook
   early?: true
   /** A date goes `date`, `play`, `invite`, then `night` or `goodnight`, then `done`. Everything else is done at once. */
   stage: 'date' | 'play' | 'invite' | 'night' | 'goodnight' | 'done'
@@ -307,8 +309,10 @@ function evening(state: LifeState, command: Extract<LifeCommand, { type: 'life/e
     if (!her || who.length !== 1) return refuse('An evening like that is for two.')
     if (!mayTake(state, her, as)) return refuse(as === 'date' ? 'You two aren’t together. Not yet.' : 'Get to know her a little first.')
     if (as === 'out') return taken({}, settled(found(habit(together(base, [her], tuning.bar.out, (b) => ({ ...count(2)(b), evenings: b.evenings + 1 }), { as }), game, habitOf(her, 'out', 'evening')), game, 'out', game === 'cyberpunk' && !bondOf(state, her).aboard ? 0 : 0.3), [her]))
-    if (!datesWith(state, game, her, state.cast[her]!.dates!.length).some((d) => d.n === date)) return refuse('She hasn’t got that evening in mind.')
-    return taken({ date: date!, stage: 'date', ...(early && { early }) })
+    const selected = datesWith(state, game, her, state.cast[her]!.dates!.length).find(d => d.n === date)
+    if (!selected) return refuse('She hasn’t got that evening in mind.')
+    const look = dateGroup(selected, state.cast[her]?.work)
+    return taken({ date: selected.n, ...(look && { dateLook: look }), stage: 'date', ...(early && { early }) })
   }
   const festival = as === 'festival'
   if (festival && !festivalOn(game, state.day, state.days)) return refuse('There’s no festival tonight.')

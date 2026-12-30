@@ -1,4 +1,4 @@
-import { isId, LOOKS, type Look, refuse, TIERS, type HeroineId, type PlaceId, type DateCard, type Tier } from '@luismlorenzana/uma-engine'
+import { isId, DATE_LOOKS, LOOKS, type Look, refuse, TIERS, type HeroineId, type PlaceId, type DateCard, type Tier } from '@luismlorenzana/uma-engine'
 import { DATE_KINDS, STEPS, type DateKind, type RoadStep } from './tuning.js'
 
 export interface DateOffer extends Omit<DateCard, 'title' | 'place'> { n: number; kind: DateKind; place?: PlaceId; season?: number }
@@ -32,7 +32,8 @@ export function checkCast(cast: unknown): Cast {
   for (const [id, row] of Object.entries(cast as Cast)) {
     const fine = isId(id) && row && typeof row === 'object' && (row.upTo === undefined || TIERS.includes(row.upTo)) && (row.ties ?? []).every(isId) && (row.missing ?? []).every((m) => STEPS.includes(m))
       && (row.endingAfter === undefined || (typeof row.endingAfter === 'string' && /^[a-z0-9][a-z0-9._/-]*$/i.test(row.endingAfter)))
-      && (row.dates ?? []).every((d) => Number.isInteger(d.n) && d.n > 0 && DATE_KINDS.includes(d.kind) && (d.look === undefined || LOOKS.includes(d.look)))
+      && new Set((row.dates ?? []).map(d => d.n)).size === (row.dates ?? []).length
+      && (row.dates ?? []).every((d) => Number.isInteger(d.n) && d.n > 0 && DATE_KINDS.includes(d.kind) && (d.dateLook === undefined || DATE_LOOKS.includes(d.dateLook)) && (d.look === undefined || LOOKS.includes(d.look)))
     if (!fine) return refuse('The list of Heroines can’t be read.', 'cast')
   }
   return cast as Cast

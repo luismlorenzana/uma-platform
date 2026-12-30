@@ -1,5 +1,6 @@
 // One game's packs, from today's registers, golden stories and accepted text. Two layers, as the engine plays them: the
 // stand-in layer has the registers and everything golden, and the authored one has whatever the book has released.
+import { applyDateArt, type ApprovedDateArt } from './date-art.ts'
 import { join } from 'node:path'
 import { buildPack, placePiece, RELEASE_PIECE, type Game, type PackRef, type Piece } from '@luismlorenzana/uma-engine'
 import { CALENDAR_PIECE, MAPS } from '@luismlorenzana/uma-life'
@@ -14,7 +15,7 @@ import { readSheets, type Sheets } from './sheets.ts'
 /** The first release's parties, as the canon's README has it. A new game may start with any of their ten. */
 export const RELEASED: readonly number[] = [1, 2]
 export type Built = Awaited<ReturnType<typeof buildPack>>
-export interface Sources { game: Game; road: Road; registers: Registers; standIn: Piece[]; authored: Piece[]; unread?: Unread[]; /** How everybody fights. Its pieces are in `standIn`. */ sheets: Omit<Sheets, 'pieces'>; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
+export interface Sources { reviewedDateArt?: readonly ApprovedDateArt[]; game: Game; road: Road; registers: Registers; standIn: Piece[]; authored: Piece[]; unread?: Unread[]; /** How everybody fights. Its pieces are in `standIn`. */ sheets: Omit<Sheets, 'pieces'>; /** Approved art, in the authored layer beside the book's own text. */ pictures?: Pictures }
 
 /** The IDs a book's place register can name. Farm's walking map adds a farm per quarter and four city destinations. */
 function mapPlaceIds(game: Game): string[] {
@@ -48,8 +49,11 @@ export function read(game: Game, homes = ours()): Sources {
   return { game, road, registers, sheets, standIn, authored, unread }
 }
 
-export async function build({ game, standIn, authored, pictures }: Sources, previous: { standIn?: PackRef; authored?: PackRef } = {}): Promise<{ standIn: Built; authored?: Built }> {
+export async function build({ game, standIn, authored, pictures, reviewedDateArt = [] }: Sources, previous: { standIn?: PackRef; authored?: PackRef } = {}): Promise<{ standIn: Built; authored?: Built }> {
+  if (reviewedDateArt.some(row => row.source !== 'stand-in' && row.source !== 'authored' ||
+    row.source === 'authored' && !authored.length)) throw Error('Date approval targets an absent layer')
   const make = async (source: Piece['source'], pieces: Piece[], before?: PackRef, art?: Pictures): Promise<Built> => {
+    pieces = applyDateArt(pieces, reviewedDateArt.filter(row => row.source === source))
     const release = releaseName(`${source}-${game}`, art ? [...pieces, art.index.files] : pieces)
     // The same words and pictures are the same release, so there's nothing before them to name.
     const built = await buildPack({ game, source, release, pieces, ...(before && before.release !== release && { previous: before }), ...(art && { art: { ...art.index, release } }) })

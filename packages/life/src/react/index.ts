@@ -33,3 +33,5 @@ export function lifeWith(options: LifeOptions = {}): Extension {
 }
 export type { DayPerson, DayPlace, DayPlaceProps } from './Walk.js'
 export type { Life } from './life.js'
+
+export { DatePicker } from './Evening.js'

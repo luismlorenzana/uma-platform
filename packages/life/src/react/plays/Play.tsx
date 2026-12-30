@@ -1,6 +1,7 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
-import { Picture } from '@luismlorenzana/uma-engine/react'
+import { Picture, useGame } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
+import { dateGroup, datePicture, today } from '../../wardrobe.js'
 import type { DateKind } from '../../index.js'
 import { roll, shuffled } from '../../dice.js'
 import { Said } from '../bits.js'
@@ -11,13 +12,20 @@ interface PlayProps { it: Life; her: HeroineId; kind: DateKind; onDone: () => vo
 
 /** Half a minute in your hands. Seven kinds, and a way to play each; none can be failed, and none decides her move. */
 export function Play(props: PlayProps) {
+  const { art } = useGame()
   const { it, kind, her, onDone } = props, { words, name } = it
+  const state = it.state!, night = state.evening!
+  const card = state.cast[her]?.dates?.find(d => d.n === night.date)
+  const slot = datePicture(art, her, night.dateLook ?? dateGroup(card, state.cast[her]?.work), today(state, her) ?? 'outing')
   const [on, setOn] = useState(false)
   const Game = kind === 'quiet' ? Quiet : kind === 'dance' ? Dance : kind === 'night-out' ? Stalls : kind === 'walk' ? Walk : kind === 'contest' ? Throw : Pass
   return (
     <section className="ul-visit ul-play" data-kind={kind}>
-      <Picture slot={{ kind: 'place', subject: `date-${kind}`, look: 'night' }} className="ul-place" /><div className="ul-warm" data-night aria-hidden />
-      <Picture slot={{ kind: 'portrait', subject: her, mood: 'happy', look: 'outing' }} className="ul-her" alt={name(her)} />
+      {slot.kind === 'splash' ? <Picture slot={slot} className="ul-place" alt={name(her)} /> : <>
+        <Picture slot={{ kind: 'place', subject: `date-${kind}`, look: 'night' }} className="ul-place" />
+        <Picture slot={slot} className="ul-her" alt={name(her)} />
+      </>}
+      <div className="ul-warm" data-night aria-hidden />
       {on ? <Game {...props} /> : <button type="button" className="ul-open" autoFocus onClick={() => setOn(true)}><b>{words.kinds[kind].name}</b><p>{words.kinds[kind].line}</p><span className="ul-go">Go on</span></button>}
       <div className="ul-skips"><button type="button" onClick={onDone}>Watch it instead</button></div>
     </section>

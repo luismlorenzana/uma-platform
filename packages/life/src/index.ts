@@ -9,3 +9,5 @@ export * from './today.js'
 export * from './tuning.js'
 export * from './world.js'
 export * from './messages.js'
+
+export { exactArt, seasonalSprite, dateGroup, dateLook, datePicture, dateLabels, today as seasonalLook } from './wardrobe.js'

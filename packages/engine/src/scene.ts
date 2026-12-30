@@ -1,4 +1,4 @@
-import type { ArtSlot, Look, Mood } from './art.js'
+import type { ArtSlot, DateLook, Look, Mood } from './art.js'
 import type { CastId, FoeSlot, HeroineId, PieceId, PlaceId } from './ids.js'
 import type { SoundSlot } from './sound.js'
 
@@ -121,6 +121,8 @@ export interface Foe { slot: FoeSlot; name: string; title?: string; text?: strin
  * `/morning` and `/not-tonight`.
  */
 export interface DateCard {
+  /** Reviewed visual group. The numeric activity selector remains independent. */
+  dateLook?: DateLook
   title: string
   place: PlaceId | 'here'
   /** Fits any day and any place. Every Heroine has at least one. */

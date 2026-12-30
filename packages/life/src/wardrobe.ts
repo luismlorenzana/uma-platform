@@ -1,10 +1,36 @@
-import type { Look } from '@luismlorenzana/uma-engine'
+import { artKey, DATE_LOOKS, type ArtResolver, type ArtSlot, type DateLook, type Look } from '@luismlorenzana/uma-engine'
 import { DAYS_A_SEASON, SEASONS_A_YEAR } from './calendar.js'
 import type { DateOffer } from './cast.js'
 import type { LifeState } from './life.js'
 
+export const dateLabels: Record<DateLook, string> = {
+  pajama: 'Pajama', swimsuit: 'Swimsuit', work: 'Work', 'day-out': 'Day Out', 'night-out': 'Night Out',
+}
+
+// Only unambiguous legacy cards can join a reviewed group.
+export function dateGroup(card: DateOffer | undefined, work?: string): DateLook | undefined {
+  if (card?.dateLook) return card.dateLook
+  if (card?.look === 'pajamas') return 'pajama'
+  if (card?.look === 'swimwear') return 'swimsuit'
+  if (card?.look === 'workwear' || (!card?.look && card?.place && card.place === work)) return 'work'
+  if (card?.look === 'day-out' || card?.look === 'night-out') return card.look
+}
+
+export function datePicture(art: ArtResolver, subject: string, group: DateLook | undefined, look: Look): ArtSlot {
+  if (group) {
+    const slot = { kind: 'splash', subject, look: group } as const
+    if (exactArt(art, slot)) return slot
+  }
+  return { kind: 'portrait', subject, mood: 'tender', look }
+}
+
+const wardrobe: Record<DateLook, Look> = {
+  'pajama': 'pajamas', 'swimsuit': 'swimwear', 'work': 'workwear', 'day-out': 'day-out', 'night-out': 'night-out',
+}
+
 /** A venue can choose a specific outfit. Ordinary dates use the reusable outing outfit. */
 export function dateLook(card: DateOffer | undefined, work?: string): Look {
+  if (card?.dateLook) return wardrobe[card.dateLook]
   if (card?.look) return card.look
   if (card?.place && card.place === work) return 'workwear'
   return 'outing'
@@ -23,5 +49,18 @@ export function today(value: unknown, subject: string): Look | undefined {
   if (night.as !== 'date' || night.with[0] !== subject) return daily
   if (night.stage === 'night') return 'pajamas'
   const card = life.cast?.[subject]?.dates?.find(d => d.n === night.date)
+  if (night.dateLook && DATE_LOOKS.includes(night.dateLook)) return wardrobe[night.dateLook]
   return dateLook(card, life.cast?.[subject]?.work)
+}
+
+/** Prefer the exact signed pose when one exists. Leave motion and sheet metadata to the engine. */
+export function exactArt(art: ArtResolver, slot: ArtSlot) {
+  const image = art.resolve(slot)
+  return image.key === artKey(slot) && image.source !== 'stand-in' && !image.hold ? image : undefined
+}
+
+export function seasonalSprite(value: unknown, subject: string, motion: string): ArtSlot {
+  const life = value as LifeState | undefined
+  const look = today(life && { day: life.day }, subject) ?? 'spring'
+  return { kind: 'sprite', subject, look: look + '-' + motion }
 }

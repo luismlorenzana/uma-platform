@@ -1,6 +1,6 @@
-import { dateLook } from '../wardrobe.js'
-import type { HeroineId } from '@luismlorenzana/uma-engine'
-import { Picture } from '@luismlorenzana/uma-engine/react'
+import { dateLook, datePicture, dateGroup, dateLabels } from '../wardrobe.js'
+import { DATE_LOOKS, type HeroineId } from '@luismlorenzana/uma-engine'
+import { Picture, useGame } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { areaOf, bondOf, choosePiece, datesWith, festivalOn, freeTonight, herTurn, mayMeet, mayTake, newFace, seat, skyOf, tieOf, TUNINGS, weatherOn, type EveningKind } from '../index.js'
 import { Face, Lights, Said } from './bits.js'
@@ -39,6 +39,66 @@ function FirstCall({ it, her }: { it: Life; her: HeroineId }) {
   )
 }
 
+export function DatePicker({ it, her, early, onBegin }: {
+  it: Life
+  her: HeroineId
+  early?: boolean
+  onBegin?: (activity: number) => void
+}) {
+  const { art } = useGame()
+  const { state, game, act, name, words } = it, moment = useMoments()
+  const [date, setDate] = useState<number>()
+  const [titles, setTitles] = useState<Record<string, string>>({})
+  const { library } = it
+  const selectors = state?.cast[her]?.dates?.map(d => d.n).join(',') ?? ''
+  useEffect(() => {
+    let active = true
+    if (!selectors) return
+    void Promise.all(selectors.split(',').map(async n => {
+      const key = `heroine/${her}/date/${n}`
+      const piece = await library.find(key, 'date').catch(() => undefined)
+      return [her + ':' + n, piece?.data.title ?? ''] as const
+    })).then(rows => { if (active) setTitles(Object.fromEntries(rows)) })
+    return () => { active = false }
+  }, [library, her, selectors])
+  useEffect(() => setDate(undefined), [her])
+  if (!state) return null
+  const dates = datesWith(state, game, her, state.cast[her]?.dates?.length ?? 0)
+  const mine = !!her && herTurn(state, her)
+  const offer = mine || date === undefined ? dates[0] : dates.find(d => d.n === date)
+  const work = state.cast[her]?.work
+  const selected = dateGroup(offer, work)
+  const activities = dates.filter(d => dateGroup(d, work) === selected)
+  const start = () => {
+    if (offer && act({ type: 'life/evening', as: 'date', with: [her], date: offer.n, ...(early && { early: true }) })) {
+      moment('hush')
+      onBegin?.(offer.n)
+    }
+  }
+  return <>
+    <Picture key={her + ':' + offer?.n} slot={datePicture(art, her, selected, dateLook(offer, work))} className="ul-card-art" alt={name(her)} />
+    <div>
+      <b>{name(her)}</b>
+      {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
+      {(mine && offer ? <p>{words.evening.herTurn} · {words.kinds[offer.kind].name}</p> : <>
+              <div className="ul-kinds ul-looks" role="group" aria-label="Date">
+                {DATE_LOOKS.map(group => {
+                  const index = dates.findIndex(d => dateGroup(d, work) === group)
+                  return <button key={group} type="button" disabled={index < 0} aria-pressed={selected === group}
+                    onClick={() => { moment('play-tick'); setDate(dates[index]!.n) }}>{dateLabels[group]}</button>
+                })}
+              </div>
+              {dates.some(d => !dateGroup(d, work)) && <button type="button" className="ul-legacy" aria-pressed={!selected}
+                onClick={() => setDate(dates.find(d => !dateGroup(d, work))!.n)}>{words.evening.date}</button>}
+              {activities.length === 1 && offer ? <p>{titles[her + ':' + offer.n] || words.kinds[offer.kind].name}</p> :
+                <div className="ul-kinds">{activities.map(d => <button key={d.n} type="button"
+                  aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(d.n) }}>{words.kinds[d.kind].name}</button>)}</div>}
+            </>)}
+      <button type="button" className="ul-main" disabled={!offer || !!(early && (state.part !== 'second' || state.visitsLeft !== TUNINGS[game].visits))} onClick={start}>{words.evening.date}</button>
+    </div>
+  </>
+}
+
 function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const { game, name, act, play, library, trouble, away, wordsFor } = it, state = it.state!, moment = useMoments()
   const free = useMemo(() => freeTonight(state, game), [state, game]), festival = festivalOn(game, state.day, state.days), seats = TUNINGS[game].supperSeats
@@ -50,9 +110,6 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
   const [table, setTable] = useState<HeroineId[]>(() => seat(state, game, [...(planned && planned.as === 'supper' ? [planned.heroine] : []), ...free], seats - (guest ? 1 : 0)))
   const [pick, setPick] = useState<'one' | 'many'>(her && planned?.as !== 'supper' && !festival ? 'one' : 'many')
   const one = her && (mayTake(state, her, 'date') ? 'date' : mayTake(state, her, 'out') ? 'out' : undefined)
-  const dates = useMemo(() => (her && one === 'date' ? datesWith(state, game, her) : []), [her, one, state, game]), [date, setDate] = useState(0)
-  const mine = !!her && herTurn(state, her), offer = dates[mine ? 0 : Math.min(date, dates.length - 1)]
-  useEffect(() => setDate(0), [her])
   const begin = (as: EveningKind, more: object) => { if (!act({ type: 'life/evening', as, with: [], ...more })) return false; moment(as === 'date' ? 'hush' : as === 'early' ? 'door-close' : 'supper-sit'); return true }
   /** An evening with someone you're not with yet has scenes of its own, the longest unheard first. */
   const goOut = async (id: HeroineId) => {
@@ -75,11 +132,14 @@ function Ask({ it, onTurn }: { it: Life; onTurn: () => void }) {
       <h2>{festival ? `${festival.name}, at dusk` : planned ? say(words.evening.planned, { her: name(planned.heroine) }) : words.evening.ask}</h2>
       {her && one && (
         <div className="ul-card" data-on={pick === 'one' || undefined} onClickCapture={() => setPick('one')}>
-          <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: dateLook(offer, state.cast[her]?.work) }} className="ul-card-art" />
-          <div><b>{name(her)}</b>
-            {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
-            {one === 'date' ? (mine && offer ? <p>{words.evening.herTurn} · {words.kinds[offer.kind].name}</p> : <div className="ul-kinds">{dates.map((d, i) => <button key={d.n} type="button" aria-pressed={offer?.n === d.n} onClick={() => { moment('play-tick'); setDate(i) }}>{words.kinds[d.kind].name}</button>)}</div>) : <p>{say(hers.evening.out, { her: name(her) })}</p>}
-            <button type="button" className="ul-main" disabled={one === 'date' && !offer} onClick={() => { if (one === 'out') void goOut(her); else begin(one, { with: [her], ...(offer && { date: offer.n }) }) }}>{one === 'date' ? words.evening.date : hers.evening.goOut}</button></div>
+          {one === 'date' ? <DatePicker it={it} her={her} /> : <>
+            <Picture slot={{ kind: 'portrait', subject: her, mood: 'tender', look: 'outing' }} className="ul-card-art" />
+            <div><b>{name(her)}</b>
+              {state.owes?.[her] && words.wagers && <p className="ul-owes">{say(words.wagers[state.owes[her]], { her: name(her) })}</p>}
+              <p>{say(hers.evening.out, { her: name(her) })}</p>
+              <button type="button" className="ul-main" onClick={() => void goOut(her)}>{hers.evening.goOut}</button>
+            </div>
+          </>}
         </div>
       )}
       <div className="ul-card ul-many" data-on={pick === 'many' || undefined}>

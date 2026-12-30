@@ -56,7 +56,7 @@
     "demo": "vite --config demo/vite.config.mjs"
   },
   "peerDependencies": {
-    "@luismlorenzana/uma-engine": "^3.0.0",
+    "@luismlorenzana/uma-engine": "^3.3.0",
     "react": "^19.3.0"
   },
   "devDependencies": {

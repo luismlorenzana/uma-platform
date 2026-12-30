@@ -169,3 +169,10 @@
 .ue-root .ul-day[data-walked] .ul-quiet { padding: 0 .9em; border-radius: 1.2em; background: var(--ul-paper); color: var(--ul-on); text-decoration: none; box-shadow: 0 .3em .9em rgb(30 20 10 / .3); }
 .ul-day[data-walked] .ul-today { top: calc(max(.8em, var(--inset-top)) + max(2.7em, 52px)); }
 .ue-frame:is([data-size='large'], [data-size='largest']) .ul-day[data-walked] .ul-ribbon span { display: none; }
+
+.ul-card > div:last-child { min-height: 0; overflow-y: auto; align-content: safe end; }
+.ul-looks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ul-looks button:disabled { opacity: .48; }
+.ul-card .ul-card-art { min-width: 0; }
+.ul-card .ul-card-art[data-kind="splash"] img { object-position: 50% 50% !important; }
+.ul-card .ul-kinds button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }

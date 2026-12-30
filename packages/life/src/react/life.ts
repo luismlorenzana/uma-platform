@@ -76,7 +76,7 @@ export async function entryOf(library: Library, heroine: HeroineId, game?: impor
   const gate = has.has('ending') ? (await library.find(`${at}ending`, 'scene'))?.data.endingAfter : undefined
   const dates = await Promise.all(numbers.map(async (n): Promise<DateOffer> => {
     const card = (await library.find(`${at}date/${n}`, 'date').catch(() => undefined))?.data
-    return { n, ...(card?.look ? { look: card.look } : card?.work && { look: 'workwear' }), kind: card?.kind ?? DATE_KINDS[(n - 1) % DATE_KINDS.length]!, ...(card?.place && card.place !== 'here' && { place: card.place }), ...(card?.availability && { availability: card.availability }), ...(card?.anyDay && { anyDay: true }), ...(card?.work && { work: true }), ...(card?.seasons?.length && { seasons: card.seasons }) }
+    return { n, ...(card?.dateLook && { dateLook: card.dateLook }), ...(card?.look ? { look: card.look } : card?.work && { look: 'workwear' }), kind: card?.kind ?? DATE_KINDS[(n - 1) % DATE_KINDS.length]!, ...(card?.place && card.place !== 'here' && { place: card.place }), ...(card?.availability && { availability: card.availability }), ...(card?.anyDay && { anyDay: true }), ...(card?.work && { work: true }), ...(card?.seasons?.length && { seasons: card.seasons }) }
   }))
   return { unwritten: has.size > 0 && !has.has('met'), missing: STEPS.filter((s) => (!TIERS_BY_STEP[s] || (game === 'farm' && s === 'trusted')) && !has.has(s)), ...(gate && { endingAfter: gate }), ...(upTo && { upTo }), ...(hasTier(upTo ?? null, 'dating') && { dates }) }
 }
