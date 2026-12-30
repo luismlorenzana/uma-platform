@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GAMES, type Game, type Step } from './contracts.ts'
-import { askedOf, BESIDE, worldOf } from './asked.ts'
+import { askedOf, BARK, BESIDE, worldOf } from './asked.ts'
 import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import { CHAPTERS, CHATS, RECORD, type ChapterBeat } from './campaign.ts'
 import type { Book } from './books.ts'
@@ -310,12 +310,15 @@ function checkWorld({ game, book, world = [] }: Road, add: Add) {
     if (!beat) { add(piece.id, 'unknown', "isn't a line any game asked for"); continue }
     checkPiece(piece, plain(beat.id, beat.does, beat.words), book, new Map(), add, piece.id.startsWith('foe/') ? ['foe', 'home'] : piece.id.startsWith('teller/') ? ['home', 'who', 'whom'] : ['home'])
     sayNoBar(game, piece, add)
-    // There's no Heroine here to say it, or to be named.
-    const hers = ['her', 'work', ...ALLIES] as readonly string[]
-    for (const word of new Set([...piece.scene.cast, ...[...walk(piece.scene.steps)].flatMap((step) => textsOf(step).flatMap(tokensIn))])) if (hers.includes(word)) add(piece.id, 'cast', `${word} isn't here`)
-    if (piece.id.startsWith('foe/') && !(piece.scene.steps.length === 1 && 'say' in piece.scene.steps[0]! && piece.scene.steps[0].say === 'foe')) add(piece.id, 'line', 'is one line, and "foe" says it')
-    // The fight shows its first line and nothing after it.
-    if (/^(?:teller|thing|hint)\//.test(piece.id) && !(piece.scene.steps.length === 1 && 'narrate' in piece.scene.steps[0]!)) add(piece.id, 'line', 'is one line, told by nobody')
+    // There's no Heroine here to be named. On the road one of the five says her bark, and the game picks which, so she's
+    // the one who may speak, and still nobody names her.
+    const hers = ['her', 'work', ...ALLIES] as readonly string[], bark = BARK.test(piece.id), [only] = piece.scene.steps
+    for (const word of new Set([...(bark ? [] : piece.scene.cast), ...[...walk(piece.scene.steps)].flatMap((step) => textsOf(step).flatMap(tokensIn))])) if (hers.includes(word)) add(piece.id, 'cast', `${word} isn't here`)
+    const one = piece.scene.steps.length === 1
+    if (piece.id.startsWith('foe/') && !(one && 'say' in only! && only.say === 'foe')) add(piece.id, 'line', 'is one line, and "foe" says it')
+    if (bark && !(one && 'say' in only! && only.say === 'her')) add(piece.id, 'line', 'is one line, and "her" says it: whichever of the five has that Manner')
+    // The fight shows its first line and nothing after it. The road's talker is told the same way, with what she says in quotes.
+    if (/^(?:teller|thing|hint|road\/talker)\//.test(piece.id) && !(one && 'narrate' in only!)) add(piece.id, 'line', 'is one line, told by nobody')
   }
 }
 
@@ -338,7 +341,7 @@ export function missing(road: Road): Missing[] {
     row('chats', road.campaign ?? [], Object.entries(CHATS[game]).flatMap(([kind, n]) => Array.from({ length: n }, (_, i) => `chat/${kind}/${i + 1}`))),
     row('the record’s scenes', road.campaign ?? [], RECORD.map(({ id }) => `record/${id}`)),
     row('foes’ lines', road.world ?? [], world.filter(({ id }) => id.startsWith('foe/')).map(({ id }) => id)),
-    row('towns, tellers and briefs', road.world ?? [], world.filter(({ id }) => !id.startsWith('foe/')).map(({ id }) => id)),
+    row('towns, roads, tellers and briefs', road.world ?? [], world.filter(({ id }) => !id.startsWith('foe/')).map(({ id }) => id)),
   ]
 }
 /** Where a temperament shows most: the spine, her invitations, and what she says in a fight. The rest borrows bold's. */

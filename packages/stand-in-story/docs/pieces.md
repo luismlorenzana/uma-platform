@@ -203,9 +203,13 @@ Short scenes with the id they're written under. No Heroine is in them, so they c
 | **Uma Quest** | `town/<action>/proper/<n>`, `town/<action>/cheeky/<n>`, `town/<action>/refused/<n>` | Townsfolk. Actions: `challenge`, `relieve`, `read`, `invite`, `tend` | [uma-quest#86](https://github.com/luismlorenzana/uma-quest/issues/86) |
 | | `teller/<when>/<n>`, `hint/<n>` | The storyteller's line on `break`, `weakness`, `miss`, `kneel`, `focus` and `road`, and at every other moment [below](#the-storytellers-moments), and a hint after a loss | [uma-quest#84](https://github.com/luismlorenzana/uma-quest/issues/84) |
 | | `law/<n>` | A law to choose | [uma-quest#87](https://github.com/luismlorenzana/uma-quest/issues/87) |
+| | `road/talker/offer/<n>`, `road/talker/paid/<n>`, `road/talker/charmed/<n>`, `road/talker/cross/<n>`, `road/talker/beaten/<n>` | The road's talker, a foe who'd rather make an offer: the offer itself (pay her, charm her or fight her), three of them, 6 to 30 words; then how she takes being paid, charmed, a charm gone wrong and being beaten, two of each, 4 to 24 words. Told, with what she says in quotes | [uma-quest#141](https://github.com/luismlorenzana/uma-quest/issues/141) |
+| | `road/idea/<manner>/<n>`, `road/fire/<manner>/<n>`, `road/arrive/<manner>/<n>` | The five on the road: the vote on its bad idea (two of each), round the campfire before the town (two, 3 to 20 words) and coming into a place (three). Said by `her`: the game gives each to whichever of the five has that Manner. Manners: `bold`, `sweet`, `sly`, `proud`, `earnest`, `deadpan`. 2 to 18 words unless it says | [uma-quest#141](https://github.com/luismlorenzana/uma-quest/issues/141) |
 | **Uma Cyberpunk** | `brief/<n>`, `board/<n>`, `hint/<n>` | A mission's brief, what the board looks like after, and a hint after a loss | [uma-cyberpunk#225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225) |
 
-Anything here but a town's scene is one line, told by nobody: the fight shows the first line and nothing after it.
+Anything here but a town's scene is one line, told by nobody: the fight shows the first line and nothing after it. The
+road's barks are the one exception: each is one line said by `her`, whichever of the five the game picks by Manner, and it
+still names nobody, herself included.
 
 ### The storyteller's moments
 

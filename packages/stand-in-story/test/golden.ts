@@ -2,7 +2,7 @@
 // the shares and the shapes the checker asks for, so the checker and the compiler run on all of it with no story in this repo.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { askedOf, BESIDE, worldOf } from '../src/asked.ts'
+import { askedOf, BARK, BESIDE, worldOf } from '../src/asked.ts'
 import { beats, type Beat } from '../src/beats.ts'
 import { CHAPTERS, CHATS, RECORD, type ChapterBeat } from '../src/campaign.ts'
 import { voicesOwn } from '../src/check.ts'
@@ -89,7 +89,7 @@ export function invented(game: Game): Record<string, string> {
   const fair = [`# fair/${FESTIVAL[game]}`, ...Array.from({ length: FAIR_STALLS }, (_, i) => `- ${some(2).slice(0, -1)} ${i + 1} | {her} ${some(6)} | {met} ${some(7)}`), `go: ${some(3)}`, `line: ${some(20)}`, `ask: ${some(5)}`, ...Array.from({ length: FAIR_PICKS }, (_, i) => `pick: ${i ? some(4) : `{a} ${some(2)}`}`), `then: ${some(18)}`]
   const world = worldOf(game).map(({ id, words }) => {
     const { some } = teller(game, next().seed), count = Math.round((words[0] + words[1]) / 2)
-    return `# ${id} | ${some(2)}\n${id.startsWith('foe/') ? 'foe: ' : id.startsWith('teller/') ? '{who} ' : ''}${some(id.startsWith('teller/') ? count - 1 : count)}`
+    return `# ${id} | ${some(2)}\n${id.startsWith('foe/') ? 'foe: ' : BARK.test(id) ? 'her: ' : id.startsWith('teller/') ? '{who} ' : ''}${some(id.startsWith('teller/') ? count - 1 : count)}`
   })
   const days = [
     ...DAY_MOODS.map((mood) => `# tell/${mood}\n- ${some(6)}\n- ${some(7)}\nwhy: ${some(8)}\ntold: ${some(9)}`),
