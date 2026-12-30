@@ -128,6 +128,33 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
 - **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
   each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
 
+## The place you run: stores and runs
+
+The upkeep and gathering every game's place asks for ([the place you run](../../docs/ecosystem/place.md)), as a module of its own
+beside Life. Each game passes its own names and numbers, checked as it starts:
+
+```ts
+import { life, stores } from '@luismlorenzana/uma-life'
+const kingdom = stores({
+  stores: { rations: { start: 10, cap: 30 }, ore: { start: 0, cap: 50 } },
+  orders: { steady: { rations: -2 } },                                   // standing orders; the first is where a game starts
+  sources: { mine: { daily: { ore: 3 }, cap: { ore: 7 } } },             // builds up while you play, to a cap
+  runs: { caravan: { days: 3, brings: { rations: 12 } } },               // back after days or fights, never failing
+})
+createRules(game, [story, life, kingdom])
+```
+
+| It | How |
+|---|---|
+| **Settles** | When Life starts a new day: the standing order's upkeep and income, every source a day fuller, every run a day further. `last` says what changed, once (`stores/seen`) |
+| **Comes up short** | Never below nothing: `shortOf(state, store)` counts the days in a row, and the game says what that does, a step at a time. Paid again, it's gone |
+| **Runs** | `stores/send` (who, which run); back after its days or its fights (`battle/done`), whichever comes first |
+| **Gathers** | `stores/gather`: everything built up and every run that's back, in one action. `ready()` says what it would bring |
+| **Spends** | `stores/spend` refuses what isn't there; `stores/add` for what the game's own rules bring in, such as salvage |
+| **Before a big fight** | `ledger(state, needs)`: what's kept up and what's missing, store by store |
+
+Game days and fights only, never real time, and nothing ends the game. A save from before the module starts it fresh.
+
 ## What it reads from a pack
 
 Use `calendarYearLabel(game, day, changedOn)` to show the pack's year count. Omit `changedOn` until the game has recorded
