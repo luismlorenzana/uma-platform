@@ -62,7 +62,8 @@
     { "url": "https://uma-platform.web.app/character-art", "what": "Uma Character Art", "health": null },
     { "url": "https://uma-platform.web.app/enemy-art", "what": "Uma Enemy Art", "health": null },
     { "url": "https://uma-platform.web.app/canon", "what": "Uma Canon: the creative canon from its bucket, signed in", "health": null },
-    { "url": "https://uma-platform.web.app/story", "what": "Uma Story: the books and golden stories from their bucket, signed in, with verdicts", "health": null }
+    { "url": "https://uma-platform.web.app/story", "what": "Uma Story: the books and golden stories from their bucket, signed in, with verdicts", "health": null },
+    { "url": "https://uma-platform.web.app/design", "what": "Uma Design: the three games' four pillars side by side, their packets and the reference shelf, signed in", "health": null }
   ],
   "local": [
     { "port": 4328, "name": "canon-viewer", "in": "uma-platform", "what": "The canon viewer: the uma-canon folder on this machine, read in place" },
@@ -87,6 +88,7 @@
     { "name": "gs://uma-platform-content", "project": "uma-rpg", "what": "The Platform app's data and every published look, portrait and splash", "writer": "The app, and uma-art-authoring's publish" },
     { "name": "gs://uma-platform-content/canon/", "project": "uma-rpg", "what": "The creative canon's one cloud copy, versioned: the README, pages, games, proposals and the page list. Uma Canon reads it", "writer": "node tools/canon-viewer/sync.mjs push" },
     { "name": "gs://uma-platform-content/uma-story/", "project": "uma-rpg", "what": "The story's one cloud copy, versioned: the books, the golden stories, the reports, the verdicts and the file list. Uma Story reads it", "writer": "node tools/story-viewer/sync.mjs push" },
+    { "name": "gs://uma-platform-content/design/", "project": "uma-rpg", "what": "Uma Design's bundle: the games' pillars, their packets and the reference shelf, built from the docs and the issues. Uma Design reads it", "writer": "node tools/design/sync.mjs push" },
     { "name": "gs://uma-platform-content/neutral-roster/", "project": "uma-rpg", "what": "Versioned neutral roster feeds for game, story and art readers", "writer": "uma-platform via pnpm roster:build --publish, from the canon" },
     { "name": "gs://uma-farm-content", "project": "uma-rpg", "what": "The Farm's content: art bindings and the old releases, until the new packs replace them", "writer": "The content packs (tools/packs)" },
     { "name": "gs://uma-quest-content", "project": "uma-rpg", "what": "Quest's content: art keys and the old releases, until the new packs replace them", "writer": "The content packs (tools/packs)" },
@@ -112,6 +114,7 @@
       ["node tools/story-viewer/sync.mjs pull", "Brings the story from its bucket into ../uma-story, made if missing; keeps unpushed edits, merges verdicts"],
       ["node tools/story-viewer/sync.mjs push", "Sends uma-story's changes to its bucket, where Uma Story reads them"],
       ["node tools/story-viewer/serve.mjs", "The story viewer on 4329, reading ../uma-story in place"],
+      ["node tools/design/sync.mjs push", "Builds Uma Design's bundle from the games' docs and packets, and sends it to its bucket, where Uma Design reads it"],
       ["pnpm pack:build <game>", "Compiles and checks a game's content pack from the canon, the golden stories and accepted text; --out writes it to a folder"],
       ["pnpm pack:release <game> dev", "The same, then releases it to the game's private bucket (tools/packs/README.md)"],
       ["pnpm art:coverage <game>", "What the first release shows in approved art, and what's still a stand-in, by count"],
