@@ -297,16 +297,17 @@ makes each one deep, so it plays as that game's own and never as the other two's
 - **The place you run gets upkeep and gathering in every game** (the owner, 30 December): Quest's kingdom on food rations
   and materials for gear and weapons, the Farm's city on energy, fuel and the like, and Cyberpunk's ship on its
   maintenance; then what feeds them, gathered each game's own way: planetary gathering for Cyberpunk, farming and mining
-  for Quest, and a modern take for the Farm. Researched first, for all three at once
-  ([#461](https://github.com/luismlorenzana/uma-platform/issues/461)), which files each game's packets for it.
+  for Quest, and a modern take for the Farm. Researched for all three at once ([the place you run](place.md),
+  [#461](https://github.com/luismlorenzana/uma-platform/issues/461)), on one shared engine for stores and dispatch
+  ([#463](https://github.com/luismlorenzana/uma-platform/issues/463)).
 
 | Order | uma-platform | Farm | Quest | Cyberpunk |
 |---|---|---|---|---|
 | 1 | [#461](https://github.com/luismlorenzana/uma-platform/issues/461): upkeep and gathering, researched | [Farm #365](https://github.com/luismlorenzana/uma-farm/issues/365): its four pillars, reviewed | [Quest #166](https://github.com/luismlorenzana/uma-quest/issues/166): its four pillars, reviewed | [Cyberpunk #320](https://github.com/luismlorenzana/uma-cyberpunk/issues/320): the bridge shows what happens |
-| 2 | [#460](https://github.com/luismlorenzana/uma-platform/issues/460): each game passes its own bond tuning | Its packets, from its review and #461 | Its packets, from its review and #461 | [Cyberpunk #321](https://github.com/luismlorenzana/uma-cyberpunk/issues/321): the battle docs agree with play |
+| 2 | [#460](https://github.com/luismlorenzana/uma-platform/issues/460): each game passes its own bond tuning · [#463](https://github.com/luismlorenzana/uma-platform/issues/463): stores and dispatch, the shared engine | Its packets from its review, then [Farm #366](https://github.com/luismlorenzana/uma-farm/issues/366) the city's upkeep and [Farm #367](https://github.com/luismlorenzana/uma-farm/issues/367) modern gathering | Its packets from its review, then [Quest #175](https://github.com/luismlorenzana/uma-quest/issues/175) the kingdom's upkeep and [Quest #176](https://github.com/luismlorenzana/uma-quest/issues/176) farming and mining | [Cyberpunk #321](https://github.com/luismlorenzana/uma-cyberpunk/issues/321): the battle docs agree with play |
 | 3 | | | | [#322](https://github.com/luismlorenzana/uma-cyberpunk/issues/322): stakes inside an Operation · [#323](https://github.com/luismlorenzana/uma-cyberpunk/issues/323): the last boards play · [#324](https://github.com/luismlorenzana/uma-cyberpunk/issues/324): story boards with twists |
 | 4 | | | | [#325](https://github.com/luismlorenzana/uma-cyberpunk/issues/325): its own Morale economy · [#326](https://github.com/luismlorenzana/uma-cyberpunk/issues/326): the bridge and the bonds · [#327](https://github.com/luismlorenzana/uma-cyberpunk/issues/327): ship combat that changes |
-| 5 | | | | [#328](https://github.com/luismlorenzana/uma-cyberpunk/issues/328): one ship-room model · [#329](https://github.com/luismlorenzana/uma-cyberpunk/issues/329): the ship's upkeep and economy · [#330](https://github.com/luismlorenzana/uma-cyberpunk/issues/330): watches and ports drive crew life · [#331](https://github.com/luismlorenzana/uma-cyberpunk/issues/331): the Crew Book, the people aboard, the cutters |
+| 5 | | | | [#328](https://github.com/luismlorenzana/uma-cyberpunk/issues/328): one ship-room model · [#329](https://github.com/luismlorenzana/uma-cyberpunk/issues/329): the ship's upkeep and economy · [#330](https://github.com/luismlorenzana/uma-cyberpunk/issues/330): watches and ports drive crew life · [#331](https://github.com/luismlorenzana/uma-cyberpunk/issues/331): the Crew Book, the people aboard, the cutters · [#332](https://github.com/luismlorenzana/uma-cyberpunk/issues/332): planetary gathering |
 
 **What Cyberpunk's review found** (30 December), each pillar against its docs and its code:
 
