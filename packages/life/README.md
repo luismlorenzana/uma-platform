@@ -121,6 +121,14 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
   import { tuneLife } from '@luismlorenzana/uma-life'
   tuneLife('cyberpunk', { bar: { eat: 25, out: 30 }, pace: { trusted: { together: 5 } } })
   ```
+- **The spots** start as one shared map, `DEFAULT_MAPS` in `src/places.ts`. **A game passes its own** the same way, once, as it
+  starts: each joins the area it names, after its shared spots, and one with a shared spot's id takes its place. A work spot
+  fills with whoever Life has working there, so a room a game adds later needs no change here.
+
+  ```ts
+  import { placeLife } from '@luismlorenzana/uma-life'
+  placeLife('cyberpunk', { ship: [{ id: 'hangar', indoors: true, work: true }] })
+  ```
 - **The words** are in `src/words/`, one file a game. **Names are the pack's:** `src/places.ts` has ids and what each place is
   like, and `src/calendar.ts` has the lengths and the festivals' ids. A `place/<id>` piece says what a place is called, and
   `calendar/year` says what the seasons, the days and the festivals are and how the years are counted. Without them a place
