@@ -1,8 +1,8 @@
 # The roadmap
 
 > **Status: 29 December 2026.** M2, the bond half, is closed ([its closeout](#done-m2-the-bond-half)), and **M3, the
-> battle half, is the current milestone**, on the owner's word that day. The Farm merged its whole slice that evening
-> ([where it stands](#slice-2-the-battle-half)), and Quest and Cyberpunk start theirs on the owner's word. The plan stands as the owner set it on 26
+> battle half, is the current milestone**, on the owner's word that day. The Farm merged all its M3 work that evening, and
+> Quest and Cyberpunk started theirs then, on the owner's word ([where it stands](#slice-2-the-battle-half)). The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
 > for all the repos. Every task is a GitHub issue, a *packet*, in the repo it lands in. This page gives their order, what
@@ -188,9 +188,9 @@ Until slice 3 it plays without Act I's chapters around it.
   Cyberpunk's last foes come after Operations. The Farm takes [#425](https://github.com/luismlorenzana/uma-platform/issues/425)'s
   Life release in [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) before its battle packets, since its
   battles read the tiers. Quest and Cyberpunk already work this way.
-- **Where it stands (29 December):** the Farm has its whole slice, merged and not yet live. Its one open M3 issue is
-  [Farm #340](https://github.com/luismlorenzana/uma-farm/issues/340), the night's extras, *unplanned*. Quest and Cyberpunk
-  start their slice when the owner says.
+- **Where it stands (29 December):** the Farm has all its M3 work merged, not yet live, and its M3 milestone has no
+  open issue. Quest and Cyberpunk started their slice that evening, on the owner's word, one session each, in the order
+  above. Each pins uma-life 5.3.0 and uma-engine 3.2.1 in its first pull request.
 - **The spec** is each game's RPG definition (`docs/rpg/`) and its battle pages, from the canon's `pages/bonds.md` for
   the party chat that opens it.
 - **One stop, at the end:** M3 goes live once all three games have the whole slice.
@@ -205,7 +205,7 @@ Taken in on 29 December, so the work since M2's stop has a home. Each one is in 
 | **One road to Trusted in every game,** the owner's decision of 29 December (canon `pages/bonds.md`) · *unplanned* | Done: [#425](https://github.com/luismlorenzana/uma-platform/issues/425) in Life ([#430](https://github.com/luismlorenzana/uma-platform/pull/430): uma-life 5.3.0, uma-engine 3.2.1), then [Farm #335](https://github.com/luismlorenzana/uma-farm/issues/335) ([Farm #342](https://github.com/luismlorenzana/uma-farm/pull/342)) | Merged. The Farm's rebuilt golden pack is on its dev channel; its production pack moves with the Farm at M3's stop. Quest and Cyberpunk already granted Trusted only on the trust scene |
 | **The pack reads each book.** The readers merged on 29 December ([#390](https://github.com/luismlorenzana/uma-platform/pull/390), [#391](https://github.com/luismlorenzana/uma-platform/pull/391), [#392](https://github.com/luismlorenzana/uma-platform/pull/392)) | [#383](https://github.com/luismlorenzana/uma-platform/issues/383), [#384](https://github.com/luismlorenzana/uma-platform/issues/384), [#385](https://github.com/luismlorenzana/uma-platform/issues/385) | Uma Story Review accepts each book's receipts. The two canon questions raised on #384 and #385 go to the owner through Uma Overseer |
 | **The read guard names seven folders,** and leaves `uma-story/CLAUDE.md` to the canon session · *unplanned* | Done: [#427](https://github.com/luismlorenzana/uma-platform/issues/427) | Every git repo has the seven-folder copy. It still refuses text in a command that looks like a path outside the seven folders, heredocs included, so sessions edit files with the Edit and Write tools, and leave notes on the packet's issue |
-| **The night's extras** in the Farm · *unplanned* | [Farm #340](https://github.com/luismlorenzana/uma-farm/issues/340) | As the issue says |
+| **The night's extras** in the Farm · *unplanned* | Done: [Farm #340](https://github.com/luismlorenzana/uma-farm/issues/340) ([Farm #345](https://github.com/luismlorenzana/uma-farm/pull/345)) | Merged: lamps mended by day, supper, side doors, changing your five at a lamp, and keepsakes |
 | **The docs check passes on a second machine** · *unplanned* | [#428](https://github.com/luismlorenzana/uma-platform/issues/428) | `pnpm docs:check --local` passes on both machines |
 | **Fixes found playing M2's stop,** from here on | New `unplanned` issues in M3 | At M3's stop, or as a fix deploy if something live is broken |
 
