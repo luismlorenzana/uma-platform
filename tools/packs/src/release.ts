@@ -7,6 +7,7 @@ import { dirname, join } from 'node:path'
 import { ContentTrouble, openLayer, parsePointer, pointerPath, type Game, type PackRef, type Source } from '@luismlorenzana/uma-engine'
 import { gcloudCommand } from '../../sync/sync.mjs'
 import { build, type Built, type Sources } from './compile.ts'
+import { ENEMIES } from './foes.ts'
 import { LIBRARY, type ReadLibrary } from './pictures.ts'
 
 export const CHANNELS = ['dev', 'prod'] as const
@@ -39,6 +40,8 @@ const cat = async (url: string): Promise<Uint8Array | undefined> => {
 }
 /** The art library's published pictures. Only ever read. */
 export const library: ReadLibrary = (path) => cat(LIBRARY + path)
+/** The Enemy Art board's published pictures. Only ever read. */
+export const enemies: ReadLibrary = (path) => cat(ENEMIES + path)
 
 /** A game's own bucket, at one channel. */
 export function bucket(game: Game, channel: Channel): Store {
