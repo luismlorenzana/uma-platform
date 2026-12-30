@@ -1,5 +1,11 @@
 # @luismlorenzana/uma-life
 
+## 5.8.0
+
+### Minor Changes
+
+- 49599ca: Cyberpunk's ship gets a battery and a flight deck to work in, and `placeLife(game, { area: spots })` lets a game pass its own spots over the shared map (luismlorenzana/uma-platform#479).
+
 ## 5.7.0
 
 ### Minor Changes
