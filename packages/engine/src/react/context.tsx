@@ -151,13 +151,21 @@ type Opened = Omit<RunningGame, 'config' | 'view' | 'settings' | 'set' | 'buzz'>
 
 const KEEP_AFTER = 3000
 
+/** How long a part of the game that didn't arrive waits before it's asked for once more, in ms. */
+export const LOAD_AGAIN_AFTER = 400
+/**
+ * A part of the game loaded on demand, asked for once more after a moment when the first try fails: a network blip, or a page that's
+ * leaving cutting off what it was fetching, which then never asks again. Only the second failure is a failure, and its screen says so.
+ */
+export const loadTwice = <T,>(load: () => T | Promise<T>, after = LOAD_AGAIN_AFTER): (() => Promise<T>) => () =>
+  Promise.resolve().then(load).catch(() => new Promise<void>((later) => { setTimeout(later, after) }).then(load))
 /** A game with some of its rules missing is another game, so it doesn't open, and nothing on the device is touched. */
 class RulesMissing extends Error {}
 /** Every extension's rules, whichever way it hands them over. */
 const rulesOf = (extensions: readonly Extension[]): Promise<Module[]> => Promise.all(extensions.flatMap(({ id, module }): (Module | Promise<Module>)[] => {
   if (!module) return []
   if (typeof module !== 'function') return [module as Module]
-  const loaded = Promise.resolve().then(module).then((m) => { if (!m?.id || typeof m.apply !== 'function') throw new Error('It isn’t a module'); return m as Module })
+  const loaded = loadTwice(module)().then((m) => { if (!m?.id || typeof m.apply !== 'function') throw new Error('It isn’t a module'); return m as Module })
   return [loaded.catch((error: unknown) => { throw new RulesMissing(`The rules of ${id} didn’t load`, { cause: error }) })]
 }))
 

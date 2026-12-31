@@ -5,7 +5,7 @@ import { fill, type Words } from '../../player.js'
 import { PERKS, perkPiece, TIERS, type PerkName, type Step, type Tier } from '../../scene.js'
 import { hasPlayed, tiersEarned, type Played, type StoryState } from '../../story.js'
 import { heroinePiece } from '../../ids.js'
-import { useGame } from '../context.js'
+import { loadTwice, useGame } from '../context.js'
 import type { Extension } from '../extension.js'
 import { Picture } from '../picture.js'
 import { Presenter } from '../Presenter.js'
@@ -26,7 +26,7 @@ const opened = new WeakMap<Battle, ReturnType<Battle['load']>>()
 function openFight(battle: Battle): ReturnType<Battle['load']> {
   const kept = opened.get(battle)
   if (kept) return kept
-  const job = battle.load()
+  const job = loadTwice(battle.load)()
   opened.set(battle, job)
   job.catch(() => opened.delete(battle))
   return job
@@ -119,7 +119,7 @@ export function Earned({ played, before, onDone }: { played: Played; before: Sto
   const tier = [...TIERS].reverse().find((t: Tier) => played.earned.includes(`tier/${t}`))
   const show = tier && played.heroine && !tiersEarned(before, played.heroine).has(tier)
   const own = config.extensions.find((e) => e.earned)?.earned
-  const Own = useMemo(() => own && lazy(own.load), [own])
+  const Own = useMemo(() => own && lazy(loadTwice(own.load)), [own])
   useEffect(() => { if (!show) { onDone(); return } buzz('earned'); if (!own) sound.play('ui/earned') }, [show])  // eslint-disable-line react-hooks/exhaustive-deps -- once, as it opens
   // The perk it unlocks, in her own words. Never a number.
   const perk = tier && (Object.keys(PERKS) as PerkName[]).find((name) => PERKS[name] === tier), hers = perk && played.heroine && perkPiece(played.heroine, perk)
