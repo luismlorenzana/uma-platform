@@ -8,9 +8,11 @@
 //   (one game's repo folder), --export (run each game's `pnpm design:export` first), --no-life (leave Life's simulator out),
 //   --screens (run each game's own phone playthrough first, recording a picture of every route it reaches).
 // The mechanics come from each game's own export and from Life's simulator (packages/life/scripts/design-series.ts), played
-// on each game's tuning. The screens come from each game's own playthrough (`pnpm --filter web play --record`); they show Uma
-// art, so they're staged in this repo's ignored content/design and sent to the bucket, never to git. A push sends the
-// pictures first, the bundle last.
+// on each game's tuning. The screens come from each game's own playthrough, played as its CI plays it (the Farm with `CI=1`):
+// `pnpm --filter web play --record <folder> --fight`, then `--week` into a folder of its own where the game has a week pass,
+// whose new pictures join the run's (gameScreens). They show Uma art, so they're staged in this repo's ignored content/design and
+// sent to the bucket, never to git. A push sends the pictures first, the bundle last. A picture whose name isn't an atlas route
+// is named as it's dropped (bundle.mjs, readScreens).
 //
 // Both run in a clean worktree of each game at origin/main, `.claude/worktrees/design-main` in its repo folder, made or reset
 // and installed by --export or --screens: never in the game's own checkout, which another session has on its own branch.
@@ -164,6 +166,28 @@ function inGame(folder, args, extra = {}) {
   return spawnSync('pnpm', args, { cwd: folder, env, encoding: 'utf8', shell: process.platform === 'win32', maxBuffer: 1 << 27 })
 }
 
+/**
+ * How each game's playthrough is run for its screens: as its CI plays it. The Farm's CI draws on paper (`CI=1`), and in 3D its
+ * streets can't be walked by the run, which stops at "Nobody new came by".
+ */
+export const PLAY_ENV = { farm: { CI: '1' } }
+/** The run itself, with five pictures of the first fight where a game takes them (`--fight`). */
+export const PLAY_ARGS = ['--fight']
+/** The week's own pass, in a game whose playthrough has one (`--week`): the Farm plays its week inside the run. */
+export const WEEK_ARGS = ['--week']
+const WEEK = join('.cache', 'design', 'screens-week')
+const PICTURE = /^[a-z0-9-]+\.webp$/
+
+/** Whether a game's playthrough script has a week pass of its own: it reads `--week`. */
+export const hasWeek = (dir) => { const script = join(dir, 'apps', 'web', 'scripts', 'check-play.mjs'); return existsSync(script) && readFileSync(script, 'utf8').includes(`'${WEEK_ARGS[0]}'`) }
+
+/** The pictures `from` has that `to` hasn't yet, copied over; what's there already stays. Says which names came. */
+export function keepPictures(from, to) {
+  const have = new Set(readdirSync(to)), added = readdirSync(from).filter((f) => PICTURE.test(f) && !have.has(f)).sort()
+  for (const name of added) copyFileSync(join(from, name), join(to, name))
+  return added.map((f) => f.slice(0, -5))
+}
+
 /** Each game's recorded playthrough in its clean worktree (run there first with `play`), its pictures hash-named into the staging folder. */
 export function gameScreens(checkouts, stage, merges = {}, { play = false } = {}) {
   const runs = {}
@@ -173,9 +197,18 @@ export function gameScreens(checkouts, stage, merges = {}, { play = false } = {}
     if (play) {
       // A fresh folder, so no picture from an earlier run is taken for this one's.
       rmSync(record, { recursive: true, force: true })
-      const r = inGame(c.dir, ['--filter', 'web', 'play', '--record', record])
+      const env = PLAY_ENV[g.id] ?? {}, r = inGame(c.dir, ['--filter', 'web', 'play', '--record', record, ...PLAY_ARGS], env)
       if (!existsSync(join(record, 'run.json'))) { console.error(r.stdout?.slice(-3000), r.stderr?.slice(-2000)); console.error(`${g.title}'s playthrough kept no record in ${record}.`); process.exit(1) }
       if (r.status !== 0) console.log(`  ${g.title}: the playthrough kept its record, then a later check failed (exit ${r.status}); the screens it reached are used.`)
+      // The week's pass records into a folder of its own, since a playthrough clears the folder it's given; its pictures join the
+      // run's, and the run's own picture of a route stays, as does its run.json.
+      if (hasWeek(c.dir)) {
+        const week = join(c.dir, WEEK)
+        rmSync(week, { recursive: true, force: true })
+        mkdirSync(week, { recursive: true })
+        const w = inGame(c.dir, ['--filter', 'web', 'play', '--record', week, ...WEEK_ARGS], env), added = keepPictures(week, record)
+        console.log(`  ${g.title}: the week's pass${w.status !== 0 ? ` failed (exit ${w.status}), and` : ''} added ${added.length ? added.join(', ') : 'no picture'}`)
+      } else console.log(`  ${g.title}: its playthrough has no week pass of its own.`)
       recordFrom(c.dir, 'screens', c.commit)
     }
     const runFile = join(record, 'run.json')
@@ -183,7 +216,7 @@ export function gameScreens(checkouts, stage, merges = {}, { play = false } = {}
     const out = join(stage, g.id, 'screens'), files = {}
     rmSync(out, { recursive: true, force: true })
     mkdirSync(out, { recursive: true })
-    for (const name of readdirSync(record).filter((f) => /^[a-z0-9-]+\.webp$/.test(f))) {
+    for (const name of readdirSync(record).filter((f) => PICTURE.test(f))) {
       const hash = createHash('sha256').update(readFileSync(join(record, name))).digest('hex').slice(0, 16), file = `${name.slice(0, -5)}.${hash}.webp`
       copyFileSync(join(record, name), join(out, file))
       files[name.slice(0, -5)] = file

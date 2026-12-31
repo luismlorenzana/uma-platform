@@ -304,8 +304,13 @@ node tools/design/sync.mjs status   # what the bucket holds now
   `fight.costs`, `bonds.spend`) are set side by side. Numbers and the rules' words only: no story text and no names.
 - **The screens:** each game's own phone playthrough (`apps/web/scripts/check-play.mjs`, the one its CI runs, from the title
   with a new save) keeps `run.json` and a picture of every route it reaches with `--record`; `--screens` runs it in each game's
-  clean worktree into a fresh `.cache/design/screens` (ignored there), and every sync reads what's there. A run that keeps
-  its record and then fails a later check (the Farm's week) still gives the screens it reached. The sync names each picture by its
+  clean worktree into a fresh `.cache/design/screens` (ignored there), and every sync reads what's there. It plays each game as
+  its CI does, so the Farm runs with `CI=1`, on paper (in 3D its streets can't be walked by the run), and passes `--fight`
+  (five pictures of the first fight, where a game takes them). A game whose playthrough has a week pass of its own (`--week`;
+  the Farm plays its week inside the run) then plays it into `.cache/design/screens-week`, since a playthrough clears the
+  folder it's given; its pictures join the run's, and the run's own picture of a route and its `run.json` stay. A run that keeps
+  its record and then fails a later check (the Farm's week) still gives the screens it reached. Every picture whose name is
+  neither an atlas route nor one of a route's extras (`fight-won`) is named as the bundle drops it. The sync names each picture by its
   route and the first 16 hex of its SHA-256 in this repo's ignored `content/design/<game>/screens/`, and a push sends them to
   `design/<game>/screens/` (never deleting) before the bundle, which says by route which picture, when the run was, and what
   it did. The definitions are `docs/atlas/routes.json`'s.

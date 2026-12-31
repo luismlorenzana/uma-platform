@@ -280,12 +280,18 @@ const ATLAS = { areas: { start: 'Starting', battle: 'Battle', world: 'World' }, 
   { id: 'siege', area: 'battle', name: 'The big one', should: 'The big fight' }, { id: 'hub', area: 'world', name: 'The hub', should: 'A home you walk' }] }
 
 test('the screens: every atlas route with its definition and pillar, and each game’s pictures by route', () => {
-  const s = readScreens({ atlas: ATLAS, runs: {
+  const said = []
+  const s = readScreens({ atlas: ATLAS, say: (line) => said.push(line), runs: {
     quest: { run: { at: '2027-01-01T10:00Z', routes: [{ id: 'fight', minute: 1.1, did: true, kept: true }, { id: 'title', minute: 0, did: true }] },
       files: { fight: 'fight.0123456789abcdef.webp', 'fight-turn-10': 'fight-turn-10.0123456789abcdef.webp', 'fight-turn-2': 'fight-turn-2.0123456789abcdef.webp', 'fight-won': 'fight-won.0123456789abcdef.webp',
-        title: 'title.fedcba9876543210.webp', 'not-a-route': 'not-a-route.0123456789abcdef.webp' } },
+        title: 'title.fedcba9876543210.webp', 'not-a-route': 'not-a-route.0123456789abcdef.webp', 'hub-night': 'hub-night.0123456789abcdef.webp' } },
     farm: null,
   } })
+  // Every picture the page can't place is named as it's dropped: a name that isn't a route, and more of a route that has no picture.
+  assert.deepEqual(said, [
+    '  Uma Quest: dropped the picture "hub-night": no atlas route is called that (docs/atlas/routes.json), nor is it more of one it has',
+    '  Uma Quest: dropped the picture "not-a-route": no atlas route is called that (docs/atlas/routes.json), nor is it more of one it has',
+  ])
   assert.deepEqual(s.routes.map((r) => [r.id, r.pillar]), [['title', null], ['fight', 'fight'], ['siege', 'bigger'], ['hub', 'place']])
   assert.equal(s.routes[1].should, 'Won with its trick')
   const quest = s.games.find((g) => g.id === 'quest')
