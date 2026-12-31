@@ -23,7 +23,7 @@
 
 All three are Home Screen apps for the owner's iPhone, in landscape, tested at 844 × 390 and 667 × 375.
 
-**How their pillars line up:** [the pillars, side by side](alignment.md), M4's audit of the live builds: each game's four pillars, its
+**The four pillars, whole:** [M5's spec](pillars.md), the owner's word of 31 December. **How their pillars line up:** [the pillars, side by side](alignment.md), M4's audit of the live builds: each game's four pillars, its
 upkeep and gathering, progression and endgame in one table, with a verdict for every cell and a packet for every gap.
 
 ## What's left of the old games

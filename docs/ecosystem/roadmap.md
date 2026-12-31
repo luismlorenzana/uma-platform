@@ -415,9 +415,12 @@ the audit's packets. The spec and its packets follow here as they're written. De
   Cyberpunk's tactics stay on the grid with basic HD-2D sprites, and each attack cuts to a static splash, Advance Wars
   and Fire Emblem style. The fight-screen packets the audit filed wait for this spec: Farm #453, Quest #229 and #242,
   and Cyberpunk #400 and #401.
-- **The rest is being specced:** the economy (upkeep, loans, trade, gathering, crafting, gifts, rings, jewellery and the
-  stores that feed the big fight), the base (posting people to keep its facilities running, and each game's big fight
-  with defence and invasion), the HD-2D worlds through four seasons, and every screen captured for Uma Design.
+- **The spec is [the four pillars, whole](pillars.md):** four pillars in every game, bonds, the farm, the base and the
+  fight, with every call by its id and [every packet](pillars.md#the-packets). In short: gifts top up her bar, one
+  relationship pace, a ring that confirms the wedding and jewellery that shows in her scenes; a lender, a market that buys
+  back and a crafting bench in every game; women posted to keep the base's facilities running; the Farm's city held as a
+  tower defence, Quest's castles built, held and stormed, and Cyberpunk's ship attacked as well as attacking; and the
+  worlds through four seasons, with planets for Cyberpunk. The canon follows through the canon lane ([#521](https://github.com/luismlorenzana/uma-platform/issues/521)).
 
 ## Slice 3: the story
 
