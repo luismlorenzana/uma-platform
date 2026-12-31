@@ -9,9 +9,9 @@ from master data, lights, fog and post effects, on uma-kit's turned landscape st
 |---|---|---|
 | `@luismlorenzana/uma-stage` | Everything: the stage, the world builder, the sprite player, and the formats | three.js, React, uma-kit, uma-data (peers) |
 | `@luismlorenzana/uma-stage/formats` | Only the kit and design formats, and `farmProblems`, `standInFarmAtlas` and `SAMPLE_FARM`: pure, no three.js or DOM, **ESM and CommonJS** | Nothing |
-| `@luismlorenzana/uma-stage/look` | **The look path, opt-in:** `LookStage`, [scene designs](LOOK.md) for the town square, tavern and forest path, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. No game uses it before the roll-out; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
+| `@luismlorenzana/uma-stage/look` | **The look path, opt-in:** `LookStage`, [scene designs](LOOK.md) for the town square, tavern and forest path, camera families, device tiers, the post stack with a per-scene grade, height fog, shafts, particles, wind, static batching, the packed kit (`LookKit`), and the phone test's `FrameRecorder` and `gpuEstimate`. Every place the games walk is drawn on its `SceneStage`; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app show its hero scenes. It patches three's fog chunks for height fog when a `LookStage` is made | three.js, uma-data (types), a private pack (`pnpm look:pack`) |
 
-| `@luismlorenzana/uma-stage/place` | **A place you walk:** `PlaceView`, `PlaceStage`, the drawn kits, and figures from a sheet, a sprite set or a face ([below](#a-place-you-walk-0120)) | three.js, React (peers) |
+| `@luismlorenzana/uma-stage/place` | **A place you walk:** `PlaceView`, `PlaceStage`, the drawn kits in their biomes and seasons, the weather, and figures from a sheet, a sprite set or a face ([below](#a-place-you-walk-0120)) | three.js, React (peers) |
 
 A game's rules and its API import `formats` (uma-quest's `@quest/domain` re-exports it), so a server never installs or
 loads three.js. A farm's domain checks its designs there too: `farmProblems(design, standInFarmAtlas())` is what
@@ -26,10 +26,12 @@ A game's hub, and everywhere its battle half goes. A place is data, checked with
 
 ```tsx
 import { parsePlace } from '@luismlorenzana/uma-stage/formats'
-import { drawnKit, PlaceView, sheetFigure } from '@luismlorenzana/uma-stage/place'   // in a screen you load on demand
+import { drawnKit, PLACE_SEASONS, PlaceView, sheetFigure, weatherFor } from '@luismlorenzana/uma-stage/place'   // in a screen you load on demand
 
+const season = PLACE_SEASONS[dateOf(game, day).season]   // uma-life's day, and its weather below
 <PlaceView place={place} title="The square" part="dusk" walker="you" people={[{ id, name }]}
-  kits={(name) => drawnKit(name)} figures={async (id) => sheetFigure(await picture(id), sheet)}
+  kits={(name, world) => drawnKit('kingdom', world)} figures={async (id) => sheetFigure(await picture(id), sheet)}
+  season={season} weather={weatherFor(weatherOn(sky, day), season)}
   doorName={(door) => nameOf(door.to.place)} onDoor={(door) => go(door.to)} onTalk={(id) => talk(id)} />
 ```
 
@@ -45,6 +47,7 @@ everybody's here. `placesProblems(all)` finds a door that leads nowhere or doesn
 | Field | What |
 |---|---|
 | `kit` | The one kit it's built from. Nothing else is loaded for it, and it's freed when a place needs another |
+| `biome` | The biome it stands in. `kits` is asked for the kit in it, `(kit, { biome, season })`, and `drawnKit(theme, { biome })` draws it ([biomes](#biomes-seasons-and-weather-120)) |
 | `cells`, `ground` | A row a string, a character a metre: a letter for each floor, `#` a wall, `_` nothing, and `N` `E` `S` `W` stairs climbing that way. A floor with `blocks` stops you, as water does |
 | `heights` | A digit a tile, half a metre each, up to 6 |
 | `around` | The floor that carries on past the edge. Without it the place is indoors, and a wall that would hide somebody is cut low |
@@ -65,16 +68,53 @@ every time. `stage.left` is who there was no room for.
 | **Talking** | A mark over everybody with something to say. You walk up beside her, look at each other, and `onTalk` is yours. `quiet: true` takes the mark off, and `mark: '!'` changes it. A mark is there whole or not at all: it waits while something of yours covers it or somebody nearer has the room |
 | **The camera** | One view for every place (`PLACE_VIEW`), following you, stopped at the edges. No zoom to set |
 | **Being seen** | What's between you and the camera opens in an arch over your feet, so a house never hides you |
-| **Light** | `morning`, `day`, `dusk`, `night`, `indoor`, `indoor-night`, or your own in `lights`. Windows and lamps come on by themselves, and it turns slowly when `part` changes |
+| **Light** | `morning`, `day`, `dusk`, `night`, `indoor`, `indoor-night`, or your own in `lights`. Windows and lamps come on by themselves, and it turns slowly when `part` changes. Outdoors, every one is seen through the `season`'s light and the kit's own sky |
+| **Seasons** | `season` paints the kit in it and turns the light. A new season repaints the place around you: the light turns, and the snow is on the roofs |
+| **Weather** | `weather`: `rain`, `snow`, `leaves`, `petals` or `clear`, falling about you outdoors. `weatherFor(lifeWeather, season)` turns Life's `weatherOn` into one. The saver tier and `still` leave it out |
 | **Without WebGL** | Everybody and every door is a button in a list. On the canvas they're the same buttons, laid over it, so a keyboard, a screen reader and a phone playthrough can all play it |
 
 ### What it's built from
 
-`drawnKit('city' | 'kingdom' | 'ship')` is drawn in code: 7 floors, 26 pieces and buildings to any size, in one look for each
-game. All three have the same names, and `kit.names` lists them. `packKit(id, lookKit, drawnKit(…))` puts a look pack over one: its
-pieces by their own names, and the drawn ones for everything it lacks. A game's own pieces go the same way: `{ ...kit, piece }`.
+`drawnKit('city' | 'kingdom' | 'ship' | 'planet', { biome, season, paint })` is drawn in code: 7 floors, 26 pieces and buildings to
+any size, in a look for each game and Cyberpunk's worlds. All four have the same names, and `kit.names` lists them. `packKit(id,
+lookKit, drawnKit(…))` puts a look pack over one: its pieces by their own names, and the drawn ones for everything it lacks. A
+game's own pieces go the same way: `{ ...kit, piece }`.
 
 People: `sheetFigure` for `sprite` art, drawn or stand-in, `setFigure` for a sprite set, and `cardFigure` for somebody with only a face.
+
+### Biomes, seasons and weather (1.2.0)
+
+Every colour is a table, painted onto the kit's small textures as the place loads: three games, five biomes each and four seasons
+cost no download. With no biome and no season a kit is exactly as it was.
+
+| Look | Biomes (`KIT_BIOMES`) | What they are |
+|---|---|---|
+| `city` (the Farm) | `market`, `hill`, `river`, `works`, `shore` | The Farm's five quarters, each with its own grass, trees and paths, and the Farm's quarter paints over its fronts and roofs |
+| `kingdom` (Quest) | `meadow`, `coast`, `steppe`, `highland`, `forest` | Matched to Quest's five battle palettes: red, blue, gold, slate and olive roofs, and their walls and grass |
+| `planet` (Cyberpunk's worlds) | `frost`, `tide`, `ember`, `dune`, `bloom` | One for each system, matched to its colour (cyan, violet, orange, gold, magenta): alien ground, plants and sky, its own seasons, and a burning world's winter is ash |
+| `ship` | none | The deck stays as it is, and a season leaves it so |
+
+**The planet** answers to the same names as the rest: its trees are stalks with caps and pods that glow at night, its pines are crystal,
+its sea is violet, and its buildings are a colony's ceramic panels under domes. Its kit has a sky (`kit.tint`), which the stage lays
+over every outdoor light.
+
+**Seasons** (`PLACE_SEASONS`, in Life's order, so `PLACE_SEASONS[dateOf(game, day).season]`): spring's young green, summer as the biome
+is, autumn's straw grass and red and gold trees, and winter's snow on the grass, the roofs and the tops of the trees, ice on the water,
+and no grass growing through it. `SEASON_LIGHTS` is each season's light, mixed into every part of the day outdoors: `lightFor(place,
+part, lights, { season, tint })`, which the stage does for you. A night stays a night.
+
+**Paint** (`paint: { front, roof }`) tints a kit's fronts and roofs, as the Farm painted its quarters; a city biome brings its quarter's.
+Snow takes the paint off a roof.
+
+**Weather**, from Life's: rain and snow fall as they are; a fair or windy spring day has petals on the air and an autumn one leaves;
+summer's wind takes leaves and winter's carries snow; heat is clear. What falls is the world's own colour (`kit.falls`).
+
+| Export | What |
+|---|---|
+| `kitPalette(theme, { biome, season, paint })` | Every colour a kit comes to, pure, for a game's own 2D view or its tests |
+| `KIT_BIOMES`, `kitBiome` | The biomes' middle colours, from which the rest are shaded |
+| `SEASON_LIGHTS`, `tintLight`, `LightTint` | The seasons' light, and a light seen through a tint |
+| `weatherFor`, `WEATHER`, `WeatherLayer` | Life's weather to what falls, how each falls, and the layer the stage draws it with |
 
 ### What it costs
 
@@ -84,7 +124,8 @@ says what a place costs now and what's over. The sample, with three doors and fi
 and a figure's frames are kept no bigger than they're seen. When a phone can't hold 30, the stage drops a tier by itself and stays there.
 
 **Look at it:** `pnpm --filter @luismlorenzana/uma-stand-in-art build`, then `pnpm --filter @luismlorenzana/uma-stage place`, and
-http://127.0.0.1:4412/?kit=city&part=day. `kit` is `kingdom` or `ship` too, and `&turned=1` holds the phone upright.
+http://127.0.0.1:4412/?kit=city&part=day. `kit` is `kingdom`, `ship` or `planet` too; `&biome=shore`, `&season=winter` and
+`&weather=snow` dress it, and `&turned=1` holds the phone upright.
 
 ## The parts
 

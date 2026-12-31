@@ -1,5 +1,6 @@
 // The stage for a place you walk: it builds the place from its data, puts everybody on their spots, takes you where you tap,
-// around whatever's in the way, keeps the camera on you, and lights it for the part of the day. One zoom, the same everywhere.
+// around whatever's in the way, keeps the camera on you, and lights it for the part of the day and the season, with the weather
+// falling about you. One zoom, the same everywhere.
 import { Group, PointLight, Raycaster, Vector2, Vector3 } from 'three'
 import { doorTiles, LEVEL, placeGrid, seatPeople, type Faces, type Grid, type PlaceDesign, type PlaceDoor, type PlaceSpot, type Side, type Tile } from '../formats/index.js'
 import { RIM, WIND } from '../look/atmos.js'
@@ -11,8 +12,10 @@ import { buildPlace, type BuiltPlace } from './build.js'
 import { cardFigure, type PlaceFigure } from './figure.js'
 import type { PlaceKit } from './kit.js'
 import { lightFor, mixLight, type PlaceLight } from './light.js'
+import type { KitWorld, Season } from './palette.js'
 import { SEE_AT } from './seeThrough.js'
 import { facing, groundAt, middle, nearestTo, tileAt, Walk, wayBeside, wayTo, type Point } from './walk.js'
+import { WeatherLayer, type PlaceWeather } from './weather.js'
 
 /** The one view of every place: the HD-2D tilt, from far enough that you're a sixth of the screen's height. */
 export const PLACE_VIEW = { elevation: 31, azimuth: 0, distance: 24, fov: 26 } as const
@@ -27,18 +30,23 @@ export interface PlacePerson {
 }
 export interface PlaceStageOptions {
   canvas: HTMLCanvasElement
-  /** A kit by the name a place asks for. It's asked for once, and freed when a place needs another. */
-  kits: (name: string) => PlaceKit | Promise<PlaceKit>
+  /** A kit by the name a place asks for, in the place's biome and the season. It's asked for once, and freed when a place needs another
+   * or the season changes it. */
+  kits: (name: string, world: KitWorld) => PlaceKit | Promise<PlaceKit>
   /** Somebody's figure, by id. Asked for only when she's here. If it fails, she's a plain card. */
   figures: (id: string) => Promise<PlaceFigure>
-  /** Your own lights, by name. */
+  /** Your own lights, by name. Outdoors, they're seen through the season and the kit's sky too. */
   lights?: Readonly<Record<string, PlaceLight>>
+  /** The season outdoors: the kit's colours and the light. None when it's left out: the light is as it is. */
+  season?: Season
+  /** What's falling outdoors (`weatherFor` turns Life's weather into one). Clear when it's left out. */
+  weather?: PlaceWeather
   /** Where to start. It drops by itself when the phone can't keep up. `medium` when it's left out. */
   tier?: TierName
   onTier?: (tier: TierName) => void
   /** 30 frames a second, and the plainest look. */
   saver?: boolean
-  /** Nothing moves by itself: no sway, no wind, and no slow change of light. */
+  /** Nothing moves by itself: no sway, no wind, no weather, and no slow change of light. */
   still?: boolean
   onDoor?: (door: PlaceDoor) => void
   onTalk?: (id: string) => void
@@ -67,7 +75,10 @@ export class PlaceStage {
   readonly core: SceneStage
   private design: PlaceDesign | null = null
   private built: BuiltPlace | null = null
-  private kit: { name: string; kit: PlaceKit } | null = null
+  private kit: { key: string; kit: PlaceKit } | null = null
+  private season: Season | undefined
+  private readonly falling = new WeatherLayer()
+  private clock = 0
   private grid!: Grid
   private you: Body | null = null
   private readonly people = new Map<string, Body>()
@@ -92,14 +103,18 @@ export class PlaceStage {
     this.keeper = new TierKeeper(options.saver ? 'saver' : options.tier ?? 'medium')
     this.pacer = new FramePacer(options.saver ? SAVER_FPS : null)
     Object.assign(this.core.life, { sway: !options.still, shafts: false })
+    this.season = options.season
+    this.falling.set(options.weather ?? 'clear')
     // Shadows are drawn when something moves, not every frame.
     this.core.renderer.shadowMap.autoUpdate = false
-    this.core.scene.add(this.crowd, ...this.lamps)
+    this.core.scene.add(this.crowd, this.falling.root, ...this.lamps)
     this.core.useTier(this.keeper.tier)
   }
 
   get tier(): TierName { return this.keeper.tier }
   get walking(): boolean { return !!this.going }
+  /** What's falling, and whether it can be seen falling here: not indoors, and not when nothing may move by itself. */
+  get weather(): { kind: PlaceWeather; falls: boolean } { return { kind: this.falling.kind, falls: this.falling.falls } }
   /** Where you are, to keep in a save. */
   get where(): (Point & { faces: Faces }) | null { return this.you && { ...this.you.at, faces: this.you.faces } }
   /** Who's here, and who there was no spot for. */
@@ -109,7 +124,8 @@ export class PlaceStage {
   async enter(to: Entering): Promise<boolean> {
     const mine = ++this.request, stale = () => this.gone || mine !== this.request
     this.halt()
-    const { design } = to, kit = this.kit?.name === design.kit ? this.kit.kit : await this.options.kits(design.kit)
+    const { design } = to, world: KitWorld = { ...(design.biome && { biome: design.biome }), ...(this.season && { season: this.season }) }, key = kitKey(design, this.season)
+    const kit = this.kit?.key === key ? this.kit.kit : await this.options.kits(design.kit, world)
     const { seated, left } = seatPeople(design, to.part, to.people.filter((p) => p.id !== to.walker)), was = new Map([...this.people, ...(this.you ? [[this.you.id, this.you] as const] : [])])
     const wanted = [to.walker, ...seated.keys()], figures = await Promise.all(wanted.map(async (id) => was.get(id)?.figure ?? await this.figure(id)))
     if (stale()) {
@@ -120,7 +136,7 @@ export class PlaceStage {
     }
     const old = this.built, oldKit = this.kit
     this.built = buildPlace(design, kit)
-    this.kit = { name: design.kit, kit }
+    this.kit = { key, kit }
     this.design = design; this.part = to.part; this.left = left
     for (const [id, body] of was) if (!wanted.includes(id)) body.figure.dispose()
     this.people.clear(); this.crowd.clear()
@@ -131,9 +147,10 @@ export class PlaceStage {
     this.you = { id: to.walker, figure: figures[0]!, at: { x: start.x, z: start.z }, faces: start.faces ?? 'front', rests: start.faces ?? 'front' }
     this.crowd.add(this.you.figure.root)
     this.turn = null
-    this.light = lightFor(design, to.part, this.options.lights)
+    this.light = this.lightOf(to.part)
+    this.dress()
     const { elevation, azimuth, distance, fov } = PLACE_VIEW, camera: CameraPreset = { label: 'Place', target: [0, 0, 0], elevation, azimuth, distance, fov }
-    this.core.mount({ id: design.id, title: design.id, root: this.built.root, figures: [], light: this.light, cameras: { front: camera, tactics: camera, high: camera }, layers: {},
+    this.core.mount({ id: design.id, title: design.id, root: this.built.root, figures: [], light: this.light, cameras: { front: camera, tactics: camera, high: camera }, layers: { petals: this.falling.root },
       update: (t) => { if (!this.options.still) WIND.value = t }, dispose: () => {} }, { camera: 'front', tier: this.keeper.tier, life: { sway: !this.options.still, shafts: false } })
     old?.dispose()
     if (oldKit && oldKit.kit !== kit) oldKit.kit.dispose()
@@ -148,9 +165,33 @@ export class PlaceStage {
   async setPart(part: string, people?: readonly PlacePerson[], ms = 1400): Promise<void> {
     if (!this.design || !this.you) return
     this.part = part
-    const to = lightFor(this.design, part, this.options.lights)
-    if (this.light && to !== this.light) this.turn = this.options.still || !ms ? { from: to, to, ms: 1, at: 1 } : { from: this.light, to, ms, at: 0 }
+    this.turnTo(this.lightOf(part), ms)
     if (people) await this.setPeople(people)
+  }
+  /** Another season: the light turns to it, and if the kit is another in it (snow on the roofs), the place is built again around you. */
+  async setSeason(season: Season | undefined, ms = 1400): Promise<void> {
+    if (season === this.season) return
+    this.season = season
+    const { design, you } = this
+    if (!design || !you) return
+    if (kitKey(design, season) === this.kit?.key) { this.turnTo(this.lightOf(this.part), ms); return }
+    await this.enter({ design, part: this.part, walker: you.id, people: [...this.people.values()].map((b) => ({ id: b.id, ...(b.spot && { spot: b.spot.id }) })), at: { ...you.at, faces: you.faces } })
+  }
+  /** What's falling now. */
+  setWeather(weather: PlaceWeather): void { this.falling.set(weather, this.fallsIn(weather)); this.dress() }
+  /** The light for a part of the day here: the place's, through the kit's sky and the season, when the seasons reach it. */
+  private lightOf(part: string): PlaceLight {
+    const kit = this.kit?.kit
+    return lightFor(this.design!, part, this.options.lights, { ...(kit?.tint && { tint: kit.tint }), ...(this.season && kit?.seasons !== false && { season: this.season }) })
+  }
+  private turnTo(to: PlaceLight, ms: number): void {
+    if (this.light && to !== this.light) this.turn = this.options.still || !ms ? { from: to, to, ms: 1, at: 1 } : { from: this.light, to, ms, at: 0 }
+  }
+  /** The weather in the world's own colours, outdoors only. */
+  private fallsIn(weather: PlaceWeather): readonly string[] | undefined { const f = this.kit?.kit.falls; return weather === 'snow' ? f?.snow : weather === 'leaves' ? f?.leaves : weather === 'petals' ? f?.petals : undefined }
+  private dress(): void {
+    this.falling.set(this.falling.kind, this.fallsIn(this.falling.kind))
+    this.falling.shown = !!this.design?.around && !this.options.still
   }
   /** Who's here now. Whoever stays keeps her spot when it's still one. */
   async setPeople(people: readonly PlacePerson[]): Promise<void> {
@@ -276,6 +317,7 @@ export class PlaceStage {
   /** One frame. `start` calls it; a test or a capture can too. */
   frame(ms: number): void {
     const s = Math.min(0.05, ms / 1000), { you, going, turn } = this
+    this.clock += s
     if (going && you) {
       going.walk.step(s)
       you.at = going.walk.at; you.faces = going.walk.faces
@@ -295,6 +337,7 @@ export class PlaceStage {
     }
     this.dim()
     this.follow(this.options.still ? 1 : 1 - Math.exp(-s * 5))
+    this.falling.step(this.clock, s, this.core.target)
     this.core.resize()
     this.core.frame(s)
     this.core.renderer.shadowMap.needsUpdate = this.shadows-- > 0
@@ -367,8 +410,11 @@ export class PlaceStage {
     this.people.clear()
     SEE_AT.value.set(0, 0, 0, 0)
     this.core.dispose()
+    this.falling.dispose()
     this.built?.dispose()
     this.kit?.kit.dispose()
   }
 }
 const tuple = (t: Tile): [number, number] => [t.x, t.z]
+/** A kit is asked for again for another kit, another biome, or another season. */
+const kitKey = (design: PlaceDesign, season: Season | undefined): string => [design.kit, design.biome ?? '', season ?? ''].join('/')

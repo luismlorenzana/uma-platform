@@ -2,10 +2,11 @@
 // The place on a page. There's no WebGL here, which is the phone that can't draw it: everything's still in reach, as buttons.
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import type { Mesh } from 'three'
+import type { Mesh, MeshStandardMaterial, Object3D } from 'three'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { buildPlace } from './build.js'
 import { DRAWN_PIECES, drawnKit, KIT_THEMES, packKit, type KitTheme } from './kit.js'
+import { KIT_BIOMES, PLACE_SEASONS } from './palette.js'
 import { PlaceView, type PlaceViewProps } from './PlaceView.js'
 import { SAMPLE_PEOPLE, samplePlaces } from './sample.js'
 
@@ -58,10 +59,43 @@ describe('the drawn kits', () => {
       kit.dispose()
     }
   })
+  it('are drawn in every biome and season of every look, each with every piece, a building, and what grows and falls in it', () => {
+    paint()
+    for (const theme of THEMES) for (const biome of [undefined, ...Object.keys(KIT_BIOMES[theme])]) for (const season of [undefined, ...PLACE_SEASONS]) {
+      const kit = drawnKit(theme, { ...(biome && { biome }), ...(season && { season }) }), at = `${theme}/${biome}/${season}`
+      for (const name of DRAWN_PIECES) expect(kit.piece(name).children.length, `${at} ${name}`).toBeGreaterThan(0)
+      expect(kit.building({ id: 'house', w: 6, d: 4, storeys: 2, door: 1 }).children.length, at).toBeGreaterThan(1)
+      expect(kit.names.floors, at).toEqual(Object.keys(KIT_THEMES[theme].floors))
+      expect(kit.seasons, at).toBe(theme !== 'ship')
+      // The plain green unless a biome or a season says otherwise, and none under snow.
+      expect(kit.tufts, at).toEqual(theme === 'ship' || (!biome && !season) ? undefined : season === 'winter' ? null : expect.any(Array))
+      kit.dispose()
+    }
+  })
+  it('paint a quarter’s fronts and roofs as the Farm does, and none by themselves', () => {
+    paint()
+    const colourOf = (o: Object3D, name: string) => { let found = ''; o.traverse((x) => { const m = (x as Mesh).material as MeshStandardMaterial | undefined; if (m?.name === name) found = `#${m.color.getHexString()}` }); return found }
+    const house = (kit: ReturnType<typeof drawnKit>) => kit.building({ id: 'house', w: 4, d: 4, storeys: 1 })
+    expect([colourOf(house(drawnKit('city', { biome: 'market' })), 'front'), colourOf(house(drawnKit('city', { biome: 'market' })), 'roof')]).toEqual(['#fff0dc', '#e09a78'])
+    expect([colourOf(house(drawnKit('city')), 'front'), colourOf(house(drawnKit('city')), 'roof')]).toEqual(['#ffffff', '#ffffff'])
+    expect(colourOf(house(drawnKit('city', { biome: 'market', season: 'winter' })), 'roof')).toBe('#ffffff')
+    expect(colourOf(house(drawnKit('kingdom', { paint: { front: '#ccbbaa' } })), 'front')).toBe('#ccbbaa')
+  })
+  it('give a planet its sky, and the others none', () => {
+    paint()
+    expect(drawnKit('planet', { biome: 'ember' }).tint).toBe(KIT_BIOMES.planet.ember.sky)
+    expect([drawnKit('city').tint, drawnKit('kingdom', { biome: 'coast' }).tint]).toEqual([undefined, undefined])
+  })
+  it('grow no grass through the snow', () => {
+    paint()
+    const corner = samplePlaces('city')[0]!, summer = buildPlace(corner, drawnKit('city', { biome: 'hill', season: 'summer' })), winter = buildPlace(corner, drawnKit('city', { biome: 'hill', season: 'winter' }))
+    expect([summer.extras.length, winter.extras.length]).toEqual([1, 0])
+    summer.dispose(); winter.dispose()
+  })
   it('build a place out of a few dozen meshes, however much is in it', () => {
     paint()
-    for (const place of samplePlaces('city')) {
-      const kit = drawnKit('city'), built = buildPlace(place, kit)
+    for (const [theme, place] of [...samplePlaces('city').map((p) => ['city', p] as const), ...samplePlaces('planet').map((p) => ['planet', p] as const)]) {
+      const kit = drawnKit(theme, theme === 'planet' ? { biome: 'bloom', season: 'winter' } : {}), built = buildPlace(place, kit)
       expect(built.meshes, place.id).toBeLessThanOrEqual(30)
       expect(built.lamps).toHaveLength(place.props.filter((p) => ['lamp', 'lantern', 'screen'].includes(p.piece)).length)
       // Everything stands inside the place or just past it, and nothing's lost to a bad number.
