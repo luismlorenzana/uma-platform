@@ -428,6 +428,15 @@ Every chapter after the opening, on its requirements, through the four acts to t
 ending: [Farm #282](https://github.com/luismlorenzana/uma-farm/issues/282), [Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88) and [Cyberpunk #227](https://github.com/luismlorenzana/uma-cyberpunk/issues/227). Chapters are data the pack fills, from the book where it has them and from the golden
 campaign where it doesn't. The story lane's part is the record's two scenes ([#349](https://github.com/luismlorenzana/uma-platform/issues/349)).
 
+**The one story plan, 31 December.** The owner locked one chapter list, one set of keys and the same counts for all three
+games in the canon's `pages/plan.md`, which gives the order of its seven steps. Step 2 is the games' side, all in this
+milestone:
+- **First, the shared code:** [#532](https://github.com/luismlorenzana/uma-platform/issues/532) brings the chapters, keys and counts to the plan, and [#533](https://github.com/luismlorenzana/uma-platform/issues/533)
+  settles Life's four joins: her proposal and then her wedding, date 1 on any day, the pending ending's hint, and the save facts.
+- **Then each game plays the plan's chapters:** [Farm #282](https://github.com/luismlorenzana/uma-farm/issues/282) is built to the plan directly. [Quest #257](https://github.com/luismlorenzana/uma-quest/issues/257) and
+  [Cyberpunk #432](https://github.com/luismlorenzana/uma-cyberpunk/issues/432) bring the chapters Quest and Cyberpunk already play to it.
+- **The golden stories** are re-keyed by the story lane at step 3, before the games' playthroughs can pass on them.
+
 ## The books, party by party
 
 - **First, the pack reads each book.** Each book has its own format, and since 29 December the pack reads all three:
