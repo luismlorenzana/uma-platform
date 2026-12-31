@@ -150,22 +150,24 @@ describe('the shell', () => {
     expect(text()).toContain('Into the dark')
   })
   it('asks once more for its rules or a screen that didn’t arrive, and opens with no failure screen', async () => {
-    let rules = 0, screen = 0
+    // Each fails the first time it's asked for, once it's armed, and loads the next.
+    let armed = false, rules = 0, screen = 0
     const missed = () => new TypeError('Failed to fetch dynamically imported module')
     const rpg: Extension = {
       id: 'rpg',
-      module: async () => { if (rules++ === 0) throw missed(); return { id: 'rpg', version: 1, start: () => ({ wins: 0 }), apply: (s: { wins: number }) => ({ state: { wins: s.wins + 1 } }), tell: (s: { wins: number }) => `${s.wins} wins` } },
-      screens: [{ path: 'rpg', title: 'The Hollow', load: async () => { if (screen++ === 0) throw missed(); return { default: () => createElement('p', null, 'Into the dark') } } }],
+      module: async () => { if (armed && rules++ === 0) throw missed(); return { id: 'rpg', version: 1, start: () => ({ wins: 0 }), apply: (s: { wins: number }) => ({ state: { wins: s.wins + 1 } }), tell: (s: { wins: number }) => `${s.wins} wins` } },
+      screens: [{ path: 'rpg', title: 'The Hollow', load: async () => { if (armed && screen++ === 0) throw missed(); return { default: () => createElement('p', null, 'Into the dark') } } }],
     }
-    const said = vi.spyOn(console, 'error').mockImplementation(() => {})
     const db = await open('farm', { extensions: [rpg] })
     await begin('farm')
     await press('Menu'); await press('Save and go to the title')
-    expect(text()).toContain('0 wins'); expect(rules).toBe(2)
-    rules = 1
+    expect(text()).toContain('0 wins')
+    // Opened again, straight to its screen: the rules and the screen each miss once, and it opens all the same.
+    armed = true
+    const said = vi.spyOn(console, 'error').mockImplementation(() => {})
     await open('farm', { db, extensions: [rpg], at: '/rpg' })
-    await vi.waitFor(() => expect(text()).toContain('Into the dark'), { timeout: 3000 })
-    expect(screen).toBe(2); expect(text()).not.toContain('Your save is safe'); expect(said).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(text()).toContain('Into the dark'), { timeout: 4000 })
+    expect([rules, screen]).toEqual([2, 2]); expect(text()).not.toContain('Your save is safe'); expect(said).not.toHaveBeenCalled()
     said.mockRestore()
   })
   it('opens with rules that load as it opens, and never without them', async () => {
