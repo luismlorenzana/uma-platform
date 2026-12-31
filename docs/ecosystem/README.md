@@ -69,6 +69,7 @@
 | [The roadmap](roadmap.md) | The new release's slices and the books party by party, the launch bar, the rules every session shares, and every packet |
 | [The place you run](place.md) | Upkeep and gathering for all three games: what other games do, what goes wrong, the rules, and each game's loop |
 | [The pillars, side by side](alignment.md) | M4's audit: the four pillars, upkeep, gathering, progression and the endgame across the three games, each cell's verdict, and a packet for every gap |
+| [The four pillars, whole](pillars.md) | M5's spec, the owner's word of 31 December: bonds, the farm, the base and the fight in every game, every call with its id, and every packet |
 | [Dispatch](dispatch.md) | Setting up a machine, taking a packet, and working side by side with other sessions |
 | [Contracts](contracts.md) | The technical shapes all three games share: packs, scenes, art, saves, bonds and battles |
 | [Story authoring](story-authoring.md) | The story repo, the books, packets, gates, slices, receipts and importers |

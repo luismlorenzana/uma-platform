@@ -19,6 +19,7 @@ export const PAGES = [
   ['story-authoring', 'story-authoring', 'Story authoring'], ['art-authoring', 'art-authoring', 'Art authoring'],
   ['delivery', 'delivery', 'Releases'], ['sessions', 'sessions', 'Sessions'], ['paths', 'paths', 'Paths'], ['place', 'place', 'The place you run'],
   ['alignment', 'alignment', 'Side by side'],
+  ['pillars', 'pillars', 'The four pillars'],
 ]
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|')
