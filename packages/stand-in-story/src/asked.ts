@@ -58,6 +58,8 @@ export const MOMENTS = ['stopped', 'many', 'back', 'beaten', 'stand', 'stepped-i
 
 /** The canon's sixteen kinds of lost thing (`games/farm/battle.md`), by the Farm's rules ids: uma-farm's `KIND_IDS`, in order. */
 export const KINDS = ['blocker', 'relay', 'tempo', 'flanker', 'sapper', 'drainer', 'mender', 'slower', 'swinger', 'pair', 'marker', 'breaker', 'sweeper', 'dimmer', 'stalker', 'leech'] as const
+/** The Farm's twelve keepsakes, by its rules ids: uma-farm's `KEEPSAKES` (`packages/rules/battle/elements.ts`), in order. */
+export const KEEPSAKES = ['quick', 'gift', 'footing', 'clings', 'kindled', 'breather', 'tinted', 'lamplight', 'patience', 'farewell', 'borrow', 'whisper'] as const
 /** A Quest Heroine's Manner, uma-quest's `MANNERS`: on the road one of the five says her bark, and whose Manner it is picks which. */
 export const MANNERS = ['bold', 'sweet', 'sly', 'proud', 'earnest', 'deadpan'] as const
 /** The kinds of Law a castle's crowning offers, uma-quest's `LawKind` (its docs/realm.md, "A castle's Law"). A `law/<n>` names one with `@does`. */
@@ -75,6 +77,8 @@ const AROUND: Readonly<Record<Game, WorldBeat[]>> = {
     ...KINDS.flatMap((kind): WorldBeat[] => [{ id: `thing/${kind}/name`, does: 'What this kind of lost thing is called, when you hold a finger on one', words: [1, 4] },
       ...world([[`thing/${kind}/ask`, 3, 'What one of this kind says when you talk to it, in its own mood']], [4, 24]),
       ...world([['kind', 1, 'Your kind answer'], ['cheeky', 1, 'Your cheeky one'], ['practical', 1, 'Your practical one'], ['well', 2, 'How it takes the right answer'], ['badly', 2, 'How it takes the wrong one']].map(([a, n, d]) => [`thing/${kind}/${a}`, n, d] as Row), [2, 14])]),
+    // Each keepsake's name (uma-platform#531), told in one line like a kind's. Until it's written, the Farm shows its own word beside what it does.
+    ...KEEPSAKES.map((keepsake): WorldBeat => ({ id: `keepsake/${keepsake}/name`, does: 'What this keepsake is called, beside what it does', words: [1, 4] })),
     ...world([['street', 10, 'What the Mayor hears by day about the street you’ll walk by night'], ['hint', 4, 'What she noticed, after a loss']], [6, 30]),
     ...world(WENT_WRONG.map((what) => [`hint/${what}`, 2, `After a loss, by somebody who saw it: ${what}. *A word* it leans on is the one that matters`] as Row), [3, 14]),
   ],
