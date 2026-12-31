@@ -2,7 +2,9 @@
 
 > **Status: 31 December 2026.** **M4, the pillars, is live:** each game's four pillars, deep, built and its own, went live at
 > M4's stop on 31 December, tagged `live-2026-12-31-10` in the Farm and `live-2026-12-31-9` in Quest and Cyberpunk, for the
-> owner to play ([its closeout](#done-m4-the-pillars)). **M5, the story, is next,** when the owner says it starts. M3, the
+> owner to play ([its closeout](#done-m4-the-pillars)). **M5, the story, is next,** when the owner says it starts, and it
+> opens with [the audit's packets](#m5-first-the-audits-packets): what an independent trace of every spec rule, and a
+> side-by-side of the pillars, found after M4's stop. M3, the
 > battle half, closed on 30 December ([its closeout](#done-m3-the-battle-half)). M2, the bond half, closed on 29 December
 > ([its closeout](#done-m2-the-bond-half)). The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
@@ -32,8 +34,8 @@
   a time, and her golden stand-in wherever it isn't. One packet per party checks the party whole once its book is
   ([the books, party by party](#the-books-party-by-party)).
 - **A milestone is a slice.** Each one ends live on the games' production sites, where the owner plays it, and the next
-  starts on the owner's word ([milestones](#milestones-where-every-session-stops)). M1, M2 and M3 are closed, M3 live
-  since 30 December. **M4, the pillars, is current.**
+  starts on the owner's word ([milestones](#milestones-where-every-session-stops)). M1 to M4 are closed, M4 live
+  since 31 December. **M5, the story, is next,** and opens with [the audit's packets](#m5-first-the-audits-packets).
 - **Every open code issue sits in one GitHub milestone,** M4, M5 or M6, in its own repo. Unplanned work goes in the
   current one, labelled `unplanned`: a fix found playing a live stop, an improvement, or a follow-up. Nothing floats
   between milestones ([where unplanned work goes](#where-unplanned-work-goes)).
@@ -86,7 +88,8 @@ site and stops every game session. The owner plays the live games and says when 
 [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/1?closed=1). **M4, the pillars, stopped, went live and closed on 31 December**
 ([closeout](#done-m4-the-pillars)), in the `M4 · The pillars` milestone of each repo: [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/4?closed=1),
 [Farm](https://github.com/luismlorenzana/uma-farm/milestone/4?closed=1), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/4?closed=1) and
-[Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/4?closed=1). **M5, the story, is next,** when the owner says it starts.
+[Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/4?closed=1). **M5, the story, is next,** when the owner says it starts,
+starting with [the audit's packets](#m5-first-the-audits-packets).
 M2 stopped and went live on 27 and 28 December and closed on 29 December ([closeout](#done-m2-the-bond-half)). M1 stopped
 and went live on 26 December.
 
@@ -96,7 +99,7 @@ and went live on 26 December.
 | **M2 · The bond half** | Closed, 29 December ([closeout](#done-m2-the-bond-half)) | A new game to her wedding and after, in all three games at once |
 | **M3 · The battle half** | Closed, 30 December ([closeout](#done-m3-the-battle-half)) | After the party chat, each game's whole battle half: the Farm's regions and its city ops, a road and siege for each of Quest's kingdoms, Cyberpunk's Operations, boards and ship, with their foes, bosses and growing ([the battle half, whole](#the-battle-half-whole)) |
 | **M4 · The pillars** | Closed, 31 December ([closeout](#done-m4-the-pillars)) | Each game's four pillars as its own: the fight and the bigger mode with stakes, bonds on the game's own pace, and a place with upkeep and the gathering that feeds it |
-| **M5 · The story** | [Slice 3](#slice-3-the-story): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/2), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/2), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/2), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/2) | Each game from its first chapter to its ending and the true ending, on the golden campaign wherever the books have none |
+| **M5 · The story** | [The audit's packets](#m5-first-the-audits-packets), then [slice 3](#slice-3-the-story): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/2), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/2), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/2), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/2) | Each game from its first chapter to its ending and the true ending, on the golden campaign wherever the books have none |
 | **M6 · Launch** | [The books, party by party](#the-books-party-by-party), then [launch](#launch): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/3), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/3), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/3), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/3) | Parties 1 and 2 from the books, the first release's pictures, and each game launched |
 
 ### Where unplanned work goes
@@ -337,6 +340,64 @@ makes each one deep, so it plays as that game's own and never as the other two's
 **Done when:** every game's four pillars are in its docs as mechanics with numbers, built and reachable in play, and its
 review finds no pillar that plays like another game's. M4 goes live at its stop, like every milestone.
 
+## M5, first: the audit's packets
+
+On the owner's word of 31 December, after M4's stop, four fresh sessions with no stake in the work audited the live builds:
+the Farm at `64f6393`, Quest at `834c4ec` and Cyberpunk at `2ba2296`. Three traced every rule on every spec page of one
+game to the code and the test that holds it. The fourth set the four pillars side by side across the games
+([the alignment](alignment.md), [#510](https://github.com/luismlorenzana/uma-platform/pull/510)). They built nothing. Every
+gap they found is a packet labelled `audit:m4` in M5, and those packets come first in M5, before slice 3. Each trace
+issue lists every rule with its status and its code: [#449](https://github.com/luismlorenzana/uma-farm/issues/449) for the Farm, [#214](https://github.com/luismlorenzana/uma-quest/issues/214) for Quest and [#387](https://github.com/luismlorenzana/uma-cyberpunk/issues/387) for Cyberpunk.
+
+### What the audit found
+
+| | Rules | Built | Untested | Partial | Missing | Contradicted | Stand-in | Later | Packets |
+|---|---|---|---|---|---|---|---|---|---|
+| **Farm** | 1,811 | 1,055 | 524 | 96 | 3 | 47 | 40 | 46 | 25 |
+| **Quest** | 1,432 | 949 | 333 | 48 | 19 | 56 | 19 | 8 | 31 |
+| **Cyberpunk** | 1,471 | 895 | 368 | 115 | 18 | 68 | 7 | 0 | 34 |
+
+- **Built** means the code, and a test that would fail if it broke. **Untested** is most of the rest: built, but held by no
+  test, or only by a test that reads the code's own constant, so it can drift from the spec while every check stays green.
+  **Contradicted** means the code and the page disagree; each packet says which one changes, and why. **Stand-in** waits
+  only on story words and plays the golden stand-in. **Later** is the spec's own M5 or M6, mostly the sound parked until
+  after launch ([#253](https://github.com/luismlorenzana/uma-platform/issues/253)).
+- **The alignment** read 114 cells: 82 aligned, 18 different by design (each citing the doc that says so) and 14 gaps, in 8
+  packets: one in uma-platform and the rest counted in the games' packets above.
+- **The worst of it,** each checked in the code by the session that found it; ✓ marks the ones the coordinating session
+  checked again:
+  - **Farm:** freeing a mirror's second, third or fourth woman changes nothing at home ([#450](https://github.com/luismlorenzana/uma-farm/issues/450)); the contest screen can
+    show a win the save records as a loss, and a prize goes on reload ([#463](https://github.com/luismlorenzana/uma-farm/issues/463)); glass can't be chosen or melted in
+    play ([#451](https://github.com/luismlorenzana/uma-farm/issues/451)).
+  - **Quest:** the rest day's tourney can't be ridden ([#230](https://github.com/luismlorenzana/uma-quest/issues/230)); Act IV's Queens break their own rules in a ten-fight
+    ([#219](https://github.com/luismlorenzana/uma-quest/issues/219)); the dungeon heals only to level 1's health ✓ ([#222](https://github.com/luismlorenzana/uma-quest/issues/222)).
+  - **Cyberpunk:** a hand at her post can't be played, since a visit to her on watch ends at "On watch" ✓ ([#410](https://github.com/luismlorenzana/uma-cyberpunk/issues/410)); a
+    Queen's Core can be hit from far off ([#389](https://github.com/luismlorenzana/uma-cyberpunk/issues/389)); a lost Operation board carries its breaks into the retry ([#388](https://github.com/luismlorenzana/uma-cyberpunk/issues/388)).
+
+### The order
+
+1. **uma-platform first:** [#509](https://github.com/luismlorenzana/uma-platform/issues/509), Life's stores take what there is and settle at a game's own beat. It's a "Both
+   apps" release that each game pins. Farm #448, Quest #212 and #213, and Cyberpunk #386 build on its commands once it's
+   out, instead of each keeping its own copy.
+2. **Then, in each game, side by side, what the player meets:** the rules and flows where the code falls short of its page
+   or parts from it.
+3. **Then the screens.**
+4. **Then the tests and the pages:** numbers pinned to the spec, not to the code's own constants, and stale spec lines
+   brought up to what plays. They come last because the fixes above change some of those numbers.
+5. **Then slice 3,** where a game still has it: [#282](https://github.com/luismlorenzana/uma-farm/issues/282). Quest's and Cyberpunk's went live with M4.
+
+| | Farm | Quest | Cyberpunk |
+|---|---|---|---|
+| **What the player meets** | [#450](https://github.com/luismlorenzana/uma-farm/issues/450), [#463](https://github.com/luismlorenzana/uma-farm/issues/463), [#451](https://github.com/luismlorenzana/uma-farm/issues/451), [#459](https://github.com/luismlorenzana/uma-farm/issues/459), [#462](https://github.com/luismlorenzana/uma-farm/issues/462), [#452](https://github.com/luismlorenzana/uma-farm/issues/452), [#454](https://github.com/luismlorenzana/uma-farm/issues/454), [#464](https://github.com/luismlorenzana/uma-farm/issues/464), [#469](https://github.com/luismlorenzana/uma-farm/issues/469), [#447](https://github.com/luismlorenzana/uma-farm/issues/447), [#448](https://github.com/luismlorenzana/uma-farm/issues/448), [#472](https://github.com/luismlorenzana/uma-farm/issues/472) | [#230](https://github.com/luismlorenzana/uma-quest/issues/230), [#219](https://github.com/luismlorenzana/uma-quest/issues/219), [#222](https://github.com/luismlorenzana/uma-quest/issues/222), [#224](https://github.com/luismlorenzana/uma-quest/issues/224), [#217](https://github.com/luismlorenzana/uma-quest/issues/217), [#218](https://github.com/luismlorenzana/uma-quest/issues/218), [#220](https://github.com/luismlorenzana/uma-quest/issues/220), [#221](https://github.com/luismlorenzana/uma-quest/issues/221), [#223](https://github.com/luismlorenzana/uma-quest/issues/223), [#227](https://github.com/luismlorenzana/uma-quest/issues/227), [#228](https://github.com/luismlorenzana/uma-quest/issues/228), [#233](https://github.com/luismlorenzana/uma-quest/issues/233), [#235](https://github.com/luismlorenzana/uma-quest/issues/235), [#212](https://github.com/luismlorenzana/uma-quest/issues/212), [#213](https://github.com/luismlorenzana/uma-quest/issues/213), [#226](https://github.com/luismlorenzana/uma-quest/issues/226) | [#410](https://github.com/luismlorenzana/uma-cyberpunk/issues/410), [#389](https://github.com/luismlorenzana/uma-cyberpunk/issues/389), [#388](https://github.com/luismlorenzana/uma-cyberpunk/issues/388), [#395](https://github.com/luismlorenzana/uma-cyberpunk/issues/395), [#397](https://github.com/luismlorenzana/uma-cyberpunk/issues/397), [#386](https://github.com/luismlorenzana/uma-cyberpunk/issues/386), [#385](https://github.com/luismlorenzana/uma-cyberpunk/issues/385), [#384](https://github.com/luismlorenzana/uma-cyberpunk/issues/384), [#390](https://github.com/luismlorenzana/uma-cyberpunk/issues/390), [#391](https://github.com/luismlorenzana/uma-cyberpunk/issues/391), [#392](https://github.com/luismlorenzana/uma-cyberpunk/issues/392), [#394](https://github.com/luismlorenzana/uma-cyberpunk/issues/394), [#396](https://github.com/luismlorenzana/uma-cyberpunk/issues/396), [#398](https://github.com/luismlorenzana/uma-cyberpunk/issues/398), [#399](https://github.com/luismlorenzana/uma-cyberpunk/issues/399), [#405](https://github.com/luismlorenzana/uma-cyberpunk/issues/405), [#406](https://github.com/luismlorenzana/uma-cyberpunk/issues/406), [#409](https://github.com/luismlorenzana/uma-cyberpunk/issues/409), [#411](https://github.com/luismlorenzana/uma-cyberpunk/issues/411), [#412](https://github.com/luismlorenzana/uma-cyberpunk/issues/412) |
+| **The screens** | [#453](https://github.com/luismlorenzana/uma-farm/issues/453), [#466](https://github.com/luismlorenzana/uma-farm/issues/466), [#471](https://github.com/luismlorenzana/uma-farm/issues/471) | [#225](https://github.com/luismlorenzana/uma-quest/issues/225), [#229](https://github.com/luismlorenzana/uma-quest/issues/229), [#231](https://github.com/luismlorenzana/uma-quest/issues/231), [#232](https://github.com/luismlorenzana/uma-quest/issues/232), [#242](https://github.com/luismlorenzana/uma-quest/issues/242), [#243](https://github.com/luismlorenzana/uma-quest/issues/243), [#244](https://github.com/luismlorenzana/uma-quest/issues/244) | [#400](https://github.com/luismlorenzana/uma-cyberpunk/issues/400), [#401](https://github.com/luismlorenzana/uma-cyberpunk/issues/401), [#402](https://github.com/luismlorenzana/uma-cyberpunk/issues/402), [#404](https://github.com/luismlorenzana/uma-cyberpunk/issues/404) |
+| **The tests and the pages** | [#456](https://github.com/luismlorenzana/uma-farm/issues/456), [#457](https://github.com/luismlorenzana/uma-farm/issues/457), [#458](https://github.com/luismlorenzana/uma-farm/issues/458), [#460](https://github.com/luismlorenzana/uma-farm/issues/460), [#461](https://github.com/luismlorenzana/uma-farm/issues/461), [#465](https://github.com/luismlorenzana/uma-farm/issues/465), [#467](https://github.com/luismlorenzana/uma-farm/issues/467), [#468](https://github.com/luismlorenzana/uma-farm/issues/468), [#470](https://github.com/luismlorenzana/uma-farm/issues/470), [#455](https://github.com/luismlorenzana/uma-farm/issues/455) | [#234](https://github.com/luismlorenzana/uma-quest/issues/234), [#236](https://github.com/luismlorenzana/uma-quest/issues/236), [#237](https://github.com/luismlorenzana/uma-quest/issues/237), [#238](https://github.com/luismlorenzana/uma-quest/issues/238), [#239](https://github.com/luismlorenzana/uma-quest/issues/239), [#240](https://github.com/luismlorenzana/uma-quest/issues/240), [#241](https://github.com/luismlorenzana/uma-quest/issues/241), [#245](https://github.com/luismlorenzana/uma-quest/issues/245) | [#393](https://github.com/luismlorenzana/uma-cyberpunk/issues/393), [#403](https://github.com/luismlorenzana/uma-cyberpunk/issues/403), [#407](https://github.com/luismlorenzana/uma-cyberpunk/issues/407), [#408](https://github.com/luismlorenzana/uma-cyberpunk/issues/408), [#413](https://github.com/luismlorenzana/uma-cyberpunk/issues/413), [#414](https://github.com/luismlorenzana/uma-cyberpunk/issues/414), [#415](https://github.com/luismlorenzana/uma-cyberpunk/issues/415), [#416](https://github.com/luismlorenzana/uma-cyberpunk/issues/416), [#417](https://github.com/luismlorenzana/uma-cyberpunk/issues/417), [#418](https://github.com/luismlorenzana/uma-cyberpunk/issues/418) |
+| **Then** | [#282](https://github.com/luismlorenzana/uma-farm/issues/282), the Farm's story | None | None |
+
+The story lane got six issues, with no milestone: the names the Farm's night and road read, and its city's people at the
+desk and the festival ([#473](https://github.com/luismlorenzana/uma-farm/issues/473), [#474](https://github.com/luismlorenzana/uma-farm/issues/474)); each named foe's losing lines and the realm's names in Quest ([#215](https://github.com/luismlorenzana/uma-quest/issues/215),
+[#216](https://github.com/luismlorenzana/uma-quest/issues/216)); and what a sortie protects and which foes the later chapters send in Cyberpunk ([#419](https://github.com/luismlorenzana/uma-cyberpunk/issues/419), [#420](https://github.com/luismlorenzana/uma-cyberpunk/issues/420)).
+Until then the packets play the golden stand-in.
+
 ## Slice 3: the story
 
 Every chapter after the opening, on its requirements, through the four acts to the game's own ending and the true
@@ -410,11 +471,11 @@ again before it went out, and each live site's health answers with the build bel
 
 | To | What |
 |---|---|
-| **M5** | [The story](#slice-3-the-story), when the owner says it starts |
+| **M5** | [The audit's packets](#m5-first-the-audits-packets), then [the story](#slice-3-the-story), when the owner says it starts |
 | **M6** | The book readers ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)–[#385](https://github.com/luismlorenzana/uma-platform/issues/385)); the playthrough leaving the robot's own pauses out of a person's minutes ([#504](https://github.com/luismlorenzana/uma-platform/issues/504)); Cyberpunk's Parties 1 and 2 from the book and its launch ([Cyberpunk #264](https://github.com/luismlorenzana/uma-cyberpunk/issues/264), [#265](https://github.com/luismlorenzana/uma-cyberpunk/issues/265), [#231](https://github.com/luismlorenzana/uma-cyberpunk/issues/231)) |
 | **The story lane** | Every `lane:story` issue the pillars filed, with no milestone: the Farm's ([Farm #380](https://github.com/luismlorenzana/uma-farm/issues/380), [#413](https://github.com/luismlorenzana/uma-farm/issues/413), [#427](https://github.com/luismlorenzana/uma-farm/issues/427), [#429](https://github.com/luismlorenzana/uma-farm/issues/429)), Quest's ([Quest #182](https://github.com/luismlorenzana/uma-quest/issues/182), [#194](https://github.com/luismlorenzana/uma-quest/issues/194), [#205](https://github.com/luismlorenzana/uma-quest/issues/205), [#206](https://github.com/luismlorenzana/uma-quest/issues/206)) and Cyberpunk's ([Cyberpunk #347](https://github.com/luismlorenzana/uma-cyberpunk/issues/347), [#373](https://github.com/luismlorenzana/uma-cyberpunk/issues/373)) |
 | **ChatGPT's art** | The foes' pictures. Until they're published, foes play stand-ins |
-| **Not checked** | Each review is the game's own session rating its own work; no session traced every rule of every spec page to code, and no pass set the four pillars side by side across the games |
+| **Checked after the stop** | Each review was the game's own session rating its own work, so on the owner's word four fresh sessions audited the live builds the same day: every rule of every spec page traced to code, and the four pillars set side by side. What they found is [the audit's packets](#m5-first-the-audits-packets), at the front of M5 |
 
 ## Done: M3, the battle half
 
