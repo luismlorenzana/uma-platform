@@ -1,7 +1,8 @@
 /// <reference types="node" />
 // Plays a built game the way a person does, from the title with a new save, with real presses at a phone's size. It says by which
 // minute each promise of the first ten minutes was kept (uma-platform's docs/ecosystem/roadmap.md, "The bar for launch"), and
-// that everything's still there once the app has been closed.
+// that everything's still there once the app has been closed. After the minutes it also looks at Life's own screens that every
+// game shares, for the atlas and Uma Design: the messages, her road, and a festival when the run meets one.
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { expectedPack, lastSave, verifyOpening } from './opening.js'
@@ -161,8 +162,12 @@ export async function checkPlaythrough({ dist, packs, startsAt, fight, toFight, 
   const bar = (id: BarId) => { if (!met.has(id)) met.set(id, minutes()) }
   /** You've met: the card that says so has been and gone. */
   let together = false
+  /** The minutes are over, and nobody's counting: the screens that are only there to be seen are looked at now. */
+  let late = false
   /** Presses it once a thumb can. With `patience` it gives up after so long and says false, and without it the playthrough stops there. */
   const press = async (what: string, find: string, patience?: number): Promise<boolean> => {
+    // A festival comes on its own day, so it's kept wherever the run meets one, the game's own steps too.
+    if (late && !routes.has('festival') && await raw.has('.ul-fair').catch(() => false)) await page.at('festival')
     let there: { x: number; y: number } | null = null
     for (const from = Date.now(); !there; await sleep(40)) {
       there = await raw.eval<{ x: number; y: number } | null>(spot(find)).catch(() => null)
@@ -370,6 +375,7 @@ export async function checkPlaythrough({ dist, packs, startsAt, fight, toFight, 
 
     // Now the rest, with nobody counting: each place in the menu opens and does what it's for.
     if (only !== 'minutes') await uncounted(async () => {
+      late = true
       if (places.includes('Everyone')) {
         await raw.go('/menu'); await page.tap('Everyone'); await raw.until('.ul-book'); await page.at('album', '/life/book')
         page.count('album', await raw.eval<number>(`(document.querySelector('.ul-find')?.innerText.match(/\\d+/g) ?? []).reduce((sum, n) => sum + Number(n), 0)`))
@@ -378,7 +384,16 @@ export async function checkPlaythrough({ dist, packs, startsAt, fight, toFight, 
       await raw.go('/menu'); await page.tap('Journal'); await raw.until('.ue-journal button'); await page.at('journal', '/journal'); await page.touch('.ue-journal button'); await raw.until('.ue-scene[data-mode=replay]'); page.did('journal')
       if (places.includes('The light')) { await raw.go('/menu'); await page.tap('The light'); await raw.until('[data-side]'); await page.at('light', '/light'); page.did('light') }
       await raw.go('/settings'); await raw.until('.ue-settings-page [aria-pressed=false]'); await page.at('settings', '/settings'); await page.touch('.ue-settings-page [aria-pressed=false]'); page.did('settings')
-      if (her) await promisedEvening(her, promisedOn)
+      if (her) {
+        await promisedEvening(her, promisedOn)
+        // The morning after: what came while you were out, and her road so far on her page.
+        await raw.go('/life/messages'); await raw.until('.ul-mail'); await page.at('messages', '/life/messages')
+        if (await raw.has('.ul-mail li[data-kind]')) page.did('messages')
+        await raw.go(routes.get('her')!.path!); await raw.until('.ul-page h1')
+        await press('Her road', `[...document.querySelectorAll('.ul-tabs button')].find((b) => b.textContent.trim() === 'Road')`)
+        await raw.until('.ul-road-list'); await page.at('road')
+        if (await raw.has('.ul-road-list li')) page.did('road')
+      }
       await more?.(page)
 
       // The app is closed. Everything that was there has to be there when it opens.

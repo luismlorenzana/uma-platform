@@ -50,12 +50,16 @@ describe.skipIf(!findChrome() && !process.env.CI)('a game that can’t be played
 })
 
 describe.skipIf(!findChrome() && !process.env.CI)('a game that can', { timeout: 120_000 }, () => {
-  it('is played to the end, through a scene that opens on the way to the evening that was promised', async () => {
-    const dist = folder(), pressed: string[] = []
+  it('is played to the end, through a scene and a festival that open on the way to the evening that was promised', async () => {
+    const dist = folder(), record = join(folder(), 'run'), pressed: string[] = []
     writeFileSync(join(dist, 'index.html'), SMALL_GAME)
-    const played = await checkPlaythrough({ dist, notYet: { fight: 'a-game#1' }, tell: (line) => pressed.push(line.trim()) })
+    const played = await checkPlaythrough({ dist, record, notYet: { fight: 'a-game#1' }, tell: (line) => pressed.push(line.trim()) })
     expect(played.faults, [...pressed, ...sayPlayed(played)].join('\n')).toEqual([])
-    expect(played.routes.filter(({ did }) => did).map(({ id }) => id)).toEqual(['title', 'new-game', 'scene', 'her', 'day', 'menu', 'calendar', 'journal', 'settings', 'evening'])
+    expect(played.routes.filter(({ did }) => did).map(({ id }) => id)).toEqual(['title', 'new-game', 'scene', 'her', 'day', 'menu', 'calendar', 'journal', 'settings', 'evening', 'messages', 'road'])
+    // Life's shared screens, after the minutes: the festival the run met, and the messages and her road the morning after, each with its picture.
+    expect(played.routes.map(({ id }) => id)).toContain('festival')
+    for (const id of ['festival', 'messages', 'road']) expect(existsSync(join(record, `${id}.webp`)), id).toBe(true)
+    expect(played.routes.find(({ id }) => id === 'messages')).toMatchObject({ path: '/life/messages', kept: true })
     // She was found in the place, though it wasn't drawn yet when the check first came back to it.
     expect(pressed.some((line) => line.endsWith('Something to do with her today'))).toBe(true)
     // Everything was the same once it had been closed, the evening too, though the place took a different while to be ready each time.

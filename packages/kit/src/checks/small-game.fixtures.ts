@@ -1,9 +1,10 @@
-// A whole game in one page, for the playthrough's own test: a title, a scene, her page, a calendar, two days and an evening. It's made
-// by hand from what the check looks for, so it can put things where no real game happens to have them. The day is a place you walk,
-// ready after a while that's never the same twice, with her in it once it is, and a scene opens on the way to the evening that was promised.
+// A whole game in one page, for the playthrough's own test: a title, a scene, her page and her road, a calendar, two days, a festival,
+// an evening and the messages the morning after. It's made by hand from what the check looks for, so it can put things where no real
+// game happens to have them. The day is a place you walk, ready after a while that's never the same twice, with her in it once it is,
+// and a scene and then a festival open on the way to the evening that was promised.
 function play() {
-  type State = { name: string; day: number; evening: boolean; second: boolean; scene: '' | 'first' | 'second'; line: number; picked: boolean; pinned: boolean; slow: number; still: boolean }
-  const FRESH: State = { name: '', day: 1, evening: false, second: false, scene: '', line: 0, picked: false, pinned: false, slow: 0, still: false }
+  type State = { name: string; day: number; evening: boolean; fair: boolean; second: boolean; scene: '' | 'first' | 'second'; line: number; picked: boolean; pinned: boolean; slow: number; still: boolean }
+  const FRESH: State = { name: '', day: 1, evening: false, fair: false, second: false, scene: '', line: 0, picked: false, pinned: false, slow: 0, still: false }
   const s: State = { ...FRESH, ...JSON.parse(localStorage.getItem('small') ?? '{}') as Partial<State> }, root = document.getElementById('root')!
   const LINES = { first: ['The bridge is dark.', 'Somebody is under it.', '?', 'She laughs at that.', 'The lamps come on.'], second: ['A letter on the mat.', 'It isn’t signed.', '?', 'You put it in a drawer.'] }
 
@@ -29,18 +30,22 @@ function play() {
       on('.ue-tap, .ue-choices button', () => {
         if (s.line + 1 < lines.length) { s.line++; void go('/scene'); return }
         const first = s.scene === 'first'
-        Object.assign(s, { scene: '', line: 0 }, !first && { second: true, evening: true })
+        Object.assign(s, { scene: '', line: 0 }, !first && { second: true, fair: true })
         void go(first ? '/earned' : '/home')
       })
     } else if (path === '/earned') { root.innerHTML = '<button class="ue-earned">You two have <b>met</b></button>'; on('button', () => { void go('/her') }) }
-    else if (path === '/her') { root.innerHTML = '<div class="ul-page"><h1>Bryn</h1><div class="ul-tabs"><button>How she is</button><button>Her five</button></div><button class="shut">Close</button></div>'; on('.shut', () => { void go('/home') }) }
+    else if (path === '/her') {
+      root.innerHTML = '<div class="ul-page"><h1>Bryn</h1><div class="ul-tabs"><button>How she is</button><button>Her five</button><button class="road">Road</button></div><div class="ul-sheet"></div><button class="shut">Close</button></div>'
+      on('.road', () => { root.querySelector('.ul-sheet')!.innerHTML = '<ol class="ul-road-list"><li>The bridge</li></ol>' }); on('.shut', () => { void go('/home') })
+    } else if (path === '/life/messages') { root.innerHTML = `<section class="ul-mail"><h2>Messages</h2><ol>${s.day > 1 ? '<li data-kind="chat"><p><b>Bryn</b> The lamps were lovely.</p></li>' : '<li>Nothing yet.</li>'}</ol></section>` }
     else if (path === '/home') {
-      root.innerHTML = `${menu}<p>Day ${s.day}</p>${s.evening ? '<div class="ul-evening"><p>Bryn brought soup.</p><button class="ul-main">Goodnight</button></div>'
+      root.innerHTML = `${menu}<p>Day ${s.day}</p>${s.fair ? '<section class="ul-fair"><p>Lanterns all along the bridge.</p><button class="ul-main">Stay till dusk</button></section>'
+        : s.evening ? '<div class="ul-evening"><p>Bryn brought soup.</p><button class="ul-main">Goodnight</button></div>'
         : `<div data-place="yard"></div><button class="ul-ticket">${s.day === 1 ? 'On to tomorrow' : 'On to the evening'}</button>`}`
       const yard = root.querySelector<HTMLElement>('[data-place]')
       if (yard) setTimeout(() => { yard.innerHTML = '<p>The gate</p><button class="bryn">Talk to Bryn</button>'; yard.dataset.ready = 'true'; on('.bryn', () => { root.querySelector('p')!.textContent = 'Bryn says you’re early.' }) }, 600 + (s.slow++ % 3) * 400)
       on('.ue-menu-button', () => { void go('/menu') })
-      on('.ul-main', () => { s.day++; s.evening = false; void go('/home') })
+      on('.ul-main', () => { if (s.fair) Object.assign(s, { fair: false, evening: true }); else Object.assign(s, { day: s.day + 1, evening: false }); void go('/home') })
       on('.ul-ticket', () => {
         if (s.day === 2 && !s.second) { s.scene = 'second'; void go('/scene'); return }
         s.day++; void go('/home')
