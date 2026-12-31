@@ -308,6 +308,7 @@ export function SettingsRows() {
       {pick('Lines move on', s.auto ? 'auto' : 'tap', [['tap', 'When I tap'], ['auto', 'By themselves']], (v) => set({ auto: v === 'auto' }))}
       {pick('Skip passes', s.skip, [['all', 'Up to a choice'], ['read', 'Only what I’ve read']], (skip) => set({ skip }))}
       {pick('Movement', s.still ? 'less' : 'full', [['full', 'Full'], ['less', 'Less']], (v) => set({ still: v === 'less' }))}
+      {pick('Fight splashes', s.splashes, [['full', 'All'], ['ours', 'Our side'], ['off', 'Off']], (splashes) => set({ splashes }))}
       {canBuzz() && pick('Buzz on a choice', s.haptics ? 'on' : 'off', [['on', 'On'], ['off', 'Off']], (v) => set({ haptics: v === 'on' }))}
       {hasSound && <>
         {pick('All sound', s.muted ? 'off' : 'on', [['on', 'On'], ['off', 'Off']], (v) => set({ muted: v === 'off' }))}

@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from 'react-router'
 import type { ArtResolver, ArtSlot } from '../art.js'
 import type { Library } from '../content.js'
 import { createRules } from '../game.js'
-import type { BondView } from '../battle.js'
+import type { BondView, Splashes } from '../battle.js'
 import type { CastId, Game, HeroineId, PieceId, PlaceId } from '../ids.js'
 import type { PackRef } from '../pack.js'
 import type { Player } from '../player.js'
@@ -32,8 +32,10 @@ export interface Settings extends Volume {
   still: boolean
   /** A short buzz with a choice, on phones that can. */
   haptics: boolean
+  /** Which blows cut to a clash: every one, only our side's, or none. A clash costs about a second. */
+  splashes: Splashes
 }
-export const SETTINGS: Settings = { text: 'normal', size: 'normal', auto: false, skip: 'read', still: false, haptics: true, music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
+export const SETTINGS: Settings = { text: 'normal', size: 'normal', auto: false, skip: 'read', still: false, haptics: true, splashes: 'full', music: 0.6, places: 0.5, effects: 0.8, ui: 0.6, muted: false, off: [] }
 
 /** The few words that are each game's own. */
 export interface GameWords {
