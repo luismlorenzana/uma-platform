@@ -43,6 +43,7 @@ Build the workspace first for a golden check with fairs. It reads the festival I
 ```text
 # met | An example title           a piece and its title
 @place a-place                     where it happens; "here" (her own place) if left out
+@does tolls                        on a Quest law (`law/<n>`) only: the kind of Law it does
 Narration, one paragraph a line.
 her [shy]: A spoken line, with one of the engine's moods if it needs one.
 ? help                              a choice, then its options, their replies indented by two

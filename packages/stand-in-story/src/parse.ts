@@ -2,6 +2,7 @@
 //
 //   # met | A gross of bulbs          a piece and its title
 //   @place lantern-house               where it happens ("here" if left out)
+//   @does tolls                        on a Quest law, the kind of Law it does (a header line, like @place)
 //   Narration, one paragraph a line.
 //   her [shy]: A spoken line, with a mood if it needs one.
 //   ? ladder                           a choice, then its options, their replies indented by two
@@ -16,7 +17,7 @@
 import { MOODS, SOUND, WAYS, type ArtSlot, type Mood, type Option, type Scene, type Step, type Way } from './contracts.ts'
 
 /** `he` names who a "he" in this piece is, from a "% he = …" note: the checker wants to know it isn't the player. */
-export interface ParsedPiece { id: string; title: string; line: number; file: string; he?: string; scene: Scene & { id: string } }
+export interface ParsedPiece { id: string; title: string; line: number; file: string; he?: string; scene: Scene & { id: string; /** A Quest law's kind (`@does`). */ does?: string } }
 
 export class RoadError extends Error {
   constructor(file: string, line: number, message: string) { super(`${file}:${line} ${message}`) }
@@ -33,12 +34,16 @@ export function parseRoad(text: string, file: string, cast: ReadonlySet<string>)
   let head: { id: string; title: string; line: number; he?: string } | undefined
   const close = () => {
     if (!head) return
-    let place = 'here'
-    const first = rows[0]
-    if (first?.text.startsWith('@place ')) { place = first.text.slice(7).trim(); rows.shift() }
+    let place = 'here', does: string | undefined
+    // The header lines, in either order: where it happens, and what a law does.
+    for (let first = rows[0]; first?.depth === 0 && /^@(?:place|does) /.test(first.text); first = rows[0]) {
+      const [, key, value] = /^@(place|does) (.+)$/.exec(first.text)!
+      if (key === 'place') place = value!.trim(); else does = value!.trim()
+      rows.shift()
+    }
     const steps = parseSteps(rows, file, cast)
     if (!steps.length) throw new RoadError(file, head.line, `${head.id} is empty`)
-    pieces.push({ ...head, file, scene: { id: head.id, title: head.title, place, cast: castOf(steps), steps } })
+    pieces.push({ ...head, file, scene: { id: head.id, title: head.title, place, cast: castOf(steps), steps, ...(does && { does }) } })
   }
   text.split(/\r?\n/).forEach((raw, index) => {
     const line = index + 1

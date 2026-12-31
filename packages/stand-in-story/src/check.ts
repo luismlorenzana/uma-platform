@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { GAMES, type Game, type Step } from './contracts.ts'
-import { askedOf, BARK, BESIDE, worldOf } from './asked.ts'
+import { askedOf, BARK, BESIDE, LAW_KINDS, worldOf } from './asked.ts'
 import { beats, PACE, TIERS, type Beat } from './beats.ts'
 import { CHAPTERS, CHATS, RECORD, type ChapterBeat } from './campaign.ts'
 import type { Book } from './books.ts'
@@ -86,6 +86,7 @@ export function checkRoad(road: Road, owners: Record<string, string[]> = nameOwn
     seen.add(piece.id)
     const beat = wanted.get(piece.id)
     if (!beat) { add(piece.id, 'unknown', "isn't on the beat sheet"); continue }
+    if (piece.scene.does !== undefined) add(piece.id, 'does', 'only a law names what it does')
     checkPiece(piece, beat, book, byId, add)
   }
 
@@ -323,6 +324,10 @@ function checkWorld({ game, book, world = [] }: Road, add: Add) {
     // The fight shows its first line and nothing after it. The road's talker is told the same way, with what she says in quotes,
     // and so are the castle's moments.
     if (/^(?:teller|thing|hint|road\/(?:talker|castle))\//.test(piece.id) && !(one && 'narrate' in only!)) add(piece.id, 'line', 'is one line, told by nobody')
+    // A Quest law may name the kind of Law it does, and nothing else names a kind (uma-platform#467).
+    const { does } = piece.scene
+    if (does !== undefined && !/^law\/\d+$/.test(piece.id)) add(piece.id, 'does', 'only a law names what it does')
+    else if (does !== undefined && !(LAW_KINDS as readonly string[]).includes(does)) add(piece.id, 'does', `"${does}" isn't a kind of Law: ${LAW_KINDS.join(', ')}`)
   }
 }
 
