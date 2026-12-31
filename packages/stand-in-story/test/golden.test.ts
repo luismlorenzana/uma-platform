@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { checkPieces, memoryFiles, openLayer, openLibrary, readScene, type Answers } from '@luismlorenzana/uma-engine'
 import { afterAll, describe, expect, it } from 'vitest'
-import { askedOf, FOE_LINES, KINDS, worldOf } from '../src/asked.ts'
+import { askedOf, FOE_LINES, KEEPSAKES, KINDS, worldOf } from '../src/asked.ts'
 import { CHAPTERS, CHATS } from '../src/campaign.ts'
 import { checkRoad, missing, type Road } from '../src/check.ts'
 import { compile, packPieces, roadFor } from '../src/compile.ts'
@@ -132,6 +132,8 @@ describe.each(GAMES)('an invented %s', (game) => {
       for (const what of ['no-colour', 'let-it-swing', 'hit-the-same-one', 'no-pass', 'no-glass', 'lightning', 'nearly']) expect(await told(`hint/${what}/1`), what).toBeTruthy()
       // Each kind's own: its name told in one line, and what it says.
       for (const kind of KINDS) for (const id of [`thing/${kind}/name`, `thing/${kind}/ask/3`, `thing/${kind}/badly/2`]) expect(await told(id), id).toBeTruthy()
+      // Each keepsake's name, told in one line (uma-platform#531).
+      for (const keepsake of KEEPSAKES) expect(await told(`keepsake/${keepsake}/name`), keepsake).toBeTruthy()
       for (const { slot } of registers.foes) for (const how of ['take', 'refuse']) expect(await line(`foe/${slot}/answer/${how}/1`), slot).toMatchObject({ say: slot })
     }
     if (game === 'quest') {

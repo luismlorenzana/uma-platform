@@ -38,15 +38,16 @@ else describe.each(GAMES)('%s', (game) => {
 
   it('reaches an end down every branch of every scene', () => {
     let ends = 0
-    const play = (scene: Scene, answers: Answers) => {
+    // A date's not-tonight is 20 to 90 words (beats.ts), so one beat can be all of it; every other end has more.
+    const play = (scene: Scene, answers: Answers, one = false) => {
       const { whole, beats: read } = readScene(scene, answers, 'anyone')
       const last = read.at(-1)!
-      if (whole) { ends++; expect(read.length).toBeGreaterThan(1) }
-      else if (last.kind === 'choice') for (const option of last.options) play(scene, { ...answers, [last.id]: option.id })
-      else if (last.kind === 'battle') play(scene, { ...answers, [`battle:${last.encounter}`]: 'won' })
+      if (whole) { ends++; expect(read.length).toBeGreaterThan(one ? 0 : 1) }
+      else if (last.kind === 'choice') for (const option of last.options) play(scene, { ...answers, [last.id]: option.id }, one)
+      else if (last.kind === 'battle') play(scene, { ...answers, [`battle:${last.encounter}`]: 'won' }, one)
       else throw new Error('stuck')
     }
-    for (const piece of roadFor(road)) if (piece.kind === 'scene') play(piece.data as Scene, {})
+    for (const piece of roadFor(road)) if (piece.kind === 'scene') play(piece.data as Scene, {}, piece.id.endsWith('/not-tonight'))
     expect(ends).toBeGreaterThan(150)
   })
   it('makes her road out to her: her four friends, and facts of her own', async () => {
