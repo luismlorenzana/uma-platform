@@ -109,6 +109,11 @@ whatever today has with her. Then every place in the menu, and tomorrow, to the 
 middle of a scene and in the middle of an evening, and everything has to be there when it opens. A press goes to a point on the
 screen, so a button that's covered can't be pressed.
 
+**After the minutes it also looks at Life's own screens,** the ones every game shares, so [the atlas](atlas/README.md) and Uma Design
+have them: on the morning after the promised evening, `messages` (`/life/messages`, looked at again once the app's been closed) and
+`road` (her page's Road tab), and `festival` the first time the run presses anything while a festival (`.ul-fair`) is on the
+screen, a game's own steps included. None of it counts towards the minutes.
+
 **It fails when one of [the first ten minutes](ecosystem/roadmap.md#the-first-ten-minutes) comes too late:** a scene with an answered
 choice by minute 2, a fight by minute 5, her page by minute 8, and the calendar with something to do with her by minute 20. The
 minutes are a person's and not the robot's: every word once at 200 a minute, a second for a press and three to think in a choice or a
