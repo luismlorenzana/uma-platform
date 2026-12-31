@@ -16,8 +16,6 @@ export interface Bond {
   /** The day you last spent time together, gave her something, or woke up beside her. */
   seen?: number
   gift?: number
-  /** The day a gift last topped up her bar: once every `giftEvery` days (pillars.md, B1). */
-  topped?: number
   night?: number
   /** The year her birthday was last kept. */
   birthday?: number

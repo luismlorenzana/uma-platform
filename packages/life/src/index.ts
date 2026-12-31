@@ -11,4 +11,4 @@ export * from './world.js'
 export * from './messages.js'
 export * from './stores.js'
 
-export { exactArt, sceneArt, seasonalSprite, dateGroup, dateLook, datePicture, dateLabels, today as seasonalLook } from './wardrobe.js'
+export { exactArt, seasonalSprite, dateGroup, dateLook, datePicture, dateLabels, today as seasonalLook } from './wardrobe.js'

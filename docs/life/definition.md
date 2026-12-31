@@ -188,31 +188,10 @@ knowing five women well makes the next twenty easier to know.
 | **Introduce two of them** | You bring one woman to another. They take it from there | +10 each | From Friend |
 | **When it lands** | Any of the above, read right | +5 more | |
 
-**Gifts are remembered, and the right one counts.** You come across things: a brass tap, a ridiculous hat, a song on a chip.
-If she's mentioned it, the game reminds you who. Give it during a visit, one a week each and any time on her birthday. It gets
-its own moment, and then **it stays**: the mug is on her counter, the hat comes to the fair, her friend asks where she got it.
-
-### Gifts, the ring and jewellery
-
-The owner's calls of 31 December ([the four pillars, whole](../ecosystem/pillars.md), B1, B3 and B4), against the canon's
-"never a gift or an item alone" until the canon lane takes them ([K1](../ecosystem/pillars.md#k1-the-canon-follows)).
-
-| | What it does | Her light |
-|---|---|---|
-| **A gift she loves** ([B1](../ecosystem/pillars.md#b1-gifts-top-up-her-bar)) | The one thing she's been after. Tops up her bar like a talk, once every `giftEvery` days (a week) | +10, the game's `bar.talk` |
-| **A gift made at a bench** ([B1](../ecosystem/pillars.md#b1-gifts-top-up-her-bar)) | Anything crafted ([E5](../ecosystem/pillars.md#e5-a-bench-in-every-game)). Tops up her bar like a meal, in the same week's turn | +20, the game's `bar.eat` |
-| **Any other gift** | Remembered and kept, as always | None |
-| **A piece of jewellery** ([B4](../ecosystem/pillars.md#b4-jewellery-shows-in-her-scenes)) | Recorded on her. Every scene of hers with an **alternate splash** plays it: the same scene, the same words, another picture. Until one is published, the scene plays as before | None, unless it was made at a bench |
-| **A ring** ([B3](../ecosystem/pillars.md#b3-the-ring-confirms-the-wedding)) | Crafted or bought, and kept. Once she's proposed, you can give it to her in a visit, and it goes on her promise. **The wedding needs one:** booking it and holding it both say "You'll need a ring" until you have one. Her proposal and your yes stay at once, ring or none | None |
-
-- **A gift alone never moves her along her road.** It fills her bar, never her beads: the next scene still needs its time
-  together, so a pocketful of her favourite things is a good week, not a tier.
-- **The week's turn is one top-up.** A birthday takes a gift any day, and it's remembered, but her bar is topped up once a
-  week whatever you give.
-- **What you make or buy never fills your pockets.** The pockets hold six things you came across. A ring, jewellery and anything
-  crafted are kept besides.
-- **The ring stays.** It's on her promise from the booking, or from the wedding itself when there was no booking, and the
-  ceremony shows it.
+**Gifts are remembered, not counted.** You come across things: a brass tap, a ridiculous hat, a song on a chip. If she's
+mentioned it, the game reminds you who. Give it during a visit, one a week each and any time on her birthday. It never fills
+her bar. It gets its own moment, and then **it stays**: the mug is on her counter, the hat comes to the fair, her
+friend asks where she got it.
 
 **Messages are free and pay nothing,** so nobody ever has to send 200. The Farm has phones, Quest has notes slid under doors
 and birds with opinions, Cyberpunk has the channel. They're for five things: she asks you out, she tells you how she is, you
@@ -390,7 +369,7 @@ on a string and a title, never as points: *"Two more times together, then: The r
 | | 3, then 3 | `friend-2`, `friend-3` | She introduces you to people |
 | **Trusted** | 4 | `trusted` | You know why. Her second perk. Courtship opens |
 | **Dating** | 5, one of them an evening | `courtship`, both answers | A date every day. She messages first. Her third perk |
-| **True Love** | 5 dates, **however they end**, and a ring for the wedding | `true-love` | She reads you. Her last perk. Her ending opens |
+| **True Love** | 5 dates, **however they end** | `true-love` | She reads you. Her last perk. Her ending opens |
 
 - **Anything you do together counts one.** Outings and evenings count two. One road scene with her a day.
 - **About two weeks to Dating, and three to True Love,** measured on simulated players: Dating on day 11 to 16, whether she's
@@ -628,7 +607,7 @@ All of them live in one table per game, so tuning is an edit and not a rebuild.
 | **A battle** | Each RPG's own: [their first prices](#four-lights) | 25 a departure |
 | **Booking ahead** | 7 days | 7 in the Farm and Cyberpunk |
 | **Time together to each scene** | 2 · 3 · 3 · 4 · 5, then 5 dates | Farm 1 a step; Quest none; Cyberpunk by points |
-| **Gifts** | 1 a week each, and her birthday. The one she loves tops up her bar like a talk, a crafted one like a meal, once a week | None |
+| **Gifts** | 1 a week each, and her birthday | None |
 | **Threads each morning** | Up to 4 | None |
 | **New faces a day** | 1 at most, or anyone you ask for | None |
 
@@ -648,8 +627,7 @@ type LifeCommand =
   | { type: 'life/evening'; as: 'date'|'out'|'supper'|'early'; with: HeroineId[] }
   | { type: 'life/answer'; answer: 'yes'|'not-tonight' }
   | { type: 'life/plan' | 'life/unplan'; day: number; heroine: HeroineId; early?: boolean }
-  | { type: 'life/give'; gift: string; to: HeroineId }             // a gift, jewellery, or her ring once she's asked
-  | { type: 'life/keep'; item: string }                           // a ring, jewellery or a crafted gift, made or bought
+  | { type: 'life/give'; gift: string; to: HeroineId }
   | { type: 'life/turn' } | { type: 'life/quiet-day' }
 // hears 'story/done' (a tier, a perk, an ending) and 'battle/done' (what it used, and its moments)
 
@@ -688,8 +666,7 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 - Six moods, meaning what company she'd like today. Six ways to come to her. A poor fit is still a good visit
 - The closer you are, the plainer her mood. Friends can tell you about strangers
 - No points are ever shown on an answer
-- Gifts are kept and seen again. The one she loves tops up her bar like a talk, and a crafted one like a meal, once a week; none moves her road
-- The wedding needs a ring, crafted or bought; her proposal and your yes never wait for one. Jewellery shows in her scenes that have an alternate
+- Gifts are kept and seen again. They never fill the bar
 - Messages are free, pay nothing, and make plans
 - Seven kinds of date, each with its own short play. No failing, always skippable, and never tied to her move
 - A date counts the same towards her next scene, whichever answer you give

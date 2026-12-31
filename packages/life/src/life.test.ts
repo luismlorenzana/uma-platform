@@ -1,8 +1,8 @@
-import { artKey, createRules, GAMES, story, TIERS, type ArtSlot, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
+import { createRules, GAMES, story, TIERS, type BattleReport, type Command, type Game, type GameEvent, type Save, type World } from '@luismlorenzana/uma-engine'
 import { describe, expect, it } from 'vitest'
 import {
   bondOf, bondView, birthdayOf, calendarOf, calendarProblems, calendarYearLabel, DATE_KINDS, keepCalendar, dateOf, DAY_MOODS, fill, datesWith, eveningWith, festivalOn, fiveOf, freeTonight, happenings, GIFTS, LANDS, lands, life, lightsOf, MAPS, mayFair, mayTake, messages, moodOf, MOMENTS_KEPT, newFace, nextFestival, nextWith, openAreas, PARTS, PORT, portOn, perksOf,
-  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, itemId, itemOf, jewelleryOf, ringFor, sceneArt, TUNINGS, type Bond, type Cast, type LifeCommand, type LifeState, viewOf,
+  raise, readingOf, seat, skyOf, spend, STEPS, STRANGER, today, waysFor, whereIs, whoIsAt, wishOf, type Bond, type Cast, type LifeCommand, type LifeState, viewOf,
 } from './index.js'
 import { madeCast, simulate } from './sim.js'
 
@@ -380,7 +380,6 @@ describe('her road', () => {
     const g = game('farm', { 'actor-0': bond({ tier: 'dating', steps: 6, dates: 5 }) })
     // Not before it's hers, however it's reached.
     g.scene('actor-0', 'ending', ['ending']); expect(bondOf(g.state(), 'actor-0').steps).toBe(6)
-    g.send({ type: 'life/keep', item: 'ring/plain' })
     g.scene('actor-0', 'true-love', ['tier/true-love'])
     expect(nextWith(g.state(), 'farm', 'actor-0')).toMatchObject({ step: 'ending', ready: true, of: 0 })
     const played = { ...g.state(), bonds: { 'actor-0': { ...g.state().bonds['actor-0']!, steps: STEPS.length } }, part: 'evening' as const }
@@ -418,7 +417,6 @@ describe('her road', () => {
             g.send({ type: 'life/turn' })
           }
           expect(nextWith(g.state(), which, her)?.ready).toBe(true)
-          g.send({ type: 'life/keep', item: 'ring/plain' })
         }
         g.scene(her, step, earned[step])
       }
@@ -441,7 +439,7 @@ describe('her road', () => {
     }
     expect([...kinds].sort()).toEqual(['asks-out', 'chat', 'eve', 'how', 'wish'])
   })
-  it('turns up things she’s after, keeps them, and tops up her bar with one she loves', () => {
+  it('turns up things she’s after, keeps them, and never fills her bar with one', () => {
     let state = at({ bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } }), found = 0
     for (let day = 1; day < 60; day++) {
       const next = go({ ...state, day, part: 'evening', plans: [], bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } }, { type: 'life/evening', as: 'out', with: ['actor-0'] })
@@ -450,7 +448,7 @@ describe('her road', () => {
     }
     expect(found).toBeGreaterThan(8); expect(found).toBeLessThan(30)
     const gift = wishOf('farm', state.seed, 'actor-0'), given = go({ ...state, pocket: [gift] }, { type: 'life/give', gift, to: 'actor-0' })
-    expect(given.bonds['actor-0']!.bar).toBe(state.bonds['actor-0']!.bar + 10); expect(given.keepsakes).toHaveLength(1)
+    expect(given.bonds['actor-0']!.bar).toBe(state.bonds['actor-0']!.bar); expect(given.keepsakes).toHaveLength(1)
     expect(() => go({ ...given, pocket: [gift], day: state.day + 1 }, { type: 'life/give', gift, to: 'actor-0' })).toThrow(/still pleased/)
   })
   it('can’t be passed down a line in Uma Cyberpunk, or found on one', () => {
@@ -540,96 +538,11 @@ describe('plans and gifts', () => {
     expect(go(booked, { type: 'life/unplan', day: 4 })).toEqual(state)
     expect(() => go(state, { type: 'life/plan', plan: { day: 9, heroine: 'actor-0', as: 'date' } })).toThrow(/far/)
   })
-  it('keeps a gift she doesn’t love and leaves her bar as it was', () => {
-    const plain = GIFTS.farm.find((g) => g !== wishOf('farm', at().seed, 'actor-0'))!
-    const state = at({ day: 3, bonds: { 'actor-0': bond({ bar: 30 }) }, pocket: [plain, plain] })
-    const given = go(state, { type: 'life/give', gift: plain, to: 'actor-0' })
-    expect(given).toMatchObject({ pocket: [plain], keepsakes: [{ gift: plain, to: 'actor-0', day: 3 }], bonds: { 'actor-0': { bar: 30, gift: 3 } } })
-    expect(given.bonds['actor-0']!.topped).toBeUndefined()
-    expect(() => go(given, { type: 'life/give', gift: plain, to: 'actor-0' })).toThrow(/last one/)
-  })
-})
-
-// docs/ecosystem/pillars.md, B1, B3 and B4.
-describe('gifts, the ring and jewellery', () => {
-  const seed = at().seed, wish = wishOf('farm', seed, 'actor-0'), { bar: points, giftEvery } = TUNINGS.farm
-  it('tops up her bar by a talk for a gift she loves, once every giftEvery days, and by a meal for a crafted one', () => {
-    const state = at({ day: 3, bonds: { 'actor-0': bond({ tier: 'friend', steps: 2, bar: 30 }) }, pocket: [wish, wish, 'crafted/honey-cake'] })
-    const loved = go(state, { type: 'life/give', gift: wish, to: 'actor-0' })
-    expect(loved.bonds['actor-0']).toMatchObject({ bar: 30 + points.talk, gift: 3, topped: 3 })
-    // Her birthday takes a gift any day, and it's remembered; her bar is topped up once in the week all the same.
-    const { season, day } = birthdayOf('farm', 'actor-0'), birthday = season * 30 + day
-    const onHerDay = go({ ...loved, day: birthday, bonds: { 'actor-0': { ...loved.bonds['actor-0']!, gift: birthday - 1, topped: birthday - 1 } } }, { type: 'life/give', gift: wish, to: 'actor-0' })
-    expect(onHerDay.bonds['actor-0']!.bar).toBe(30 + points.talk); expect(onHerDay.keepsakes).toHaveLength(2)
-    const crafted = go({ ...loved, day: 3 + giftEvery }, { type: 'life/give', gift: 'crafted/honey-cake', to: 'actor-0' })
-    expect(crafted.bonds['actor-0']).toMatchObject({ bar: 30 + points.talk + points.eat, topped: 3 + giftEvery })
-    expect(crafted.keepsakes.map((k) => k.gift)).toEqual([wish, 'crafted/honey-cake'])
-  })
-  it('never moves her along her road by itself: the next step still needs its time together', () => {
-    let state = at({ bonds: { 'actor-0': bond({ tier: 'friend', steps: 2, together: 1 }) } })
-    const before = nextWith(state, 'farm', 'actor-0')!
-    for (let week = 0; week < 8; week++) state = go({ ...state, day: 1 + week * giftEvery, pocket: [wish, 'crafted/honey-cake'] }, { type: 'life/give', gift: week % 2 ? wish : 'crafted/honey-cake', to: 'actor-0' })
-    expect(state.bonds['actor-0']).toMatchObject({ tier: 'friend', steps: 2, together: 1, bar: 100 })
-    expect(nextWith(state, 'farm', 'actor-0')).toEqual(before)
-    expect(before.ready).toBe(false)
-  })
-  it('keeps a ring, jewellery and anything crafted out of the pocket’s count, and reads what each is', () => {
-    expect([itemOf('brass-tap'), itemOf('ring/gold'), itemOf('crafted/jewellery/locket'), itemOf('crafted/honey-cake')]).toEqual([
-      { id: 'brass-tap', name: 'brass-tap', kind: 'gift', crafted: false }, { id: 'ring/gold', name: 'gold', kind: 'ring', crafted: false },
-      { id: 'crafted/jewellery/locket', name: 'locket', kind: 'jewellery', crafted: true }, { id: 'crafted/honey-cake', name: 'honey-cake', kind: 'gift', crafted: true },
-    ])
-    expect(itemId('locket', { kind: 'jewellery', crafted: true })).toBe('crafted/jewellery/locket')
-    const full = at({ pocket: GIFTS.farm.slice(0, 6) })
-    expect(() => go(full, { type: 'life/find', gift: GIFTS.farm[6]! })).toThrow(/pockets are full/)
-    const kept = go(go(go(full, { type: 'life/keep', item: 'ring/gold' }), { type: 'life/find', gift: 'jewellery/locket' }), { type: 'life/keep', item: 'crafted/honey-cake' })
-    expect(kept.pocket.slice(6)).toEqual(['ring/gold', 'jewellery/locket', 'crafted/honey-cake'])
-    expect(() => go(full, { type: 'life/keep', item: '' })).toThrow()
-  })
-  it('lets her propose and you say yes at once, and books and holds the wedding only with a ring', () => {
-    const ready = at({ bonds: { 'actor-0': bond({ tier: 'dating', steps: 6, dates: 5 }) } })
-    const agreed = go(ready, { type: 'life/agree', heroine: 'actor-0' })
-    expect(agreed.promises).toEqual({ 'actor-0': { agreed: 1 } })
-    expect(() => go(agreed, { type: 'life/schedule', heroine: 'actor-0', day: 4 })).toThrow('You’ll need a ring.')
-    expect(() => go(ready, { type: 'life/give', gift: 'ring/gold', to: 'actor-0' })).toThrow(/haven’t got/)
-    expect(() => go({ ...ready, pocket: ['ring/gold'] }, { type: 'life/give', gift: 'ring/gold', to: 'actor-0' })).toThrow(/hasn’t asked/)
-    // Given in a visit, it's on her promise; booking takes one from your pocket otherwise.
-    const ringed = go({ ...agreed, pocket: ['ring/gold'] }, { type: 'life/give', gift: 'ring/gold', to: 'actor-0' })
-    expect(ringed).toMatchObject({ pocket: [], keepsakes: [], promises: { 'actor-0': { agreed: 1, ring: 'ring/gold' } } })
-    expect(() => go({ ...ringed, pocket: ['ring/tin'] }, { type: 'life/give', gift: 'ring/tin', to: 'actor-0' })).toThrow(/has her ring/)
-    expect(go(ringed, { type: 'life/schedule', heroine: 'actor-0', day: 4 }).promises).toEqual({ 'actor-0': { agreed: 1, ring: 'ring/gold', day: 4 } })
-    const booked = go({ ...agreed, pocket: ['ring/tin'] }, { type: 'life/schedule', heroine: 'actor-0', day: 4 })
-    expect(booked).toMatchObject({ pocket: [], promises: { 'actor-0': { agreed: 1, day: 4, ring: 'ring/tin' } } })
-    // Without a booking, the road's last step is the wedding itself, and it waits for a ring too.
-    const g = game('farm', { 'actor-0': bond({ tier: 'dating', steps: 6, dates: 5 }) })
-    expect(nextWith(g.state(), 'farm', 'actor-0')).toMatchObject({ step: 'true-love', ready: true })
-    expect(ringFor(g.state(), 'actor-0')).toBeUndefined()
-    expect(() => g.send({ type: 'life/visit', with: ['actor-0'], as: 'road' })).toThrow('You’ll need a ring.')
-    g.scene('actor-0', 'true-love', ['tier/true-love'])
-    expect(g.state().bonds['actor-0']!.tier).toBe('dating'); expect(g.state().promises).toBeUndefined()
-    const h = game('farm', { 'actor-0': bond({ tier: 'dating', steps: 6, dates: 5 }) })
-    h.send({ type: 'life/keep', item: 'ring/gold' })
-    h.send({ type: 'life/visit', with: ['actor-0'], as: 'road' }); h.scene('actor-0', 'true-love', ['tier/true-love'])
-    expect(h.state()).toMatchObject({ pocket: [], promises: { 'actor-0': { agreed: 1, day: 1, married: 1, ring: 'ring/gold' } } })
-    expect(h.state().bonds['actor-0']!.tier).toBe('true-love')
-  })
-  it('records jewellery on her, and plays a scene’s alternate only while she has some and one is published', () => {
-    const published = (key: string) => key === 'date-1/alt'
-    const state = at({ day: 3, bonds: { 'actor-0': bond({ tier: 'friend', steps: 2, bar: 30 }) }, pocket: ['jewellery/locket'] })
-    expect(sceneArt(state, 'actor-0', 'date-1', published)).toBe('date-1')
-    const given = go(state, { type: 'life/give', gift: 'jewellery/locket', to: 'actor-0' })
-    expect(given.bonds['actor-0']!.bar).toBe(30)
-    expect(jewelleryOf(given, 'actor-0')).toEqual(['jewellery/locket']); expect(jewelleryOf(given, 'actor-1')).toEqual([])
-    expect(sceneArt(given, 'actor-0', 'date-1', published)).toBe('date-1/alt')
-    expect(sceneArt(given, 'actor-0', 'date-2', published)).toBe('date-2')
-    expect(sceneArt(given, 'actor-1', 'date-1', published)).toBe('date-1')
-    expect(sceneArt(given, 'actor-0', 'date-1')).toBe('date-1')
-    // With the game's art: an approved alternate of hers, never a stand-in.
-    const art = (source: 'stand-in' | 'authored') => ({ resolve: (slot: ArtSlot) => ({ url: 'x', width: 1, height: 1, source, key: artKey(slot) }), wanted: () => [] })
-    expect(sceneArt(given, 'actor-0', 'date-1', art('authored'))).toBe('date-1/alt')
-    expect(sceneArt(given, 'actor-0', 'date-1', art('stand-in'))).toBe('date-1')
-    // A crafted piece is a meal's worth as well as hers to wear.
-    const made = go({ ...state, pocket: ['crafted/jewellery/locket'] }, { type: 'life/give', gift: 'crafted/jewellery/locket', to: 'actor-0' })
-    expect(made.bonds['actor-0']!.bar).toBe(30 + points.eat); expect(jewelleryOf(made, 'actor-0')).toEqual(['crafted/jewellery/locket'])
+  it('keeps a gift and never fills her bar with it', () => {
+    const state = at({ day: 3, bonds: { 'actor-0': bond({ bar: 30 }) }, pocket: ['brass-tap', 'brass-tap'] })
+    const given = go(state, { type: 'life/give', gift: 'brass-tap', to: 'actor-0' })
+    expect(given).toMatchObject({ pocket: ['brass-tap'], keepsakes: [{ gift: 'brass-tap', to: 'actor-0', day: 3 }], bonds: { 'actor-0': { bar: 30 } } })
+    expect(() => go(given, { type: 'life/give', gift: 'brass-tap', to: 'actor-0' })).toThrow(/last one/)
   })
   it('makes a tradition the third time', () => {
     let state = at({ part: 'evening', bonds: { 'actor-0': bond({ tier: 'friend', steps: 2 }) } })

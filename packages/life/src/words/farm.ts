@@ -153,7 +153,6 @@ export const farm: Words = {
   },
   gifts: { 'brass-tap': 'a brass tap', 'ridiculous-hat': 'a ridiculous hat', 'somebodys-jam': 'a jar of somebody else’s jam', 'duck-whistle': 'a whistle shaped like a duck', 'half-a-map': 'half a map', 'small-trophy': 'a very small trophy', 'odd-buttons': 'a tin of odd buttons', 'sea-postcard': 'a postcard of the sea' },
   gift: {
-    ring: 'Give her the ring', ringed: '{her} puts it on, and holds her hand out to look at it, and then holds it out to you to look at too.',
     found: 'You’ve come home with {what}.', wants: '{her} was after one of those.', give: 'Give her {what}', shelf: 'On her shelf', after: 'She’s after {what}',
     loved: ['She doesn’t say anything. She turns it over, twice. “I only said that *once*,” says {her}. “I said it to a *pigeon*.”', '“Where did you *get* it?” says {her}, and she’s off down the street to show somebody, and then she’s back, because she forgot to say thank you.'],
     liked: ['“For me? What is it?” She knows what it is. “I love it. What’s it *for*?”', '“Oh, that’s going on the shelf,” says {her}. “That’s going on the *good* shelf.”'],
@@ -182,7 +181,7 @@ export const farm: Words = {
   five: 'Team {n}',
   unwritten: { title: 'Her story isn’t here yet', line: 'She’ll still fight beside you. The rest of it hasn’t been written.' },
   spark: 'The charm at her throat has caught. “It does that,” says {her}, “when I’ve had good company.” She looks down at it. “It doesn’t usually go on *this* long.”',
-  waits: { evening: 'She’d like an evening with you first', aboard: 'When the ship comes in', ring: 'You’ll need a ring' },
+  waits: { evening: 'She’d like an evening with you first', aboard: 'When the ship comes in' },
   tier: {
     met: { you: 'She’s in your book now. Keep an eye on her: she gives herself away.' },
     friend: { battle: 'One light of her {bar}, and her first trick’s ready', you: 'You’ll know what sort of day she’s having, and she’ll come out with you of an evening.' },

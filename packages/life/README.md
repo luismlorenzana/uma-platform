@@ -102,29 +102,6 @@ any screen. Cyberpunk's is the date a capital was freed:
 send({ type: 'life/keep-day', festival: { id: 'free-day-1', name, season, day } })     // the name is the pack's
 ```
 
-## Gifts, the ring and jewellery
-
-The owner's calls B1, B3 and B4 ([the four pillars, whole](../../docs/ecosystem/pillars.md#bonds); the rules in
-[the definition](../../docs/life/definition.md#gifts-the-ring-and-jewellery)). Every game gives from its own screens through
-`life/give`, and Life's own Visit offers a gift, a piece of jewellery and her ring when you carry them.
-
-```ts
-import { itemId, jewelleryOf, ringFor, sceneArt } from '@luismlorenzana/uma-life'
-send({ type: 'life/keep', item: itemId('gold', { kind: 'ring' }) })                  // 'ring/gold', from the shop or the bench
-send({ type: 'life/keep', item: itemId('locket', { kind: 'jewellery', crafted: true }) })  // 'crafted/jewellery/locket'
-send({ type: 'life/give', gift: 'crafted/jewellery/locket', to: her })              // a meal's worth, and hers to wear
-send({ type: 'life/agree', heroine: her })                                          // her proposal and your yes: at once
-send({ type: 'life/schedule', heroine: her, day })                                  // refuses "You'll need a ring." without one
-const look = sceneArt(life, her, 'date-3', art)                                     // 'date-3/alt' once she has jewellery and it's published
-```
-
-| | |
-|---|---|
-| **Items** | What you come across is a plain id. What's made or bought says what it is: `ring/<name>`, `jewellery/<name>`, and `crafted/` before either or before a plain name. `itemOf(id)` reads one, `itemId(name, { kind, crafted })` writes one. Only plain finds fill the pockets' six |
-| **A gift** | Her wish (`wishOf`) tops up her bar by `bar.talk`, a crafted one by `bar.eat`, once every `giftEvery` days (`bond.topped`). Never a step of her road |
-| **Jewellery** | Kept among her keepsakes. `jewelleryOf(state, her)` lists it. `sceneArt(state, her, key, published)` answers `<key>/alt` while she has some and the alternate is published (the game's art resolver, approved art only, or a test), and `<key>` otherwise |
-| **The ring** | `ringFor(state, her)` is the one on her promise, or else the first you carry. Given in a visit once she's asked, it goes on `promises[her].ring`. `life/schedule` sets one aside the same way, and refuses without one; so does the road's last step, and her `true-love` scene earns nothing without one. The ring stays on her promise after the wedding |
-
 ## How far the bonds have come
 
 `closestShare(state, count)` says how far along the `count` women closest to you are, 0 to 1 over all of them, True Love being the whole of it.

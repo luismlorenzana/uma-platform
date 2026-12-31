@@ -2,7 +2,7 @@ import { dateGroup } from './wardrobe.js'
 import { barsUsed, refuse, TIERS, type DateLook, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type Game, type PieceId, type PlaceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
 import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
 import { calendarOf, DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
-import { findOn, findsIn, itemOf, ringsIn, wishOf } from './gifts.js'
+import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
 import { lands, moodOf, sinceBirthday, waysFor, type Sky, type Workplace } from './world.js'
 import { areaOf, CHANNEL, isOpen, MAPS, mayOpen, PORT } from './places.js'
@@ -58,11 +58,8 @@ export interface LifeState {
   /** The days this save has come to keep, beside its calendar's: the date a capital was freed. */
   days?: Festival[]
   plans: Plan[]
-  /**
-   * An agreement belongs to one partner. A host may separately hold her final scene for one world event. `ring` is the ring for
-   * her wedding, given in a visit or set aside when it's booked, and kept after it, so the ceremony can show it (pillars.md, B3).
-   */
-  promises?: Record<HeroineId, { agreed: number; day?: number; married?: number; ring?: string }>
+  /** An agreement belongs to one partner. A host may separately hold her final scene for one world event. */
+  promises?: Record<HeroineId, { agreed: number; day?: number; married?: number }>
   milestones?: string[]
   /** The woman whose opening you played, and the one you've asked around for. */
   first?: HeroineId
@@ -131,14 +128,7 @@ export type LifeCommand =
   | { type: 'life/unplan'; day: number }
   /** Ask around for someone you haven't met: she's about tomorrow. */
   | { type: 'life/ask'; heroine: HeroineId }
-  /** Something you came across. Your pockets hold {@link POCKET} of those. */
   | { type: 'life/find'; gift: string }
-  /** Something made at a bench or bought: a ring, a piece of jewellery, a crafted gift ({@link itemOf}). It never fills your pockets. */
-  | { type: 'life/keep'; item: string }
-  /**
-   * A gift, a piece of jewellery, or her ring. A gift she loves tops up her bar like a talk, and a crafted one like a meal, once
-   * every `giftEvery` days; jewellery is recorded on her; a ring goes on her promise, once she's asked (pillars.md, B1, B3, B4).
-   */
   | { type: 'life/give'; gift: string; to: HeroineId; piece?: PieceId }
   | { type: 'life/taught'; word: string }
   /** One small matter a day, for the Mayor. Neither answer is wrong, and the city talks about it tomorrow. */
@@ -174,14 +164,6 @@ export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
 export const bondOf = (state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond => state.bonds[heroine] ?? STRANGER
-/** B3: the ring for her wedding: the one on her promise, or else the first in your pocket. Without one, the wedding waits. */
-export const ringFor = (state: Pick<LifeState, 'pocket'> & Partial<Pick<LifeState, 'promises'>>, heroine: HeroineId): string | undefined =>
-  state.promises?.[heroine]?.ring ?? ringsIn(state.pocket)[0]
-/** Puts her ring on her promise: from your pocket, unless it's on it already. */
-const ringed = (state: LifeState, heroine: HeroineId, promise: NonNullable<LifeState['promises']>[HeroineId], ring: string): LifeState => ({
-  ...state, pocket: promise.ring ? state.pocket : without(state.pocket, ring), promises: { ...state.promises, [heroine]: { ...promise, ring } },
-})
-export const NEED_A_RING = 'You’ll need a ring.'
 export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds' | 'opened' | 'workplaces'>, game: World['game']): Sky => ({
   game, seed: state.seed, cast: state.cast, bonds: state.bonds, ...(state.opened?.length && { opened: state.opened }),
   ...(state.workplaces && Object.keys(state.workplaces).length && { workplaces: state.workplaces }),
@@ -245,7 +227,7 @@ const fresh = (state: LifeState, game: World['game']): LifeState => {
 const dawn = (state: LifeState, world: World): { state: LifeState; events: GameEvent[] } => ({ state: fresh(state, world.game), events: [{ type: 'life/day', day: state.day + 1 }] })
 const toEvening = (state: LifeState): LifeState => { const { at: _, last: __, fair: ___, ...rest } = state; return { ...rest, part: 'evening', visitsLeft: 0 } }
 
-/** What each thing you do is, to her bar. A gift isn't here: it tops up her bar in `life/give`, and never counts towards her road. */
+/** What each thing you do is, to her bar. A gift isn't here: it never fills one. */
 const TIME: Readonly<Record<Exclude<VisitKind | EveningKind, 'early'>, TimeTogether>> = {
   meet: 'visit', road: 'visit', talk: 'visit', hand: 'visit', introduce: 'visit', eat: 'meal', supper: 'meal', outing: 'outing', out: 'outing', birthday: 'birthday', festival: 'festival', date: 'date',
 }
@@ -299,8 +281,6 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   if (as === 'meet') { if (bonds[0]!.tier) return refuse('You’ve met.') } else if (bonds.some((b) => !b.tier)) return refuse('You haven’t met yet.')
   if (as === 'introduce' && !hasTier(bonds[0]!.tier, 'friend')) return refuse('Get to know her a little first.')
   if (as === 'road' && !nextWith(state, game, her)?.ready) return refuse('It isn’t the moment yet.')
-  // Holding the wedding needs a ring (pillars.md, B3).
-  if (as === 'road' && nextWith(state, game, her)?.step === 'true-love' && !ringFor(state, her)) return refuse(NEED_A_RING)
   if (as === 'birthday' && !(sinceBirthday(game, her, state.day) <= tuning.lateBirthday)) return refuse('It isn’t her birthday.')
 
   const landed = way && (as === 'talk' || as === 'hand' || as === 'eat') && waysFor(sky, her, state.day).includes(way) ? lands(moodOf(sky, her, state.day), way) || undefined : undefined
@@ -326,7 +306,7 @@ function visit(state: LifeState, command: Extract<LifeCommand, { type: 'life/vis
   return piece ? { ...next, heard: { ...next.heard, [piece]: state.day } } : next
 }
 function found(state: LifeState, game: World['game'], where: string, chance: number): LifeState {
-  const gift = findsIn(state.pocket).length < POCKET ? findOn(state, game, where, chance) : undefined
+  const gift = state.pocket.length < POCKET ? findOn(state, game, where, chance) : undefined
   return gift && state.last ? { ...state, pocket: [...state.pocket, gift], last: { ...state.last, found: gift } } : state
 }
 /** Supper with her settles it, whichever way round it was. */
@@ -440,16 +420,12 @@ function engagement(state: LifeState, heroine: HeroineId, day: number | undefine
     if (promised) return state
     return { ...state, promises: { ...state.promises, [heroine]: { agreed: state.day } } }
   }
-  // Her proposal and your yes are at once. Booking the wedding needs a ring (pillars.md, B3).
-  const ring = ringFor(state, heroine)
-  if (!ring) return refuse(NEED_A_RING)
   if (!Number.isSafeInteger(day) || day < state.day || (day === state.day && !!state.evening))
     return refuse('Choose an open day.')
   if (state.plans.some(plan => plan.day === day) || Object.entries(state.promises ?? {}).some(([id, p]) => id !== heroine && p.day === day))
     return refuse('That day is promised.')
   if (game === 'farm' && festivalOn(game, day, state.days)) return refuse('That day is reserved.')
-  const set = ringed(state, heroine, promised!, ring)
-  return { ...set, promises: { ...set.promises, [heroine]: { ...set.promises![heroine]!, day } } }
+  return { ...state, promises: { ...state.promises, [heroine]: { ...promised!, day } } }
 }
 
 function plan(state: LifeState, wanted: Plan, world: World): LifeState {
@@ -563,33 +539,15 @@ export const life: Module<LifeState, LifeCommand> = {
         if (state.cast[command.heroine]?.unwritten) return refuse('Her story isn’t here yet.')
         return state.cast[command.heroine] && !bondOf(state, command.heroine).tier ? { state: { ...state, asked: command.heroine } } : refuse('You know where to find her.')
       case 'life/find':
-        // Only what you come across fills your pockets.
-        return findsIn(state.pocket).length < POCKET || !findsIn([command.gift]).length ? { state: { ...state, pocket: [...state.pocket, command.gift] } } : refuse('Your pockets are full.')
-      case 'life/keep':
-        if (typeof command.item !== 'string' || !command.item || command.item.endsWith('/')) return refuse('There’s nothing to keep.')
-        return { state: { ...state, pocket: [...state.pocket, command.item] } }
+        return state.pocket.length < POCKET ? { state: { ...state, pocket: [...state.pocket, command.gift] } } : refuse('Your pockets are full.')
       case 'life/give': {
-        const { gift, to, piece } = command, bond = bondOf(state, to), birthday = sinceBirthday(world.game, to, state.day) === 0, item = itemOf(gift), tuning = TUNINGS[world.game]
+        const { gift, to, piece } = command, bond = bondOf(state, to), birthday = sinceBirthday(world.game, to, state.day) === 0
         if (!state.pocket.includes(gift)) return refuse('You haven’t got that.')
         if (!bond.tier) return refuse('You haven’t met yet.')
         if (world.game === 'cyberpunk' && !bond.aboard) return refuse('You can’t pass it down a line. It’ll keep.')
-        const heard = piece ? { heard: { ...state.heard, [piece]: state.day } } : {}
-        // Her ring goes on her promise, once she's asked: it's for the wedding, so it's no gift (pillars.md, B3).
-        if (item.kind === 'ring') {
-          const promise = state.promises?.[to]
-          if (!promise) return refuse('She hasn’t asked yet.')
-          if (promise.married) return refuse('You’re married already.')
-          if (promise.ring) return refuse('She has her ring.')
-          return { state: { ...ringed(state, to, promise, gift), ...heard } }
-        }
-        if (!birthday && bond.gift !== undefined && state.day - bond.gift < tuning.giftEvery) return refuse('She’s still pleased with the last one.')
-        // A gift she loves tops up her bar like a talk, and a crafted one like a meal, once every `giftEvery` days. It never counts
-        // towards her road: the next step still needs its time together (pillars.md, B1). Then it's hers, and remembered;
-        // jewellery among it, which her scenes show (B4).
-        const gives = item.crafted ? tuning.bar.eat : gift === wishOf(world.game, state.seed, to) ? tuning.bar.talk : 0
-        const tops = gives > 0 && (bond.topped === undefined || state.day - bond.topped >= tuning.giftEvery)
-        const after: Bond = { ...(tops ? { ...fill(bond, item.crafted ? 'meal' : 'visit', gives), topped: state.day } : bond), gift: state.day }
-        return { state: { ...state, pocket: without(state.pocket, gift), keepsakes: [...state.keepsakes, { gift, to, day: state.day }], bonds: { ...state.bonds, [to]: after }, ...heard } }
+        if (!birthday && bond.gift !== undefined && state.day - bond.gift < TUNINGS[world.game].giftEvery) return refuse('She’s still pleased with the last one.')
+        // A gift never fills her bar. It gets its moment, and then it's hers.
+        return { state: { ...state, pocket: without(state.pocket, gift), keepsakes: [...state.keepsakes, { gift, to, day: state.day }], bonds: { ...state.bonds, [to]: { ...bond, gift: state.day } }, ...(piece && { heard: { ...state.heard, [piece]: state.day } }) } }
       }
       case 'life/taught': return { state: state.taught.includes(command.word) ? state : { ...state, taught: [...state.taught, command.word] } }
       case 'life/desk':
@@ -666,8 +624,7 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
     if (e === 'tier/trusted' && (name !== 'trusted' || !hasTier(bond.tier, 'friend') || hasTier(bond.tier, 'trusted'))) continue
     if (e === 'tier/true-love') {
       const pending = nextWith(next, world.game, heroine)
-      // Holding the wedding needs a ring (pillars.md, B3).
-      if (name !== 'true-love' || pending?.step !== name || !pending.ready || !ringFor(next, heroine)) continue
+      if (name !== 'true-love' || pending?.step !== name || !pending.ready) continue
     }
     if (e.startsWith('tier/') && isTier(e.slice(5))) after = raise(after, e.slice(5) as Tier)
   }
@@ -675,9 +632,8 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
   const step = STEPS.indexOf(name as RoadStep), wants = TIERS_BY_STEP[name as RoadStep]
   if (step >= 0 && step >= bond.steps && (!wants || hasTier(after.tier, wants))) after = { ...after, steps: step + 1, together: 0, evenings: 0 }
   if (after.tier === 'true-love' && bond.tier === 'dating') {
-    const promise = { ...next.promises?.[heroine], agreed: next.promises?.[heroine]?.agreed ?? state.day }, ring = ringFor(next, heroine)
-    if (ring) next = ringed(next, heroine, promise, ring)
-    next = { ...next, promises: { ...next.promises, [heroine]: { ...promise, ...(ring && { ring }), day: state.day, married: state.day } } }
+    const agreed = next.promises?.[heroine]?.agreed ?? state.day
+    next = { ...next, promises: { ...next.promises, [heroine]: { agreed, day: state.day, married: state.day } } }
   }
   const bonds = after === bond ? next.bonds : { ...next.bonds, [heroine]: after }
   // Her whole five comes aboard together: when their chapters say so, or in the scene where you finally meet.
