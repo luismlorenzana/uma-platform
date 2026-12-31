@@ -153,6 +153,7 @@ export const quest: Words = {
   },
   gifts: { 'signed-boot': 'a left boot, signed', 'turnip-face': 'a turnip with a face', 'goose-whistle': 'a whistle that only geese can hear', 'palace-spoon': 'a spoon from a palace', 'wrong-map': 'a map of the wrong country', 'sung-horseshoe': 'a horseshoe that’s been in a song', 'arrow-hat': 'a hat with an arrow in it', 'royal-jam': 'a jar of royal jam' },
   gift: {
+    ring: 'Give her the ring', ringed: '{her} puts it on the hand she doesn’t hold a sword with. She checks. Yes, that one.',
     found: 'You’ve ended up with {what}. Don’t ask me how. It was a good night.', wants: '{her} has been after one of those.', give: 'Give her {what}', shelf: 'In her saddlebag', after: 'She’s after {what}',
     loved: ['I’ve seen {her} take an arrow and not blink. She’s blinking *now*. “You remembered,” she says. She’s told the horse already.', '“That’s it! That’s the *one*!” She does a lap of the well with it. Then she shows it to everybody in the street, and two of them are only passing through.'],
     liked: ['“I’ve always wanted one!” says {her}. She’s never seen one before. “What is it?”', 'She puts it straight in her saddlebag, next to the pie. It’s an honour. That’s where she keeps the *pie*.'],
@@ -177,7 +178,7 @@ export const quest: Words = {
   five: 'Five {n}',
   unwritten: { title: 'Her story isn’t here yet', line: 'She’ll still stand next to you in a fight. Nobody’s sung the rest of it.' },
   spark: 'There’s a ribbon round {her}’s wrist, and it’s just tied a knot in itself. “It does that,” she says, “when I’ve had good company. In a fight I let one go, and you want to be standing back.”',
-  waits: { evening: 'She’d like an evening with you first', aboard: 'When the road gets there' },
+  waits: { evening: 'She’d like an evening with you first', aboard: 'When the road gets there', ring: 'You’ll need a ring' },
   tier: {
     met: { you: 'She’s in the song now. It’s only the one line. It’s a good line.' },
     friend: { battle: 'One knot of her {bar}, and she’s got a trick for you', you: 'You’ll know what sort of mood she’s in before she’s through the door, and she’ll come out of an evening. Bring a helmet.' },
