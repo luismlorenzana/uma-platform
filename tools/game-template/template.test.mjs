@@ -93,9 +93,11 @@ for (const game of process.env.GAMES === 'all' ? Object.keys(GAMES) : ['farm']) 
       assert.match(built, /Feel: 1\d screens at every size, 0 faults/)
       // And as a person plays it: each promise of the first ten minutes in time, a fight that can be lost, and a save that survives.
       assert.match(built, /by minute  2 +minute [01][\d.]* [\s\S]*by minute  5 +minute [234][\d.]* [\s\S]*by minute  8 +minute [\d.]+ [\s\S]*by minute 20 +minute [\d.]+ /)
-      assert.match(built, /Play: 13 screens, \d+ words, [\d.]+ minutes for a person, 0 faults/)
+      // Thirteen, and Life's messages and her road the morning after the evening (docs/ux.md, "The playthrough").
+      assert.match(built, /Play: 15 screens, \d+ words, [\d.]+ minutes for a person, 0 faults/)
       // The atlas grades that same run: everything the skeleton has can be played, and there's one woman of two hundred in it.
       const data = load(), played = publicRun(JSON.parse(readFileSync(join(folder, 'node_modules/.cache/record/run.json'), 'utf8')), { packs: 'invented', tests: {}, counts: {} })
+      for (const id of ['messages', 'road']) assert.ok(played.routes.some((r) => r.id === id), `${id} was looked at`)
       const grades = Object.fromEntries(data.routes.map((route) => [route.id, grade(data, route, { run: played })]))
       for (const id of ['title', 'new-game', 'menu', 'settings', 'journal', 'light', 'scene', 'her', 'album', 'day', 'calendar', 'evening', 'fight']) assert.equal(grades[id].grade, 3, `${id}: ${grades[id].next}`)
       assert.deepEqual([grades.album.next, grades.fight.next], ['1 of 200 heroines', '1 of 90 foes'])
