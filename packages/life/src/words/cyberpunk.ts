@@ -155,7 +155,6 @@ export const cyberpunk: Words = {
   },
   gifts: { 'real-lemon': 'a real lemon', 'paper-map': 'a paper map', 'one-song': 'a chip with one song on', 'purple-paint': 'a pot of purple paint', 'admirals-button': 'a button off an admiral', 'blank-postcard': 'a postcard with no address', 'weather-radio': 'a radio that only gets weather', 'handled-cup': 'a cup with a handle' },
   gift: {
-    ring: 'Give her the ring', ringed: '{her} puts it on, and turns her hand in the light of the corridor. *Log:* nothing to report.',
     found: 'There’s something in your pocket. It’s {what}. *Log:* origin not stated.', wants: '{her} was after one of those.', give: 'Give her {what}', shelf: 'By her bunk', after: 'She’s after {what}',
     loved: ['She holds it in both hands. She doesn’t make a joke. That’s how you can tell. “You *found* one,” says {her}.', '“No,” says {her}. “No! Where?” She’s shown it to four people before the end of the watch, and one of them was the log.'],
     liked: ['“Is this for *me*? Is it regulation?” It isn’t. “Good,” says {her}.', 'She looks at it from all sides. “I don’t know what it does,” says {her}, “and I’d fight anyone for it.”'],
@@ -177,7 +176,7 @@ export const cyberpunk: Words = {
     done: 'There’s a light on your board now, and it’s hers. She’ll be there tomorrow. So will you.',
   },
   spark: 'There’s a light on the sleeve of {her}’s jacket, and it’s just come on. *Log:* It goes up with company, and it goes down in a fight. The log recommends company.',
-  waits: { evening: 'She’d like a night with you first', aboard: 'When the ship reaches her', ring: 'You’ll need a ring' },
+  waits: { evening: 'She’d like a night with you first', aboard: 'When the ship reaches her' },
   tier: {
     met: { you: '*Log:* one contact added. She’s in the crew book, in pencil.' },
     friend: { battle: 'One strip of her {bar}, and she’s got something for you', you: 'You’ll know what sort of watch she’s had, and she’ll spend a free one with you. *Log:* noted.' },

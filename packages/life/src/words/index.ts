@@ -54,8 +54,7 @@ export interface Words {
   fair: Fairground & Record<'ask' | 'one' | 'five' | 'alone' | 'stay' | 'home' | 'nobody', string> & { left: readonly [one: string, more: string, none: string] }
   /** Things you come across, by their ids, and what's said about them. `{what}` is one of them. */
   gifts: Record<string, string>
-  /** `ring` offers her ring once she's asked, and `ringed` is what follows (pillars.md, B3). */
-  gift: Record<'found' | 'wants' | 'give' | 'shelf' | 'after' | 'ring' | 'ringed', string> & { loved: readonly [string, string]; liked: readonly [string, string] }
+  gift: Record<'found' | 'wants' | 'give' | 'shelf' | 'after', string> & { loved: readonly [string, string]; liked: readonly [string, string] }
   /** Messages: a phone, a note under the door, a line on the channel. */
   mail: Record<'title' | 'none' | 'yes' | 'no', string> & { asks: readonly [string, string]; eve: readonly [string, string]; wish: readonly [string, string]; chat: readonly (readonly [string, string])[] }
   /** The Farm's desk: one small matter a day, two answers, and what the street says tomorrow. */
@@ -73,8 +72,7 @@ export interface Words {
   /** Uma Cyberpunk's first night, before you've met anyone. */
   first?: Record<'time' | 'line' | 'ring' | 'go' | 'done', string>
   spark: string
-  /** `ring`: her wedding is next, and it waits for a ring (pillars.md, B3). */
-  waits: { evening: string; aboard: string; ring: string }
+  waits: { evening: string; aboard: string }
   /** What a new tier means: in a fight, by her lights, and between the two of you. */
   tier: Record<Tier, { battle?: string; you: string }>
   /** Uma Quest's mornings: which town, and who walks there with you. */

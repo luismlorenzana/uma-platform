@@ -2,7 +2,6 @@ import { artKey, DATE_LOOKS, type ArtResolver, type ArtSlot, type DateLook, type
 import { DAYS_A_SEASON, SEASONS_A_YEAR } from './calendar.js'
 import type { DateOffer } from './cast.js'
 import type { LifeState } from './life.js'
-import { jewelleryOf } from './gifts.js'
 
 export const dateLabels: Record<DateLook, string> = {
   pajama: 'Pajama', swimsuit: 'Swimsuit', work: 'Work', 'day-out': 'Day Out', 'night-out': 'Night Out',
@@ -59,19 +58,6 @@ export function today(value: unknown, subject: string): Look | undefined {
 export function exactArt(art: ArtResolver, slot: ArtSlot) {
   const image = art.resolve(slot)
   return image.key === artKey(slot) && image.source !== 'stand-in' && !image.hold ? image : undefined
-}
-
-/**
- * B4 (docs/ecosystem/pillars.md): the picture one of her scenes plays. `<key>/alt` once she has a piece of jewellery from you
- * and that alternate is published, and `<key>` otherwise, so every game's scene player asks here. `published` says what's
- * published: the game's art resolver (an approved splash of hers, never a stand-in), or a test of its own. Without it nothing
- * is, and the scene plays as before.
- */
-export function sceneArt(state: Pick<LifeState, 'keepsakes'>, heroine: string, key: string, published?: ArtResolver | ((key: string) => boolean)): string {
-  const alt = `${key}/alt`
-  if (!published || !jewelleryOf(state, heroine).length) return key
-  const has = typeof published === 'function' ? published(alt) : !!exactArt(published, { kind: 'splash', subject: heroine, look: alt })
-  return has ? alt : key
 }
 
 export function seasonalSprite(value: unknown, subject: string, motion: string): ArtSlot {

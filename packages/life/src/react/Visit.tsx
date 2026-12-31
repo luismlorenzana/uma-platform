@@ -1,7 +1,7 @@
 import { TIERS, type HeroineId, type PieceId } from '@luismlorenzana/uma-engine'
 import { Picture } from '@luismlorenzana/uma-engine/react'
 import { useEffect, useMemo, useState } from 'react'
-import { bondOf, CHANNEL, choosePiece, dateOf, DAYS_A_YEAR, eveningWith, freeTonight, hasTier, itemOf, knowsHer, mayMeet, moodOf, nextWith, placeOf, plainName, readingOf, ringFor, ringsIn, sinceBirthday, skyOf, spotOf, STEPS, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
+import { bondOf, CHANNEL, choosePiece, dateOf, DAYS_A_YEAR, eveningWith, freeTonight, hasTier, knowsHer, mayMeet, moodOf, nextWith, placeOf, readingOf, sinceBirthday, skyOf, spotOf, STEPS, TUNINGS, waysFor, whereIs, wishOf, type Plan, type VisitKind, type Way } from '../index.js'
 import { Beads, FACES, Lights, Said } from './bits.js'
 import { piecesOf, say, variant, type Life } from './life.js'
 import { Hull, Wave } from './Ship.js'
@@ -57,16 +57,9 @@ export function Visit({ it, her, to, onDone, onLeave }: { it: Life; her: Heroine
     if (!done?.piece || !await play(done.piece, her)) onDone()
   }
 
-  // Something in your pocket that's hers by rights, or something you made, or failing that, anything you'd part with; and a piece
-  // of jewellery, if you carry one (pillars.md, B1, B4).
-  const wish = wishOf(game, state.seed, her), open = tier && !done && !call_ && (bond.gift === undefined || state.day - bond.gift >= TUNINGS[game].giftEvery || sinceBirthday(game, her, state.day) === 0)
-  const pocket = open ? [...state.pocket.filter((gift) => itemOf(gift).kind === 'gift' && (gift === wish || !Object.keys(state.bonds).some((id) => id !== her && bondOf(state, id).tier && state.cast[id] && wishOf(game, state.seed, id) === gift && !state.keepsakes.some((k) => k.to === id && k.gift === gift))))
-    .sort((a, b) => Number(b === wish) - Number(a === wish) || Number(itemOf(b).crafted) - Number(itemOf(a).crafted)).slice(0, 1), ...state.pocket.filter((gift) => itemOf(gift).kind === 'jewellery').slice(0, 1)] : []
-  // Her ring, once she's asked and before the wedding (B3), and what the wedding waits for without one.
-  const promise = state.promises?.[her], ring = tier && !done && !call_ && promise && !promise.married && !promise.ring ? ringsIn(state.pocket)[0] : undefined
-  const wedding = next?.ready && next.step === 'true-love' && !ringFor(state, her)
-  /** What a thing is called: the game's word for it, or its own name. */
-  const what = (gift: string) => words.gifts[gift] ?? words.gifts[itemOf(gift).name] ?? `the ${plainName(itemOf(gift).name).toLowerCase()}`
+  // Something in your pocket that's hers by rights, or failing that, anything you'd part with.
+  const wish = wishOf(game, state.seed, her), pocket = tier && !done && !call_ && (bond.gift === undefined || state.day - bond.gift >= TUNINGS[game].giftEvery || sinceBirthday(game, her, state.day) === 0) ? state.pocket.filter((gift) => gift === wish || !Object.keys(state.bonds).some((id) => id !== her && bondOf(state, id).tier && state.cast[id] && wishOf(game, state.seed, id) === gift && !state.keepsakes.some((k) => k.to === id && k.gift === gift)))
+    .sort((a, b) => Number(b === wish) - Number(a === wish)).slice(0, 1) : []
   const give = async (gift: string) => {
     const piece = choosePiece(state, await piecesOf(library, her, 'gift', on)), first = bond.bar === 0
     if (!act({ type: 'life/give', gift, to: her, ...(piece && { piece }) })) return
@@ -97,7 +90,7 @@ export function Visit({ it, her, to, onDone, onLeave }: { it: Life; her: Heroine
 
       {done ? (
         <button type="button" className="ul-after" autoFocus onClick={() => { void onward() }}>
-          <p><Said>{say(done.gift ? itemOf(done.gift).kind === 'ring' ? words.gift.ringed : variant(done.gift === wish || itemOf(done.gift).crafted ? words.gift.loved : words.gift.liked, her, state.day) : done.as === 'eat' || done.as === 'hand' || done.as === 'outing' || done.as === 'birthday' ? words.did[done.as] : variant(landed ? words.landed[now.mood] : words.fine[done.way ?? 'quiet'], her, state.day), names)}</Said></p>
+          <p><Said>{say(done.gift ? variant(done.gift === wish ? words.gift.loved : words.gift.liked, her, state.day) : done.as === 'eat' || done.as === 'hand' || done.as === 'outing' || done.as === 'birthday' ? words.did[done.as] : variant(landed ? words.landed[now.mood] : words.fine[done.way ?? 'quiet'], her, state.day), names)}</Said></p>
           <Extras it={it} />
           {done.first && !state.taught.includes('bar') && <p className="ul-teach"><b>{words.bar}</b><Said>{say(words.spark, names)}</Said></p>}
           <span className="ul-go">Go on</span>
@@ -108,15 +101,13 @@ export function Visit({ it, her, to, onDone, onLeave }: { it: Life; her: Heroine
         <>
           <div className="ul-do">
           {!done && next && !next.ready && tier && <p className="ul-next"><Beads done={next.done} of={next.of} />{next.waits ? words.waits[next.waits] : say('then {what}', { what: words.steps[next.step] })}</p>}
-          {!done && wedding && <p className="ul-next" data-waits="ring"><Beads done={next.done} of={next.of} />{words.waits.ring}</p>}
           <div className="ul-also">
-            {next?.ready && !wedding && <button type="button" className="ul-road" onClick={() => { void call('road') }}><i className="ul-dot" data-of="way" />{say('{her} has {what}', { ...names, what: words.steps[next.step] })}</button>}
+            {next?.ready && <button type="button" className="ul-road" onClick={() => { void call('road') }}><i className="ul-dot" data-of="way" />{say('{her} has {what}', { ...names, what: words.steps[next.step] })}</button>}
             {birthday && <button type="button" onClick={() => { void call('birthday') }}>{words.acts.happy}</button>}
             {table && <button type="button" onClick={() => { void call('eat', now.ways[0]) }}>{words.acts.eat}{company.length > 0 && <small> with {company.map(name).join(' and ')}</small>}</button>}
             {now.at.doing === 'work' && <button type="button" onClick={() => { moment('play-tick'); setHelping(true) }}>{words.acts.hand}</button>}
             {!to && state.visitsLeft === TUNINGS[game].visits && <button type="button" onClick={() => { void call('outing') }}>{words.acts.outing}</button>}
-            {pocket.map((gift) => <button key={gift} type="button" className="ul-give" onClick={() => { void give(gift) }}>{say(words.gift.give, { what: what(gift) })}</button>)}
-            {ring && <button type="button" className="ul-give" data-ring onClick={() => { void give(ring) }}>{words.gift.ring}</button>}
+            {pocket.map((gift) => <button key={gift} type="button" className="ul-give" onClick={() => { void give(gift) }}>{say(words.gift.give, { what: words.gifts[gift] })}</button>)}
             {state.plans.some((p) => p.day === state.day && p.heroine === her) && <span className="ul-pinned" role="status">{state.plans.some((p) => p.day === state.day && p.heroine === her && p.as === 'supper') ? words.supperTonight : words.evening.two}</span>}
             {tonight && <button type="button" onClick={() => { if (act({ type: 'life/plan', plan: { day: state.day, heroine: her, as: tonight } })) moment('plan-pin') }}>{tonight === 'supper' ? words.acts.supper : words.acts.tonight}</button>}
           </div>
