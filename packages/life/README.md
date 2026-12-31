@@ -188,14 +188,25 @@ createRules(game, [story, life, kingdom])
 
 | It | How |
 |---|---|
-| **Settles** | When Life starts a new day: the standing order's upkeep and income, every source a day fuller, every run a day further. `last` says what changed, once (`stores/seen`) |
-| **Comes up short** | Never below nothing: `shortOf(state, store)` counts the days in a row, and the game says what that does, a step at a time. Paid again, it's gone |
+| **Settles** | When Life starts a new day: the standing order's upkeep and income, every source a day fuller, every run a day further. `last` says what changed that day, once (`stores/seen`) |
+| **At its own beat** | With `beat: true` the standing order is paid only at `stores/settle` (a rest on the road, a port), never at the day's end. `stores/settle { order? }` pays the standing order now, or the named one once, and works with or without `beat`. Sources and runs still move on game days only, so settling more often builds nothing faster |
+| **Takes** | `stores/take { amounts }`: upkeep and costs take what there is, never below nothing, and never refuse a store the game keeps |
+| **Comes up short** | Never below nothing: a settling or a take that can't pay a store in full counts it one more short. `shortOf(state, store)` counts the times in a row, and the game says what that does, a step at a time. Paid in full again, it's gone |
 | **Runs** | `stores/send` (who, which run); back after its days or its fights (`battle/done`), whichever comes first |
 | **Gathers** | `stores/gather`: everything built up and every run that's back, in one action. `ready()` says what it would bring |
-| **Spends** | `stores/spend` refuses what isn't there; `stores/add` for what the game's own rules bring in, such as salvage |
+| **Spends** | `stores/spend` refuses what isn't there, for a price the player chooses; `stores/add` for what the game's own rules bring in, such as salvage, to each store's cap |
+| **From another rule** | `stores/take`, `stores/add` and `stores/settle` are events too: another module sends them in the same step, and the stores hear them as the commands. A store the game doesn't keep, or an order it hasn't, refuses the command that sent them. `take()`, `add()` and `settleOrder()` are the same as functions, for a game that wraps the module |
+| **Shows it once** | `last` gathers what changed on the day, the settling and every take or beat after it, until the game marks it `stores/seen`; a new day starts it afresh |
 | **Before a big fight** | `ledger(state, needs)`: what's kept up and what's missing, store by store |
 
-Game days and fights only, never real time, and nothing ends the game. A save from before the module starts it fresh.
+```ts
+const road = stores({ stores: { rations: { start: 6, cap: 40 } }, orders: { rest: { rations: -1 } }, beat: true })
+// the road's module, when the five sit down at a campfire:  events: [{ type: 'stores/settle' }]
+// and when a siege begins:                                   events: [{ type: 'stores/take', amounts: { rations: 4 } }]
+```
+
+Game days and fights only, never real time, and nothing ends the game. A save from before the module starts it fresh. Taking and
+the beat keep the save's shape (version 1), and a game that sends neither plays as before.
 
 ## What it reads from a pack
 
