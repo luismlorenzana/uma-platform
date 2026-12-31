@@ -88,7 +88,9 @@ send({ type: 'life/workplace', heroine })                                     //
   day she always works, a visit there is an ordinary one, and her page's job names it. `rests` is her day off, an index of the
   calendar's `weekdays` as `dateOf(game, day).weekday` gives it: she rests that day and works the rest of the week, the town's rest day
   too. Without `rests` she keeps Life's usual days off. A married woman's side of the day at home still wins, and the ship keeps
-  watches, so Cyberpunk takes no `rests`.
+  watches, so Cyberpunk takes no `rests`. **A spot a game adds with `placeLife` is anyone's** to wander to, work at or meet a friend
+  at. A workplace that's hers alone starts `closed`, and the game sends `life/open` for it the day it becomes hers (the Farm's
+  projects, uma-farm#446).
 
 ## Festivals
 
