@@ -18,6 +18,7 @@ export const PAGES = [
   ['contracts', 'contracts', 'Contracts'], ['ux', 'ux', 'One feel', 'docs/ux.md'], ['pieces', 'pieces', 'Pieces', 'packages/stand-in-story/docs/pieces.md'],
   ['story-authoring', 'story-authoring', 'Story authoring'], ['art-authoring', 'art-authoring', 'Art authoring'],
   ['delivery', 'delivery', 'Releases'], ['sessions', 'sessions', 'Sessions'], ['paths', 'paths', 'Paths'], ['place', 'place', 'The place you run'],
+  ['alignment', 'alignment', 'Side by side'],
 ]
 
 const cell = (s) => String(s ?? '').replace(/\|/g, '\\|')
