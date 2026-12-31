@@ -386,8 +386,9 @@ export const SCREEN_FILE = /^[a-z0-9-]+\.[0-9a-f]{16}\.webp$/
  *   atlas: docs/atlas/routes.json; runs: { [gameId]: { run: run.json, files: { [routeId]: '<route>.<16 hex>.webp' }, from } | null }
  *   previous: the screens of the page already in the bucket, whose pictures stay there: a game this run didn't record, or
  *   recorded earlier than that page did, keeps the page's.
+ *   say: where each picture it drops is named, one line each (the sync's output)
  */
-export function readScreens({ atlas, runs = {}, previous = null }) {
+export function readScreens({ atlas, runs = {}, previous = null, say = console.log }) {
   if (!atlas?.routes) return null
   const routes = atlas.routes.map((r) => ({ id: r.id, area: r.area, name: r.name, should: r.should, pillar: r.id === 'siege' ? 'bigger' : AREA_PILLAR[r.area] ?? null }))
   const ids = new Set(routes.map((r) => r.id))
@@ -398,13 +399,17 @@ export function readScreens({ atlas, runs = {}, previous = null }) {
     const played = Object.fromEntries((got.run.routes ?? []).map((r) => [r.id, r]))
     const byRoute = {}, files = Object.entries(got.files ?? {}).sort(([a], [b]) => a.localeCompare(b, 'en', { numeric: true }))
     for (const [name, file] of files) if (!SCREEN_FILE.test(file)) throw new Error(`${g.title}'s screen ${name} isn't a hash-named picture: ${file}`)
+    const shown = new Set()
     for (const [route, file] of files) {
       if (!ids.has(route)) continue
       const p = played[route] ?? {}
       // More pictures of the same route, as a game's playthrough keeps them: `fight-turn-2`, `fight-won`, `fight-lost`.
-      const extras = files.filter(([name]) => name.startsWith(`${route}-`)).map(([name, f]) => ({ file: f, label: name.slice(route.length + 1).replace(/-/g, ' ') }))
+      const more = files.filter(([name]) => name.startsWith(`${route}-`)), extras = more.map(([name, f]) => ({ file: f, label: name.slice(route.length + 1).replace(/-/g, ' ') }))
       byRoute[route] = { file, minute: typeof p.minute === 'number' ? p.minute : null, did: p.did === true, kept: p.kept ?? null, extras }
+      for (const name of [route, ...more.map(([name]) => name)]) shown.add(name)
     }
+    // A picture the page can't place, named so a game can rename it: neither an atlas route nor more of one it has.
+    for (const [name] of files) if (!shown.has(name)) say(`  ${g.title}: dropped the picture "${name}": no atlas route is called that (docs/atlas/routes.json), nor is it more of one it has`)
     return { id: g.id, at: got.run.at ?? null, from: got.from ?? null, routes: byRoute }
   })
   return { areas: atlas.areas ?? {}, routes, games }
