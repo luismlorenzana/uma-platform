@@ -1,8 +1,8 @@
-// The place you run: the stores it keeps, the upkeep that settles each day, what builds up while you play, and the runs that come
-// back. One engine for all three games, each passing its own names and numbers (docs/ecosystem/place.md, "What the shared packages
-// give"). The rules there hold here: game days and fights, never real time; a shortfall counts days short and never ends the game; a
-// run never fails; one action gathers everything.
-import { refuse, type GameEvent, type Module } from '@luismlorenzana/uma-engine'
+// The place you run: the stores it keeps, the upkeep that settles each day (or at a game's own beat), what builds up while you play,
+// and the runs that come back. One engine for all three games, each passing its own names and numbers (docs/ecosystem/place.md, "What
+// the shared packages give"). The rules there hold here: game days and fights, never real time; a shortfall counts days short and never
+// ends the game; a run never fails; one action gathers everything.
+import { refuse, type GameEvent, type Module, type World } from '@luismlorenzana/uma-engine'
 
 export type Amounts = Readonly<Record<string, number>>
 
@@ -15,18 +15,23 @@ export interface StoresConfig {
   sources?: Readonly<Record<string, { daily: Amounts; cap: Amounts }>>
   /** Runs: back after so many days, or so many fights, whichever comes first; never failing; with what they bring. */
   runs?: Readonly<Record<string, { days?: number; fights?: number; brings: Amounts }>>
+  /**
+   * The game keeps its own beat, such as a rest on the road: the standing order is paid at `stores/settle`, never at the day's end.
+   * Sources and runs still move on game days only, so nothing builds faster for settling more often.
+   */
+  beat?: boolean
 }
 
 export interface Away { run: string; who: readonly string[]; days: number; fights: number }
 export interface StoresState {
   have: Readonly<Record<string, number>>
   order: string
-  /** Days in a row a store came up short at settling. Gone once it's paid again. */
+  /** Times in a row a store came up short, at settling or at a take. Gone once it's paid in full again. */
   short: Readonly<Record<string, number>>
   /** Each open source, and what it has built up. */
   open: Readonly<Record<string, Amounts>>
   away: readonly Away[]
-  /** What the last settling changed, for the game to show once. */
+  /** What changed on `day` (settling, and every take since), for the game to show once and mark with `stores/seen`. */
   last?: { day: number; changed: Amounts; short: readonly string[] }
 }
 
@@ -37,7 +42,20 @@ export type StoresCommand =
   | { type: 'stores/gather' }
   | { type: 'stores/spend'; amounts: Amounts }
   | { type: 'stores/add'; amounts: Amounts }
+  | { type: 'stores/take'; amounts: Amounts }
+  | { type: 'stores/settle'; order?: string }
   | { type: 'stores/seen' }
+
+declare module '@luismlorenzana/uma-engine' {
+  interface GameEvents {
+    /** Another rule takes from the stores in the same step, as `stores/take` does: what there is, and the rest counted short. */
+    'stores/take': { amounts: Amounts }
+    /** Another rule brings something in, as `stores/add` does: to each store's cap. */
+    'stores/add': { amounts: Amounts }
+    /** The game's own beat, such as a rest on the road: the standing order paid now, or the named one, as `stores/settle` does. */
+    'stores/settle': { order?: string }
+  }
+}
 
 const whole = (where: string, n: unknown, signed = false) => {
   if (typeof n !== 'number' || !Number.isInteger(n) || (!signed && n < 0)) throw new Error(`Stores: ${where} has to be a whole number${signed ? '' : ', 0 or more'}`)
@@ -60,6 +78,7 @@ export function checkStores(config: StoresConfig): void {
     if (r.days !== undefined) whole(`runs.${id}.days`, r.days)
     if (r.fights !== undefined) whole(`runs.${id}.fights`, r.fights)
   }
+  if (config.beat !== undefined && typeof config.beat !== 'boolean') throw new Error('Stores: beat is true or false')
 }
 
 const capOf = (config: StoresConfig, id: string) => config.stores[id]?.cap ?? Number.POSITIVE_INFINITY
@@ -67,6 +86,31 @@ const put = (config: StoresConfig, have: Readonly<Record<string, number>>, more:
   const next = { ...have }
   for (const [id, n] of Object.entries(more)) next[id] = Math.min(capOf(config, id), (next[id] ?? 0) + n)
   return next
+}
+/** Amounts a rule asks of the stores: kept stores only, whole numbers, 0 or more. */
+const kept = (config: StoresConfig, where: string, amounts: Amounts) => {
+  for (const [id, n] of Object.entries(amounts)) { if (!config.stores[id]) refuse('That isn’t kept here.'); whole(`${where}.${id}`, n) }
+}
+/** What changed, added to an unseen `last` of the same day, so a take never hides the settling the game hasn't shown yet. */
+const noted = (last: StoresState['last'], day: number, changed: Amounts, came: readonly string[]): NonNullable<StoresState['last']> => {
+  if (last?.day !== day) return { day, changed: { ...changed }, short: [...came] }
+  const sum: Record<string, number> = { ...last.changed }
+  for (const [id, n] of Object.entries(changed)) { sum[id] = (sum[id] ?? 0) + n; if (!sum[id]) delete sum[id] }
+  return { day, changed: sum, short: [...new Set([...last.short, ...came])] }
+}
+/** Life's day, which `last` is noted on; a game without Life keeps the day it last noted. */
+const today = (state: StoresState, world: World | undefined): number =>
+  (typeof world?.read === 'function' ? world.read<{ day?: number }>('life')?.day : undefined) ?? state.last?.day ?? 0
+/** One standing order's amounts paid: never below nothing, never above a cap, a store that can't pay counted short and one paid cleared. */
+function pay(state: StoresState, config: StoresConfig, amounts: Amounts, day: number): StoresState {
+  const have: Record<string, number> = { ...state.have }, short: Record<string, number> = { ...state.short }
+  const changed: Record<string, number> = {}, came: string[] = []
+  for (const [id, n] of Object.entries(amounts)) {
+    const was = have[id] ?? 0, want = was + n
+    if (want < 0) { have[id] = 0; short[id] = (short[id] ?? 0) + 1; came.push(id) } else { have[id] = Math.min(capOf(config, id), want); delete short[id] }
+    if (have[id] !== was) changed[id] = have[id]! - was
+  }
+  return { ...state, have, short, last: noted(state.last, day, changed, came) }
 }
 
 /** A run that's back: its days or its fights are done. */
@@ -90,18 +134,49 @@ export function ledger(state: StoresState, needs: Amounts): { rows: readonly { s
   return { rows, ok: rows.every((r) => r.ok) }
 }
 
-/** Days in a row this store has come up short. The game says what that does, a step at a time. */
+/** Times in a row this store has come up short. The game says what that does, a step at a time. */
 export const shortOf = (state: StoresState, store: string): number => state.short[store] ?? 0
 
-/** The day's end: the standing order's upkeep and income, every open source builds up, and every run away one day further. */
-export function settle(state: StoresState, config: StoresConfig, day: number): StoresState {
-  const daily = config.orders[state.order] ?? {}, have: Record<string, number> = { ...state.have }, short: Record<string, number> = { ...state.short }
+/**
+ * Takes what there is of each store, never below nothing, and never refuses a store the game keeps. A store that can't pay in full
+ * gives what it has and counts one more short, as settling does; paid in full, its count goes. `last` gets what changed, on `day`.
+ * `stores/take` (the command, or the event from another rule) is this.
+ */
+export function take(state: StoresState, config: StoresConfig, amounts: Amounts, day: number): StoresState {
+  kept(config, 'take', amounts)
+  const have: Record<string, number> = { ...state.have }, short: Record<string, number> = { ...state.short }
   const changed: Record<string, number> = {}, came: string[] = []
-  for (const [id, n] of Object.entries(daily)) {
-    const was = have[id] ?? 0, want = was + n
-    if (want < 0) { have[id] = 0; short[id] = (short[id] ?? 0) + 1; came.push(id) } else { have[id] = Math.min(capOf(config, id), want); delete short[id] }
+  for (const [id, n] of Object.entries(amounts)) {
+    if (!n) continue
+    const was = have[id] ?? 0
+    if (was < n) { have[id] = 0; short[id] = (short[id] ?? 0) + 1; came.push(id) } else { have[id] = was - n; delete short[id] }
     if (have[id] !== was) changed[id] = have[id]! - was
   }
+  if (!Object.keys(changed).length && !came.length) return state
+  return { ...state, have, short, last: noted(state.last, day, changed, came) }
+}
+
+/** Brings something in, to each store's cap. `stores/add` (the command, or the event from another rule) is this. */
+export function add(state: StoresState, config: StoresConfig, amounts: Amounts): StoresState {
+  kept(config, 'add', amounts)
+  return { ...state, have: put(config, state.have, amounts) }
+}
+
+/**
+ * The game's own beat: the standing order paid now (or the named one, once, leaving the standing order as it was), with `last`
+ * noting it on `day`. Sources and runs don't move: they keep to game days. `stores/settle` (the command, or the event) is this.
+ */
+export function settleOrder(state: StoresState, config: StoresConfig, day: number, order?: string): StoresState {
+  if (order !== undefined && !config.orders[order]) return refuse('There’s no such standing order.')
+  return pay(state, config, config.orders[order ?? state.order] ?? {}, day)
+}
+
+/**
+ * The day's end: the standing order's upkeep and income (unless the game settles at its own `beat`), every open source builds up, and
+ * every run away one day further.
+ */
+export function settle(state: StoresState, config: StoresConfig, day: number): StoresState {
+  const paid = config.beat ? state : pay(state, config, config.orders[state.order] ?? {}, day)
   const open = Object.fromEntries(Object.entries(state.open).map(([source, built]) => {
     const s = config.sources?.[source]
     if (!s) return [source, built]
@@ -109,14 +184,14 @@ export function settle(state: StoresState, config: StoresConfig, day: number): S
     for (const [id, n] of Object.entries(s.daily)) next[id] = Math.min(s.cap[id] ?? Number.POSITIVE_INFINITY, (next[id] ?? 0) + n)
     return [source, next]
   }))
-  return { ...state, have, short, open, away: state.away.map((a) => ({ ...a, days: a.days + 1 })), last: { day, changed, short: came } }
+  return { ...paid, open, away: state.away.map((a) => ({ ...a, days: a.days + 1 })) }
 }
 
 /** The stores module, made from one game's names and numbers. Register it beside Life: `createRules(game, [story, life, stores(config)])`. */
 export function stores(config: StoresConfig): Module<StoresState, StoresCommand> {
   checkStores(config)
   const first = Object.keys(config.orders)[0]!
-  const step = (state: StoresState, command: StoresCommand): StoresState => {
+  const step = (state: StoresState, command: StoresCommand, world: World): StoresState => {
     switch (command.type) {
       case 'stores/order':
         if (!config.orders[command.order]) return refuse('There’s no such standing order.')
@@ -144,8 +219,11 @@ export function stores(config: StoresConfig): Module<StoresState, StoresCommand>
         return { ...state, have }
       }
       case 'stores/add':
-        for (const [id, n] of Object.entries(command.amounts)) { if (!config.stores[id]) return refuse('That isn’t kept here.'); whole(`add.${id}`, n) }
-        return { ...state, have: put(config, state.have, command.amounts) }
+        return add(state, config, command.amounts)
+      case 'stores/take':
+        return take(state, config, command.amounts, today(state, world))
+      case 'stores/settle':
+        return settleOrder(state, config, today(state, world), command.order)
       case 'stores/seen': {
         const { last: _, ...rest } = state
         return rest
@@ -156,11 +234,17 @@ export function stores(config: StoresConfig): Module<StoresState, StoresCommand>
     id: 'stores',
     version: 1,
     start: () => ({ have: Object.fromEntries(Object.entries(config.stores).map(([id, s]) => [id, s.start])), order: first, short: {}, open: {}, away: [] }),
-    apply: (state, command) => ({ state: step(state, command) }),
-    hear(state, event: GameEvent) {
-      if (event.type === 'life/day') return settle(state, config, event.day)
-      if (event.type === 'battle/done') return { ...state, away: state.away.map((a) => ({ ...a, fights: a.fights + 1 })) }
-      return state
+    apply: (state, command, world) => ({ state: step(state, command, world) }),
+    hear(state, event: GameEvent, world) {
+      switch (event.type) {
+        case 'life/day': return settle(state, config, event.day)
+        case 'battle/done': return { ...state, away: state.away.map((a) => ({ ...a, fights: a.fights + 1 })) }
+        // Another rule's take, bring or beat, in the same step. A store the game doesn't keep refuses the command that sent it.
+        case 'stores/take': return take(state, config, event.amounts, today(state, world))
+        case 'stores/add': return add(state, config, event.amounts)
+        case 'stores/settle': return settleOrder(state, config, today(state, world), event.order)
+        default: return state
+      }
     },
   }
 }

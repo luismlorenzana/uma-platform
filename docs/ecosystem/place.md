@@ -137,13 +137,14 @@ theirs is copied.
 
 ## What the shared packages give
 
-**Stores and dispatch in uma-life** ([#463](https://github.com/luismlorenzana/uma-platform/issues/463)), options each game
-passes, with defaults:
+**Stores and dispatch in uma-life** ([#463](https://github.com/luismlorenzana/uma-platform/issues/463), with taking and a game's own
+beat from [#509](https://github.com/luismlorenzana/uma-platform/issues/509)), options each game passes, with defaults:
 
 | Piece | What it does |
 |---|---|
 | **Stores** | A game's two or three counts, by its own names |
-| **Settling** | At the day's end on the calendar (or a game's own beat), on standing orders, with what changed shown once |
+| **Settling** | At the day's end on the calendar, or at a game's own beat (`beat`, then `stores/settle` at each rest or port), on standing orders, with what changed shown once. Build-up and runs keep to game days either way |
+| **Taking** | Upkeep and costs take what there is (`stores/take`) and count the rest short, never refused; sent from the screen or by another rule in the same step |
 | **Shortfall** | Each game says what a short store does, a step at a time; never a game over |
 | **Build-up** | Output that fills to a cap in game days, never in real time |
 | **Dispatch** | A run that comes back after so many days or fights, never fails, and is gathered with one action |
