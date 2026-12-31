@@ -10,7 +10,7 @@ export interface Book {
   player: string
   seasons: [string, string, string, string]
   /** Everyone who speaks. `her` and `ally1`–`ally4` are Heroines; the rest are this pack's own people. */
-  cast: { id: string; name: string; who: string }[]
+  cast: { id: string; name: string; who: string; /** Where this pack's own person works: a spot on the game's Life map. */ work?: string }[]
   places: { id: string; name: string }[]
   /** Read when her data has nothing. Her work comes with its article: "the clinic". */
   silent: { her: string; name: string; work: string; home: string; allies: Record<Ally, string> }
@@ -36,5 +36,6 @@ export function readBook(game: Game, json: string, source = 'book.json'): Book {
   const silent = raw.silent
   if (!silent || !ALLIES.every((ally) => typeof silent.allies?.[ally] === 'string')) fail('needs silent, with a name for each ally')
   const own = raw.cast!.filter((entry) => entry.id !== 'her' && !(ALLIES as readonly string[]).includes(entry.id))
+  for (const { id, work } of own) if (work !== undefined && !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(work)) fail(`${id}'s work must be a spot's id, not "${work}"`)
   return { ...(raw as Book), game, cast: [her, ...own, ...allies] }
 }

@@ -76,6 +76,10 @@ export function roadFor(road: Road, temper?: Voiced): Piece[] {
 /** Who's in the game. Each of them walks the whole road, until hers is written. */
 export interface Cast { registers: Registers }
 
+/** The book's own people, beyond her and her four allies, as pack people: a name, and where she works if the book says. */
+export const ownPeople = (book: Road['book']): Piece[] => book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id))
+  .map(({ id, name, work }): Piece => ({ id: `person/${id}`, kind: 'person', source: 'stand-in', data: { name, ...(work && { work }) } }))
+
 /** Everything a golden pack holds. With no cast it's a reading sample: one road, made out to nobody and lent to nobody. */
 export function packPieces(road: Road, cast?: Cast): Piece[] {
   const { book } = road, source = 'stand-in' as const
@@ -83,7 +87,7 @@ export function packPieces(road: Road, cast?: Cast): Piece[] {
   const own: Piece[] = [
     { id: `person/${ANYONE}`, kind: 'person', source, data: { name: book.silent.her, work: book.silent.work, home: book.silent.home } },
     ...ALLIES.map((id): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name: book.silent.allies[id] } })),
-    ...book.cast.filter(({ id }) => id !== 'her' && !(ALLIES as readonly string[]).includes(id)).map(({ id, name }): Piece => ({ id: `person/${id}`, kind: 'person', source, data: { name } })),
+    ...ownPeople(book),
     ...book.places.map(({ id, name }) => place(id, name)),
     ...(road.days?.news ?? []).map(({ id, data }): Piece => ({ id, kind: 'news', source, data })),
     ...(road.fairs ?? []).map(({ id, data }): Piece => ({ id, kind: 'fair', source, data })),
