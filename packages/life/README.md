@@ -70,18 +70,25 @@ export default function CityDay({ area, onArea, people, onVisit, busy }: DayPlac
 
 [The demo's](demo/CityDay.tsx) is uma-stage's sample place: `?place=1`.
 
-**A game can keep someone somewhere** with two commands, passed when its own rules say so. Neither touches bonds, bars or tiers, and a
-game that sends neither plays as before:
+**A game can keep someone somewhere** with three commands, passed when its own rules say so. None touches bonds, bars or tiers, and a
+game that sends none plays as before:
 
 ```ts
 send({ type: 'life/home', heroine, home: { part: 'second', area, spot } })   // a married woman, at home that side of the day
 send({ type: 'life/home', heroine })                                          // her own day again
 send({ type: 'life/stayed', heroine, area, spot })                            // after supper: there next morning, in the first part
+send({ type: 'life/workplace', heroine, workplace: { area, spot, rests: 2 } }) // she works her own shop, and rests on the third weekday
+send({ type: 'life/workplace', heroine })                                     // back at her cast workplace, on Life's usual days
 ```
 
 - **At home,** a visit there is an ordinary visit. If she'd have worked that side of the day, she works the other side instead. Only a
   woman you've married is at home, at a spot of the game's own map.
 - **Stayed** is for one of tonight's supper table. The next morning she's at the spot, then has her day as usual.
+- **A workplace** is where her game says she works, such as the shop she runs: a spot of its map, open. She's there in the part of the
+  day she always works, a visit there is an ordinary one, and her page's job names it. `rests` is her day off, an index of the
+  calendar's `weekdays` as `dateOf(game, day).weekday` gives it: she rests that day and works the rest of the week, the town's rest day
+  too. Without `rests` she keeps Life's usual days off. A married woman's side of the day at home still wins, and the ship keeps
+  watches, so Cyberpunk takes no `rests`.
 
 ## Festivals
 
@@ -147,7 +154,7 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
   road, nobody's there and no date is set there until the save opens it with `{ type: 'life/open', place }`, which is kept in the
   save. An area's `residents` are there on `days` of the weekdays they work, each her own, at its open spots: at its work spot when
   she'd be working, and in her usual places the rest of the week. Nobody else lives there or wanders in, nobody follows a friend
-  there or out of it, and `life/home` and `life/stayed` keep a woman there only once her spot is open.
+  there or out of it, and `life/home`, `life/stayed` and `life/workplace` keep a woman there only once her spot is open.
 
   ```ts
   placeLife('quest', {}, { areas: [{ id: 'capital-north', closed: true, residents: ({ party }) => party === 1, days: 2,

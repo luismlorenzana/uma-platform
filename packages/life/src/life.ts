@@ -1,10 +1,10 @@
 import { dateGroup } from './wardrobe.js'
 import { barsUsed, refuse, TIERS, type DateLook, type BondView, type GameEvent, type HeroineId, type Module, type Moment, type Game, type PieceId, type PlaceId, type StoryState, type Tier, type TimeTogether, type World } from '@luismlorenzana/uma-engine'
 import { fill, hasTier, raise, spend, STRANGER, viewOf, type Bond } from './bond.js'
-import { DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
+import { calendarOf, DAYS_A_SEASON, festivalOn, onADay, PARTS, type DayPart, type Festival } from './calendar.js'
 import { findOn } from './gifts.js'
 import { checkCast, closeTo, type Cast, type CastEntry } from './cast.js'
-import { lands, moodOf, sinceBirthday, waysFor, type Sky } from './world.js'
+import { lands, moodOf, sinceBirthday, waysFor, type Sky, type Workplace } from './world.js'
 import { areaOf, CHANNEL, isOpen, MAPS, mayOpen, PORT } from './places.js'
 import { roll, shuffled } from './dice.js'
 import { datesWith, placeOf } from './today.js'
@@ -90,6 +90,8 @@ export interface LifeState {
   stayed?: { heroine: HeroineId; day: number; area: string; spot: PlaceId }
   /** The places of the game's own that started shut and this save has opened (`life/open`). */
   opened?: string[]
+  /** Where her game says a woman works, and her rest day (`life/workplace`). Life only places her there. */
+  workplaces?: Record<HeroineId, Workplace>
   last?: Outcome
 }
 
@@ -138,6 +140,11 @@ export type LifeCommand =
   | { type: 'life/stayed'; heroine: HeroineId; area: string; spot: PlaceId }
   /** One of the game's shut places, an area or a spot, is open from now on. Opening it again changes nothing. */
   | { type: 'life/open'; place: string }
+  /**
+   * A woman works where her game names, a spot of its map, in the part of the day she always works, and rests on the weekday it names,
+   * if it names one. Without `workplace`, she's back at her cast workplace on Life's usual days.
+   */
+  | { type: 'life/workplace'; heroine: HeroineId; workplace?: Workplace }
 
 export type Answer = 'stay' | 'not-tonight'
 /** Where a married woman is at home, and for which part of the day: a spot of the game's own map. */
@@ -157,7 +164,10 @@ export const MOMENTS_KEPT = 12
 export const POCKET = 6
 
 export const bondOf = (state: Pick<LifeState, 'bonds'>, heroine: HeroineId): Bond => state.bonds[heroine] ?? STRANGER
-export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds' | 'opened'>, game: World['game']): Sky => ({ game, seed: state.seed, cast: state.cast, bonds: state.bonds, ...(state.opened?.length && { opened: state.opened }) })
+export const skyOf = (state: Pick<LifeState, 'seed' | 'cast' | 'bonds' | 'opened' | 'workplaces'>, game: World['game']): Sky => ({
+  game, seed: state.seed, cast: state.cast, bonds: state.bonds, ...(state.opened?.length && { opened: state.opened }),
+  ...(state.workplaces && Object.keys(state.workplaces).length && { workplaces: state.workplaces }),
+})
 /** Her bond, as a battle may see it. */
 export const bondView = (state: Pick<LifeState, 'bonds' | 'cast'>, heroine: HeroineId): BondView => viewOf(heroine, bondOf(state, heroine), closeTo(state.cast, heroine))
 export const pairOf = (a: HeroineId, b: HeroineId): string => [a, b].sort().join('+')
@@ -452,6 +462,16 @@ function atHome(state: LifeState, heroine: HeroineId, home: Home | undefined, ga
   return { ...state, homes: { ...state.homes, [heroine]: { part: home.part, area: home.area, spot: home.spot } } }
 }
 
+function workAt(state: LifeState, heroine: HeroineId, workplace: Workplace | undefined, game: Game): LifeState {
+  if (!workplace) { const { [heroine]: _gone, ...rest } = state.workplaces ?? {}; return { ...state, workplaces: rest } }
+  if (!state.cast[heroine]) refuse('She isn’t here.')
+  spotIn(state, game, workplace.area, workplace.spot)
+  const { area, spot, rests } = workplace
+  if (rests !== undefined && game === 'cyberpunk') refuse('The ship keeps watches, not rest days.')
+  if (rests !== undefined && !(Number.isInteger(rests) && rests >= 0 && rests < calendarOf(game).weekdays.length)) refuse('Her rest day is a day of the week.')
+  return { ...state, workplaces: { ...state.workplaces, [heroine]: { area, spot, ...(rests !== undefined && { rests }) } } }
+}
+
 function stayedOn(state: LifeState, heroine: HeroineId, area: string, spot: PlaceId, game: Game): LifeState {
   const night = state.evening
   if (night?.as !== 'supper' || !(night.with.includes(heroine) || night.guest === heroine)) refuse('She wasn’t at supper tonight.')
@@ -511,6 +531,7 @@ export const life: Module<LifeState, LifeCommand> = {
       case 'life/unplan': return { state: { ...state, plans: state.plans.filter((p) => p.day !== command.day) } }
       case 'life/home': return { state: atHome(state, command.heroine, command.home, world.game) }
       case 'life/stayed': return { state: stayedOn(state, command.heroine, command.area, command.spot, world.game) }
+      case 'life/workplace': return { state: workAt(state, command.heroine, command.workplace, world.game) }
       case 'life/open':
         if (!mayOpen(world.game, command.place)) return refuse(`There’s nothing shut called ${command.place}.`)
         return { state: state.opened?.includes(command.place) ? state : { ...state, opened: [...(state.opened ?? []), command.place].sort() } }

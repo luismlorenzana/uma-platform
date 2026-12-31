@@ -10,7 +10,16 @@ import { LANDS, TUNINGS, WAYS, type DayMood, type Way } from './tuning.js'
  * What everyone's day is worked out from. Nothing here is stored: the same save on the same day gives the same city,
  * however often you look.
  */
-export interface Sky { game: Game; seed: number; cast: Cast; bonds: Readonly<Record<HeroineId, Bond>>; /** The places this save has opened (`life/open`). */ opened?: readonly string[] }
+export interface Sky {
+  game: Game; seed: number; cast: Cast; bonds: Readonly<Record<HeroineId, Bond>>
+  /** The places this save has opened (`life/open`). */ opened?: readonly string[]
+  /** Where her game says a woman works, and the day she rests (`life/workplace`). */ workplaces?: Readonly<Record<HeroineId, Workplace>>
+}
+/**
+ * Where a woman works when her game names it, such as the shop she runs: a spot of the game's map, in the area it says. `rests` is the
+ * weekday she has off, an index of the calendar's `weekdays` as `dateOf` gives it; with it, she works the rest of the week.
+ */
+export interface Workplace { area: string; spot: PlaceId; rests?: number }
 
 export type Weather = 'fair' | 'rain' | 'wind' | 'heat' | 'snow'
 /** Weather by season, the likeliest first. A ship has none. */
@@ -26,10 +35,14 @@ export interface Whereabouts {
   with?: HeroineId
 }
 
-/** Half the ship works one Duty watch and half the next. Elsewhere, everyone has the week's rest day and one of her own. */
-export function isOff({ game, seed }: Sky, heroine: HeroineId, day: number): boolean {
+/**
+ * Half the ship works one Duty watch and half the next. Elsewhere, everyone has the week's rest day and one of her own, unless her game
+ * names her rest day: then that's her day off, and she works the rest of the week, as a woman with a shop of her own does.
+ */
+export function isOff({ game, seed, workplaces }: Sky, heroine: HeroineId, day: number): boolean {
   if (game === 'cyberpunk') return (hash(seed, 'watch', heroine) + day) % 2 === 0
-  const { weekday } = dateOf(game, day), { rest, weekdays } = calendarOf(game)
+  const { weekday } = dateOf(game, day), { rest, weekdays } = calendarOf(game), rests = workplaces?.[heroine]?.rests
+  if (rests !== undefined) return weekday === rests
   return weekday === rest || weekday === hash(heroine, 'off') % (weekdays.length - 1)
 }
 const works = (sky: Sky, heroine: HeroineId, day: number, part: DayPart): boolean => {
@@ -61,6 +74,9 @@ function alone(sky: Sky, heroine: HeroineId, day: number, part: DayPart): Wherea
   if (isAway(sky, heroine)) return { heroine, area: CHANNEL, spot: areaOf(game, CHANNEL)!.spots[0]!.id, doing: 'free' }
   // Off watch, in port: most of them have gone ashore.
   if (part === PARTS[1] && portOn(game, day) && roll(seed, heroine, day, 'ashore') < 0.6) return { heroine, area: PORT, spot: pick(areaOf(game, PORT)!.spots, seed, heroine, day, 'ashore at').id, doing: 'free' }
+  // Where her game says she works, in the part of the day she works: the shop she runs, say. A visit there is an ordinary one.
+  const named = sky.workplaces?.[heroine]
+  if (named && works(sky, heroine, day, part) && isOpen(game, named.spot, sky.opened)) return { heroine, area: named.area, spot: named.spot, doing: 'work' }
   const living = part === 'evening' ? undefined : residentOf(sky, heroine, day)
   if (living) {
     const spots = living.spots.filter(isOpenHere(sky)), at = works(sky, heroine, day, part) && spots.find((s) => s.work)

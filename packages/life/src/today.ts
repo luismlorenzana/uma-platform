@@ -161,7 +161,7 @@ export function companyToday(state: LifeState, game: Game, heroine: HeroineId) {
   return {
     heroine, day, part: state.part, calendar: dateOf(game, day), tier: bond.tier, mood: moodOf(sky, heroine, day),
     weather: weatherOn(sky, day), festival: festivalOn(game, day, state.days), port: portOn(game, day),
-    off: isOff(sky, heroine, day), location: meeting, shifts: duty, job: host.work, home: host.area,
+    off: isOff(sky, heroine, day), location: meeting, shifts: duty, job: state.workplaces?.[heroine]?.spot ?? host.work, home: host.area,
     aboard: !!bond.aboard, birthday: sinceBirthday(game, heroine, day) === 0,
     today: state.plans.find(p => p.day === day), plans: state.plans.filter(p => p.heroine === heroine),
     companions: state.evening?.with.includes(heroine) ? state.evening.with.filter(id => id !== heroine) : [],
