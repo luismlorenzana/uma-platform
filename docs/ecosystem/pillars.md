@@ -266,7 +266,7 @@ The eleven code-drawn kits in uma-art stay unused: the palette route is leaner. 
 
 ## The packets
 
-Every packet is labelled `pillars-whole`, in `M5 · The pillars, whole`, and cites the calls it builds.
+Every packet is labelled `pillars-whole`, cites the calls it builds, and sits in one of [M5's four stops](roadmap.md#m5s-four-stops): the fight's look in M5.2, the base in M5.3, and the farm, bonds and the worlds in M5.4. Uma Design's capture is in M5.1.
 
 | | Shared, in uma-platform | Farm | Quest | Cyberpunk |
 |---|---|---|---|---|
@@ -278,10 +278,7 @@ Every packet is labelled `pillars-whole`, in `M5 · The pillars, whole`, and cit
 | **Uma Design** | [#520](https://github.com/luismlorenzana/uma-platform/issues/520) the shared screens and the sync (U1) | [#483](https://github.com/luismlorenzana/uma-farm/issues/483) | [#253](https://github.com/luismlorenzana/uma-quest/issues/253) | [#428](https://github.com/luismlorenzana/uma-cyberpunk/issues/428) |
 | **The canon** | [#521](https://github.com/luismlorenzana/uma-platform/issues/521), for the canon session (`lane:story`) | | | |
 
-**The order.** The shared packets go first, side by side: Life's bonds and pace, Life's stores and then its loans and
-recipes, the clash player with the stand-ins, uma-stage, and the capture. In each game two sessions work side by side:
-one takes the audit's packets, then the fight's look and Uma Design; the other takes the base and its big fight first,
-which wait on nothing shared, then the farm, bonds and the world as their shared releases land.
+**The order** is the stops'. Within a stop, the shared packets go first and each game's sessions take their packets as the shared releases land; work for a later stop stays parked and unmerged.
 
 ## The canon
 

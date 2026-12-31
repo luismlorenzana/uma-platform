@@ -39,7 +39,7 @@ export const WORKTREE = join('.claude', 'worktrees', 'design-main')
 const here = dirname(fileURLToPath(import.meta.url))
 const repoRoot = resolve(here, '..', '..')
 export const BUCKET = 'gs://uma-platform-content/design'
-export const MILESTONE = 'M5 · The pillars, whole'
+export const MILESTONE = 'M5.1 · Fixed'
 const PROJECT = 'uma-rpg'
 const README = 'docs/platform-app/README.md#uma-design'
 
