@@ -178,7 +178,7 @@ again.
 
 ## The gaps and their packets
 
-Every gap above is in one packet, in the repo that owns it, labelled `audit:m4` in `M5 · The story`.
+Every gap above is in one packet, in the repo that owns it, labelled `audit:m4` in `M5 · The pillars, whole` (named `M5 · The story` until 31 December).
 
 | Packet | The gap | Cells |
 |---|---|---|
