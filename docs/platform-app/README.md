@@ -243,7 +243,8 @@ and on the signed-in page only, never in git.
   research (each box opens into its full words), then its charts by pillar: the fight and growing, the bigger mode, bonds
   (its own costs, and Life's charts for it alone), and the place (its stores' season once it has them; until then the packet
   that brings them). **Side by side** (`?game=all`) sets Life's charts with the three games as series, and each chart more than
-  one game exports (win rates, costs, what the fight spends of the bond) in a row. Every chart names and links the spec page
+  one game exports (win rates, costs, what the fight spends of the bond) in a row. Life's charts draw the one pace all three play in
+  ([B2](../life/definition.md#one-pace-a-band)) as a band behind each game's line, from the series' `band`. Every chart names and links the spec page
   its numbers come from, has a tooltip on every mark, and opens into its numbers as a table.
 - **The screens** (`/design/screens`): each game's own screens at a phone's size, beside what each is for. Every route of
   [the atlas](../atlas/README.md) (the same 26 for all three games, each with what it should do and the pillar it serves) sits

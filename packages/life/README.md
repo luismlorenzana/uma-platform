@@ -190,6 +190,9 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
   like, and `src/calendar.ts` has the lengths and the festivals' ids. A `place/<id>` piece says what a place is called, and
   `calendar/year` says what the seasons, the days and the festivals are and how the years are counted. Without them a place
   reads as its id and the calendar uses plain words.
+- **One pace for all three** ([B2](../../docs/life/definition.md#one-pace-a-band)): `paceInBand(tuning, game)` names every measure
+  outside `PACE_BAND`, so a game's test holds its numbers to it: `expect(paceInBand(MY_TUNING, 'quest')).toEqual([])`, with a
+  timeout of 30 seconds or so. `measurePace` gives the numbers it measured.
 - **Then play a year:** `pnpm --filter @luismlorenzana/uma-life simulate farm 120 6`. It prints when each kind of player reaches
   each tier, how full her five's bars are before a big fight, and whether anyone got stuck.
 

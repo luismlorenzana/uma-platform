@@ -3,35 +3,30 @@
 //   pnpm --filter @luismlorenzana/uma-life exec tsx scripts/design-series.ts <tunings.json> <out.json> [days] [runs]
 // tunings.json: { farm: Tuning | null, quest: …, cyberpunk: … }, each game's export's `life.tuning` (null: the shared table).
 // out.json: per game, the tuning it played, the median day each tier is reached for each kind of player, and her five's mean bar before each big outing
-// (the simulator's outing every third day) for a devoted player.
+// (the simulator's outing every third day) for a devoted player; and the band all three play inside (src/pace.ts), measured the same way.
 import { readFileSync, realpathSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { GAMES, type Game } from '@luismlorenzana/uma-engine'
-import { DEFAULT_TUNING, tuneLife, TUNINGS, type Tuning } from '../src/tuning.js'
-import { PLAYERS, simulate, type Style } from '../src/sim.js'
+import { DEFAULT_TUNING, type Tuning } from '../src/tuning.js'
+import { PLAYERS, type Style } from '../src/sim.js'
+import { measurePace, PACE_BAND, type PaceBand, type PaceTier } from '../src/pace.js'
 
-const TIERS = ['friend', 'trusted', 'dating', 'true-love'] as const
 export interface Series {
   days: number
   runs: number
-  games: Record<Game, { shared: boolean; tuning: Tuning; tiers: Record<Style, Record<(typeof TIERS)[number], number | null>>; bars: (number | null)[] }>
+  /** The one pace all three play inside (pillars.md, B2), for the charts to draw behind each game's line. */
+  band: PaceBand
+  games: Record<Game, { shared: boolean; tuning: Tuning; tiers: Record<Style, Record<PaceTier, number | null>>; bars: (number | null)[] }>
 }
-
-const median = (list: number[]): number | null => (list.length ? [...list].sort((a, b) => a - b)[Math.floor(list.length / 2)]! : null)
 
 export function series(tunings: Partial<Record<Game, Tuning | null>>, days = 120, runs = 8): Series {
   const games = {} as Series['games']
   for (const game of GAMES) {
     const tuning = tunings[game] ?? null
-    tuneLife(game, tuning ?? {})
-    const told = Object.fromEntries(PLAYERS.map((style) => [style, Array.from({ length: runs }, (_, i) => simulate(game, style, i + 1, days).told)])) as Record<Style, ReturnType<typeof simulate>['told'][]>
-    const tiers = Object.fromEntries(PLAYERS.map((style) => [style, Object.fromEntries(TIERS.map((tier) => [tier, median(told[style].flatMap((t) => (t.tierDay[tier] ? [t.tierDay[tier]!] : [])))]))])) as Series['games'][Game]['tiers']
-    const outings = Math.max(0, ...told.devoted.map((t) => t.bar.length))
-    const bars = Array.from({ length: outings }, (_, k) => { const m = median(told.devoted.flatMap((t) => (t.bar[k] === undefined ? [] : [t.bar[k]!]))); return m === null ? null : Math.round(m * 10) / 10 })
-    games[game] = { shared: tuning === null || JSON.stringify(tuning) === JSON.stringify(DEFAULT_TUNING), tuning: TUNINGS[game], tiers, bars }
-    tuneLife(game)
+    const pace = measurePace(game, tuning, { days, runs, styles: PLAYERS })
+    games[game] = { shared: tuning === null || JSON.stringify(tuning) === JSON.stringify(DEFAULT_TUNING), tuning: pace.tuning, tiers: pace.tiers as Series['games'][Game]['tiers'], bars: pace.bars }
   }
-  return { days, runs, games }
+  return { days, runs, band: PACE_BAND, games }
 }
 
 const direct = !!process.argv[1] && realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url))

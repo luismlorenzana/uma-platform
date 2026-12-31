@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { series } from '../scripts/design-series.js'
 import { DEFAULT_TUNING, TUNINGS } from './tuning.js'
+import { PACE_BAND } from './pace.js'
 
 describe('Life’s series for Uma Design', () => {
   it('plays each game on its own tuning, says which play the shared table, and leaves the tunings as they were', () => {
@@ -12,6 +13,8 @@ describe('Life’s series for Uma Design', () => {
     expect(out.games.cyberpunk.shared).toBe(false)
     expect(out.games.cyberpunk.tuning.bar.talk).toBe(7)
     expect(out.games.quest.tuning.bar.talk).toBe(DEFAULT_TUNING.bar.talk)
+    // The band all three play inside, for the charts to draw behind each game's line (pillars.md, B2).
+    expect(out.band).toEqual(PACE_BAND)
     for (const game of ['farm', 'quest', 'cyberpunk'] as const) {
       expect(Object.keys(out.games[game].tiers)).toContain('devoted')
       expect(out.games[game].tiers.devoted.friend).toBeGreaterThan(0)

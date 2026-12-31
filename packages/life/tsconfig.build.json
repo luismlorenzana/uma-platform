@@ -23,7 +23,6 @@
   "exclude": [
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
-    "src/sim.ts",
     "src/sim-check.ts"
   ]
 }

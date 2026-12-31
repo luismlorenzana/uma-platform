@@ -263,6 +263,23 @@ test('Life’s charts set the three games side by side, from the series, never t
   assert.deepEqual(bars.x.values, [1, 2, 3])
   assert.deepEqual(bars.series[1].values, [40, 65, null])
   assert.deepEqual(lifeCharts(null), [])
+  // A series from before the band has none to draw.
+  for (const c of charts) assert.equal(c.band, undefined)
+})
+
+test('Life’s charts draw the one pace all three play in behind each game’s line, from the series’ band', () => {
+  const band = { tiers: { devoted: { friend: [2, 3], trusted: [8, 10], dating: [10, 12], 'true-love': [15, 17] }, social: { friend: [2, 3], trusted: [10, 13], dating: [13, 17], 'true-love': [22, 26] } },
+    bars: { week: [35, 45], weekAfter: 7, ceiling: 60, ceilingAfter: 3 }, fills: { talk: [9, 13], eat: [18, 27], festival: [23, 33] } }
+  const [fill, pace, devoted, social, bars] = lifeCharts({ ...LIFE, band })
+  assert.deepEqual(fill.band.values, [[9, 13], null])
+  assert.equal(pace.band, undefined)
+  assert.deepEqual(devoted.band.values, [[2, 3], [8, 10], [10, 12], [15, 17]])
+  assert.deepEqual(social.band.values, [[2, 3], [10, 13], [13, 17], [22, 26]])
+  assert.deepEqual(bars.band.values, [null, [0, 60], [35, 45]])
+  assert.match(bars.note, /never over 60 after day 3, and 35 to 45 once the first week is over/)
+  for (const c of [fill, devoted, social, bars]) assert.doesNotThrow(() => checkChart(c, 'life'))
+  assert.throws(() => checkChart({ ...bars, band: { values: [null] } }, 'life'), /one range for every x/)
+  assert.throws(() => checkChart({ ...bars, band: { values: [null, [60, 0], null] } }, 'life'), /a low and a high/)
 })
 
 test('the mechanics in the bundle: every game, exported or waiting, and Life across the three', () => {

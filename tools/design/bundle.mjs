@@ -285,6 +285,12 @@ export function checkChart(chart, where) {
     if (!Array.isArray(series.values) || series.values.length !== chart.x.values.length) fail(`series ${series.id} doesn't have one value for every x`)
     if (series.values.some((v) => v !== null && !Number.isFinite(v))) fail(`series ${series.id} has a value that isn't a number`)
   }
+  // A band to draw behind the marks: a low and a high for every x, or nothing there.
+  if (chart.band !== undefined) {
+    const { values } = chart.band ?? {}
+    if (!Array.isArray(values) || values.length !== chart.x.values.length) fail("has a band that doesn't have one range for every x")
+    if (values.some((r) => r !== null && !(Array.isArray(r) && r.length === 2 && r.every(Number.isFinite) && r[0] <= r[1]))) fail('has a band with a range that isn\'t a low and a high')
+  }
   return chart
 }
 
@@ -314,8 +320,15 @@ const TIER_WORDS = { friend: 'Friend', trusted: 'Trusted', dating: 'Dating', 'tr
 const STYLE_WORDS = { devoted: 'a devoted player', social: 'a social player', quiet: 'a quiet player' }
 
 /**
+ * What her five's bar before the outing on `day` sits in (uma-life's `barBand`): nothing on the first outing, the ceiling in the
+ * first week, then the band.
+ */
+const barBand = (bars, day) => (day > bars.weekAfter ? bars.week : day > bars.ceilingAfter ? [0, bars.ceiling] : null)
+
+/**
  * Life's charts, the three games side by side (series by game): what time together fills, her road's pace, the day each tier
- * comes for a devoted and a social player, and her five's bar before each big outing. From Life's simulator's series.
+ * comes for a devoted and a social player, and her five's bar before each big outing. From Life's simulator's series, with the
+ * one pace all three play inside (docs/ecosystem/pillars.md, B2) as a band behind each game's line, where it says something.
  */
 export function lifeCharts(series) {
   if (!series?.games) return []
@@ -325,17 +338,20 @@ export function lifeCharts(series) {
   const steps = Object.keys(STEP_WORDS)
   const outings = Math.max(0, ...games.map((g) => of(g).bars?.length ?? 0))
   const by = (pick) => games.map((g) => ({ id: g.id, label: g.title, values: pick(of(g)) }))
-  const chart = (id, title, kind, label, x, y, values, note) => ({ id, pillar: 'bonds', title, kind, spec: { ...LIFE_SPEC, label }, x, y, series: by(values), ...(note && { note }) })
+  const { band } = series
+  const banded = (values) => (band && values.some((r) => r) ? { band: { label: 'The band all three play in', values } } : {})
+  const chart = (id, title, kind, label, x, y, values, note, ranges) => ({ id, pillar: 'bonds', title, kind, spec: { ...LIFE_SPEC, label }, x, y, series: by(values), ...(note && { note }), ...(ranges && banded(ranges)) })
   return [
     chart('life.fill', 'What time together fills her bar with', 'bar', 'The numbers in one place', { label: 'Time together', values: bars.map((k) => BAR_WORDS[k]) }, { label: 'Points' },
-      (s) => bars.map((k) => s.tuning?.bar?.[k] ?? null)),
+      (s) => bars.map((k) => s.tuning?.bar?.[k] ?? null), band && 'The band: a talk, a meal and a festival fill within a third of each other in all three games.', bars.map((k) => band?.fills?.[k] ?? null)),
     chart('life.pace', 'Her road: time together before each step', 'bar', 'Her road', { label: 'Step', values: steps.map((k) => STEP_WORDS[k]) }, { label: 'Times together, or dates for True Love' },
       (s) => steps.map((k) => { const p = s.tuning?.pace?.[k]; return p ? (p.together || p.dates || 0) : null })),
     ...['devoted', 'social'].map((style) => chart(`life.tiers.${style}`, `The day each tier comes, for ${STYLE_WORDS[style]}`, 'bar', 'Her road',
       { label: 'Tier', values: Object.values(TIER_WORDS) }, { label: 'Day' }, (s) => Object.keys(TIER_WORDS).map((t) => s.tiers?.[style]?.[t] ?? null),
-      `The median of ${series.runs} simulated players over ${series.days} days.`)),
+      `The median of ${series.runs} simulated players over ${series.days} days.${band ? ' The band is the days each tier comes in all three games.' : ''}`, Object.keys(TIER_WORDS).map((t) => band?.tiers?.[style]?.[t] ?? null))),
     chart('life.bars', 'Her five’s bar before each big outing', 'line', 'Four lights', { label: 'Outing (every third day)', values: Array.from({ length: outings }, (_, i) => i + 1) }, { label: 'Bar' },
-      (s) => Array.from({ length: outings }, (_, i) => s.bars?.[i] ?? null), `A devoted player, the median of ${series.runs} simulated players; each outing spends what that game's big outing costs.`),
+      (s) => Array.from({ length: outings }, (_, i) => s.bars?.[i] ?? null), `A devoted player, the median of ${series.runs} simulated players; each outing spends what that game's big outing costs.${band ? ` The band: never over ${band.bars.ceiling} after day ${band.bars.ceilingAfter}, and ${band.bars.week[0]} to ${band.bars.week[1]} once the first week is over.` : ''}`,
+      Array.from({ length: outings }, (_, i) => (band?.bars ? barBand(band.bars, 3 * (i + 1)) : null))),
   ]
 }
 
