@@ -103,7 +103,7 @@ const WORDS: readonly (readonly [RegExp, Plan])[] = [
   [/^goods-lift/, 'lift'], [/drone|wisp|sprite|moth|ghost|spirit|umbrella|(^|[-.])hat|lantern|lamp|echo|shade|shadow|caller|coat|curtain|cloth|sleeve|towel|strip|kite|paper|veil/, 'floater'], [/wolf|hound|boar|dog|cat|fox|lion|beast|stray|runner|pursuit/, 'beast'],
   [/golem|hulk|guardian|walker|mech|giant|ogre|tree|(^|[-.])ram|trunk|suitcase|clock|pendulum|radio|captain|door|gate|cabinet|weight|shelter|skylight/, 'hulk'], [/beetle|crab|spider|turret|crawler|bug|sprout|scorpion|tank|stair|(^|[-.])rail|rope|wire|chair|bench|table|floor|handle/, 'crawler'],
 ]
-const SOLDIER = /soldier|guard(?!ian)|scout|chorus|raider|knight|archer|mage|trooper|patrol|watch|outrider|rider|mute-soldier/
+const SOLDIER = /soldier|guard(?!ian)|scout|chorus|voice|raider|knight|archer|mage|trooper|patrol|watch|outrider|rider|mute-soldier/
 /** The lost thing a hollowborn is made of, when its id says. */
 const VARIANTS: readonly (readonly [RegExp, number])[] = [[/umbrella|suitcase|trunk|wolf|hound|stray/, 0], [/(^|[-.])hat|clock|pendulum|boar/, 1], [/lantern|lamp|radio|lion|turret/, 2]]
 const PLANS: readonly Plan[] = ['floater', 'beast', 'hulk', 'crawler']
@@ -126,9 +126,22 @@ export function foeLook(game: Game, slot: string): FoeLook | BeastLook {
   return { kind: 'creature', people: `${game === 'farm' ? 'hollowborn' : game === 'quest' ? 'wild' : 'machine'}-${plan}`, size, spec: { plan, make: game === 'farm' ? 'hollow' : game === 'quest' ? 'wild' : 'machine', variant: VARIANTS.find(([w]) => w.test(slot))?.[1] ?? hash(slot) % 3 },
     colours: { theme: game === 'farm' ? mix(base, '#5d5a6c', 0.55) : game === 'quest' ? mix(base, '#7a674c', 0.6) : base, accent: people.accent, glow: game === 'farm' ? '#ffd98a' : people.accent } }
 }
-/** Rank and file each game can ask for by a plain id, for a gallery and for tests. */
+const PEOPLES_OF = COURTS.flatMap((c) => POSITIONS.map((p) => `${c}.${p}` as const))
+const FIVE = [1, 2, 3, 4, 5]
+/** The Farm's sixteen kinds of lost thing, by what each does in a fight (uma-farm `packages/rules/battle/kinds.ts`). */
+export const FARM_KINDS = ['blocker', 'relay', 'tempo', 'flanker', 'sapper', 'drainer', 'mender', 'slower', 'swinger', 'pair', 'marker', 'breaker', 'sweeper', 'dimmer', 'stalker', 'leech'] as const
+/**
+ * Every foe each game asks a picture for besides the 90, by the ids its fight uses (`test/fixtures/<game>-foes.json` says where
+ * each comes from):
+ * - the Farm: a lost thing as `hollowborn-<kind>` or `hollowborn-<thing>`, and a coven woman with no slot as `<element>-coven-<rank>`;
+ * - Quest: a soldier as `soldier-<n>.<court>.<position>`, and the Dimmed as `dimmed-<n>`. Its leads are the 90;
+ * - Cyberpunk: the rank and file of each people as `chorus.<court>.<position>`, their lead voice as `voice.<court>.<position>`,
+ *   and the machines: `mute-walker`, `mute-turret`, `mute-gate`, `goods-lift`.
+ */
 export const RANK_AND_FILE: Readonly<Record<Game, readonly string[]>> = {
-  farm: ['hollowborn-umbrella', 'hollowborn-hat', 'hollowborn-lantern', 'hollowborn-stray', 'hollowborn-suitcase', 'hollowborn-clock', 'hollowborn-radio', 'hollowborn-crab', 'shade-1', 'shade-2', 'shade-3'],
-  quest: ['wolf', 'boar', 'beetle', 'sprout', 'guardian', 'sprite', 'orc-soldier.arclight.outer', 'archer.far-meridian.outer'],
-  cyberpunk: ['mute-drone', 'mute-hound', 'mute-walker', 'mute-turret', 'goods-lift', 'chorus.arclight.outer', 'chorus.nacre.inner', 'chorus.virelai.outer'],
+  farm: [...['umbrella', 'suitcase', 'clock', ...FARM_KINDS].map((k) => `hollowborn-${k}`), ...Object.values(FARM).flatMap((p) => ['lieutenant', 'herald', 'queen'].map((r) => `${p.key}-coven-${r}`))],
+  quest: [...PEOPLES_OF.flatMap((k) => FIVE.map((n) => `soldier-${n}.${k}`)), ...FIVE.map((n) => `dimmed-${n}`)],
+  cyberpunk: [...PEOPLES_OF.flatMap((k) => [`chorus.${k}`, `voice.${k}`]), 'mute-walker', 'mute-turret', 'mute-gate', 'goods-lift'],
 }
+/** Every foe id each game fights: the 90, then its own rank and file. Each has a stand-in in every pose. */
+export const FOES: Readonly<Record<Game, readonly string[]>> = { farm: [...FOE_SLOTS, ...RANK_AND_FILE.farm], quest: [...FOE_SLOTS, ...RANK_AND_FILE.quest], cyberpunk: [...FOE_SLOTS, ...RANK_AND_FILE.cyberpunk] }

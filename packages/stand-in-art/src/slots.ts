@@ -49,6 +49,8 @@ export const WARDROBE: Readonly<Record<Game, readonly Look[]>> = {
 }
 /** The states a battler is drawn in. */
 export const POSES = ['idle', 'attack', 'cast', 'guard', 'hit', 'broken', 'kneel', 'down', 'win', 'limit', 'weary'] as const
+/** The poses uma-engine's clash player shows: hers (asked as `combat/<pose>`), and a foe's. A miss, a heal or her kneeling uses `idle` and `kneel`, from the same eleven. */
+export const CLASH_POSES = { battle: ['attack', 'hit', 'limit'], foe: ['attack', 'hit', 'broken', 'down'] } as const satisfies Record<'battle' | 'foe', readonly (typeof POSES)[number][]>
 /** The moments a splash is asked for, by the names scenes use. */
 export const MOMENTS = ['met', 'gathering', 'date-1', 'date-2', 'date-3', 'date-4', 'date-5', 'date-6', 'date-7', 'date-8', 'date-1/night', 'date-1/morning', 'date-1/not-tonight', 'season-1', 'season-2', 'season-3', 'season-4', 'birthday', 'festival', 'confession', 'true-love', 'ending', 'strike', 'awakened', 'lost'] as const
 export const HOURS: Readonly<Record<Game, readonly string[]>> = { farm: ['morning', 'day', 'evening', 'night', 'hollow'], quest: ['dawnbell', 'highbell', 'dusk', 'starbell', 'veil'], cyberpunk: ['morning', 'duty', 'free', 'night', 'occupied'] }

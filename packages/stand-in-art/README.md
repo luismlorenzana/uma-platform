@@ -119,6 +119,22 @@ and 512 for a boss-sized creature. Read `set.cell` and `set.foot`; uma-stage alr
 `FOE_SLOTS` is the canon's 90, `foeLook(game, id)` says what a slot looks like, and `RANK_AND_FILE` lists plain ids for each
 game's small fry. Ten peoples a game, told apart by silhouette; queens are crowned and larger, Heralds caped.
 
+**Every foe each game fights** is in `FOES[game]`: the 90, then its own rank and file, by the ids its fight asks for
+([pillars F5](../../docs/ecosystem/pillars.md#f5-placeholders-everywhere)). Each has a stand-in in every pose.
+
+| Game | Its own ids | Foes in all |
+|---|---|---|
+| Farm | `hollowborn-<kind>` for the sixteen kinds, `hollowborn-umbrella`, `-suitcase`, `-clock`, and `<element>-coven-<rank>` for a coven woman with no slot | 139 |
+| Quest | `soldier-<n>.<court>.<position>` (n 1 to 5, ten peoples) and `dimmed-1` to `dimmed-5`; its officers are the 90 | 145 |
+| Cyberpunk | `chorus.<court>.<position>` and `voice.<court>.<position>` for each people's rank and file and lead voice, and `mute-walker`, `mute-turret`, `mute-gate`, `goods-lift` | 114 |
+
+`test/fixtures/<game>-foes.json` is each list as read from the game's code, with where it was read; the tests hold `FOES` to it.
+A game can hold its own ids to it the same way: `expect(FOES.farm).toEqual(expect.arrayContaining(idsMyFightAsksFor))`.
+
+**The clash's poses** (uma-engine's `ClashCut`) are `CLASH_POSES`: `attack`, `hit` and `limit` for her, asked as
+`battle/<id>/combat/<pose>` (`awakened/limit` for a Bloom), and `attack`, `hit`, `broken` and `down` for a foe. Every id in every
+fixture is drawn in each, each pose its own picture. A miss or a heal shows `idle`, and she kneels in `kneel`.
+
 ## Music and sounds: `/sound`
 
 Every moment the three RPGs and the relationships design name, made on the spot: about 100 a game, plus music in layers.

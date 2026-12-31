@@ -1,5 +1,5 @@
 // The page to look at every stand-in, three games side by side. It asks the package the way a game does.
-import { artQueue, EFFECTS, FOE_NAMES, GAMES, HOURS, ICONS, LOOKS, MAPS, MOMENTS, MOODS, PLACES, SLOT_KINDS, slotKind, standIn, usualWeapon, WARDROBE, type ArtSlot, type Game } from './from.js'
+import { artQueue, CLASH_POSES, EFFECTS, FOE_NAMES, GAMES, HOURS, ICONS, LOOKS, MAPS, MOMENTS, MOODS, PLACES, SLOT_KINDS, slotKind, standIn, usualWeapon, WARDROBE, type ArtSlot, type Game } from './from.js'
 import { FOE_SLOTS, foeLook, RANK_AND_FILE } from '../src/foes.js'
 import { beatOf, layersOf, soundSlots, standInSound } from '../src/sound/index.js'
 import { ATTACK, castSet, foeSet, pageCanvas, type BuiltSet } from '../src/sprites/index.js'
@@ -87,7 +87,7 @@ const SECTIONS: [string, string, string, () => HTMLElement][] = [
   ['place', 'Places', 'What each id becomes. Pick an hour above to see them all in another light.', () => three((g) => PLACES[g].map((id, i) => { const look = hour.value === 'its own' ? HOURS[g][i % 4]! : at(g); return picture(g, { kind: 'place', subject: id, look }, `${id} · ${look}`) }), '', 3)],
   ['map', 'Maps', 'No names and no pins: the game adds those.', () => three((g) => MAPS[g].map((id) => picture(g, { kind: 'map', subject: id }, id)), '', 2)],
   ['foe', 'The 90 foes', 'Ten peoples a game, nine to a people: a Queen, three Heralds, five Lieutenants.', () => three((g) => FOE_SLOTS.map((id, i) => picture(g, { kind: 'foe', subject: id, look: i % 9 === 0 ? 'attack' : 'idle' }, i % 9 === 0 ? foeLook(g, id).people : FOE_NAMES[i % 9]!)), 'pixel clear', 9)],
-  ['file', 'Rank and file', 'Each game’s small fry, by id.', () => three((g) => RANK_AND_FILE[g].flatMap((id) => (['idle', 'broken'] as const).map((look) => picture(g, { kind: 'foe', subject: id, look }, `${id.split('.')[0]} · ${look}`))), 'pixel clear', 4)],
+  ['file', 'Rank and file', 'Each game’s own foes, by the ids its fight asks for, in the clash’s four poses: attack, hit, broken, down.', () => three((g) => RANK_AND_FILE[g].flatMap((id) => CLASH_POSES.foe.map((look) => picture(g, { kind: 'foe', subject: id, look }, look === 'attack' ? id : look))), 'pixel clear', 4)],
   ['icon', 'Icons', 'By the words in an id. The last row is crests.', () => three((g) => [...ICONS[g], 'party-1', 'party-2', 'party-3', 'party-4', 'party-5', 'party-6', 'party-7', 'party-8'].map((id) => picture(g, { kind: 'icon', subject: id }, id)), '', 8)],
   ['fx', 'Effects', 'Eight frames each.', () => three((g) => EFFECTS[g].map((id) => { const a = standIn({ kind: 'fx', subject: id, game: g }); return make('figure', {}, make('div', { class: 'fx', style: `background-image:url("${a.url}")`, role: 'img', 'aria-label': id }), make('figcaption', {}, id)) }), '', 6)],
   ['sound', 'Music and sounds', 'Made on the spot, by the names each game’s design uses. Start a piece, then bring its layers in and out while it plays.', sounds],
