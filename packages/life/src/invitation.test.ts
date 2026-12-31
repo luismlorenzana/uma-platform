@@ -503,6 +503,21 @@ describe.each(games)('%s: old envelope, new day', (which) => {
       expect(fork).toEqual(before)
     }
   })
+  it('clears only the matching morning after a reload', () => {
+    const date = game(which, {}, cast, fromInvite(which))
+    date.scene(her, 'date/1/invite', [], { ask: 'stay' })
+    date.scene(her, 'date/1/night')
+    date.send({ type: 'life/turn' })
+    const next = game(which, {}, cast, date.resume())
+    next.scene(other, 'date/1/morning')
+    next.scene(her, 'date/2/morning')
+    expect(next.state().morning).toEqual({ heroine: her, date: 1 })
+    next.scene(her, 'date/1/morning')
+    expect(next.state().morning).toBeUndefined()
+    expect(next.state().bonds[her]!.dates).toBe(1)
+    expect(next.replays()).toBe(true)
+  })
+
   it('requires a decision tied to the active date even with stale bond markers', () => {
     const sample = game(which, {}, cast, fromInvite(which)).state()
     const dawn = (reply?: 'stay' | 'not-tonight') => life.apply({

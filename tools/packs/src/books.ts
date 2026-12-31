@@ -9,6 +9,9 @@ import { readJson, type Homes } from './homes.ts'
 import { farm } from './books/farm.ts'
 import { quest } from './books/quest.ts'
 import { cyberpunk } from './books/cyberpunk.ts'
+import { reviewedRoad } from './relationships.ts'
+
+const relationshipFile = /^(?:[a-z]+\/book\/)?text\/relationships\/[a-z0-9-]+\.json$/
 
 export interface Released { id: string; path: string; text: string }
 export interface CheckedFile extends Released { physical: string; sha256: string; selector?: string }
@@ -27,7 +30,7 @@ function verifiedPath(folder: string, path: string): string | undefined {
   return file
 }
 
-interface Receipt { status: string; pieces: { id: string; path: string; sha256: string; selector?: string }[] }
+interface Receipt { status: string; review?: { decision?: string; path?: string }; pieces: { id: string; path: string; sha256: string; selector?: string }[] }
 
 /** Every accepted piece, as it was when it was accepted. One that's changed since isn't accepted any more. */
 export function releasedText(game: Game, homes: Homes, checkAddress?: (path: string) => void): CheckedFile[] {
@@ -38,10 +41,14 @@ export function releasedText(game: Game, homes: Homes, checkAddress?: (path: str
   for (const file of readdirSync(slices).filter((name) => name.endsWith('.json')).sort()) {
     const receipt = verifiedPath(slices, file)
     if (!receipt) throw Error('Invalid receipt address')
-    const { status, pieces } = readJson<Receipt>(receipt)
+    const { status, pieces, review } = readJson<Receipt>(receipt)
     if (status === 'accepted') for (const { id, path, sha256, selector } of pieces) {
       if (selector !== undefined && (typeof selector !== 'string' || !selector.startsWith('/') || selector.length < 2))
         throw Error('Invalid field receipt')
+      if (relationshipFile.test(path) && (review?.decision !== 'accepted' || !review.path || !cleanAddress(review.path) ||
+        !(verifiedPath(folder, review.path) ?? verifiedPath(homes.story, review.path)))) {
+        throw Error('Missing independent relationship approval')
+      }
       checkAddress?.(path)
       // A receipt's paths are the book's, or the books folder's.
       const at = verifiedPath(folder, path) ?? (path.startsWith(game + '/book/') || path.startsWith('shared/') ? verifiedPath(root, path) : undefined)
@@ -78,7 +85,7 @@ export function authoredPieces(
   options: { pieces?: readonly Piece[]; registers?: Registers; unread?: Unread[] } = {},
 ): Piece[] {
   const released = releasedText(game, homes, game === 'cyberpunk' ? (path) => {
-    if (!frequencyFile.test(path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
+    if (!frequencyFile.test(path) && !relationshipFile.test(path)) throw new Error('Cyberpunk receipts must use the current stories/frequency edition')
   } : undefined)
   const read = readers[game]
   if (!released.length) return []
@@ -91,11 +98,22 @@ export function authoredPieces(
     const piece = byId.get(id)
     return piece?.kind === kind ? (piece as Piece<K>).data : undefined
   }
-  const authored = read(released, {
+  const relationships = released.filter(file => relationshipFile.test(file.path))
+  const other = released.filter(file => !relationshipFile.test(file.path))
+  const authored = !other.length ? [] : read(other, {
     homes, byId, chapter: (id) => get(id, 'chapter'), scene: (id) => get(id, 'scene'),
     ...(options.registers && { registers: options.registers }),
     unread: (kind, count = 1) => { if (count) countByKind.set(kind, (countByKind.get(kind) ?? 0) + count) },
   })
+  if (relationships.length) {
+    const cast = new Map(options.registers?.people.map(p => [p.id, p.party]))
+    const used = new Set(authored.map(piece => piece.id))
+    for (const file of relationships) for (const piece of reviewedRoad(file, game, cast)) {
+      if (used.has(piece.id)) throw Error('Overlapping personal editions')
+      used.add(piece.id)
+      authored.push(piece)
+    }
+  }
   options.unread?.push(...[...countByKind].sort(([a], [b]) => a.localeCompare(b)).map(([kind, count]) => ({ kind, count })))
   return authored
 }
