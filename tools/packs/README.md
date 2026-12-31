@@ -160,3 +160,29 @@ The same words make the same release, so releasing twice sends nothing.
 
 `gs://uma-farm-content` and `gs://uma-quest-content` are there. `gs://uma-cyberpunk-content` isn't made yet: that's the owner's yes,
 with the rest of that game's cloud pieces ([#288](https://github.com/luismlorenzana/uma-platform/issues/288)).
+
+### Personal road editions
+
+A review packet is an input to rehearsal only. The CLI has no draft or publish-preview switch. Rehearse in memory
+with the same road parser, layer reader and game rules, and report counts only. Do not redirect the production book
+folder at packets, normalize in place, create receipts for tests against a workspace or copy private text to a worktree.
+
+The book can present a complete reviewed edition at `text/relationships/<owner>.json` relative to that game's book.
+Each whole-file receipt needs an accepted Review decision, its proof path, original piece id and byte hash. An active
+receipt whose bytes, selector or register join fail stops the build. The pack ignores unaccepted versions. This reader
+does not collect loose files. Keep the selectors and evidence for each join with the private handback.
+
+- Standard version-one envelope with a current relationship header, bonds act, matching owner, party and piece id.
+  Its body contains game and owner, arrays of road and mood-line strings, agreements and dates. Verification covers
+  the exact normalized file as well as Review's independent source checks. A normalization change requires re-review.
+- Bind road suffixes to actual game destinations. Retain chapter and opening pieces separately. Recheck any chapter-seat
+  alias against the active register. Every dating and marriage decision needs an explicit scene, choice, yes and later
+  mapping. Dialogue and branch order are preserved. No guessing from answer order or display labels.
+- Supply seven distinct reviewed activities keyed by `n`, each with its activity key and complete approved card.
+  Include the reviewed look, place, calendar and work limits. The compiled road must supply the outing, invitation,
+  night, parting and morning as a unit. A missing reviewed component blocks that edition. Preserve both result arms of
+  a native game and hold it if the client cannot signal its result. Test saved replies on both routes, including a
+  repeat visit and the next day. An accepted story receipt does not approve a different calendar or art binding.
+- The layered reader still supplies a stand-in for every unrelated, unwritten address. Keep the current art and story
+  layers when rehearsing a release. After approval, rebuild and check the exact release candidate, play it in development
+  and verify every promoted piece through the client before reporting it released.

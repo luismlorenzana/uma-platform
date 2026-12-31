@@ -33,11 +33,14 @@ export default function Home({ Place, yearChangedOn }: { Place?: DayPlace | unde
   const morning = state?.morning, woke = useRef('')
   useEffect(() => {
     if (!morning || run || !ready || turning) return
-    const key = `${state!.day}`, scene = `heroine/${morning.heroine}/date/${morning.date}/morning`
-    if (woke.current === key || story?.played.at(-1)?.scene === scene) { act({ type: 'life/morning-done' }); return }
+    const scene = `heroine/${morning.heroine}/date/${morning.date}/morning`
+    const key = `${state!.day}:${scene}`
+    if (woke.current === key) return
     woke.current = key
-    void play(scene, morning.heroine).then((played) => { if (!played) act({ type: 'life/morning-done' }) })
-  }, [morning, run, ready, turning, state, story, play, act])
+    void play(scene, morning.heroine).then((played) => {
+      if (!played && woke.current === key) act({ type: 'life/morning-done' })
+    })
+  }, [morning, run, ready, turning, state?.day, play, act])
 
   // Her page opens by itself twice, for the first of them only, and that's how you learn there is one. At the end of her own two
   // chapters, the moment you know anybody (the canon's `pages/bonds.md`, Her opening), it says who she is and where to find her. When

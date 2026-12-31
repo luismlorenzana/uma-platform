@@ -596,6 +596,11 @@ function heard(state: LifeState, event: Extract<GameEvent, { type: 'story/done' 
   if (facts.some(id => !state.milestones?.includes(id))) state = { ...state, milestones: [...new Set([...(state.milestones ?? []), ...facts])] }
   if (!heroine) return state
   const name = scene.startsWith(`heroine/${heroine}/`) ? scene.slice(`heroine/${heroine}/`.length) : ''
+  // Consume a pending morning atomically with its own scene, including during save replay.
+  if (state.morning?.heroine === heroine && name === `date/${state.morning.date}/morning`) {
+    const { morning: _, ...rest } = state
+    return rest
+  }
   let next = state
   const night = state.evening
   if (night?.as === 'date' && night.with[0] === heroine && name.startsWith(`date/${night.date}`)) {
