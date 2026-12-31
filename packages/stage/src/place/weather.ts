@@ -81,7 +81,8 @@ export class WeatherLayer {
   /** One frame: everything falls and drifts, and whatever leaves the room comes back in on the other side of it, about `around`. */
   step(t: number, dt: number, around: Vector3): void {
     const f = this.falling, how = this.now === 'clear' ? null : WEATHER[this.now]
-    if (!f || !how || !f.visible) return
+    // Nothing to work out for what isn't drawn: indoors, `still`, or the saver tier.
+    if (!f || !how || !f.visible || !this.root.visible) return
     const a = f.geometry.getAttribute('position') as BufferAttribute, rain = this.now === 'rain', per = rain ? 2 : 1, floor = around.y - 2
     for (let i = 0; i < a.count / per; i++) {
       const k = i * per, s = this.speed[i]!, sway = how.sway * Math.sin(t * (0.8 + s) + i * 1.7)

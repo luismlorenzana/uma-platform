@@ -66,6 +66,11 @@ describe('the weather layer', () => {
     expect(w.falls).toBe(false)
     w.shown = true
     expect(w.falls).toBe(true)
+    // On the saver tier the stage hides the whole layer, and nothing is worked out for it.
+    const a = what(w)!.geometry.getAttribute('position') as BufferAttribute, y = a.getY(0)
+    w.root.visible = false
+    w.step(0, 0.05, new Vector3())
+    expect(a.getY(0)).toBe(y)
     w.dispose()
   })
 })
