@@ -24,7 +24,7 @@ it.each(GAMES)('names every piece of %s', (game) => {
 
 it('names no piece the checker doesn’t know', () => {
   const ids = GAMES.flatMap(idsOf)
-  const kinds = /^(talk|meal|gift|out|date|season|festival|tell|after|battle|chat|foe|news|thing|street|hint|town|teller|law|brief|board|road)\/.*<n>$/
+  const kinds = /^(talk|meal|gift|out|date|season|festival|tell|after|battle|chat|foe|news|thing|street|hint|town|teller|law|brief|board|road|ship)\/.*<n>$/
   // The ids a pack gives them, rather than the ones they're written under.
   const packed = new Set(['foe/<slot>/<what>/<n>', 'foe/<rank>/<what>/<n>'])
   expect(patterns.filter(({ name, matches }) => kinds.test(name) && !packed.has(name) && !ids.some((id) => matches.test(id))).map(({ name }) => name)).toEqual([])

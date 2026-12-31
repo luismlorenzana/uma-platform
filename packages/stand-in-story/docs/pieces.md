@@ -16,7 +16,7 @@
 
 | In `uma-story/golden/<game>/` | What's in it |
 |---|---|
-| `book.json` | The road's own people, places, seasons and defaults |
+| `book.json` | The road's own people, places, seasons and defaults. Each of its own people may say where she works, `work`: a spot on the game's Life map. Cyberpunk's book names the ship's own: `steward`, and `resident-<n>` each with her `work` aboard ([uma-platform#496](https://github.com/luismlorenzana/uma-platform/issues/496)) |
 | `*.road` | The road, with her lines in a fight and her reckoning |
 | `9-days.lines` | Her six moods and the forty small stories |
 | `fairs.lines` | The festivals that have stalls and a dusk of their own |
@@ -208,6 +208,7 @@ Short scenes with the id they're written under. No Heroine is in them, so they c
 | | `road/idea/<manner>/<n>`, `road/fire/<manner>/<n>`, `road/arrive/<manner>/<n>` | The five on the road: the vote on its bad idea (two of each), round the campfire before the town (two, 3 to 20 words) and coming into a place (three). Said by `her`: the game gives each to whichever of the five has that Manner. Manners: `bold`, `sweet`, `sly`, `proud`, `earnest`, `deadpan`. 2 to 18 words unless it says | [uma-quest#141](https://github.com/luismlorenzana/uma-quest/issues/141) |
 | | `road/castle/drawbridge/<n>`, `road/castle/throne/<n>`, `road/castle/defended/<n>`, `road/castle/lost/<n>`, `road/castle/home/<n>` | The castle's moments, three of each, told: at its gate while somebody holds the drawbridge (4 to 24 words), coming into the throne room before the five's Lieutenant, a crowned castle when the power's come back for it, the wall lost and the gate let go before the short fight to win it back (4 to 24 words), and the crowned castle's home at its inn. 6 to 30 words unless it says. Names stay the pack's: the Lieutenant is named by the game, never in the line | [uma-quest#161](https://github.com/luismlorenzana/uma-quest/issues/161) |
 | **Uma Cyberpunk** | `brief/<n>`, `board/<n>`, `hint/<n>` | A mission's brief, what the board looks like after, and a hint after a loss | [uma-cyberpunk#225](https://github.com/luismlorenzana/uma-cyberpunk/issues/225) |
+| | `ship/welcome/<n>` | The Steward's welcome aboard on a pair's first day on the ship, three, 6 to 40 words, told. The game names the Steward, never the line | [uma-platform#496](https://github.com/luismlorenzana/uma-platform/issues/496) |
 
 Anything here but a town's scene is one line, told by nobody: the fight shows the first line and nothing after it. The
 road's barks are the one exception: each is one line said by `her`, whichever of the five the game picks by Manner, and it

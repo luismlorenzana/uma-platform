@@ -93,6 +93,8 @@ const AROUND: Readonly<Record<Game, WorldBeat[]>> = {
   ],
   cyberpunk: [
     ...world([['brief', 6, 'A mission’s brief: what we want, what’s in the way']], [12, 60]), ...world([['board', 4, 'What the board looks like when it’s done']], [8, 40]), ...world([['hint', 4, 'What the log noticed, after a loss']], [6, 30]),
+    // The ship's own people (uma-platform#496): the Steward's welcome, told, on a pair's first day aboard. The game names the Steward.
+    ...world([['ship/welcome', 3, 'The Steward’s welcome aboard, on a pair’s first day on the ship. Told; the game names the Steward']], [6, 40]),
   ],
 }
 export const worldOf = (game: Game): WorldBeat[] => [
