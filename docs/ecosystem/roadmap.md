@@ -1,9 +1,9 @@
 # The roadmap
 
-> **Status: 30 December 2026.** **M3, the battle half, is live:** each game's whole battle half went live at M3's stop on
-> 30 December, tagged `live-2026-12-30-7` in all three, for the owner to play ([its closeout](#done-m3-the-battle-half)).
-> **M4, the pillars, is current** (the owner's word, 30 December): each game's four pillars played deep, as mechanics
-> its own docs drive ([the pillars](#the-pillars-m4)). The story follows as M5, since it takes longer to land. M2, the bond half, closed on 29 December
+> **Status: 31 December 2026.** **M4, the pillars, is live:** each game's four pillars, deep, built and its own, went live at
+> M4's stop on 31 December, tagged `live-2026-12-31-10` in the Farm and `live-2026-12-31-9` in Quest and Cyberpunk, for the
+> owner to play ([its closeout](#done-m4-the-pillars)). **M5, the story, is next,** when the owner says it starts. M3, the
+> battle half, closed on 30 December ([its closeout](#done-m3-the-battle-half)). M2, the bond half, closed on 29 December
 > ([its closeout](#done-m2-the-bond-half)). The plan stands as the owner set it on 26
 > December: build the three games in three slices, the bond half first,
 > then the battle half, then the story, with the books coming in party by party beside them. This page is the one plan
@@ -83,9 +83,10 @@ site and stops every game session. The owner plays the live games and says when 
 **M3, the battle half, stopped, went live and closed on 30 December** ([closeout](#done-m3-the-battle-half)), in the
 `M3 · The battle half` milestone of each repo: [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/1?closed=1),
 [Farm](https://github.com/luismlorenzana/uma-farm/milestone/1?closed=1), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/1?closed=1) and
-[Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/1?closed=1). **M4, the pillars, is current** (the owner's word, 30 December), in the
-`M4 · The pillars` milestone of each repo: [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/4), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/4),
-[Quest](https://github.com/luismlorenzana/uma-quest/milestone/4) and [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/4).
+[Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/1?closed=1). **M4, the pillars, stopped, went live and closed on 31 December**
+([closeout](#done-m4-the-pillars)), in the `M4 · The pillars` milestone of each repo: [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/4?closed=1),
+[Farm](https://github.com/luismlorenzana/uma-farm/milestone/4?closed=1), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/4?closed=1) and
+[Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/4?closed=1). **M5, the story, is next,** when the owner says it starts.
 M2 stopped and went live on 27 and 28 December and closed on 29 December ([closeout](#done-m2-the-bond-half)). M1 stopped
 and went live on 26 December.
 
@@ -94,7 +95,7 @@ and went live on 26 December.
 | **M1 · The fight on the phone** | Closed, 26 December | From the title to a won fight, in all three games |
 | **M2 · The bond half** | Closed, 29 December ([closeout](#done-m2-the-bond-half)) | A new game to her wedding and after, in all three games at once |
 | **M3 · The battle half** | Closed, 30 December ([closeout](#done-m3-the-battle-half)) | After the party chat, each game's whole battle half: the Farm's regions and its city ops, a road and siege for each of Quest's kingdoms, Cyberpunk's Operations, boards and ship, with their foes, bosses and growing ([the battle half, whole](#the-battle-half-whole)) |
-| **M4 · The pillars** · *current* | [The pillars](#the-pillars-m4): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/4), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/4), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/4), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/4) | Each game's four pillars as its own: the fight and the bigger mode with stakes, bonds on the game's own pace, and a place with upkeep and the gathering that feeds it |
+| **M4 · The pillars** | Closed, 31 December ([closeout](#done-m4-the-pillars)) | Each game's four pillars as its own: the fight and the bigger mode with stakes, bonds on the game's own pace, and a place with upkeep and the gathering that feeds it |
 | **M5 · The story** | [Slice 3](#slice-3-the-story): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/2), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/2), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/2), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/2) | Each game from its first chapter to its ending and the true ending, on the golden campaign wherever the books have none |
 | **M6 · Launch** | [The books, party by party](#the-books-party-by-party), then [launch](#launch): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/3), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/3), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/3), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/3) | Parties 1 and 2 from the books, the first release's pictures, and each game launched |
 
@@ -279,6 +280,8 @@ Taken in on 29 December, so the work since M2's stop has a home. Each one is in 
 
 ## The pillars (M4)
 
+**Done: stopped, live and closed on 31 December** ([closeout](#done-m4-the-pillars)).
+
 On the owner's word, 30 December: the story takes longer to land, in its own places, so the next milestone is the games'
 own mechanics. Every game stands on the canon's four pillars (`pages/index.md` in uma-canon, and each game's
 `games/<game>/index.md`): **bonds, the place you run, the fight and the bigger mode**. M1 to M3 built each one wide. M4
@@ -327,7 +330,7 @@ makes each one deep, so it plays as that game's own and never as the other two's
 | 12: round 5 | | [Farm #437](https://github.com/luismlorenzana/uma-farm/issues/437): the golden road end to end, one canon direction left ([Farm #442](https://github.com/luismlorenzana/uma-farm/pull/442)) | | |
 | 13: round 5's packets | [#500](https://github.com/luismlorenzana/uma-platform/issues/500): Life places a woman at the workplace her game names, with a rest day (uma-life 5.11.0) | [Farm #441](https://github.com/luismlorenzana/uma-farm/issues/441): her project is hers, her work too, on #500 · then its M4 stop review | | |
 
-**Where each game stands:** Quest reached M4's stop on 30 December: its round 3 finds every pillar deep, built and its own ([Quest #210](https://github.com/luismlorenzana/uma-quest/pull/210)), with what's left being words and chapters in the story lane. Cyberpunk's round 4 finds the same ([Cyberpunk #380](https://github.com/luismlorenzana/uma-cyberpunk/pull/380)); it gives its first fight room to spare on the golden pack ([#381](https://github.com/luismlorenzana/uma-cyberpunk/issues/381)), the wait trimmed and the teaching kept, and then it's at the stop. Farm's round 5 ([Farm #442](https://github.com/luismlorenzana/uma-farm/pull/442)) plays the golden road end to end with every pillar's docs deep; one canon direction is left, her project being hers, her work too ([Farm #441](https://github.com/luismlorenzana/uma-farm/issues/441)), on Life's workplace option ([#500](https://github.com/luismlorenzana/uma-platform/issues/500), uma-life 5.11.0). M4 goes live at its stop, all three at once, once the last game gets there.
+**Where each game stands:** all three reached M4's stop and went live on 31 December ([closeout](#done-m4-the-pillars)): Quest at its round 3 ([Quest #210](https://github.com/luismlorenzana/uma-quest/pull/210)), Cyberpunk at its round 4 with its first fight given room to spare ([Cyberpunk #380](https://github.com/luismlorenzana/uma-cyberpunk/pull/380), [#382](https://github.com/luismlorenzana/uma-cyberpunk/pull/382)), and the Farm at its round 6 ([Farm #445](https://github.com/luismlorenzana/uma-farm/pull/445)), on Life's workplace option ([#500](https://github.com/luismlorenzana/uma-platform/issues/500)).
 
 **Each game's latest review is its own `docs/pillars.md`:** [Farm](https://github.com/luismlorenzana/uma-farm/blob/main/docs/pillars.md), [Quest](https://github.com/luismlorenzana/uma-quest/blob/main/docs/pillars.md) and [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/blob/main/docs/pillars.md) (Cyberpunk's first round lived here until its second landed, 30 December). Uma Design shows them side by side.
 
@@ -377,6 +380,41 @@ Each game launches on its own once it meets [the bar](#the-bar-for-launch): [Far
 two party packets and the first release's pictures ([#289](https://github.com/luismlorenzana/uma-platform/issues/289)), with the parts that packet lists ([#248](https://github.com/luismlorenzana/uma-platform/issues/248), [#249](https://github.com/luismlorenzana/uma-platform/issues/249), [#250](https://github.com/luismlorenzana/uma-platform/issues/250), [#251](https://github.com/luismlorenzana/uma-platform/issues/251)
 and [#255](https://github.com/luismlorenzana/uma-platform/issues/255), carried over from the old editions and each checked against the coverage report first). Then launch day ties
 the three together ([#290](https://github.com/luismlorenzana/uma-platform/issues/290)).
+
+## Done: M4, the pillars
+
+**Stopped, live and closed on 31 December.** Every M4 issue is closed in all four repos. Each game reviewed its four
+pillars against main, in rounds, until every one read deep, was built and reachable from a new save, and played as that
+game's own; each review is the game's `docs/pillars.md`. The stop went live on the owner's yes of 26 December, which covers
+every stop. The owner plays the live games, so how it plays isn't checked here. Each deploy ran lint, the tests and the build
+again before it went out, and each live site's health answers with the build below.
+
+### What went live at the stop
+
+| | Farm | Quest | Cyberpunk | uma-platform |
+|---|---|---|---|---|
+| **The stop's deploy** | `live-2026-12-31-10` | `live-2026-12-31-9` | `live-2026-12-31-9` | The app deploys on merge |
+| **The build its API answers with** | `64f6393` | `834c4ec` | `2ba2296` | uma-life 5.11.0 and uma-engine 3.3.8 in the Farm; 5.10.0 and 3.3.7 in Quest and Cyberpunk |
+| **Its pack in production** | `stand-in-farm-af45febb643f` | `stand-in-quest-64bc007c7364` | `stand-in-cyberpunk-b6ca104e2176` | Already in production at the stop, the same releases as dev; nothing was promoted |
+| **The review that reached the stop** | Round 6, [Farm #445](https://github.com/luismlorenzana/uma-farm/pull/445): the golden road end to end, her project worked by her | Round 3, [Quest #210](https://github.com/luismlorenzana/uma-quest/pull/210): the academies, a crowned castle's home, Act IV's Queens | Round 4, [Cyberpunk #380](https://github.com/luismlorenzana/uma-cyberpunk/pull/380), and its first fight won by minute 4.9 on the golden pack ([#382](https://github.com/luismlorenzana/uma-cyberpunk/pull/382)) | Life's ship spots, a married woman at home and a supper guest, own areas, closed places and residents, a woman's own workplace ([#479](https://github.com/luismlorenzana/uma-platform/issues/479), [#477](https://github.com/luismlorenzana/uma-platform/issues/477), [#491](https://github.com/luismlorenzana/uma-platform/issues/491), [#500](https://github.com/luismlorenzana/uma-platform/issues/500)); the format for the ship's people and a law's kind ([#496](https://github.com/luismlorenzana/uma-platform/issues/496), [#467](https://github.com/luismlorenzana/uma-platform/issues/467)); [Uma Design](https://uma-platform.web.app/design) |
+| **Packets** | 35 | 18 | 30 | Uma Design counts 95 in all |
+
+- **Built ahead of its milestone:** Quest's M5 packet ([Quest #88](https://github.com/luismlorenzana/uma-quest/issues/88): every chapter on its requirements) and
+  Cyberpunk's ([Cyberpunk #227](https://github.com/luismlorenzana/uma-cyberpunk/issues/227)) were built after each game reached M4's stop and merged to main, so they
+  went live with M4. That's against "only the current milestone": the coordinating session sent them on. M5 has no game
+  packets left in either.
+- **Fixed before the stop:** the Farm's main went red after its workplaces, a seed-dependent playthrough failure; the fix is
+  [Farm #446](https://github.com/luismlorenzana/uma-farm/pull/446), and Life's README now says a workplace of her own starts closed ([#506](https://github.com/luismlorenzana/uma-platform/pull/506)).
+
+### What carries on
+
+| To | What |
+|---|---|
+| **M5** | [The story](#slice-3-the-story), when the owner says it starts |
+| **M6** | The book readers ([#383](https://github.com/luismlorenzana/uma-platform/issues/383)–[#385](https://github.com/luismlorenzana/uma-platform/issues/385)); the playthrough leaving the robot's own pauses out of a person's minutes ([#504](https://github.com/luismlorenzana/uma-platform/issues/504)); Cyberpunk's Parties 1 and 2 from the book and its launch ([Cyberpunk #264](https://github.com/luismlorenzana/uma-cyberpunk/issues/264), [#265](https://github.com/luismlorenzana/uma-cyberpunk/issues/265), [#231](https://github.com/luismlorenzana/uma-cyberpunk/issues/231)) |
+| **The story lane** | Every `lane:story` issue the pillars filed, with no milestone: the Farm's ([Farm #380](https://github.com/luismlorenzana/uma-farm/issues/380), [#413](https://github.com/luismlorenzana/uma-farm/issues/413), [#427](https://github.com/luismlorenzana/uma-farm/issues/427), [#429](https://github.com/luismlorenzana/uma-farm/issues/429)), Quest's ([Quest #182](https://github.com/luismlorenzana/uma-quest/issues/182), [#194](https://github.com/luismlorenzana/uma-quest/issues/194), [#205](https://github.com/luismlorenzana/uma-quest/issues/205), [#206](https://github.com/luismlorenzana/uma-quest/issues/206)) and Cyberpunk's ([Cyberpunk #347](https://github.com/luismlorenzana/uma-cyberpunk/issues/347), [#373](https://github.com/luismlorenzana/uma-cyberpunk/issues/373)) |
+| **ChatGPT's art** | The foes' pictures. Until they're published, foes play stand-ins |
+| **Not checked** | Each review is the game's own session rating its own work; no session traced every rule of every spec page to code, and no pass set the four pillars side by side across the games |
 
 ## Done: M3, the battle half
 
