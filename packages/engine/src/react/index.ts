@@ -3,6 +3,7 @@ export { canBuzz, SETTINGS, useArt, useGame, usePlayer, type AppParts, type Buzz
 export type { About, EarnedProps, Extension, HeroineTab, GameScreen, StoryBattleProps } from './extension.js'
 export { Frame, frameLayout, useFrame, type FrameLayout, type Insets } from './frame.js'
 export { Picture, usePreload } from './picture.js'
+export { ClashCut, type ClashCutHandle, type ClashCutProps, type ClashWords } from './clash.js'
 export { useLayer } from './layers.js'
 export { Presenter, SettingsRows, Sheet, type PresenterProps } from './Presenter.js'
 export { heroinesOf, roadOf, workOf, ago, type RoadStop } from './road.js'

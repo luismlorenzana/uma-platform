@@ -260,3 +260,54 @@
   border-radius: 22%; box-shadow: 0 0 0 .075em var(--ue-accent); pointer-events: none; }
 .ue-emote .ue-face-cell { border-radius: inherit; }
 @media (prefers-reduced-motion: reduce) { .ue-face-cell img { animation: none; } }
+
+/* --- the clash: one blow as still pictures. Ours stand on the right facing left, theirs on the left facing right. Every
+   part runs the whole clash, its keyframes in shares of it, so a size is one duration. Transforms and opacity only. */
+.ue-clash { position: absolute; inset: 0; z-index: 45; overflow: hidden; container-type: size; touch-action: none; cursor: pointer; --clash-tint: var(--ue-accent); --dir: -1; }
+.ue-clash[data-by='theirs'] { --dir: 1; }
+.ue-clash, .ue-clash * { animation-duration: var(--clash-ms); animation-timing-function: var(--ue-ease); animation-fill-mode: both; }
+.ue-clash img { width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; pointer-events: none; }
+.ue-clash img[data-stand-in] { image-rendering: pixelated; }
+.ue-clash-band { position: absolute; inset: 12% 0; background: linear-gradient(calc(90deg + var(--dir) * 12deg), rgb(from var(--ue-dark) r g b / .82), color-mix(in srgb, var(--clash-tint) 34%, rgb(from var(--ue-dark) r g b / .82)) 50%, rgb(from var(--ue-dark) r g b / .82)); animation-name: ue-clash-band; }
+.ue-clash-by, .ue-clash-target { position: absolute; bottom: 6%; height: 84%; aspect-ratio: 2 / 3; }
+.ue-clash-at { position: absolute; inset: 0; z-index: 1; isolation: isolate; }
+.ue-clash-by { --in: calc(var(--dir) * -45cqw); z-index: 2; animation-name: ue-clash-strike; }
+.ue-clash-by[data-side='ours'] { right: 3%; }
+.ue-clash-by[data-side='theirs'] { left: 3%; }
+.ue-clash[data-size='big'] .ue-clash-by img { animation-name: ue-clash-near; transform-origin: 50% 80%; }
+.ue-clash-target { --in: calc(var(--dir) * 30cqw); z-index: 3; animation-name: ue-clash-come; }
+.ue-clash[data-by='ours'] .ue-clash-target { left: 5%; }
+.ue-clash[data-by='theirs'] .ue-clash-target { right: 5%; }
+.ue-clash-target:nth-child(2) { translate: calc(var(--dir) * -13cqw) -4%; scale: .86; z-index: 2; }
+.ue-clash-target:nth-child(3) { translate: calc(var(--dir) * -24cqw) -8%; scale: .74; z-index: 1; }
+.ue-clash-target > img { animation-name: ue-clash-shake; }
+.ue-clash-target[data-flip] > img { scale: -1 1; }
+.ue-clash-target[data-miss] > img { animation-name: ue-clash-dodge; }
+.ue-clash-target[data-heal] > img { animation-name: ue-in; }
+.ue-clash-hp { position: absolute; left: 14%; right: 14%; bottom: -2%; height: .5em; overflow: hidden; border-radius: 1em; background: rgb(from var(--ue-dark) r g b / .62); box-shadow: 0 0 0 1px var(--ue-panel-edge); }
+.ue-clash-hp i { position: absolute; inset: 0; background: var(--clash-tint); transform-origin: 0 50%; animation-name: ue-clash-tick; }
+.ue-clash-number, .ue-clash-tag { position: absolute; left: 50%; translate: -50% 0; white-space: nowrap; text-shadow: var(--ue-title-shadow); animation-name: ue-clash-pop; }
+.ue-clash-number { top: 22%; font: 800 2.6em/1 var(--ue-display); color: var(--ue-ink); }
+.ue-clash-target[data-crit] .ue-clash-number { color: var(--ue-danger); font-size: 3.1em; }
+.ue-clash-target[data-heal] .ue-clash-number { color: var(--ue-accent); }
+.ue-clash-tag { top: 12%; font: 700 1.05em/1 var(--ue-display); letter-spacing: .08em; text-transform: uppercase; color: var(--ue-accent); }
+.ue-clash-target[data-miss] .ue-clash-tag { top: 26%; font-size: 1.6em; color: var(--ue-soft); }
+.ue-clash-target:nth-child(2) .ue-clash-tag { top: 33%; } .ue-clash-target:nth-child(2) .ue-clash-number { top: 41%; }
+.ue-clash-target:nth-child(3) .ue-clash-tag { top: 52%; } .ue-clash-target:nth-child(3) .ue-clash-number { top: 60%; }
+.ue-root .ue-clash-skill { position: absolute; top: 5%; left: 50%; translate: -50% 0; padding: .3em 1.4em; font: 700 1.15em/1.3 var(--ue-display); white-space: nowrap; background: var(--ue-plate); border: 1px solid var(--ue-panel-edge); border-radius: var(--ue-round); clip-path: var(--ue-cut); animation-name: ue-clash-plate; }
+.ue-clash-flash { position: absolute; inset: 0; background: var(--ue-ink); opacity: 0; pointer-events: none; animation-name: ue-clash-flash; }
+.ue-clash-flash[data-crit] { animation-name: ue-clash-flash-crit; }
+@keyframes ue-clash-band { 0% { opacity: 0; transform: scaleY(.2); } 12%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes ue-clash-strike { 0% { opacity: 0; transform: translateX(var(--in)); } 16% { opacity: 1; transform: none; } 30% { transform: translateX(calc(var(--dir) * -2.5cqw)); } 40% { transform: translateX(calc(var(--dir) * 15cqw)); } 58%, 86% { opacity: 1; transform: translateX(calc(var(--dir) * 2cqw)); } 100% { opacity: 0; transform: translateX(calc(var(--dir) * 6cqw)); } }
+@keyframes ue-clash-near { 0%, 30% { transform: none; } 42%, 100% { transform: scale(1.07); } }
+@keyframes ue-clash-come { 0% { opacity: 0; transform: translateX(var(--in)); } 18%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes ue-clash-shake { 0%, 40%, 58%, 100% { transform: none; } 43% { transform: translateX(-3.5%); } 46% { transform: translateX(3%); } 49% { transform: translateX(-2%); } 53% { transform: translateX(1%); } }
+@keyframes ue-clash-dodge { 0%, 36%, 66%, 100% { transform: none; } 46%, 54% { transform: translateX(calc(var(--dir) * 9%)); } }
+@keyframes ue-clash-tick { 0%, 42% { transform: scaleX(var(--from)); } 70%, 100% { transform: scaleX(var(--to)); } }
+@keyframes ue-clash-pop { 0%, 40% { opacity: 0; transform: scale(.4); } 46% { opacity: 1; transform: scale(1.25); } 52%, 80% { opacity: 1; transform: none; } 94%, 100% { opacity: 0; transform: translateY(-.5em); } }
+@keyframes ue-clash-plate { 0% { opacity: 0; transform: translateX(calc(var(--dir) * 1.5em)); } 14%, 86% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+@keyframes ue-clash-flash { 0%, 39%, 50%, 100% { opacity: 0; } 41% { opacity: .55; } }
+@keyframes ue-clash-flash-crit { 0%, 39%, 56%, 100% { opacity: 0; } 41% { opacity: .85; } 46% { opacity: .3; } }
+:root[data-still] .ue-clash :is(.ue-clash-by, .ue-clash-target, .ue-clash-band, .ue-clash-skill) { animation-name: ue-clash-still; }
+:root[data-still] .ue-clash :is(img, .ue-clash-flash) { animation: none; }
+@keyframes ue-clash-still { 0% { opacity: 0; } 12%, 86% { opacity: 1; } 100% { opacity: 0; } }

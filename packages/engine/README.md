@@ -7,7 +7,7 @@ shapes, and this code is the truth. Each new game builds on it from its scaffold
 |---|---|
 | `.` | Ids, the player and tokens, art and sound slots, scenes and their reader, packs and their checks, the art resolver, rules, battles, saves. Pure, no dependencies, ESM and CommonJS |
 | `/device` | The save on the device (Dexie), the content reader, the online save, and the session that ties them together |
-| `/react` | `GameApp` (the whole app, from the title), `useGame()`, `Extension`, `Picture`, `Presenter` |
+| `/react` | `GameApp` (the whole app, from the title), `useGame()`, `Extension`, `Picture`, `Presenter`, `ClashCut` |
 | `/engine.css`, `/themes/<game>.css` | The shared look, and each game's |
 | `/sample` | An invented scene per game, played until a stand-in is published |
 | `/node` | `writePack`, and the check for `versions.json` |
@@ -27,7 +27,7 @@ package's `GameApp`. What's on screen is the same in all three games:
 | **New game** | Only a name. The player is always they. Then who comes first, when the pack's `release/parties` has more than one of them (`library.released()`). Then the first scene: the game's `opening`, running into hers, or hers alone |
 | **Playing** | The game's main screen, the day in one corner and the menu in another. Nothing else stays on screen |
 | **Menu** | The Heroines, the calendar, the Journal, the map, the cross-game record, the game's other screens, Settings, Title. A place the game hasn't got isn't shown |
-| **Settings** | Text size and speed, lines that move on, what Skip passes, movement, buzzing, saving online, the game as a file, older saves, installing. What the phone can't do isn't shown |
+| **Settings** | Text size and speed, lines that move on, what Skip passes, movement, fight splashes, buzzing, saving online, the game as a file, older saves, installing. What the phone can't do isn't shown |
 
 - **Places in the menu** come from extensions: `menu: [{ at: 'calendar', title: 'Calendar', path: 'life/calendar' }]`. A screen that
   isn't the main one is in it already. `ownDay` on the main screen says it shows the day itself.
@@ -136,6 +136,40 @@ A track that needs something from the pack before anything plays, such as a cale
 
 `Picture` loads the small copy when that fills its frame on this screen. A slow one has a still shape in its place, and the last
 one stays until the next is ready. `art.wanted()` lists everything that wasn't approved art, most met first.
+
+## Clashes: one blow as still pictures
+
+Every game cuts to the same player for its big blows ([pillars F2, F3](../../docs/ecosystem/pillars.md#f2-one-shared-clash-player)):
+Cyberpunk on every attack, the Farm on One More, the all-out attack and the Bloom, Quest on Focus, a Break and the Crowned
+Strike. The rules make a `Clash` from what they already know, and `<ClashCut>` from `/react` plays it.
+
+```tsx
+import { ClashCut, type ClashCutHandle } from '@luismlorenzana/uma-engine/react'
+import type { Clash } from '@luismlorenzana/uma-engine'
+
+const cut = useRef<ClashCutHandle>(null)
+// Once, over the fight. It fills its nearest positioned box, and rests the 3D stage while it plays.
+<ClashCut ref={cut} stage={{ pause: () => stage.stop(), resume: () => stage.start() }} words={{ broke: 'Break' }} />
+
+const clash: Clash = {
+  by: { id: heroineId, side: 'ours', pose: 'attack' },             // look: 'awakened' for a Bloom
+  at: [{ id: 'arclight.outer.herald-2', side: 'theirs', hp: { before: 40, after: 12, most: 50 }, weak: true, broke: true }],
+  skill: { name: skillName, element: 'flame', kind: 'blade' },
+  size: 'full',                                                    // quick, full or big
+}
+cut.current?.warm(clash)       // as soon as the blow is chosen: its pictures are decoded before it plays
+await cut.current?.play(clash) // then step the fight on
+```
+
+| Part | What it does |
+|---|---|
+| **The pictures** | The attacker's `battle/<id>/<look>/<pose>` (her look is `combat` unless the clash says), or a foe's `foe/<id>/attack`; each target in the pose the blow left (`hitPose`: `hit`, `broken`, `down`, `kneel` for ours, `idle` for a miss or a heal). Approved art first, then stand-ins, through the game's resolver like `Picture`. A file that won't open is the drawn card. `clashPictures(clash)` lists them |
+| **The motion** | The band and the attacker slide in, she lunges, the screen flashes, the target shakes, the number pops and the hp bar ticks from before to after, then it all fades. Transforms and opacity only. With less movement it only fades |
+| **Its time** | `CLASH_TIME`: quick 650 ms, full 1000 ms, big 1600 ms. A tap, Escape, Enter or Space ends it sooner. `play` waits for any clash before it, so a chain plays in turn |
+| **Decoding** | `img.decode()` before the first frame, the last eight kept. A picture slower than 300 ms is shown as the drawn card rather than hold up the fight |
+| **The stage** | `stage.pause()` as the first clash shows, `stage.resume()` after the last |
+| **The setting** | `settings.splashes` (Settings, "Fight splashes"): `full`, `ours` (only our side's blows) or `off`. A clash the setting hides resolves at once. `clashShown(clash, splashes)` says which |
+| **The look** | `engine.css`, from the theme's palette. `data-element` and `data-kind` are on `.ue-clash`, so a theme can tint one: `.ue-clash[data-element='flame'] { --clash-tint: … }` |
 
 ## Looking at it
 
