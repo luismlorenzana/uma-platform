@@ -55,6 +55,18 @@ describe('Uma Design’s charts', () => {
     expect(faceted).toContain('Won (%)')
     expect(faceted).toContain('>Rounds<')
   })
+  it('draws a band behind the marks where it says something, names it, and puts its ranges in the numbers', () => {
+    const band = { label: 'The band all three play in', values: [[8, 12]] as const }
+    const banded = html(<ChartCard chart={{ ...life, band }} />)
+    for (const text of ['data-band', 'The band all three play in', 'A talk · The band all three play in: 8–12', '<td class="py-1 pr-3 text-ink-soft">8–12</td>']) expect(banded).toContain(text)
+    // One game's Life chart still names the band, with no legend of games.
+    const alone = html(<ChartCard chart={onlyGame({ ...life, band }, 'farm')} />)
+    expect(alone).toContain('aria-label="Series"'); expect(alone).not.toContain('Game Two')
+    const lined = html(<ChartCard chart={{ ...line, band: { label: 'The band', values: [null, [0, 6], [3, 5]] } }} />)
+    expect((lined.match(/data-band/g) ?? []).length).toBe(2)
+    expect(lined).toContain('<td class="py-1 pr-3 text-ink-soft">—</td>')
+    expect(html(<ChartCard chart={life} />)).not.toContain('data-band')
+  })
 })
 
 describe('Uma Design: the mechanics', () => {

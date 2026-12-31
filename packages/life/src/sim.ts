@@ -1,7 +1,15 @@
-// Plays the bond half by itself, on the engine's own rules, to tune it and to catch a player who gets stuck. Tests and
-// scripts/simulate.ts use it. Never part of the package.
+// Plays the bond half by itself, on the engine's own rules, to tune it and to catch a player who gets stuck. Tests,
+// scripts/simulate.ts and Uma Design's series use it, and so does the package's paceInBand (pace.ts), which each game's tests run.
 import { createRules, randomFrom, story, type BattleReport, type Command, type Game, type HeroineId, type Module, type Save, type Tier } from '@luismlorenzana/uma-engine'
-import { bondOf, ringFor, choosePiece, datesWith, DATE_KINDS, festivalOn, fiveOf, freeTonight, life, MAPS, mayFair, mayTake, nextWith, seat, skyOf, today, waysFor, moodOf, lands, whereIs, hasTier, type Cast, type LifeState, type RoadStep, type VisitKind } from './index.js'
+// From each module, not the index, so the index can export paceInBand (pace.ts), which plays it.
+import { hasTier } from './bond.js'
+import { festivalOn } from './calendar.js'
+import type { Cast } from './cast.js'
+import { bondOf, fiveOf, life, mayFair, mayTake, nextWith, ringFor, seat, skyOf, type LifeState, type VisitKind } from './life.js'
+import { MAPS } from './places.js'
+import { choosePiece, datesWith, freeTonight, today } from './today.js'
+import { DATE_KINDS, type RoadStep } from './tuning.js'
+import { lands, moodOf, waysFor, whereIs } from './world.js'
 
 export const PLAYERS = ['devoted', 'party', 'social', 'random', 'quiet', 'never-stays'] as const
 export type Style = (typeof PLAYERS)[number]

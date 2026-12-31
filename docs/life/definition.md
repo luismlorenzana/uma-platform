@@ -378,6 +378,26 @@ Operation 125. That balance is the target in all three games, and the simulator 
 | **In the game's own object** | The Farm: the wick in her charm. Quest: knots in a ribbon at her wrist. Cyberpunk: the strip on her sleeve | The same thing, resting |
 | **Before a battle** | The perks light one by one as she takes her place, each with its note | |
 
+## One pace, a band
+
+The owner's call B2 ([the four pillars, whole](../ecosystem/pillars.md#b2-one-relationship-pace)): the three games keep their
+own bar names and their own fills, and play inside one band, measured by Life's simulator on each game's tuning, the way Uma
+Design's Life charts draw it (`PACE_BAND` in `packages/life/src/pace.ts`).
+
+| Measure | The band |
+|---|---|
+| A devoted player's Friend, Trusted, Dating, True Love | Days 2–3, 8–10, 10–12, 15–17 (median of 8 players, 120 days) |
+| A social player's | Days 2–3, 10–13, 13–17, 22–26 |
+| Her five's bar before a big outing, after the first week | 35–45: the middle of a devoted player's outings after day 7 |
+| Any outing's bar after day 3 | Never over 60 |
+| What a talk, a meal (`eat`) and a festival fill | 9–13, 18–27, 23–33: each low is two thirds of its high, so any two games inside are within a third of each other, and each holds the shared table and the Farm's numbers |
+
+`paceInBand(tuning, game)` plays the game on the numbers it passes to `tuneLife` and names every measure outside the band; each
+game's own tests run it (`expect(paceInBand(FARM_TUNING, 'farm')).toEqual([])`, about four seconds). It names the game because
+the simulator plays its map, calendar and big outing's price. On 31 December the Farm plays inside; Quest misses its talk, meal and
+festival fills (5, 10, 15) and its five's bar (28); Cyberpunk misses its talk and meal fills (5, 10) and its outings on days 6 and
+9 (70 and 90). The shared table is inside on the Farm's map. Each game retunes in its own bonds packet.
+
 ## Her road
 
 The five tiers are the canon's, and a scene earns each one. What's mine is the pace between them. It's shown as beads

@@ -33,15 +33,19 @@ export function roundTicks(lo: number, hi: number, count = 5): number[] {
 }
 export const fmt = (n: number | null | undefined, unit?: string): string =>
   n === null || n === undefined ? '—' : `${Number.isInteger(n) ? n : n.toFixed(Math.abs(n) < 10 ? 2 : 1).replace(/\.?0+$/, '')}${unit === '%' ? '%' : unit === '×' ? '×' : ''}`
-const maxOf = (chart: Pick<Chart, 'series'>) => Math.max(0, ...chart.series.flatMap((s) => s.values.filter((v): v is number => v !== null)))
+const maxOf = (chart: Pick<Chart, 'series' | 'band'>) => Math.max(0, ...chart.series.flatMap((s) => s.values.filter((v): v is number => v !== null)), ...(chart.band?.values ?? []).map((r) => r?.[1] ?? 0))
+/** The band behind the marks: quiet, under everything, so the games' colours stay the thing you read. */
+const BAND = 'var(--color-hairline-strong)'
+const bandText = (r: readonly [number, number] | null | undefined, unit?: string) => (r ? `${fmt(r[0], unit)}–${fmt(r[1], unit)}` : '—')
 /** Bars with names too long to sit under them lie on their side. */
 const lying = (chart: Chart) => chart.x.values.some((v) => String(v).length > 4) || chart.x.values.length * chart.series.length > 24
 
 function Legend({ chart, colours }: { chart: Chart; colours: string[] }) {
-  if (chart.series.length < 2) return null
+  if (chart.series.length < 2 && !chart.band) return null
   return (
     <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-soft" aria-label="Series">
-      {chart.series.map((s, i) => <li key={s.id} className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-xs" style={{ background: colours[i] }} />{s.label}</li>)}
+      {chart.series.length > 1 && chart.series.map((s, i) => <li key={s.id} className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-2.5 rounded-xs" style={{ background: colours[i] }} />{s.label}</li>)}
+      {chart.band && <li className="flex items-center gap-1.5"><span aria-hidden className="h-2.5 w-4 rounded-xs opacity-50" style={{ background: BAND }} />{chart.band.label}</li>}
     </ul>
   )
 }
@@ -55,6 +59,8 @@ function LyingBars({ chart, colours }: { chart: Chart; colours: string[] }) {
         <div key={String(x)} className="grid grid-cols-[minmax(4rem,10rem)_minmax(0,1fr)] items-center gap-3">
           <span className="text-right text-xs leading-tight text-ink">{x}</span>
           <span className="relative flex flex-col gap-0.5 border-l border-hairline-strong py-0.5">
+            {chart.band?.values[i] && <span aria-hidden data-band className="absolute inset-y-0 rounded-xs opacity-50" title={`${x} · ${chart.band.label}: ${bandText(chart.band.values[i], chart.y.unit)}`}
+              style={{ left: `calc((100% - ${label ? 3 : 0}rem) * ${chart.band.values[i]![0] / top})`, width: `calc((100% - ${label ? 3 : 0}rem) * ${(chart.band.values[i]![1] - chart.band.values[i]![0]) / top})`, minWidth: 2, background: BAND }} />}
             {chart.series.map((s, k) => {
               const v = s.values[i] ?? null
               return (
@@ -86,9 +92,10 @@ function StandingBars({ chart, colours }: { chart: Chart; colours: string[] }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={`${chart.title}: bars by ${chart.x.label.toLowerCase()}`}>
       {axis.map((t) => <g key={t}><line x1={M.left} x2={W - M.right} y1={y(t)} y2={y(t)} stroke="var(--color-hairline)" /><text x={M.left - 6} y={y(t) + 3} textAnchor="end" fontSize="12" fill="var(--color-ink-faint)">{fmt(t, chart.y.unit)}</text></g>)}
       {chart.x.values.map((x, i) => {
-        const left = M.left + i * band + (band - (inner * chart.series.length + gap * (chart.series.length - 1))) / 2
+        const left = M.left + i * band + (band - (inner * chart.series.length + gap * (chart.series.length - 1))) / 2, range = chart.band?.values[i]
         return (
           <g key={String(x)}>
+            {range && <rect data-band x={M.left + i * band + band * 0.1} width={band * 0.8} y={y(range[1])} height={Math.max(1, y(range[0]) - y(range[1]))} rx="2" fill={BAND} opacity="0.5"><title>{`${x} · ${chart.band!.label}: ${bandText(range, chart.y.unit)}`}</title></rect>}
             {chart.series.map((s, k) => {
               const v = s.values[i] ?? null
               if (v === null) return null
@@ -141,6 +148,11 @@ function Lines({ chart, colours }: { chart: Chart; colours: string[] }) {
         <line x1={M.left} x2={W - M.right} y1={y(0)} y2={y(0)} stroke="var(--color-hairline-strong)" />
         <text x={(W + M.left) / 2} y={H - 4} textAnchor="middle" fontSize="12" fill="var(--color-ink-faint)">{chart.x.label}</text>
         <g clipPath={`url(#${clip})`}>
+          {chart.band?.values.map((r, i) => {
+            if (!r) return null
+            const from = i === 0 ? x(i) : (x(i - 1) + x(i)) / 2, to = i === n - 1 ? x(i) : (x(i) + x(i + 1)) / 2
+            return <rect key={i} data-band x={from} width={Math.max(1, to - from)} y={y(r[1])} height={Math.max(1, y(r[0]) - y(r[1]))} fill={BAND} opacity="0.5" />
+          })}
           {chart.series.map((s, k) => <path key={s.id} d={path(s.values)} fill="none" stroke={colours[k]} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />)}
         </g>
         {ends && chart.series.map((s, k) => {
@@ -159,6 +171,7 @@ function Lines({ chart, colours }: { chart: Chart; colours: string[] }) {
           style={{ left: `${Math.min(70, (x(at) / (W + (ends ? 80 : 0))) * 100)}%` }}>
           <p className="font-semibold">{chart.x.label} {String(values[at])}</p>
           {chart.series.map((s, k) => <p key={s.id} className="flex items-center gap-1.5 tabular-nums"><span className="h-2 w-2 rounded-full" style={{ background: colours[k] }} />{s.label}: {fmt(s.values[at], chart.y.unit)}</p>)}
+          {chart.band?.values[at] && <p className="tabular-nums text-ink-soft">{chart.band.label}: {bandText(chart.band.values[at], chart.y.unit)}</p>}
         </div>
       )}
     </div>
@@ -172,8 +185,8 @@ function Numbers({ chart }: { chart: Chart }) {
       <summary className="cursor-pointer text-ink-soft">The numbers</summary>
       <div className="mt-2 overflow-x-auto">
         <table className="w-full text-left tabular-nums">
-          <thead><tr className="border-b border-hairline"><th scope="col" className="py-1 pr-3 font-semibold">{chart.x.label}</th>{chart.series.map((s) => <th key={s.id} scope="col" className="py-1 pr-3 font-semibold">{s.label}{chart.y.unit ? ` (${chart.y.unit})` : ''}</th>)}</tr></thead>
-          <tbody>{chart.x.values.map((x, i) => <tr key={String(x)} className="border-b border-hairline last:border-0"><th scope="row" className="py-1 pr-3 font-normal">{x}</th>{chart.series.map((s) => <td key={s.id} className="py-1 pr-3">{fmt(s.values[i], chart.y.unit)}</td>)}</tr>)}</tbody>
+          <thead><tr className="border-b border-hairline"><th scope="col" className="py-1 pr-3 font-semibold">{chart.x.label}</th>{chart.series.map((s) => <th key={s.id} scope="col" className="py-1 pr-3 font-semibold">{s.label}{chart.y.unit ? ` (${chart.y.unit})` : ''}</th>)}{chart.band && <th scope="col" className="py-1 pr-3 font-semibold">{chart.band.label}</th>}</tr></thead>
+          <tbody>{chart.x.values.map((x, i) => <tr key={String(x)} className="border-b border-hairline last:border-0"><th scope="row" className="py-1 pr-3 font-normal">{x}</th>{chart.series.map((s) => <td key={s.id} className="py-1 pr-3">{fmt(s.values[i], chart.y.unit)}</td>)}{chart.band && <td className="py-1 pr-3 text-ink-soft">{bandText(chart.band.values[i], chart.y.unit)}</td>}</tr>)}</tbody>
         </table>
       </div>
     </details>

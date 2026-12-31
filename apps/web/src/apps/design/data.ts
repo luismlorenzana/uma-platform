@@ -65,6 +65,8 @@ export interface Chart {
   readonly series: readonly { readonly id: string; readonly label: string; readonly values: readonly (number | null)[] }[]
   readonly facet?: boolean
   readonly note?: string
+  /** A range to draw behind the marks at each x, or nothing there: Life's one pace, for one (docs/ecosystem/pillars.md, B2). */
+  readonly band?: { readonly label: string; readonly values: readonly (readonly [number, number] | null)[] }
   /** The game whose export it comes from; none for Life's charts, whose series are the games. */
   readonly game?: GameId
 }
