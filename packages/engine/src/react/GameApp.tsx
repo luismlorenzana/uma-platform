@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useEffect, useMemo, type ComponentType, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
-import { GameProvider, useGame, type GameConfig } from './context.js'
+import { GameProvider, loadTwice, useGame, type GameConfig } from './context.js'
 import type { GameScreen } from './extension.js'
 import { Frame, useFrame, type FrameLayout } from './frame.js'
 import Home from './screens/Home.js'
@@ -56,7 +56,7 @@ function Dressed({ dress, children }: { dress?: Dress; children: ReactNode }) {
 function Screens({ dress }: { dress?: Dress }) {
   const { config, view, settings, session, path } = useGame()
   const { pathname } = useLocation()
-  const screens = useMemo(() => config.extensions.flatMap((e) => e.screens ?? []).map((s) => ({ ...s, View: lazy(s.load) })), [config.extensions])
+  const screens = useMemo(() => config.extensions.flatMap((e) => e.screens ?? []).map((s) => ({ ...s, View: lazy(loadTwice(s.load)) })), [config.extensions])
   const own = screens.find((s) => s.ownFrame && under(path, s))
   const theme = config.theme ?? config.game, home = screens.find((s) => s.home)
   // On the day itself, and nowhere else: a page of its own has its own way back.
