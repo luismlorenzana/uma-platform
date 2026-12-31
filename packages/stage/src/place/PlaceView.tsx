@@ -15,7 +15,7 @@ export interface PlaceViewPerson extends PlacePerson {
   /** A word on her mark in place of the dots: `!` for something that matters. */
   mark?: string
 }
-export interface PlaceViewProps extends Pick<PlaceStageOptions, 'kits' | 'figures' | 'lights' | 'tier' | 'onTier' | 'saver' | 'still'> {
+export interface PlaceViewProps extends Pick<PlaceStageOptions, 'kits' | 'figures' | 'lights' | 'season' | 'weather' | 'tier' | 'onTier' | 'saver' | 'still'> {
   place: PlaceDesign
   /** What it's called, for whoever can't see it. */
   title: string
@@ -46,7 +46,7 @@ const ARROW = { n: '▲', s: '▼', e: '▶', w: '◀' } as const
 const STEP = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] } as const
 
 export function PlaceView(props: PlaceViewProps) {
-  const { place, title, part, walker, people, doorName, through, at, busy, className } = props
+  const { place, title, part, walker, people, doorName, through, at, busy, className, season, weather } = props
   const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLDivElement>(null), marks = useRef(new Map<string, HTMLButtonElement>()), now = useRef(props), entered = useRef<PlaceDesign | null>(null)
   const [stage, setStage] = useState<PlaceStage | null>(null), [flat, setFlat] = useState(false), [shown, setShown] = useState(false), [near, setNear] = useState('')
   now.current = props
@@ -54,7 +54,7 @@ export function PlaceView(props: PlaceViewProps) {
 
   useEffect(() => {
     let made: PlaceStage
-    const { lights, tier, saver, still } = now.current
+    const { lights, tier, saver, still, season, weather } = now.current
     let close = ''
     const all = box.current!, room = new Room(all)
     /** Puts every mark where it goes, and hides what has no room. */
@@ -68,7 +68,7 @@ export function PlaceView(props: PlaceViewProps) {
     }
     try {
       made = new PlaceStage({
-        canvas: canvas.current!, kits: (name) => now.current.kits(name), figures: (id) => now.current.figures(id), ...(lights && { lights }), ...(tier && { tier }), ...(saver && { saver }), ...(still && { still }),
+        canvas: canvas.current!, kits: (name, world) => now.current.kits(name, world), figures: (id) => now.current.figures(id), ...(lights && { lights }), ...(season && { season }), ...(weather && { weather }), ...(tier && { tier }), ...(saver && { saver }), ...(still && { still }),
         onTier: (to) => now.current.onTier?.(to), onDoor: (door) => now.current.onDoor(door), onTalk: (id) => now.current.onTalk(id),
         onDraw: () => arrange(),
       })
@@ -98,6 +98,9 @@ export function PlaceView(props: PlaceViewProps) {
     return () => { here = false }
   }, [stage, place, walker]) // eslint-disable-line react-hooks/exhaustive-deps -- the rest is read as it goes in
   useEffect(() => { if (stage && entered.current === place) void stage.setPart(part, people) }, [stage, part, people]) // eslint-disable-line react-hooks/exhaustive-deps
+  // A new season turns the light and repaints the place; the weather changes as it is.
+  useEffect(() => { if (stage) void stage.setSeason(season) }, [stage, season])
+  useEffect(() => { stage?.setWeather(weather ?? 'clear') }, [stage, weather])
 
   const { seated } = seatPeople(place, part, people.filter((p) => p.id !== walker)), here = people.filter((p) => seated.has(p.id) && !p.quiet)
   const go = (kind: 'person' | 'door', id: string) => {

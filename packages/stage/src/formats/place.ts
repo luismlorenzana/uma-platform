@@ -57,6 +57,9 @@ export interface PlaceDesign {
   id: string
   /** The one kit it's built from. Nothing else is loaded for it. */
   kit: string
+  /** The biome it stands in: its kit is asked for in that biome's colours, as `drawnKit(theme, { biome })` draws them. The kit's own
+   * when it's left out. */
+  biome?: string
   /** One string a row, from the back to the front, one character a metre: a letter from `ground`, `#` a wall, `_` nothing at
    * all, and `N` `E` `S` `W` stairs climbing that way. */
   cells: string[]
@@ -142,7 +145,7 @@ const unique = (all: readonly { id: string }[], path: string): void => {
 
 /** A place from its JSON. Throws a `DesignParseError` that says where it's wrong: a spot in a wall, a door nobody can reach. */
 export function parsePlace(value: unknown): PlaceDesign {
-  const o = object(value, 'place', ['id', 'kit', 'cells', 'ground', 'buildings', 'props', 'doors', 'spots', 'start'], ['heights', 'around', 'light'])
+  const o = object(value, 'place', ['id', 'kit', 'cells', 'ground', 'buildings', 'props', 'doors', 'spots', 'start'], ['biome', 'heights', 'around', 'light'])
   const cells = rows(o.cells, 'place.cells', PLACE_MAX, /^[a-z#_NESW]+$/), w = cells[0]!.length, d = cells.length
   const heights = o.heights === undefined ? undefined : rows(o.heights, 'place.heights', PLACE_MAX, new RegExp(`^[0-${MAX_PLACE_LEVEL}]+$`))
   if (heights && (heights.length !== d || heights[0]!.length !== w)) throw new DesignParseError('place.heights', 'expected the shape of cells')
@@ -182,7 +185,7 @@ export function parsePlace(value: unknown): PlaceDesign {
   const s = object(o.start, 'place.start', ['x', 'z'], ['faces']), start = { ...tile(s, 'place.start'), ...maybe(s, 'faces', (x) => oneOf(x, 'place.start.faces', FACES)) }
   unique(buildings, 'place.buildings'); unique(doors, 'place.doors'); unique(spots, 'place.spots')
   const light = o.light === undefined ? undefined : Object.fromEntries(Object.entries(object(o.light, 'place.light', [], Object.keys(o.light ?? {}))).map(([part, name]) => [id(part, 'place.light'), id(name, `place.light.${part}`)]))
-  const place: PlaceDesign = { id: id(o.id, 'place.id'), kit: id(o.kit, 'place.kit'), cells, ...(heights && { heights }), ground, ...maybe(o, 'around', (x) => id(x, 'place.around')), buildings, props, doors, spots, start, ...(light && { light }) }
+  const place: PlaceDesign = { id: id(o.id, 'place.id'), kit: id(o.kit, 'place.kit'), ...maybe(o, 'biome', (x) => id(x, 'place.biome')), cells, ...(heights && { heights }), ground, ...maybe(o, 'around', (x) => id(x, 'place.around')), buildings, props, doors, spots, start, ...(light && { light }) }
   const wrong = unreachable(place)
   if (wrong) throw new DesignParseError(wrong.path, wrong.why)
   return place

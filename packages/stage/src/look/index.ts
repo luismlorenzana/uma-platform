@@ -1,9 +1,11 @@
-// @luismlorenzana/uma-stage/look: the opt-in look path, beside `StageEngine` and `BandStage`. No game uses it
-// until the roll-out; the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app do.
+// @luismlorenzana/uma-stage/look: the look path, beside `StageEngine` and `BandStage`. Every place the games walk is drawn on its
+// `SceneStage` (`../place`), and the review app (`pnpm --filter @luismlorenzana/uma-stage look`) and the platform app's Look sub-app
+// show its hero scenes.
 export * from './assets.js'
 export * from './atlas-figure.js'
 export * from './batch.js'
 export * from './bench.js'
+export * from './colour.js'
 export * from './figures.js'
 export * from './design.js'
 export * from './kit.js'

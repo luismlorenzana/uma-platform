@@ -6,6 +6,7 @@ import {
   Vector3, type Object3D,
 } from 'three'
 import { windy } from './atmos.js'
+import { scaleColour } from './colour.js'
 
 /** A seeded random stream, so a scene lays out the same every load. */
 export function seeded(seed: number): () => number {
@@ -125,20 +126,25 @@ export function breakTiling(mat: MeshStandardMaterial): void {
 
 /** Grass tufts, clover and small flowers scattered as crossed pixel cards (the nature kit's role in the references), lit
  * like the ground and swaying. `blocked` keeps them off paving and floors. */
-export function scatter(area: { w: number; d: number }, blocked: (x: number, z: number) => boolean, counts: readonly number[] = [420, 420, 420, 220]): Group {
+/** Tufts of grass over an area, but not where it's blocked. `palette` is the grass's own five colours, darkest first, for a biome or a
+ * season's grass; the plain green when it's left out. */
+export function scatter(area: { w: number; d: number }, blocked: (x: number, z: number) => boolean, counts: readonly number[] = [420, 420, 420, 220], palette?: readonly string[]): Group {
   const g = new Group()
   const card = (draw: (c: CanvasRenderingContext2D) => void) => pixelTex(draw, 16, 16)
-  const blades = (c: CanvasRenderingContext2D, cols: string[]) => {
+  const blades = (c: CanvasRenderingContext2D, cols: readonly string[]) => {
     for (let i = 0; i < 9; i++) {
       const x = 2 + ((i * 5) % 12), hgt = 6 + ((i * 7) % 8)
       for (let y = 0; y < hgt; y++) { c.fillStyle = cols[Math.min(cols.length - 1, Math.floor((y / hgt) * cols.length))]!; c.fillRect(x + (y > hgt / 2 && i % 2 ? 1 : 0), 15 - y, 1, 1) }
     }
   }
+  // The tufts are a little darker at the root and lighter at the tip than the ground they grow from.
+  const p = palette && [scaleColour(palette[0]!, 0.8), palette[1]!, palette[2]!, palette[3]!, scaleColour(palette[4]!, 1.18)]
+  const cols = p ? { a: [p[0]!, p[1]!, p[3]!, p[4]!], b: [p[1]!, p[2]!, p[3]!, p[4]!], leafy: [p[1]!, p[3]!] } : { a: ['#2e3a17', '#4c5d24', '#70822f', '#9ca64a'], b: ['#3b4a1e', '#5d6f2b', '#86953a', '#b5b85a'], leafy: ['#4c5d24', '#70822f'] }
   const kinds = [
-    card((c) => blades(c, ['#2e3a17', '#4c5d24', '#70822f', '#9ca64a'])),
-    card((c) => blades(c, ['#3b4a1e', '#5d6f2b', '#86953a', '#b5b85a'])),
-    card((c) => { for (let i = 0; i < 6; i++) { const x = 2 + (i * 5) % 11, y = 8 + (i * 3) % 6; c.fillStyle = '#4c5d24'; c.fillRect(x, y, 3, 2); c.fillStyle = '#70822f'; c.fillRect(x + 1, y - 1, 2, 1) } }),
-    card((c) => { blades(c, ['#3b4a1e', '#5d6f2b', '#86953a']); for (const [x, y, col] of [[4, 6, '#f2d14b'], [9, 4, '#ffffff'], [12, 7, '#e86a8a']] as const) { c.fillStyle = col; c.fillRect(x, y, 2, 2) } }),
+    card((c) => blades(c, cols.a)),
+    card((c) => blades(c, cols.b)),
+    card((c) => { for (let i = 0; i < 6; i++) { const x = 2 + (i * 5) % 11, y = 8 + (i * 3) % 6; c.fillStyle = cols.leafy[0]!; c.fillRect(x, y, 3, 2); c.fillStyle = cols.leafy[1]!; c.fillRect(x + 1, y - 1, 2, 1) } }),
+    card((c) => { blades(c, cols.b.slice(0, 3)); for (const [x, y, col] of [[4, 6, '#f2d14b'], [9, 4, '#ffffff'], [12, 7, '#e86a8a']] as const) { c.fillStyle = col; c.fillRect(x, y, 2, 2) } }),
   ]
   const cross = new BufferGeometry()
   const q = 0.32

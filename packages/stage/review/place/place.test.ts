@@ -21,9 +21,10 @@ describe.skipIf(!findChrome() && !process.env.CI)('the sample place, at a phoneâ
   }, 120_000)
   afterAll(async () => { await game?.close(); rmSync(dist, { recursive: true, force: true }) })
 
-  it.each(['city', 'kingdom', 'ship'])('holds the budget in the %s kit, with everybody in it and the lamps lit', async (kit) => {
+  // Each look, and a winter and an autumn with the weather falling.
+  it.each([['city', ''], ['kingdom', '&biome=highland&season=winter&weather=snow'], ['ship', ''], ['planet', '&biome=ember&season=autumn&weather=leaves']])('holds the budget in the %s kit%s, with everybody in it and the lamps lit', async (kit, world) => {
     const { page } = game
-    await page.go(`/?kit=${kit}&part=dusk`)
+    await page.go(`/?kit=${kit}&part=dusk${world}`)
     // Drawn in software it takes its time. A machine that can't draw at all shows the list, and there's nothing to measure.
     expect(await page.eval(`(async () => { for (let i = 0; i < 900 && !document.querySelector('[data-ready]'); i++) await new Promise((r) => setTimeout(r, 100)); return !!window.stage?.current })()`), 'this Chrome canâ€™t draw the place').toBe(true)
     const seen = await page.eval<{ doors: number; people: number; left: string[]; at: { x: number; z: number }; most: { calls: number; triangles: number; gpuMB: number } }>(`(async () => {

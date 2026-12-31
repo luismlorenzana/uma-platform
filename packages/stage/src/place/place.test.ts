@@ -12,6 +12,7 @@ const says = (value: unknown) => { try { parsePlace(value); return 'fine' } catc
 describe('a place as data', () => {
   it('reads the sample as it was written, and every door comes back', () => {
     for (const p of places) expect(parsePlace(JSON.parse(JSON.stringify(p)))).toEqual(p)
+    expect(parsePlace({ ...corner, biome: 'shore' }).biome).toBe('shore')
     expect(placesProblems(places)).toEqual([])
     expect(corner.doors).toHaveLength(3)
     expect(seatPeople(corner, 'day', SAMPLE_PEOPLE.map((id) => ({ id }))).seated.size).toBe(5)
@@ -27,6 +28,7 @@ describe('a place as data', () => {
     expect(says(room(['#####', '#fff#', '#####'], { doors: [{ id: 'out', x: 3, z: 1, side: 'e', to: { place: 'yard', door: 'in' } }], spots: [{ id: 'between', x: 2, z: 1 }] }))).toBe("place.doors[0]: out is shut off when everybody's here")
     expect(says({ ...base, buildings: [{ id: 'shed', x: 0, z: 0, w: 3, d: 2, storeys: 1 }] })).toBe('place.buildings[0].w: expected whole 2 m modules')
     expect(says({ ...base, colour: 'red' })).toBe('place: unknown keys colour')
+    expect(says({ ...base, biome: 'Shore' })).toBe('place.biome: expected a kebab-case id')
     expect(says(room(['fffff', 'ffNff', 'fffff']))).toBe('place.cells[1][2]: stairs must climb to a tile one level up')
   })
   it('finds a door to nowhere, and one that doesn’t come back', () => {

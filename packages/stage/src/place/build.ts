@@ -111,8 +111,9 @@ export function buildPlace(design: PlaceDesign, kit: PlaceKit): BuiltPlace {
   // Grass where the floor is grass, in the place and just past its edge.
   const green = (x: number, z: number) => { const tx = Math.floor(x + w / 2), tz = Math.floor(z + d / 2), inside = tx >= 0 && tz >= 0 && tx < w && tz < d; return inside ? floorAt(tx, tz) === 'grass' && !grid.level(tx, tz) && !shut.has(tileKey(tx, tz)) : design.around === 'grass' }
   const shut = new Set(design.props.flatMap((p) => solidTiles(p).map((t) => tileKey(t.x, t.z))))
-  if (design.around === 'grass' || Object.values(design.ground).some((g) => g.floor === 'grass')) {
-    const area = { w: w + 24, d: d + 20 }, thick = Math.min(1, (area.w * area.d) / 2400), tufts = scatter(area, (x, z) => !green(x, z), [420, 420, 260, 120].map((n) => Math.round(n * thick)))
+  // None under snow, and in the kit's own colours for a biome or a season.
+  if (kit.tufts !== null && (design.around === 'grass' || Object.values(design.ground).some((g) => g.floor === 'grass'))) {
+    const area = { w: w + 24, d: d + 20 }, thick = Math.min(1, (area.w * area.d) / 2400), tufts = scatter(area, (x, z) => !green(x, z), [420, 420, 260, 120].map((n) => Math.round(n * thick)), kit.tufts)
     tufts.position.set(w / 2, 0, d / 2)
     root.add(tufts); extras.push(tufts)
   }

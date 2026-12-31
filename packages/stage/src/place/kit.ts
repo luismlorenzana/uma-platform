@@ -1,6 +1,7 @@
 // What a place is built from. A kit answers to names: its floors, its pieces, its walls and its buildings. `drawnKit` draws
-// one in code, on small pixel textures, in three looks: a modern city, a kingdom and a ship. `packKit` puts the look
-// pipeline's packs (a glb of named pieces) over it, so a place is dressed by the pack where there's a piece for it.
+// one in code, on small pixel textures, in four looks: a modern city, a kingdom, a ship and a planet, each in its biomes and
+// seasons (`palette.ts`). `packKit` puts the look pipeline's packs (a glb of named pieces) over it, so a place is dressed by the
+// pack where there's a piece for it.
 import {
   BufferGeometry, Color, ConeGeometry, Float32BufferAttribute, Group, Mesh, MeshStandardMaterial, SphereGeometry, TorusGeometry, type CanvasTexture, type Object3D,
 } from 'three'
@@ -8,7 +9,11 @@ import type { PlaceBuilding } from '../formats/index.js'
 import { windy } from '../look/atmos.js'
 import type { LookKit } from '../look/kit.js'
 import { box, cylinder, pixelGround, pixelTex, seeded, solid } from '../look/props.js'
+import type { LightTint } from './light.js'
+import { KIT_THEMES, kitPalette, type KitOptions, type KitPalette, type KitTheme, type Pattern, type Theme } from './palette.js'
 import { seeThrough } from './seeThrough.js'
+
+export { KIT_THEMES, type KitTheme }
 
 /** Metres a storey, and how tall an indoor wall stands. */
 export const STOREY_HEIGHT = 3
@@ -31,54 +36,17 @@ export interface PlaceKit {
   readonly names: { floors: readonly string[]; pieces: readonly string[] }
   /** How lit its windows, lamps and screens are, from 0 to 1. */
   lamps(level: number): void
+  /** The grass that grows on its grass floor, darkest first, or `null` for none (under snow). The plain green when it's left out. */
+  readonly tufts?: readonly string[] | null
+  /** How its world tints the light outdoors: a planet's own sky. */
+  readonly tint?: LightTint
+  /** False when the seasons don't reach it: the ship's deck. */
+  readonly seasons?: boolean
+  /** The colours of what falls in its world, by the weather: snow (or ash), autumn's leaves, spring's petals. */
+  readonly falls?: KitPalette['falls']
   dispose(): void
 }
 
-type Pattern = 'slabs' | 'cobbles' | 'planks' | 'tiles' | 'plates' | 'grass' | 'water' | 'cloth' | 'road'
-interface Theme {
-  floors: Record<string, readonly [Pattern, readonly string[]]>
-  /** The front of a building: its wall, its trim, its frames, its glass, and a lit window. */
-  front: { wall: readonly string[]; pattern: 'plaster' | 'brick' | 'panels'; trim: string; frame: string; glass: string; lit: string; door: string }
-  room: { wall: readonly string[]; dado: string }
-  roof: { kind: 'pitched' | 'flat'; colours: readonly string[] }
-  wood: readonly string[]; metal: string; stone: readonly string[]; leaf: readonly string[]; bark: string; cloth: readonly [string, string]; accent: string; glow: string
-}
-
-const LEAF = ['#2e4a22', '#3c5f2a', '#4c7634', '#628e40', '#7fa850'] as const
-const GRASS = ['#3a4c1f', '#4a5f27', '#5b7330', '#6c863a', '#7f9946'] as const
-export const KIT_THEMES = {
-  city: {
-    floors: {
-      path: ['slabs', ['#a7a39b', '#b3afa6', '#9a968e', '#8a867f']], road: ['road', ['#4b4d55', '#52545d', '#45474f', '#dcd8c8']], grass: ['grass', GRASS],
-      floor: ['planks', ['#a77c50', '#b3885a', '#9b7148', '#7c5836']], tiles: ['tiles', ['#e6e0d4', '#d3ccbe', '#f0ebe0', '#b9b2a4']], rug: ['cloth', ['#8c3f4a', '#a04c56', '#d8b98a']],
-      water: ['water', ['#2f6f8a', '#377c97', '#468ea6', '#8fc4cf']],
-    },
-    front: { wall: ['#c9b8a0', '#d2c2ab', '#bfae96'], pattern: 'brick', trim: '#efe8da', frame: '#3c4148', glass: '#6d8ba0', lit: '#ffd890', door: '#2f5d62' },
-    room: { wall: ['#e4d8c4', '#ddd0ba', '#e9dfce'], dado: '#8d6a4a' }, roof: { kind: 'flat', colours: ['#6d6f77', '#767881', '#63656d', '#54565e'] },
-    wood: ['#8a6038', '#966a40', '#a07448', '#7a5230'], metal: '#3b4048', stone: ['#b8b2a6', '#c4beb2', '#aaa498', '#8f897d'], leaf: LEAF, bark: '#5b4430', cloth: ['#c8473f', '#f2e9d8'], accent: '#e0a63a', glow: '#ffd08a',
-  },
-  kingdom: {
-    floors: {
-      path: ['cobbles', ['#9a948a', '#a8a298', '#8b857b', '#6a655d']], road: ['cobbles', ['#7f776a', '#8c8476', '#71695d', '#574f45']], grass: ['grass', GRASS],
-      floor: ['planks', ['#6f4a2c', '#7c5534', '#634126', '#472e1b']], tiles: ['tiles', ['#c9bfae', '#8d3f3a', '#d6ccba', '#a39a8a']], rug: ['cloth', ['#6e1f34', '#82283f', '#d9ae5a']],
-      water: ['water', ['#2c6a80', '#34778d', '#43889c', '#93c8cc']],
-    },
-    front: { wall: ['#e2d6bd', '#eadfc8', '#d8cab0'], pattern: 'plaster', trim: '#5e3f28', frame: '#4a3120', glass: '#7a94a0', lit: '#ffcc78', door: '#6b2f2a' },
-    room: { wall: ['#d9ccb2', '#cfc1a5', '#e2d6bf'], dado: '#5e3f28' }, roof: { kind: 'pitched', colours: ['#a2543a', '#b06246', '#8f4730', '#653022'] },
-    wood: ['#6f4a2c', '#7c5534', '#8a603c', '#543620'], metal: '#4a4038', stone: ['#a39d92', '#b1aba0', '#958f84', '#78726a'], leaf: LEAF, bark: '#5a4028', cloth: ['#8e1f2a', '#e9d9b0'], accent: '#d9ae4a', glow: '#ffb45e',
-  },
-  ship: {
-    floors: {
-      path: ['plates', ['#56606e', '#5f6a79', '#4c5563', '#343c48']], road: ['plates', ['#3d4552', '#454e5c', '#363e4a', '#e0a63a']], grass: ['grass', ['#2f5240', '#3b644c', '#487658', '#588a68', '#6fa07c']],
-      floor: ['plates', ['#7d8794', '#87919e', '#737d8a', '#59626e']], tiles: ['tiles', ['#c4ccd4', '#aeb7c0', '#d2d9e0', '#8c96a1']], rug: ['cloth', ['#2f4f7a', '#39608f', '#8fd0e0']],
-      water: ['water', ['#1f5f78', '#276d86', '#358097', '#8ce0e6']],
-    },
-    front: { wall: ['#8791a0', '#919bab', '#7c8695'], pattern: 'panels', trim: '#c8d0da', frame: '#2c343f', glass: '#4f86a0', lit: '#7fd0e6', door: '#c4722e' },
-    room: { wall: ['#8a94a3', '#949eae', '#7f8998'], dado: '#444e5c' }, roof: { kind: 'flat', colours: ['#4d5765', '#56606f', '#444e5b', '#38414d'] },
-    wood: ['#9aa3af', '#a5aeba', '#8e97a3', '#717a86'], metal: '#333b46', stone: ['#7b8592', '#86909e', '#707a87', '#5a636f'], leaf: ['#2f5a44', '#3a6c52', '#478061', '#589472', '#70aa88'], bark: '#55504a', cloth: ['#2f5f8c', '#d8e4ee'], accent: '#e89a3c', glow: '#8fe8ff',
-  },
-} as const satisfies Record<string, Theme>
-export type KitTheme = keyof typeof KIT_THEMES
 export const DRAWN_PIECES = ['tree', 'pine', 'bush', 'flowers', 'planter', 'lamp', 'lantern', 'bench', 'table', 'chair', 'stool', 'counter', 'shelf', 'bed', 'desk', 'screen', 'crate', 'barrel', 'sign', 'board', 'stall', 'fountain', 'rail', 'arch', 'banner', 'plant'] as const
 export type DrawnPiece = (typeof DRAWN_PIECES)[number]
 
@@ -161,8 +129,20 @@ export function quads(all: readonly { at: readonly (readonly [number, number, nu
   return out
 }
 
-export function drawnKit(theme: KitTheme): PlaceKit {
-  const t: Theme = KIT_THEMES[theme], made = new Map<string, MeshStandardMaterial>(), glowing = new Map<MeshStandardMaterial, number>()
+/** A drawn kit's look, in one of its biomes and a season, and tinted as you like: `KitOptions`. */
+export type DrawnKitOptions = KitOptions
+
+/** A theme painted with a palette. With no biome and no season, it's the theme itself. */
+function painted(theme: KitTheme, p: KitPalette, asIs: boolean): Theme {
+  const t: Theme = KIT_THEMES[theme]
+  if (asIs) return t
+  const floor = (name: string, colours: readonly string[]) => [t.floors[name]![0], colours] as const
+  return { ...t, floors: { ...t.floors, path: floor('path', p.path), road: floor('road', p.road), grass: floor('grass', p.grass), water: floor('water', p.water) }, front: { ...t.front, wall: p.wall }, roof: { ...t.roof, colours: p.roof }, leaf: p.leaf }
+}
+
+export function drawnKit(theme: KitTheme, options: DrawnKitOptions = {}): PlaceKit {
+  const look = kitPalette(theme, options), asIs = options.biome === undefined && (options.season === undefined || !look.seasons)
+  const t: Theme = painted(theme, look, asIs), made = new Map<string, MeshStandardMaterial>(), glowing = new Map<MeshStandardMaterial, number>(), { paint } = look
   /** One material a name, so everything made of it is drawn at once. What stands up can be seen through when you're behind it. */
   const make = (name: string, how: () => ConstructorParameters<typeof MeshStandardMaterial>[0], flat = false): MeshStandardMaterial => {
     const had = made.get(name)
@@ -181,11 +161,12 @@ export function drawnKit(theme: KitTheme): PlaceKit {
   const leaf = () => { const m = make('leaf', () => ({ map: pixelGround(t.leaf, 64, 3) })); if (!m.userData.windy) { windy(m, 0.012); seeThrough(m) } return m }
   const bark = () => make('bark', () => ({ color: t.bark })), accent = () => make('accent', () => ({ color: t.accent, roughness: 0.6 }))
   const cloth = () => make('cloth', () => ({ map: pixelTex((g) => { for (let i = 0; i < 16; i++) { g.fillStyle = t.cloth[i % 4 < 2 ? 0 : 1]; g.fillRect(i, 0, 1, 4) } }, 16, 4), roughness: 0.95 })), plain = () => make('plain', () => ({ color: t.cloth[0], roughness: 0.95 })), sheet = () => make('sheet', () => ({ color: t.cloth[1], roughness: 0.95 }))
-  const petals = () => make('petals', () => ({ map: pixelTex((g) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = pick(['#e8708a', '#f2d14b', '#ffffff', '#c86ad0', t.leaf[2]!], x * 3 + y * 5 + ((x * y) % 3)); g.fillRect(x, y, 1, 1) } }, 8, 8) }))
+  const petals = () => make('petals', () => ({ map: pixelTex((g) => { for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) { g.fillStyle = pick([...t.bloom, t.leaf[2]!], x * 3 + y * 5 + ((x * y) % 3)); g.fillRect(x, y, 1, 1) } }, 8, 8) }))
   const glow = (name: string, colour: string, most: number) => { const m = make(name, () => ({ color: colour, emissive: new Color(colour), emissiveIntensity: 0 })); glowing.set(m, most); return m }
-  const bulb = () => glow('bulb', t.glow, 1.7), shine = () => glow('shine', theme === 'ship' ? '#7fe6ff' : '#cfe4f2', 0.9)
-  const frontMat = () => { const had = made.get('front'); if (had) return had; const { map, glow: lit } = frontPage(t.front, t.accent), m = make('front', () => ({ map, emissive: new Color('#ffffff'), emissiveMap: lit, emissiveIntensity: 0 })); glowing.set(m, 0.72); return m }
-  const roofMat = () => make('roof', () => ({ map: pixelTex((g) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const r = y % 4, k = (x + (Math.floor(y / 4) % 2) * 2) % 4; g.fillStyle = t.roof.kind === 'flat' ? pick(t.roof.colours.slice(0, 3), x * 5 + y * 3 + ((x * y) % 3)) : r === 3 ? t.roof.colours[3]! : k === 0 ? t.roof.colours[2]! : r === 0 ? t.roof.colours[1]! : t.roof.colours[0]!; g.fillRect(x, y, 1, 1) } }, 16, 16) }))
+  const bulb = () => glow('bulb', t.glow, 1.7), shine = () => glow('shine', t.shine, 0.9)
+  // A paint is a tint over the page, as the Farm paints each quarter.
+  const frontMat = () => { const had = made.get('front'); if (had) return had; const { map, glow: lit } = frontPage(t.front, t.accent), m = make('front', () => ({ map, ...(paint.front && { color: paint.front }), emissive: new Color('#ffffff'), emissiveMap: lit, emissiveIntensity: 0 })); glowing.set(m, 0.72); return m }
+  const roofMat = () => make('roof', () => ({ ...(paint.roof && { color: paint.roof }), map: pixelTex((g) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const r = y % 4, k = (x + (Math.floor(y / 4) % 2) * 2) % 4; g.fillStyle = t.roof.kind !== 'pitched' ? pick(t.roof.colours.slice(0, 3), x * 5 + y * 3 + ((x * y) % 3)) : r === 3 ? t.roof.colours[3]! : k === 0 ? t.roof.colours[2]! : r === 0 ? t.roof.colours[1]! : t.roof.colours[0]!; g.fillRect(x, y, 1, 1) } }, 16, 16) }))
 
   const lamp = (at: Object3D, power: number, reach: number): Object3D => { at.userData.lamp = { colour: t.glow, power, reach } satisfies Lamp; return at }
   const group = (...all: Object3D[]): Group => { const g = new Group(); g.add(...all); return g }
@@ -219,10 +200,19 @@ export function drawnKit(theme: KitTheme): PlaceKit {
     arch: () => group(...[-1.6, 1.6].map((x) => solid(box(0.5, 3, 0.5), stone(), x, 1.5, 0)), solid(box(4.1, 0.5, 0.6), stone(), 0, 3.2, 0), solid(box(1.6, 0.5, 0.1), accent(), 0, 3.2, 0.32)),
     banner: () => group(solid(cylinder(0.05, 0.06, 3.4, 6), wood(), 0, 1.7, 0), solid(box(0.9, 0.06, 0.06), accent(), 0.32, 3.2, 0), solid(box(0.72, 1.5, 0.04), cloth(), 0.36, 2.42, 0), (() => { const ring = new Mesh(new TorusGeometry(0.16, 0.04, 6, 10), accent()); ring.position.set(0.36, 2.5, 0.05); ring.userData.static = true; return ring })()),
   }
+  const leaning = (o: Object3D, x: number, z: number): Object3D => { o.rotation.x = x; o.rotation.z = z; return o }
+  if (theme === 'planet') Object.assign(PIECES, {
+    // A tree is a stalk with a cap, and pods under it that glow at night; a pine is a cluster of crystal.
+    tree: () => group(solid(cylinder(0.1, 0.2, 2.7, 6), bark(), 0, 1.35, 0), solid(cylinder(1.35, 0.45, 0.42, 9), leaf(), 0, 2.85, 0), solid(blob(1.05, 0.38), leaf(), 0, 3.05, 0),
+      leaning(solid(cylinder(0.05, 0.08, 1.1, 5), bark(), 0.42, 1.75, 0.1), 0, -0.6), solid(cylinder(0.72, 0.28, 0.28, 8), leaf(), 0.86, 2.2, 0.12),
+      ...[[0.55, 0.3], [-0.6, 0.2], [0.1, -0.62], [-0.2, 0.7]].map(([x, z]) => solid(blob(0.12, 1.3), bulb(), x!, 2.45, z!))),
+    pine: () => group(...[[0.42, 3.4, 0, 0, 0, 0], [0.3, 2.3, 0.45, 0.1, 0, -0.28], [0.28, 2, -0.42, -0.1, 0, 0.32], [0.22, 1.5, 0.08, 0.44, 0.34, 0]].map(([r, h, x, z, lx, lz]) => leaning(solid(new ConeGeometry(r!, h!, 5), leaf(), x!, h! / 2, z!), lx!, lz!)), solid(blob(0.22), shine(), 0, 0.12, 0)),
+  } satisfies Partial<Record<DrawnPiece, () => Object3D>>)
 
   const kit: PlaceKit = {
     id: theme,
     names: { floors: Object.keys(t.floors), pieces: DRAWN_PIECES },
+    ...(look.tufts !== undefined && { tufts: look.tufts }), ...(look.sky && { tint: look.sky }), seasons: look.seasons, falls: look.falls,
     floor(name) {
       const said = t.floors[name]
       if (!said) throw new Error(`The ${theme} kit has no floor called ${name}. It has ${Object.keys(t.floors).join(', ')}`)
@@ -253,6 +243,12 @@ export function drawnKit(theme: KitTheme): PlaceKit {
         g.add(solid(quads([{ at: [[-x - o, low, z + o], [x + o, low, z + o], [x + o, top + rise, 0], [-x - o, top + rise, 0]], uv: [0, 0, u, slope / 2] }, { at: [[x + o, low, -z - o], [-x - o, low, -z - o], [-x - o, top + rise, 0], [x + o, top + rise, 0]], uv: [0, 0, u, slope / 2] }]), roofMat(), 0, 0, 0))
         faces.push({ at: [[x, top, z], [x, top, -z], [x, top + rise, 0]], uv: wallUv }, { at: [[-x, top, -z], [-x, top, z], [-x, top + rise, 0]], uv: wallUv })
         if (seed % 3) g.add(solid(box(0.6, 1.5, 0.6), stone(), x * 0.5, top + rise * 0.75, -z * 0.35))
+      } else if (t.roof.kind === 'dome') {
+        // A colony's roof: a flat top with a low rim, a dome on it, and a mast with a light.
+        const dome = new SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2)
+        dome.scale(x * 0.86, Math.min(w, d) * 0.3 + 0.5, z * 0.86)
+        g.add(solid(box(w, 0.1, d), roofMat(), 0, top + 0.02, 0), ...[[0, z, w + 0.2, 0.2], [0, -z, w + 0.2, 0.2]].map(([a, b, c, e]) => solid(box(c!, 0.3, e!), stone(), a!, top + 0.1, b!)), ...[x, -x].map((a) => solid(box(0.2, 0.3, d), stone(), a, top + 0.1, 0)),
+          solid(dome, roofMat(), 0, top + 0.05, 0), solid(cylinder(0.04, 0.06, 1.6, 5), metal(), x * 0.62, top + 0.8, -z * 0.55), solid(blob(0.12), bulb(), x * 0.62, top + 1.65, -z * 0.55))
       } else {
         g.add(solid(box(w, 0.1, d), roofMat(), 0, top + 0.02, 0), ...[[0, z, w + 0.24, 0.24], [0, -z, w + 0.24, 0.24]].map(([a, b, c, e]) => solid(box(c!, 0.55, e!), stone(), a!, top + 0.2, b!)), ...[x, -x].map((a) => solid(box(0.24, 0.55, d), stone(), a, top + 0.2, 0)), solid(box(1.2, 0.8, 1), metal(), x * 0.4, top + 0.45, -z * 0.3))
       }

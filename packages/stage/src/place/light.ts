@@ -1,5 +1,10 @@
-// The light of each part of the day, and the way from one to the next. A game can add its own by name. Pure.
+// The light of each part of the day, and the way from one to the next. A game can add its own by name. Outdoors, each part is seen
+// through the season's light and the world's own sky, so a winter dusk and a summer dusk are both dusk. Pure.
+import { filterColour, mixColour } from '../look/colour.js'
 import type { SceneLight } from '../look/scene.js'
+import type { Season } from './palette.js'
+
+export { mixColour }
 
 export interface PlaceLight extends SceneLight {
   /** How lit the windows, lamps and screens are, from 0 to 1. */
@@ -27,17 +32,55 @@ export const PLACE_LIGHTS = {
     fog: null, sky: ['#0b0a10'], post: { bloomStrength: 0.4 }, lamps: 1 },
 } as const satisfies Record<string, PlaceLight>
 
-/** The light for a part of the day: what the place says, or the light of that name, or the plain one. */
-export function lightFor(place: { light?: Readonly<Record<string, string>>; around?: string }, part: string, more: Readonly<Record<string, PlaceLight>> = {}): PlaceLight {
-  const all: Readonly<Record<string, PlaceLight>> = { ...PLACE_LIGHTS, ...more }, said = place.light?.[part]
-  if (said && !all[said]) throw new Error(`There's no light called ${said}`)
-  return all[said ?? (place.around ? part : `indoor-${part}`)] ?? (place.around ? all.day! : all.indoor!)
+/** A light seen through another colour, part by part: its hue moves and its strength changes, but a night stays a night. A season
+ * has one, and so has a world with its own sky (a planet's). Each `by` is how far, from 0 to 1. */
+export interface LightTint {
+  readonly key?: { readonly colour: string; readonly by: number; /** Times its strength. */ readonly strength?: number }
+  readonly hemi?: { readonly sky: string; readonly ground: string; readonly by: number; readonly strength?: number }
+  readonly fog?: { readonly colour: string; readonly by: number; /** Times its thickness. */ readonly thick?: number }
+  /** Every colour of the sky. `grey` above 0 pales it, and below 0 deepens it. */
+  readonly sky?: { readonly colour: string; readonly by: number; readonly grey?: number }
+  readonly rim?: { readonly colour: string; readonly by: number }
 }
 
-const channels = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)) as [number, number, number]
-export function mixColour(a: string, b: string, t: number): string {
-  const x = channels(a), y = channels(b)
-  return `#${x.map((v, i) => Math.round(v + (y[i]! - v) * t).toString(16).padStart(2, '0')).join('')}`
+/** The four seasons' light, over whatever part of the day it is: spring's soft and fresh, summer's clear, autumn's low and warm, and
+ * winter's cold and pale, with the snow lighting things from below. */
+export const SEASON_LIGHTS: Readonly<Record<Season, LightTint>> = {
+  spring: { key: { colour: '#fff0e2', by: 0.3 }, hemi: { sky: '#c8e0ff', ground: '#6a8a4a', by: 0.35 }, fog: { colour: '#e8eef0', by: 0.3, thick: 0.9 }, sky: { colour: '#b8d8ff', by: 0.25, grey: -0.08 } },
+  summer: { key: { colour: '#fff4d8', by: 0.25, strength: 1.06 }, hemi: { sky: '#a8c8ff', ground: '#5a6a3a', by: 0.25 }, fog: { colour: '#d8e4ec', by: 0.2, thick: 0.8 }, sky: { colour: '#7ab0ff', by: 0.3, grey: -0.12 } },
+  autumn: { key: { colour: '#ffc890', by: 0.45, strength: 0.96 }, hemi: { sky: '#e0c8b0', ground: '#7a5a34', by: 0.4 }, fog: { colour: '#e0c8a8', by: 0.5, thick: 1.2 }, sky: { colour: '#ffd0a0', by: 0.35 }, rim: { colour: '#ffb070', by: 0.4 } },
+  winter: { key: { colour: '#dde8ff', by: 0.6, strength: 0.9 }, hemi: { sky: '#dce6f4', ground: '#c0ccd8', by: 0.6, strength: 1.15 }, fog: { colour: '#e4ecf4', by: 0.6, thick: 1.15 }, sky: { colour: '#c8d8ec', by: 0.4, grey: 0.3 }, rim: { colour: '#c8dcff', by: 0.5 } },
+}
+
+const tinted = new WeakMap<PlaceLight, WeakMap<LightTint, PlaceLight>>()
+/** A light seen through a tint. The same light through the same tint is the same light, so nothing turns for nothing. */
+export function tintLight(l: PlaceLight, t: LightTint | undefined): PlaceLight {
+  if (!t) return l
+  const had = tinted.get(l)?.get(t)
+  if (had) return had
+  const { key, hemi, fog, sky, rim } = t
+  const out: PlaceLight = {
+    ...l,
+    ...(key && { key: { ...l.key, colour: filterColour(l.key.colour, key.colour, key.by), intensity: l.key.intensity * (key.strength ?? 1) } }),
+    ...(hemi && { hemi: { sky: filterColour(l.hemi.sky, hemi.sky, hemi.by), ground: filterColour(l.hemi.ground, hemi.ground, hemi.by), intensity: l.hemi.intensity * (hemi.strength ?? 1) } }),
+    ...(fog && l.fog && { fog: { colour: filterColour(l.fog.colour, fog.colour, fog.by, sky?.grey ?? 0), density: l.fog.density * (fog.thick ?? 1) } }),
+    ...(sky && { sky: l.sky.map((c) => filterColour(c, sky.colour, sky.by, sky.grey ?? 0)) }),
+    ...(rim && { rim: { ...l.rim, colour: filterColour(l.rim.colour, rim.colour, rim.by) } }),
+  }
+  if (!tinted.has(l)) tinted.set(l, new WeakMap())
+  tinted.get(l)!.set(t, out)
+  return out
+}
+
+/** What's outside a place as well as its time of day: the season, and the sky of the world it's in. */
+export interface LightWorld { readonly season?: Season; readonly tint?: LightTint }
+/** The light for a part of the day: what the place says, or the light of that name, or the plain one. Outdoors, it's seen through the
+ * world's sky and then the season. Indoors (no `around`), neither reaches it. */
+export function lightFor(place: { light?: Readonly<Record<string, string>>; around?: string }, part: string, more: Readonly<Record<string, PlaceLight>> = {}, world: LightWorld = {}): PlaceLight {
+  const all: Readonly<Record<string, PlaceLight>> = { ...PLACE_LIGHTS, ...more }, said = place.light?.[part]
+  if (said && !all[said]) throw new Error(`There's no light called ${said}`)
+  const plain = all[said ?? (place.around ? part : `indoor-${part}`)] ?? (place.around ? all.day! : all.indoor!)
+  return place.around ? tintLight(tintLight(plain, world.tint), world.season && SEASON_LIGHTS[world.season]) : plain
 }
 const mix = (a: number, b: number, t: number): number => a + (b - a) * t
 const each = <T extends readonly number[]>(a: T, b: T, t: number): T => a.map((v, i) => mix(v, b[i]!, t)) as unknown as T
