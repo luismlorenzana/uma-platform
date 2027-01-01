@@ -1,10 +1,11 @@
 # The roadmap
 
-> **Status: 31 December 2026.** **M4, the pillars, is live:** each game's four pillars, deep, built and its own, went live at
-> M4's stop on 31 December, tagged `live-2026-12-31-10` in the Farm and `live-2026-12-31-9` in Quest and Cyberpunk, for the
-> owner to play ([its closeout](#done-m4-the-pillars)). **M5, the pillars whole, started on 31 December** on the owner's word, in
-> [four stops](#m5s-four-stops); **M5.1, fixed, is the only one being built** until the owner starts the next. M5 opens with [the audit's packets](#m5-first-the-audits-packets) (what an independent trace of every spec rule, and a
+> **Status: 1 January 2027.** **M5.1, fixed, is live:** the audit's gameplay fixes, Life's shared stores and every screen in
+> Uma Design went live at M5.1's stop on 1 January, tagged `live-2027-01-01-11` in the Farm, `live-2027-01-01-10` in Quest and `live-2027-01-01-10` in
+> Cyberpunk, for the owner to play ([its closeout](#done-m51-fixed)). **M5.2, the fight's new look, starts on the owner's
+> word.** M5, the pillars whole, started on 31 December in [four stops](#m5s-four-stops). It opened with [the audit's packets](#m5-first-the-audits-packets) (what an independent trace of every spec rule, and a
 > side-by-side of the pillars, found after M4's stop), then [the pillars as the owner set them](#m5-then-the-pillars-as-the-owner-set-them).
+> M4, the pillars, went live and closed on 31 December ([its closeout](#done-m4-the-pillars)).
 > The story is M6 and launch M7. M3, the
 > battle half, closed on 30 December ([its closeout](#done-m3-the-battle-half)). M2, the bond half, closed on 29 December
 > ([its closeout](#done-m2-the-bond-half)). The plan stands as the owner set it on 26
@@ -35,10 +36,10 @@
   a time, and her golden stand-in wherever it isn't. One packet per party checks the party whole once its book is
   ([the books, party by party](#the-books-party-by-party)).
 - **A milestone is a slice.** Each one ends live on the games' production sites, where the owner plays it, and the next
-  starts on the owner's word ([milestones](#milestones-where-every-session-stops)). M1 to M4 are closed, M4 live
-  since 31 December. **M5, the pillars whole, is current,** in [four stops](#m5s-four-stops), and only **M5.1, fixed,** is
-  being built until the owner starts the next. The story is M6 and launch M7.
-- **Every open code issue sits in one GitHub milestone,** M5.1 to M5.4, M6 or M7, in its own repo. Unplanned work goes in the
+  starts on the owner's word ([milestones](#milestones-where-every-session-stops)). M1 to M4 are closed. **M5, the pillars
+  whole, is current,** in [four stops](#m5s-four-stops): **M5.1, fixed,** went live and closed on 1 January, and M5.2 starts
+  on the owner's word. The story is M6 and launch M7.
+- **Every open code issue sits in one GitHub milestone,** M5.2 to M5.4, M6 or M7, in its own repo. Unplanned work goes in the
   current one, labelled `unplanned`: a fix found playing a live stop, an improvement, or a follow-up. Nothing floats
   between milestones ([where unplanned work goes](#where-unplanned-work-goes)).
 - **Two lanes.** The code lane takes every packet but the story lane's, on the code machine. The story lane writes the
@@ -69,11 +70,11 @@ hour or two), `size:M` (a day or so), `size:L` (several days);
 `unplanned` for work that wasn't in the milestone's plan. The
 `wave:0` to `wave:4` labels are left on closed issues only, and `owner` is retired: no packet waits on the owner.
 
-**GitHub milestones**, in uma-platform, uma-farm, uma-quest and uma-cyberpunk: `M5.1 · Fixed` (GitHub milestone 2),
+**GitHub milestones**, in uma-platform, uma-farm, uma-quest and uma-cyberpunk:
 `M5.2 · The fight's new look` (6), `M5.3 · The base and its big fight` (7), `M5.4 · The farm, bonds and seasons` (8),
 `M6 · The story` (5) and `M7 · Launch` (3), since 31 December, when the owner put the pillars whole ahead of the story and
 split them into four stops.
-`M3 · The battle half` and `M4 · The pillars` are closed. Every open code issue is in
+`M3 · The battle half`, `M4 · The pillars` and `M5.1 · Fixed` (2) are closed. Every open code issue is in
 exactly one of them. A milestone says *when* the work
 ships, at that stop; the slice label says *which half of the game* it touches. So a fix to the bond half that ships at M3's
 stop keeps `slice:1` and sits in M3. The story lane's `lane:story` packets take no GitHub milestone, because they follow
@@ -93,7 +94,10 @@ site and stops every game session. The owner plays the live games and says when 
 ([closeout](#done-m4-the-pillars)), in the `M4 · The pillars` milestone of each repo: [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/4?closed=1),
 [Farm](https://github.com/luismlorenzana/uma-farm/milestone/4?closed=1), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/4?closed=1) and
 [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/4?closed=1). **M5, the pillars whole, started on 31 December** on the owner's
-word, in [four stops](#m5s-four-stops), each live at its own stop; only M5.1 is being built until the owner starts the next.
+word, in [four stops](#m5s-four-stops), each live at its own stop. **M5.1, fixed, stopped, went live and closed on 1 January**
+([closeout](#done-m51-fixed)), in the `M5.1 · Fixed` milestone of each repo: [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/2?closed=1),
+[Farm](https://github.com/luismlorenzana/uma-farm/milestone/2?closed=1), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/2?closed=1) and
+[Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/2?closed=1). M5.2 starts on the owner's word.
 M6 is the story and M7 launch.
 M2 stopped and went live on 27 and 28 December and closed on 29 December ([closeout](#done-m2-the-bond-half)). M1 stopped
 and went live on 26 December.
@@ -104,7 +108,7 @@ and went live on 26 December.
 | **M2 · The bond half** | Closed, 29 December ([closeout](#done-m2-the-bond-half)) | A new game to her wedding and after, in all three games at once |
 | **M3 · The battle half** | Closed, 30 December ([closeout](#done-m3-the-battle-half)) | After the party chat, each game's whole battle half: the Farm's regions and its city ops, a road and siege for each of Quest's kingdoms, Cyberpunk's Operations, boards and ship, with their foes, bosses and growing ([the battle half, whole](#the-battle-half-whole)) |
 | **M4 · The pillars** | Closed, 31 December ([closeout](#done-m4-the-pillars)) | Each game's four pillars as its own: the fight and the bigger mode with stakes, bonds on the game's own pace, and a place with upkeep and the gathering that feeds it |
-| **M5.1 · Fixed** | [M5's stops](#m5s-four-stops): [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/2), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/2), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/2), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/2) | The audit's gameplay fixes, Life's shared stores and every screen in Uma Design |
+| **M5.1 · Fixed** | Closed, 1 January ([closeout](#done-m51-fixed)) | The audit's gameplay fixes, Life's shared stores and every screen in Uma Design |
 | **M5.2 · The fight's new look** | [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/6), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/6), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/6), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/6) | Each game's own fight look, on the clash player and stand-ins, and the audit's screen fixes |
 | **M5.3 · The base and its big fight** | [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/7), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/7), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/7), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/7) | Posts at each base's facilities, the Farm's tower defence, Quest's castles built, held and stormed, and Cyberpunk's ship attacked |
 | **M5.4 · The farm, bonds and seasons** | [uma-platform](https://github.com/luismlorenzana/uma-platform/milestone/8), [Farm](https://github.com/luismlorenzana/uma-farm/milestone/8), [Quest](https://github.com/luismlorenzana/uma-quest/milestone/8), [Cyberpunk](https://github.com/luismlorenzana/uma-cyberpunk/milestone/8) | A lender, selling and a bench; gifts, the ring, jewellery and one pace; the worlds through four seasons; the audit's test and doc fixes |
@@ -352,14 +356,15 @@ review finds no pillar that plays like another game's. M4 goes live at its stop,
 ## M5's four stops
 
 On the owner's word of 31 December, M5 is built and played in four stops. Each one is whole in all three games and goes
-live at its own stop, and the next starts only on the owner's word. **Only M5.1 is being built now.** A session works only
+live at its own stop, and the next starts only on the owner's word. **M5.1 went live on 1 January ([its closeout](#done-m51-fixed)),
+and M5.2 starts on the owner's word.** A session works only
 on its own list in the current stop, and reports and stops when that list is merged. Work for a later stop stays parked
 on its branch, or as a draft pull request, and nothing of it merges: a changeset on main would ride out with the current
 stop's release.
 
 | Stop | What's in it | Where it stands |
 |---|---|---|
-| **M5.1 · Fixed** | The audit's gameplay fixes (Farm 12, Quest 16, Cyberpunk 20), Life's shared stores ([#509](https://github.com/luismlorenzana/uma-platform/issues/509), uma-life 5.12.0, released), Uma Design capturing every screen ([#520](https://github.com/luismlorenzana/uma-platform/issues/520) and each game's part: Farm #483, Quest #253, Cyberpunk #428) | **Being built,** by two sessions in each game |
+| **M5.1 · Fixed** | The audit's gameplay fixes (Farm 12, Quest 16, Cyberpunk 20), Life's shared stores ([#509](https://github.com/luismlorenzana/uma-platform/issues/509), uma-life 5.12.0, released), Uma Design capturing every screen ([#520](https://github.com/luismlorenzana/uma-platform/issues/520) and each game's part: Farm #483, Quest #253, Cyberpunk #428) | **Live** since 1 January ([closeout](#done-m51-fixed)) |
 | **M5.2 · The fight's new look** | The clash player and stand-ins ([#517](https://github.com/luismlorenzana/uma-platform/issues/517), [#518](https://github.com/luismlorenzana/uma-platform/issues/518), merged), each game's look (Farm #481, Quest #251, Cyberpunk #426) and the audit's screen fixes | Waits for the owner's word |
 | **M5.3 · The base and its big fight** | Posts and facilities (Farm #477, Quest #247, Cyberpunk #422), the Farm's tower defence (#478), Quest's castles (#248), Cyberpunk's defence sortie (#423) | Waits; the first work is parked as drafts |
 | **M5.4 · The farm, bonds and seasons** | Loans and recipes ([#522](https://github.com/luismlorenzana/uma-platform/issues/522)), gifts, the ring, jewellery and the pace band ([#515](https://github.com/luismlorenzana/uma-platform/issues/515), [#516](https://github.com/luismlorenzana/uma-platform/issues/516)), uma-stage's seasons ([#519](https://github.com/luismlorenzana/uma-platform/issues/519)), each game's economy, bonds and world packets, and the audit's test and doc fixes | Waits; #515, #516 and #519 are parked as drafts |
@@ -493,6 +498,41 @@ Each game launches on its own once it meets [the bar](#the-bar-for-launch): [Far
 two party packets and the first release's pictures ([#289](https://github.com/luismlorenzana/uma-platform/issues/289)), with the parts that packet lists ([#248](https://github.com/luismlorenzana/uma-platform/issues/248), [#249](https://github.com/luismlorenzana/uma-platform/issues/249), [#250](https://github.com/luismlorenzana/uma-platform/issues/250), [#251](https://github.com/luismlorenzana/uma-platform/issues/251)
 and [#255](https://github.com/luismlorenzana/uma-platform/issues/255), carried over from the old editions and each checked against the coverage report first). Then launch day ties
 the three together ([#290](https://github.com/luismlorenzana/uma-platform/issues/290)).
+
+## Done: M5.1, fixed
+
+**Stopped, live and closed on 1 January.** Every M5.1 issue is closed in all four repos. The audit's gameplay packets,
+where the code fell short of its page or parted from it, are merged in each game. Life's stores take what there is and
+settle at a game's own beat (uma-life 5.12.0), a game can say where its people are (5.13.0), and Uma Design sees every
+screen (uma-kit 2.1.0). The stop went live on the owner's yes of 26 December, which covers every stop. The owner plays the
+live games, so how it plays isn't checked here. Each deploy ran lint, the tests and the build again before it went out,
+and each live site's health answered with the build below.
+
+### What went live at the stop
+
+| | Farm | Quest | Cyberpunk | uma-platform |
+|---|---|---|---|---|
+| **The stop's deploy** | `live-2027-01-01-11` | `live-2027-01-01-10` | `live-2027-01-01-10` | The app deploys on merge |
+| **The build** | `b3e4a41` | `14fe2af` | `886dfa1` | uma-life 5.12.0 and uma-engine 3.4.1 in the Farm; 5.13.0 and 3.4.2 in Quest and Cyberpunk; uma-kit 2.1.0 in all three |
+| **The audit's gameplay packets** | 12: [#447](https://github.com/luismlorenzana/uma-farm/issues/447), [#448](https://github.com/luismlorenzana/uma-farm/issues/448), [#450](https://github.com/luismlorenzana/uma-farm/issues/450), [#451](https://github.com/luismlorenzana/uma-farm/issues/451), [#452](https://github.com/luismlorenzana/uma-farm/issues/452), [#454](https://github.com/luismlorenzana/uma-farm/issues/454), [#459](https://github.com/luismlorenzana/uma-farm/issues/459), [#462](https://github.com/luismlorenzana/uma-farm/issues/462), [#463](https://github.com/luismlorenzana/uma-farm/issues/463), [#464](https://github.com/luismlorenzana/uma-farm/issues/464), [#469](https://github.com/luismlorenzana/uma-farm/issues/469), [#472](https://github.com/luismlorenzana/uma-farm/issues/472) | 16: [#212](https://github.com/luismlorenzana/uma-quest/issues/212), [#213](https://github.com/luismlorenzana/uma-quest/issues/213), [#217](https://github.com/luismlorenzana/uma-quest/issues/217), [#218](https://github.com/luismlorenzana/uma-quest/issues/218), [#219](https://github.com/luismlorenzana/uma-quest/issues/219), [#220](https://github.com/luismlorenzana/uma-quest/issues/220), [#221](https://github.com/luismlorenzana/uma-quest/issues/221), [#222](https://github.com/luismlorenzana/uma-quest/issues/222), [#223](https://github.com/luismlorenzana/uma-quest/issues/223), [#224](https://github.com/luismlorenzana/uma-quest/issues/224), [#226](https://github.com/luismlorenzana/uma-quest/issues/226), [#227](https://github.com/luismlorenzana/uma-quest/issues/227), [#228](https://github.com/luismlorenzana/uma-quest/issues/228), [#230](https://github.com/luismlorenzana/uma-quest/issues/230), [#233](https://github.com/luismlorenzana/uma-quest/issues/233), [#235](https://github.com/luismlorenzana/uma-quest/issues/235) | 20: [#384](https://github.com/luismlorenzana/uma-cyberpunk/issues/384), [#385](https://github.com/luismlorenzana/uma-cyberpunk/issues/385), [#386](https://github.com/luismlorenzana/uma-cyberpunk/issues/386), [#388](https://github.com/luismlorenzana/uma-cyberpunk/issues/388), [#389](https://github.com/luismlorenzana/uma-cyberpunk/issues/389), [#390](https://github.com/luismlorenzana/uma-cyberpunk/issues/390), [#391](https://github.com/luismlorenzana/uma-cyberpunk/issues/391), [#392](https://github.com/luismlorenzana/uma-cyberpunk/issues/392), [#394](https://github.com/luismlorenzana/uma-cyberpunk/issues/394), [#395](https://github.com/luismlorenzana/uma-cyberpunk/issues/395), [#396](https://github.com/luismlorenzana/uma-cyberpunk/issues/396), [#397](https://github.com/luismlorenzana/uma-cyberpunk/issues/397), [#398](https://github.com/luismlorenzana/uma-cyberpunk/issues/398), [#399](https://github.com/luismlorenzana/uma-cyberpunk/issues/399), [#405](https://github.com/luismlorenzana/uma-cyberpunk/issues/405), [#406](https://github.com/luismlorenzana/uma-cyberpunk/issues/406), [#409](https://github.com/luismlorenzana/uma-cyberpunk/issues/409), [#410](https://github.com/luismlorenzana/uma-cyberpunk/issues/410), [#411](https://github.com/luismlorenzana/uma-cyberpunk/issues/411), [#412](https://github.com/luismlorenzana/uma-cyberpunk/issues/412) | Life's stores ([#509](https://github.com/luismlorenzana/uma-platform/issues/509)), a game's own places ([#513](https://github.com/luismlorenzana/uma-platform/issues/513)), only open towns on Quest's board ([#537](https://github.com/luismlorenzana/uma-platform/issues/537)), the place view's stick, button, pin, road map and party in line ([#538](https://github.com/luismlorenzana/uma-platform/issues/538)), the Farm's keepsake names in the pieces list ([#531](https://github.com/luismlorenzana/uma-platform/issues/531)) |
+| **Uma Design sees every screen** | [#483](https://github.com/luismlorenzana/uma-farm/issues/483) | [#253](https://github.com/luismlorenzana/uma-quest/issues/253) | [#428](https://github.com/luismlorenzana/uma-cyberpunk/issues/428) | [#520](https://github.com/luismlorenzana/uma-platform/issues/520): the kit's playthrough records the messages, her road and a festival, and the sync names every picture it drops |
+| **The audit's trace, closed** | [#449](https://github.com/luismlorenzana/uma-farm/issues/449) | [#214](https://github.com/luismlorenzana/uma-quest/issues/214) | [#387](https://github.com/luismlorenzana/uma-cyberpunk/issues/387) | |
+| **Besides the plan** | The playthrough's chunk-load flake ([#498](https://github.com/luismlorenzana/uma-farm/issues/498)); go live takes a point stop ([#503](https://github.com/luismlorenzana/uma-farm/issues/503)) | Go live takes a point stop ([#270](https://github.com/luismlorenzana/uma-quest/issues/270)) | The tanks contract's second twist in its band ([#434](https://github.com/luismlorenzana/uma-cyberpunk/issues/434)); Life places the crew where the ship has them ([#454](https://github.com/luismlorenzana/uma-cyberpunk/issues/454)); go live takes a point stop ([#456](https://github.com/luismlorenzana/uma-cyberpunk/issues/456)) | |
+
+- **Go live took only a whole milestone.** Its first step refused `M5.1`, so each game's `live.yml` now also takes a point
+  stop, and the tag's title names it (Farm #503, Quest #270, Cyberpunk #456, merged before the stop).
+- **The Farm stays on uma-life 5.12.0.** 5.13.0 carries a game's own places, which only Cyberpunk registers, and Quest's
+  board, so the Farm has nothing in it to pin.
+
+### What carries on
+
+| To | What |
+|---|---|
+| **M5.2** | Each game's fight look, on the clash player and stand-ins (Farm #481, Quest #251, Cyberpunk #426), the audit's screen fixes (Farm #453, #466, #471; Quest #225, #229, #231, #232, #242, #243, #244; Cyberpunk #400, #401, #402, #404), and a taught fight's own set-up in the Farm (#497, parked as the draft [Farm #500](https://github.com/luismlorenzana/uma-farm/pull/500)). It starts on the owner's word |
+| **M5.3** | The base and its big fight, parked as drafts: [Farm #485](https://github.com/luismlorenzana/uma-farm/pull/485), [Quest #256](https://github.com/luismlorenzana/uma-quest/pull/256), [Cyberpunk #451](https://github.com/luismlorenzana/uma-cyberpunk/pull/451) |
+| **M5.4** | Life's one pace ([#536](https://github.com/luismlorenzana/uma-platform/pull/536)) and uma-stage's seasons ([#530](https://github.com/luismlorenzana/uma-platform/pull/530)), parked as drafts, with each game's economy, bonds and world packets and the audit's test and doc fixes |
+| **The story lane** | The six `lane:story` issues the audit filed, with no milestone: [Farm #473](https://github.com/luismlorenzana/uma-farm/issues/473), [#474](https://github.com/luismlorenzana/uma-farm/issues/474), [Quest #215](https://github.com/luismlorenzana/uma-quest/issues/215), [#216](https://github.com/luismlorenzana/uma-quest/issues/216), [Cyberpunk #419](https://github.com/luismlorenzana/uma-cyberpunk/issues/419), [#420](https://github.com/luismlorenzana/uma-cyberpunk/issues/420). Until then the golden stand-in plays |
+| **Not checked** | How Quest's stick, button, pin, road map and the five in line look on a phone: the preview can't draw the 3D scene. Cyberpunk's Visit drawing a woman at her post or in the mess, and the date list on a port day, weren't played in a browser; their tests hold them |
 
 ## Done: M4, the pillars
 

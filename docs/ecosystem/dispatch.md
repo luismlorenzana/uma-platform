@@ -67,8 +67,8 @@
 1. **Find one:** take only packets in the roadmap's
    [current milestone](roadmap.md#milestones-where-every-session-stops); when it has none left for your repo, say so and
    stop. Every open code issue is in a GitHub milestone, so
-   `gh issue list -R luismlorenzana/<repo> --milestone "M4 · The pillars" --state open` lists the current one's (M4
-   since 30 December). Inside the milestone, keep the roadmap's order: in a game, its own review first. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
+   `gh issue list -R luismlorenzana/<repo> --milestone "M5.2 · The fight's new look" --state open` lists the current
+   one's (M5.2 once the owner starts it: M5.1 went live and closed on 1 January). Inside the milestone, keep the roadmap's order: in a game, its own review first. Never take a `lane:story` packet: it's the story lane's. `--search "-label:lane:story"`
    leaves those out. No packet waits on the owner.
 2. **Check that it's free and ready:** every packet under **Needs** is closed, no comment says it's taken, and no remote
    branch carries its number (`git ls-remote --heads origin '*/<n>-*'`).
