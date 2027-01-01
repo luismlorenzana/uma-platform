@@ -535,7 +535,7 @@ a stand-in until it isn't.
 | **Dates** | Seven kinds and how they play, the five beats, both answers | The places, the words, the look of each play |
 | **The calendar** | Four seasons of thirty days, booking, forecasts, birthdays | The object it's drawn as, festivals, week length |
 | **The bond** | Tiers, pace, four lights | What the lights look like, what True Love's rite is |
-| **The world** | Where all 200 are, their small stories, ties | The places, weather or ship events, what the stories are about |
+| **The world** | Where all 200 are, their small stories, ties, and a game's own places over the rotation ([README](../../packages/life/README.md#a-day-you-walk)) | The places, weather or ship events, what the stories are about, and where its own rules keep someone (a post, a swap, shore leave) |
 | **Her page and the book** | Layout, tabs, questions | Colours, type, frame, sound |
 | **The place you run** | The stores engine beside Life: standing orders settled at the day's end or at the game's own beat, upkeep that takes what there is and counts the rest short, build-up, runs, the ledger ([README](../../packages/life/README.md#the-place-you-run-stores-and-runs)) | The stores' names and numbers, its beat (a day, a rest, a port), what a shortfall does |
 
@@ -688,9 +688,10 @@ players for a year and checks that nobody gets stuck, bored or short of lights.
 - Nothing is locked without the next step and a way to take it. A thing that can't be done isn't drawn
 - Each word of the system is said once by somebody in the world, the first time it does something
 - Where her story isn't written, her page and the book say so, and nobody offers to introduce her
-- Uma Quest goes to one town a day, and it's chosen in the morning. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing
+- Uma Quest goes to one town a day, and it's chosen in the morning from the towns that are open: a capital nobody has set out for isn't on the board. Whoever walks there with you is one of that morning's visits, her next scene can happen on the way, and she's free that night. Going alone costs nothing
 - What each game's week adds, and none of it pays in bond: the Farm's desk has one small matter a day with two good answers; Quest's wagers end in somebody owing somebody supper; Cyberpunk puts in on Wednesdays and Saturdays, and whoever's off watch goes ashore
 - True Love opens her ending at once, with nothing more to fill.
+- A game can say where its people are, over Life's placement. Wherever it says nothing, Life places her, and everything Life shows follows the game's word: the visit, who's there, the dates she can be taken on. A game that says nothing plays as before.
 - The place you run is the stores engine beside Life, one for all three games: upkeep takes what there is and counts the rest short, never refused, and the standing order settles at the day's end or at the game's own beat, while build-up and runs keep to game days ([the place you run](../ecosystem/place.md#what-the-shared-packages-give)).
 
 ## What the canon took

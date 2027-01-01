@@ -11,7 +11,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, expect, it, vi } from 'vitest'
 import { lifeExtension, lifeWith, type DayPlaceProps } from '../src/react/index.js'
-import { calendarOf, DAY_MOODS, life, STALLS, type LifeState } from '../src/index.js'
+import { calendarOf, DAY_MOODS, DEFAULT_MAPS, life, placeLife, STALLS, type LifeState } from '../src/index.js'
 import { drawnLayer } from './draw.js'
 import { demoPack, demoPieces } from './pack.js'
 
@@ -246,6 +246,23 @@ it('takes Uma Quest down the road with company, on the story’s own tells, news
   await read()
   expect(shown('.ul-done')).toContain('She’s the one with the sword')
   vi.unstubAllGlobals()
+})
+
+it('offers Uma Quest only the towns that are open: a shut capital joins the road once it opens', { timeout: 60_000 }, async () => {
+  placeLife('quest', {}, { areas: [{ id: 'capital-north', closed: true, spots: [{ id: 'capital-inn-north', indoors: true, table: true }] }] })
+  try {
+    const road = forAnyone({ 'place/capital-north': ['place', { name: 'Northgate' }] })
+    const towns = () => [...document.querySelectorAll('.ul-town')]
+    await start('quest', 'bryn', road)
+    expect(towns()).toHaveLength(DEFAULT_MAPS.quest.areas.length)
+    expect(shown('.ul-towns')).not.toContain('Northgate')
+    expect(towns().filter((t) => t.getAttribute('aria-pressed') === 'true')).toHaveLength(1)
+    act(() => root?.unmount()); document.body.innerHTML = ''
+
+    await start('quest', 'bryn', road, { ...lifeExtension, module: { ...life, start: (world) => ({ ...life.start(world), opened: ['capital-north'] }) } })
+    expect(towns()).toHaveLength(DEFAULT_MAPS.quest.areas.length + 1)
+    expect(shown('.ul-towns')).toContain('Northgate')
+  } finally { placeLife('quest'); vi.unstubAllGlobals() }
 })
 
 it('labels the selected day on both sides of a saved year-count boundary', { timeout: 30_000 }, async () => {

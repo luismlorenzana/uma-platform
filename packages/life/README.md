@@ -92,6 +92,22 @@ send({ type: 'life/workplace', heroine })                                     //
   at. A workplace that's hers alone starts `closed`, and the game sends `life/open` for it the day it becomes hers (the Farm's
   projects, uma-farm#446).
 
+**A game can say where its people are,** over Life's placement, when it keeps exceptions of its own to the rotation: Cyberpunk's
+posts, today's swap and shore leave (uma-platform#513). It passes one function once, as it starts, the way it passes its calendar:
+
+```ts
+import { keepPlaces, placeOf } from '@luismlorenzana/uma-life'
+keepPlaces('cyberpunk', (life, heroine, part) => location({ ...life, part }, heroine, bill(), shore()))  // or undefined: Life places her
+```
+
+- **`placeOf` asks it after what Life keeps** (home, stayed), and Life's own placement fills in wherever it answers `undefined`.
+- **Everything Life places follows it:** Life's Visit (what it offers: a hand at work, a meal when she's free), `life/visit` (where
+  you end up, and who's in the same place), `whoIsAt` and `datesWith`. A port date needs her ashore: where the game keeps her, if it
+  keeps her anywhere then.
+- **While it's answering, `placeOf` is Life's own,** so it can start from Life's place and change only what the game keeps.
+- **`keepPlaces(game)`** with no function lets Life place everyone again. Nothing goes in a save, and a game that passes none plays as
+  before.
+
 ## Festivals
 
 A festival takes the whole day, and Life plays all of it: who you go with, seven stalls, and dusk
@@ -156,7 +172,8 @@ fit one of 43 by 22. A bigger text size grows their words until the picture's fu
   road, nobody's there and no date is set there until the save opens it with `{ type: 'life/open', place }`, which is kept in the
   save. An area's `residents` are there on `days` of the weekdays they work, each her own, at its open spots: at its work spot when
   she'd be working, and in her usual places the rest of the week. Nobody else lives there or wanders in, nobody follows a friend
-  there or out of it, and `life/home`, `life/stayed` and `life/workplace` keep a woman there only once her spot is open.
+  there or out of it, and `life/home`, `life/stayed` and `life/workplace` keep a woman there only once her spot is open. Uma Quest's
+  morning board offers only the open towns, and starts on an open one (uma-platform#537).
 
   ```ts
   placeLife('quest', {}, { areas: [{ id: 'capital-north', closed: true, residents: ({ party }) => party === 1, days: 2,
