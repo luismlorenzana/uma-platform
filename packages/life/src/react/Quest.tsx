@@ -1,6 +1,6 @@
 import type { HeroineId } from '@luismlorenzana/uma-engine'
 import { useMemo, useState } from 'react'
-import { bondOf, hasTier, knowsHer, MAPS, nextWith, weatherOn, whereIs, whoIsAt, type Area, type Sky, type Thread } from '../index.js'
+import { bondOf, hasTier, isOpen, knowsHer, MAPS, nextWith, weatherOn, whereIs, whoIsAt, type Area, type Sky, type Thread } from '../index.js'
 import { hash } from '../dice.js'
 import { Face, Said } from './bits.js'
 import { say, type Life } from './life.js'
@@ -32,13 +32,16 @@ function Country() {
 
 /** Uma Quest's morning: a town for the day, and one place beside you on the way. */
 export function Crossroads({ it, sky, list, wanted, tell, onWalk }: { it: Life; sky: Sky; list: readonly Thread[]; wanted: HeroineId | undefined; tell: (t: Thread) => string; onWalk: (her: HeroineId, to: string) => void }) {
-  const { game, name, placeName, act, words } = it, state = it.state!, road = words.road!, moment = useMoments(), { areas } = MAPS[game]
+  const { game, name, placeName, act, words } = it, state = it.state!, road = words.road!, moment = useMoments()
+  // Only the towns you can go to: a game's own area that's still shut isn't on the road.
+  const areas = MAPS[game].areas.filter((a) => isOpen(game, a.id, state.opened))
   const near = (id: HeroineId) => whereIs(sky, id, state.day, state.part).area
   // Whoever has something for you walks first, then whoever you know best.
   const walkers = useMemo(() => Object.keys(state.bonds).filter((id) => bondOf(state, id).tier && state.cast[id] && !state.visited.includes(id))
     .sort((a, b) => Number(!!nextWith(state, game, b)?.ready) - Number(!!nextWith(state, game, a)?.ready) || bondOf(state, b).steps - bondOf(state, a).steps || (a < b ? -1 : 1)), [state, game])
   const [mate, setMate] = useState<HeroineId | undefined>(walkers[0])
-  const [town, setTown] = useState(() => { const t = list.find((x) => 'heroine' in x && x.heroine !== walkers[0]); return t && 'heroine' in t ? near(t.heroine) : areas[0]!.id })
+  const [picked, setTown] = useState(() => { const t = list.find((x) => 'heroine' in x && x.heroine !== walkers[0]); return t && 'heroine' in t ? near(t.heroine) : areas[0]!.id })
+  const town = areas.some((a) => a.id === picked) ? picked : areas[0]!.id
   const general = list.filter((t) => t.kind === 'festival' || t.kind === 'plan'), others = walkers.filter((id) => id !== mate).slice(0, 4)
   const hers = list.find((t) => 'heroine' in t && t.heroine === mate && (t.kind === 'road' || t.kind === 'birthday' || t.kind === 'talk-about'))
   const go = () => { moment('visit-open'); if (mate) onWalk(mate, town); else act({ type: 'life/go', to: town }) }

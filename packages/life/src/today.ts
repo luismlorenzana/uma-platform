@@ -44,12 +44,15 @@ export function newFace(state: LifeState, game: Game): { heroine: HeroineId; thr
 }
 
 /**
- * Where she is now, as the player finds her. In Uma Quest a town is for the whole day, so by the afternoon whoever you might meet has
- * come to where you are: the road's full of people looking for you.
+ * Where she is now, as the player finds her: where Life keeps her (`keptBy`), then where her game says she is (`keepPlaces`), then Life's
+ * own placement. In Uma Quest a town is for the whole day, so by the afternoon whoever you might meet has come to where you are: the
+ * road's full of people looking for you.
  */
 export function placeOf(state: LifeState, game: Game, heroine: HeroineId, part: DayPart = state.part): Whereabouts {
-  const kept = keptBy(state, game, heroine, part)
-  if (kept) return kept
+  return keptBy(state, game, heroine, part) ?? placedBy(state, game, heroine, part) ?? lifePlaces(state, game, heroine, part)
+}
+/** Life's own placement: her rotation, and in Uma Quest whoever's looking for you coming to the town you're in. */
+function lifePlaces(state: LifeState, game: Game, heroine: HeroineId, part: DayPart): Whereabouts {
   const at = whereIs(skyOf(state, game), heroine, state.day, part)
   if (game !== 'quest' || !state.at || part !== PARTS[1] || at.area === state.at || newFace(state, game)?.heroine !== heroine) return at
   const spots = MAPS.quest.areas.find((a) => a.id === state.at)!.spots
@@ -68,6 +71,34 @@ export function keptBy(state: LifeState, game: Game, heroine: HeroineId, part: D
   if (part === home.part) return { heroine, area: home.area, spot: home.spot, doing: 'free' }
   const usual = whereIs(skyOf(state, game), heroine, state.day, home.part)
   return usual.doing === 'work' ? usual : undefined
+}
+
+/**
+ * Where a game says one of its people is this part, or undefined where Life should place her: `state` is Life's, as it is now. A
+ * game keeps its own exceptions to the rotation this way, such as a post, a swap or shore leave.
+ */
+export type PlaceKeeper = (state: LifeState, heroine: HeroineId, part: DayPart) => Whereabouts | undefined
+const keepers: Partial<Record<Game, PlaceKeeper>> = {}
+let keeping = false
+/**
+ * Lets a game say where its people are, over Life's placement, the way `keepCalendar` takes its calendar: passed once as it starts.
+ * `placeOf` asks it after `keptBy`, and Life places her wherever it answers undefined. Life's Visit, `life/visit`, `whoIsAt` and
+ * `datesWith` all follow it. While it's answering, `placeOf` gives Life's own placement, so it can start from that. With no keeper,
+ * Life places everyone again.
+ */
+export function keepPlaces(game: Game, keeper?: PlaceKeeper): void {
+  if (keeper) keepers[game] = keeper
+  else delete keepers[game]
+}
+/** Where her game keeps her this part, if it does. */
+function placedBy(state: LifeState, game: Game, heroine: HeroineId, part: DayPart): Whereabouts | undefined {
+  const keeper = keepers[game]
+  if (!keeper || keeping) return undefined
+  keeping = true
+  try {
+    const placed = keeper(state, heroine, part)
+    return placed && { ...placed, heroine }
+  } finally { keeping = false }
 }
 
 /** Up to four things worth doing. The first day has one. */
@@ -113,7 +144,7 @@ export interface Seen extends Whereabouts { met: boolean; known: boolean }
 export function whoIsAt(state: LifeState, game: Game, area: string, part: DayPart = state.part): Seen[] {
   if (!isOpen(game, area, state.opened)) return []
   const wanted = newFace(state, game)?.heroine
-  return Object.keys(state.cast).sort().map((id) => keptBy(state, game, id, part) ?? (id === wanted ? placeOf(state, game, id, part) : whereIs(skyOf(state, game), id, state.day, part))).filter((w) => w.area === area)
+  return Object.keys(state.cast).sort().map((id) => keptBy(state, game, id, part) ?? placedBy(state, game, id, part) ?? (id === wanted ? lifePlaces(state, game, id, part) : whereIs(skyOf(state, game), id, state.day, part))).filter((w) => w.area === area)
     .map((w) => ({ ...w, met: !!bondOf(state, w.heroine).tier, known: !!bondOf(state, w.heroine).tier || w.heroine === wanted }))
     .sort((a, b) => Number(b.known) - Number(a.known) || (bondOf(state, b.heroine).tier ? bondOf(state, b.heroine).steps : 0) - (bondOf(state, a.heroine).tier ? bondOf(state, a.heroine).steps : 0) || (a.heroine < b.heroine ? -1 : 1))
 }
@@ -178,6 +209,8 @@ export function datesWith(state: LifeState, game: Game, heroine: HeroineId, coun
   if (Object.values(state.promises ?? {}).some(p => !p.married && p.day === state.day)) return []
   const { season } = dateOf(game, state.day)
   const sky = skyOf(state, game), entry = state.cast[heroine]!
+  // Where her game has her now, if it says: a port date needs her ashore.
+  const kept = placedBy(state, game, heroine, state.part)
   const all = (entry.dates ?? []).filter(d => {
     const rule = d.availability
     if (d.work && entry.work && d.place && d.place !== entry.work) return false
@@ -188,7 +221,7 @@ export function datesWith(state: LifeState, game: Game, heroine: HeroineId, coun
     if (rule?.weather && !rule.weather.includes(weatherOn(sky, state.day))) return false
     if (rule?.venue === 'festival' && !festivalOn(game, state.day, state.days)) return false
     if (rule?.venue === 'ship' && (game !== 'cyberpunk' || (state.at && state.at !== SHIP))) return false
-    if (rule?.venue === 'port' && (!portOn(game, state.day) || state.part !== PARTS[1])) return false
+    if (rule?.venue === 'port' && (!portOn(game, state.day) || state.part !== PARTS[1] || (kept && kept.area !== PORT))) return false
     const area = rule?.area ?? (rule?.venue === 'home' ? entry.area : undefined)
     if (rule?.venue === 'home' && !area) return false
     if (area && !openAreas(state, game).some(a => a.open && a.area.id === area)) return false
