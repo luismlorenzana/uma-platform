@@ -12,13 +12,15 @@ import { cardFigure, type PlaceFigure } from './figure.js'
 import type { PlaceKit } from './kit.js'
 import { lightFor, mixLight, type PlaceLight } from './light.js'
 import { SEE_AT } from './seeThrough.js'
-import { facing, groundAt, middle, nearestTo, tileAt, Walk, wayBeside, wayTo, type Point } from './walk.js'
+import { facing, groundAt, middle, nearestTarget, nearestTo, REACH, steer, tileAt, Trail, Walk, WALK, wayBeside, wayTo, type Point } from './walk.js'
 
 /** The one view of every place: the HD-2D tilt, from far enough that you're a sixth of the screen's height. */
 export const PLACE_VIEW = { elevation: 31, azimuth: 0, distance: 24, fov: 26 } as const
 /** Lights that are really lit at once: the ones nearest you. */
 const LIVE_LAMPS = 4
 const LOOK_UP = 0.9
+/** Metres between each of those walking behind you. */
+const SPACING = 1.05
 
 export interface PlacePerson {
   id: string
@@ -42,6 +44,8 @@ export interface PlaceStageOptions {
   still?: boolean
   onDoor?: (door: PlaceDoor) => void
   onTalk?: (id: string) => void
+  /** You've come within reach of somebody (her id), or left it (null). */
+  onNear?: (id: string | null) => void
   /** After every frame, for whatever's laid over the canvas. */
   onDraw?: () => void
 }
@@ -55,6 +59,8 @@ export interface Entering {
   through?: string
   /** Or exactly where you were. */
   at?: Point & { faces?: Faces }
+  /** Those walking behind you in line, by figure id, in order. */
+  followers?: readonly string[]
 }
 export interface PlaceMark { kind: 'person' | 'door'; id: string; x: number; y: number; /** On the screen, and not behind you. */ shown: boolean; /** Metres from you. */ far: number }
 
@@ -71,6 +77,12 @@ export class PlaceStage {
   private grid!: Grid
   private you: Body | null = null
   private readonly people = new Map<string, Body>()
+  /** Those walking behind you, in order, and the way you've come for them to walk. */
+  private party: Body[] = []
+  private trail: Trail | null = null
+  /** Where the stick is pushing you, as much as it is. */
+  private steering: Point | null = null
+  private close: string | null = null
   private readonly crowd = new Group()
   private readonly lamps = Array.from({ length: LIVE_LAMPS }, () => new PointLight('#ffffff', 0, 8, 2))
   private going: Going | null = null
@@ -102,6 +114,8 @@ export class PlaceStage {
   get walking(): boolean { return !!this.going }
   /** Where you are, to keep in a save. */
   get where(): (Point & { faces: Faces }) | null { return this.you && { ...this.you.at, faces: this.you.faces } }
+  /** Those walking behind you, in order, and where each is. */
+  get line(): { id: string; at: Point }[] { return this.party.map((b) => ({ id: b.id, at: { ...b.at } })) }
   /** Who's here, and who there was no spot for. */
   left: string[] = []
 
@@ -110,8 +124,9 @@ export class PlaceStage {
     const mine = ++this.request, stale = () => this.gone || mine !== this.request
     this.halt()
     const { design } = to, kit = this.kit?.name === design.kit ? this.kit.kit : await this.options.kits(design.kit)
-    const { seated, left } = seatPeople(design, to.part, to.people.filter((p) => p.id !== to.walker)), was = new Map([...this.people, ...(this.you ? [[this.you.id, this.you] as const] : [])])
-    const wanted = [to.walker, ...seated.keys()], figures = await Promise.all(wanted.map(async (id) => was.get(id)?.figure ?? await this.figure(id)))
+    const followers = (to.followers ?? []).filter((id) => id !== to.walker), walking = new Set([to.walker, ...followers])
+    const { seated, left } = seatPeople(design, to.part, to.people.filter((p) => !walking.has(p.id))), was = new Map([...this.people, ...this.party.map((b) => [b.id, b] as const), ...(this.you ? [[this.you.id, this.you] as const] : [])])
+    const wanted = [to.walker, ...followers, ...seated.keys()], figures = await Promise.all(wanted.map(async (id) => was.get(id)?.figure ?? await this.figure(id)))
     if (stale()) {
       // What was made for nothing: nobody else has it.
       if (kit !== this.kit?.kit) kit.dispose()
@@ -123,13 +138,16 @@ export class PlaceStage {
     this.kit = { name: design.kit, kit }
     this.design = design; this.part = to.part; this.left = left
     for (const [id, body] of was) if (!wanted.includes(id)) body.figure.dispose()
-    this.people.clear(); this.crowd.clear()
+    this.people.clear(); this.crowd.clear(); this.party = []; this.steering = null
     seated.forEach((spot, id) => this.stand(id, figures[wanted.indexOf(id)]!, spot))
     this.grid = placeGrid(design, seated.values())
     const door = design.doors.find((d) => d.id === to.through), tile = door && doorTiles(door)[Math.floor((door.wide ?? 1) / 2)]
     const start = to.at && this.grid.walkable(...tuple(tileAt(to.at))) ? to.at : { ...middle(tile ?? design.start), faces: door ? BACK[door.side] : design.start.faces }
     this.you = { id: to.walker, figure: figures[0]!, at: { x: start.x, z: start.z }, faces: start.faces ?? 'front', rests: start.faces ?? 'front' }
     this.crowd.add(this.you.figure.root)
+    // Those with you come through the door with you, behind you as far as there's floor.
+    this.trail = Trail.behind(this.grid, this.you.at, this.you.faces, SPACING * (followers.length + 1))
+    this.party = followers.map((id, i) => this.inLine(id, figures[i + 1]!, i))
     this.turn = null
     this.light = lightFor(design, to.part, this.options.lights)
     const { elevation, azimuth, distance, fov } = PLACE_VIEW, camera: CameraPreset = { label: 'Place', target: [0, 0, 0], elevation, azimuth, distance, fov }
@@ -156,7 +174,7 @@ export class PlaceStage {
   async setPeople(people: readonly PlacePerson[]): Promise<void> {
     const { design, you } = this, mine = this.request
     if (!design || !you) return
-    const { seated, left } = seatPeople(design, this.part, people.filter((p) => p.id !== you.id)), made = new Map<string, PlaceFigure>()
+    const walking = new Set([you.id, ...this.party.map((b) => b.id)]), { seated, left } = seatPeople(design, this.part, people.filter((p) => !walking.has(p.id))), made = new Map<string, PlaceFigure>()
     await Promise.all([...seated.keys()].filter((id) => !this.people.has(id)).map(async (id) => { made.set(id, await this.figure(id)) }))
     if (this.gone || mine !== this.request) { for (const f of made.values()) f.dispose(); return }
     this.left = left
@@ -173,6 +191,26 @@ export class PlaceStage {
     this.grid = placeGrid(design, [...this.people.values()].flatMap((b) => (b.spot ? [b.spot] : [])))
     if (this.going && this.going.walk.way.some((p) => !this.grid.walkable(...tuple(tileAt(p))))) this.halt()
     this.shadows = 2
+  }
+  /** Who walks behind you now, in order. Whoever stays keeps her place in line. */
+  async setFollowers(ids: readonly string[]): Promise<void> {
+    const { you, design } = this, mine = this.request
+    if (!you || !design || !this.trail) return
+    const want = ids.filter((id) => id !== you.id && !this.people.has(id)), had = new Map(this.party.map((b) => [b.id, b]))
+    if (want.join() === this.party.map((b) => b.id).join()) return
+    const figures = await Promise.all(want.map(async (id) => had.get(id)?.figure ?? await this.figure(id)))
+    if (this.gone || mine !== this.request) { figures.forEach((f, i) => { if (had.get(want[i]!)?.figure !== f) f.dispose() }); return }
+    for (const b of this.party) if (!want.includes(b.id)) { b.figure.root.removeFromParent(); b.figure.dispose() }
+    this.trail = Trail.behind(this.grid, you.at, you.faces, SPACING * (want.length + 1))
+    this.party = want.map((id, i) => this.inLine(id, figures[i]!, i))
+    this.shadows = 2
+  }
+  /** Somebody in line behind you, at her place on your trail. */
+  private inLine(id: string, figure: PlaceFigure, i: number): Body {
+    const at = this.trail!.back(SPACING * (i + 1)), body: Body = { id, figure, at, faces: this.you!.faces, rests: this.you!.faces }
+    this.crowd.add(figure.root)
+    figure.root.position.set(at.x, groundAt(this.grid, at), at.z)
+    return body
   }
   /** Her figure, or a plain card when her picture can't be had: she's still here. */
   private figure(id: string): Promise<PlaceFigure> { return this.options.figures(id).catch(() => cardFigure(null)) }
@@ -211,8 +249,45 @@ export class PlaceStage {
   }
   /** Where you're going no longer matters. */
   halt(): void { const was = this.going; this.going = null; was?.done(false) }
+  /** Walk the way a stick points, on the screen (right and down), as far as it's pushed (up to 1), or stop. It ends any walk there. */
+  steer(dir: { x: number; y: number } | null): void {
+    const push = dir ? Math.min(1, Math.hypot(dir.x, dir.y)) : 0
+    if (!dir || push < 0.05) { this.steering = null; return }
+    this.halt()
+    // The camera looks north: the screen's right is east, and its down is south.
+    this.steering = { x: (dir.x / Math.hypot(dir.x, dir.y)) * push, z: (dir.y / Math.hypot(dir.x, dir.y)) * push }
+  }
+  /** You and somebody within reach look at each other: the action button's way to talk, with no walk. */
+  faceTo(id: string): void {
+    const who = this.people.get(id), you = this.you
+    if (!who || !you) return
+    const dx = who.at.x - you.at.x, dz = who.at.z - you.at.z
+    you.faces = facing(dx, dz, you.faces); who.faces = facing(-dx, -dz, who.faces)
+  }
+  /** Whoever or whatever is nearest within your reach: somebody (unless `skip` says not) or a door. */
+  target(skip?: (id: string) => boolean): { person: string } | { door: PlaceDoor } | null {
+    const { you, design } = this
+    if (!you || !design) return null
+    return nearestTarget(you.at, [...this.people.values()], design.doors, REACH, skip)
+  }
+  /** Over somebody's head, you or one with you included, on the canvas in CSS pixels. */
+  headOf(id: string): { x: number; y: number; shown: boolean } | null {
+    const b = this.you?.id === id ? this.you : this.people.get(id) ?? this.party.find((p) => p.id === id)
+    return b ? this.project(b.at, b.figure.height * 1.17 + 0.1) : null
+  }
+  /** Where a spot or a door is, on the canvas in CSS pixels: a pin points at it. */
+  pinAt(pin: { spot: string } | { door: string }): { x: number; y: number; shown: boolean } | null {
+    const d = this.design
+    if (!d) return null
+    if ('spot' in pin) { const s = d.spots.find((x) => x.id === pin.spot); return s ? this.project(middle(s), 1) : null }
+    const door = d.doors.find((x) => x.id === pin.door)
+    if (!door) return null
+    const all = doorTiles(door).map(middle)
+    return this.project({ x: all.reduce((n, p) => n + p.x, 0) / all.length, z: all.reduce((n, p) => n + p.z, 0) / all.length }, 1)
+  }
   private go(way: Point[] | null, then: () => void): Promise<boolean> {
     this.halt()
+    this.steering = null
     if (!way || !this.you) return Promise.resolve(false)
     for (const b of this.people.values()) b.faces = b.rests
     return new Promise((done) => { this.going = { walk: new Walk(way, this.you!.at, this.you!.faces), then, done } })
@@ -282,9 +357,32 @@ export class PlaceStage {
       if (going.walk.there) { this.going = null; going.then(); going.done(true) }
       this.shadows = 2
     }
-    if (you) you.figure.update(s * (going?.walk.hurries ? 1.5 : 1), you.faces, !!going)
+    let pushed = false
+    if (this.steering && you && !going) {
+      const was = you.at, to = steer(this.grid, was, this.steering, WALK * Math.hypot(this.steering.x, this.steering.z) * s)
+      you.faces = facing(this.steering.x, this.steering.z, you.faces)
+      pushed = Math.hypot(to.x - was.x, to.z - was.z) > 1e-4
+      you.at = to
+      if (pushed) this.shadows = 2
+    }
+    if (you) you.figure.update(s * (going?.walk.hurries ? 1.5 : 1), you.faces, !!going || pushed)
     for (const b of this.people.values()) b.figure.update(s, b.faces, false)
     if (you) you.figure.root.position.set(you.at.x, groundAt(this.grid, you.at), you.at.z)
+    // Those with you walk the way you came, and stop when you do.
+    if (you && this.trail) {
+      this.trail.push(you.at)
+      this.party.forEach((b, i) => {
+        const to = this.trail!.back(SPACING * (i + 1)), dx = to.x - b.at.x, dz = to.z - b.at.z, moving = Math.hypot(dx, dz) > 1e-3
+        if (moving) b.faces = facing(dx, dz, b.faces)
+        b.at = to
+        b.figure.update(s, b.faces, moving)
+        b.figure.root.position.set(to.x, groundAt(this.grid, to), to.z)
+      })
+    }
+    if (you && this.options.onNear) {
+      const t = this.target(), who = t && 'person' in t ? t.person : null
+      if (who !== this.close) { this.close = who; this.options.onNear(who) }
+    }
     if (turn) {
       turn.at = Math.min(1, turn.at + ms / turn.ms)
       this.light = mixLight(turn.from, turn.to, turn.at)
@@ -329,7 +427,7 @@ export class PlaceStage {
     const { light, built, kit, you } = this
     if (!light || !built || !kit || !you) return
     kit.kit.lamps(light.lamps)
-    for (const b of [you, ...this.people.values()]) b.figure.lift?.(0.1 + 0.3 * light.lamps)
+    for (const b of [you, ...this.party, ...this.people.values()]) b.figure.lift?.(0.1 + 0.3 * light.lamps)
     RIM.strength.value = light.rim.strength
     const near = [...built.lamps].sort((a, b) => a.at.distanceToSquared(this.core.target) - b.at.distanceToSquared(this.core.target))
     this.lamps.forEach((l, i) => { const at = near[i]; l.intensity = at ? at.power * light.lamps : 0; if (at) { l.position.copy(at.at); l.color.set(at.colour); l.distance = at.reach } })
@@ -363,8 +461,8 @@ export class PlaceStage {
     if (this.gone) return
     this.gone = true
     this.stop(); this.halt()
-    for (const b of [...this.people.values(), ...(this.you ? [this.you] : [])]) b.figure.dispose()
-    this.people.clear()
+    for (const b of [...this.people.values(), ...this.party, ...(this.you ? [this.you] : [])]) b.figure.dispose()
+    this.people.clear(); this.party = []
     SEE_AT.value.set(0, 0, 0, 0)
     this.core.dispose()
     this.built?.dispose()

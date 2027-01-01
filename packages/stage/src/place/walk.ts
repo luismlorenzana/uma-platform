@@ -1,5 +1,5 @@
 // Walking a place: from a tap to a way there, around whatever's solid, in straight lines where there's room. Pure.
-import { LEVEL, reachable, SIDES, type Faces, type Grid, type Side, type Tile } from '../formats/index.js'
+import { canStep, doorTiles, LEVEL, reachable, SIDES, type Faces, type Grid, type PlaceDoor, type Side, type Tile } from '../formats/index.js'
 import { findPath } from '../world/path.js'
 import { heightAt } from '../world/walk.js'
 
@@ -101,4 +101,69 @@ export class Walk {
       if (far <= left) { this.at = { ...to }; left -= far; this.next++ } else { this.at = { x: this.at.x + (dx / far) * left, z: this.at.z + (dz / far) * left }; left = 0 }
     }
   }
+}
+
+/** How near she must be to somebody or a door to do something about it, in metres from her middle to theirs. */
+export const REACH = 1.75
+
+/** Where she gets to, pushed by a stick this far: along each way on its own, so she slides along a wall instead of stopping, up and
+ * down stairs only as they go, and never through anybody. */
+export function steer(grid: Grid, at: Point, dir: Point, far: number): Point {
+  let p = { ...at }
+  for (const axis of ['x', 'z'] as const) {
+    const d = dir[axis] * far
+    if (!d) continue
+    const next = { ...p, [axis]: p[axis] + d }, front = tileAt({ ...next, [axis]: next[axis] + Math.sign(d) * RADIUS }), from = tileAt(p)
+    if (front.x === from.x && front.z === from.z) { p = next; continue }
+    const side: Side = axis === 'x' ? (d > 0 ? 'e' : 'w') : d > 0 ? 's' : 'n'
+    if (canStep(grid, from, side)) { p = next; continue }
+    // Up to the edge of her own tile.
+    const lo = from[axis] + RADIUS, hi = from[axis] + 1 - RADIUS
+    p = { ...p, [axis]: Math.min(hi, Math.max(lo, next[axis])) }
+  }
+  return p
+}
+
+/** The way she's come, newest first, so those behind her can walk it. */
+export class Trail {
+  private points: Point[] = []
+  constructor(at: Point, private readonly keep: number) { this.points = [{ ...at }] }
+  /** She's here now. */
+  push(at: Point): void {
+    const last = this.points[0]!
+    if (Math.hypot(at.x - last.x, at.z - last.z) < 0.05) return
+    this.points.unshift({ ...at })
+    // Only as much as the last of them needs.
+    let sum = 0
+    for (let i = 1; i < this.points.length; i++) { sum += Math.hypot(this.points[i]!.x - this.points[i - 1]!.x, this.points[i]!.z - this.points[i - 1]!.z); if (sum > this.keep + 1) { this.points.length = i + 1; break } }
+  }
+  /** The point this far back along it, or its end. */
+  back(far: number): Point {
+    let left = far
+    for (let i = 1; i < this.points.length; i++) {
+      const a = this.points[i - 1]!, b = this.points[i]!, step = Math.hypot(b.x - a.x, b.z - a.z)
+      if (step >= left) return { x: a.x + ((b.x - a.x) * left) / step, z: a.z + ((b.z - a.z) * left) / step }
+      left -= step
+    }
+    return { ...this.points.at(-1)! }
+  }
+  /** A trail that's already there when she comes in: behind her, as far as there's floor. */
+  static behind(grid: Grid, at: Point, faces: Faces, keep: number): Trail {
+    const back = { front: { x: 0, z: -1 }, back: { x: 0, z: 1 }, left: { x: 1, z: 0 }, right: { x: -1, z: 0 } }[faces], t = new Trail(at, keep), out: Point[] = []
+    for (let k = 1, p = at; k * 0.25 <= keep + 0.5; k++) {
+      const next = { x: at.x + back.x * k * 0.25, z: at.z + back.z * k * 0.25 }, tile = tileAt(next), from = tileAt(p)
+      if (tile.x !== from.x || tile.z !== from.z) { const side: Side = back.x > 0 ? 'e' : back.x < 0 ? 'w' : back.z > 0 ? 's' : 'n'; if (!canStep(grid, from, side)) break }
+      out.push(next); p = next
+    }
+    t.points.push(...out)
+    return t
+  }
+}
+
+/** Whoever or whatever is nearest within reach: somebody (unless `skip` says not) or a door. */
+export function nearestTarget(you: Point, people: Iterable<{ id: string; at: Point }>, doors: readonly PlaceDoor[], reach = REACH, skip: (id: string) => boolean = () => false): { person: string } | { door: PlaceDoor } | null {
+  let best: { person: string } | { door: PlaceDoor } | null = null, near = reach + 1e-9
+  for (const p of people) { const far = Math.hypot(p.at.x - you.x, p.at.z - you.z); if (far <= near && !skip(p.id)) { near = far; best = { person: p.id } } }
+  for (const d of doors) for (const t of doorTiles(d)) { const m = middle(t), far = Math.hypot(m.x - you.x, m.z - you.z); if (far < near) { near = far; best = { door: d } } }
+  return best
 }

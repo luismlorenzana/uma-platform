@@ -68,6 +68,20 @@ every time. `stage.left` is who there was no room for.
 | **Light** | `morning`, `day`, `dusk`, `night`, `indoor`, `indoor-night`, or your own in `lights`. Windows and lamps come on by themselves, and it turns slowly when `part` changes |
 | **Without WebGL** | Everybody and every door is a button in a list. On the canvas they're the same buttons, laid over it, so a keyboard, a screen reader and a phone playthrough can all play it |
 
+### Walking around (1.2.0)
+
+Each is its own prop, off unless it's passed: a game that passes none has the view above, exactly.
+
+| Prop | What it does |
+|---|---|
+| `followers: readonly string[]` | A party walking in line behind you, by figure id (drawn with `figures`), each on your trail about a metre apart. They stop when you do, never stand in anybody's way or a door's, and come through a door with you. `stage.line` says where each is |
+| `bubble: { who, text } \| null` | A short line over you or one of them. It takes no tap and stops no walk, and fades after three seconds (`BUBBLE_MS`) or when the next comes. Without WebGL it's a line of text (`role="status"`) |
+| `stick: true` | A stick under the left thumb, wherever it lands on the left half, once it's dragged: she walks the way it points, sliding along walls. A tap still goes where it's tapped. And one button on the right for the nearest person or door within reach (`REACH`, 1.75 m), which calls `onTalk` (the two of you face each other) or `onDoor`. Both are 44 pt, inside the safe areas |
+| `actionName: (target) => string` | What that button says, for `{ person }` or `{ door }`. Her name, or `doorName`, when it's left out. Nobody `quiet` gets one |
+| `pin: { spot } \| { door }` | A pin on the screen's edge pointing at that spot or door while it's off the screen, and nothing while it's on. No arrows on the ground (`edgePin` is the pure half) |
+| `mapped: { places, seen, here }` | A Map button that opens the places seen so far: each one's floor, laid out the way its doors join it, filling in as they're walked, and you in the one you're in (`roadMap` is the pure half). Nothing can be tapped while it's open |
+| `onNear: (id \| null) => void` | You've come within reach of somebody, or left it: for showing who in your party could help |
+
 ### What it's built from
 
 `drawnKit('city' | 'kingdom' | 'ship')` is drawn in code: 7 floors, 26 pieces and buildings to any size, in one look for each
@@ -84,7 +98,8 @@ says what a place costs now and what's over. The sample, with three doors and fi
 and a figure's frames are kept no bigger than they're seen. When a phone can't hold 30, the stage drops a tier by itself and stays there.
 
 **Look at it:** `pnpm --filter @luismlorenzana/uma-stand-in-art build`, then `pnpm --filter @luismlorenzana/uma-stage place`, and
-http://127.0.0.1:4412/?kit=city&part=day. `kit` is `kingdom` or `ship` too, and `&turned=1` holds the phone upright.
+http://127.0.0.1:4412/?kit=city&part=day. `kit` is `kingdom` or `ship` too, and `&turned=1` holds the phone upright. `&followers=2`,
+`&stick=1`, `&pin=park` and `&map=1` walk it around.
 
 ## The parts
 
